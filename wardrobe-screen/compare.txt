@@ -1,0 +1,11 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/before shots/after
+
+✗ collection-wardrobe-veteran-phone-360-dark.png: size 720x4004 -> 720x1600
+✗ collection-wardrobe-veteran-phone-360-light.png: size 720x4004 -> 720x1600
+✗ collection-wardrobe-veteran-phone-390-dark.png: size 780x3972 -> 780x1688
+✗ collection-wardrobe-veteran-phone-390-light.png: size 780x3972 -> 780x1688
+✗ collection-wardrobe-veteran-phone-412-dark.png: size 824x3932 -> 824x1830
+✗ collection-wardrobe-veteran-phone-412-light.png: size 824x3932 -> 824x1830
+18 identical, 6 different; diff images in /home/user/w22a/shots/after-diff
