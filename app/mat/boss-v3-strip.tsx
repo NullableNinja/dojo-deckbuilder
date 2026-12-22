@@ -5,9 +5,11 @@
 // exists, a labelled placeholder drawn in CSS stands in, so a dropped-in file shows with no code change. With reduced
 // motion the stamp appears without its press.
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { bossAimOf, setBossAim } from "./boss-telegraph-state";
 import { bossV3Header, memoAnnouncement, memoAnnouncementKey, type BossV3Header, type V3Line, type V3LineKind } from "./boss-v3-header";
 import { AimPicker } from "./boss-aim-picker";
+import { useStageHealBeat } from "./stage-heal-beat";
 import { healthTier } from "../ui/hp-words.ts";
 import "./boss-v3.css";
 
@@ -66,6 +68,14 @@ function PartChip({ part }: { part: BossV3Header["parts"][number] }) {
     {src ? <img src={src} alt="" width={36} height={36} /> : <i className="boss-v3-placeholder is-part" aria-hidden="true">{part.name.split(" ").map((word) => word[0]).join("")}</i>}
     <span><b>{part.name}</b> {part.broken ? "Broken" : `${part.hp} / ${part.maxHp}`}</span>
   </span>;
+}
+
+/** The between-stage heal as a card over the mat, for its moment (app/mat/stage-heal-beat.ts). It is portalled to the
+ * page body, so no mat layer (the phone mat's, the hit cues') can paint over it. */
+export function StageHealCard({ game }: { game: unknown }) {
+  const shown = useStageHealBeat(game);
+  if (!shown || typeof document === "undefined") return null;
+  return createPortal(<p className="boss-v3-heal-card" key={shown.key} role="status">{shown.line}</p>, document.body);
 }
 
 /** The lines that matter most now (two, or one on a compact phone header): open plan lines first, then standing ones. */

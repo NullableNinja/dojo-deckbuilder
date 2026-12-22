@@ -8,7 +8,7 @@
 // radio group that aims the player's Attacks at the core or the part (keyboard: arrow keys; touch: 44px buttons).
 import { useEffect, useRef, useState } from "react";
 import { AimPicker } from "./boss-aim-picker";
-import { BossV3Announcer, BossV3Strip } from "./boss-v3-strip";
+import { BossV3Announcer, BossV3Strip, StageHealCard } from "./boss-v3-strip";
 import { isBossV3Fight } from "./boss-v3-header";
 import { healthTier } from "../ui/hp-words.ts";
 import { aimableParts, bossAimOf, bossTelegraph, bossV2Header, setBossAim, type BossV2Header, type MemoLine, type MemoVerb, type PartView } from "./boss-telegraph-state";
@@ -74,7 +74,8 @@ function useBossAim(game: unknown): AimProps {
 }
 
 export function BossTelegraphStrip({ game, tick, still, compact = false }: { game: unknown; tick: number; still: boolean; compact?: boolean }) {
-  if (isBossV3Fight(game)) return <><BossV3Announcer game={game} /><BossV3Strip game={game} tick={tick} still={still} compact={compact} /></>;
+  // The announcer and the heal card stay mounted for the whole V3 fight, between stages too (the strip is down then).
+  if (isBossV3Fight(game)) return <><BossV3Announcer game={game} /><StageHealCard game={game} /><BossV3Strip game={game} tick={tick} still={still} compact={compact} /></>;
   return <OlderBossStrip game={game} tick={tick} still={still} compact={compact} />;
 }
 
