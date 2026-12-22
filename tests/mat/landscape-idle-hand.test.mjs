@@ -1,7 +1,7 @@
 // The phone hand with nothing standing (app/mat/hand-layouts.ts; docs/decisions/landscape-idle-hand.md). Sideways the
 // hand is a 238px column beside the action column at 844x390, and its spotlight fits it: every card a finger and the
-// tour can reach, nothing under the action column. Upright, no card's corner leaves the screen. While a card stands,
-// the slots are exactly what they were (pinned).
+// tour can reach, nothing under the action column. Upright, no card's corner leaves the screen, and the fitted width
+// holds while a card stands (LIH-13). Sideways, while a card stands, the hand is exactly what it was (pinned).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -67,7 +67,8 @@ test("sideways the cards shrink to fit the column's width as well as its height,
   assert.ok(widths.every((width) => width < 127), `narrower than the height-bound 127px: ${widths}`);
   assert.ok(widths[0] >= widths[1] && widths[1] >= widths[2], `a bigger hand, smaller cards: ${widths}`);
   assert.ok(widths[2] >= 80, `seven cards still read: ${widths[2]}px`);
-  assert.equal(fitCardWidth("spotlight", 128, SIDEWAYS.room), 128, "a card standing (no width to fit): the height alone");
+  assert.equal(fitCardWidth("spotlight", 128, SIDEWAYS.room, { width: SIDEWAYS.width, count: 7 }, true), 128, "a card standing: the height alone");
+  assert.equal(fitCardWidth("spotlight", 128, SIDEWAYS.room), 128, "no fan to fit: the height alone");
   assert.equal(fitCardWidth("rail", 128, SIDEWAYS.room, { width: SIDEWAYS.width, count: 7 }), 128, "only the spotlight overlaps");
   // The room is the hand's inner height, not the fan's own: after a play the cards grow back (no ratchet).
   assert.ok(fitCardWidth("spotlight", 128, SIDEWAYS.room, { width: SIDEWAYS.width, count: 6 }) > widths[2]);
@@ -100,7 +101,7 @@ test("upright, idle: the cards shrink only as far as a crowded hand needs, never
   const widths = Object.fromEntries([360, 390, 412].map((screen) => [screen, [5, 6, 7].map((count) => uprightWidth(screen, count))]));
   assert.deepEqual(widths, { 360: [128, 117, 128], 390: [140, 136, 117], 412: [140, 140, 131] });
   for (const screen of [360, 390, 412]) for (let count = 1; count <= 10; count += 1) assert.ok(uprightWidth(screen, count) >= 100, `${screen}px, ${count} cards: ${uprightWidth(screen, count)}px`);
-  assert.equal(fitCardWidth("spotlight", 128, null), 128, "a card standing: today's width");
+  assert.equal(fitCardWidth("spotlight", 128, null), 128, "no fan to fit: today's width");
   assert.equal(fitCardWidth("fan", 92, null, { width: 352, count: 7, leftReserve: 64 }), 92, "only the spotlight is fitted");
 });
 
@@ -126,8 +127,41 @@ test("upright, 7 or more cards at 360 fit no readable width: the hand keeps main
   assert.equal(createHash("sha256").update(JSON.stringify(grid)).digest("hex"), "6c6433706a2fbd8e45b1c6a13848c934da05b7562356241584f1c544912f9e33");
 });
 
-test("while a card stands, the slots are exactly what they were before the idle hand was refitted (pinned)", () => {
+test("while a card stands, the slots for a given card width are exactly what they were before the idle hand was refitted (pinned)", () => {
   const grid = [];
   for (const width of [238, 250, 352, 382, 404]) for (const cardWidth of [72, 92, 127, 140]) for (let count = 1; count <= 9; count += 1) for (let at = 0; at < count; at += 1) grid.push(spotlightSlots(count, at, width, cardWidth, { uprightWidth: 64 }));
   assert.equal(createHash("sha256").update(JSON.stringify(grid)).digest("hex"), "0fcbca6628901bdd1bdc874502d84cae7abcf1cb4ebbcdc77581c5edcac8f434");
+});
+
+/** A standing hand's grid, as the mat draws it: the card width `fitWidth` gives, then the stand branch's slots. */
+function standingGrid(cases, fitWidth) {
+  return cases.map(({ count, fanWidth, ...rest }) => {
+    const fit = fitWidth({ count, fanWidth, ...rest });
+    return { fit, slots: Array.from({ length: count }, (_, at) => spotlightSlots(count, at, fanWidth, fit.cardWidth, { uprightWidth: 64 })) };
+  });
+}
+const digest = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+
+test("upright, the card width is the same idle and while a card stands, so a tap never resizes the fan (LIH-13)", () => {
+  for (const screen of [360, 390, 412]) for (let count = 1; count <= 10; count += 1) {
+    const fan = { width: screen - 8, count, leftReserve: 64 }, base = handCardWidth("spotlight", screen - 8, count);
+    assert.deepEqual(fitHand("spotlight", base, null, fan, true), fitHand("spotlight", base, null, fan), `${screen}px, ${count} cards`);
+  }
+  for (const layout of ["wide", "fan", "rail"]) assert.equal(fitCardWidth(layout, 92, null, { width: 352, count: 7, leftReserve: 64 }, true), 92, `${layout}: only the spotlight is fitted`);
+});
+
+test("upright, a standing hand of 1 to 10 cards at 360, 390 and 412 keeps its fitted width and the stand branch's slots (pinned)", () => {
+  const cases = [];
+  for (const screen of [360, 390, 412]) for (let count = 1; count <= 10; count += 1) cases.push({ screen, count, fanWidth: screen - 8 });
+  const grid = standingGrid(cases, ({ count, fanWidth }) => fitHand("spotlight", handCardWidth("spotlight", fanWidth, count), null, { width: fanWidth, count, leftReserve: 64 }, true));
+  assert.deepEqual(grid.filter((_, index) => cases[index].count === 7).map(({ fit }) => fit), [{ cardWidth: 128, loose: true }, { cardWidth: 117, loose: false }, { cardWidth: 131, loose: false }], "7 cards: 360 loose at today's width, 390 and 412 fitted");
+  assert.equal(digest(grid), "d2670c8011dd9d28103c610bf4b6825578f6a39bc8f6888a655e725938a578cf");
+});
+
+test("sideways, while a card stands, the hand is exactly what it was before the idle hand was refitted (pinned)", () => {
+  const cases = [];
+  for (const layout of ["spotlight", "wide", "fan", "rail"]) for (const fanWidth of [238, 250, 330]) for (const room of [150, 200, 238, 268, 1000]) for (const base of [72, 92, 127, 140]) for (let count = 1; count <= 9; count += 1) cases.push({ layout, fanWidth, room, base, count });
+  const grid = standingGrid(cases, ({ layout, fanWidth, room, base, count }) => fitHand(layout, base, room, { width: fanWidth, count }, true));
+  // main's fitHand(layout, base, room) and spotlightSlots(count, at, fanWidth, cardWidth, { uprightWidth: 64 }) for the same grid, before LIH-13.
+  assert.equal(digest(grid), "9090fc922a5707f5e3f76e6eccd17280ecd34099cd6a2f7cafcd5e97382ec035");
 });
