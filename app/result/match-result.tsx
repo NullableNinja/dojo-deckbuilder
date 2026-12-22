@@ -414,7 +414,7 @@ function LevelLine({ pay }: { pay: Payroll }) {
     <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level {progress.level}</Term></b><span>{(now - progress.floor).toLocaleString()} / {progress.span.toLocaleString()}</span></p>
     <span className="mr-meter-track">
       {gained > 0 && <span className="mr-meter-gain-tag" style={{ left: `${Math.min(Math.max(after, 8), 92)}%` }} aria-hidden="true">+{gained.toLocaleString()}</span>}
-      <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}${gained > 0 ? `, ${gained.toLocaleString()} points from this match` : ""}`}>
+      <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}${gained > 0 ? `, ${gained.toLocaleString()} Merit toward your level from this match` : ""}`}>
         <span className="was" style={{ width: `${was}%` }} />
         <span className="gain" style={{ left: `${was}%`, width: `${Math.max(0, after - was)}%` }} />
         {!progress.maxed && [25, 50, 75].map((tick) => <span key={tick} className="tick" style={{ left: `${tick}%` }} />)}

@@ -51,3 +51,16 @@ test("the Daily calendar marks today by a heavy solid ring and a brass date, wit
   assert.match(css, /\.daily-calendar \.is-today \{ outline: 3px solid var\(--pf-brass-text\); outline-offset: 2px;/, "shape and weight, not colour alone");
   assert.match(css, /\.daily-calendar li \{[^}]*border: 1\.5px dashed/, "the other cells are dashed");
 });
+
+test("counted Merit reads 'toward your level' everywhere, and the result's meter says Merit, not points (RC-1, A5)", async () => {
+  const { readdirSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const root = new URL("../../", import.meta.url).pathname;
+  const walk = (dir) => readdirSync(join(root, dir)).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(join(root, path)).isDirectory() ? walk(path) : /\.tsx?$/.test(name) ? [path] : [];
+  });
+  for (const file of walk("app")) assert.doesNotMatch(read(file), /toward Clearance\b(?! Level)/, file);
+  assert.match(read("app/result/match-result.tsx"), /Merit toward your level from this match/);
+  assert.doesNotMatch(read("app/result/match-result.tsx"), /points from this match/);
+});
