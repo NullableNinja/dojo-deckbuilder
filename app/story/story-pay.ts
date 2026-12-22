@@ -47,7 +47,7 @@ export function meritNote(pay: BoutMerit | undefined) {
  * Null if the rules ever give Story's Auto a lower rate.
  */
 export function storyAutoPayLine(): string | null {
-  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Every way pays in full; level progress counts the time you spent watching." : null;
+  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Every way pays in full. Level progress follows your time: an hour of watching levels you as fast as an hour of playing." : null;
 }
 
 /** How the bout card words Watch's and Quick-file's rate: "Full Merit" while Story's Auto pays as by hand. */

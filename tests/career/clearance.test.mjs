@@ -353,3 +353,21 @@ test("the effort bonus kept for attended turns is never charged to the Timesheet
   assert.equal(effortOf(story).merit, effortOf(handStory).merit, "Story's Auto keeps the whole bonus");
   assert.ok(effortOf(story).counted >= Math.floor(effortOf(story).merit / 2));
 });
+
+// Lead, Dec 22 (delegated by the owner): "an hour watched levels you as fast as an hour played." Story's Auto pays every
+// line in full at any speed (earnRules.autoPlay.handRateEvents); its level credit follows the time it took
+// (handRateWatchedBySpeed), so Story watched at 1x counts in full and 2x or 4x level within 5% of Story by hand an hour.
+test("Story watched on Auto: 1x counts in full, and an hour at 2x or 4x levels within 5% of an hour by hand", async () => {
+  const { modeRates } = await import("../../scripts/measure/progression-measure.mjs");
+  const watched = { turns: 8, autoTurns: 8 };
+  const hand = pay(fresh(), { event: "saga" });
+  const atOne = pay(fresh(), { event: "saga", control: watched });
+  assert.deepEqual([atOne.merit, atOne.counted], [hand.merit, hand.counted], "1x: full Merit and full level credit");
+  const byHand = modeRates(economy, "story", { auto: "none" }).counted;
+  for (const autoSpeed of [2, 4]) {
+    const atSpeed = pay(fresh(), { event: "saga", control: { ...watched, watchedSpeeds: { [autoSpeed]: 8 } } });
+    assert.equal(atSpeed.merit, hand.merit, `${autoSpeed}x pays full Merit`);
+    const perHour = modeRates(economy, "story", { auto: "all", session: { ...SESSION, autoSpeed } }).counted;
+    assert.ok(Math.abs(perHour - byHand) <= byHand * 0.05, `${autoSpeed}x: ${perHour} an hour against ${byHand} by hand`);
+  }
+});

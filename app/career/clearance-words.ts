@@ -25,14 +25,17 @@ function watchedPercent(speed: number) {
 
 const list = (items: string[]) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 
-const SKIPPED_FIGHT = "every way pays in full; level progress counts the time you spent watching";
+// Story's Auto (earnRules.autoPlay.handRateEvents) pays in full, so its level credit is told as the one rule, not as cuts.
+const STORY_PACE = "every way pays in full, and level progress follows your time: an hour of watching levels you as fast as an hour of playing";
 
 /** Why a payroll's Merit did not all count toward the level: each part that counts for less, with its share. */
 export function meritOnlyReasons(lines: PayrollLine[]): string[] {
   const reasons: string[] = [];
   const add = (words: string, source: string) => { if (countsPercent(source) < 100) reasons.push(`${words} (${countsPercent(source)}%)`); };
   const split = lines.find((line) => line.id === "auto-share");
-  if (split) {
+  // Watched at 1x it counts in full; faster or skipped, it counts by the time it took.
+  if (split?.asHand) { if (split.unwatchedTurns || Object.keys(split.watchedSpeeds ?? {}).length) reasons.push(STORY_PACE); }
+  else if (split) {
     const turns = split.turns ?? 0;
     const unwatched = split.unwatchedTurns ?? 0;
     const handTurns = turns - (split.autoTurns ?? 0);
@@ -47,7 +50,7 @@ export function meritOnlyReasons(lines: PayrollLine[]): string[] {
     if (line.id === "timesheet" && !line.unpaid && (line.charged ?? 0) > 0 && line.source) add(sourceLabel(line.source), line.source);
     // An exempt match (Story Mode) is not charged, but what Auto played unwatched still counts at that source's weight.
     // Its Merit is paid in full (earnRules.autoPlay.handRateEvents), so say so rather than name a cut.
-    if (line.id === "timesheet-exempt" && (line.asked ?? 0) > 0 && line.source && countsPercent(line.source) < 100) reasons.push(SKIPPED_FIGHT);
+    if (line.id === "timesheet-exempt" && (line.asked ?? 0) > 0 && line.source && countsPercent(line.source) < 100) reasons.push(STORY_PACE);
     if (line.id === "paid-time-off") add("the Paid Time Off bonus", "paid-time-off");
   }
   return [...new Set(reasons)];

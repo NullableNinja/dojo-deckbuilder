@@ -41,7 +41,7 @@ test("the bout card prints Full Merit on every way in and one line on what level
   const { result } = hooksOf("BoutSheet", () => BoutSheet({ decision: firstBout(), pay: PAY, onFight: () => {}, onWatch: () => {}, onQuick: () => {} }));
   const text = flatten(result).flatMap((node) => [node.props?.children].flat()).filter((child) => typeof child === "string").join(" ");
   assert.doesNotMatch(text, /Auto rate/, "no Auto rate anywhere on the card");
-  assert.ok(flatten(result).some((node) => node.type === "p" && node.props.children === "Every way pays in full; level progress counts the time you spent watching."), "the one line under the ways in");
+  assert.ok(flatten(result).some((node) => node.type === "p" && node.props.children === "Every way pays in full. Level progress follows your time: an hour of watching levels you as fast as an hour of playing."), "the one line under the ways in");
   // Quick-file waits for the odds here (its line says so), so the Watch button carries the rate.
   const watch = flatten(result).find((node) => node.type === "button" && flatten(node).some((child) => child.type === "b" && child.props.children === "Watch in Ringside"));
   assert.match([flatten(watch).find((node) => node.type === "small").props.children].flat().join(""), /^Full Merit/);

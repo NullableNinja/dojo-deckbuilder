@@ -317,7 +317,8 @@
             "allAutoMeritShare": { "type": "number", "minimum": 0, "maximum": 1 },
             "ticketsNeedSelfShare": { "type": "number", "minimum": 0, "maximum": 1 },
             "unwatchedEffortShare": { "type": "number", "minimum": 0, "maximum": 1, "description": "The share of its part of the effort bonus an Auto turn finished unwatched earns (engine/economy/effort.mjs effortAttendance)." },
-            "handRateEvents": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }, "uniqueItems": true, "description": "Match event kinds whose Auto pays as by hand on every line; level progress still counts the time spent watching (engine/economy/effort.mjs autoPaysAsHand): Story Mode." }
+            "handRateEvents": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }, "uniqueItems": true, "description": "Match event kinds whose Auto pays as by hand on every line; level progress still counts the time spent watching (engine/economy/effort.mjs autoPaysAsHand): Story Mode." },
+            "handRateWatchedBySpeed": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }, "description": "The share of watched Auto that counts toward the level at each speed for handRateEvents matches (engine/economy/payroll.mjs controlShares)." }
           }
         },
         "timesheet": {

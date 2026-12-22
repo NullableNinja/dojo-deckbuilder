@@ -58,7 +58,7 @@ test("a Story bout handed wholly to Auto and skipped pays its Merit and leaves t
     assert.equal(payroll.tickets, byHand.tickets, `${event}: the same Tickets as by hand`);
     assert.equal(payroll.stubs, byHand.stubs);
     assert.ok(payroll.counted > 0 && payroll.counted < payroll.merit, "its level credit counts the time spent watching, but not zero");
-    assert.deepEqual(meritOnlyReasons(payroll.lines), ["every way pays in full; level progress counts the time you spent watching"]);
+    assert.deepEqual(meritOnlyReasons(payroll.lines), ["every way pays in full, and level progress follows your time: an hour of watching levels you as fast as an hour of playing"]);
   }
 });
 
