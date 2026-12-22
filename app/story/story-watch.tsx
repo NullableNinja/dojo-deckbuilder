@@ -12,7 +12,7 @@ import { archiveMatch } from "../replay/replay-archive.ts";
 import type { ArtCard } from "../cards/card-art";
 import { sagaCard, sagaNames } from "./story-assets";
 import { SAGA_EVENT, sagaTable, type SagaBout } from "./story-launch";
-import { boutChapter, handBackToRingside, outcomeOf, playOnTape, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
+import { boutChapter, handBackToRingside, outcomeOf, playOnTape, reelWatchRecord, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
 import { readSagaPrefs, withSpeed, writeSagaPrefs } from "./story-prefs";
 import { StopAfterToggle } from "./story-auto-continue";
 import { storyAutoPayLine } from "./story-pay";
@@ -122,5 +122,5 @@ export default function SagaWatch({ bout, boutKey, place, onDone, onTakeOver, fr
     {...(onward ? { finishLabel: "Carry on", closeAfterMs: 1400 } : {})}
     onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = seconds; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <p className="saga-note">{payLine}</p> : null}</> : undefined}
     onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, { speedRuns: speeds.runs() }); if (save) onTakeOver(save); } : undefined}
-    onClose={() => { archiveWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt({ speedRuns: speeds.runs(), skippedShare: skipped.current, watchedSeconds: watchedSeconds.current }) }); }} />;
+    onClose={() => { archiveWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt(reelWatchRecord(speeds.runs(), skipped.current, watchedSeconds.current)) }); }} />;
 }
