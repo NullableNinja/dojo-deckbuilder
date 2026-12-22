@@ -46,3 +46,12 @@ test("the Ladder's auto-continue watched at 1x levels within -5%..0% of the Ladd
     assert.ok(chain <= hand && chain >= hand * 0.95, `${minutes} min: chain ${chain} against ${hand} by hand`);
   }
 });
+
+// Owner row 145 (Dec 4): an auto-battle pays "Merit only … no tickets, and no card stamps, since the computer played
+// the cards". The lead keeps it (Dec 22): Story already pays Tickets per bout on Auto. Changing it is the owner's call.
+test("the Ladder's auto-battle pays no Tickets, watched or not: deliberate, owner row 145", () => {
+  const table = economy.packs.earnRules.tables.find((entry) => entry.id === "auto-battle");
+  assert.equal(table.rewards, "merit-only", "docs/owner-decisions.md row 145; change it only on the owner's call");
+  assert.equal(ladderSession(economy).tickets, 0, "a half hour of the watched chain pays no Tickets");
+  assert.ok(sessionYield(economy, "ladder-hand", { sessionMinutes: 30 }).tickets > 0, "the Ladder by hand does");
+});
