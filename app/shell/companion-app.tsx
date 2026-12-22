@@ -40,7 +40,7 @@ import "../collection/cosmetics.css";
 import { launchOrientation, needsOrientation, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
 import { CareerBand, useCareerSummary } from "../career/career-ui";
 import { navigate, readRoute, replaceRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
-import { backRoute, COLOPHON, isTabRoot, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
+import { backRoute, COLOPHON, isTabRoot, ownerOfPage, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
 import { TaskDotsContext, useShellOpenTasks } from "../today/use-open-tasks";
 import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
 import type { DeskLive } from "./desk";
@@ -532,7 +532,7 @@ export default function CompanionApp() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.appRoute = view;
+    root.dataset.appRoute = view; root.dataset.routeOwner = ownerOfPage(view);
     root.dataset.density = presentationPreferences.density;
     root.dataset.motion = presentationPreferences.reducedMotion ? "reduced" : "full";
     root.dataset.effectIntensity = presentationPreferences.effectIntensity;

@@ -358,6 +358,12 @@
   .back-to-top span { color: var(--pf-action-text); font-size: 16px; font-weight: 900; line-height: 1; }
   .back-to-top b { font-size: 12px; font-weight: 850; letter-spacing: .1em; line-height: 1; text-transform: uppercase; }
   @media (prefers-reduced-motion: reduce) { .back-to-top { transition: none; transform: none; } @media (hover: hover) { .back-to-top:hover { transition: none; transform: none; } } }
+  /* On a phone a page a bottom tab owns has no floating Top button: it read as a web page and covered buttons (owner,
+     Dec 21, app-feel H1). Tapping that tab takes the page back to its top instead, as a phone app does
+     (app/shell/shell-bar.tsx). The Desk's pages and the Field Agent's have no such tab, so they keep Top (SN-127). */
+  @media (max-width: 760px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+    :root:not([data-route-owner="desk"]):not([data-route-owner="agent"]) .back-to-top { display: none; }
+  }
 
     .quick-section h2, .combat-primer h2, .quick-footer-card h2 { margin: 0; color: var(--pf-ink); font-family: var(--pf-display); font-size: clamp(34px, 4vw, 56px); line-height: .93; letter-spacing: 0; text-transform: uppercase; }
 
