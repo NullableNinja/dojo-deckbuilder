@@ -70,7 +70,7 @@ test("Watch: the bout waits in the reel, files once when the reel closes, and a 
   world.host.current.reelDone();
   world.host.rerender();
   assert.equal(filed.length, 1);
-  assert.equal(filed[0].source, "ladder-watched", "through the one reward door, as a watched reel");
+  assert.equal(filed[0].source, "auto-continue-watched", "through the one reward door, as the chain's watched reel");
   assert.equal(filed[0].options.reelBeats, beats, "with its beats");
   assert.equal(filed[0].options.speed, 2, "and the fastest rate it ran at");
   assert.ok(Number.isFinite(filed[0].options.watchedSeconds), "and its seconds on screen");
@@ -133,11 +133,11 @@ test("a reel left before it closes files nothing; the remounted loop plays the i
   assert.equal(fights(again.run).length, 1);
 });
 
-test("the run's Merit reads as one total; 'all toward your level' only when every bout on Auto was watched", async () => {
+test("the run's Merit reads as one total; 'Level progress follows your time' only when every bout on Auto was watched", async () => {
   const { runMeritLine } = await import("../../app/ladder/ladder-orders-ui.tsx");
   const log = [{ kind: "fight", merit: 150 }, { kind: "fight", merit: 250 }];
   const run = (watched) => ({ orderLog: log, bouts: [{ auto: true, watched: true }, { auto: true, ...(watched ? { watched: true } : {}) }] });
-  assert.equal(runMeritLine(run(true)), "+400 Merit this run, all toward your level.");
+  assert.equal(runMeritLine(run(true)), "+400 Merit this run. Level progress follows your time.");
   assert.equal(runMeritLine(run(false)), "+400 Merit this run.", "a bout on Brief counts a share: the line says only the total");
 });
 
@@ -166,7 +166,7 @@ test("Watch: hiding the page after the last beat keeps the bout watched", () => 
   world.hideAndShow();
   world.host.current.reelDone();
   world.host.rerender();
-  assert.equal(filed[0].source, "ladder-watched");
+  assert.equal(filed[0].source, "auto-continue-watched");
 });
 
 const { readPersonnel } = await import("../../app/career/personnel.ts");
@@ -187,7 +187,7 @@ test("Keep going unpaid: a Watch-view bout watched to its end is paid (Personnel
   playToEnd(watched);
   watched.host.current.reelDone();
   watched.host.rerender();
-  assert.equal(filed[0].source, "ladder-watched");
+  assert.equal(filed[0].source, "auto-continue-watched");
   assert.ok(!filed[0].options.unpaid, "filed paid");
   assert.equal(fights(watched.run)[0].unpaid, undefined, "the log line is a paid bout");
   assert.equal(fights(watched.run)[0].merit, 7);

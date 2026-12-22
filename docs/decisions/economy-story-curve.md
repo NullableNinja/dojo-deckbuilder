@@ -26,6 +26,11 @@ So a first play-through counts 2.05x (docket only) to about 2.7x (a typical run)
 by hand, Story's per-bout level credit has to fall to about **0.26–0.34x** of today's. Live today (the arcs players can
 play) is 8.8% for the docket, so nothing has to change until more acts open.
 
+## Constraint (lead, Dec 22)
+
+Any option must keep a Story bout's visible Merit within about 25% of a hand Ladder bout's. Decision deferred until
+Act III is close (between act budgets and stretching the curve); no change now.
+
 ## Options
 
 **A. Story pays by an act budget (recommended).** Each act gets a share of the curve as data, and its bouts are paid at

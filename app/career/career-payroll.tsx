@@ -56,6 +56,7 @@ function lineLabel(line: PayrollLine) {
   if (line.id === "daily-cap") return `Daily auto-battle limit reached (${line.cap ?? 0} Merit)`;
   if (line.id === "auto-share") return payrollSplitWords([line]) ?? "Auto played none of your turns";
   if (line.id === "story-replay") return storyReplayWords(line);
+  if (line.id === "watched-time") return "Watched reel: level progress follows your time";
   if (line.id === "field-floors") return `Floors cleared ×${line.times ?? 1}`;
   if (line.id === "field-pass") return "Corporate Ladder climbed";
   if (line.id === "field-first-pass") return "First pass with this fighter";

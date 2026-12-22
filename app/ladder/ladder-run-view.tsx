@@ -137,7 +137,10 @@ function useCommendation(run: FieldRun, best: FieldBest, save: (next: FieldRun |
     const firstPassWithFighter = passed && best.byFighter[run.fighterId]?.passed === 1;
     const share = (count: (bout: FieldRun["bouts"][number]) => boolean) => (run.bouts.length ? run.bouts.filter(count).length / run.bouts.length : 0);
     const [foughtShare, watchedShare] = [share((bout) => !bout.auto), share((bout) => Boolean(bout.auto && bout.watched))];
-    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun({ runId: run.id, floorsCleared: floorsCleared(run), passed, firstPassWithFighter, foughtShare, watchedShare, timesheetSource: run.orders ? "auto-continue" : "ladder-auto" }) : null);
+    // The watched bouts' share of their reels' 1x length, on average: the commendation counts their part by it.
+    const watched = run.bouts.filter((bout) => bout.auto && bout.watched);
+    const watchedPace = watched.length ? watched.reduce((sum, bout) => sum + (bout.pace ?? 1), 0) / watched.length : 1;
+    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun({ runId: run.id, floorsCleared: floorsCleared(run), passed, firstPassWithFighter, foughtShare, watchedShare, watchedPace, timesheetSource: run.orders ? "auto-continue" : "ladder-auto" }) : null);
     save({ ...run, commended: true });
   }, [run.id, run.status]); // eslint-disable-line react-hooks/exhaustive-deps
   return [commendation, setCommendation] as const;
@@ -163,7 +166,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     ? () => { setCommendation(null); chain.runItBack(freshRun(run.fighterId)); }
     : null;
   const fightYourself = () => fightBoutByHand(run, TABLE(run));
-  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelBeat, reelStamp, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
+  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelPlayed, reelBeat, reelStamp, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
 
   const grudgeKey = `${run.id}:${run.stop}`;
   const controls: BoutControls = {
@@ -185,7 +188,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {halted && <HandBackCard run={run} chain={chain} compact={compact} save={save} />}
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
-      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} />}
+      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onWatched={reelPlayed} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} />}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
       {!reel && !chain.running && <LadderObjectiveAwards run={run} />}
       <Suspense fallback={<p className="mat-loading paper-stack" role="status">Opening the report…</p>}>
