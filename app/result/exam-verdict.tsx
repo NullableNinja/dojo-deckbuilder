@@ -7,6 +7,7 @@ import type { EngineEvent } from "../mat/engine-session";
 import type { Edition } from "../play/editions";
 import { navigate, serializeRoute } from "../shell/routing";
 import { LeadOn } from "./result-primary";
+import "../today/quarterly-verdict.css"; // the `.qr-verdict` box
 
 const filed = new Map<string, { passedNow: boolean; certifiedNow: boolean }>();
 

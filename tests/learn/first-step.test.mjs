@@ -33,7 +33,7 @@ test("on a phone the invitation is Home's lead: Fight the Dummy in the thumb slo
   const home = read("app/home/mobile-dojo-home.tsx");
   assert.match(home, /lead\.onAct \? <button type="button" className=\{actionClass\} onClick=\{lead\.onAct\}>/);
   assert.match(home, /<LeadActions lead=\{lead\} actionClass="mobile-dojo-feature-action button primary" secondaryClass="mobile-dojo-feature-secondary button ghost" \/>/);
-  assert.match(home, /\{lead\.route\.page !== "fieldtest" && !otherLadder && shown\("fieldtest"\) && <a href=\{serializeRoute\(\{ page: "fieldtest" \}\)\}>Corporate Ladder/, "the Ladder stays in More ways to play");
+  assert.match(home, /\{lead\.route\.page !== "fieldtest" && !otherLadder && shown\("fieldtest"\) && <ModeTile route=\{\{ page: "fieldtest" \}\} label="Corporate Ladder"/, "the Ladder stays in More ways to play");
   assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-feature-secondary\.button \{[^}]*min-height: 44px;/);
 });
 

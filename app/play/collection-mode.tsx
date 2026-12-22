@@ -22,6 +22,6 @@ export function CollectionRow() {
   const value = collection ? "My Collection (earns Merit)" : "Open Dojo (earns nothing)";
   if (career.status !== "career") return <p className="play-phone-row is-static"><span className="play-phone-label">Cards</span><b>{value}</b></p>;
   return <a className="play-phone-row" href={serializeRoute({ page: "settings", tab: "play", setting: "collection" })} aria-label={`Cards: ${value}. Change in Settings`}>
-    <span className="play-phone-label">Cards</span><b>{value}</b><span className="play-phone-row__change" aria-hidden="true">Settings <span aria-hidden="true">›</span></span>
+    <span className="play-phone-label">Cards</span><b>{value}</b><span className="play-phone-row__go" aria-hidden="true">›</span>
   </a>;
 }

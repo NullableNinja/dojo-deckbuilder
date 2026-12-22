@@ -2,7 +2,7 @@
  * The career's schema and its level track: the Clearance Levels and their milestones, settling a career after any
  * change, and a brand-new career. Part of createEconomy (collection.mjs); every function here reads the economy context `e`.
  */
-import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, milestoneSource, openLedger, stubExchangeSource, stubExchangesIn } from "./wallet.mjs";
+import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, milestoneSource, openLedger, STUB_EXCHANGE_SOURCE } from "./wallet.mjs";
 
 /**
  * The career's schema. 3: the wallet ledger. A build from before it (schema 2) reads a ledger career as newer, so its
@@ -12,8 +12,12 @@ import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, miles
  * under the device, so a copy from each merged would pay every milestone twice: the schema-3 guard stops that build
  * from syncing a schema-4 career, and a schema-3 career moves its milestone rewards once on the way in
  * (migrations.mjs migrateMilestoneLedger), never adding to the balance.
+ * 5: each receipt's wallet items on their own ledger source, the oldest folded into an archive with its last day
+ * (receipt-ledger.mjs). A schema-4 build would merge an archive by the larger total and drop its day, and book receipts
+ * under the device: its guard stops it from merging or syncing a schema-5 career (it keeps the newer copy untouched).
+ * A schema-4 career needs nothing on the way in: what it booked under its devices stays there.
  */
-export const CAREER_SCHEMA = 4;
+export const CAREER_SCHEMA = 5;
 /** The version of the one-collection migration (cut-over M10), kept on the career as `collectionMigration.version`. */
 export const COLLECTION_MIGRATION = 1;
 const QUARTERS = [25, 50, 75];
@@ -221,14 +225,10 @@ export function claimLevels(e, state) {
   return { state: next, claimed };
 }
 
-/** Exchange `count` lots of `rate` Ticket Stubs for a Booster Ticket each, each lot booked to its own exchange source. */
+/** Exchange `count` lots of `rate` Ticket Stubs for a Booster Ticket each, booked to the one exchange source. */
 function exchangeStubs(state, count, rate) {
-  let next = bookWallet(state);
-  for (let lot = 0; lot < count; lot += 1) {
-    const wallet = addWallet(addWallet(next.wallet, STUB, -rate), TICKET, 1);
-    next = bookWallet({ ...next, wallet }, stubExchangeSource(stubExchangesIn(next.ledger) + 1));
-  }
-  return next;
+  const wallet = addWallet(addWallet(state.wallet, STUB, -rate * count), TICKET, count);
+  return bookWallet({ ...bookWallet(state), wallet }, STUB_EXCHANGE_SOURCE);
 }
 
 /**

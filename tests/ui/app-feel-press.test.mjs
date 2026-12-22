@@ -47,8 +47,8 @@ test("one shared pressed state, no tap flash, still under reduced motion, never 
   assert.match(css, /html \{ -webkit-tap-highlight-color: transparent; \}/);
   const utilities = css.slice(css.indexOf("@layer utilities {"));
   const skip = String.raw`:not\(:disabled, \[aria-disabled="true"\], \.bout-fight, \.shell-tab--play, \.agent-card-quick button, \.fighter-pick-chip, \.interactive-paper, \.paper-stack, \.pf-mode-card, \.phone-mat \*, \.playtest-shell:not\(\.playtest-shell--setup\) \*\)`;
-  assert.match(utilities, new RegExp(String.raw`\n  :is\(button, a\.button, \.button, \[role="tab"\], \[role="option"\], summary\)${skip}:active \{ box-shadow: none; \}`), "the shadow flattens everywhere, own-press controls, paper stacks and the mat aside");
-  assert.match(utilities, new RegExp(String.raw`@media \(prefers-reduced-motion: no-preference\) \{\s*:root:not\(\[data-motion="reduced"\]\) :is\(button, a\.button, \.button, \[role="tab"\], \[role="option"\], summary\)${skip}:active \{ translate: 1px 2px; transition: translate 80ms ease-out, box-shadow 80ms ease-out; \}`), "it moves only where motion is welcome");
+  assert.match(utilities, new RegExp(String.raw`\n  :is\(button, a\.button, \.button, \.mobile-dojo-tile, \[role="tab"\], \[role="option"\], summary\)${skip}:active \{ box-shadow: none; \}`), "the shadow flattens everywhere, own-press controls, paper stacks and the mat aside; Home's mode tiles (links drawn as paper) press like paper");
+  assert.match(utilities, new RegExp(String.raw`@media \(prefers-reduced-motion: no-preference\) \{\s*:root:not\(\[data-motion="reduced"\]\) :is\(button, a\.button, \.button, \.mobile-dojo-tile, \[role="tab"\], \[role="option"\], summary\)${skip}:active \{ translate: 1px 2px; transition: translate 80ms ease-out, box-shadow 80ms ease-out; \}`), "it moves only where motion is welcome");
   assert.doesNotMatch(css, /:focus-visible[^{]*\{[^}]*outline: none/, "keyboard focus rings stay");
 });
 

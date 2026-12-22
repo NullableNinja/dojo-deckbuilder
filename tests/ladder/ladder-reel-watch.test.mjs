@@ -44,3 +44,19 @@ test("the reel's speed is the fastest it ran at, and a new reel starts at 1x", (
   watch.start();
   assert.equal(watch.speed(), 1);
 });
+
+test("its seconds are the reel's own played time once it reports them (no Step wait, nothing after Skip), else start to end", () => {
+  let clock = 0;
+  const seen = reelWatch(() => clock);
+  seen.start();
+  clock = 30_000;
+  assert.equal(seen.seconds(), 30, "before a report: the wall clock");
+  seen.played(12.4);
+  assert.equal(seen.seconds(), 12.4, "the reel's own count, however long the page was open");
+  seen.finish();
+  seen.played(99);
+  assert.equal(seen.seconds(), 12.4, "nothing after the last beat counts");
+  seen.start();
+  clock = 31_000;
+  assert.equal(seen.seconds(), 1, "a new reel forgets the last one's report");
+});
