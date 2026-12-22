@@ -4,7 +4,7 @@
   "ch-006-1": {"setting": "office", "layout": "east", "landmarks": ["PRICELESS receipt sleeve", "locked refund drawer", "clearance counter"]},
   "ch-033-1": {"setting": "gym", "layout": "south", "landmarks": ["vending machine", "folded black belt", "beginner practice mat"]},
   "ch-005-1": {"setting": "hearing", "layout": "north", "landmarks": ["clipped complaint binder", "tagged sentry base", "Board hearing bench"]},
-  "ch-031-1": {"setting": "kitchen", "layout": "east", "landmarks": ["shared uniform rack", "membership register", "weighted training bag"]},
+  "ch-031-1": {"setting": "night", "layout": "east", "landmarks": ["sentry post by the door", "two bills", "ask-first practice sign"]},
   "ch-037-1": {"setting": "office", "layout": "west", "landmarks": ["shared team gi", "three-part rental contract", "membership counter"]},
   "ch-037-2": {"setting": "warehouse", "layout": "east", "landmarks": ["recycling cage", "three salvage acorns", "face-down membership notice"]},
   "ch-037-3": {"setting": "hearing", "layout": "center", "landmarks": ["three place cards", "four-signature form", "three witness chairs"]},
