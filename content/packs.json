@@ -355,6 +355,23 @@
       "handRateEvents": ["story", "story-mode", "saga"],
       "handRateWatchedBySpeed": { "1": 1, "2": 0.57, "4": 0.36 }
     },
+    "fullPay": {
+      "summary": "Full pay for Auto (owner, Dec 22: Auto must not be penalized; the lead's decisions, docs/decisions/auto-rewards/auto-full-pay.md). A bout Auto plays while you watch it, at any speed, or auto-continued while you watch, pays as by hand: every Merit line and bonus, Booster Tickets and Stubs, and full level credit. Auto turns finished unwatched, and sparring reports, pay hand-rate Merit with full level credit inside their Timesheet rooms, and no tickets. `rules` is that hand-rate view of earnRules: each section's keys replace the ones above it, a table's by its id. Modes bounded by their content (`boundedEvents`: Story, the Daily Bout, the Weekly Incident, the Quarterly Review, the Job Board) always pay in full. Every other mode (the Corporate Ladder, Quick Duel, Boss Blitz) draws the Merit its Auto earns from a daily allowance of `hours` of hand play, `handMeritPerHour` an hour (the Corporate Ladder by hand pays 998 an hour and Story 1,044: scripts/measure/progression-measure.mjs). Past it, Auto pays by the rules above, by the minute: Merit and level go on, without tickets.",
+      "hours": 3,
+      "handMeritPerHour": 1000,
+      "boundedEvents": ["story", "story-mode", "saga", "daily", "incident", "weekly", "contract"],
+      "rules": {
+        "autoPlay": { "allAutoMeritShare": 1, "unwatchedEffortShare": 1, "ticketsCountWatched": true, "handRateWatchedBySpeed": { "1": 1, "2": 1, "4": 1 } },
+        "tables": { "auto-battle": { "rewards": "full", "meritShare": 1, "bonuses": true }, "sparring": { "meritShare": 1 } },
+        "clearance": {
+          "weights": { "hand": 1, "watched": 1, "unwatched": 1, "ladder-auto": 1, "ladder-watched": 1, "auto-continue-watched": 1, "quarterly-review": 1, "auto-continue": 1, "offline": 1, "paid-time-off": 0.1 },
+          "watchedBySpeed": { "1": 1, "2": 1, "4": 1 },
+          "watchedReelShare": {}
+        },
+        "timesheet": { "watchedIsAttended": true, "unattendedBonuses": true },
+        "fieldTestRun": { "ticketsCountWatched": true }
+      }
+    },
     "timesheet": {
       "summary": "The Timesheet (docs/proposals/progression-plan.md section 3.4, engine/economy/timesheet.mjs): one daily Merit allowance for everything that plays without the player making the decisions. Today's allowance is spent first, then the bank; unused allowance banks for up to carryDays days. A source may charge at most its dayMerit (or dayShare of dailyMerit) a day, shared with the sources in its room; a free source is never charged. Hand play is never charged. See roomsSummary.",
       "dailyMerit": 4200,
@@ -493,7 +510,7 @@
           "enabled": true,
           "summary": "Hiring Round: Merit per hire on top of the bouts' own match pay (measured: lifts a run to the Corporate Ladder's Merit per minute). The first fullPayPerDay runs of a day pay in full, later runs at afterFullPayShare, so it never out-earns Story. A contract that ends with at least keepCardAfterWins hires keeps one drafted card of the player's choice (owner, Dec 17), filed like the Card of the Day.",
           "grants": {
-            "merit": 85
+            "merit": 105
           },
           "fullPayPerDay": 3,
           "afterFullPayShare": 0.5,

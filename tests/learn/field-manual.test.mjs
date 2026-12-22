@@ -74,8 +74,9 @@ test("no number is typed into the Manual: every one is a {{fact}} read from cont
   assert.equal(FACTS.timesheetLadder, earn.timesheet.sources["ladder-auto"].dayMerit.toLocaleString("en-US"));
   assert.equal(FACTS.timesheetSkipped, earn.timesheet.sources.unwatched.dayMerit.toLocaleString("en-US"));
   assert.equal(FACTS.timesheetOffline, earn.timesheet.sources.offline.dayMerit.toLocaleString("en-US"));
-  assert.equal(FACTS.withoutYouShare, "35%", "a watched Ladder reel (a free source) is not play without you");
-  assert.equal(FACTS.watchedShare, `${Math.round(earn.clearance.weights.watched * 100)}%`);
+  assert.equal(FACTS.withoutYouShare, "100%", "on full pay (earnRules.fullPay) play without you counts in full, inside its room");
+  assert.equal(FACTS.watchedShare, `${Math.round(earn.fullPay.rules.clearance.weights.watched * 100)}%`);
+  assert.equal(FACTS.fullPayHours, `${earn.fullPay.hours} hours`);
   assert.equal(FACTS.levelCount, String(packs.levelTrack.levels.at(-1).level));
   assert.match(manualEntry("merit").meaning, new RegExp(`a win ${earn.matchResults.win.merit}, a loss ${earn.matchResults.loss.merit}`));
   assert.equal(fillFacts("{{nope}}"), "{{nope}}", "an unknown fact stays visible");

@@ -159,11 +159,8 @@ export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, ch
 /** The run's Merit from orders as one total, so a single bout's small number never reads as the whole story. */
 export function runMeritLine(run: FieldRun) {
   const tally = chainTally(run);
-  const autoBouts = run.bouts.filter((bout) => bout.auto);
-  // A reel watched to its end counts toward the level by its time on screen; a bout on Brief by the Timesheet's rate.
-  const allWatched = autoBouts.length > 0 && autoBouts.every((bout) => bout.watched);
   const unpaid = tally.unpaid ? ` ${tally.unpaid} bout${tally.unpaid === 1 ? "" : "s"} played unpaid.` : "";
-  return `+${tally.merit.toLocaleString("en-US")} Merit this run.${allWatched ? " Level progress follows your time." : ""}${unpaid}`;
+  return `+${tally.merit.toLocaleString("en-US")} Merit this run.${unpaid}`;
 }
 
 /** The orders' part of the Run Report: what auto-continue played, the run's Merit as one total, and every line. */

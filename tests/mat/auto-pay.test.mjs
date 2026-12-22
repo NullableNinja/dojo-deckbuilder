@@ -1,11 +1,13 @@
 // Pay for a match the player partly handed to Auto (docs/auto-battle-plan.md §3.8): Merit is split by the share of
 // turns played yourself (all Auto pays allAutoMeritShare, all yours 100%, a straight line between), bonuses scale the
 // same way, tickets need at least half the turns yours, card stamps count only your own plays, and a Daily Bout score
-// with any Auto turn is marked Assisted. Every number is read from content/packs.json.
+// with any Auto turn is marked Assisted. Every number is read from content/packs.json. These are Auto's everyday rate,
+// past its full pay (earnRules.fullPay, tests/career/full-pay.test.mjs), so they are played on the base earn rules.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
+import { withoutFullPay } from "../helpers/full-pay.mjs";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { matchReceipt, cardsPlayed } from "../../app/career/career-match.ts";
 import { dailyResultOf, shareText } from "../../app/today/daily-bout.ts";
@@ -13,7 +15,7 @@ import { dailyResultOf, shareText } from "../../app/today/daily-bout.ts";
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const packs = readJson("../../content/packs.json");
 const cards = readJson("../../app/data/cards.json").cards;
-const economy = loadEconomy({ packs, stamps: null });
+const economy = loadEconomy({ packs: withoutFullPay(packs), stamps: null });
 const rule = packs.earnRules.autoPlay;
 const fresh = () => economy.newCareer({ profileId: "auto-pay", createdAt: "2026-12-11T09:00:00Z", rngSeed: 5 });
 const receipt = (control) => ({ matchId: `quick-duel:9:A+B:${JSON.stringify(control ?? null)}`, mode: "quick-duel", table: "vs-bots", result: "win", rounds: 6, difficulty: "certified", promotions: 1, opponents: 1, day: "2026-12-11", at: "2026-12-11T10:00:00Z", ...(control ? { control } : {}) });

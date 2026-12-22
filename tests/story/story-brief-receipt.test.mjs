@@ -30,8 +30,8 @@ test("a Brief bout is filed unwatched and pays exactly what Quick-file pays, lev
     const briefPay = pay(brief.receipt), quickPay = pay(quick.receipt);
     assert.deepEqual({ merit: briefPay.merit, counted: briefPay.counted, tickets: briefPay.tickets, stubs: briefPay.stubs },
       { merit: quickPay.merit, counted: quickPay.counted, tickets: quickPay.tickets, stubs: quickPay.stubs }, `seed ${seed}: Quick-file's pay`);
-    assert.equal(briefPay.counted, 21, `seed ${seed}: Quick-file's unwatched level credit on a routine bout`);
-    assert.ok(briefPay.merit > briefPay.counted, "the Merit is paid in full; only the level credit counts the watching");
+    assert.ok(briefPay.merit > 0);
+    assert.equal(briefPay.counted, briefPay.merit, `seed ${seed}: Story always pays Auto in full (earnRules.fullPay), level credit included`);
   }
 });
 

@@ -1,5 +1,6 @@
-// What Auto pays, said before Fight on the Daily Bout and the Job Board (owner priority B; lead, Dec 22): the Auto pay
-// rules stay for these gameplay modes, and the words come from the rules themselves (content/packs.json earnRules).
+// What Auto pays, said before Fight on the Daily Bout and the Job Board (owner priority B; lead, Dec 22): both are
+// bounded by their content, so their Auto always pays in full (content/packs.json earnRules.fullPay), and it is said
+// positively, never as "Auto pays X%".
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -9,16 +10,18 @@ import { manualEntry } from "../../app/learn/field-manual.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-test("the words are the live rules: 80% Merit, half the turns for a Booster Ticket, watching for full level credit", () => {
-  const { allAutoMeritShare, ticketsNeedSelfShare } = packs.earnRules.autoPlay;
-  assert.equal(autoPayWords(), `${Math.round(allAutoMeritShare * 100)}% Merit, no Booster Ticket unless you play ${ticketsNeedSelfShare === 0.5 ? "half the turns" : `${Math.round(ticketsNeedSelfShare * 100)}% of the turns`}. Watch it for full level credit.`);
-  assert.equal(autoPayWords({ allAutoMeritShare: 0.8, ticketsNeedSelfShare: 0.5 }, 1), "80% Merit, no Booster Ticket unless you play half the turns. Watch it for full level credit.");
-  assert.equal(autoPayWords({ allAutoMeritShare: 0.7, ticketsNeedSelfShare: 0.25 }, 0.5), "70% Merit, no Booster Ticket unless you play 25% of the turns. Watch it for 50% level credit.", "a retune changes the words");
+test("the words are the live rules: the Daily Bout and the Job Board always pay Auto in full, and say it without a percentage", () => {
+  const { boundedEvents, rules } = packs.earnRules.fullPay;
+  for (const event of ["daily", "contract"]) assert.ok(boundedEvents.includes(event), `${event} is bounded by its content`);
+  assert.equal(rules.autoPlay.allAutoMeritShare, 1);
+  assert.equal(rules.autoPlay.ticketsCountWatched, true, "watched turns count for the Booster Ticket");
+  assert.equal(autoPayWords(), "Watch it and Auto pays the same as playing yourself: Merit, Booster Tickets and full level credit. Skipped, it still earns its Merit.");
+  assert.doesNotMatch(autoPayWords(), /\d|%/, "no percentage");
 });
 
 test("its ⓘ opens a Manual entry that explains Auto's pay", () => {
   assert.match(read("app/career/auto-pay-line.tsx"), /<Term id="auto-battle"><b>On Auto<\/b><\/Term>/);
-  assert.match(manualEntry("auto-battle").meaning, /Tickets and stubs need at least/);
+  assert.match(manualEntry("auto-battle").meaning, /Auto you watch pays the same as playing yourself, at any speed\./);
 });
 
 test("the Daily Bout says it beside its Fight, outside the pinned bar; each open Job Board contract under its fees", () => {

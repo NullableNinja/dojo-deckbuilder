@@ -86,19 +86,20 @@ test("the wall clock decides how many reports there are, never how they play", (
   assert.equal(sparringPartner(5, [ROSTER[3]], ROSTER[3]), ROSTER[3], "a roster of one spars with itself rather than nobody");
 });
 
-test("a sheet pays at the auto-battle rate, Merit only, charged to the Timesheet's offline source", () => {
+test("a sheet pays hand-rate Merit (earnRules.fullPay), Merit only, charged to the Timesheet's offline source", () => {
   const { state, payroll, perReport } = economy.applySparringSheet(fresh(), { sheetId: "s1", reports: [{ won: true }, { won: false }], day: DAY });
   assert.equal(payroll.eligible, true);
-  assert.equal(payroll.merit, 60 + 24, "100 and 40 at the auto-battle table's 60%, no first-win bonus");
-  assert.deepEqual(perReport, [60, 24]);
+  assert.equal(payroll.merit, 100 + 40, "a win and a loss at the hand rate, no first-win bonus");
+  assert.deepEqual(perReport, [100, 40]);
   assert.equal(payroll.tickets, 0);
   assert.equal(payroll.stubs, 0);
-  assert.equal(state.wallet["booster-ticket"] ?? 0, fresh().wallet["booster-ticket"] ?? 0);
+  // The sheet pays no tickets itself; the level milestones (quarter-levels) its Merit reaches pay their own rewards.
+  if (!payroll.levels.length) assert.equal(state.wallet["booster-ticket"] ?? 0, fresh().wallet["booster-ticket"] ?? 0);
   assert.equal(state.wallet["ticket-stub"] ?? 0, fresh().wallet["ticket-stub"] ?? 0);
   assert.deepEqual(state.stats, fresh().stats, "sparring is not in the match record");
   assert.deepEqual(state.streak, fresh().streak);
   assert.deepEqual(state.usage ?? {}, fresh().usage ?? {}, "no card stamps");
-  assert.equal(state.timesheet.bySource.offline, 84);
+  assert.equal(state.timesheet.bySource.offline, 140);
   assert.equal(state.receipts.at(-1).source, "offline");
   assert.equal(state.receipts.at(-1).counted, payroll.counted, "payroll history keeps the filed direct Clearance split");
   assert.equal(payroll.lines.find((line) => line.id === "timesheet").source, "offline");
@@ -112,8 +113,8 @@ test("offline pay never passes its Timesheet share: 24 wins pay 250, a second sh
   assert.ok(first.payroll.lines.find((line) => line.id === "timesheet").short > 0);
   const second = economy.applySparringSheet(first.state, { sheetId: "again", reports: wins(5), day: DAY });
   assert.equal(second.payroll.merit, 0);
-  const tomorrow = economy.applySparringSheet(first.state, { sheetId: "tomorrow", reports: wins(3), day: "2026-12-12" });
-  assert.equal(tomorrow.payroll.merit, 180, "a new day opens a new share");
+  const tomorrow = economy.applySparringSheet(first.state, { sheetId: "tomorrow", reports: wins(2), day: "2026-12-12" });
+  assert.equal(tomorrow.payroll.merit, 200, "a new day opens a new share");
 });
 
 test("offline pay is also bounded by what is left on the Timesheet when other unattended play used it", () => {

@@ -6,6 +6,7 @@ import packsJson from "../../content/packs.json" with { type: "json" };
 import playerNames from "../../content/player-names.json" with { type: "json" };
 import type { CareerProgress, CareerState, Payroll, PayrollLine } from "./career.ts";
 import { sourceLabel } from "./timesheet-words.ts";
+import { fullPayEarnRules } from "../../engine/economy/full-pay.mjs";
 
 type ClearanceRules = { weights: Record<string, number>; watchedBySpeed?: Record<string, number>; handOffFullCreditShare?: number };
 const RULES = (packsJson.earnRules as { clearance?: ClearanceRules }).clearance ?? null;
@@ -68,7 +69,7 @@ export function clearanceSplitWords(payroll: Pick<Payroll, "merit" | "counted" |
   if (!payroll.merit) return null;
   const meritOnly = payroll.meritOnly ?? 0;
   const counted = payroll.counted ?? payroll.merit;
-  if (meritOnly <= 0) return { counted, meritOnly: 0, title: `All ${payroll.merit} Merit counts toward your level`, detail: "Playing yourself counts in full." };
+  if (meritOnly <= 0) return { counted, meritOnly: 0, title: `All ${payroll.merit} Merit counts toward your level`, detail: "It all counts in full, played yourself or watched on Auto." };
   const reasons = meritOnlyReasons(payroll.lines);
   const why = reasons.length ? `Counted for less than playing yourself: ${list(reasons)}.` : "Some of it was earned without you playing.";
   return {
@@ -89,5 +90,11 @@ export function meritOnlyNote(state: Pick<CareerState, "meritOnly"> | null, shor
   return short ? `${amount}, not counted toward your level` : `${amount}: yours to spend, not counted toward your level.`;
 }
 
-/** A source's share in a sentence: "Sparring reports count 10% toward your level; the rest is Spare Merit." */
-export const sourceShareWords = (source: string) => `${sourceLabel(source)} count ${countsPercent(source)}% toward your level; the rest is ${SPARE}, still yours to spend.`;
+/** What a source counts on full pay (earnRules.fullPay.rules), as a whole per cent. */
+const fullPayPercent = (source: string) => Math.round(((fullPayEarnRules(packsJson.earnRules) as { clearance?: ClearanceRules } | null)?.clearance?.weights[source] ?? 1) * 100);
+
+/** A source's share in a sentence: "Sparring reports count in full toward your level." (or its share, and that the rest is Spare Merit). */
+export function sourceShareWords(source: string) {
+  const percent = fullPayPercent(source);
+  return percent >= 100 ? `${sourceLabel(source)} count in full toward your level.` : `${sourceLabel(source)} count ${percent}% toward your level; the rest is ${SPARE}, still yours to spend.`;
+}

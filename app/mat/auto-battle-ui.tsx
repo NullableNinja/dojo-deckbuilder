@@ -8,6 +8,8 @@ import { memo, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKe
 import { useModalDialog } from "../ui/modal-dialog";
 import { useBackCloses } from "../shell/use-back-closes";
 import { careerStore, economy } from "../career/career";
+import { fullPayToday, fullPayWords } from "../career/full-pay-meter";
+import { boundedByContent } from "../../engine/economy/full-pay.mjs";
 import { isTestBench } from "../career/career-match";
 import type { SessionSetup } from "./engine-session";
 import { eventOffClock, eventPays } from "../result/match-events";
@@ -346,22 +348,16 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
   const event = setup.event?.kind;
   const paidTable = !isPractice(setup) && !eventOffClock(event) && !isTestBench(setup.table) && (setup.career || setup.table?.cardPool || eventPays(event));
   if (!paidTable || !careerStore.get().state) return null;
-
-  const { autoPlay, clearance, timesheet } = economy.packs.earnRules;
-  const { allAutoMeritShare, ticketsNeedSelfShare } = autoPlay;
-  const allowance = careerStore.timesheet("unwatched");
+  const { fullPay, timesheet } = economy.packs.earnRules as typeof economy.packs.earnRules & { fullPay: { hours: number } };
   const exempt = Boolean(event && timesheet.exempt?.events.includes(event));
-  const percent = (share: number) => `${Math.round(share * 100)}%`;
-  // Story Mode's Auto pays as by hand (earnRules.autoPlay.handRateEvents): none of the Auto cuts below apply to it.
-  if (economy.autoMeritShare(event) >= 1) return <details className="auto-reward-terms">
-    <summary>Auto pay and Clearance</summary>
-    <p>Auto earns the same Merit and Tickets here as playing yourself. Watching at normal speed counts in full. Speeding up or skipping counts the time you watched{exempt ? ". Story bouts leave the Timesheet alone" : ""}.</p>
-  </details>;
+  const skippedRoom = careerStore.timesheet("unwatched")?.available ?? 0;
+  // Full pay (earnRules.fullPay): told positively, as time left today, in the modes it is counted in.
+  const meter = boundedByContent(fullPay, event) ? null : fullPayWords(fullPayToday());
   return <details className="auto-reward-terms">
-    <summary>Auto pay and Clearance{!exempt && allowance ? ` · ${allowance.available} Merit in Timesheet` : ""}</summary>
-    {exempt ? <p>Story bouts leave the Timesheet alone. Auto’s Merit share still applies.</p> : <p>All-Auto Merit starts at {percent(allAutoMeritShare)} of hand pay. The share goes up with your hand-played turns. Unwatched pay uses the Timesheet.</p>}
-    <p>Play at least {percent(ticketsNeedSelfShare)} of the turns yourself to qualify for Tickets or Stubs. When Auto finishes unwatched and you played under {percent(clearance.handOffFullCreditShare)}, your hand turns also count at the unwatched Clearance rate.</p>
-    <p>Clearance credit: by hand {percent(clearance.weights.hand)}, watched at 1× {percent(clearance.watchedBySpeed[1])}, 2× {percent(clearance.watchedBySpeed[2])}, 4× {percent(clearance.watchedBySpeed[4])}, unwatched {percent(clearance.weights.unwatched)}.</p>
+    <summary>Auto pay and Clearance{meter ? ` · ${meter}` : ""}</summary>
+    <p>Auto you watch earns the same as playing yourself, at any speed: Merit, bonuses, Tickets and full level credit.</p>
+    <p>{exempt ? "Skipped, it pays in full too, and Story bouts leave the Timesheet alone." : `Skipped, it still earns its Merit and level from the Timesheet (${skippedRoom} Merit left today for skipped turns), without Tickets.`}</p>
+    {meter && <p>Here, full pay covers {fullPay.hours} hours of play a day. After that, Auto keeps earning Merit and level at its everyday rate, without Tickets.</p>}
   </details>;
 }
 

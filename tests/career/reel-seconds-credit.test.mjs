@@ -2,7 +2,8 @@
 // an hour played", whatever the reel's length). Each reel counts min(1, k x its watched seconds / its 1x seconds), with
 // k per way of watching (earnRules.clearance.watchedReelShare: the stop's reel, the auto-continue chain), calibrated over
 // seeded reels and each way's real time between reels (scripts/measure/auto-pacing-measure.mjs), so an hour of either
-// at 1x counts within 5% under an hour of the Ladder by hand, and 2x or 4x counts less.
+// at 1x counts within 5% under an hour of the Ladder by hand, and 2x or 4x counts less. That is Auto's everyday rate:
+// on full pay (earnRules.fullPay) a watched reel counts in full, so these run on a career whose full pay is used up.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { economy } from "../../app/career/career.ts";
@@ -12,10 +13,14 @@ import { reelWatch } from "../../app/ladder/ladder-reel-watch.ts";
 import { reelPlannedSeconds } from "../../app/mat/reel-timing.ts";
 import { sessionYield, watchedReelShareFor } from "../../scripts/measure/auto-pacing-measure.mjs";
 import { ladderReelSeconds, reelSpread } from "../../scripts/measure/ladder-reels.mjs";
+import { spendFullPay, withoutFullPay } from "../helpers/full-pay.mjs";
+import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
 
 const SHARES = economy.packs.earnRules.clearance.watchedReelShare;
-const fresh = () => economy.newCareer({ profileId: "reel", createdAt: "2026-12-01T00:00:00Z", rngSeed: 4 });
-const bout = (won) => ({ matchId: `reel-${won}`, mode: "quick-duel", table: "auto-battle", result: won ? "win" : "loss", rounds: 7, difficulty: "certified", promotions: 0, opponents: 1, event: "field-test", day: "2026-12-18", at: null });
+const economyPacks = economy.packs;
+const DAY = "2026-12-18";
+const fresh = () => spendFullPay(economy.newCareer({ profileId: "reel", createdAt: "2026-12-01T00:00:00Z", rngSeed: 4 }), DAY);
+const bout = (won) => ({ matchId: `reel-${won}`, mode: "quick-duel", table: "auto-battle", result: won ? "win" : "loss", rounds: 7, difficulty: "certified", promotions: 0, opponents: 1, event: "field-test", day: DAY, at: null });
 const payroll = (won, source, options) => economy.applyMatchResult(fresh(), timesheetReceipt(bout(won), source, options)).payroll;
 const WAYS = [["ladder-watched", "the stop's reel"], ["ladder-chain-watched", "the auto-continue chain"]];
 
@@ -61,7 +66,7 @@ test("each way files its own watched source with the reel's 1x seconds, and its 
 });
 
 test("the run's commendation counts its watched bouts by their pace, with the same factor as their reels", () => {
-  const run = (watchedPace, timesheetSource = "ladder-auto") => economy.applyFieldTestRun(fresh(), { runId: `r-${watchedPace}-${timesheetSource}`, floorsCleared: 4, passed: false, foughtShare: 0, watchedShare: 1, watchedPace, timesheetSource }).payroll;
+  const run = (watchedPace, timesheetSource = "ladder-auto") => economy.applyFieldTestRun(fresh(), { runId: `r-${watchedPace}-${timesheetSource}`, floorsCleared: 4, passed: false, foughtShare: 0, watchedShare: 1, watchedPace, timesheetSource, day: DAY }).payroll;
   const whole = run(1);
   const half = run(0.5);
   assert.equal(whole.merit, half.merit, "the same Merit paid");
@@ -78,6 +83,8 @@ test("the seeded reels spread like real reels, timed as the reel times itself", 
 });
 
 test("an hour of either way at 1x counts within 5% under an hour of the Ladder by hand; 2x and 4x count less; data = calibration", () => {
+  // Auto's everyday rate is the base earn rules (past full pay), so its calibration is measured on them alone.
+  const economy = loadEconomy({ packs: withoutFullPay(economyPacks) });
   const hand = sessionYield(economy, "ladder-hand").counted;
   for (const [way, label] of WAYS) {
     const source = way === "ladder-watched" ? "ladder-watched" : "auto-continue-watched";

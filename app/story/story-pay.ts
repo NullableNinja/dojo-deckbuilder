@@ -43,11 +43,11 @@ export function meritNote(pay: BoutMerit | undefined) {
 
 /**
  * The one line Story shows where the player picks Watch, its speed or Quick-file, while Story's Auto pays as by hand
- * (earnRules.autoPlay.handRateEvents): what it pays is the same, and only level progress counts the minutes watched.
- * Null if the rules ever give Story's Auto a lower rate.
+ * (earnRules.autoPlay.handRateEvents, and earnRules.fullPay: Story is bounded by its content, so its Auto always pays in
+ * full, level credit included). Null if the rules ever give Story's Auto a lower rate.
  */
 export function storyAutoPayLine(): string | null {
-  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Watching at normal speed counts in full. Speeding up or skipping counts the time you watched." : null;
+  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Watch at any speed or Quick-file: Auto pays the same as playing yourself, level credit included." : null;
 }
 
 /**

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createEconomy } from "../../engine/economy/collection.mjs";
 import { loadEconomyInputs } from "../../scripts/lib/economy-inputs.mjs";
+import { spendFullPay } from "../helpers/full-pay.mjs";
 import { CAREER_BACKUP_KEY, CAREER_KEY, createCareerStore, crc32, decodeCardSet, encodeCardSet, exportCode, parseCode } from "../../app/career/career.ts";
 
 // The economy as the app builds it: the fighters, the Second Printing's Boss Profiles and collectible cards, the series.
@@ -480,11 +481,14 @@ test("longer modes pay more, never less: an effort line on top of the result's o
   for (const mode of ["standard-clash", "tag-team", "dojo-drama"]) assert.ok(pay({ mode }).merit >= quick.merit, `${mode} pays at least a Quick Duel`);
 });
 
-test("an auto-battled bout pays only the result at the auto-battle share: no bonuses, no tickets, and no streak", () => {
+test("an auto-battled bout on full pay pays as by hand, Merit only; past the day's full pay, the result at the auto-battle share, with no bonuses or streak", () => {
   const table = packs.earnRules.tables.find((entry) => entry.id === "auto-battle");
   const event = { mode: "quick-duel", event: "field-test", difficulty: "certified" };
   const fought = economy.applyMatchResult(fresh(), receipt({ ...event, table: "vs-bots" })).payroll;
-  const paid = economy.applyMatchResult(fresh(), receipt({ ...event, table: "auto-battle", promotions: 3 }));
+  const onFullPay = economy.applyMatchResult(fresh(), receipt({ ...event, table: "auto-battle" })).payroll;
+  assert.equal(onFullPay.merit, fought.merit, "skipped, it earns what fighting it pays, from the Ladder's room");
+  assert.equal(onFullPay.tickets + onFullPay.stubs, 0, "but no tickets");
+  const paid = economy.applyMatchResult(spendFullPay(fresh(), receipt().day), receipt({ ...event, table: "auto-battle", promotions: 3 }));
   const auto = paid.payroll;
   assert.ok(auto.eligible && auto.merit > 0);
   assert.deepEqual(auto.lines.map((line) => line.id), ["win", "timesheet"], "no effort bonus, Belt promotions or first-win bonus; the Timesheet line names its source");

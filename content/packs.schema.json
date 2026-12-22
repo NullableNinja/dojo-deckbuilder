@@ -303,6 +303,7 @@
             "summary": { "type": "string" },
             "meritPerFloorCleared": { "type": "integer", "minimum": 0 },
             "ticketsNeedFoughtShare": { "type": "number", "minimum": 0, "maximum": 1 },
+            "ticketsCountWatched": { "type": "boolean", "description": "Full pay (earnRules.fullPay): the bouts Auto played while you watched count as fought for the Tickets." },
             "pass": { "$ref": "#/$defs/fieldTestGrant" },
             "firstPassWithFighter": { "$ref": "#/$defs/fieldTestGrant" }
           }
@@ -316,6 +317,7 @@
             "summary": { "type": "string" },
             "allAutoMeritShare": { "type": "number", "minimum": 0, "maximum": 1 },
             "ticketsNeedSelfShare": { "type": "number", "minimum": 0, "maximum": 1 },
+            "ticketsCountWatched": { "type": "boolean", "description": "Full pay (earnRules.fullPay): the turns Auto played while you watched count as yours for Tickets and Stubs (engine/economy/payroll.mjs autoPlayShare)." },
             "unwatchedEffortShare": { "type": "number", "minimum": 0, "maximum": 1, "description": "The share of its part of the effort bonus an Auto turn finished unwatched earns (engine/economy/effort.mjs effortAttendance)." },
             "handRateEvents": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }, "uniqueItems": true, "description": "Match event kinds whose Auto pays as by hand on every line; level progress still counts the time spent watching (engine/economy/effort.mjs autoPaysAsHand): Story Mode." },
             "handRateWatchedBySpeed": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }, "description": "The share of watched Auto that counts toward the level at each speed for handRateEvents matches (engine/economy/payroll.mjs controlShares)." }
@@ -329,6 +331,8 @@
           "properties": {
             "summary": { "type": "string" },
             "roomsSummary": { "type": "string", "description": "Why each source's daily room is the size it is (owner, Dec 17)." },
+            "watchedIsAttended": { "type": "boolean", "description": "Full pay (earnRules.fullPay): a reel watched to its end (a free source) is attended play, with its bonuses and Tickets." },
+            "unattendedBonuses": { "type": "boolean", "description": "Full pay (earnRules.fullPay): play without the player keeps the bonuses of its Merit (still Merit only, still charged to its room)." },
             "dailyMerit": { "type": "integer", "minimum": 0 },
             "carryDays": { "type": "integer", "minimum": 0 },
             "sources": {
@@ -370,6 +374,30 @@
             "watchedBySpeed": { "type": "object", "description": "The watched weight by the speed Auto was watched at (1x, 2x, 4x); a speed between listed ones uses the slower listed one.", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
             "handOffFullCreditShare": { "type": "number", "minimum": 0, "maximum": 1 },
             "watchedReelShare": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }, "description": "By free Timesheet source: a watched reel counts min(1, this x its watched seconds / its 1x seconds) toward the level. Tuned per way of watching over seeded reels and their real gaps, so an hour at 1x counts within 5% under an hour of the Ladder by hand (engine/economy/watched-source.mjs; scripts/measure/auto-pacing-measure.mjs watchedReelShareFor)." }
+          }
+        },
+        "fullPay": {
+          "type": "object",
+          "description": "Full pay for Auto (engine/economy/full-pay.mjs): `rules` is the hand-rate view of these earn rules that pays what Auto played, in the modes bounded by their content always and elsewhere within a daily allowance of hand-play hours; past it, Auto pays by the rules above.",
+          "required": ["summary", "hours", "handMeritPerHour", "boundedEvents", "rules"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "hours": { "type": "number", "exclusiveMinimum": 0, "description": "The daily allowance, in hours of hand play." },
+            "handMeritPerHour": { "type": "integer", "minimum": 1, "description": "An hour of hand play in Merit (scripts/measure/progression-measure.mjs)." },
+            "boundedEvents": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }, "uniqueItems": true, "description": "Match event kinds bounded by their content: their Auto always pays in full and draws no allowance." },
+            "rules": {
+              "type": "object",
+              "description": "Each section's keys replace the same section's keys above; `tables` gives a table's keys by its id.",
+              "additionalProperties": false,
+              "properties": {
+                "autoPlay": { "type": "object" },
+                "tables": { "type": "object", "additionalProperties": { "type": "object" } },
+                "clearance": { "type": "object" },
+                "timesheet": { "type": "object" },
+                "fieldTestRun": { "type": "object" }
+              }
+            }
           }
         },
         "paidTimeOff": {
