@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "84d7122121a8250b",
-          "landedHash": "9f33b5506fcd3041",
+          "bundleHash": "862d44b3b5e45d92",
+          "landedHash": "781e6dad14389aa2",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1831,6 +1831,7 @@
             "paper-fu:paper-fu-story-mode-v1",
             "paper-fu:paper-fu-story-mode-v1-backup",
             "paper-fu:paper-fu-story-play-v1",
+            "paper-fu:paper-fu-story-ringside-v1",
             "paper-fu:paper-fu-story-saga-v1",
             "paper-fu:paper-fu-temp-contract-v1",
             "paper-fu:paper-fu-theme",
@@ -1841,12 +1842,12 @@
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 79,
+          "records": 80,
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "25d9212bc5fe334b",
-          "landedHash": "ad48e1d375143824",
+          "bundleHash": "20ef2ca43366dd3b",
+          "landedHash": "7e0651124962d6e1",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1907,6 +1908,7 @@
             "paper-fu:paper-fu-story-mode-v1",
             "paper-fu:paper-fu-story-mode-v1-backup",
             "paper-fu:paper-fu-story-play-v1",
+            "paper-fu:paper-fu-story-ringside-v1",
             "paper-fu:paper-fu-story-saga-v1",
             "paper-fu:paper-fu-temp-contract-v1",
             "paper-fu:paper-fu-theme",
@@ -1916,7 +1918,7 @@
             "paper-fu:reminders-v1",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 67,
+          "records": 68,
           "transferIsLossless": true
         }
       },
