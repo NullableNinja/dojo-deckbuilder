@@ -55,7 +55,8 @@ const stopOf = (page) => page.evaluate(() => {
 async function focusName(page) {
   const lost = await page.evaluate(() => !document.activeElement || document.activeElement === document.body);
   if (lost) return null;
-  return (await page.locator(":focus").ariaSnapshot().catch(() => "")).split("\n")[0];
+  // Focus can move between the check and the snapshot: say so, rather than fail the whole path.
+  return (await page.locator(":focus").ariaSnapshot().catch((error) => `(focus moved: ${error.message.split("\n")[0]})`)).split("\n")[0];
 }
 
 /** Checks one stop's focus. */
