@@ -419,7 +419,7 @@
         "fact": "deskOpen",
         "is": true
       },
-      "waitText": "Open the Ascend desk to shop.",
+      "waitText": "Open the Upgrade desk to shop.",
       "advance": {
         "when": {
           "fact": "purchases",
@@ -490,7 +490,7 @@
       "id": "defend",
       "title": "Incoming!",
       "text": "The Dummy swings High. Block with High Guard: it adds its Guard to your DEF, you take 0, and it hits the Dummy for 1 on the way. Or press Take the hit and lose 1 HP. Either is fine.",
-      "brief": "Tap High Guard again to block, or Take the hit (1 HP).",
+      "brief": "Press Guard with High Guard, or Take the hit (1 HP).",
       "target": [
         {
           "tour": "incoming",
@@ -506,6 +506,9 @@
         },
         {
           "tour": "dock-use"
+        },
+        {
+          "tour": "dock-guard"
         },
         {
           "tour": "dock-decline"
