@@ -145,6 +145,9 @@
   .is-chain-split .chain-split__pane .bout-reel__controls .button { min-height: 44px; font-size: 12px; }
   .is-chain-split .chain-split__between { padding: 8px 12px 0; gap: 6px; }
   .is-chain-split .chain-split__between .field-versus img { width: 64px; height: 64px; }
+  /* No room for the total's line: the tape keeps its whole row (on phones it is read aloud only; between 861 and 1099px
+     it is on screen), so Stop, "Me next" and Log stay on one row of their own. */
+  .is-chain-split .chain-split__tape { grid-column: 1 / -1; }
   .is-chain-split .chain-split__total { display: none; }
   .is-chain-split .field-run-status__tally { display: revert; }
 }

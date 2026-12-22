@@ -23,6 +23,7 @@ test("one total on screen at a time, and the phone's pane gives up the line, not
     assert.match(block, /\.is-chain-split \.chain-split__total \{ display: none; \}/);
     assert.match(block, /\.is-chain-split \.field-run-status__tally \{ display: revert; \}/);
   }
+  assert.match(tight[1][1], /\.is-chain-split \.chain-split__tape \{ grid-column: 1 \/ -1; \}/, "landscape: the tape keeps its whole row, so the three controls share the next one (861-1099px shows the tape)");
   assert.match(css, /--chain-pane-h: clamp\(274px, calc\(100dvh - 532px\), 460px\)/, "22px from the pane, floor included: 274 + 532 = 296 + 510");
   const total = css.match(/\.chain-split__total \{([^}]*)\}/)[1] + css.match(/\.chain-split__total b \{([^}]*)\}/)[1];
   assert.match(total, /var\(--pf-brass-text\)/);
