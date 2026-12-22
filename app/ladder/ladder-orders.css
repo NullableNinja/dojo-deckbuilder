@@ -19,6 +19,9 @@
 .orders-option span { display: grid; gap: 2px; }
 .orders-option small { color: var(--pf-muted); font-size: 12.5px; }
 .orders-option:has(input:focus-visible) { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+/* A "Your call" switch (Ask me on boons): its state in words at the row's end, ink when on. */
+.orders-option--switch .orders-switch-state { margin-left: auto; color: var(--pf-muted); font: 800 12px/20px var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+.orders-option--switch:has(input:checked) .orders-switch-state { color: var(--pf-ink); }
 .orders-fixed { margin: 0; color: var(--pf-ink-soft); font-size: 14px; }
 .orders-always { display: grid; gap: 2px; margin: 0 0 4px; padding-left: 18px; color: var(--pf-ink-soft); font-size: 13.5px; }
 .orders-always small { color: var(--pf-muted); }
