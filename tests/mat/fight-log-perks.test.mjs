@@ -34,3 +34,10 @@ test("a Signature Move landing strikes the fighter's signature pose; an ordinary
   assert.equal(poseForMoment(1, { vfx: "attack", zone: "Mid", events: landed }), "strike-mid", "the other seat's strike is ordinary");
   assert.equal(poseForMoment(0, { vfx: "attack", zone: "Mid", events: [] }), "strike-mid");
 });
+
+test("Last Stand keeps its banner when Second Wind heals on the same hit (app/mat/mat-vfx.ts)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../../app/mat/mat-vfx.ts", import.meta.url), "utf8");
+  assert.match(source, /\.\.\.\(secondWind && !knockout && !lastStand \? \{ cue: `SECOND WIND/, "Second Wind steps aside for Last Stand");
+  assert.match(source, /\.\.\.\(lastStand \? \{ cue: "LAST STAND!", cueScale: 1\.55, announcement: secondWind \? `Last Stand\. Still standing at 1 HP, then Second Wind/, "and both are said");
+});
