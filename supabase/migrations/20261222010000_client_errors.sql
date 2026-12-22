@@ -1,7 +1,10 @@
 -- Migration 7 (NOT applied; the lead applies it). Crash reports (docs/decisions/crash/crash-reports.md): the browser
--- files a small, anonymous report of an error the game did not handle (app/platform/crash-reporter.ts). Safe to run again.
--- Clients may only INSERT, only the whitelisted columns, and only rows whose every field has the expected shape and
--- size. Nobody reads, changes or deletes a row through the API: the owner reads them in the SQL editor.
+-- files a small, anonymous report of an error the game did not handle (app/platform/crash-reporter.ts), and only for a
+-- player signed in to cloud save. Safe to run again.
+-- The database enforces all of it: only signed-in (not anonymous) players may INSERT, only the whitelisted columns,
+-- only rows whose every field has the expected shape and size, at most 20 an hour per player and 500 an hour in all.
+-- A report row never names its player: the per-player count lives in a separate table with no API access at all.
+-- Nobody reads, changes or deletes a row through the API: the owner reads them in the SQL editor.
 -- Automatic grants are off on this project, so every grant is written out.
 
 create table if not exists public.client_errors (
@@ -18,18 +21,38 @@ create table if not exists public.client_errors (
   install_id  uuid not null
 );
 create index if not exists client_errors_by_time on public.client_errors (created_at desc);
-create index if not exists client_errors_by_install on public.client_errors (install_id, created_at desc);
 
--- The server stamps the time, and one install files at most 20 reports an hour (the client sends at most 5 a session).
--- Security definer so the count can read the table that clients cannot; nobody can call it directly.
+-- How many reports each player filed in each clock hour: the only place a player id appears, never joined to a report.
+create table if not exists public.client_error_rate (
+  user_id  uuid not null,
+  hour     timestamptz not null,
+  reports  integer not null default 0 check (reports >= 0),
+  primary key (user_id, hour)
+);
+
+-- The server stamps the id and time, and caps the caller (20 an hour) and everyone (500 an hour). Security definer so
+-- it can count tables clients cannot touch; nobody can call it directly. One lock for all reports keeps the global
+-- count exact; reports are rare, so the wait is nothing.
 create or replace function public.check_client_error() returns trigger
 language plpgsql security definer set search_path = '' as $function$
+declare
+  me uuid := (select auth.uid());
+  this_hour timestamptz := date_trunc('hour', now());
+  mine integer;
 begin
+  if me is null or coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') <> 'false' then
+    raise exception 'paper_fu_client_error_not_signed_in' using errcode = '42501';
+  end if;
   new.id := gen_random_uuid();
   new.created_at := now();
-  perform pg_advisory_xact_lock(hashtextextended('paper_fu_client_errors:' || new.install_id::text, 0));
-  if (select count(*) from public.client_errors as filed
-      where filed.install_id = new.install_id and filed.created_at > now() - interval '1 hour') >= 20 then
+  perform pg_advisory_xact_lock(hashtextextended('paper_fu_client_errors', 0));
+  if (select count(*) from public.client_errors as filed where filed.created_at > now() - interval '1 hour') >= 500 then
+    raise exception 'paper_fu_client_error_rate_limited' using errcode = 'P0001';
+  end if;
+  insert into public.client_error_rate as rate (user_id, hour, reports) values (me, this_hour, 1)
+    on conflict (user_id, hour) do update set reports = rate.reports + 1
+    returning rate.reports into mine;
+  if mine > 20 then
     raise exception 'paper_fu_client_error_rate_limited' using errcode = 'P0001';
   end if;
   return new;
@@ -40,20 +63,30 @@ drop trigger if exists check_client_error on public.client_errors;
 create trigger check_client_error before insert on public.client_errors
   for each row execute function public.check_client_error();
 
--- Deny by default: row-level security on and forced, everything revoked, then INSERT of the listed columns only.
+-- Deny by default on both tables: row-level security on and forced, everything revoked from every API role.
 alter table public.client_errors enable row level security;
 alter table public.client_errors force row level security;
+alter table public.client_error_rate enable row level security;
+alter table public.client_error_rate force row level security;
 revoke all on table public.client_errors from public, anon, authenticated;
+revoke all on table public.client_error_rate from public, anon, authenticated;
+
+-- Then INSERT of the listed columns, for signed-in players only. anon gets nothing.
 grant insert (source, message, stack, route, build, browser, viewport, theme, install_id)
-  on table public.client_errors to anon, authenticated;
+  on table public.client_errors to authenticated;
 
 drop policy if exists "Anyone files a crash report" on public.client_errors;
-create policy "Anyone files a crash report" on public.client_errors
-  for insert to anon, authenticated
-  with check (octet_length(message) <= 2000 and octet_length(stack) <= 2048);
--- The rate check (a trigger, security definer) counts this install's recent reports. Row-level security is forced, so
--- the role running this script needs its own read policy where it does not bypass it. It names only that role.
+drop policy if exists "Signed-in players file crash reports" on public.client_errors;
+create policy "Signed-in players file crash reports" on public.client_errors
+  for insert to authenticated
+  with check ((select auth.uid()) is not null and octet_length(message) <= 2000 and octet_length(stack) <= 2048);
+
+-- The check (a trigger, security definer) counts recent reports and keeps the per-player counts. Row-level security is
+-- forced, so the role running this script needs its own policies where it does not bypass it. They name only that role.
 drop policy if exists "crash check counts reports" on public.client_errors;
 create policy "crash check counts reports" on public.client_errors
   for select to current_user using (true);
--- No API role has a SELECT, UPDATE or DELETE grant or policy: clients can never read or change a report.
+drop policy if exists "crash check keeps counts" on public.client_error_rate;
+create policy "crash check keeps counts" on public.client_error_rate
+  for all to current_user using (true) with check (true);
+-- No API role has a SELECT, UPDATE or DELETE grant or policy on either table: clients can never read or change them.

@@ -1,9 +1,11 @@
-// Crash reports (docs/decisions/crash/crash-reports.md), loaded on the first crash (app/platform/crash-capture.ts):
-// an error the page did not handle is sent, once, to the
-// client_errors table through the same public Data API the cloud save uses (app/platform/cloud-supabase.ts), with the
-// public key only, and only while the player is signed in to cloud save. At most five reports leave a tab's session, each distinct message and stack once. Nothing here may
-// ever throw: a reporter that fails names the failure (softFailure) and the game carries on.
+// Crash reports (docs/decisions/crash/crash-reports.md), loaded on the first crash (app/platform/crash-capture.ts): an
+// error the page did not handle is sent, once, to the client_errors table through the same Data API the cloud save uses
+// (app/platform/cloud-supabase.ts), only while the player is signed in to cloud save, with their session token (the
+// database checks it and caps each player). The report itself carries no account id, e-mail or token. At most five
+// reports leave a tab's session, each distinct message and stack once. Nothing here may ever throw: a reporter that
+// fails names the failure (softFailure) and the game carries on.
 import { cloudConfig, type CloudConfig } from "./cloud-config.ts";
+import { cloudAccessToken } from "./cloud-runtime.ts";
 import { crashReportsLeaveDevice } from "./crash-capture.ts";
 import { crashPayloadOf, type CrashContext, type CrashPayload, type CrashSource } from "./crash-payload.ts";
 import { saveKey, saveStorage, visitStorage, type StorageBackend } from "./save-store.ts";
@@ -82,12 +84,17 @@ export function createCrashReporter(deps: CrashReporterDeps) {
   };
 }
 
-/** One POST to the Data API with the public key; `return=minimal`, so the table needs no read grant. */
-export function sendToCloud(config: CloudConfig, fetcher: typeof fetch) {
+/**
+ * One POST to the Data API as the signed-in player (the database accepts reports from signed-in players only and caps
+ * each one; the row itself carries no account id). `return=minimal`, so the table needs no read grant.
+ */
+export function sendToCloud(config: CloudConfig, fetcher: typeof fetch, accessToken: () => Promise<string | null>) {
   return async (payload: CrashPayload) => {
+    const token = await accessToken();
+    if (!token) throw new Error("crash report not sent: signed out");
     const response = await fetcher(`${config.url}/rest/v1/client_errors`, {
       method: "POST",
-      headers: { apikey: config.anonKey, Authorization: `Bearer ${config.anonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      headers: { apikey: config.anonKey, Authorization: `Bearer ${token}`, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify(payload),
       credentials: "omit", cache: "no-store", redirect: "error", keepalive: true,
     });
@@ -115,6 +122,6 @@ const pageContext = (): Omit<CrashContext, "installId"> => ({
  * development, the offline package, a build without Supabase or signed out: then nothing is counted or kept either).
  */
 export const reportCrash = createCrashReporter({
-  send: cloudConfig ? sendToCloud(cloudConfig, (...args) => window.fetch(...args)) : () => Promise.resolve(),
+  send: cloudConfig ? sendToCloud(cloudConfig, (...args) => window.fetch(...args), cloudAccessToken) : () => Promise.resolve(),
   visit: visitStorage, local: saveStorage, context: pageContext, randomId, mayLeaveDevice: crashReportsLeaveDevice,
 });

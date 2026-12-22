@@ -143,34 +143,20 @@ test("cross-origin 'Script error.' and empty errors are not sent", () => {
   assert.equal(sent.length, 0);
 });
 
-test("the report goes to the Data API with the public key only, return=minimal, no cookies", async () => {
+test("the report goes to the Data API as the signed-in player: their token, return=minimal, no cookies; signed out, no request", async () => {
   const calls = [];
   const config = { url: "https://example-project.supabase.co", anonKey: "sb_publishable_example_key_0123456789", host: "example-project.supabase.co", redirectUrl: null, providers: [] };
-  const send = sendToCloud(config, async (url, init) => { calls.push({ url, init }); return { ok: true, status: 201 }; });
-  await send({ message: "x" });
+  const fetcher = async (url, init) => { calls.push({ url, init }); return { ok: true, status: 201 }; };
+  await sendToCloud(config, fetcher, async () => "player-access-token")({ message: "x" });
   assert.equal(calls[0].url, "https://example-project.supabase.co/rest/v1/client_errors");
+  assert.equal(calls[0].init.headers.Authorization, "Bearer player-access-token", "the database only accepts signed-in players");
+  assert.equal(calls[0].init.headers.apikey, config.anonKey);
   assert.equal(calls[0].init.headers.Prefer, "return=minimal");
-  assert.equal(calls[0].init.headers.Authorization, `Bearer ${config.anonKey}`);
   assert.equal(calls[0].init.credentials, "omit");
-  await assert.rejects(sendToCloud(config, async () => ({ ok: false, status: 429 }))({}), /429/);
-});
-
-const sql = readFileSync(new URL("../../supabase/migrations/20261222010000_client_errors.sql", import.meta.url), "utf8");
-test("the migration: RLS on and forced, INSERT of whitelisted columns only, no client read or change, size checks", () => {
-  assert.match(sql, /alter table public\.client_errors enable row level security/);
-  assert.match(sql, /alter table public\.client_errors force row level security/);
-  assert.match(sql, /revoke all on table public\.client_errors from public, anon, authenticated/);
-  const grants = [...sql.matchAll(/^grant ([^;]+);/gm)].map((match) => match[1].replace(/\s+/g, " "));
-  assert.deepEqual(grants, ["insert (source, message, stack, route, build, browser, viewport, theme, install_id) on table public.client_errors to anon, authenticated"]);
-  assert.doesNotMatch(sql, /grant (select|update|delete|all)/i);
-  assert.doesNotMatch(sql, /service_role/);
-  const clientPolicies = [...sql.matchAll(/create policy "[^"]+" on public\.client_errors\s+for (\w+) to ([^\n]+)/g)].map((match) => `${match[1]} ${match[2].trim()}`);
-  assert.deepEqual(clientPolicies, ["insert anon, authenticated", "select current_user using (true);"]);
-  assert.match(sql, /octet_length\(stack\) <= 2048/);
-  assert.match(sql, /char_length\(message\) between 1 and 500/);
-  assert.match(sql, /new\.created_at := now\(\)/, "the server stamps the time");
-  assert.match(sql, /security definer set search_path = ''/);
-  assert.match(sql, /revoke all on function public\.check_client_error\(\) from public, anon, authenticated/);
+  assert.ok(!calls[0].init.body.includes("player-access-token"), "the token never goes into the report");
+  await assert.rejects(sendToCloud(config, fetcher, async () => null)({}), /signed out/);
+  assert.equal(calls.length, 1, "signed out: no request at all");
+  await assert.rejects(sendToCloud(config, async () => ({ ok: false, status: 429 }), async () => "t")({}), /429/);
 });
 
 test("the shell listener ignores resource-load errors and never throws, even with no browser around it", async () => {
@@ -187,9 +173,53 @@ test("the shell listener ignores resource-load errors and never throws, even wit
 });
 
 const retention = readFileSync(new URL("../../supabase/migrations/20261222020000_client_errors_retention.sql", import.meta.url), "utf8");
-test("retention: a separate migration schedules a daily delete of reports older than 30 days, and nothing else", () => {
-  assert.match(retention, /cron\.schedule\(\s*'paper-fu-client-errors-retention'/);
-  assert.match(retention, /delete from public\.client_errors where created_at < now\(\) - interval '30 days'/);
-  assert.doesNotMatch(retention, /^\s*(grant|revoke|alter|create)\b/im, "no statement but the schedule");
-  assert.doesNotMatch(retention, /service_role/);
+const retentionStatements = retention.replace(/^--.*$/gm, "");
+test("retention: a daily job deletes reports after 30 days and counts after 1 day, with a delete policy for the job's role on both tables", () => {
+  assert.match(retentionStatements, /cron\.schedule\(\s*'paper-fu-client-errors-retention'/);
+  assert.match(retentionStatements, /delete from public\.client_errors where created_at < now\(\) - interval '30 days'/);
+  assert.match(retentionStatements, /delete from public\.client_error_rate where hour < now\(\) - interval '1 day'/);
+  // Row-level security is forced: without these the job's DELETE would match nothing and report no error.
+  const policies = [...retentionStatements.matchAll(/create policy "[^"]+" on public\.(\w+)\s+for (\w+) to (\w+) using \(true\)/g)].map((match) => `${match[1]} ${match[2]} ${match[3]}`);
+  assert.deepEqual(policies, ["client_errors delete current_user", "client_error_rate delete current_user"]);
+  assert.ok(retentionStatements.indexOf("create policy") < retentionStatements.indexOf("cron.schedule"), "the policies exist before the job");
+  assert.doesNotMatch(retentionStatements, /^\s*(grant|revoke|alter)\b/im);
+  assert.doesNotMatch(retentionStatements, /service_role|\bto (anon|authenticated)\b/);
+});
+
+const sql = readFileSync(new URL("../../supabase/migrations/20261222010000_client_errors.sql", import.meta.url), "utf8");
+const statements = sql.replace(/^--.*$/gm, "");
+test("the migration: RLS forced on both tables, INSERT of whitelisted columns for signed-in players only, nothing for anon", () => {
+  for (const table of ["client_errors", "client_error_rate"]) {
+    assert.match(statements, new RegExp(`alter table public\\.${table} enable row level security`));
+    assert.match(statements, new RegExp(`alter table public\\.${table} force row level security`));
+    assert.match(statements, new RegExp(`revoke all on table public\\.${table} from public, anon, authenticated`));
+  }
+  const grants = [...statements.matchAll(/^grant ([^;]+);/gm)].map((match) => match[1].replace(/\s+/g, " "));
+  assert.deepEqual(grants, ["insert (source, message, stack, route, build, browser, viewport, theme, install_id) on table public.client_errors to authenticated"]);
+  assert.doesNotMatch(statements, /\bto anon\b|\bto public\b/i, "anon is only ever revoked");
+  assert.doesNotMatch(statements, /grant (select|update|delete|all)/i);
+  assert.doesNotMatch(statements, /service_role/);
+  const policies = [...statements.matchAll(/create policy "[^"]+" on public\.(\w+)\s+for (\w+) to (\w+)/g)].map((match) => `${match[1]} ${match[2]} ${match[3]}`);
+  assert.deepEqual(policies, ["client_errors insert authenticated", "client_errors select current_user", "client_error_rate all current_user"]);
+  assert.match(statements, /for insert to authenticated\s+with check \(\(select auth\.uid\(\)\) is not null and octet_length\(message\) <= 2000 and octet_length\(stack\) <= 2048\)/);
+  assert.match(statements, /char_length\(message\) between 1 and 500/);
+});
+
+test("the migration: the server checks the caller, stamps the time and caps each player (20/hour) and everyone (500/hour)", () => {
+  const check = statements.match(/function public\.check_client_error\(\)[\s\S]*?end \$function\$;/)[0];
+  assert.match(check, /security definer set search_path = ''/);
+  assert.match(check, /me is null or coalesce\(\(select auth\.jwt\(\)\) ->> 'is_anonymous', 'false'\) <> 'false'/, "signed in, and not an anonymous sign-in");
+  assert.match(check, /new\.created_at := now\(\)/);
+  assert.match(check, />= 500 then/);
+  assert.match(check, /insert into public\.client_error_rate[\s\S]*values \(me, this_hour, 1\)/);
+  assert.match(check, /mine > 20 then/);
+  assert.ok(check.indexOf("pg_advisory_xact_lock") < check.indexOf(">= 500"), "the global count is taken under the lock");
+  assert.match(statements, /revoke all on function public\.check_client_error\(\) from public, anon, authenticated/);
+});
+
+test("a report row never names its player: no user id, e-mail or hash column; only the count table holds a player id", () => {
+  const reportColumns = statements.match(/create table if not exists public\.client_errors \(([\s\S]*?)\n\);/)[1];
+  const names = [...reportColumns.matchAll(/^\s+(\w+)\s/gm)].map((match) => match[1]);
+  assert.deepEqual(names, ["id", "created_at", "source", "message", "stack", "route", "build", "browser", "viewport", "theme", "install_id"]);
+  assert.ok(names.every((name) => !/user|^uid|email|hash/i.test(name)));
 });

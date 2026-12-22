@@ -14,8 +14,8 @@ Only a player signed in to cloud save sends reports: they have already opted int
 "Nothing leaves this device until you sign in" stays true word for word. Signed out, a crash still shows the memo, and
 nothing is sent, counted or kept (no install id is made, the reporter is not even downloaded). The signed-in account
 panel says so: "Signed in, the game also sends anonymous crash reports (no email or account details) so we can fix
-errors." The report still goes with the public key, never the player's token, so a row is not tied to an account.
-"Signed in" is the same check the cloud runtime uses: a kept session record on this device.
+errors." "Signed in" on the device is the same check the cloud runtime uses (a kept session record); the database
+then checks it again on every report (server-side enforcement of signed-in sending and rate limits, below).
 
 ## What is captured
 
@@ -60,16 +60,18 @@ thrown that are not errors are described by type only, never serialised.
 
 At most 5 reports per tab session, and each distinct crash (FNV-1a of message and stack) once, from any source. The
 count and the fingerprints live in session storage (`paper-fu:crash-reports-sent-v1`), so a crash that reloads the tab
-in a loop still stops at five. If storage is blocked the cap is kept in memory for the page. The database adds its own
-cap: one install id files at most 20 reports an hour.
+in a loop still stops at five. If storage is blocked the cap is kept in memory for the page. The database enforces its
+own limits (below): 20 reports an hour per signed-in player and 500 an hour in all.
 
 ## Sending
 
 The same small fetch contract as the cloud save (`app/platform/cloud-supabase.ts`): one POST to
-`/rest/v1/client_errors` with the public (anon) key, `Prefer: return=minimal` (so the table needs no read grant),
-`credentials: "omit"`, `keepalive`. Only production website builds with cloud settings send, and only for a signed-in player;
-development, the offline package, builds without Supabase and signed-out players send nothing. The service_role key is never used or needed. The site's
-Content-Security-Policy already allows the project host.
+`/rest/v1/client_errors` as the signed-in player, with the session's access token (`cloudAccessToken`, the getter the
+community rows use, refreshed when due) and the public key as `apikey`, `Prefer: return=minimal` (so the table needs
+no read grant), `credentials: "omit"`, `keepalive`. Signed out, or with no fresh token, no request is made. Only
+production website builds with cloud settings send; development, the offline package, builds without Supabase and
+signed-out players send nothing. The service_role key is never used or needed. The site's Content-Security-Policy
+already allows the project host. The token authorises the request; it is never part of the report.
 
 ## Never throws
 
@@ -77,17 +79,28 @@ Every step is inside a `try`; a failure is named with `softFailure` (`crash-repo
 `crash-report-install-id`, `crash-report-sent-record`) and the game carries on. Tests feed it a failing send, a failing
 context, a failing id source, blocked storage and odd thrown values.
 
-## The table
+## The table (server-side enforcement of signed-in sending and rate limits)
 
-Row-level security enabled and forced; everything revoked from `public`, `anon` and `authenticated`; then an explicit
-`grant insert (source, message, stack, route, build, browser, viewport, theme, install_id)` to `anon, authenticated`
-(automatic grants are off on this project). The insert policy and the column CHECKs bound every size and shape; a
-`before insert` trigger (security definer, `search_path = ''`, not callable) stamps `id` and `created_at` and applies the
-hourly cap. No client has a SELECT, UPDATE or DELETE grant or policy. The owner reads reports in the SQL editor.
+`public.client_errors` holds the reports; `public.client_error_rate (user_id, hour, reports)` holds how many reports
+each player filed in each clock hour. A report row has no user id, e-mail or hash: the count table is the only place a
+player id appears, it is never joined to a report, and retention clears it after a day.
 
-Verified on a scratch Postgres 16 with non-superuser roles: inserts as `anon` and `authenticated` land; reading,
-updating and deleting are refused; a client-chosen `created_at`, an oversized stack and a route with a query are
-refused; the 21st report in an hour from one install is refused; the script runs twice cleanly.
+- Row-level security enabled and forced on both; everything revoked from `public`, `anon` and `authenticated`.
+- `authenticated` gets an explicit `grant insert (source, message, stack, route, build, browser, viewport, theme,
+  install_id)` on `client_errors` and nothing else; `anon` gets nothing on either table (automatic grants are off on
+  this project). The insert policy is `to authenticated with check (auth.uid() is not null ...)` plus the size bounds.
+- Column CHECKs bound every size and shape.
+- A `before insert` trigger (security definer, `search_path = ''`, not callable) refuses a missing caller and anonymous
+  sign-ins, stamps `id` and `created_at`, and under one advisory lock refuses the report past 500 in the last hour
+  overall or past 20 in this clock hour for the caller (counted in `client_error_rate`).
+- No client has a SELECT, UPDATE or DELETE grant or policy on either table. The owner reads reports in the SQL editor.
+
+Verified on a scratch Postgres 16 (non-superuser owner, no automatic grants, `auth.uid()` and `auth.jwt()` stubbed from
+request claims, `cron.schedule` stubbed to record the job): `anon` is refused with or without claims; `authenticated`
+with no user id and anonymous sign-ins are refused; a signed-in insert lands; reading, updating and deleting either table
+is refused, as are writing the count table, a client-set `created_at`, an oversized stack and calling the trigger
+function; the 21st report in an hour from one player is refused while another player's lands; the 501st report in an
+hour overall is refused; both scripts run twice cleanly.
 
 ## Not done here
 
@@ -96,6 +109,9 @@ refused; the 21st report in an hour from one install is refused; the script runs
 ## Retention
 
 Migration 8 (`supabase/migrations/20261222020000_client_errors_retention.sql`, separate, not applied) schedules a daily
-pg_cron job, `paper-fu-client-errors-retention` at 04:23 UTC, that deletes reports older than 30 days. It needs the
-pg_cron extension switched on first (Database, Extensions). Running it again replaces the job. The delete statement was
-checked on the scratch Postgres; the schedule itself was not (no pg_cron there).
+pg_cron job, `paper-fu-client-errors-retention` at 04:23 UTC, that deletes reports older than 30 days and hourly counts
+older than 1 day. It needs the pg_cron extension switched on first (Database, Extensions). Running it again replaces
+the job. Row-level security is forced on both tables, so the migration first gives the job's role (the role running the
+script, `current_user`) a delete policy on each; without them the job's DELETE would match nothing and report no error.
+On the scratch database, the recorded job run as that role deleted the aged reports and counts, and with the report
+policy dropped the same DELETE matched 0 rows. pg_cron itself was not available there.
