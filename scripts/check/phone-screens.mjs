@@ -152,6 +152,46 @@ async function checkFriendWays(browser, base, failures) {
 }
 
 /**
+ * Fight a Friend's desk and a code (#play/friend and #play/friend/<code>) are one page but two history entries: each is
+ * its own screen body with its own scroll memory (the PfScreen is keyed by the address). Upright 360x640: the desk
+ * scrolled 400px, an invite opened as a code shows its heading at the top of the body, and Back finds the desk at 400px.
+ */
+async function checkFriendCodeScroll(browser, base, failures) {
+  const open = async () => {
+    const context = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    await page.goto(base + "#play/friend");
+    await page.waitForSelector(".pf-screen-head .friend-ways");
+    await page.waitForTimeout(700);
+    return { context, page };
+  };
+  const host = await open();
+  await host.page.getByRole("tab", { name: "By link" }).click();
+  await host.page.locator(".pf-screen-action button", { hasText: "Write the invite" }).click();
+  await host.page.waitForSelector(".friend-postcard-link input");
+  const code = (await host.page.inputValue(".friend-postcard-link input")).split("#play/friend/")[1];
+  await host.context.close();
+  const { context, page } = await open();
+  const where = "360x640 #play/friend";
+  await page.evaluate(() => { document.querySelector(".pf-screen-body").scrollTop = 400; });
+  await page.waitForTimeout(400);
+  const desk = await page.evaluate(() => document.querySelector(".pf-screen-body").scrollTop);
+  await page.evaluate((invite) => { location.hash = `#play/friend/${invite}`; }, code);
+  await page.waitForSelector("#challenge-title");
+  await page.waitForTimeout(700);
+  const opened = await page.evaluate(() => { const heading = document.querySelector("#challenge-title").getBoundingClientRect(), body = document.querySelector(".pf-screen-body"); return { scroll: Math.round(body.scrollTop), inView: heading.top >= body.getBoundingClientRect().top - 1 && heading.bottom <= body.getBoundingClientRect().bottom }; });
+  if (!opened.inView || opened.scroll > 8) failures.push(`${where}: an invite opened from the scrolled desk starts ${opened.scroll}px down, its heading out of view`);
+  await page.goBack();
+  await page.waitForSelector(".pf-screen-head .friend-ways");
+  await page.waitForTimeout(900);
+  const back = await page.evaluate(() => Math.round(document.querySelector(".pf-screen-body").scrollTop));
+  if (Math.abs(back - desk) > 4) failures.push(`${where}: Back from an invite finds the desk at ${back}px, not where it was (${desk}px)`);
+  await context.close();
+  return 1;
+}
+
+/**
  * A Story run in progress is an app screen on a phone held upright (mobile app-feel #1): the page does not scroll, the
  * head is short, the dock ends above the bar, and a sheet over the map (a space's card here) leaves the peg's square in
  * view above it (app/story/story-board.tsx usePegAboveSheets). Returns how many board views it checked.
@@ -337,6 +377,7 @@ export async function checkPhoneScreens(browser, base, failures) {
   checked += await checkStoryBoard(browser, base, failures);
   checked += await checkStoryPicker(browser, base, failures);
   checked += await checkFriendWays(browser, base, failures);
+  checked += await checkFriendCodeScroll(browser, base, failures);
   return checked;
 }
 

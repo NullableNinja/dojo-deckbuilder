@@ -315,9 +315,11 @@ export default function FriendsPage({ code }: { code?: string }) {
   }, [code]); // eslint-disable-line react-hooks/exhaustive-deps
   const intro = useMemo(() => "Play a friend on this device, or by link from anywhere. No accounts, no server: the whole match travels in the link.", []);
   // Upright phones: one screen (friends-screen.tsx), its head and action rows hosts the desk's pieces portal into.
+  // Keyed by the address: the desk and each code are their own history entry, so each gets its own body and its own
+  // scroll memory (Back to the desk finds its place; a challenge opens at its top).
   const { screen, slots, setHead, setAction } = useFriendScreenSlots();
   return <main className={`page-shell shell friends-page${screen ? " is-screen" : ""}`} aria-labelledby="friends-title">
-    <FriendScreenProvider value={slots}><PfScreen head={screen ? <div ref={setHead} className="friend-screen-head" /> : undefined} action={screen ? <div ref={setAction} className="friend-screen-action" /> : undefined}>
+    <FriendScreenProvider value={slots}><PfScreen key={code ?? "desk"} head={screen ? <div ref={setHead} className="friend-screen-head" /> : undefined} action={screen ? <div ref={setAction} className="friend-screen-action" /> : undefined}>
     <header className="page-hero"><div><span className="eyebrow">Friendly bouts · no payroll, all glory</span><h1 id="friends-title">Fight a friend</h1><HeroIntro>{intro}</HeroIntro></div>{code && <button type="button" className="button ghost" onClick={() => navigate({ page: "duel" })}>Friends desk</button>}</header>
     {state?.kind === "loading" && <p className="replay-quiet">Opening the envelope…</p>}
     {state?.kind === "bad" && <p className="replay-error" role="alert">This postcard can't be opened. The link may be cut short or changed, or come from a different version of the rules.</p>}
