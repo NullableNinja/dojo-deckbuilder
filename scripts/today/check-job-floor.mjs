@@ -8,10 +8,14 @@
 //   npm run jobs:floor -- --shrink      also remove the cleared contracts from the known list (never adds one)
 //   npm run jobs:floor -- --rates       print every contract's rate, not only the failures
 import { readFileSync, writeFileSync } from "node:fs";
+import { mergeById } from "../../engine/content/drop-ins.mjs";
+import { readDropIns } from "../drop-ins/read.mjs";
 import { floorWorkers, playOnWorkers } from "../lib/worker-jobs.mjs";
 import { compareKnown, contractRates, floorFailures, floorJobs, KNOWN_FILE, readKnown } from "./job-floor.mjs";
 
 const board = (root) => JSON.parse(readFileSync(`${root}/content/job-board.json`, "utf8"));
+/** The contracts players receive: the board file's plus every one dropped in content/additions/job-board/ (as app/today/job-board.ts merges them). */
+export const boardContracts = (root = ".") => mergeById(board(root).contracts, readDropIns("job-board"));
 
 /** Plays every contract's bouts and returns its rate (`contracts`: the board's, or retunes being tried). */
 export async function measureContracts(contracts, workers = floorWorkers()) {
@@ -24,8 +28,8 @@ export async function measureContracts(contracts, workers = floorWorkers()) {
 /** Runs the check: each contract's rate, the failures, the ratchet's verdict, and how long it took. */
 export async function runJobFloorCheck({ workers = floorWorkers(), root = "." } = {}) {
   const started = Date.now();
-  const { contracts, autoFloors } = board(root);
-  const rates = await measureContracts(contracts, workers);
+  const { autoFloors } = board(root);
+  const rates = await measureContracts(boardContracts(root), workers);
   const failures = floorFailures(rates, autoFloors);
   return { ...compareKnown(failures, readKnown(root)), rates, failures, workers, minutes: (Date.now() - started) / 60000 };
 }

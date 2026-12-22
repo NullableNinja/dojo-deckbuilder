@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { boardContracts } from "../../scripts/today/check-job-floor.mjs";
 import { compareKnown, contractRates, FLOOR_DAYS, FLOOR_FIGHTERS, floorFailures, floorJobs, KNOWN_FILE } from "../../scripts/today/job-floor.mjs";
 
 const board = JSON.parse(readFileSync("content/job-board.json", "utf8"));
@@ -35,7 +36,9 @@ test("a contract under its tier's floor fails; a tier with no floor is not check
 test("the board holds the adopted floors, and the known list names real contracts once", () => {
   assert.deepEqual(board.autoFloors, { routine: 0.85, standard: 0.7, hazardous: 0.4 });
   assert.deepEqual(Object.keys(board.autoFloors), Object.keys(board.tiers), "a floor for every tier");
-  const ids = new Set(board.contracts.map((contract) => contract.id));
+  const contracts = boardContracts();
+  assert.ok(contracts.length > board.contracts.length, "the drop-ins in content/additions/job-board/ are checked too (Codex on #507)");
+  const ids = new Set(contracts.map((contract) => contract.id));
   const known = JSON.parse(readFileSync(KNOWN_FILE, "utf8")).contracts;
   for (const id of known) assert.ok(ids.has(id), `${id}: a contract on the board`);
   assert.equal(new Set(known).size, known.length, "no contract twice");
