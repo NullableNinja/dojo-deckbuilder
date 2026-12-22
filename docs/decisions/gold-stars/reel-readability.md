@@ -25,12 +25,13 @@ that window.
 
 | ID | Decision | Why |
 |---|---|---|
-| GS-49 | **The number stays for a floor, past the next beat.** A damage number stays on stage at least 520 ms after it lands (`POP_KEPT_MS`), even once the next beat has started; a new number on the same fighter replaces it at once. Nothing waits for it: no beat, reel or Auto-continue chain is any longer. | Readable without adding time; overlapping the next beat is allowed, delaying it is not. |
+| GS-49 | **The number stays for a floor, past the next beat.** A damage number stays on stage at least 520 ms after it lands (`POP_KEPT_MS`), each for its own floor, even once the next beat has started. When two are up on one fighter at once, the older is lifted above the newer (about one and a half lines), so it never hides it. Nothing waits for a number: no beat, reel or Auto-continue chain is any longer. | Readable without adding time; overlapping the next beat is allowed, delaying it is not, and the newer hit must stay legible (lead). |
 | GS-50 | **Its pop scales with speed, with a floor.** The pop plays in 0.9 s divided by the playback rate, never shorter than 420 ms (`POP_SHORTEST_MS`), in the reels and the pop-up alike. That is about 330 ms readable at 4x by its keyframes. | The 180 ms floor, with room. |
 | GS-51 | **The ordinary hit-stop scales with speed** (70 ms divided by the rate), as the finishing blow's does (GS-44). Beat lengths are unchanged; only where the freeze sits inside the beat moves. | At 4x a fixed 70 ms was half the window a number had. |
 | GS-52 | **Reduced motion.** With motion off the number is drawn still, with no pop, for the same floor; there is no lunge, as before, and the caption says who hit whom. | The project rule; the floor helps a still number just as much. |
 
-**After** (this change, same probe): Ladder 4x readable 183 to 299 ms (median 233, none unreadable); Ladder 2x 266 to
-333 ms; Ladder 1x 449 to 666 ms (as before); 4x with reduced motion 299 to 533 ms, drawn still. Story Ringside draws
+**After** (this change, same probe, counting every number on stage): Ladder 4x, three reels, 20 strikes: readable 249 to
+283 ms (median 266-283), none missed; Ladder 2x 299 to 333 ms; Ladder 1x 449 to 666 ms (as before); 4x with reduced
+motion 299 to 533 ms, drawn still. The lead's floors were 180 ms at 4x and 220 ms at 2x. Story Ringside draws
 the same dialog and stylesheet; its "after" run was not repeated because the board driver's path to a watched fight is
 not deterministic.

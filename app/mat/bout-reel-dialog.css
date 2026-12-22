@@ -105,6 +105,8 @@
 /* At speed a damage number plays faster, never shorter than --pop-shortest (app/mat/impact.ts), so it can be read at 4x
    (docs/decisions/gold-stars/reel-readability.md); it may run on into the next beat, which it never holds up. */
 .bout-reel .reel-pop { animation-duration: max(calc(.9s / var(--reel-speed, 1)), var(--pop-shortest, .42s)); }
+/* Two numbers on one fighter at once (a kept one and a new one): the older is lifted above the newer, never over it. */
+.reel-pop { margin-top: calc(var(--pop-lift, 0) * -1.6em); }
 
 /* Talk (Instant Replay): the fighters' speech balloons over their standees, and the announcers' press-box bubbles
    across the top of the stage. Paper and ink tokens, so both themes are covered; they only fade in, and not at all

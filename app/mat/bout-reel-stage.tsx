@@ -35,20 +35,20 @@ const MOST_NOTES = 3;
 type Pop = { key: number | string; blocked: boolean; words: string; scale: number };
 
 /**
- * The damage number on stage: the one landing now, or the last one for at least POP_KEPT_MS after it landed, so at 2x and
- * 4x it is still there to read when the next beat starts (it overlaps that beat; it never holds it up).
+ * The damage numbers on stage: the one landing now, and any earlier one for at least POP_KEPT_MS after it landed, so at
+ * 2x and 4x a number is still there to read when the next beat starts (it overlaps that beat; it never holds it up).
+ * Oldest first; when two overlap on one fighter the older is lifted above the newer, so it never hides it.
  */
-function useKeptPop(pop: Pop | null) {
-  const [kept, setKept] = useState<Pop | null>(null);
-  const timer = useRef<number | undefined>(undefined);
+function useKeptPops(pop: Pop | null) {
+  const [kept, setKept] = useState<Pop[]>([]);
+  const timers = useRef<number[]>([]);
   useEffect(() => {
     if (!pop) return;
-    setKept(pop);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setKept((now) => (now?.key === pop.key ? null : now)), POP_KEPT_MS);
+    setKept((now) => [...now.filter((entry) => entry.key !== pop.key), pop]);
+    timers.current.push(window.setTimeout(() => setKept((now) => now.filter((entry) => entry.key !== pop.key)), POP_KEPT_MS));
   }, [pop?.key]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  return pop ?? kept;
+  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  return pop && !kept.some((entry) => entry.key === pop.key) ? [...kept, pop] : kept;
 }
 
 /** The HP bar's band: low at a quarter, mid at a half. */
@@ -80,7 +80,7 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
   const statuses = arena?.effects.map(({ name, id, stacks }) => `${name ?? id}, ${stacks} ${stacks === 1 ? "stack" : "stacks"}`) ?? [];
   if (arena?.reimburse) statuses.push("Reimburse");
   const share = Math.max(0, Math.min(1, hp / Math.max(1, fighter.maxHp)));
-  const pop = useKeptPop(struck ? { key: beatKey, blocked: struck.blocked, words: struck.blocked ? "Blocked" : struck.damage > 0 ? `−${struck.damage}` : "Miss", scale: impactOf(struck.damage, fighter.maxHp).scale } : null);
+  const pops = useKeptPops(struck ? { key: beatKey, blocked: struck.blocked, words: struck.blocked ? "Blocked" : struck.damage > 0 ? `−${struck.damage}` : "Miss", scale: impactOf(struck.damage, fighter.maxHp).scale } : null);
   // What rode in on this beat for this fighter (a status, a Belt): a few chips, the rest counted (app/mat/reel-fold.ts).
   const notes = notesFor(beat, which);
   const belts = notes.filter((note) => note.belt), others = notes.filter((note) => !note.belt);
@@ -101,7 +101,7 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
     <div className="reel-standee">
       <img src={sprite.url} alt="" draggable={false} {...facingProps(sprite.url)} className={sprite.source === "portrait" ? "is-portrait" : ""} />
       {statusDecor && <span className={`reel-standee-status fx-compact ${statusDecor.className}`}>{statusDecor.panel}</span>}
-      {pop && <span key={pop.key} className={`reel-pop${pop.blocked ? " is-block" : ""}`} style={{ "--pop-scale": pop.scale } as CSSProperties} aria-hidden="true">{pop.words}</span>}
+      {pops.map((pop, index) => <span key={pop.key} className={`reel-pop${pop.blocked ? " is-block" : ""}`} style={{ "--pop-scale": pop.scale, "--pop-lift": pops.length - 1 - index } as CSSProperties} aria-hidden="true">{pop.words}</span>)}
       {beat?.kind === "promotion" && beat.player === which && <span key={beatKey} className="reel-pop is-belt" aria-hidden="true">{beat.belt} Belt</span>}
     </div>
     {notes.length > 0 && <span key={`notes-${beatKey}`} className="reel-notes" aria-hidden="true">{belts.map((note, index) => <i key={`belt-${index}`} className="is-belt">{note.words}</i>)}{others.slice(0, MOST_NOTES).map((note, index) => <i key={index}>{note.words}</i>)}{others.length > MOST_NOTES && <i>+{others.length - MOST_NOTES}</i>}</span>}

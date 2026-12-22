@@ -36,11 +36,12 @@ test("a damage number is readable for 180 ms or more at 4x: its floor, its reada
 
 test("the number stays past the next beat without holding it up, and the beats are as long as before", () => {
   const source = read("app/mat/bout-reel-stage.tsx");
-  assert.match(source, /timer\.current = window\.setTimeout\(\(\) => setKept\(\(now\) => \(now\?\.key === pop\.key \? null : now\)\), POP_KEPT_MS\);/, "kept for its floor, then dropped unless a newer one replaced it");
-  assert.match(source, /return pop \?\? kept;/, "a new strike's number replaces it at once");
+  assert.match(source, /timers\.current\.push\(window\.setTimeout\(\(\) => setKept\(\(now\) => now\.filter\(\(entry\) => entry\.key !== pop\.key\)\), POP_KEPT_MS\)\);/, "each number is kept for its own floor");
+  assert.match(source, /"--pop-lift": pops\.length - 1 - index/, "two at once on one fighter: the older is lifted");
+  assert.match(read("app/mat/bout-reel-dialog.css"), /\.reel-pop \{ margin-top: calc\(var\(--pop-lift, 0\) \* -1\.6em\); \}/, "above the newer, never over it");
   assert.equal(reelBeatMs(strike, undefined, [20, 20]), BEAT_MS.attack + impactOf(3, 20).extraMs + HIT_STOP_MS, "no beat waits for the number");
   const markup = renderToStaticMarkup(React.createElement(BoutReel, { fighters: [fighter("A"), fighter("B")], poses: ["strike", "hit"], beat: strike, impact: true, hp: [20, 14], beatKey: 5 }));
-  assert.match(markup, /<span class="reel-pop" style="--pop-scale:[\d.]+" aria-hidden="true">−3<\/span>/);
+  assert.match(markup, /<span class="reel-pop" style="--pop-scale:[\d.]+;--pop-lift:0" aria-hidden="true">−3<\/span>/, "the newest sits in place");
   assert.match(markup, /--hit-stop:calc\(70ms \/ var\(--reel-speed, 1\)\)/, "the ordinary freeze scales with speed");
   assert.match(markup, /--pop-shortest:420ms/);
 });
