@@ -523,3 +523,15 @@ How Act I is told changed; what happened did not. Status: **proposed**, for the 
 - **The Field Agent's own hand.** The Agent finds the mustard receipt in the back pocket of Carl's PRICELESS sleeve (Bible: "What the Recruit finds"); Carl says so ("You found that one, not me").
 - **New props, proposed:** the refund drawer (Carl's case), and the Board bagging the Agent's folded black belt as an exhibit (Karen's case, when the Agent carried it).
 - **Kept from the retired chapters:** "needs nerve" in the margin of Parry's recipe card (now the set piece of Bento's case), and Parry's midnight call to Gramma ("the part about the spoon").
+
+## Act I said plainly (owner, December 2026, PR #366)
+
+After playing Act I the owner asked for the story to be told so a new player can follow it with no outside knowledge. These amend earlier entries; the backstage canon (BIBLE §0) is unchanged.
+
+| # | Change | Amends |
+|---|---|---|
+| **AP-1** | **Ida names herself in the first scene** ("Entry. I'm Ida, the Dojo's night receptionist."). The finale still reveals her full name: she signs "Ida Holloway, in full". Coach Karen no longer asks her name in Act I. | O-16, D-02 (the narrator was unnamed until the finale) |
+| **AP-2** | **Gramma says in Act I that her teaspoon of mustard started the brawl** the old report is about ("An adjuster wrote it up. Upstairs made it policy."). It is the Act I layer of R1-07 said plainly: Parry has always known. Gramma's reason (so Parry would win) and the misplaced guilt stay in Act VI. The navy thread is off screen. | R1-07 (Act I layer) |
+| **AP-3** | **Bento's recipe card reads "Gramma's version" on the back** instead of the unattributed "needs nerve" in the margin. | R1-07, the Casebook Act I note on "needs nerve" |
+| **AP-4** | **The bills' source is said in four steps:** a new billing terminal upstairs; the Temporary Auditor "sent down by the office upstairs"; one old report on the Family Wellness Exhibition; Foldwell "the company that runs the office upstairs", and clause 9 "the Dojo's old deal with the office upstairs". No date or company history is given on screen, so §0's timeline (the adjuster ten years ago, Foldwell upstairs six years ago) stands. | None: wording only |
+
