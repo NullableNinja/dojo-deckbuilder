@@ -522,12 +522,12 @@ export class SecondPrintingGame extends Game {
 
   getLegalActions(playerId = this.activePlayer) {
     const legal = [...this.baseLegalActions(playerId).filter((action) => action.type !== "play-attack" || this.stapleAllows(playerId, action.cardId)), ...tableRuleActions(this, playerId)];
-    if (!(this.sp().restrictions ?? []).length) return legal;
-    return legal.filter((action) => {
+    if (!(this.sp().restrictions ?? []).length) return this.withHabitCopies(playerId, legal);
+    return this.withHabitCopies(playerId, legal.filter((action) => {
       if (action.type === "play-attack" && this.restricted(playerId, "playAttack")) return false;
       if (action.type === "play-card" && this.restricted(playerId, "playKata") && isKataCard(this.findInstance(this.players[playerId], action.cardId))) return false;
       return true;
-    });
+    }));
   }
   /** Under Stapled an Attack must use the recorded zone, or another card must be discarded to pull the staple (never one
    * of the `excluding` cards a Combo has already set aside). */
@@ -2496,7 +2496,7 @@ export class SecondPrintingGame extends Game {
   baseLegalActions(playerId) {
     if (!this.acceptsMovesFrom(this.players[playerId])) return [];
     // An Initiate activation is offered only when it would do something now.
-    const legal = super.getLegalActions(playerId).filter((action) => action.type !== "activate-equipment" || this.activationUsable(this.players[playerId], this.players[playerId].equipment.find((card) => card.instanceId === action.cardId)));
+    const legal = super.getLegalActions(playerId, { habitCopies: false }).filter((action) => action.type !== "activate-equipment" || this.activationUsable(this.players[playerId], this.players[playerId].equipment.find((card) => card.instanceId === action.cardId)));
     const extra = [...this.yellActivations(this.players[playerId]), ...this.locationActions(this.players[playerId]), ...this.comboActions(this.players[playerId]), ...this.comboOfferActions(this.players[playerId])];
     return extra.length ? [...legal.filter((action) => action.type !== "pass"), ...extra, ...legal.filter((action) => action.type === "pass")] : legal;
   }

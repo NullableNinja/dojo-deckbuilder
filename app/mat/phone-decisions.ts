@@ -11,6 +11,9 @@ type DecisionState = {
   ownsDecision: boolean;
   pending: EnginePending | null;
   selectedName: string | null;
+  /** The selected card's action (`bad-habit-focus` gets its own words), and whether it shows a preview to check. */
+  selectedAction?: string | null;
+  selectedPreview?: boolean;
   damage: PreviewLine | null;
 };
 
@@ -20,7 +23,7 @@ const TURN: Record<"player-initiate" | "player-yell" | "player-ascend", { title:
   "player-ascend": { title: "Upgrade or end the turn", detail: "Spend Focus in the Market or check your Belt." },
 };
 
-export function phoneDecision({ game, phase, viewer, actor, ownsDecision, pending, selectedName, damage }: DecisionState): PhoneDecision {
+export function phoneDecision({ game, phase, viewer, actor, ownsDecision, pending, selectedName, selectedAction = null, selectedPreview = false, damage }: DecisionState): PhoneDecision {
   if (!ownsDecision || phase === "ai-ready") {
     return { owner: actor, title: "Waiting for the next decision", detail: null, priority: "wait" };
   }
@@ -36,7 +39,8 @@ export function phoneDecision({ game, phase, viewer, actor, ownsDecision, pendin
     }
     return action(selectedName ? `Confirm ${selectedName}` : choiceTitle(pending), choicePrompt(game, pending, viewer), "reaction");
   }
-  if (selectedName) return action(`Confirm ${selectedName}`, "Check the preview before playing.");
+  if (selectedName && selectedAction === "bad-habit-focus") return action("Discard for +1 Focus", `${selectedName} goes to your discard pile.`);
+  if (selectedName) return action(`Confirm ${selectedName}`, selectedPreview ? "Check the preview before playing." : null);
   if (phase === "defense-window" || phase === "reversal-window") return action("Answer the opening move", null, "reaction");
   return action(TURN[phase].title, TURN[phase].detail);
 }
