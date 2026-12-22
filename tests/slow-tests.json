@@ -5,6 +5,7 @@
   "files": [
     { "file": "tests/engine/card-trials.test.mjs", "seconds": 433 },
     { "file": "tests/engine/boss-v3-balance.test.mjs", "seconds": 190 },
+    { "file": "tests/career/receipt-archive.test.mjs", "seconds": 13 },
     { "file": "tests/today/daily-proof.test.mjs", "seconds": 12 },
     { "file": "tests/career/streak-sync-property.test.mjs", "seconds": 12 },
     { "file": "tests/today/quarterly-v3-neutral.test.mjs", "seconds": 66 },

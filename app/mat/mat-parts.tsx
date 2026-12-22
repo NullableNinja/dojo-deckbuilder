@@ -385,7 +385,7 @@ export const CardPicture = memo(function CardPicture({ card, lazy = true, price 
 export function GoesFirstNote({ game, me, them, variant }: { game: EngineGame; me: number; them: number; variant: "phone" | "desk" }) {
   const first = goesFirst(game, me, them);
   if (!first || game.winner !== null) return null;
-  return <p className={`goes-first goes-first--${variant}${first.firstId === me ? " is-you" : ""}`} role="note" aria-label={first.spoken}>
+  return <p className={`goes-first goes-first--${variant}${first.firstId === me ? " is-you" : ""}`} role="note" aria-label={first.spoken} data-tour="goes-first">
     <span aria-hidden="true">{first.name} {first.firstId === me ? "go first" : "goes first"}</span>
     <b aria-hidden="true">{first.reason}</b>
   </p>;
