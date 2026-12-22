@@ -19,7 +19,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Entry. Mr. Clip read his promotion at the desk twice. The second time, he set it down hard enough that I heard it.",
+          "text": "Entry. On Monday Mr. Clip was on the terminal's retirement list. Tonight he read his promotion at the desk, twice.",
           "id": "o1",
           "onstage": []
         },
@@ -108,7 +108,7 @@
       "beats": [
         {
           "kind": "action",
-          "text": "Down in the archive, every registration on file waits in its drawer. Three kept loose would show the Board an unclipped page.",
+          "text": "Down in the archive, one page has asked to be clipped: to its own original, in the cabinet. Land exactly there, and ask first.",
           "id": "m1"
         },
         {
@@ -134,6 +134,12 @@
           "when": {
             "worldFlag": "world.rebooter-saved-himself"
           }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The Rebooter left me the terminal's payment log: transfers out, to an account ending -0606. I filed it in the drawer, unedited.",
+          "id": "m4"
         }
       ]
     },
@@ -165,13 +171,13 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-027",
-          "text": "A wire with an opinion. Good. Test me. If my fold holds through a bout, you clip nothing to me.",
+          "text": "A wire with an opinion. Good. Test me at the Open Hearing, in the hall. If my fold holds through a bout, you clip nothing to me.",
           "id": "p3"
         }
       ]
     },
     "ch-026-1.vs": {
-      "backdrop": "archive-basement",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -187,15 +193,16 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-026",
-          "text": "Agent, you're in my place. One bout, to see if Crane's fold holds on its own. I won't touch the page.",
+          "text": "Agent, you're in my place. One bout before the Board, to see if Crane's fold holds on its own. I won't touch the page.",
           "id": "v1"
         }
       ]
     },
     "ch-026-1.won": {
-      "backdrop": "night-shift-reception-kiosk",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
-        "026-chapter-1:victory"
+        "026-chapter-1:victory",
+        "026-chapter-3:victory"
       ],
       "cast": [
         {
@@ -203,7 +210,7 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-027",
+          "id": "DDB-CHR-CORE-030",
           "side": "left"
         }
       ],
@@ -211,16 +218,22 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-026",
-          "text": "Your fold stayed shut without me. I should have listened when you said it would.",
-          "id": "w1"
+          "text": "Crane's fold held without me. I should have listened when it said it would.",
+          "id": "w1",
+          "onstage": [
+            "DDB-CHR-CORE-026"
+          ]
         },
         {
           "kind": "action",
-          "text": "Clip breaks the seal on the paragraph he was told to attach. He has carried it folded all week.",
+          "text": "Before the Board, Clip breaks the seal on the paragraph he was told to attach. He has carried it folded all week.",
           "id": "w2",
           "cue": {
             "visual": "reveal"
-          }
+          },
+          "onstage": [
+            "DDB-CHR-CORE-026"
+          ]
         },
         {
           "kind": "caption",
@@ -237,14 +250,8 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "“Cl. 9” is printed at the foot of every invoice this year. Now we know what it says, and what it is part of.",
-          "id": "w5"
-        },
-        {
-          "kind": "caption",
-          "delivery": "night_book",
-          "text": "Clip handed the paragraph over still sealed, so the Board could be first to read it.",
-          "id": "w6",
+          "text": "Clip kept it sealed until now, so the Board could be first to read it.",
+          "id": "w5",
           "when": {
             "flag": "arc.clip-kept-sealed"
           }
@@ -253,7 +260,7 @@
           "kind": "caption",
           "delivery": "night_book",
           "text": "Clip read it aloud to Crane first. Crane folded a copy so it would stand on its own.",
-          "id": "w6b",
+          "id": "w5b",
           "when": {
             "allOf": [
               {
@@ -266,20 +273,67 @@
           }
         },
         {
-          "kind": "action",
-          "text": "The Rebooter prints the terminal's payment log: transfers out, to an account ending -0606. Lot numbers where names should be.",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board orders the front office to produce the original Roof & Shared Services Agreement.",
+          "id": "w6"
+        },
+        {
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "The reply comes down the stairs, stamped FRONT OFFICE: “The original is not in our possession.”",
           "id": "w7"
+        },
+        {
+          "kind": "action",
+          "text": "At the back of the hall sits Sensei Ducktape, who runs this Dojo, his toolbox on his knees. He stands up.",
+          "id": "w8",
+          "onstage": [
+            "DDB-CHR-CORE-026",
+            "DDB-CHR-CORE-030"
+          ]
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-030",
+          "text": "I signed a roof agreement. Ten years ago. I didn't read it.",
+          "id": "w9",
+          "onstage": [
+            "DDB-CHR-CORE-026",
+            "DDB-CHR-CORE-030"
+          ]
+        },
+        {
+          "kind": "action",
+          "text": "He opens the toolbox and gives the Board what he has: his signature page, a copy of Schedule A and an old claim denial.",
+          "id": "w10",
+          "onstage": [
+            "DDB-CHR-CORE-026",
+            "DDB-CHR-CORE-030"
+          ]
         },
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "I put the log in the front-desk drawer, unedited. Clip asked to hold it closed. I said yes. He asked first.",
-          "id": "w8"
+          "text": "I read Schedule A's grounds aloud for the record. §2: “store-bought goods.” §4. §7. Gramma left before the end and forgot her knitting.",
+          "id": "w11"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Finding: the Dojo signed something with the Administrator. A signature page without its clauses doesn't say what. Find the original pages.",
+          "id": "w12"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Sensei signed it. He said so, standing, in front of everyone. He signed one thing. So whose signature is on the slip upstairs?",
+          "id": "w13"
         }
       ]
     },
     "ch-026-1.lost": {
-      "backdrop": "archive-basement",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "026-chapter-1:defeat"
       ],

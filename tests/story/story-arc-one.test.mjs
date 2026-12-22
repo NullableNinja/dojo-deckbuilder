@@ -368,6 +368,7 @@ test("Act II's key line hands off case by case, and never into a case still comi
   assert.equal(arcHandoff(PKG, rebooterFiled, "arc-036")?.arcId, "arc-026", "the Rebooter's case hands off to Clip's");
   const clipFiled = win(rebooterFiled, "arc-026", "ch-026-1");
   assert.equal(arcHandoff(PKG, clipFiled, "arc-026"), null, "while Bobby's case is coming soon, Clip's hands off to nothing");
+  assert.deepEqual(actsOpened(PKG, rebooterFiled, clipFiled), [{ act: "III", arcs: 0, comingSoon: true }], "Clip's case closes Act II; Act III opens coming soon");
   assert.equal(arcHandoff(unstagedEnv().pkg, clipFiled, "arc-026")?.arcId, "arc-031", "with staging off, it names Bobby");
 });
 

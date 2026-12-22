@@ -27,9 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 12.23,
-      "y": 84.24,
-      "objective": true,
-      "label": "A registration to keep loose"
+      "y": 84.24
     },
     {
       "id": "t04",
@@ -106,9 +104,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 83.71,
-      "y": 9.85,
-      "objective": true,
-      "label": "A registration to keep loose"
+      "y": 9.85
     },
     {
       "id": "t15",
@@ -152,8 +148,14 @@
       "kind": "treasure",
       "x": 87.86,
       "y": 73.87,
-      "objective": true,
-      "label": "A registration to keep loose"
+      "exact": {
+        "effects": [
+          {
+            "kind": "objective.progress"
+          }
+        ]
+      },
+      "label": "Archive cabinet (fasten the page to its original)"
     },
     {
       "id": "t21",
@@ -193,9 +195,7 @@
       "kind": "witness",
       "x": 46.19,
       "y": 43.8,
-      "wing": "side-office",
-      "objective": true,
-      "label": "A registration to keep loose"
+      "wing": "side-office"
     },
     {
       "id": "a4",

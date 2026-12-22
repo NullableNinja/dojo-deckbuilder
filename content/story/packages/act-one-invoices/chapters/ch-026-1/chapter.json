@@ -3,16 +3,16 @@
   "title": "Some Assembly Not Required",
   "livingDojoNode": "026-chapter-1",
   "canonId": "ch-026-1",
-  "location": "archive-basement",
+  "location": "municipal-budget-hearing-mat",
   "titleCard": "campaigns/026/026-chapter-1",
   "board": {
     "topology": "ring-wings",
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "Gather three registrations before the paragraph is clipped to them",
+    "kind": "exact",
+    "count": 1,
+    "label": "Land exactly on the archive cabinet to fasten one page to its original, asked first",
     "reward": [
       {
         "kind": "maxHp",

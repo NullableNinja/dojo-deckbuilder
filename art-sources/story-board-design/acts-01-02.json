@@ -27,5 +27,5 @@
   "ch-018-3": {"setting": "yard", "layout": "center", "landmarks": ["parking-lot booking board", "coffee dinosaur hood", "costume parade lane"]},
   "ch-018-4": {"setting": "yard", "layout": "south", "landmarks": ["chalk dinosaur footprints", "underwater dojo map", "fish costume station"]},
   "ch-036-1": {"setting": "night", "layout": "north", "landmarks": ["maintenance log folder", "witness backup stack", "lit registration terminal"]},
-  "ch-026-1": {"setting": "office", "layout": "north", "landmarks": ["pom-pom pen", "executive attachment memo", "freestanding folded application"]}
+  "ch-026-1": {"setting": "archive", "layout": "north", "landmarks": ["archive cabinet", "sealed paragraph", "freestanding folded registration"]}
 }
