@@ -141,7 +141,7 @@ function BeforeYouGo({ open, onClose }: { open: boolean; onClose: () => void }) 
     <span className="away-tape" aria-hidden="true">Training</span>
     <span className="eyebrow">Before you go</span>
     <h2 id={titleId} tabIndex={-1} data-autofocus="">Who trains while you're out?</h2>
-    <p className="away-note">One report per hour away, up to {AWAY_RULES.maxReports}. <b>Merit only.</b></p>
+    <p className="away-note">One report per hour away, up to {AWAY_RULES.maxReports}. <b>Only Merit.</b></p>
     <details className="away-details"><summary>How reports pay</summary><p className="away-note">Reports pay up to {OFFLINE_SHARE} Merit per day from the Timesheet’s offline share. You can keep playing the fighter you send to train.</p></details>
     <div className="away-style"><p className="away-note">Auto style <b>{style.name}</b></p><button type="button" className="auto-cancel" ref={styleButton} onClick={() => setStyleOpen(true)}>Change style</button></div>
     {pto && <p className="away-note away-note--pto">{paidTimeOffWords(pto)}</p>}

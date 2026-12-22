@@ -1,5 +1,5 @@
 // Bottom-sheet cards over the board (framework S6, S7, S9): an event or a space's choice with each option's cost shown
-// before you choose, the level-up's pick 1 of 3, a crossroads, and the bout card (the VS screen). The options are the
+// before you choose, the tier-up's pick 1 of 3, a crossroads, and the bout card (the VS screen). The options are the
 // engine's queued decision as they stand; whether one can be taken is the engine's legalActions. The board's top strip
 // stays visible above the sheet. A sheet is a decision, so Escape does not dismiss it.
 import { trapTab } from "../ui/focus-trap";
@@ -17,7 +17,7 @@ import { SagaCardInspect, SagaCardPages } from "./story-card";
 import { storyPayTerms } from "./story-pay";
 
 const DELIVERY: Record<string, string> = { night_book: "Night Book", memo: "Memo", sticky_note: "Sticky note", overheard: "Overheard", cast: "", minutes: "Minutes", bulletin: "Bulletin", narrator_caption: "Narrator", receipt: "Receipt" };
-const SOURCE: Record<string, string> = { event: "Event", space: "Space", offer: "Pick one", levelUp: "Level up" };
+const SOURCE: Record<string, string> = { event: "Event", space: "Space", offer: "Pick one", levelUp: "Tier up" };
 
 function SpaceVignette({ kind }: { kind?: string }) {
   const image = sagaStoryArt("vignettes", kind);
@@ -81,7 +81,7 @@ export function ChoiceSheet({ decision, env, onChoose }: { decision: Extract<Dec
   </Sheet>;
 }
 
-/** Level up: pick one perk of three (framework S7): select, then Take; Reroll the offer while it has one. */
+/** Tier up: pick one perk of three (framework S7): select, then Take; Reroll the offer while it has one. */
 export function LevelUpSheet({ decision, odds, onChoose }: { decision: Extract<Decision, { kind: "levelUp" }>; odds?: (option: Option) => string | null; onChoose: (index: number) => void }) {
   const perks = decision.options.filter(({ option }) => !option.internal);
   const extras = decision.options.filter(({ option }) => option.internal);
@@ -90,7 +90,7 @@ export function LevelUpSheet({ decision, odds, onChoose }: { decision: Extract<D
   const chosen = perks.find((entry) => entry.index === picked);
   return <Sheet label={`${decision.pending.title}: pick one`} tone="certify">
     <header className="saga-sheet-head">
-      <span className="saga-eyebrow">Level up{decision.more > 0 ? ` · ${decision.more} more after this` : ""}</span>
+      <span className="saga-eyebrow">Tier up{decision.more > 0 ? ` · ${decision.more} more after this` : ""}</span>
       <h2 id={groupId}>{decision.pending.title} · pick one</h2>
     </header>
     <div className="saga-perks" role="radiogroup" aria-labelledby={groupId} onKeyDown={(event) => {
@@ -124,7 +124,7 @@ export function LevelUpSheet({ decision, odds, onChoose }: { decision: Extract<D
   </Sheet>;
 }
 
-/** The Mastery meter under a level-up, when the engine sends one (tag → picks so far). */
+/** The Mastery meter under a tier-up, when the engine sends one (tag → picks so far). */
 function TagMeter({ meter }: { meter: unknown }) {
   const entries = meter && typeof meter === "object" ? Object.entries(meter as Record<string, number>).filter(([, count]) => typeof count === "number" && count > 0) : [];
   return entries.length ? <p className="saga-tag-meter">Picked so far: {entries.map(([tag, count]) => `${tag.charAt(0).toUpperCase()}${tag.slice(1)} ×${count}`).join(" · ")}</p> : null;

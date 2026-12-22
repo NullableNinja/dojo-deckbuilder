@@ -41,7 +41,7 @@ type AgentCardProps = {
   pictureSrc?: string | null;
   quip?: string;
   summary: CareerSummary | null;
-  /** The career itself, for the shared Clearance meter (app/career/level-meter.tsx): Merit toward the level, the rest Merit only. */
+  /** The career itself, for the shared Clearance meter (app/career/level-meter.tsx): Merit toward the level, the rest Spare Merit. */
   career: CareerState | null;
   /** The worn title (Wardrobe), or null for the plain "Field Agent". */
   title?: string | null;
@@ -135,7 +135,7 @@ function FrontC(props: FrontProps) {
     </div>
     {/* W2-06: who you are, then where you go (Settings · Packs · Saves), then how far to the next level. */}
     <QuickRow {...props} />
-    {/* The simple meter: "265 / 450 Merit to Level 3", the bar, the next reward. Merit only is in the Merit slip. */}
+    {/* The simple meter: "265 / 450 Merit to Level 3", the bar, the next reward. Spare Merit is in the Merit slip. */}
     {summary && props.career && <LevelMeter state={props.career} simple />}
     {/* Case study proposal 10: what you hold and what each is for, one line each (off until the owner approves the names). */}
     {payStubOn() && props.career && <PayStubFold career={props.career} />}

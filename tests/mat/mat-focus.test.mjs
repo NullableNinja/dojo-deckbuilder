@@ -17,7 +17,7 @@ const overlay = (name) => { const element = node(name); element.contains = (othe
 
 test("after the scene reveal, focus goes to the Scene slot when the reveal opened over <body>", () => {
   const doc = page();
-  const landing = node("Scene: Rooftop");
+  const landing = node("Location: Rooftop");
   assert.equal(sceneFocusTarget({ opener: doc.body, overlay: overlay("reveal"), landing }, doc), landing);
   assert.equal(sceneFocusTarget({ opener: null, overlay: overlay("reveal"), landing }, doc), landing);
 });
