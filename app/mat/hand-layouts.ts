@@ -35,16 +35,49 @@ const SMALLEST_FIT = 72;
 /** A card face is 5:7. */
 const CARD_ASPECT = 1.4;
 
-/** A card no taller than the hand has room for: sideways the hand's height is fixed by the screen, not its cards (W2-01).
- *  `room` is null when the hand grows to fit its cards, which is every upright layout. `sideways` is the fan's width and
- *  hand size while nothing stands: the spotlight's cards then also shrink until the hand fits that narrow column
- *  (docs/decisions/landscape-idle-hand.md), so `--pm-card-w` and the slots agree. */
-export function fitCardWidth(layout: HandLayout, cardWidth: number, room: number | null, sideways?: { width: number; count: number }): number {
-  if (room === null) return cardWidth;
+/** The idle spotlight upright: the steps between its cards behind never close below this, so each keeps at least 24px
+ *  uncovered after its scale and tilt (axe's target-size minimum; 23px measured 21.3), and its cards are never narrower
+ *  than NARROWEST_UPRIGHT (the narrowest a seven-card hand needs at 360). */
+const MIN_UPRIGHT_STEP = 26;
+const NARROWEST_UPRIGHT = 100;
+
+/**
+ * A card that fits the hand, sized while nothing stands (`idle`: the fan's width, the hand size and, upright, the room
+ * kept for Hand list). Sideways (`room`, W2-01) the hand's height is fixed by the screen: its cards fit that height,
+ * and in the spotlight the narrow column's width too. Upright (`room` null) the hand grows to fit its cards, and in the
+ * spotlight they shrink only as far as every upright position needs to keep its steps and its corners on screen. One
+ * rule both ways (docs/decisions/landscape-idle-hand.md, LIH-11); a card standing keeps the width it has today.
+ */
+export function fitCardWidth(layout: HandLayout, cardWidth: number, room: number | null, idle?: { width: number; count: number; leftReserve?: number }): number {
+  const spotlight = layout === "spotlight" && idle;
+  if (room === null) return spotlight ? widestFit(cardWidth, NARROWEST_UPRIGHT, (width) => uprightSpotlightFits(idle.count, idle.width, width, idle.leftReserve ?? 0)) : cardWidth;
   const tall = Math.max(SMALLEST_FIT, Math.min(cardWidth, Math.floor((room - FAN_EXTRA[layout]) / CARD_ASPECT)));
-  if (layout !== "spotlight" || !sideways) return tall;
-  for (let width = tall; width > SMALLEST_FIT; width -= 1) if (sidewaysSpotlightFits(sideways.count, sideways.width, width)) return width;
-  return SMALLEST_FIT;
+  return spotlight ? widestFit(tall, SMALLEST_FIT, (width) => sidewaysSpotlightFits(idle.count, idle.width, width)) : tall;
+}
+
+/** The widest whole width from `widest` down to `narrowest` that `fits`; `narrowest` when none does. */
+function widestFit(widest: number, narrowest: number, fits: (width: number) => boolean): number {
+  for (let width = widest; width > narrowest; width -= 1) if (fits(width)) return width;
+  return Math.min(widest, narrowest);
+}
+
+/**
+ * Whether an upright idle spotlight of `count` cards this wide fits a fan this wide wherever its upright card stands:
+ * every step between two cards behind at least MIN_UPRIGHT_STEP, and every card's top corner, tilted, on the screen.
+ */
+export function uprightSpotlightFits(count: number, width: number, cardWidth: number, leftReserve: number): boolean {
+  const behind = cardWidth * BEHIND_SCALE;
+  for (let at = 0; at < count; at += 1) {
+    const slots = spotlightSlots(count, at, width, cardWidth, { leftReserve });
+    for (let index = 0; index < count; index += 1) {
+      if (index === at) continue;
+      const side = Math.sign(index - at), inner = index - side, turn = Math.abs(slots[index].rotate) * Math.PI / 180;
+      const corner = side * slots[index].x + behind / 2 * Math.cos(turn) + behind * CARD_ASPECT * Math.sin(turn);
+      if (corner > width / 2 + FAN_INSET + 0.01) return false;
+      if (inner !== at && Math.abs(slots[index].x - slots[inner].x) < MIN_UPRIGHT_STEP) return false;
+    }
+  }
+  return true;
 }
 
 /** The area a finger needs on each card (a 44px square). */

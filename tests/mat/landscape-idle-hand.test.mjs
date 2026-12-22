@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { fitCardWidth, handCardWidth, spotlightSlots } from "../../app/mat/hand-layouts.ts";
+import { BEHIND_SCALE, fitCardWidth, handCardWidth, spotlightSlots } from "../../app/mat/hand-layouts.ts";
 
 const MIN_TAP_AREA = 44 * 44;
 /** The 844x390 hand column's fan (238px wide) and the room under Hand list's row (the hand's inner height). */
@@ -89,6 +89,30 @@ test("upright at 360, 390 and 412, no card's edge leaves the screen, its tilt in
       assert.ok(card.left >= -screen / 2 - 1e-6 && card.right <= screen / 2 + 1e-6, `${screen}px, ${count} cards, upright ${at + 1}: ${card.left.toFixed(1)}..${card.right.toFixed(1)}`);
     }
   }
+});
+
+/** Upright, the idle fan's card width (LIH-11): the fan is 8px narrower than the screen; Hand list keeps 64px. */
+const uprightWidth = (screen, count) => fitCardWidth("spotlight", handCardWidth("spotlight", screen - 8, count), null, { width: screen - 8, count, leftReserve: 64 });
+
+test("upright, idle: the cards shrink only as far as a crowded hand needs, never below 100px, and 5-card hands keep their size", () => {
+  const widths = Object.fromEntries([360, 390, 412].map((screen) => [screen, [5, 6, 7].map((count) => uprightWidth(screen, count))]));
+  assert.deepEqual(widths, { 360: [128, 119, 100], 390: [140, 138, 119], 412: [140, 140, 133] });
+  for (const screen of [360, 390, 412]) for (let count = 1; count <= 10; count += 1) assert.ok(uprightWidth(screen, count) >= 100, `${screen}px, ${count} cards: ${uprightWidth(screen, count)}px`);
+  assert.equal(fitCardWidth("spotlight", 128, null), 128, "a card standing: today's width");
+  assert.equal(fitCardWidth("fan", 92, null, { width: 352, count: 7, leftReserve: 64 }), 92, "only the spotlight is fitted");
+});
+
+test("upright, idle, 5 to 7 cards at 360, 390 and 412: every step between cards behind is at least 26px and every corner stays on screen", () => {
+  for (const screen of [360, 390, 412]) for (const count of [5, 6, 7]) {
+    const cardWidth = uprightWidth(screen, count), fan = screen - 8;
+    for (let at = 0; at < count; at += 1) {
+      const slots = spotlightSlots(count, at, fan, cardWidth, { leftReserve: 64 });
+      const where = `${screen}px, ${count} cards, upright ${at + 1}, ${cardWidth}px wide`;
+      for (let index = 1; index < count; index += 1) if (index !== at && index - 1 !== at) assert.ok(Math.abs(slots[index].x - slots[index - 1].x) >= 26, `${where}: step ${index}`);
+      for (const card of measureHand(slots, cardWidth)) assert.ok(card.left >= -screen / 2 - 1e-6 && card.right <= screen / 2 + 1e-6, `${where}: ${card.left.toFixed(1)}..${card.right.toFixed(1)}`);
+    }
+  }
+  assert.ok(BEHIND_SCALE * 100 * 1.4 > 44, "a 100px hand's cards behind still stand taller than a 44px target");
 });
 
 test("while a card stands, the slots are exactly what they were before the idle hand was refitted (pinned)", () => {
