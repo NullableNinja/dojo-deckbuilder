@@ -1,5 +1,5 @@
 // The first Story hour on a phone (first-run pass, Dec 2026): the probe found the case result's next step below the
-// fold ("Try again", "Arc complete"), the board strip's case title cut to "The Last Clean Cass…" by the loan stamp,
+// fold ("Try again", the arc's next step), the board strip's case title cut to "The Last Clean Cass…" by the loan stamp,
 // and locked covers' arc names clipped. These hold the fixes in place.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
