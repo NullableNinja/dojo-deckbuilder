@@ -9,6 +9,7 @@
     { "file": "tests/today/daily-proof.test.mjs", "seconds": 12 },
     { "file": "tests/career/streak-sync-property.test.mjs", "seconds": 12 },
     { "file": "tests/today/quarterly-v3-neutral.test.mjs", "seconds": 66 },
+    { "file": "tests/today/quarterly-milestone-floors.test.mjs", "seconds": 224 },
     { "file": "tests/today/job-board-premium.test.mjs", "seconds": 51 },
     { "file": "tests/engine/sweep-2v2.test.mjs", "seconds": 83 },
     { "file": "tests/auto-play/play-out-sweep.test.mjs", "seconds": 30 },
