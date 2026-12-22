@@ -93,3 +93,22 @@ of 12 to 19 names.
 The rule adds one more `display: none` copy. A screen reader still hears the name once, from the heading's
 `aria-label`. `npm run cards:name-check` (run by `npm run a11y:check`) now also forces every face to 117 px, inside the
 middle band, as well as to 82 px and to its own width.
+
+## 10+ letters: measured, deferred to the card-by-card copy redesign
+
+Words of 10 or more letters were measured on top of this rule (same method, the same surface widths and a 50–372 px
+sweep). 119 names carry one (102 distinct words). With the rule above, balance still takes their soft hyphen where the
+word fits whole: 340 times across the surface widths on the standard face (248 without saving a line), 460 on the
+two-faces face (357), for example "Clarifi- / cation Kick" at 117 px.
+
+No change that keeps one name copy per band is safe. Dropping the break in the middle copy splits ten-letter words
+mid-word at 101–110 px, `hyphens: none` is safe only from 130 px and also drops breaks after hard hyphens, moving this
+rule's lower bound up gives back its own nine-letter fixes, and from 140 px up dropping breaks clips names until about
+230 px. The best candidate was a fourth copy at 110.5–139 px with no break in 10- and 11-letter words: it removed 124
+same-line misuses (145 on two-faces) across 25 names with nothing newly clipped and no new mid-word breaks, but it
+saves no lines, needs a fourth hidden copy, and its lower edge sits 0.1 px above the first failing width and 1 px below
+Home's card of the day on a phone (111.5 px).
+
+Deferred: the card-by-card copy redesign is the place for it. The preferred future fix is a single-copy fit (a name
+that fits its face by its own layout), not more copies. The grids (main, this rule, and the fourth-copy candidate, both
+face types, both themes) are on the `shots/l15-missing` branch, folder `card-names/ten-plus-letter/`.
