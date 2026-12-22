@@ -355,6 +355,20 @@ test("the text budget (S1-15): every Act I case's stop shows four boxes or fewer
   assert.equal(steve.filter((beat) => beat.when).length, 2);
 });
 
+test("Act II's key line hands off case by case, and never into a case still coming soon", () => {
+  const PKG = demoEnv().pkg;
+  const win = (saga, arcId, chapterId) => recordChapterResult(PKG, saga, { arcId, chapterId, won: true }).saga;
+  const actOne = [["arc-parry", "parry-1"], ["arc-bento", "bento-1"], ["arc-006", "ch-006-1"], ["arc-033", "ch-033-1"], ["arc-005", "ch-005-1"]]
+    .reduce((saga, [arcId, chapterId]) => win(saga, arcId, chapterId), emptySaga(PKG));
+  const daveyFiled = win(actOne, "arc-040", "ch-040-1");
+  assert.equal(arcHandoff(PKG, daveyFiled, "arc-040")?.arcId, "arc-007", "Davey's case hands off to C-07's");
+  const c07Filed = win(daveyFiled, "arc-007", "ch-007-1");
+  assert.equal(arcHandoff(PKG, c07Filed, "arc-007")?.arcId, "arc-036", "C-07's case hands off to the Rebooter's");
+  const rebooterFiled = win(c07Filed, "arc-036", "ch-036-1");
+  assert.equal(arcHandoff(PKG, rebooterFiled, "arc-036"), null, "while Clip's case is coming soon, the Rebooter's hands off to nothing");
+  assert.equal(arcHandoff(unstagedEnv().pkg, rebooterFiled, "arc-036")?.arcId, "arc-026", "with staging off, it names Clip");
+});
+
 test("retention: every Act I case names the next lead when it completes, and the last one opens Act II", () => {
   const PKG = demoEnv().pkg;
   const arcOf = (chapterId) => [...PKG.arcs.values()].find((arc) => arc.chapters.includes(chapterId)).id;

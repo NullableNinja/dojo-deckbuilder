@@ -757,12 +757,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The update's order has three staple holes in its corner. C-07's salvage order and Davey's clamp order have the same three."
+        "text": "The update order is countersigned upstairs: three staple holes, no name. The stamp on C-07's salvage order is the same three."
       }
     ],
     "options": [
       {
-        "label": "Lay the three sheets together",
+        "label": "Lay the two sheets together",
         "effects": [
           {
             "kind": "xp",
@@ -770,7 +770,7 @@
           },
           {
             "kind": "flag.set",
-            "flag": "run.staple-holes-three-orders"
+            "flag": "run.staple-holes-two-orders"
           }
         ]
       },

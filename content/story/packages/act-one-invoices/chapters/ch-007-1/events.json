@@ -310,7 +310,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Just reconciling! Equipment that's been sold can't also be a member. Can it? I'd love someone to tell me it can.”"
+        "text": "“Just reconciling! Equipment under a salvage claim can't also be a member. Can it? I'd love someone to tell me it can.”"
       }
     ],
     "options": [
@@ -347,22 +347,22 @@
   },
   {
     "id": "ch-007-1-c09-graph",
-    "title": "The Graph",
+    "title": "Counsel for the Monks",
     "rarity": "common",
     "kind": "choice",
     "tags": [
       "ch-007-1"
     ],
-    "delivery": "bulletin",
+    "delivery": "memo",
     "text": [
       {
-        "delivery": "bulletin",
-        "text": "SPONSOR PREVIEW: the heat data will be spectacular. A graph will be produced. The graph will be the subject."
+        "delivery": "memo",
+        "text": "For Mr. Broski: the fire in your act belongs to the Flaming Monks. Their counsel, Sister Cinder, will see you on the mat."
       }
     ],
     "options": [
       {
-        "label": "Pin “no thank you” over the graph",
+        "label": "Warn Broski before she arrives",
         "effects": [
           {
             "kind": "xp",
@@ -375,7 +375,7 @@
         ]
       },
       {
-        "label": "Walk the long way round the poster",
+        "label": "Keep out of the counsel's way",
         "effects": [
           {
             "kind": "move",
@@ -753,12 +753,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "On the corner of C-07's recall notice: three staple holes in a row. Davey's clamp order has the same three."
+        "text": "The salvage order's letterhead says Salvage Opportunities Bureau. Its only mark from upstairs: three staple holes, no name."
       }
     ],
     "options": [
       {
-        "label": "Lay the two sheets together",
+        "label": "Pin the letterhead up for the Board",
         "effects": [
           {
             "kind": "xp",
@@ -766,7 +766,7 @@
           },
           {
             "kind": "flag.set",
-            "flag": "run.staple-holes-matched"
+            "flag": "run.bureau-letterhead-pinned"
           }
         ]
       },

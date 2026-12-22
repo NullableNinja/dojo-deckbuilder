@@ -93,7 +93,7 @@
       ]
     },
     "ch-036-1.mid": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -144,7 +144,7 @@
       ]
     },
     "ch-036-1.pre-boss": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -182,7 +182,7 @@
       ]
     },
     "ch-036-1.vs": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -285,7 +285,7 @@
       ]
     },
     "ch-036-1.lost": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "036-chapter-1:defeat"
       ],

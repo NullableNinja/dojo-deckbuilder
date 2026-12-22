@@ -43,7 +43,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-007",
-          "text": "Did they ask the blank box? I've been standing right here. Agent, help me write the next test: one I can stop.",
+          "text": "Did they ask the blank box? I've been standing right here. Agent, help me make a stop card, so the next test is one I can end.",
           "id": "o4",
           "onstage": [
             "DDB-CHR-CORE-007"
@@ -93,7 +93,7 @@
       ]
     },
     "ch-007-1.mid": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [],
       "cast": [
         {
@@ -109,7 +109,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-007",
-          "text": "A salvage claim on me was sold to a sponsor. It calls my dents parts. Every dent I have was somebody else's result.",
+          "text": "The lab and a sponsor bought a salvage claim on me. It calls my dents parts. Every dent I have was somebody else's result.",
           "id": "m1"
         },
         {
@@ -183,7 +183,7 @@
       ]
     },
     "ch-007-1.vs": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [],
       "cast": [
         {
@@ -259,7 +259,7 @@
         },
         {
           "kind": "action",
-          "text": "The chest decal lifts at one corner. C-07 nods, and you peel it. Underneath, folded small: the salvage order, signed by the Administrator.",
+          "text": "The chest decal lifts at one corner. C-07 nods, and you peel it. Underneath, folded small: a salvage order on a stranger's letterhead.",
           "id": "w4",
           "cue": {
             "visual": "reveal"
@@ -267,25 +267,25 @@
         },
         {
           "kind": "action",
-          "text": "No printed name under the signature. Just three staple holes in a row, where a stamp was clipped on and taken off again.",
+          "text": "SALVAGE OPPORTUNITIES BUREAU. Under it, the Administrator's endorsement to carry it out here: no name, three staple holes in a row.",
           "id": "w5"
         },
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Two cases, one signature. Whoever sits behind the door upstairs sells what it can list as equipment. I wrote down the staple holes too.",
+          "text": "The Bureau sold the claim and the lab bought it. The office upstairs only stamped it, like a landlord's agent. I pinned the letterhead up.",
           "id": "w6"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-007",
-          "text": "Finding one: no works. Finding two: somebody was paid for me. The Rebooter's shop keeps a list like mine. Agent, go and look.",
+          "text": "Finding one: “No” works. Finding two: somebody bought a claim on me. The Rebooter's shop keeps a list like mine. Agent, go and look.",
           "id": "w7"
         }
       ]
     },
     "ch-007-1.lost": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [
         "007-chapter-1:defeat"
       ],
