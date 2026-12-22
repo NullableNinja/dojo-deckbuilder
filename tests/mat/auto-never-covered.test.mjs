@@ -85,5 +85,5 @@ test("a reveal on screen is dropped once Auto has the seat; one queued during th
 test("the reveal, the choice sheet and the Combo draft each offer Let Auto play from the mat", () => {
   const table = readFileSync(new URL("../../app/mat/match-table.tsx", import.meta.url), "utf8");
   assert.equal((table.match(/onAuto=\{autoFromHere\}/g) ?? []).length, 3, "SceneReveal, ComboOfferSheet and ChoiceDialog");
-  assert.match(table, /const autoFromHere = auto\.allowed && !autoOn && !over \? \(\) => \{ setSceneReveal\(null\); auto\.start\(auto\.layer\.initialStyle\); \} : undefined;/, "nothing is answered for the player: Auto decides");
+  assert.match(table, /const autoFromHere = auto\.allowed && !autoOn && !over \? \(\) => \{ setSceneReveal\(null\); auto\.start\(auto\.layer\.initialStyle, "play"\); \} : undefined;/, "nothing is answered for the player: Auto decides, and it plays on here (never a leave sheet's hand-off)");
 });

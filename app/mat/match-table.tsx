@@ -335,7 +335,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // A reveal or a decision sheet covers the AUTO button, so each offers "Let Auto play" itself. Auto takes the seat in
   // the style it played last; a decision waiting on the player is then Auto's to answer, with its own judgement, so the
   // bout goes on exactly as if Auto had held the seat from the start.
-  const autoFromHere = auto.allowed && !autoOn && !over ? () => { setSceneReveal(null); auto.start(auto.layer.initialStyle); } : undefined;
+  const autoFromHere = auto.allowed && !autoOn && !over ? () => { setSceneReveal(null); auto.start(auto.layer.initialStyle, "play"); } : undefined;
   /** "Leave the mat": with the match still on and a save to keep, ask first (hand it to Auto, keep it, abandon). */
   const requestLeave = () => { if (onKeep && !over) setLeaveOpen(true); else onExit(); };
   const reference = onKeep && !autoOn && !over ? () => { onSave(session); openMatchReference(); } : undefined;
