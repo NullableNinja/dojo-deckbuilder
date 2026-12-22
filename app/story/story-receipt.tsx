@@ -4,6 +4,7 @@
 import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
 import { sagaNames } from "./story-assets";
 import { receiptView, type RunEnv, type RunState } from "./story-view.ts";
+import { scrollPageTo } from "../ui/page-scroll";
 
 /**
  * `granted`: the Gold Stars the Saga paid when it filed this run (a replay of a cleared chapter pays none); null shows
@@ -16,7 +17,7 @@ export function SagaReceipt({ env, state, granted = null, shardFiled = null, onN
   const shard = Boolean(receipt.consolation?.shard) && shardFiled !== false;
   const headingRef = useRef<HTMLHeadingElement>(null);
   // The paper reads from its top: the page scrolls there and focus moves to the heading.
-  useEffect(() => { window.scrollTo(0, 0); headingRef.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { scrollPageTo(0); headingRef.current?.focus({ preventScroll: true }); }, []);
   const rows: [string, string][] = [
     ["Rolls", String(receipt.rolls)], ["Laps", String(receipt.laps)], ["Spaces", String(receipt.spacesVisited)],
     ["Bouts", receipt.boutsLine],

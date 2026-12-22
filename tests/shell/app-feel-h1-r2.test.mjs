@@ -20,7 +20,7 @@ test("H1: tapping the tab you are on still takes you to the top, so phones lose 
   assert.match(bar, /onClick=\{\(event\) => routeClick\(event, \(\) => onNavigate\(target\)\)\}/, "every page tab navigates, the current one too");
   const app = read("app/shell/companion-app.tsx");
   const goRoute = app.slice(app.indexOf("const goRoute = "), app.indexOf("const goTo = "));
-  assert.match(goRoute, /window\.scrollTo\(\{ top: 0,/, "a tab tap scrolls to the top");
+  assert.match(goRoute, /scrollPageTo\(0, /, "a tab tap scrolls to the top");
 });
 
 test("H1: the phone-only Top rules it replaces are gone", () => {
