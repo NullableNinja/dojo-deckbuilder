@@ -14,6 +14,7 @@ import { sagaCard, sagaNames } from "./story-assets";
 import { SAGA_EVENT, sagaTable, type SagaBout } from "./story-launch";
 import { boutChapter, handBackToRingside, outcomeOf, playOnTape, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
 import { readSagaPrefs, withSpeed, writeSagaPrefs } from "./story-prefs";
+import { StopAfterToggle } from "./story-auto-continue";
 import { storyAutoPayLine } from "./story-pay";
 import { createSpeedLog } from "./speed-log.ts";
 import { softFailure } from "../platform/soft-failure.ts";
@@ -84,13 +85,25 @@ function archiveWatched(session: ReturnType<typeof sagaBoutSession>["session"], 
   }).catch((error) => softFailure("saga-watch-archive", error));
 }
 
-/** The watched bout as the bout reel; closing it files the result. */
-export default function SagaWatch({ bout, boutKey, place, onDone, onTakeOver, from = null }: {
+/**
+ * Auto-continue's Brief view (story-auto-continue.tsx): the bout Watch would show, played out with no reel. Nobody
+ * watches it, so its receipt says so (every turn skipped), as Quick-file's does: Story's one Auto pay rule then pays it
+ * the same Merit and the same unwatched level credit as Quick-file (lead, Dec 22: an honest receipt).
+ */
+export function briefBout(bout: SagaBout, key: string, place: string) {
+  const watched = watchBout(bout, key);
+  archiveWatched(watched.session, watched.outcome.won, place);
+  return { ...watched.outcome, receipt: watched.receipt({ skippedShare: 1 }) };
+}
+
+/** The watched bout as the bout reel; closing it files the result. `onward`: Auto-continue's reel, which closes itself. */
+export default function SagaWatch({ bout, boutKey, place, onDone, onTakeOver, from = null, onward = false }: {
   bout: SagaBout; boutKey: string; place: string; onDone: (result: { won: boolean; hpAfter: number; opponentHpAfter?: number; receipt?: AutoReceipt | null }) => void;
   /** Take over (SM2-133): the bout as a save the mat resumes at the beat on screen, with the player in the seat. */
   onTakeOver?: (save: SavedSession) => void;
   /** Hand back (SM2-134): the mat's save of a bout the player took over; Ringside plays on from it. */
   from?: SavedSession | null;
+  onward?: boolean;
 }) {
   const watched = useMemo(() => watchBout(bout, boutKey, from), [bout, boutKey, from]);
   // The rate this kind of bout was last watched at (fights 2×, elites and the boss 1× until changed).
@@ -101,10 +114,13 @@ export default function SagaWatch({ bout, boutKey, place, onDone, onTakeOver, fr
   const onBeat = useCallback((index: number) => speeds.beat(index), [speeds]);
   const skipped = useRef(0);
   const payLine = storyAutoPayLine();
+  // Seconds the reel played on screen, kept on the watch record for measurement (Story credit goes by speed).
+  const watchedSeconds = useRef(0);
   return <BoutReelDialog beats={watched.beats} start={watched.start} place={place} cardName={sagaNames.card} eyebrow={watched.handedBack ? `Story Mode · handed back, round ${watched.handedBack.round} · ${place}` : `Story Mode · watching · ${place}`}
     fighters={[reelFighter(bout.protagonistId, watched.maxHp[0]), reelFighter(bout.opponentId, watched.maxHp[1])]}
     startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} speed={speed} onSpeed={(next) => { speeds.speed(next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }} onBeat={onBeat}
-    onSkip={(share) => { skipped.current = share; }} ticker={payLine ? <p className="saga-note">{payLine}</p> : undefined}
+    {...(onward ? { finishLabel: "Carry on", closeAfterMs: 1400 } : {})}
+    onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = seconds; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <p className="saga-note">{payLine}</p> : null}</> : undefined}
     onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, { speedRuns: speeds.runs() }); if (save) onTakeOver(save); } : undefined}
-    onClose={() => { archiveWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt({ speedRuns: speeds.runs(), skippedShare: skipped.current }) }); }} />;
+    onClose={() => { archiveWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt({ speedRuns: speeds.runs(), skippedShare: skipped.current, watchedSeconds: watchedSeconds.current }) }); }} />;
 }

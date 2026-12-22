@@ -186,7 +186,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
   const yourSeat = bout.seats?.[0] ?? {};
   const { odds: [odds], failed } = useOddsList([bout], sagaTable());
   const blocked = quickFileBlock(bout, odds, failed);
-  const merit = storyPayTerms(bout.chapterId, Boolean(bout.chapterWon));
+  const merit = storyPayTerms(bout.chapterId, Boolean(bout.chapterWon), bout.slot);
   const changed = (yourSeat.deck?.length ?? 0) + (yourSeat.remove?.length ?? 0) > 0;
   const deck = changed ? `run deck ${signedCount(yourSeat.deck?.length ?? 0)} / −${yourSeat.remove?.length ?? 0}` : "starter deck";
   return <Sheet label={`${BOUT_WORDS[bout.kind] ?? "Fight"}: ${you.name} against ${them.name}`} tone="bout">
