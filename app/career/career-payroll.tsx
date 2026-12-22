@@ -27,7 +27,8 @@ import { levelMeritOf, revealBeats, revealState, type RevealInput } from "../res
 import { clearanceSplitWords } from "./clearance-words";
 import { playFoley } from "../ui/paper-foley";
 import "./career-payroll.css";
-import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { FIGHTER_CARDS } from "../cards/card-index.ts";
+import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
 
 // Labels for the earn rules' `when` vocabulary (content/packs.json earnRules.bonuses).
 const BONUS_LABELS: Record<string, (times: number) => string> = {
@@ -58,8 +59,8 @@ function lineLabel(line: PayrollLine) {
   if (line.id === "timesheet-exempt") return timesheetExemptWords();
   if (line.id === "paid-time-off") return paidTimeOffLineWords(line);
   if (line.id === "sparring-reports") return `Sparring reports ×${line.times ?? 0} · ${line.wins ?? 0} won`;
-  // Slips filed before the Timesheet carried the old per-table cap.
-  if (line.id === "daily-cap") return `Daily auto-battle limit reached (${line.cap ?? 0} Merit)`;
+  // Slips filed before the Timesheet carried the old per-table cap: the same limit, so the same name.
+  if (line.id === "daily-cap") return `Timesheet full · auto battle (${line.cap ?? 0} Merit)`;
   if (line.id === "auto-share") return payrollSplitWords([line]) ?? "Auto played none of your turns";
   if (line.id === "story-replay") return storyReplayWords(line);
   if (line.id === "watched-time") return "Watched reel: level progress follows your time";
@@ -81,8 +82,8 @@ const storyReplayWords = ({ share = 1, slotPays }: PayrollLine) => `${slotPays !
 const stakeWords = ({ stake = 2, forfeited }: { stake?: number; forfeited?: number }) => (forfeited !== undefined ? `Escalated to HR · lost at ×${stake}, ${forfeited} Merit forfeited` : `Escalated to HR · won at ×${stake}`);
 
 function lineValue(line: PayrollLine) {
-  const merit = !line.merit ? "" : line.counted !== undefined && line.counted < line.merit ? `+${line.merit} Merit (${line.counted} toward level)` : `+${line.merit} Merit`;
-  return [merit, line.tickets ? `+${plural(line.tickets, "ticket")}` : "", line.stubs ? `+${plural(line.stubs, "stub")}` : ""].filter(Boolean).join(" · ");
+  const merit = !line.merit ? "" : line.counted !== undefined && line.counted < line.merit ? `+${line.merit} Merit (${line.counted} toward your level)` : `+${line.merit} Merit`;
+  return [merit, line.tickets ? `+${plural(line.tickets, "Booster Ticket")}` : "", line.stubs ? `+${plural(line.stubs, "Ticket Stub")}` : ""].filter(Boolean).join(" · ");
 }
 
 /** A number that counts toward its target (rAF); jumps straight there when motion is off. */
@@ -205,8 +206,8 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
     <h3 id="payroll-title" ref={headingRef} tabIndex={-1} aria-label={headline}><span aria-hidden="true">+{merit} Merit{shown.totals.tickets ? ` · +${plural(shown.totals.tickets, "Booster Ticket")}` : ""}{shown.totals.stubs ? ` · +${plural(shown.totals.stubs, "Ticket Stub")}` : ""}</span></h3>
     <dl className="payroll-lines">
       {payroll.lines.map((line, index) => <div key={line.id} className={index < shown.linesShown ? (index === shown.linesShown - 1 && !finished ? "is-landing" : "is-filed") : "is-pending"}><dt>{lineLabel(line)}</dt><dd>{lineCell(line)}</dd></div>)}
-      {payroll.stubsExchanged > 0 && <div className={shown.exchangeShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Stubs exchanged</dt><dd>{plural(payroll.stubsExchanged * wallet.stubRate, "stub")} → {plural(payroll.stubsExchanged, "ticket")}</dd></div>}
-      {payroll.ticketsConverted > 0 && <div className={shown.collectionShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Collection complete</dt><dd>{plural(payroll.ticketsConverted, "ticket")} → +{payroll.meritFromTickets} Merit</dd></div>}
+      {payroll.stubsExchanged > 0 && <div className={shown.exchangeShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Ticket Stubs exchanged</dt><dd>{plural(payroll.stubsExchanged * wallet.stubRate, "Ticket Stub")} → {plural(payroll.stubsExchanged, "Booster Ticket")}</dd></div>}
+      {payroll.ticketsConverted > 0 && <div className={shown.collectionShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Collection complete</dt><dd>{plural(payroll.ticketsConverted, "Booster Ticket")} → +{payroll.meritFromTickets} Merit</dd></div>}
     </dl>
     {split && <ClearanceSplit split={split} merit={payroll.merit} finished={finished} />}{payroll.unsaved && <UnsavedNote />}
     {levelled && <SlipLevelUp level={payroll.levelAfter} levelUps={levelUps} state={shown.levelUpShown ? (finished ? " is-filed" : " is-burst") : " is-pending"} />}
@@ -306,8 +307,8 @@ function SlipWallet({ payroll, wallet, shown, finished, meterMerit, meterNext, m
   return <div className="payroll-wallet">
     <span className="payroll-holdings">
       <b key={tickets} className="payroll-tickets">{plural(tickets, "Booster Ticket")}</b>
-      <span className="payroll-pips" role="img" aria-label={`${wallet.stubs} of ${rate} stubs`}>{Array.from({ length: rate }, (_, pip) => <i key={pip} className={pip < held ? (pip >= heldBefore && !finished ? "is-new" : "is-held") : ""} />)}</span>
-      <small aria-hidden="true">{held}/{rate} stubs</small>
+      <span className="payroll-pips" role="img" aria-label={`${wallet.stubs} of ${rate} Ticket Stubs`}>{Array.from({ length: rate }, (_, pip) => <i key={pip} className={pip < held ? (pip >= heldBefore && !finished ? "is-new" : "is-held") : ""} />)}</span>
+      <small aria-hidden="true">{held}/{rate} Ticket Stubs</small>
     </span>
     <span className="payroll-level">Clearance Level {shown.meter.level}{meterNext !== null && <> · {meterMerit.toLocaleString()} / {meterNext.toLocaleString()} Merit</>}</span>
     <span className="payroll-meter" aria-hidden="true"><i className={shown.meter.reset ? "is-reset" : ""} style={{ width: `${shown.meter.pct}%` }} />{marks.map((mark) => <span key={mark.quarter} className={`payroll-meter-mark${mark.claimed ? " is-paid" : ""}`} style={{ left: `${mark.quarter}%` }} />)}</span>

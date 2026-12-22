@@ -7,6 +7,12 @@
 .field-pick li > button > .pf-face { width: 100%; }
 
 .field-board { display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "track track" "kit stage" "kit abandon"; gap: 18px 24px; }
+/* A finished run is its report: the board's map steps aside on every screen, so the headline is on the first one. Run
+   details tell the climb again and hold the map behind "Show the map". */
+.field-page--ended .field-board > .ladder-map { display: none; }
+.field-run-map { margin-top: 12px; }
+.field-run-map > summary { display: flex; align-items: center; min-height: 44px; color: var(--pf-ink); font: 800 13px/1.2 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.field-run-map > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .field-bout-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 
 .field-stage { grid-area: stage; min-height: 360px; padding: 22px 24px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); }
@@ -50,6 +56,15 @@
 .field-end-stats > div { padding: 8px 10px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
 .field-end-stats dt { color: var(--pf-muted); font-size: 12px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
 .field-end-stats dd { margin: 4px 0 0; font: 400 22px/1.1 var(--pf-display); }
+/* The run end's headline figure: the Merit the run filed, brass, under the four stats. */
+.field-end-merit { margin: 12px 0; color: var(--pf-ink-soft); font: 800 14px/1.3 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
+.field-end-merit b { margin-right: 6px; color: var(--pf-brass-text); font: 400 clamp(28px, 8vw, 36px)/1 var(--pf-display); letter-spacing: 0; vertical-align: -.12em; }
+/* Everything past the headline waits under one 44px disclosure. */
+.field-run-details { margin-top: 14px; border-top: 1px solid var(--pf-line); }
+.field-run-details > summary { display: flex; align-items: center; min-height: 44px; color: var(--pf-ink); font: 800 14px/1.2 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.field-run-details > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.field-run-details[open] > summary { margin-bottom: 4px; }
+.field-run-details__personnel { margin-top: 12px; }
 
 .field-references { margin: 12px 0; padding: 10px 12px; background: var(--pf-surface); border-left: 4px solid var(--pf-brass); border-radius: 0 var(--pf-radius-small) var(--pf-radius-small) 0; font-size: 14px; line-height: 1.5; }
 .field-pick-hint { margin: 0 0 12px; color: var(--pf-ink-soft); font-size: 14px; }
@@ -261,15 +276,14 @@
   .field-pick .field-references-fold { margin-top: 4px; }
 
   /* A finished run: the report is the page; its buttons stay in reach. */
-  .field-page--ended .ladder-map, .field-page--ended .field-kit-fold { display: none; }
+  .field-page--ended .field-kit-fold { display: none; }
   .field-page--ended .field-board { grid-template-areas: "stage"; }
+  /* The four figures two by two, so the headline (stamp, figures, Merit) stays above the pinned buttons. */
+  .field-page--ended .field-end-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .field-page--ended .field-end-stats dt { overflow-wrap: anywhere; }
   :root[data-shows-field-ended-actions] { --pf-pinned-dock-height: 120px; } /* two rows (A11Y-K1) */
-  .field-page--ended .field-end > .field-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
-  .field-page--ended .field-end > .field-actions > :first-child { grid-column: 1 / -1; }
+  .field-page--ended .field-end > .field-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
   .field-page--ended .field-end > .field-actions > .button { width: 100%; }
-  /* A mode not open yet (Personnel Files before its Clearance Level) is a quiet label, not a button: centred in its cell
-     and free to wrap, so it never spills over the button beside it. */
-  .field-page--ended .field-end > .field-actions > .mode-locked { place-content: center; min-width: 0; min-height: 44px; text-align: center; overflow-wrap: anywhere; }
 
   /* The merchant: two offers a row, its shop line and keeper on fewer lines. */
   .field-page--run .lstop-shop { margin-top: 8px; padding: 12px; }
@@ -411,6 +425,26 @@ html[data-shows-chain-split] { overflow-anchor: none; }
   .field-pay-chip { padding-block: 0; font-size: 10px; }
 }
 
+/* A finished run on a short screen (under 600px tall): the two buttons follow the figures in the page instead of riding
+   at the bottom, where they would cover the headline. The Merit line already comes before the figures. */
+@media (max-height: 599px) {
+  :root[data-shows-field-ended-actions] { --pf-pinned-dock-height: 0px; }
+  .field-page--ended .field-end > .field-actions { position: static; bottom: var(--pf-pinned-bottom); margin-top: 12px; box-shadow: none; }
+}
+/* A finished run on a landscape phone: two columns, the stamp, heading and Merit on the left, the figures and the two
+   buttons on the right, so the whole headline is the first screen. */
+@media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .field-page--ended .field-end { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; gap: 6px 14px; padding-top: 10px; }
+  .field-page--ended .field-end > :is(.ladder-badge, .field-stamp) { grid-area: 1 / 1; margin: 0; }
+  .field-page--ended .field-end .ladder-badge { width: 56px; height: 56px; }
+  .field-page--ended .field-end > .field-stamp { font-size: 16px; }
+  .field-page--ended .field-end > h2 { grid-area: 1 / 2; align-self: center; margin: 0; font-size: 20px; }
+  .field-page--ended .field-end > :is(.field-end-merit, .field-pay-note) { grid-area: 2 / 1 / 3 / 3; margin: 0; }
+  .field-page--ended .field-end-merit b { font-size: 26px; }
+  .field-page--ended .field-end-stats { grid-area: 1 / 3 / 3 / 4; margin: 0; }
+  .field-page--ended .field-end > .field-actions { bottom: var(--pf-pinned-bottom); grid-area: 3 / 3; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; }
+  .field-page--ended .field-end > .field-run-details { grid-area: 4 / 1 / 5 / 4; }
+}
 /* Phones held sideways (mobile re-score #6): the three climbs are one line each (their notes are in the Building Notice
    and the hero card), and the pick's heading sits closer, so the first-visit Clock in and the roster's top reach the
    first screen. */

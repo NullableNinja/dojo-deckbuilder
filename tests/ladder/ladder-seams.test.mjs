@@ -59,6 +59,8 @@ test("the climb loads other tab panels and reports separately from its first con
   assert.match(page, /from "\.\/hiring\/temp-contract-save"/);
   assert.doesNotMatch(page, /from "\.\/hiring\/temp-contract-store"/);
   const view = read("app/ladder/ladder-run-view.tsx");
-  assert.match(view, /loadReports = \(\) => import\("\.\/ladder-reports"\)/);
+  assert.match(view, /import \{ useReports \} from "\.\/ladder-reports-slot"/);
   assert.match(view, /import type \{ Report \} from "\.\/ladder-reports"/);
+  assert.doesNotMatch(view, /^import \{[^}]*\} from "\.\/ladder-reports";/m, "the reports stay out of the run view's own chunk");
+  assert.match(read("app/ladder/ladder-reports-slot.ts"), /loadReports = \(\) => import\("\.\/ladder-reports"\)/);
 });
