@@ -22,6 +22,8 @@ import { DIFFICULTIES } from "../play/play-setup-settings";
 import { useDailyClock } from "./use-daily-clock";
 import { isNightShiftDay } from "./today-day";
 import { AutoPayLine } from "../career/auto-pay-line";
+import { dailyAutoNote } from "../career/auto-pay-words.ts";
+import autoStylesJson from "../../content/auto-styles.json" with { type: "json" };
 
 export { dailyResultOf, streakHeading, streakWords };
 
@@ -212,7 +214,7 @@ export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNod
       <DailyFight bout={bout} result={result} streak={streak} />
       <div className="daily-hero-actions">
         <span className="daily-countdown">Resets at local midnight · {untilNextBout(now)} left <StreakChip text={streakWords(streak, Boolean(result)).chip} /></span>
-        <AutoPayLine className="daily-auto-pay" />
+        <AutoPayLine className="daily-auto-pay" note={dailyAutoNote(autoStylesJson)} />
         {isNightShiftDay(new Date(now)) && <a className="button ghost" href={serializeRoute({ page: "campaigns", story: { view: "night-shift" } })}>Weekend Night Shift</a>}
         <details className="daily-hero-details">
           <summary>Bout briefing</summary>

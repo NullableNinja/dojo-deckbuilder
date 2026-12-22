@@ -17,6 +17,8 @@ export type MatLaunch = {
   encounters?: SessionSetup["encounters"]; bossRevision?: SessionSetup["bossRevision"]; bossEncounters?: SessionSetup["bossEncounters"]; bossTier?: SessionSetup["bossTier"]; position?: SessionSetup["position"]; opponents?: string[]; characterCards?: SessionSetup["characterCards"];
   /** Auto battle for this bout: offered (the default against the computer), hidden (`offer: false`), or started on Auto. */
   auto?: AutoLaunch;
+  /** A goal Auto plays to in a seat (a Daily Bout's challenge): kept on the setup, so a resumed save plays to it too. */
+  autoGoal?: SessionSetup["autoGoal"];
   hotseatExpectedId?: string | null;
   /** A new player's basic table (app/play/basic-table.ts): its table is laid over by the host, and its deal opens with an Attack. */
   basicTable?: true;
@@ -35,7 +37,7 @@ export function matSetup(start: MatLaunch, { rulesVersion, table, difficulty }: 
   return {
     mode, seed: start.seed ?? newSeed(), fighters, ...(rosters ? { rosters } : {}), humanSeats: [0], rulesVersion, table: start.table ?? table, difficulty: start.difficulty ?? difficulty,
     ...(start.event ? { event: start.event } : {}), ...(start.bossProfiles ? { bossProfiles: start.bossProfiles } : {}), ...(start.bossStages ? { bossStages: start.bossStages } : {}),
-    ...(start.encounters ? { encounters: start.encounters } : {}), ...(start.bossRevision ? { bossRevision: start.bossRevision } : {}), ...(start.bossEncounters ? { bossEncounters: start.bossEncounters } : {}), ...(start.bossTier ? { bossTier: start.bossTier } : {}), ...(start.position ? { position: start.position } : {}), ...(start.characterCards ? { characterCards: start.characterCards } : {}),
+    ...(start.encounters ? { encounters: start.encounters } : {}), ...(start.bossRevision ? { bossRevision: start.bossRevision } : {}), ...(start.bossEncounters ? { bossEncounters: start.bossEncounters } : {}), ...(start.bossTier ? { bossTier: start.bossTier } : {}), ...(start.position ? { position: start.position } : {}), ...(start.autoGoal ? { autoGoal: start.autoGoal } : {}), ...(start.characterCards ? { characterCards: start.characterCards } : {}),
     ...(start.auto?.offer === false ? { auto: { allowed: false } } : {}),
   };
 }
@@ -78,6 +80,6 @@ export function checkedLaunch(start: MatLaunch): MatLaunch {
   if (refusal === null) return start;
   const audit = auditRuleForLaunch(refusal);
   if (audit) reportAudit(audit);
-  const { event: _refused, seed: _chosen, position: _position, ...ordinary } = start;
+  const { event: _refused, seed: _chosen, position: _position, autoGoal: _goal, ...ordinary } = start;
   return ordinary;
 }
