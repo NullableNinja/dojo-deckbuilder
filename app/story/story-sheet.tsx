@@ -30,7 +30,8 @@ export function Sheet({ label, tone = "paper", onDismiss, children }: { label: s
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useModalDialog(ref, true);
-  useEffect(() => { ref.current?.querySelector<HTMLElement>("[data-autofocus], button:not([disabled])")?.focus(); }, []);
+  // The marked target first (a selector list matches in document order, so an earlier button would win), else the first.
+  useEffect(() => { (ref.current?.querySelector<HTMLElement>("[data-autofocus]") ?? ref.current?.querySelector<HTMLElement>("button:not([disabled])"))?.focus(); }, []);
   return <dialog ref={ref} className={`saga-sheet tone-${tone}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onDismiss?.(); }} onKeyDown={(event) => trapTab(event, ref.current)}>
     <div className="saga-sheet-paper"><span id={titleId} className="sr-only">{label}</span>{children}</div>
   </dialog>;
