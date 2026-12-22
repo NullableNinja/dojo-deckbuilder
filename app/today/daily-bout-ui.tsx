@@ -219,18 +219,7 @@ export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNod
         <ChallengeBrief challenge={bout} heading="h2" />
       </div>
       {!screen && fight}
-      <div className="daily-hero-actions">
-        <span className="daily-countdown">Resets at local midnight · {untilNextBout(now)} left <StreakChip text={streakWords(streak, Boolean(result)).chip} /></span>
-        <AutoPayLine className="daily-auto-pay" note={dailyAutoNote(autoStylesJson)} />
-        {isNightShiftDay(new Date(now)) && <a className="button ghost" href={serializeRoute({ page: "campaigns", story: { view: "night-shift" } })}>Weekend Night Shift</a>}
-        <details className="daily-hero-details">
-          <summary>Bout briefing</summary>
-          <p>Everyone gets the same card, challenge, fighters, shuffle and Market against a Certified computer with the full catalog. Every day's challenge has been won at Certified in a seeded test, so each one can be done.</p>
-          <p><strong>Certified difficulty.</strong> {DIFFICULTIES.certified.detail}</p>
-          {!talk.rivalry && talk.left && <p><strong>{fighterName(bout.fighterId)}</strong> “{talk.left}”</p>}
-          {talk.right && <p><strong>{fighterName(bout.opponentId)}</strong> “{talk.right}”</p>}
-        </details>
-      </div>
+      <DailyHeroActions now={now} bout={bout} talk={talk} result={result} streak={streak} />
     </section>
 
     <div className="daily-columns">
@@ -251,4 +240,20 @@ export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNod
     {result && <WeeklyReviewLink />}
     </PfScreen>
   </main>;
+}
+
+/** Under the fight bar: when the bout resets, what Auto pays, the weekend Night Shift and the bout briefing. */
+function DailyHeroActions({ now, bout, talk, result, streak }: { now: number; bout: ReturnType<typeof todaysBout>; talk: ReturnType<typeof faceOff>; result: DailyResult | undefined; streak: ReturnType<typeof streaks> }) {
+  return <div className="daily-hero-actions">
+    <span className="daily-countdown">Resets at local midnight · {untilNextBout(now)} left <StreakChip text={streakWords(streak, Boolean(result)).chip} /></span>
+    <AutoPayLine className="daily-auto-pay" note={dailyAutoNote(autoStylesJson)} />
+    {isNightShiftDay(new Date(now)) && <a className="button ghost" href={serializeRoute({ page: "campaigns", story: { view: "night-shift" } })}>Weekend Night Shift</a>}
+    <details className="daily-hero-details">
+      <summary>Bout briefing</summary>
+      <p>Everyone gets the same card, challenge, fighters, shuffle and Market against a Certified computer with the full catalog. Every day's challenge has been won at Certified in a seeded test, so each one can be done.</p>
+      <p><strong>Certified difficulty.</strong> {DIFFICULTIES.certified.detail}</p>
+      {!talk.rivalry && talk.left && <p><strong>{fighterName(bout.fighterId)}</strong> “{talk.left}”</p>}
+      {talk.right && <p><strong>{fighterName(bout.opponentId)}</strong> “{talk.right}”</p>}
+    </details>
+  </div>;
 }

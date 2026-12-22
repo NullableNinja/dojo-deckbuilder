@@ -21,8 +21,8 @@ import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
 import { art, byId, EscalateChoice, FighterPicker, launchFriends, OrdersChoice, randomFighter, RULES_VERSION } from "./friend-slip-parts";
 import { PassAndPlayPanel } from "./pass-and-play-panel";
-import { FriendScreenProvider, FriendSlot, useFriendScreen } from "./friends-screen";
-import { PfScreen, usePfScreen } from "../ui/pf-screen";
+import { FriendScreenProvider, FriendSlot, useFriendScreen, useFriendScreenSlots } from "./friends-screen";
+import { PfScreen } from "../ui/pf-screen";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { softFailure } from "../platform/soft-failure.ts";
 import { useDrawnOnce } from "../platform/use-drawn-once.ts";
@@ -144,6 +144,24 @@ function MemoDesk() {
   </>;
 }
 
+/** Open an invite or a postcard by its link or code. On a phone screen Open is the screen's action: it names its form
+ * (the tab panel's id, friend-way-open), so it still submits it from the action row. */
+function OpenInvite({ phone, paste, setPaste }: { phone: boolean; paste: string; setPaste: (paste: string) => void }) {
+  const pastedCode = readPastedCode(paste, "duel");
+  const playableCode = pastedCode && (pastedCode.startsWith(`${INVITE_PREFIX}.`) || pastedCode.startsWith(`${POSTCARD_PREFIX}.`)) ? pastedCode : null;
+  const pasteError = Boolean(paste.trim() && !playableCode);
+  const inScreen = useFriendScreen();
+  const openButton = <button type="submit" form={inScreen ? wayPanel(true, "open").id : undefined} className={inScreen ? "bout-fight" : "button primary"} disabled={!playableCode}>Open</button>;
+  return <>
+    <form className="replay-paste" {...wayPanel(phone, "open")} onSubmit={(event) => { event.preventDefault(); if (playableCode) navigate({ page: "duel", code: playableCode }); }}>
+      <label htmlFor="duel-paste">Open an invite or a postcard</label>
+      <div><input id="duel-paste" value={paste} onChange={(event) => setPaste(event.target.value)} placeholder="Paste a link or a PFI1 / PFP1 code" aria-invalid={pasteError || undefined} aria-describedby={pasteError ? "duel-paste-error" : undefined} />{!inScreen && openButton}</div>
+      {pasteError && <p id="duel-paste-error" className="paste-field-error" role="status">Paste the full invite link or a code starting with PFI1 or PFP1.</p>}
+    </form>
+    {inScreen && <FriendSlot to="action">{openButton}</FriendSlot>}
+  </>;
+}
+
 /** The invite written on the desk. It carries the rules it was written under: new house rules drop it, never the old link. */
 function useInviteFor(memo: HouseMemo | null) {
   const state = useState<{ id: string; code: string } | null>(null);
@@ -171,7 +189,7 @@ function DeskWithFighter({ memo, fighter }: { memo: HouseMemo | null; fighter: s
   const [escalateByLink, setEscalateByLink] = useState(false);
   const [invite, setInvite] = useInviteFor(memo);
   const [status, setStatus] = useState("");
-  const [paste, setPaste] = useState("");
+  const [paste, setPaste] = useState(""); // kept here, so a pasted code survives a switch to another way and back
   const duels = useDuelEntries();
   const retired = useRetiredCodes(duels.map((duel) => duel.code));
   const createInvite = async () => {
@@ -180,18 +198,11 @@ function DeskWithFighter({ memo, fighter }: { memo: HouseMemo | null; fighter: s
     setInvite({ id: body.id, code });
     fileDuel({ id: body.id, names: [body.hostName, "?"], fighters: [mine, ""], mySeat: 0, code, status: "invited", draft: true, winner: null, updatedAt: new Date().toISOString() });
   };
-  const pastedCode = readPastedCode(paste, "duel");
-  const playableCode = pastedCode && (pastedCode.startsWith(`${INVITE_PREFIX}.`) || pastedCode.startsWith(`${POSTCARD_PREFIX}.`)) ? pastedCode : null;
-  const pasteError = Boolean(paste.trim() && !playableCode);
   // Phones show one way to play at a time under three tabs (owner call LP-8): Pass & play, By link, Open invite (short enough to share one row at 320px).
   const phone = useMediaQuery("(max-width: 760px), (max-height: 500px) and (orientation: landscape)");
   const [way, setWay] = useState<FriendWay>(readWay);
   const chooseWay = (next: FriendWay) => { setWay(next); keepWay(next); };
   const shows = (id: FriendWay) => !phone || way === id;
-  // On a phone screen Open is the screen's action: it names its form (the tab panel's id, friend-way-open), so it
-  // still submits it from the action row.
-  const inScreen = useFriendScreen();
-  const openButton = <button type="submit" form={inScreen ? wayPanel(true, "open").id : undefined} className={inScreen ? "bout-fight" : "button primary"} disabled={!playableCode}>Open</button>;
   return <>
     {phone && <FriendSlot to="head"><FriendWays value={way} onChange={chooseWay} /></FriendSlot>}
     <PostcardDuels duels={duels} retired={retired} />
@@ -219,12 +230,7 @@ function DeskWithFighter({ memo, fighter }: { memo: HouseMemo | null; fighter: s
       </section>}
     </div>
 
-    {shows("open") && <form className="replay-paste" {...wayPanel(phone, "open")} onSubmit={(event) => { event.preventDefault(); if (playableCode) navigate({ page: "duel", code: playableCode }); }}>
-      <label htmlFor="duel-paste">Open an invite or a postcard</label>
-      <div><input id="duel-paste" value={paste} onChange={(event) => setPaste(event.target.value)} placeholder="Paste a link or a PFI1 / PFP1 code" aria-invalid={pasteError || undefined} aria-describedby={pasteError ? "duel-paste-error" : undefined} />{!inScreen && openButton}</div>
-      {pasteError && <p id="duel-paste-error" className="paste-field-error" role="status">Paste the full invite link or a code starting with PFI1 or PFP1.</p>}
-    </form>}
-    {shows("open") && inScreen && <FriendSlot to="action">{openButton}</FriendSlot>}
+    {shows("open") && <OpenInvite phone={phone} paste={paste} setPaste={setPaste} />}
 
   </>;
 }
@@ -308,12 +314,8 @@ export default function FriendsPage({ code }: { code?: string }) {
     return () => { live = false; };
   }, [code]); // eslint-disable-line react-hooks/exhaustive-deps
   const intro = useMemo(() => "Play a friend on this device, or by link from anywhere. No accounts, no server: the whole match travels in the link.", []);
-  // Upright phones: one screen (friends-screen.tsx). Its head and action rows are hosts the desk's pieces portal into;
-  // they exist only while it is a screen, so a wider window or a phone on its side keeps the page exactly as it was.
-  const screen = usePfScreen();
-  const [head, setHead] = useState<HTMLDivElement | null>(null);
-  const [action, setAction] = useState<HTMLDivElement | null>(null);
-  const slots = useMemo(() => (screen ? { head, action } : { head: null, action: null }), [screen, head, action]);
+  // Upright phones: one screen (friends-screen.tsx), its head and action rows hosts the desk's pieces portal into.
+  const { screen, slots, setHead, setAction } = useFriendScreenSlots();
   return <main className={`page-shell shell friends-page${screen ? " is-screen" : ""}`} aria-labelledby="friends-title">
     <FriendScreenProvider value={slots}><PfScreen head={screen ? <div ref={setHead} className="friend-screen-head" /> : undefined} action={screen ? <div ref={setAction} className="friend-screen-action" /> : undefined}>
     <header className="page-hero"><div><span className="eyebrow">Friendly bouts · no payroll, all glory</span><h1 id="friends-title">Fight a friend</h1><HeroIntro>{intro}</HeroIntro></div>{code && <button type="button" className="button ghost" onClick={() => navigate({ page: "duel" })}>Friends desk</button>}</header>

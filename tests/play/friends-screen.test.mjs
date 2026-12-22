@@ -10,9 +10,10 @@ const slots = read("app/play/friends-screen.tsx");
 const css = read("app/play/friends-phone.css");
 
 test("the desk is a PfScreen whose head and action rows exist only while it is a screen", () => {
-  assert.match(page, /const screen = usePfScreen\(\);/);
+  assert.match(slots, /const screen = usePfScreen\(\);/);
   assert.match(page, /<PfScreen head=\{screen \? <div ref=\{setHead\} className="friend-screen-head" \/> : undefined\} action=\{screen \? <div ref=\{setAction\} className="friend-screen-action" \/> : undefined\}>/);
-  assert.match(page, /const slots = useMemo\(\(\) => \(screen \? \{ head, action \} : \{ head: null, action: null \}\), \[screen, head, action\]\);/, "off a phone screen nothing is portalled");
+  assert.match(page, /const \{ screen, slots, setHead, setAction \} = useFriendScreenSlots\(\);/);
+  assert.match(slots, /const slots = useMemo\(\(\) => \(screen \? \{ head, action \} : \{ head: null, action: null \}\), \[screen, head, action\]\);/, "off a phone screen nothing is portalled");
   assert.match(slots, /return host \? createPortal\(children, host\) : <>\{children\}<\/>;/);
 });
 
@@ -24,6 +25,7 @@ test("each way's one action goes to the action row; the way tabs go to the head"
 });
 
 test("Open still submits its form from the action row: it names the tab panel's id, which the panel spreads last", () => {
+  assert.match(page, /const \[paste, setPaste\] = useState\(""\); \/\/ kept here, so a pasted code survives a switch to another way and back/);
   assert.match(page, /form=\{inScreen \? wayPanel\(true, "open"\)\.id : undefined\}/);
   assert.match(page, /const wayPanel = \(phone: boolean, id: FriendWay\) => \(phone \? \{ role: "tabpanel", id: `friend-way-\$\{id\}`/);
 });

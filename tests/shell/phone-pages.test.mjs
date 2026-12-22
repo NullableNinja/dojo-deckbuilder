@@ -357,7 +357,8 @@ test("mobile-fix-22: Fight a Friend tabs, compact Forge home, short hub hero tal
   const friends = read("app/play/friends-page.tsx");
   assert.match(friends, /\{phone && <FriendSlot to="head"><FriendWays value=\{way\} onChange=\{chooseWay\} \/><\/FriendSlot>\}/, "phones show one way to play a friend at a time (owner call LP-8); upright, the tabs head the screen");
   assert.match(friends, /role="tablist" aria-label="Ways to play a friend"/);
-  assert.match(friends, /\{shows\("open"\) && <form className="replay-paste"/);
+  assert.match(friends, /\{shows\("open"\) && <OpenInvite phone=\{phone\} paste=\{paste\} setPaste=\{setPaste\} \/>\}/);
+  assert.match(friends, /<form className="replay-paste" \{\.\.\.wayPanel\(phone, "open"\)\}/);
   assert.match(read("app/play/friends.css"), /\.friend-ways button\[aria-selected="true"\] \{ color: var\(--pf-canvas\); background: var\(--pf-ink\); \}/);
   assert.match(read("app/forge/forge-home.tsx"), /<ul className="forge-recipes is-compact" data-pager-ignore="">/, "all Forge recipes share a compact shelf on phones");
   assert.match(read("app/forge/card-forge.css"), /\.forge-recipes\.is-compact \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
