@@ -184,7 +184,8 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     {speeds && <p className="sr-only" aria-live="polite">{roundLine}</p>}
     <p className="bout-reel__caption" aria-live={perRound ? "off" : "polite"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName)}
       {talk && <span className="sr-only">{talk.map((line, side) => line ? ` ${fighters[side].name}: “${line}”` : "").join("")}</span>}
-      {called && <span className="sr-only">{called.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}</p>
+      {called && <span className="sr-only">{called.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}
+      {beat?.folded && <span className="sr-only">{beat.folded.map((rider) => ` ${captionFor(rider, fighters, cardName)}`).join("")}</span>}</p>
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
     {ticker && <div className="bout-reel__ticker">{ticker}</div>}
     <ReelControls finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} onClose={onClose}

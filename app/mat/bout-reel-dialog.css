@@ -36,6 +36,11 @@
 .reel-standee img { width: min(100%, 260px); height: clamp(170px, 32vw, 250px); object-fit: contain; object-position: bottom; filter: var(--pf-cutout) drop-shadow(4px 5px 0 rgba(0, 0, 0, .28)); will-change: transform; user-select: none; }
 .reel-standee img.is-portrait { border-radius: 50% 50% 6px 6px; }
 .reel-fighter--right .reel-standee img { transform: scaleX(-1); }
+/* What rode in on a beat (a status, a Belt; app/mat/reel-fold.ts): small paper chips on the floor under the fighter. */
+.reel-fighter { position: relative; }
+.reel-notes { position: absolute; inset: auto 0 6px; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; pointer-events: none; }
+.reel-notes i { padding: 1px 6px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 3px; font: 800 11px/1.4 var(--pf-label); font-style: normal; letter-spacing: .02em; white-space: nowrap; box-shadow: 1px 2px 0 var(--pf-line-strong); }
+.bout-reel:not(.is-still) .reel-notes i { animation: reel-talk .25s ease-out both; }
 .reel-standee-status { position: absolute; inset: 5% 2px 18px; z-index: 1; max-width: 230px; margin-inline: auto; pointer-events: none; }
 
 /* Motion: the attacker lunges toward the middle, the target recoils and shakes, guards brace. */
@@ -115,12 +120,12 @@
   .bout-reel__controls .button { flex: 1 1 auto; }
 }
 
-.bout-reel.is-still :is(.reel-standee, .reel-pop, .bout-reel__stamp, .reel-hp i, .bout-reel__progress i) { animation: none !important; transition: none !important; }
+.bout-reel.is-still :is(.reel-standee, .reel-pop, .reel-notes i, .bout-reel__stamp, .reel-hp i, .bout-reel__progress i) { animation: none !important; transition: none !important; }
 .bout-reel.is-still .reel-fighter:is(.is-attacking, .is-landing) .reel-standee { transform: none; }
 .bout-reel.is-still .reel-pop { transform: translateX(-50%) rotate(-4deg); }
 .bout-reel.is-still .bout-reel__stamp { transform: translate(-50%, -50%) rotate(-6deg); }
 @media (prefers-reduced-motion: reduce) {
-  .bout-reel :is(.reel-standee, .reel-pop, .bout-reel__stamp, .reel-hp i, .bout-reel__progress i) { animation: none !important; transition: none !important; }
+  .bout-reel :is(.reel-standee, .reel-pop, .reel-notes i, .bout-reel__stamp, .reel-hp i, .bout-reel__progress i) { animation: none !important; transition: none !important; }
   .bout-reel .reel-fighter:is(.is-attacking, .is-landing) .reel-standee { transform: none; }
 }
 /* A knocked-out standee with no K.O. pose drawn staggers backwards and fades, like paper losing its stand. */

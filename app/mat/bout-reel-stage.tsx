@@ -7,12 +7,16 @@ import { resolveSprite, type PoseId } from "./fighter-sprites";
 import { facingProps, type ArtCard } from "../cards/card-art";
 import type { ReelBeat, ReelSideIndex } from "./bout-reel";
 import { arenaCardDecor } from "./arena-card-fx";
+import { noteWords } from "./reel-fold";
 import type { ArenaSeatState } from "./arena-moment";
 
 export { captionFor, posesFor, type ReelSideIndex } from "./bout-reel";
 
 /** A fighter on the stage: the card that draws them, the name the caption uses and their full HP. */
 export type ReelFighter = { card: ArtCard; name: string; maxHp: number; arena?: ArenaSeatState };
+
+/** Chips one fighter shows on a beat before the rest are counted ("+2"). */
+const MOST_NOTES = 3;
 
 /** The HP bar's band: low at a quarter, mid at a half. */
 const hpShareClass = (share: number) => share <= 0.25 ? "is-low" : share <= 0.5 ? "is-mid" : "";
@@ -39,6 +43,8 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
   const statuses = arena?.effects.map(({ name, id, stacks }) => `${name ?? id}, ${stacks} ${stacks === 1 ? "stack" : "stacks"}`) ?? [];
   if (arena?.reimburse) statuses.push("Reimburse");
   const share = Math.max(0, Math.min(1, hp / Math.max(1, fighter.maxHp)));
+  // What rode in on this beat for this fighter (a status, a Belt): a few chips, the rest counted (app/mat/reel-fold.ts).
+  const notes = (beat?.folded ?? []).flatMap((rider) => (rider.kind === "status" || rider.kind === "promotion") && rider.player === which ? [noteWords(rider)] : []);
   // Knocked out without a drawn K.O. pose: the paper standee tips over instead.
   const fallen = pose === "ko-flat" && sprite.pose !== "ko-flat";
   const classes = [
@@ -57,6 +63,7 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
       {struck && <span key={beatKey} className={`reel-pop${struck.blocked ? " is-block" : struck.damage >= 7 ? " is-heavy" : ""}`} aria-hidden="true">{struck.blocked ? "Blocked" : struck.damage > 0 ? `−${struck.damage}` : "Miss"}</span>}
       {beat?.kind === "promotion" && beat.player === which && <span key={beatKey} className="reel-pop is-belt" aria-hidden="true">{beat.belt} Belt</span>}
     </div>
+    {notes.length > 0 && <span key={`notes-${beatKey}`} className="reel-notes" aria-hidden="true">{notes.slice(0, MOST_NOTES).map((note, index) => <i key={index}>{note}</i>)}{notes.length > MOST_NOTES && <i>+{notes.length - MOST_NOTES}</i>}</span>}
     {line && <span key={`say-${beatKey}`} className={`reel-say reel-say--${which === 0 ? "left" : "right"}`}>{line}</span>}
   </div>;
 }
