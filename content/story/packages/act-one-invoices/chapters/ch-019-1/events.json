@@ -11,7 +11,7 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "CALL SHEET: 7 A.M. TALENT: 1 BRUTE. SCALE: 1 SMALL PUPIL. LINES: 0. LUNCH: NOT PROVIDED."
+        "text": "CALL SHEET: 7 P.M. TALENT: 1 BRUTE. SCALE: 1 SMALL PUPIL. LINES: 0. LUNCH: NOT PROVIDED."
       }
     ],
     "options": [
@@ -310,12 +310,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Just reconciling! His initials are on it, so he agreed. Didn't he? I'd love someone to tell me he didn't.”"
+        "text": "“Just reconciling! His initials are on it, so he agreed. That's how initials work. Isn't it?”"
       }
     ],
     "options": [
       {
-        "label": "Tell the Auditor he didn't",
+        "label": "Show the Auditor the contract (it stays with you)",
         "effects": [
           {
             "kind": "xp",
@@ -323,17 +323,13 @@
           },
           {
             "kind": "flag.set",
-            "flag": "run.auditor-told-unsigned"
+            "flag": "run.auditor-saw-contract"
           }
         ]
       },
       {
-        "label": "Hand over the contract",
+        "label": "Ask the Auditor to wait for the bout",
         "effects": [
-          {
-            "kind": "receipts",
-            "amount": -1
-          },
           {
             "kind": "curse.clear"
           }
@@ -437,8 +433,8 @@
     ]
   },
   {
-    "id": "ch-019-1-c11-junior-class",
-    "title": "Is He Scary?",
+    "id": "ch-019-1-c11-big-and-gentle",
+    "title": "Big and Gentle",
     "rarity": "common",
     "kind": "bout",
     "tags": [
@@ -453,7 +449,7 @@
     ],
     "options": [
       {
-        "label": "Spar the pupil gently while the juniors watch",
+        "label": "Show the juniors a slow guard, on a pupil",
         "effects": [
           {
             "kind": "bout.now",
@@ -462,7 +458,7 @@
         ]
       },
       {
-        "label": "Pin the answer to the noticeboard",
+        "label": "Let the juniors pour the tea",
         "effects": [
           {
             "kind": "board.plant",
@@ -506,7 +502,7 @@
         ]
       },
       {
-        "label": "Note the time for the Board",
+        "label": "Note when the kettle boiled",
         "effects": [
           {
             "kind": "xp",
@@ -532,16 +528,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Old contract. Long time ago. Same font.”"
-      },
-      {
-        "delivery": "narrator_caption",
-        "text": "He doesn't say who sent it."
+        "text": "“Old contract. No. They're my fists.”"
       }
     ],
     "options": [
       {
-        "label": "Let him keep that one",
+        "label": "Leave it at that",
         "effects": [
           {
             "kind": "xp",
@@ -554,7 +546,7 @@
         ]
       },
       {
-        "label": "Ask if he kept a copy",
+        "label": "Pour him more tea",
         "effects": [
           {
             "kind": "focus",
@@ -632,7 +624,7 @@
     ],
     "options": [
       {
-        "label": "File it under “no thank you”",
+        "label": "Pin it to the poster, face down",
         "effects": [
           {
             "kind": "xp",
@@ -641,7 +633,7 @@
         ]
       },
       {
-        "label": "Send it back upstairs",
+        "label": "Send it back to the promoter",
         "effects": [
           {
             "kind": "receipts",
@@ -668,7 +660,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Policy: one name per fighter. The contract calls him BRUTE. The register calls him Knuckleton. He asks to keep one."
+        "text": "The contract calls him BRUTE. The register calls him Knuckleton. He asks to keep his own."
       }
     ],
     "options": [
@@ -717,7 +709,7 @@
     ],
     "options": [
       {
-        "label": "Meet him on the mat",
+        "label": "Spar the runner at the studio door",
         "effects": [
           {
             "kind": "bout.now",
@@ -742,8 +734,8 @@
     "replayOnly": true
   },
   {
-    "id": "ch-019-1-c18-no-return",
-    "title": "Nowhere on It",
+    "id": "ch-019-1-c18-blank-line",
+    "title": "The Blank Line",
     "rarity": "rare",
     "kind": "choice",
     "tags": [
@@ -753,7 +745,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The contract has no return address and no stamp. The promoter's name is printed nowhere on it. Only his."
+        "text": "The sender's line on the contract is blank. The promoter's name is printed nowhere on it. Only Knuckleton's is."
       }
     ],
     "options": [
