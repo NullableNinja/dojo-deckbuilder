@@ -2,7 +2,7 @@
  * The career's schema and its level track: the Clearance Levels and their milestones, settling a career after any
  * change, and a brand-new career. Part of createEconomy (collection.mjs); every function here reads the economy context `e`.
  */
-import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, milestoneSource, openLedger } from "./wallet.mjs";
+import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, milestoneSource, openLedger, stubExchangeSource, stubExchangesIn } from "./wallet.mjs";
 
 /**
  * The career's schema. 3: the wallet ledger. A build from before it (schema 2) reads a ledger career as newer, so its
@@ -221,6 +221,16 @@ export function claimLevels(e, state) {
   return { state: next, claimed };
 }
 
+/** Exchange `count` lots of `rate` Ticket Stubs for a Booster Ticket each, each lot booked to its own exchange source. */
+function exchangeStubs(state, count, rate) {
+  let next = bookWallet(state);
+  for (let lot = 0; lot < count; lot += 1) {
+    const wallet = addWallet(addWallet(next.wallet, STUB, -rate), TICKET, 1);
+    next = bookWallet({ ...next, wallet }, stubExchangeSource(stubExchangesIn(next.ledger) + 1));
+  }
+  return next;
+}
+
 /**
  * Bring a state to rest: stubs exchange for tickets, newly reached levels pay out, and once the
  * whole collection is owned every ticket turns into Merit (which can reach a level, and so on).
@@ -232,7 +242,7 @@ export function settle(e, state) {
   for (let guard = 0; guard < 1000; guard += 1) {
     if (!unlockEverything) { const paid = claimSeries(next); next = paid.state; report.series.push(...paid.claimed); }
     const exchanged = Math.floor((next.wallet[STUB] ?? 0) / stubRate);
-    if (exchanged) { next = { ...next, wallet: addWallet(addWallet(next.wallet, STUB, -exchanged * stubRate), TICKET, exchanged) }; report.stubsExchanged += exchanged; }
+    if (exchanged) { next = exchangeStubs(next, exchanged, stubRate); report.stubsExchanged += exchanged; }
     const claimed = claimLevels(next);
     next = claimed.state; report.levels.push(...claimed.claimed);
     const tickets = next.wallet[TICKET] ?? 0;

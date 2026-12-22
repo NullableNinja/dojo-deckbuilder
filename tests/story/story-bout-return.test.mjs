@@ -143,6 +143,36 @@ test("a second tab holds too: another tab's records are asked again when they ch
   delete globalThis.window;
 });
 
+test("a result put away in another tab frees this tab's board: Done there is heard here", () => {
+  freshWorld();
+  const world = { run: RUN(null) };
+  const { host } = hostBoard(world);
+  keepFinishedAway(card(sagaEvent(KEY))); // this tab heard the finish
+  host.rerender();
+  assert.equal(host.current, "result", "the result card of this run's bout holds the board");
+
+  // Tab A presses Done: it clears the shared record, but its put-away event never leaves tab A.
+  const elsewhere = globalThis.window;
+  globalThis.window = new EventTarget();
+  clearFinishedAway();
+  globalThis.window = elsewhere;
+  host.rerender();
+  assert.equal(host.current, "result", "nothing heard yet");
+
+  tell("storage"); host.rerender();
+  assert.equal(host.current, null, "the storage change from tab A frees the board");
+
+  keepFinishedAway(card(sagaEvent(KEY)));
+  host.rerender();
+  const quiet = globalThis.window;
+  globalThis.window = new EventTarget();
+  clearFinishedAway();
+  globalThis.window = quiet;
+  tell("visibilitychange"); host.rerender();
+  assert.equal(host.current, null, "and so does coming back to this tab, if the storage event was missed");
+  delete globalThis.window;
+});
+
 test("Story Mode's board wires the bout return and hands the hold to the chapter", () => {
   const home = readFileSync(new URL("../../app/story/story-home.tsx", import.meta.url), "utf8");
   assert.match(home, /const popUpHold = useBoardBoutReturn\(saga\.run \?\? null, \(\) => \{ void takeStored\(\{ quiet: true \}\); \}\);/);

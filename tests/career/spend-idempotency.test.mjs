@@ -65,7 +65,6 @@ const SPENDS = [
  * own ledger source and a merge charges both.
  */
 const SP1 = "SP-1: the same pack or foil draw made on two copies is charged twice on a merge (not fixed yet)";
-const SP2 = "SP-2: Ticket Stubs earned on two copies are exchanged twice on a merge (BH-STUB, #158; not fixed yet)";
 const SP3 = "SP-3: Gold Star spends on two devices: the cloud keeps the later record and drops the other's spends (not fixed yet)";
 const FINDINGS = {
   "opening a booster (openBooster) / both": SP1,
@@ -146,7 +145,7 @@ test("a purchase replayed with the same receipt is refused and charges nothing m
   assert.deepEqual(holdings(again.state), holdings(once.state));
 });
 
-test("Ticket Stubs earned on two copies exchange once per full set on a merge", { todo: SP2 }, () => {
+test("Ticket Stubs earned on two copies exchange once per full set on a merge", () => {
   const base = funded();
   const stub = (state, receiptId) => economy.grantRewards(state, { receiptId, mode: "story-mode", rewards: [{ kind: STUB, count: 1 }], at: AT }).state;
   const phone = stub(onDevice(base, "phone"), "sweep:stub-phone");
