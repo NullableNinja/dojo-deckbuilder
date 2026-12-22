@@ -47,7 +47,7 @@ export function meritNote(pay: BoutMerit | undefined) {
  * Null if the rules ever give Story's Auto a lower rate.
  */
 export function storyAutoPayLine(): string | null {
-  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Every way pays in full. Level progress follows your time: an hour of watching levels you as fast as an hour of playing." : null;
+  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Watching at normal speed counts in full. Speeding up or skipping counts the time you watched." : null;
 }
 
 /**

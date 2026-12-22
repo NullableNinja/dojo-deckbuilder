@@ -26,8 +26,10 @@ import { typicalHoursToLevels, FIT_AWAY } from "./progression-measure.mjs";
  *   that (the same simulator's assumption; not timed in a browser).
  * - Ladder bout: 3.7 rounds (measured: 952 auto-battled bouts over 40 runs, seed 1), so 9 x 3.7 / 5.8 = 5.7 min by hand
  *   (docs/ladder-balance.md's model) plus 1 min at its stop.
- * - Ladder bout reel at 1x: 40 s mean (41 beats x BEAT_MS, app/mat/bout-reel.ts) + the 1.4 s auto-close + about 15 s
- *   for the report and the next stop: 0.95 min. Unwatched (auto-continue, Skip): about 8 s a floor (docs/progression.md).
+ * - Ladder bout reel at 1x: 20.7 s on screen (the reel lane's measure of #411's pacing, a Ladder first stop over 6
+ *   fighters x 6 seeds: 16 beats at 1.23 s; it was 37.4 s before), `reelSeconds`, plus about 19.6 s around it (the
+ *   face-off, the auto-close, the report and the next stop, as before): 0.67 min. Unwatched (auto-continue, Skip): about
+ *   8 s a floor (docs/progression.md).
  * - Ladder runs: 24 bouts a run, 50% passed on Auto (balanced), 68% by hand; 4 floors cleared when lost (measured
  *   above; docs/ladder-balance.md).
  * - Story bout: a match plus 1.5 min of board; Ringside watched at 2x; Quick-file about half a minute.
@@ -36,7 +38,7 @@ import { typicalHoursToLevels, FIT_AWAY } from "./progression-measure.mjs";
  */
 export const WAYS = {
   "ladder-hand": { label: "Ladder, by hand", minutes: 6.7, kind: "ladder", play: "hand", winRate: 0.93, rounds: 4, passRate: 0.68 },
-  "ladder-watched": { label: "Ladder, Auto watched (reel at 1x)", minutes: 0.95, kind: "ladder", play: "ladder-watched", winRate: 0.9, rounds: 4, passRate: 0.5 },
+  "ladder-watched": { label: "Ladder, Auto watched (reel at 1x)", minutes: 0.67, reelSeconds: 20.7, kind: "ladder", play: "ladder-watched", winRate: 0.9, rounds: 4, passRate: 0.5 },
   "ladder-unwatched": { label: "Ladder, Auto unwatched (auto-continue)", minutes: 0.15, clock: 0.7, kind: "ladder", play: "ladder-unwatched", winRate: 0.9, rounds: 4, passRate: 0.5 },
   "story-hand": { label: "Story, by hand", minutes: 10.5, kind: "story", play: "hand", winRate: 0.55, rounds: 7 },
   "story-watched": { label: "Story, Auto watched (Ringside 2x)", minutes: 6, kind: "story", play: "watched", speed: 2, winRate: 0.55, rounds: 7 },
@@ -160,7 +162,9 @@ function boutReceipt(way, { serial, won, day, watchedSource }) {
   if (way.play === "hand") return { ...base, ...event };
   if (way.play === "watched") return { ...base, ...event, control: { turns: TURNS, autoTurns: TURNS, ...(way.speed > 1 ? { watchedSpeeds: { [way.speed]: TURNS } } : {}) } };
   if (way.play === "unwatched") return { ...base, ...event, control: { turns: TURNS, autoTurns: TURNS, unwatchedTurns: TURNS } };
-  // The Ladder's auto-battle files on the auto-battle table: today as ladder-auto whether watched or not.
+  // The Ladder's auto-battle files on the auto-battle table. Today a reel watched to its end files as ladder-watched
+  // with its seconds on screen (engine/economy/watched-source.mjs); auto-continue's unwatched bouts as auto-continue.
+  if (!watchedSource && way.play === "ladder-watched") return { ...base, ...event, table: "auto-battle", played: {}, timesheet: { source: "ladder-watched", watchedSeconds: way.reelSeconds } };
   const source = way.play === "ladder-unwatched" ? "auto-continue" : watchedSource ? "ladder-watched" : "ladder-auto";
   const kind = source === "ladder-watched" ? { event: WATCHED_LADDER_EVENT } : event;
   return { ...base, ...kind, table: "auto-battle", played: {}, timesheet: { source } };
@@ -230,6 +234,23 @@ export function sessionYield(economy, wayId, { sessionMinutes = SESSION_MINUTES,
   const paid = economy.lifetimeMerit(state);
   state = playSession(economy, state, WAYS[wayId], { rng: new Rng(5), day: dayName(0), sessionMinutes, proposal, counter: { serial: 0 } }).state;
   return { counted: state.merit - merit, paid: economy.lifetimeMerit(state) - paid };
+}
+
+/**
+ * The reference seconds of a watched Ladder reel (earnRules.clearance.referenceBoutSeconds["ladder-watched"]) at which
+ * an hour of watching reels at 1x counts toward the level what an hour of the Ladder by hand counts: the reel's seconds
+ * times what an hour of reels counts with every reel in full, over what an hour by hand counts, both through the real
+ * payroll. Below the reel's own length a whole 1x reel counts in full and an hour of them a little under an hour by hand.
+ */
+export function ladderWatchedReference(economy, { sessionMinutes = SESSION_MINUTES } = {}) {
+  const { reelSeconds } = WAYS["ladder-watched"];
+  const inputs = loadEconomyInputs();
+  const packs = structuredClone(economy.packs);
+  packs.earnRules.clearance.referenceBoutSeconds = { ...packs.earnRules.clearance.referenceBoutSeconds, "ladder-watched": reelSeconds };
+  const inFull = createEconomy(packs, inputs.cards, inputs.stamps, inputs.options);
+  const hand = sessionYield(economy, "ladder-hand", { sessionMinutes }).counted;
+  const watched = sessionYield(inFull, "ladder-watched", { sessionMinutes }).counted;
+  return Math.round(10 * reelSeconds * (watched / hand)) / 10;
 }
 
 /** The economy as it is (no id) or under a proposal. */
