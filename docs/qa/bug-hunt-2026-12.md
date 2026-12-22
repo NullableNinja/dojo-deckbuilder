@@ -45,12 +45,16 @@ reason. Saves used were disposable local profiles only (a fresh guest and the Le
   fixed on main by d8e3d68d (W1-06). `needsOrientation` also asks whether the career has filed any Merit or receipt,
   and Merit only grows, so a Level 30 career never qualifies. Checked on main at 390 and 1440 with a veteran save and no
   Orientation record: no band.
+- Home's Card of the Day showed only 87 distinct cards and let Boss pieces in: fixed on main by Daily Bout v2
+  (a8e0bf06). The day's card now comes from content/daily-bout-rotation.json: two seeded cycles of 511 distinct
+  collectible cards (1,022 days), and the Boss Profile deck is not collectible. Existing tests pin the distinct
+  cards; a new guard in tests/today/daily-challenge.test.mjs pins that no day deals a Boss Profile (it fails when one
+  is put into the rotation).
 
 ## Not fixed
 
 | Where | What | Why not here |
 |---|---|---|
-| Home, Card of the Day | The stride shows only 87 distinct cards (and lets Boss pieces in). | The Daily Bout lane owns that file (lane brief). |
 | Field Manual › Terms, 360px | 2.63 screens against a 2.5 budget (visible only now that bug 2 lets `#manual` be measured). | Mobile layout lane; sent to the lead. |
 | Kata mat, phones | The problem banner's "Problems" button is clipped at the right edge at 390px, and the "You go first" card covers the commentary line ("The mat is re…"). | Mobile layout lane; sent to the lead. |
 
@@ -185,6 +189,15 @@ close it now, A is a small follow-up to RS-1's A, using the same booking helper.
 
 #### In one line
 SP-2: revive #158 (A). RS-1: per-receipt sources (A). SP-1: leave it for v5 (C). Each stays a `todo` until its PR lands.
+
+#### The lead's decisions (Dec 22)
+- **SP-2: A, now.** Revive #158 (`stub-exchange:<n>` sources); derived exchanges come with v5. Own PR, with a seeded
+  two-device merge test that never creates currency.
+- **RS-1: A, now.** `receipt:<id>` wallet sources, with a size guard: a test fails if one filing grows the career
+  record by more than about 100 bytes. The wallet-ledger doc notes that part D's eviction must bound these sources
+  before v5 ships. Own PR, with the same kind of merge test.
+- **SP-1: C, wait for v5 part E.** It loses rather than mints and is rare. It stays `todo` SP-1 until v5's keyed spends
+  land.
 
 
 ## Reward-door sweep: the same grant must not land twice (tests only, findings not fixed)
