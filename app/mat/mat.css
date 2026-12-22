@@ -3780,7 +3780,8 @@ body:has(.playtest-shell--live .match-result) > .playtest-vfx-layer--runtime { d
   .scene-reveal-copy h2 { font-size: 34px; }
   .scene-reveal-rule p { font-size: 15px; }
   .scene-reveal-dismiss { justify-content: center; }
-  .scene-reveal-actions { display: grid; }
+  /* Both ways out stay on screen while the card and rule scroll under them (360px phones put them below the fold). */
+  .scene-reveal-actions { position: sticky; bottom: 0; z-index: 1; display: grid; gap: 10px; margin-inline: -12px; padding: 18px 12px max(10px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, transparent, var(--pf-stage-edge) 22px); }
   .scene-reveal-flavor { display: none; }
 }
 
