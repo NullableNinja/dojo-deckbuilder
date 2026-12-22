@@ -329,7 +329,8 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
   return <main className="home-v3">
     {/* 1. The player's own game: two paper standees (or one) on a cut-paper stage, and one action. */}
     {!compact && <div className="shell"><NextGoal /></div>}
-    {compact ? <MobileDojoHome hero={hero} lead={lead} /> : <section className="bout" aria-labelledby="bout-title">
+    {/* Phones: the lobby (W2-03) as one screen, its lower folder (pages-plan M9) and the coffee slip in the screen's body. */}
+    {compact ? <MobileDojoHome hero={hero} lead={lead}><HomeLowerFolder oriented={oriented} /><CoffeeSlip /></MobileDojoHome> : <section className="bout" aria-labelledby="bout-title">
       {lead.intro && <ShellHold reason="intro" />}
       <div className="bout-stage" aria-hidden="true"><span className="bout-burst" /><span className="bout-curtain bout-curtain--left" /><span className="bout-curtain bout-curtain--right" /><span className="bout-floor" /></div>
       <div className="bout-copy shell">
@@ -343,10 +344,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
       <div className="bout-actions shell"><LeadActions lead={lead} actionClass="bout-fight" secondaryClass="button ghost" /></div>
     </section>}
 
-    {/* Phones: the standing is the lobby's strip above the lead (W2-03), then one small folder (docs/design/pages/pages-plan.md, M9). */}
-    {compact ? <>
-      <HomeLowerFolder oriented={oriented} />
-    </> : <>
+    {!compact && <>
       <TodayChecklist />
 
       {careerSummary && <CareerBand summary={careerSummary} onGo={(page) => goTo(page)} />}
@@ -359,7 +357,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
     </>}
 
     {/* "Coffee break?": Home only, never the first visit, after a few matches, at most once a fortnight (app/platform/support.ts). */}
-    <CoffeeSlip />
+    {!compact && <CoffeeSlip />}
 
     {/* Send them to the mat (wide screens: on a phone the hero, Today and the Thumb Tabs already do). */}
     {!compact && <section className="home-final" aria-labelledby="final-title">
@@ -683,7 +681,7 @@ export default function CompanionApp() {
         (docs/auto-battle-reel-plan.md §3.1). Right after the top bar, so it comes early in the tab order. */}
     <LiveBoutMount onPlay={route.page === "playtest"} />
     {/* Sparring reports played while you were out, and the sheet that picks who trains (docs/offline-play.md). */}
-    <Suspense fallback={null}><AwayLane quiet={route.page === "playtest"} /></Suspense>
+    <Suspense fallback={null}><AwayLane quiet={route.page === "playtest"} docked={route.page === "campaigns"} /></Suspense>
     {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} dots={openWork.at} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
     <TaskDotsContext.Provider value={openWork.at}><div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div></TaskDotsContext.Provider>
     {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} dots={openWork.at} packs={{ tab: placeById("collection")?.owner ?? "", count: ticketsWaiting }} onNavigate={goRoute} onDesk={toggleDesk} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}

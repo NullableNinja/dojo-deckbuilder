@@ -68,6 +68,10 @@
 
   /* Inside an entry's sheet. */
   .manual-meaning { color: var(--pf-ink); font-size: 16px; line-height: 1.55; }
+  /* The part a link opened at (a folded term: the Timesheet in Merit): a brass rule and its name above it, so it is
+     marked by shape and a label, not colour alone. */
+  .manual-meaning.is-part { padding-left: 12px; border-left: 4px solid var(--pf-brass); scroll-margin-top: 8px; }
+  .manual-part-name { display: block; margin-bottom: 4px; color: var(--pf-brass-text); font: 800 var(--pf-text-floor)/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
   .manual-note { color: var(--pf-ink-soft); font-size: 14px; }
   .manual-note b { margin-right: 6px; color: var(--pf-ink); font: 700 12px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
   .manual-links { display: grid; gap: 6px; }
