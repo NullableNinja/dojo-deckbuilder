@@ -57,14 +57,15 @@ export function storyPopUpHold(run: HoldRun | null): PopUpHold {
 }
 
 /**
- * The pop-up's hold, asked again whenever a bout moves in, finishes, loses its mark or has its result put away, and
- * whenever another tab changes a saved record (its pop-up may be the one playing this run's bout).
+ * The pop-up's hold, asked again whenever a bout moves in, finishes, loses its mark or has its result put away, whenever
+ * another tab changes a saved record (its pop-up may play this run's bout, or put its result away: those events stay in
+ * that tab), and whenever this tab is shown again.
  */
 function usePopUpHold(run: HoldRun | null): PopUpHold {
   const [hold, setHold] = useState(() => storyPopUpHold(run));
   const ask = () => setHold(storyPopUpHold(run));
   useEffect(ask, [run?.chapterId, run?.seed, run?.actions.length, run?.bout?.key]); // eslint-disable-line react-hooks/exhaustive-deps -- a new step of the run is asked once
-  useWindowEvents([LIVE_BOUT_EVENT, AUTO_FINISHED_EVENT, FINISHED_PUT_AWAY_EVENT, REEL_RELEASED_EVENT, "storage"], true, ask);
+  useWindowEvents([LIVE_BOUT_EVENT, AUTO_FINISHED_EVENT, FINISHED_PUT_AWAY_EVENT, REEL_RELEASED_EVENT, "storage", "visibilitychange"], true, ask);
   return hold;
 }
 
