@@ -18,7 +18,7 @@ import { STANDING_VERBS, STEP_VERBS, VERBS } from "./verbs.mjs";
 
 export { turnScript };
 
-const ENCOUNTER_KEYS = new Set(["id", "profile", "stage", "hp", "coopHp", "composure", "arsenal", "phases"]);
+const ENCOUNTER_KEYS = new Set(["id", "profile", "stage", "hp", "coopHp", "composure", "arsenal", "phases", "stageHeal"]);
 const PHASE_KEYS = new Set(["id", "name", "trigger", "attackBonus", "defenseBonus", "start", "turns"]);
 const TRIGGER_KEYS = ["hpAtMost", "hpFractionAtMost", "partBroken", "deadlineFired", "round"];
 export const COOP_HP_RATIO = 1.4;
@@ -119,6 +119,7 @@ export function validateEncounterV3(encounter, context = {}) {
   if (!between(encounter.hp, 10, 300)) errors.push(`encounter ${encounter.id}: hp must be 10 to 300`);
   if (encounter.coopHp !== undefined && !between(encounter.coopHp, 10, 400)) errors.push(`encounter ${encounter.id}: coopHp must be 10 to 400`);
   if (!between(encounter.composure, 1, 5)) errors.push(`encounter ${encounter.id}: composure must be 1 to 5`);
+  if (encounter.stageHeal !== undefined && !between(encounter.stageHeal, 1, 50)) errors.push(`encounter ${encounter.id}: stageHeal must be a whole 1 to 50`);
   if (!Array.isArray(encounter.arsenal) || !encounter.arsenal.length || !encounter.arsenal.every((id) => typeof id === "string" && id)) errors.push(`encounter ${encounter.id}: arsenal must list catalog IDs`);
   if (!Array.isArray(encounter.phases) || !encounter.phases.length) return [...errors, "encounter: phases are required"];
   const named = { parts: new Set(), deadlines: new Set() };
