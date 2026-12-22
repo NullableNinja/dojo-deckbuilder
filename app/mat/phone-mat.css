@@ -673,7 +673,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .pm-stat-glossary__effects { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; }
 .pm-stat-glossary__effects li { padding: 2px 8px; color: var(--pf-ink); background: var(--pf-brass-soft); border-radius: 999px; font-size: 12px; font-weight: 800; }
 /* The mat's words, each a tap-to-explain term: one row each 44px tall and spaced so the terms' tap pads never overlap. */
-.pm-stat-glossary__words { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 2px 0 0; padding: 0; list-style: none; }
+.pm-stat-glossary__paper .pm-stat-glossary__words { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 2px 0 0; padding: 0; list-style: none; }
 .pm-stat-glossary__words li { display: inline-flex; align-items: center; min-height: 44px; color: var(--pf-ink); font-weight: 700; }
 .pm-stat-glossary__combos { min-height: 44px; margin: 0 12px calc(12px + env(safe-area-inset-bottom)); }
 /* Upright phones (W2-14): the card stands low so the opponent's strip and ring stay in sight; its numbers ride in the hint. */

@@ -6,12 +6,12 @@ Folded into docs/owner-decisions.md by the lead at the end of the push. Source: 
 | --- | --- | --- |
 | SN-119 | Every Second Printing status (Ink Blot, Scorch, Laminate, Stapled, Denied, Paper Cut, Wet Floor, Barrier, Rush Order, Crumpled) and Gear get a Field Manual entry in plain, number-free words, under On the mat · Statuses (Gear under Terms · Cards and gear). Each status's exact values stay in its own rules data; the Manual says what it does to you ("slower", "the next Hit deals more"). | Row 13: Alice skipped Crumpled, Rush Order, Barrier, Denied and Gear because nothing said what they were. |
 | SN-120 | One name for striking back after a Block: Reversal. The mat said "Counter" in its answer words ("Counter with …", "Counter or decline") and Orientation said "Counter with Basic Shin Kick!"; both now say Reversal ("Reversal with …", "Make a Reversal with Basic Shin Kick!"). | Row 13: Reversal and Counter named the same action. |
-| SN-121 | Pending the lead's call (no slips on the mat): the Stats sheet's Effects list makes each status a tap-to-explain word, and a "Words on the mat" row does the same for Momentum, Combo, Breakthrough, Tempo, Reversal, Kata, Gear and Barrier. | Row 13: a first-time explanation where the word is read. |
-| SN-122 | Scene rules "in plain words" are Location card text. Phase 1 forbids rewriting card content in bulk, so they are routed to the Story lane and the owner, card by card. | Row 13, routed. |
+| SN-121 | Refines the term-slip plan's "no slips on the mat": the live mat stays slip-free, but the Stats sheet, a dialog the player opens on purpose, may carry them. Its Effects list makes each status a tap-to-explain word, and a "Words on the mat" row does the same for Momentum, Combo, Breakthrough, Tempo, Reversal, Kata, Gear and Barrier. tests/learn/field-manual.test.mjs now says exactly that. | Row 13: an explanation where the word is read. The lead's call (option A). |
+| SN-122 | Deferred: scene rules "in plain words" are Location card text, so they wait for the card-by-card phase (Phase 1 forbids rewriting card content in bulk). | Row 13, deferred by the lead. |
 
-## Questions for the owner (row 14: names reused)
+## Questions for the lead (row 14: names reused; the owner has delegated these calls)
 
-Conservative default for each: nothing is renamed until you choose.
+Conservative default for each: nothing is renamed until the call is made.
 
 1. **Alice is both the guide and an exam opponent** (the Fundamentals' second examiner). Proposal: keep Alice as the guide, and give the examiner seat to another fighter, so the guide is never the one you fight. Alternative: keep her as an examiner, but have a different trainer voice the Fundamentals guide.
 2. **Two Crash Test Dummies, plus "The Dummy".** Orientation's opponent and the first exam are both the Crash Test Dummy, and the exam is listed as "The Dummy". Proposal: the Orientation sparring partner stays "Crash Test Dummy"; the exam becomes "Dummy Exam" in the training path (copy, not a fighter rename).
