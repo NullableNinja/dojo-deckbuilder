@@ -13,7 +13,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { serveDist, loadPlaywright, saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { PLAYED_STATES } from "./a11y-states.mjs";
-import { openFaceOff, openMat, openScene } from "./mat-steps.mjs";
+import { openFaceOff, openMat, openScene, openStatsTermSheet } from "./mat-steps.mjs";
+import { SEEDED_RANDOM } from "./shots.mjs";
 
 const require = createRequire(import.meta.url);
 const AXE_SOURCE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -120,12 +121,16 @@ const EXTRA_STATES = [
   { key: "mat-face-off", hash: "#play", ready: "button", act: openFaceOff },
   { key: "mat-scene", hash: "#play", ready: "button", act: openScene },
   { key: "mat", hash: "#play", ready: "button", act: openMat },
+  // A word's Field Manual sheet open over the phone mat's Stats sheet: the mat's own button styles must not reach it.
+  { key: "mat-term-sheet", hash: "#play", ready: "button", act: openStatsTermSheet },
   { key: "agent-menu", hash: "#home", ready: "h1, h2", act: openAgentMenu },
 ];
 
 /** Audits one route at one size and theme in a fresh context. Returns { violations } or { error }. */
 async function auditOnce(browser, origin, save, size, theme, route) {
   const context = await browser.newContext({ viewport: size.viewport, deviceScaleFactor: 1, isMobile: size.isMobile, hasTouch: size.hasTouch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
+  // The screenshot harness's seeded deal, so a mat opens the same way every run (no decision prompt over its Stats).
+  await context.addInitScript(SEEDED_RANDOM, 20261218);
   await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
   // A played state's own save goes in once, on the first load, so what the page then files is not put back.
   if (route.local || route.session) await context.addInitScript(({ local, session }) => {

@@ -6,22 +6,18 @@
 // desktop, light and dark, with a Level 30 save.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { PLAYED_STATES } from "../probes/a11y-states.mjs";
-import { openMat } from "../probes/mat-steps.mjs";
+import { openStatsSheet } from "../probes/mat-steps.mjs";
 import { SEEDED_RANDOM } from "../probes/shots.mjs";
 
 const PAGES = [
   { hash: "#collection", ready: ".collection-heading" },
   { hash: "#collection/record", ready: ".level-meter" },
+  // The Card Library's "About these cards": running text with a chip row under it (Durability).
+  { key: "card-library-about", hash: "#cards", ready: ".sp-about summary", act: (page) => page.locator(".sp-about summary").first().click() },
   { ...PLAYED_STATES.find((state) => state.key === "daily-result") },
   // The phone mat's Stats sheet: its "Words on the mat" and status lines each end in an ⓘ, inside clipped items.
   { key: "stats-sheet", hash: "#play", ready: "button", phoneOnly: true, act: openStatsSheet },
 ];
-
-async function openStatsSheet(page) {
-  await openMat(page);
-  await page.locator(".pm-stat-glossary-trigger:visible").first().click({ timeout: 10_000 });
-  await page.waitForSelector("dialog[open] .pm-stat-glossary__words .term-info", { timeout: 10_000 });
-}
 const SIZES = [{ width: 360, height: 800, phone: true }, { width: 390, height: 844, phone: true }, { width: 1440, height: 900, phone: false }];
 const CONTROLS = "a[href], button, input, select, textarea, summary, [role=button], [tabindex='0']";
 
@@ -48,19 +44,38 @@ function measureChips(controls) {
   });
 }
 
-async function openFirstChip(page, phone) {
-  const chip = page.locator(".term-info").first();
+/** Opens and closes one ⓘ or chip: what took focus, whether it says it is open, whether a phone's sheet covers it, and
+ *  where focus is after Escape. */
+async function openAndClose(page, chip, phone) {
   await chip.scrollIntoViewIfNeeded();
   await chip.click();
   const note = page.locator(phone ? ".term-sheet" : ".term-slip");
   await note.waitFor({ state: "visible", timeout: 3000 });
+  const name = await chip.getAttribute("aria-label");
   const focusInside = await page.evaluate((selector) => Boolean(document.querySelector(selector)?.contains(document.activeElement)), phone ? ".term-sheet" : ".term-slip");
   const focusOnChip = await chip.evaluate((element) => element === document.activeElement);
+  // A phone's sheet never covers the ⓘ (and the line it ends) that opened it.
+  const covered = phone && await chip.evaluate((element) => element.getBoundingClientRect().bottom > document.querySelector(".term-sheet").getBoundingClientRect().top);
   const expanded = await chip.getAttribute("aria-expanded");
   await page.keyboard.press("Escape");
   await note.waitFor({ state: "detached", timeout: 3000 });
   const backOnChip = await chip.evaluate((element) => element === document.activeElement);
-  return { focusInside, focusOnChip, expanded, backOnChip };
+  return { name, focusInside, focusOnChip, expanded, backOnChip, covered };
+}
+
+/** Opens every visible ⓘ and chip on a phone (the sheet must clear each line), the first one on a desktop. */
+async function checkNotes(page, phone, where, failures) {
+  const chips = page.locator(".term-info:visible, .term-chip:visible");
+  const count = phone ? await chips.count() : Math.min(1, await chips.count());
+  for (let index = 0; index < count; index += 1) {
+    const opened = await openAndClose(page, chips.nth(index), phone);
+    const what = `${where}: "${opened.name}"`;
+    if (opened.expanded !== "true") failures.push(`${what} does not say it is expanded when open`);
+    if (phone && !opened.focusInside) failures.push(`${what}: the sheet opened without focus inside it`);
+    if (!phone && !opened.focusOnChip) failures.push(`${what}: the slip took focus from the ⓘ`);
+    if (!opened.backOnChip) failures.push(`${what}: Escape did not return focus to it`);
+    if (opened.covered) failures.push(`${what}: the sheet opened over it`);
+  }
 }
 
 export async function checkTermInfoTargets(browser, base, failures) {
@@ -81,17 +96,13 @@ export async function checkTermInfoTargets(browser, base, failures) {
       await page.goto(base + target.hash);
       await page.waitForSelector(target.ready, { timeout: 20000 });
       if (target.act) await target.act(page);
-      await page.waitForSelector(".term-info", { timeout: 8000 });
+      await page.waitForSelector(".term-info, .term-chip", { timeout: 8000 });
       for (const chip of await page.evaluate(measureChips, CONTROLS)) {
         chips += 1;
         if (chip.misses) failures.push(`${where}: "${chip.name}" misses ${chip.misses} of 4 taps at the edge of its 44px square`);
         if (chip.crowding.length) failures.push(`${where}: "${chip.name}"'s 44px square covers ${chip.crowding.join(", ")}`);
       }
-      const opened = await openFirstChip(page, size.phone);
-      if (opened.expanded !== "true") failures.push(`${where}: an open ⓘ does not say it is expanded`);
-      if (size.phone && !opened.focusInside) failures.push(`${where}: the sheet opened without focus inside it`);
-      if (!size.phone && !opened.focusOnChip) failures.push(`${where}: the slip took focus from the ⓘ`);
-      if (!opened.backOnChip) failures.push(`${where}: Escape did not return focus to the ⓘ`);
+      await checkNotes(page, size.phone, where, failures);
     } catch (error) {
       failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
     } finally {

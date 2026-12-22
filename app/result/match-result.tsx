@@ -273,8 +273,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
     {firstPack.ceremony}
     {sheet === "pay" && <ResultSheet kind="pay" eyebrow="Department payroll · Form PF-1" title={view.receipt === "orientation" ? "Certificate of Orientation" : "How it adds up"} onClose={close}>
       {view.receipt === "orientation" ? <>
-        <p className="mr-sheet-lede">Orientation Day pays a one-time welcome bonus. From your first real match on, every match pays Merit and tickets.</p>
-        <TermChips ids={["merit"]} />
+        <p className="mr-sheet-lede">Orientation Day pays a one-time welcome bonus. From your first real match on, every match pays Merit and tickets.</p><TermChips ids={["merit"]} />
         <PayrollReceipt payroll={payroll(filed, kind)} motion={motion} startDelay={still ? 0 : 200} ceremony={false} />
       </> : <PayrollSlip session={session} filed={filed} motion={motion} startDelay={still ? 0 : 200} ceremony={false} />}
       {extras.map((extra) => <section key={extra.id} className="mr-sheet-extra" aria-label={extra.label}><h3>{extra.label}</h3><PayrollReceipt payroll={extra.payroll} motion={motion} startDelay={0} ceremony={false} /></section>)}

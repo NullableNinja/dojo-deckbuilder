@@ -31,7 +31,8 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
-.phone-mat button { font: inherit; color: inherit; }
+/* Not a term's ⓘ or the note it opens (app/ui/term.css): they keep their own ink and type on the mat's Stats sheet. */
+.phone-mat button:not(:where(.term-info, .term-chip, .term-sheet *, .term-slip *)) { font: inherit; color: inherit; }
 .phone-mat :is(button, [role="button"]):focus-visible { outline: 3px solid var(--pf-action); outline-offset: 2px; }
 
 .phone-mat .pm-top { grid-area: top; }

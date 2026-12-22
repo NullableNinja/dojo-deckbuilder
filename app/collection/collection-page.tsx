@@ -73,7 +73,7 @@ function CollectorScore({ score }: { score: number }) {
 function CollectionHeading({ level, score, onShowEarning }: { level: number; score: number; onShowEarning: () => void }) {
   return <header className="collection-heading">
     <h1 id="collection-title">Collection</h1>
-    <span><CollectorScore score={score} /> · <span className="collection-level"><Term id="clearance-level">Clearance Level {level}</Term></span></span>
+    <span><span className="collection-level"><Term id="clearance-level">Clearance Level {level}</Term></span><CollectorScore score={score} /></span>
     <button type="button" className="text-link collection-earn-link" onClick={onShowEarning}><span className="collection-earn-long">How </span>Merit<span className="collection-earn-long"> is earned</span> <span aria-hidden="true">›</span></button>
   </header>;
 }

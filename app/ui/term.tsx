@@ -64,7 +64,33 @@ const cssPixels = (name: string) => parseFloat(getComputedStyle(document.documen
 /** A touch phone gets the note as a sheet above the thumb bar; a mouse gets the slip beside the chip. */
 const wantsSheet = () => window.matchMedia("(pointer: coarse)").matches;
 
-/** While the note is open: Escape closes it and returns focus to the chip, a press outside closes it, and scrolling or
+/** The nearest box that scrolls `element` (a dialog's body, a screen's body), else the page. */
+function scrollerOf(element: HTMLElement): Element {
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight) return node;
+  }
+  return document.scrollingElement ?? document.documentElement;
+}
+
+/** Scrolls the ⓘ's line up clear of the sheet it opened, so the note never covers the words it explains. The sheet's
+ * top is read without its entrance slide (a translateY). A line at the very end of its scroller (the Stats sheet's last
+ * words) gets room first: the scroller's foot grows while the note is open. Returns the undo. */
+function liftAboveSheet(chip: HTMLElement, sheet: HTMLElement): () => void {
+  const transform = getComputedStyle(sheet).transform;
+  const slide = new DOMMatrixReadOnly(transform === "none" ? undefined : transform).m42;
+  const overlap = chip.getBoundingClientRect().bottom + 12 - (sheet.getBoundingClientRect().top - slide);
+  if (overlap <= 0) return () => undefined;
+  const scroller = scrollerOf(chip) as HTMLElement;
+  const room = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+  const padding = scroller.style.paddingBottom;
+  if (room < overlap) scroller.style.paddingBottom = `${parseFloat(getComputedStyle(scroller).paddingBottom) + overlap - room}px`;
+  scroller.scrollBy({ top: overlap, behavior: "instant" });
+  return () => { scroller.style.paddingBottom = padding; };
+}
+
+/** While the note is open: Escape closes it and returns focus to the chip, a press outside closes it (focus back on the
+ * chip when it was in the note), and scrolling or
  * resizing re-places it. */
 function useOpenNote(open: boolean, refs: { button: RefObject<HTMLButtonElement | null>; note: RefObject<HTMLDivElement | null> }, close: (returnFocus: boolean) => void, measure: () => void) {
   useEffect(() => {
@@ -72,7 +98,8 @@ function useOpenNote(open: boolean, refs: { button: RefObject<HTMLButtonElement 
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(true); } };
     const onDown = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (!refs.note.current?.contains(target) && !refs.button.current?.contains(target)) close(false);
+      // Focus that was in the note (a phone sheet takes it) goes back to the ⓘ rather than dropping to the page.
+      if (!refs.note.current?.contains(target) && !refs.button.current?.contains(target)) close(Boolean(refs.note.current?.contains(document.activeElement)));
     };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("pointerdown", onDown);
@@ -112,7 +139,9 @@ function TermInfo({ entry, variant }: { entry: Entry; variant: "icon" | "chip" }
     setPlace(slipPlace(button.current, note.current, Boolean(host?.closest("dialog"))));
   }, [host, sheet]);
   useLayoutEffect(() => { if (open) measure(); }, [open, measure]);
-  // A sheet takes focus, so a screen reader reads it and Tab starts inside it; a slip leaves focus on the chip.
+  // A sheet clears the line it explains and takes focus, so a screen reader reads it and Tab starts inside it; a slip
+  // leaves focus on the chip.
+  useLayoutEffect(() => (open && sheet && button.current && note.current ? liftAboveSheet(button.current, note.current) : undefined), [open, sheet]);
   useEffect(() => { if (open && sheet && !openedByHover.current) note.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true }); }, [open, sheet]);
   useOpenNote(open, { button, note }, close, measure);
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);

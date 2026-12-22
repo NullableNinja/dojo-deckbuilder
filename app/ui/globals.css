@@ -1698,6 +1698,9 @@
   .bulletin-notice:nth-child(4) { transform: rotate(1.6deg); background: #f3e3d3; }
   .bulletin-pin { position: absolute; top: -6px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a6e, #b8321c); box-shadow: 1px 2px 0 rgba(0, 0, 0, .35); }
   .bulletin-kicker { color: #a0391f; font: 700 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+  /* A notice is the same cream paper in both themes, so its ⓘ keeps paper and ink, ember once open (app/ui/term.css). */
+  .bulletin-notice .term-info { color: #17263a; background: #fffaf0; }
+  .bulletin-notice .term-info[aria-expanded="true"] { color: #fffaf0; background: #a8392a; border-color: #a8392a; }
   .bulletin-notice h3 { margin: 0; font: 400 22px/1.02 var(--pf-display); text-transform: uppercase; }
   .bulletin-notice p { margin: 0; font-size: 14px; line-height: 1.45; color: #2d3a4a; }
   .bulletin-notice img { width: 100%; max-height: 130px; object-fit: contain; }
