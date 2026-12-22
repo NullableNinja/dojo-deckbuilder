@@ -32,7 +32,9 @@ test("the portrait bout bar leads with one choice; phone landscape keeps its one
   assert.match(bar, /\.field-bout-controls > \.field-bout-choice:first-child \{ grid-template-columns: minmax\(0, 1fr\) auto;/, "its pay chip beside it");
   assert.match(bar, /\.field-chain-start \{ grid-column: auto;/, "Auto-continue shares the second row with Auto-battle");
   assert.match(bar, /min-height: 50px/, "the lead is the bigger target; the rest stay 44px");
-  assert.match(bar, /\.field-versus img \{ width: 48px; height: 48px; \}/, "the two of you on one short row");
+  const tall = blockAfter("@media (max-width: 860px) and (min-height: 661px) {");
+  assert.match(tall, /\.field-versus img \{ width: 48px; height: 48px; \}/, "the two of you on one short row, on a tall phone");
+  assert.doesNotMatch(bar, /field-versus/, "a short phone (660px or less) keeps its own compact row beside the name");
   assert.doesNotMatch(bar.replace(/\/\*[\s\S]*?\*\//g, ""), /#[0-9a-f]{3,6}\b|rgb\(|green/i, "tokens only");
   assert.match(css, /\.field-page \.field-bout-controls \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/, "landscape is untouched");
 });

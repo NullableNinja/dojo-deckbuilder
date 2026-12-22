@@ -165,7 +165,10 @@
   .field-page .field-bout-controls { padding-bottom: 14px; }
   .field-page .field-bout-controls > .field-bout-choice:not(:first-child) { position: relative; }
   .field-page .field-bout-controls > .field-bout-choice:not(:first-child) .field-pay-chip { position: absolute; bottom: -10px; left: 50%; translate: -50% 0; }
-  /* The two of you on one short row: each caption beside its portrait, so the pinned bar never covers the HP. */
+}
+/* The two of you on one short row: each caption beside its portrait, so the pinned bar never covers the HP. Tall portrait
+   phones only: a short one (660px or less) already puts the row beside the opponent's name at 28px (below). */
+@media (max-width: 860px) and (min-height: 661px) {
   .field-page--run .field-stage .field-bout > .field-versus { gap: 8px; }
   .field-page--run .field-stage .field-bout > .field-versus figure { grid-template-columns: auto auto; align-items: center; gap: 6px; }
   .field-page--run .field-stage .field-bout > .field-versus img { width: 48px; height: 48px; }
