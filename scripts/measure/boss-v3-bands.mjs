@@ -28,9 +28,12 @@ export const BANDS = Object.freeze({
   rival: { auto: [85, 92], student: 70 },
   "mini-boss": { auto: [68, 78], student: 45 },
   "final-boss": { auto: [52, 62], student: 30 },
-  // Lead decision (i), Dec 22: what players field is measured on random teams from every ownable fighter (their 10th
-  // percentile and median); the fixed teams include an all-DEF-2 stress team, which must only "win sometimes".
-  ladder: { auto: [35, 45], teamFloor: 5, playerTeams: { p10: 20, median: [35, 45] }, student: 15 },
+  // Lead decision (i), revised Dec 22: what players field is measured on random teams from every ownable fighter. Their
+  // 10th percentile and median are spread about 26 points apart whatever the content does, so the median band is 50-60
+  // with the 10th percentile at 20+. The fixed teams include an all-DEF-2 stress team, which must only "win sometimes".
+  ladder: { auto: [35, 45], teamFloor: 5, playerTeams: { p10: 20, median: [50, 60] }, student: 15 },
+  // An Auto watcher never meets a Final Boss it clears less than 40% of the time (lead revision, Dec 22).
+  finalFloor: 40,
   case: { auto: [30, 40], spread: 10 },
   memo: { gain: 5, bosses: 6, memoOffFloor: 25 },
   raid: { median: [60, 90], over120: [10, 25], fullKill: 2 },
@@ -111,7 +114,7 @@ function summarise(rows, seeds) {
   });
   const ladderTeams = autoByTeam(rows.ladder);
   const players = Array.from({ length: PLAYER_TEAMS.count }, (_, index) => percent(rows.ladder[`player:${index}`])).sort((left, right) => left - right);
-  const playerTeams = { p10: players[Math.floor(players.length / 10)], median: median(players), lowest: players[0] };
+  const playerTeams = { p10: players[Math.floor(players.length / 10)], median: median(players), p90: players[Math.ceil(players.length * 0.9) - 1], lowest: players[0] };
   const ladder = { auto: median(ladderTeams), byTeam: ladderTeams, playerTeams, student: percent(rows.ladder.student) };
   const cases = V3_CASES.map((entry) => ({ id: entry.id, auto: percent(rows[`case ${entry.id}`].auto) }));
   const damage = rows.raid.auto.map((run) => run.damage);
@@ -147,6 +150,7 @@ function rosterChecks(report) {
     return [
       { key: `${row.id} auto`, miss: outside(row.auto, band.auto), text: `${row.id}: Auto ${row.auto}% (band ${band.auto.join("-")}; teams ${row.byTeam.join(", ")})` },
       { key: `${row.id} student`, miss: under(row.student, band.student), text: `${row.id}: Student ${row.student}% (floor ${band.student})` },
+      ...(row.stage === "final-boss" ? [{ key: `${row.id} final floor`, miss: under(row.auto, BANDS.finalFloor), text: `${row.id}: Auto ${row.auto}% (a Final never under ${BANDS.finalFloor})` }] : []),
       { key: `${row.id} memo off`, miss: under(row.memoOff, BANDS.memo.memoOffFloor), text: `${row.id}: memo off ${row.memoOff}% (floor ${BANDS.memo.memoOffFloor})` },
     ];
   });
