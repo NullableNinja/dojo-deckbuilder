@@ -1,0 +1,157 @@
+// The standing card never hides the hand (mat-clunky PR 1), run by scripts/check/shell-check.mjs or on its own:
+//   node scripts/check/mat-stand.mjs --base http://localhost:5173/dojo-deckbuilder/
+// A seeded duel on the phone mat moves to Yell and stands a playable card, then pages to one mid-hand. At 360, 390
+// and 412 upright and one
+// phone held sideways (844x390, a real viewport), in light and dark, with motion and with reduced motion:
+//   - the stood card overlaps no card of the fan (0%);
+//   - every card of the fan keeps at least 1936px² (a 44px square) that a tap lands on;
+//   - the picked card's empty slot is at least 44px each way, and the pager meets neither Hand list nor the piles;
+//   - each card behind wears its state in shape and word (▲ for one it can play, ✕ NOT NOW for one it can't);
+//   - upright, the stood card covers at most 30% of either fighter;
+//   - a tap on the stood card reads it, and a tap on the arena or on its empty slot puts it back.
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
+
+const require = createRequire(import.meta.url);
+export const STAND_SIZES = [[360, 800], [390, 844], [412, 915], [844, 390]];
+const MIN_TAP_AREA = 44 * 44;
+const MAX_FIGHTER_COVER = 0.3;
+const INTRO = "button.face-off-go, button.scene-reveal-dismiss, button:has-text('Back to the mat')";
+
+/** Runs in the page: the stood card, the fan's cards (each one's tappable area, sampled every 2px), the empty slot, the
+ *  marks behind, and how much of each fighter the stood card covers. */
+function measureStand() {
+  const stand = document.querySelector(".pm-stand-card")?.getBoundingClientRect();
+  const area = (box) => Math.max(0, box.width) * Math.max(0, box.height);
+  const meet = (a, b) => ({ width: Math.min(a.right, b.right) - Math.max(a.left, b.left), height: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) });
+  const slots = [...document.querySelectorAll(".phone-mat .pm-fan .pm-slot")];
+  const cards = slots.filter((slot) => !slot.classList.contains("is-selected")).map((slot) => {
+    const button = slot.querySelector(".pm-card"), box = button.getBoundingClientRect();
+    let hits = 0;
+    for (let x = Math.max(0, box.left) + 1; x < Math.min(innerWidth, box.right); x += 2) for (let y = Math.max(0, box.top) + 1; y < Math.min(innerHeight, box.bottom); y += 2) {
+      if (button.contains(document.elementFromPoint(x, y))) hits += 1;
+    }
+    const mark = slot.querySelector(".pm-edge-mark")?.textContent ?? null;
+    return { name: (button.getAttribute("aria-label") ?? "").split(".")[0].slice(0, 24), tappable: hits * 4, overlap: stand ? area(meet(stand, box)) : 0,
+      behind: slot.classList.contains("is-behind"), playable: slot.classList.contains("is-playable"), mark };
+  });
+  const empty = document.querySelector(".phone-mat .pm-fan .pm-slot.is-selected .pm-card")?.getBoundingClientRect();
+  const fighters = [...document.querySelectorAll(".phone-mat .pm-fighter")].map((fighter) => {
+    const box = fighter.getBoundingClientRect();
+    return stand ? area(meet(stand, box)) / Math.max(1, area(box)) : 0;
+  });
+  const pager = document.querySelector(".phone-mat .pm-stand-tools")?.getBoundingClientRect();
+  const crowded = !pager ? [] : [".pm-hand-list-trigger", ".pm-piles"].filter((selector) => { const other = document.querySelector(`.phone-mat ${selector}`)?.getBoundingClientRect(); return other && area(meet(pager, other)) > 0 && meet(pager, other).width > 0 && meet(pager, other).height > 0; });
+  return { stood: Boolean(stand), cards, empty: empty ? { width: empty.width, height: empty.height } : null, fighters, crowded, upright: innerHeight > innerWidth };
+}
+
+/** Opens a seeded duel, moves to Yell and stands the first playable card. Returns false when it could not. */
+async function standACard(page, base) {
+  await page.goto(`${base}#play`);
+  await page.locator("button:has-text('Start duel')").filter({ visible: true }).first().click({ timeout: 20000 });
+  for (let step = 0; step < 4; step += 1) { await page.waitForTimeout(1200); await page.locator(INTRO).filter({ visible: true }).first().click({ timeout: 1200 }).catch(() => {}); }
+  await page.evaluate(() => document.querySelector('.phone-mat .pm-dock [data-tour="dock-to-yell"]')?.click());
+  await page.waitForTimeout(1200);
+  await page.locator(INTRO).filter({ visible: true }).first().click({ timeout: 800 }).catch(() => {});
+  const picked = await page.evaluate(() => { const card = document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card"); card?.click(); return Boolean(card); });
+  await page.waitForTimeout(900);
+  return picked;
+}
+
+/** Taps the middle of the first element matching `selector` (a touch, as a phone does). */
+async function tapOn(page, selector) {
+  const box = await page.locator(selector).first().boundingBox();
+  if (box) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(600);
+}
+
+/** The stood card's gestures: a tap on it reads it (never plays it); a tap on the arena, or on its empty slot, puts it
+ *  back. Returns the problems, as sentences. */
+async function gestureProblems(page) {
+  const problems = [];
+  const standing = () => page.locator(".phone-mat .pm-stand").count();
+  await tapOn(page, ".phone-mat .pm-stand-card");
+  if (!(await page.locator("dialog[open]").count())) problems.push("a tap on the stood card did not open it to read");
+  if (!(await standing())) problems.push("a tap on the stood card played or dropped it");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(500);
+  // A plain spot on the mat: nothing to press within 16px (a touch snaps to a nearby button, and a fighter opens its
+  // loadout), and not the card, the fan or the dock.
+  const gap = await page.evaluate(() => {
+    const plain = (x, y) => { const hit = document.elementFromPoint(x, y); return Boolean(hit?.closest(".phone-mat")) && !hit.closest("button, a, input, select, summary, [role='button'], .pm-stand, .pm-stand-tools, .pm-fan, .pm-dock, .pm-top"); };
+    for (let y = 80; y < innerHeight - 80; y += 12) for (let x = 24; x < innerWidth - 24; x += 12) {
+      if ([[0, 0], [-16, -16], [16, -16], [-16, 16], [16, 16]].every(([dx, dy]) => plain(x + dx, y + dy))) return { x, y };
+    }
+    return null;
+  });
+  if (!gap) problems.push("found no plain spot on the mat to tap");
+  if (gap) await page.touchscreen.tap(gap.x, gap.y);
+  await page.waitForTimeout(600);
+  if (await standing()) problems.push("a tap on the arena did not put the card back");
+  if (await page.locator("dialog[open]").count()) { problems.push("a tap on the arena opened a dialog"); await page.keyboard.press("Escape"); }
+  await page.evaluate(() => document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card")?.click());
+  await page.waitForTimeout(700);
+  await tapOn(page, ".phone-mat .pm-fan .pm-slot.is-selected .pm-card");
+  if (await standing()) problems.push("a tap on the empty slot did not put the card back");
+  return problems;
+}
+
+/** The problems with one measured stand, as sentences. */
+function standProblems(found) {
+  const problems = [];
+  if (!found.stood) return ["no card stood up"];
+  for (const card of found.cards) {
+    if (card.overlap > 0) problems.push(`the stood card covers ${Math.round(card.overlap)}px² of "${card.name}"`);
+    if (card.tappable < MIN_TAP_AREA) problems.push(`"${card.name}" keeps only ${card.tappable}px² to tap (needs ${MIN_TAP_AREA})`);
+    if (card.behind && !(card.playable ? card.mark?.startsWith("▲") : card.mark?.startsWith("✕"))) problems.push(`"${card.name}" (${card.playable ? "playable" : "not playable"}) wears "${card.mark ?? "no mark"}" on its edge`);
+  }
+  if (!found.empty || found.empty.width < 44 || found.empty.height < 44) problems.push(`the picked card's empty slot is ${found.empty ? `${Math.round(found.empty.width)}x${Math.round(found.empty.height)}` : "missing"}`);
+  for (const selector of found.crowded) problems.push(`the pager overlaps ${selector}`);
+  if (found.upright) found.fighters.forEach((share, index) => { if (share > MAX_FIGHTER_COVER) problems.push(`the stood card covers ${Math.round(share * 100)}% of fighter ${index + 1}`); });
+  return problems;
+}
+
+/** The gate: pushes one line per problem onto `failures`; returns how many stands were measured. */
+export async function checkStandingCard(browser, base, failures) {
+  const save = veteranSave();
+  let measured = 0;
+  for (const [width, height] of STAND_SIZES) for (const theme of ["light", "dark"]) for (const motion of ["reduce", "no-preference"]) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: motion, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+    // A seeded deal, so the same build stands the same card every run.
+    await context.addInitScript((entries) => {
+      let seed = 7;
+      Math.random = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value);
+    }, saveEntries(save));
+    const page = await context.newPage();
+    const where = `${width}x${height} ${theme} motion:${motion}`;
+    if (!(await standACard(page, base))) failures.push(`${where}: no playable card to stand in Yell`);
+    else {
+      // The first playable card (the rest fanned to one side), then one from the middle of the hand (both sides).
+      for (const which of ["first", "middle"]) {
+        if (which === "middle") {
+          const steps = await page.evaluate(() => Math.floor(document.querySelectorAll(".phone-mat .pm-fan .pm-slot").length / 2) - [...document.querySelectorAll(".phone-mat .pm-fan .pm-slot")].findIndex((slot) => slot.classList.contains("is-selected")));
+          for (let step = 0; step < steps; step += 1) await page.evaluate(() => document.querySelector('.phone-mat .pm-stand-tools [aria-label="Next card"]')?.click());
+          await page.waitForTimeout(700);
+        }
+        measured += 1;
+        for (const problem of standProblems(await page.evaluate(measureStand))) failures.push(`${where} ${which} card: ${problem}`);
+      }
+      for (const problem of await gestureProblems(page)) failures.push(`${where}: ${problem}`);
+    }
+    await context.close();
+  }
+  return measured;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { chromium } = require("playwright");
+  const at = process.argv.indexOf("--base");
+  const base = at >= 0 ? process.argv[at + 1] : "http://localhost:5173/dojo-deckbuilder/";
+  const browser = await chromium.launch();
+  const failures = [];
+  const measured = await checkStandingCard(browser, base, failures).finally(() => browser.close());
+  if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
+  console.log(`standing card: ${measured} stands measured, the hand clear every time`);
+}

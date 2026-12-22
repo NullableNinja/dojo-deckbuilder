@@ -235,7 +235,7 @@ test("mobile audit batch 9: focus comes back, files open at the top, tiles fit, 
   assert.match(read("app/ui/globals.css"), /\.starter-tabs \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/, "the starter tiles fit their panel (reference-1)");
   assert.match(read("app/ladder/ladder-map.css"), /\.ladder-label \{[^}]*font: 800 12px/, "map stop names at 12px (ladder-6)");
   assert.match(read("app/today/job-board.css"), /\.job-client-line small, \.job-target small \{[^}]*font: 800 12px/);
-  assert.match(read("app/mat/phone-mat.css"), /--pm-stand-w: min\(60vw, 240px, 28dvh\);/, "the standing card is sized by the height too (mat-5)");
+  assert.match(read("app/mat/phone-stand.css"), /--pm-stand-w: min\(52vw, 200px, 22dvh\);/, "the standing card is sized by the height too (mat-5; mat-clunky PR 1)");
 });
 
 test("mobile audit batch 10: pinned tools are one slim strip and the Library reaches its cards sooner", () => {

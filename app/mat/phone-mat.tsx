@@ -81,6 +81,8 @@ export type PhoneHand = {
   select: (instanceId: string | null) => void;
   enabled: (card: EngineCard) => boolean;
   hint: (card: EngineCard) => string | undefined;
+  /** The type of the card's primary action (HAND_PRIORITY), which ranks the card that stands up by default. */
+  action: (card: EngineCard) => string | null;
   preview: (card: EngineCard) => PreviewLine | null;
   play: (card: EngineCard) => void;
   answering: EnginePending["kind"] | null;

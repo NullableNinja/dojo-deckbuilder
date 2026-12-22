@@ -27,6 +27,7 @@ import { createServer } from "node:net";
 import { pagesBase } from "../lib/pages-base.mjs";
 
 import { checkPinnedDocks } from "./pinned-docks.mjs";
+import { checkStandingCard } from "./mat-stand.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const args = process.argv.slice(2);
@@ -67,6 +68,7 @@ const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await
 const failures = [];
 const browser = await chromium.launch();
 let dockControls = 0;
+let stands = 0;
 try {
   for (const [width, height] of SIZES) for (const theme of THEMES) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: "block" });
@@ -250,9 +252,11 @@ try {
   }
   // A pinned dock never hides a focused control (A11Y-K1): scripts/check/pinned-docks.mjs.
   dockControls = await checkPinnedDocks(browser, server.base, failures);
+  // The standing card never hides the hand (mat-clunky PR 1): scripts/check/mat-stand.mjs.
+  stands = await checkStandingCard(browser, server.base, failures);
 } finally {
   await browser.close();
   server.stop();
 }
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, all clear`);
+console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${stands} standing cards clear of the hand, all clear`);

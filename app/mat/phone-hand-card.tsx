@@ -58,6 +58,12 @@ export const liftedWhy = (card: EngineCard, why: WhyReason) => whySentence(why, 
 
 export type { HandSlot };
 
+/** The playable mark on a card's edge strip: ember ▲ and the action word, or hatched ✕ NOT NOW (none while Auto plays). */
+function EdgeMark({ playable, action, auto }: { playable: boolean; action?: string; auto: boolean }) {
+  if (auto) return null;
+  return playable ? <b className="pm-edge-mark is-playable">▲ {action ?? "Play"}</b> : <b className="pm-edge-mark is-not-now">✕ Not now</b>;
+}
+
 /**
  * While Auto plays the seat (app/mat/auto-battle-ui.tsx), the hand is only to look at: no card is playable or wears a
  * why-chip, a press reads the card, and the card Auto is about to play (`auto.pick`) stands up out of the fan.
@@ -73,7 +79,7 @@ export function PhoneHandCard({ card, index, count, slot, playable, why, answeri
   const speech = useHandCardSpeech(card, playStateOf(playable, why));
   const autoPick = Boolean(auto?.pick);
   const now = auto ? (autoPick ? "Auto is playing this card. Press to read it." : "Press to read it.")
-    : selected ? (action ? `Standing up. Press again to ${action}.` : `Standing up. ${liftedWhy(card, why)}`) : action ? `Playable now: ${action}.` : `Not playable now. ${liftedWhy(card, why)}`;
+    : selected ? "Standing up above your hand. Press to put it back." : action ? `Playable now: ${action}.` : `Not playable now. ${liftedWhy(card, why)}`;
   const label = `${speech}${refinedCardWords(card)}${carePackageCardWords(card)}. ${now}${preview ? ` ${previewSentence(preview)}` : ""}`;
   const mark = badged ? null : rasterIndex(card);
   const zone = zoneMark(card);
@@ -88,7 +94,8 @@ export function PhoneHandCard({ card, index, count, slot, playable, why, answeri
       {!badged && action && <span className="pm-card-hint" aria-hidden="true">{action}</span>}
       {!badged && !playable && !auto && <span className="pm-card-hint is-unavailable" aria-hidden="true">{whyChip(why)}</span>}
       {/* Behind the upright card only an edge shows: the card's name runs down that edge, so a full hand reads at a glance. */}
-      {slot.behind && <span className={`pm-card-name is-${slot.behind < 0 ? "left" : "right"}`} aria-hidden="true">{card.name}</span>}
+      {/* Its edge also says whether it can be played, in shape and word as well as colour (mat-clunky PR 1). */}
+      {slot.behind && <span className={`pm-card-name is-${slot.behind < 0 ? "left" : "right"}`} aria-hidden="true"><EdgeMark playable={playable} action={action} auto={Boolean(auto)} />{card.name}</span>}
     </button>
   </li>;
 }

@@ -4,6 +4,8 @@
 // Swiping along the hand or pressing ← → brings another card upright; a tap picks a card as before. The other layouts
 // are the player's to choose in Settings › Play (owner: "maybe those are optional settings ... so that users can
 // choose what works for them"): the wide fan, the rail and the classic fan.
+import { HAND_PRIORITY } from "./hand-action.ts";
+
 export type HandLayout = "spotlight" | "wide" | "rail" | "fan";
 /** `behind`: which side of the upright card a spotlight card sits on (its name strip runs down that outer edge). */
 export type HandSlot = { x: number; rotate: number; drop: number; scale?: number; z?: number; behind?: -1 | 1 };
@@ -63,18 +65,22 @@ export const BEHIND_SCALE = .7;
 /**
  * The spotlight: the card at `at` stands upright; the others keep hand order, those before it fanned to its left and
  * those after to its right, each side spread over the room it has. The upright card leans toward the emptier side, so
- * the whole hand sits centred even when the upright card is the first or the last.
+ * the whole hand sits centred even when the upright card is the first or the last. `uprightWidth` is the room the
+ * upright place takes: the card's width, or less while that card stands above the hand and its place is an empty slot,
+ * so the cards behind spread wider (mat-clunky PR 1).
  */
-export function spotlightSlots(count: number, at: number, width: number, cardWidth: number): HandSlot[] {
+export function spotlightSlots(count: number, at: number, width: number, cardWidth: number, uprightWidth = cardWidth): HandSlot[] {
   if (count < 1) return [];
   const before = at, after = count - 1 - at;
-  const reach = Math.max(0, width / 2 - cardWidth / 2 - 6);
-  const lean = count > 1 ? Math.max(-reach, Math.min(reach, ((before - after) / (count - 1)) * width * .22)) : 0;
+  const reach = Math.max(0, width / 2 - uprightWidth / 2 - 6);
+  // An empty slot (uprightWidth < cardWidth) leans further toward the emptier side: the cards behind need the room.
+  const leanShare = uprightWidth < cardWidth ? .4 : .22;
+  const lean = count > 1 ? Math.max(-reach, Math.min(reach, ((before - after) / (count - 1)) * width * leanShare)) : 0;
   const behind = cardWidth * BEHIND_SCALE;
   const stepFor = (side: -1 | 1, many: number) => {
     if (many < 2) return 0;
     const edge = width / 2 - side * lean;
-    const room = edge - behind / 2 - 4 - cardWidth * .5;
+    const room = edge - behind / 2 - 4 - uprightWidth * .5;
     return Math.max(8, Math.min(cardWidth * .42, room / (many - 1)));
   };
   const steps = { [-1]: stepFor(-1, before), [1]: stepFor(1, after) } as Record<number, number>;
@@ -82,21 +88,29 @@ export function spotlightSlots(count: number, at: number, width: number, cardWid
     const k = index - at;
     if (k === 0) return { x: lean, rotate: 0, drop: -10, scale: 1, z: count + 2 };
     const side = Math.sign(k) as -1 | 1, depth = Math.abs(k);
-    return { x: lean + side * (cardWidth * .5 + (depth - 1) * steps[side]), rotate: side * (4 + depth * 2), drop: 18 + depth * 4, scale: BEHIND_SCALE, z: count - depth, behind: side };
+    return { x: lean + side * (uprightWidth * .5 + (depth - 1) * steps[side]), rotate: side * (4 + depth * 2), drop: 18 + depth * 4, scale: BEHIND_SCALE, z: count - depth, behind: side };
   });
 }
 
-/** What the spotlight needs to know about each card to choose the one that stands up. */
-type UprightCard = { id: string; playable: boolean; junk: boolean };
+/** What the spotlight needs to know about each card to choose the one that stands up: `action` is the type of the
+ *  card's primary action (hand-action.ts), when it has one. */
+type UprightCard = { id: string; playable: boolean; junk: boolean; action?: string | null };
+
+/** A playable card's rank for standing up: its action's place in HAND_PRIORITY (an Attack before cashing a Bad Habit). */
+const actionRank = (action: string | null | undefined) => {
+  const at = action ? HAND_PRIORITY.indexOf(action) : -1;
+  return at >= 0 ? at : HAND_PRIORITY.length;
+};
 
 /**
  * Which card stands upright: the one picked, else the one Auto is about to play, else the one last brought up, else
- * the first playable card, else the first that is not Junk, else the middle of the hand.
+ * the playable card whose action ranks first in HAND_PRIORITY (the leftmost on a tie), else the first that is not
+ * Junk, else the middle of the hand.
  */
 export function uprightIndex(cards: UprightCard[], { picked = null, autoPick = null, peek = null }: { picked?: string | null; autoPick?: string | null; peek?: string | null } = {}): number {
   if (!cards.length) return -1;
   for (const id of [picked, autoPick, peek]) { const at = id ? cards.findIndex((card) => card.id === id) : -1; if (at >= 0) return at; }
-  const playable = cards.findIndex((card) => card.playable);
+  const playable = cards.reduce((best, card, index) => card.playable && (best < 0 || actionRank(card.action) < actionRank(cards[best].action)) ? index : best, -1);
   if (playable >= 0) return playable;
   const notJunk = cards.findIndex((card) => !card.junk);
   return notJunk >= 0 ? notJunk : Math.floor((cards.length - 1) / 2);

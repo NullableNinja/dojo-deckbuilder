@@ -63,8 +63,8 @@
     {
       "id": "throw-card",
       "title": "Throw it",
-      "text": "Tap it again to throw it. The tag on the card shows the damage before you commit.",
-      "brief": "Tap the standing card again to throw it.",
+      "text": "Press the lit button to throw it. The tag on the card shows the damage before you commit.",
+      "brief": "Press the lit button to throw it.",
       "target": [{ "tour": "standing-card", "card": "DDB-STA-CORE-004" }, { "tour": "dock-use" }],
       "showIf": { "all": [{ "fact": "phase", "is": "player-yell" }, { "fact": "attacksThrown", "is": 0 }] },
       "advance": { "when": { "fact": "attacksThrown", "atLeast": 1 } }
@@ -81,7 +81,7 @@
       "id": "wild-swing",
       "title": "Pick a zone",
       "text": "Attacks strike High, Mid or Low, and a Defense only blocks its own zone. Wild Swing can go anywhere: throw it, then pick a zone.",
-      "brief": "Tap Wild Swing again to throw it, then pick a zone.",
+      "brief": "Press the lit button to throw Wild Swing, then pick a zone.",
       "target": [{ "tour": "hand-card", "card": "DDB-STA-CORE-011" }, { "tour": "standing-card", "card": "DDB-STA-CORE-011" }, { "tour": "dock-use" }, { "tour": "choice-attack-zone" }],
       "showIf": { "all": [{ "fact": "phase", "is": "player-yell" }, { "any": [{ "fact": "hand", "has": "DDB-STA-CORE-011" }, { "fact": "pendingKind", "is": "attack-zone" }] }] },
       "advance": { "when": { "fact": "attacksThrown", "atLeast": 2 } }
@@ -89,8 +89,8 @@
     {
       "id": "practice",
       "title": "Spare Defense? Practice it",
-      "text": "Once a turn you can Practice a Defense you won't need: it turns into Focus, the money you spend in Ascend. Tap Low Guard, then tap it again.",
-      "brief": "Tap Low Guard again to Practice it into Focus.",
+      "text": "Once a turn you can Practice a Defense you won't need: it turns into Focus, the money you spend in Ascend. Tap Low Guard, then press the lit button.",
+      "brief": "Press the lit button to Practice Low Guard.",
       "target": [{ "tour": "hand-card", "card": "DDB-STA-CORE-010" }, { "tour": "standing-card", "card": "DDB-STA-CORE-010" }, { "tour": "dock-use" }],
       "showIf": { "all": [{ "fact": "phase", "is": "player-yell" }, { "fact": "hand", "has": "DDB-STA-CORE-010" }] },
       "advance": { "when": { "fact": "practiced", "is": true } }
@@ -133,7 +133,7 @@
       "id": "defend",
       "title": "Incoming!",
       "text": "The Dummy swings High. Block with High Guard: it adds its Guard to your DEF and you take 0. Or press Take the hit and lose 2 HP. Either is fine.",
-      "brief": "Tap High Guard again to block, or Take the hit (2 HP).",
+      "brief": "Press the lit button to block, or Take the hit (2 HP).",
       "target": [{ "tour": "incoming", "look": true }, { "tour": "hand-card", "card": "DDB-STA-CORE-009" }, { "tour": "standing-card", "card": "DDB-STA-CORE-009" }, { "tour": "dock-use" }, { "tour": "dock-decline" }],
       "showIf": { "all": [{ "fact": "over", "is": false }, { "fact": "attacksTaken", "is": 0 }] },
       "waitFor": { "fact": "pendingKind", "is": "defense" },
@@ -144,7 +144,7 @@
       "id": "counter",
       "title": "Strike back",
       "text": "You blocked, so you may strike straight back once a round. Counter with Basic Shin Kick!",
-      "brief": "Tap Basic Shin Kick again to counter.",
+      "brief": "Press the lit button to counter.",
       "target": [{ "tour": "hand-card", "card": "DDB-STA-CORE-004" }, { "tour": "standing-card", "card": "DDB-STA-CORE-004" }, { "tour": "dock-use" }, { "tour": "dock-decline" }],
       "showIf": { "fact": "pendingKind", "is": "reversal" },
       "optional": true,
@@ -155,7 +155,7 @@
       "id": "finish-it",
       "title": "Finish it",
       "text": "Your turn again, and the Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack.",
-      "brief": "Tap an Attack again to throw it.",
+      "brief": "Pick an Attack, then press the lit button.",
       "target": [
         { "tour": "dock-to-yell", "when": { "fact": "phase", "is": "player-initiate" } },
         { "tour": "hand-card", "kind": "attack", "when": { "fact": "phase", "is": "player-yell" } },
