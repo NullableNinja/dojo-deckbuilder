@@ -246,6 +246,12 @@
           "id": "w4"
         },
         {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "At the end of the desk, Sensei sat with his toolbox on his knees again. He didn't open it.",
+          "id": "dt1"
+        },
+        {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-036",
           "text": "Everyone on the update's list is registered to testify for the Board. There's a progress bar for removing witnesses. I've paused it.",

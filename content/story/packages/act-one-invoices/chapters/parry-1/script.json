@@ -226,6 +226,17 @@
           }
         },
         {
+          "kind": "action",
+          "text": "Sensei Ducktape, who runs the Dojo, reads the last line over your shoulder: “in any amount the Administrator deems instructional.”",
+          "id": "dt1"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "He set his mug down too carefully. “Every office has an administrator,” he said. I wrote down the mug, and nothing else.",
+          "id": "dt2"
+        },
+        {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
           "text": "The Wellness show? That's the night a folding chair went through the roof. What has that got to do with catching a boy?",
