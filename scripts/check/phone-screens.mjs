@@ -1,7 +1,8 @@
 // Phone screens stay one screen (mobile app-feel #1, app/ui/pf-screen.tsx), run by scripts/check/shell-check.mjs. On
 // every route that is a fixed screen on a phone held upright, the page itself does not scroll, and the screen's action
 // row is whole on screen above the thumb bar with nothing over it (a tap at its centre lands on it). A screen too short
-// to fit falls back to the page flow (data-fit="flow"): the page may scroll then, but the pinned action must still be whole. Eight
+// to fit falls back to the page flow (data-fit="flow"): the page may scroll then, but the pinned action must still be whole
+// (a row the page leaves unpinned because it has nothing to do yet is exempt). Eight
 // upright sizes (below), light and dark, with a Level 30 save so every screen is open.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
@@ -11,6 +12,8 @@ import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 export const SCREEN_PAGES = [
   { hash: "#cases" },
   { hash: "#collection" },
+  { hash: "#ladder" },
+  { hash: "#forge/fighter" },
   { hash: "#today", clock: "2026-12-22T10:00:00" },
   { hash: "#today", clock: "2026-12-26T10:00:00", screen: false },
 ];
@@ -24,9 +27,43 @@ function measure() {
   if (!screen || !action) return null;
   const flow = screen.dataset.fit === "flow";
   const box = action.getBoundingClientRect(), bar = document.querySelector(".shell-bar")?.getBoundingClientRect().top ?? innerHeight;
-  const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  // The whole row, not just its middle: its four corners (2px in) and its centre must each land on the row (a floating
+  // Top button once covered its right end on short phones).
+  const points = [[box.left + 2, box.top + 2], [box.right - 2, box.top + 2], [box.left + 2, box.bottom - 2], [box.right - 2, box.bottom - 2], [box.left + box.width / 2, box.top + box.height / 2]];
+  const covered = points.filter(([x, y]) => { const hit = document.elementFromPoint(x, y); return !hit || !action.contains(hit); }).map(([x, y]) => `${Math.round(x)},${Math.round(y)}`);
   const root = document.scrollingElement ?? document.documentElement;
-  return { flow, pageScroll: Math.round(root.scrollHeight - innerHeight), top: Math.round(box.top), bottom: Math.round(box.bottom), bar: Math.round(bar), reachable: Boolean(hit && action.contains(hit)) };
+  // A fallback may leave a row that has nothing to do yet in the page (the Ladder's greyed Clock in before a pick).
+  const waiting = flow && getComputedStyle(action).position !== "sticky";
+  return { flow, waiting, pageScroll: Math.round(root.scrollHeight - innerHeight), top: Math.round(box.top), bottom: Math.round(box.bottom), bar: Math.round(bar), covered };
+}
+
+/**
+ * A quick double tap on the Gold Stars fighter upgrade's File files one level, never a level and then its return (#453
+ * review: Return once took File's place). Upright 390x844: File keeps its place, and a second tap within 400ms is ignored.
+ */
+async function checkDoubleTapFiles(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+  const page = await context.newPage();
+  await page.goto(base + "#forge/fighter");
+  await page.waitForSelector(".pf-screen-action button.primary");
+  await page.waitForTimeout(700);
+  const read = () => page.evaluate(() => {
+    const file = document.querySelector(".pf-screen-action button.primary"), box = file.getBoundingClientRect();
+    return { stars: Number(document.querySelector(".pf-screen-head .forge-gold-chip")?.textContent.match(/\d+/)?.[0]), label: file.textContent.trim(), blocked: file.getAttribute("aria-disabled") === "true", x: box.left + box.width / 2, y: box.top + box.height / 2, top: Math.round(box.top) };
+  });
+  const before = await read();
+  if (before.blocked || !(before.stars > 0)) failures.push(`390x844 #forge/fighter: no level to file for the double-tap check (${JSON.stringify(before)})`);
+  else {
+    await page.touchscreen.tap(before.x, before.y);
+    await page.waitForTimeout(80);
+    await page.touchscreen.tap(before.x, before.y);
+    await page.waitForTimeout(700);
+    const after = await read();
+    if (after.stars !== before.stars - 1) failures.push(`390x844 #forge/fighter: a double tap on File changed ${before.stars} Gold Stars to ${after.stars}, not one level filed`);
+    if (after.top !== before.top) failures.push(`390x844 #forge/fighter: File moved from y=${before.top} to y=${after.top} after a file`);
+  }
+  await context.close();
 }
 
 export async function checkPhoneScreens(browser, base, failures) {
@@ -49,10 +86,12 @@ export async function checkPhoneScreens(browser, base, failures) {
       if (!fit) { failures.push(`${where}: no phone screen`); continue; }
       checked += 1;
       if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
+      if (fit.waiting) continue;
       if (fit.top < 0 || fit.bottom > fit.bar + 1) failures.push(`${where}: the action row is not whole above the thumb bar (${JSON.stringify(fit)})`);
-      if (!fit.reachable) failures.push(`${where}: something covers the action row`);
+      if (fit.covered.length) failures.push(`${where}: something covers the action row at ${fit.covered.join(" ")}`);
     }
     await context.close();
   }
+  await checkDoubleTapFiles(browser, base, failures);
   return checked;
 }

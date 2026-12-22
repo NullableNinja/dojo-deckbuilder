@@ -5,6 +5,7 @@
  */
 import { EVENT_CARD } from "./earn-rules.mjs";
 import { weeklyMilestones } from "./weekly-milestones.mjs";
+import { RECEIPT_ARCHIVE, mergeArchives, receiptTarget, settleReceipts, stampReceiptDay, withReceiptDays } from "./receipt-ledger.mjs";
 
 export const TICKET = "booster-ticket";
 export const STUB = "ticket-stub";
@@ -38,17 +39,26 @@ export function sourceOf(state) {
   return state.ledgerSource ?? `profile:${state.profileId}`;
 }
 
-const STUB_EXCHANGE_PREFIX = "stub-exchange:";
+/**
+ * The one source every Ticket Stub exchange books to. Each exchange is the same lot (the rate's stubs for one
+ * ticket), so a copy's total here is its exchange count times that lot, and a merge (the larger total of each currency)
+ * keeps the copy that exchanged more: what both copies exchanged, counted once. One source, so it never grows.
+ */
+export const STUB_EXCHANGE_SOURCE = "stub-exchange";
 
 /**
- * The source the `index`-th Ticket Stub exchange of a career is booked to (1 for the first). Every copy that makes
- * its first exchange books the same stubs spent and ticket earned under the same source, so a merge (the larger total
- * of each source) counts it once; stubs a merge leaves over are exchanged on the next settle.
+ * `after` is `before` with one receipt's wallet items added. Anything `before` had not booked stays its device's; the
+ * receipt's items go to the receipt's own source (engine/economy/receipt-ledger.mjs), so two devices that file the same
+ * receipt book the same entry and a merge counts it once. The oldest receipt sources fold into the archive at the cap.
  */
-export const stubExchangeSource = (index) => `${STUB_EXCHANGE_PREFIX}${index}`;
-
-/** How many Ticket Stub exchanges a ledger holds (the next one is this plus one). */
-export const stubExchangesIn = (ledger) => Object.keys(ledger ?? {}).filter((source) => source.startsWith(STUB_EXCHANGE_PREFIX)).length;
+export function bookReceipt(before, after, receiptId, at = null) {
+  const opened = bookWallet(before);
+  const target = receiptTarget(opened.ledger, receiptId, at);
+  const booked = bookWallet({ ...after, ledger: opened.ledger }, target.source);
+  const dated = stampReceiptDay(booked.ledger, target.source, target.day);
+  const settled = settleReceipts(dated);
+  return settled === booked.ledger ? booked : { ...booked, ledger: settled === dated ? dated : sortedObject(settled) };
+}
 
 /**
  * The source one milestone's rewards are booked to (a level, a quarter of a level, a series, a bonus after the last
@@ -62,6 +72,17 @@ export function milestoneSource(key) {
 
 export function sortedObject(object) {
   return Object.fromEntries(Object.entries(object).sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)));
+}
+
+/** `object` (already in key order) with `key` set: in place when it is there, else put in its sorted place (no re-sort). */
+function withSortedKey(object, key, value) {
+  if (key in object) return { ...object, [key]: value };
+  const entries = Object.entries(object);
+  let low = 0;
+  let high = entries.length;
+  while (low < high) { const middle = (low + high) >> 1; if (entries[middle][0] < key) low = middle + 1; else high = middle; }
+  entries.splice(low, 0, [key, value]);
+  return Object.fromEntries(entries);
 }
 
 export function currenciesOf(...wallets) {
@@ -117,17 +138,25 @@ export function bookWallet(state, source = sourceOf(state)) {
   if (!Object.keys(change.earned).length && !Object.keys(change.spent).length) return opened;
   const entry = opened.ledger[source] ?? { earned: {}, spent: {} };
   const add = (totals, more) => sortedObject(Object.fromEntries(currenciesOf(totals, more).map((currency) => [currency, (totals[currency] ?? 0) + (more[currency] ?? 0)])));
-  const ledger = sortedObject({ ...opened.ledger, [source]: { earned: add(entry.earned, change.earned), spent: add(entry.spent, change.spent) } });
+  const booked = { ...entry, earned: add(entry.earned, change.earned), spent: add(entry.spent, change.spent) };
+  // The ledger stays in key order: a new source is put in its place, never by re-sorting the whole ledger.
+  const ledger = withSortedKey(opened.ledger, source, booked);
   return { ...opened, ledger, wallet: walletOfLedger(ledger, opened.wallet) };
 }
 
-/** Two ledgers: the larger total of each source and currency. */
+/**
+ * Two ledgers: the larger total of each source and currency. The receipt archive is the one exception: the archive that
+ * reaches the later day wins, and live receipts it covers are dropped (engine/economy/receipt-ledger.mjs).
+ */
 export function mergeLedgers(left, right) {
-  const sources = currenciesOf(left, right).sort();
-  return Object.fromEntries(sources.map((source) => [source, {
+  const sources = currenciesOf(left, right).filter((source) => source !== RECEIPT_ARCHIVE).sort();
+  const merged = Object.fromEntries(sources.map((source) => [source, {
     earned: sortedObject(mergeCounts(left[source]?.earned, right[source]?.earned)),
     spent: sortedObject(mergeCounts(left[source]?.spent, right[source]?.spent)),
   }]));
+  const archive = mergeArchives(left[RECEIPT_ARCHIVE], right[RECEIPT_ARCHIVE]);
+  const dated = withReceiptDays(merged, left, right);
+  return sortedObject(settleReceipts(archive ? { ...dated, [RECEIPT_ARCHIVE]: archive } : dated));
 }
 
 /** The wallet a ledger holds, with every currency either side named (never below zero). */
@@ -186,10 +215,12 @@ export function applyWeeklyBoss(e, state, { week, damage, bossRevision = null, a
   const totals = tally(lines);
   const { merit, tickets, stubs } = totals;
   const before = unlockedRoster(state);
+  // Each milestone is its own receipt, so each books its own items: a second device reaching fewer milestones still
+  // merges each one once.
+  const booked = reached.reduce((next, milestone, index) => bookReceipt(next, { ...next, wallet: addWallet(addWallet(next.wallet, TICKET, lines[index].tickets), STUB, lines[index].stubs) }, receiptId(milestone), at), state);
   const settled = settle({
-    ...state,
+    ...booked,
     ...creditMerit(state, totals),
-    wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
     receipts: [...state.receipts, ...reached.map((milestone, index) => ({ matchId: receiptId(milestone), mode: "weekly-boss", result: "win", merit: lines[index].merit, counted: lines[index].merit, tickets: lines[index].tickets, stubs: lines[index].stubs, at }))].slice(-100),
     claimedGrants: withGrants(state, reached.map(receiptId)),
   });
@@ -211,20 +242,20 @@ export function noGrant(e, state, reason) {
   return { state, payroll: { eligible: false, reason, lines: [], merit: 0, counted: 0, meritOnly: 0, tickets: 0, stubs: 0, levelBefore: level, levelAfter: level, levels: [], stubsExchanged: 0, ticketsConverted: 0, meritFromTickets: 0, unlocked: { characters: [], bosses: [] } } };
 }
 
-export function grantOnce(e, state, { receiptId, mode, line, at = null }) {
+export function grantOnce(e, state, { receiptId, mode, line, at = null, bookedFrom = state }) {
   const { levelOf, noGrant, settle, unlockEverything, unlockedRoster } = e;
   const level = levelOf(state);
   if (unlockEverything) return noGrant(state, "unlock-everything");
   if (alreadyPaid(state, receiptId)) return noGrant(state, "already-paid");
   const before = unlockedRoster(state);
   const totals = tally([line]);
-  const settled = settle({
+  const settled = settle(bookReceipt(bookedFrom, {
     ...state,
     ...creditMerit(state, totals),
     wallet: addWallet(addWallet(state.wallet, TICKET, line.tickets), STUB, line.stubs),
     receipts: [...state.receipts, { matchId: receiptId, mode, result: "win", merit: line.merit, counted: totals.counted, tickets: line.tickets, stubs: line.stubs, at }].slice(-100),
     claimedGrants: withGrants(state, [receiptId]),
-  });
+  }, receiptId, at));
   const after = unlockedRoster(settled.state);
   const fresh = (key) => [...after[key]].filter((id) => !before[key].has(id));
   return {
@@ -248,7 +279,7 @@ export function grantRewards(e, state, { receiptId, mode, rewards, at = null }) 
   if (alreadyPaid(state, receiptId)) return noGrant(state, "already-paid");
   const merit = rewards.filter((reward) => reward.kind === packs.levelTrack.currency).reduce((sum, reward) => sum + (reward.count ?? 0), 0);
   const carded = rewards.filter((reward) => reward.kind === EVENT_CARD).reduce((next, reward) => withEventCard(e, next, reward.catalogId), state);
-  const paid = grantOnce({ ...carded, wallet: payRewards(state.wallet, rewards.filter((reward) => ![TICKET, STUB].includes(reward.kind))) }, { receiptId, mode, at, line: { id: "event-grant", merit, tickets: rewards.filter((reward) => reward.kind === TICKET).reduce((sum, reward) => sum + (reward.count ?? 1), 0), stubs: rewards.filter((reward) => reward.kind === STUB).reduce((sum, reward) => sum + (reward.count ?? 1), 0) } });
+  const paid = grantOnce({ ...carded, wallet: payRewards(state.wallet, rewards.filter((reward) => ![TICKET, STUB].includes(reward.kind))) }, { receiptId, mode, at, bookedFrom: carded, line: { id: "event-grant", merit, tickets: rewards.filter((reward) => reward.kind === TICKET).reduce((sum, reward) => sum + (reward.count ?? 1), 0), stubs: rewards.filter((reward) => reward.kind === STUB).reduce((sum, reward) => sum + (reward.count ?? 1), 0) } });
   return paid;
 }
 

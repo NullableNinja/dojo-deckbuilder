@@ -106,7 +106,7 @@ function asOldBuild(state) {
 test("the per-milestone ledger is a new career schema, so a build before it cannot sync against it", async () => {
   const { CAREER_SCHEMA } = await import("../../engine/economy/collection.mjs");
   const { isNewerCareer } = await import("../../app/platform/cloud-sync.ts");
-  assert.equal(CAREER_SCHEMA, 4);
+  assert.equal(CAREER_SCHEMA, 5);
   const data = { ...fresh(), schema: CAREER_SCHEMA };
   const record = JSON.stringify({ checksum: crc32(JSON.stringify(data)), data });
   assert.equal(isNewerCareer(record, 3), true, "a schema 3 build sees the record as newer and leaves it alone");

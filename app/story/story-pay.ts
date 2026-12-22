@@ -47,7 +47,7 @@ export function meritNote(pay: BoutMerit | undefined) {
  * Null if the rules ever give Story's Auto a lower rate.
  */
 export function storyAutoPayLine(): string | null {
-  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Every way pays in full. Level progress follows your time: an hour of watching levels you as fast as an hour of playing." : null;
+  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Watching at normal speed counts in full. Speeding up or skipping counts the time you watched." : null;
 }
 
 /**
@@ -60,12 +60,12 @@ function autoRateWords(share: number) {
   return { autoRate: `Hand play earns the full rate. Watch and Quick-file start at the ${percent}% Auto rate. Take over to raise it for the turns you play.`, autoWay: `${percent}% Auto rate` };
 }
 
-export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean) {
+export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean, slot?: string) {
   const rules = economy.packs.earnRules;
   return {
     minRounds: Number(rules.eligibility.minimumCompletedRounds),
     ...autoRateWords(economy.autoMeritShare(SAGA_EVENT)),
     payLine: storyAutoPayLine(),
-    replay: chapterId ? replayMeritLine(SAGA_EVENT, chapterId, chapterWon ? 1 : 0) : null,
+    replay: chapterId ? replayMeritLine(SAGA_EVENT, chapterId, chapterWon ? 1 : 0, slot) : null,
   };
 }
