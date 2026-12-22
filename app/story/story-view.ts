@@ -449,7 +449,7 @@ export function levelUpPreviews(env: RunEnv, state: RunState, options: { option:
 
 /**
  * The bouts worth measuring while a throw waits to be kept: every bout the throw can lead to (likeliest first), then
- * the boss as it stands, which a level-up's odds start from.
+ * the boss as it stands, which a tier-up's odds start from.
  */
 export function boutsAhead(env: RunEnv, state: RunState): BoutToPlay[] {
   return [...reachableBouts(env, state), bossPreview(env, state)].filter(Boolean) as BoutToPlay[];

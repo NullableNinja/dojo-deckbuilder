@@ -8,10 +8,15 @@
 }
 @layer responsive {
   /* Phones held sideways (mobile re-score #6): the card's actions stand beside its words, not under them, so the first
-     step is on the first screen. */
+     step is on the first screen, but only when the card itself has the room. A card in a narrow column (Story's first
+     visit, beside the arcs) stays stacked: the split follows the card's own width (a container), not the window's. Every
+     part spans the card until then; the second track, holding nothing, takes no width. */
   @media (min-width: 640px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-    .hero-card { grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); column-gap: 16px; align-items: center; }
-    .hero-card > :not(.hero-card__actions) { grid-column: 1; }
-    .hero-card__actions { grid-column: 2; grid-row: 1 / span 3; flex-direction: column; margin-top: 0; }
+    .hero-card { container: hero-card / inline-size; grid-template-columns: minmax(0, 1fr) min-content; column-gap: 16px; align-items: center; }
+    .hero-card > * { grid-column: 1 / -1; }
+    @container hero-card (min-width: 36rem) {
+      .hero-card > :not(.hero-card__actions) { grid-column: 1; }
+      .hero-card__actions { grid-column: 2; grid-row: 1 / span 3; width: 15rem; flex-direction: column; margin-top: 0; }
+    }
   }
 }

@@ -7,8 +7,11 @@ import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 
-/** A reel's place: its key, the beat on screen, and how it had been watched up to there ([speed, beats] in order). */
-export type ReelPosition = { key: string; beat: number; speedRuns: [number, number][]; watchedSeconds: number };
+/**
+ * A reel's place: its key, the beat on screen, and how it had been watched up to there ([speed, beats] in order).
+ * `missed`: it had already been skipped or played while the page was hidden, so it stays unwatched when it reopens.
+ */
+export type ReelPosition = { key: string; beat: number; speedRuns: [number, number][]; watchedSeconds: number; missed?: boolean };
 
 const NOWHERE: ReelPosition = { key: "", beat: -1, speedRuns: [], watchedSeconds: 0 };
 const isRun = (run: unknown): run is [number, number] => Array.isArray(run) && run.length === 2 && run.every((part) => Number.isFinite(part) && part >= 0);
@@ -18,7 +21,7 @@ function positionFrom(stored: unknown): ReelPosition {
   const value = stored && typeof stored === "object" ? stored as Partial<ReelPosition> : null;
   if (!value || typeof value.key !== "string" || !Number.isInteger(value.beat) || !Array.isArray(value.speedRuns) || !value.speedRuns.every(isRun)) return { ...NOWHERE };
   const watchedSeconds = Number.isFinite(value.watchedSeconds) && value.watchedSeconds! >= 0 ? value.watchedSeconds! : 0;
-  return { key: value.key, beat: value.beat!, speedRuns: value.speedRuns, watchedSeconds };
+  return { key: value.key, beat: value.beat!, speedRuns: value.speedRuns, watchedSeconds, ...(value.missed === true ? { missed: true } : {}) };
 }
 
 export const REEL_POSITION_KEY = saveKey("paper-fu-reel-position-v1");
