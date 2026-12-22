@@ -592,8 +592,8 @@
         },
         {
           "id": "daily-bout-week",
-          "enabled": false,
-          "summary": "Daily Bout weekly page (case study proposal 11; docs/decisions/daily-bout-week-page.md): filing the Daily Bout card on 5 of a week's 7 days (content/daily-bout.json weekPage) certifies the page once per week as daily-bout-week:<monday day>. Off until the owner approves the reward; off also hides the page.",
+          "enabled": true,
+          "summary": "Daily Bout weekly page (case study proposal 11; docs/decisions/daily-bout-week-page.md): filing the Daily Bout card on 5 of a week's 7 days (content/daily-bout.json weekPage) certifies the page once per week as daily-bout-week:<monday day>. Switched on Dec 22 (reward decided: WP-5); off also hides the page.",
           "grants": {
             "foil-sheet": 1
           }

@@ -98,7 +98,7 @@ test("one toast lane at the top under the top bar; the bottom belongs to the bar
   for (const file of CSS_FILES.filter((path) => path !== "app/shell/shell.css" && path !== "app/ui/globals.css")) {
     for (const line of read(file).split("\n").filter((text) => text.includes(".paper-toast-stack {"))) assert.match(line, /playtest-shell|site-frame--match/, `${file}: ${line.trim()}`);
   }
-  assert.match(shell, /\.site-frame \{ padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-dock-space, 0px\)\); \}/, "the page foot clears the bar and the pop-up");
+  assert.match(shell, /\.site-frame \{ padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\); \}/, "the page foot clears the bar and the pop-up");
   assert.match(read("app/mat/live-bout.css"), /@media \(max-width: 1099px\) \{\s*\/\*[^*]*\*\/\s*\.live-dock \{[^}]*var\(--pf-thumb-bar-space/, "the pop-up stands above the bar wherever the bar shows");
   assert.match(read("app/mat/live-bout-dock.tsx"), /querySelector<HTMLElement>\("\.shell-bar"\)/, "the pop-up measures the shell's bar");
 });
@@ -134,7 +134,7 @@ test("the site footer is drawn only at desktop width; on phones its lines close 
   // No page padding left over for a phone footer; the page foot still clears the bar and the auto-battle lane.
   const narrowFooter = /@media \(max-width: (\d+)px\)[^@]*?\.(site-footer|footer-inner)\b/g;
   for (const match of styles.matchAll(narrowFooter)) assert.ok(Number(match[1]) >= Number(rail), `a phone-only footer rule is dead at ${match[1]}px`);
-  assert.match(shell, /\.site-frame \{ padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-dock-space, 0px\)\); \}/);
+  assert.match(shell, /\.site-frame \{ padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\); \}/);
 });
 
 test("closing the Desk puts focus back on a control at once, at every width", () => {
@@ -205,7 +205,7 @@ test("desktop keeps the phone's shell: the Thumb Tabs bar at every width, no rai
 });
 
 test("A11Y-K1: focus clears a pinned dock through one token each dock sets, never a repeated number", () => {
-  assert.match(read("app/shell/shell.css"), /scroll-padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ 8px \+ var\(--pf-pinned-dock-height, 0px\) \+ min\(var\(--pf-pinned-dock-height, 0px\) \* 1000, var\(--pf-pinned-bottom\) - var\(--pf-thumb-bar-space\)\)\);/);
+  assert.match(read("app/shell/shell.css"), /scroll-padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-pinned-dock-height, 0px\) \+ min\(var\(--pf-pinned-dock-height, 0px\) \* 1000, var\(--pf-pinned-bottom\) - var\(--pf-thumb-bar-space\)\)\);/);
   for (const [file, dock] of [["app/ui/globals.css", ".pf-pinned-cta"], ["app/play/friends.css", ".friend-panel .friend-start-dock"], ["app/play/play-phone.css", ".play-phone-launch"], ["app/forge/card-forge.css", ".forge-gold-actions"], ["app/replay/replay-page.css", ".replay-transport"]]) {
     assert.ok(read(file).includes(`:root:has(${dock}) { --pf-pinned-dock-height:`), `${dock} sets the token`);
   }
