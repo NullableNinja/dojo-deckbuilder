@@ -1,0 +1,1 @@
+What's new lane shots. card-before/card-after: the Field Agent card open (veteran; card-after also new save). sheet: the What's new sheet open. home-compare: Home full page after, 24 identical to before.
