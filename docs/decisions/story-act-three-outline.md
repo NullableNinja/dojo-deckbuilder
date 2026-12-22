@@ -1,6 +1,6 @@
 # Act III outline: Three Shows, One Ceiling (S4, design only)
 
-**Status: for the lead's review. No content files until this is approved.** This doc is built from:
+**Status: approved by the lead (decisions below). Content follows one case per PR, key line first.** This doc is built from:
 - BIBLE §4.2's Act III row (BIBLE:428), the roster table (BIBLE:451), EVT-20 (one Saturday, three shows), EVT-21 (the disappearing originals) and Ida's Act III turn (BIBLE:80);
 - `docs/story/rebuild-2026-12.md` §6 rows 9–12 and the S4 plan;
 - the arcs' own gates in the package.
@@ -72,19 +72,23 @@ Each side case adds an annex line to the act's ruling and never gates a reveal (
 - **Boo-Fu's case** is Act IV. Act III names the waiver's owner and nothing more.
 
 ## Mechanics and balance
-- **Difficulty ramp (from read-through RT2-4).** Act II is flat at about 91% wins. I propose Act III's key line uses one difficulty step above "student" for the fights and the elite, keeping the board goals in Act I's 22–58% band. Then Act IV ramps again. The lead decides.
+- **Difficulty ramp (from read-through RT2-4, decided).** Auto's fight win rate stays at or above 85%. Act III's challenge rises through the board goals instead, aimed at the upper middle of the 22–58% band. Act II's difficulty is not touched.
 - **Goal kinds:** the key line uses the rebuild's deliver, avoid, collect and hold. The side cases use exact, underRolls, collect and avoid. Escort stays out until the engine lets a pickup be passed, not only landed on (it read 0% on Auto in Knuckleton's case).
 - **Act III's elite:** Captain Cone (Boss Blitz) on Baron's case, as Sister Cinder stands on C-07's.
 - **Rewards:** 8 Gold Stars on each first clear. Key arcs pay 6 on completion, as do side arcs (Act II's rule).
 
-## Questions for the lead and owner
-1. Is the Last Dance right as the Baron's one new name? EVT-20 also brings in Captain Cone, but he is an elite with his own card.
-2. Should Ida's "stop editorializing" memo go in Pete's case (my proposal) or in Baron's opener (the first case of the act)?
-3. Should Boo-Fu be named in Miss Direction's reveal (the waiver's owner), or kept as "the oldest original in the building" until Act IV?
-4. Should the difficulty step start in Act III (my proposal) or be applied back into Act II's key line too?
+## Decisions (lead, on review)
+- **AT3-1. The Baron's new name.** The Last Dance is the Baron's one new name. Captain Cone is the elite, with his own card, and does not count against it.
+- **AT3-2. Ida's memo.** Ida's "stop editorializing" memo goes in Pete's case.
+- **AT3-3. Boo-Fu stays unnamed.** Miss Direction's reveal says "the oldest original in the building". Boo-Fu is not named in Act III.
+- **AT3-4. Difficulty.** Auto wins at least 85% of fights. The challenge rises through board goals toward the upper middle of 22–58%. Act II's difficulty is unchanged.
+- **AT3-5. Act I echoes (RT2-5).** Act III echoes Act I's world flags, each line behind its flag, so a player who never set one sees nothing missing.
+- **AT3-6. Side-case teasers (RT2-6).** Each side case's won scene ends with one line pointing at a side case the player hasn't played, behind flags.
+- **AT3-7. Covers.** Arcs keep the fallback covers for now.
+- **AT3-8. Build order.** One case per PR: Baron, Pete, Val, Miss Direction, then the side cases (Dan, Wynn, Glitterpunch, Mimen). The tests' multi-chapter Classic fixture moves off arc-013 before Glitterpunch converts.
 
 ## For ChatGPT (art/canon)
-- **Art:** per-arc covers (`covers/arc-*`) for arcs 002, 009, 013, 024, 025, 028, 039 and 041. No arc has its own cover yet, Act I included; story:check lists the fallbacks. Captain Cone's Boss Blitz encounter art, if it doesn't exist.
+- **Art:** per-arc covers (`covers/arc-*`) for arcs 002, 009, 013, 024, 025, 028, 039 and 041, when convenient (the fallbacks stay meanwhile, AT3-7). Captain Cone's Boss Blitz encounter art, if it doesn't exist.
 - **Canon check:**
   - Saturday staged as Baron's set piece;
   - the press release as Pete's key object;
