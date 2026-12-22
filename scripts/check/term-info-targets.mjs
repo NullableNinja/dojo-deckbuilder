@@ -1,17 +1,27 @@
 // Term chips are real 44px targets that cover nothing (A11Y-D24), run by scripts/check/shell-check.mjs. On pages that
-// carry a term (the Collection's heading and Record, a filed Daily Bout's result), every ⓘ must take a tap anywhere in the 44 x 44px
+// carry a term (the Collection's heading and Record, a filed Daily Bout's result, the phone mat's Stats sheet), every ⓘ must take a tap anywhere in the 44 x 44px
 // square centred on it, and no other control may sit in that square, where the pad would steal its taps. Then the first
 // ⓘ is opened: on a touch phone it opens the sheet above the thumb bar with focus inside, on a desktop the slip beside
 // it with focus left on the ⓘ; Escape closes either and focus is back on the ⓘ. Phones at 360 and 390 and a 1440
 // desktop, light and dark, with a Level 30 save.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { PLAYED_STATES } from "../probes/a11y-states.mjs";
+import { openMat } from "../probes/mat-steps.mjs";
+import { SEEDED_RANDOM } from "../probes/shots.mjs";
 
 const PAGES = [
   { hash: "#collection", ready: ".collection-heading" },
   { hash: "#collection/record", ready: ".level-meter" },
   { ...PLAYED_STATES.find((state) => state.key === "daily-result") },
+  // The phone mat's Stats sheet: its "Words on the mat" and status lines each end in an ⓘ, inside clipped items.
+  { key: "stats-sheet", hash: "#play", ready: "button", phoneOnly: true, act: openStatsSheet },
 ];
+
+async function openStatsSheet(page) {
+  await openMat(page);
+  await page.locator(".pm-stat-glossary-trigger:visible").first().click({ timeout: 10_000 });
+  await page.waitForSelector("dialog[open] .pm-stat-glossary__words .term-info", { timeout: 10_000 });
+}
 const SIZES = [{ width: 360, height: 800, phone: true }, { width: 390, height: 844, phone: true }, { width: 1440, height: 900, phone: false }];
 const CONTROLS = "a[href], button, input, select, textarea, summary, [role=button], [tabindex='0']";
 
@@ -55,8 +65,10 @@ async function openFirstChip(page, phone) {
 
 export async function checkTermInfoTargets(browser, base, failures) {
   let chips = 0;
-  for (const size of SIZES) for (const theme of ["light", "dark"]) for (const target of PAGES) {
+  for (const size of SIZES) for (const theme of ["light", "dark"]) for (const target of PAGES.filter((page) => size.phone || !page.phoneOnly)) {
     const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, colorScheme: theme, isMobile: size.phone, hasTouch: size.phone, reducedMotion: "reduce", serviceWorkers: "block" });
+    // A seeded deal (the screenshot harness's), so the mat opens the same way every run, with no decision over Stats.
+    await context.addInitScript(SEEDED_RANDOM, 20261218);
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     if (target.session) await context.addInitScript((session) => {
       if (sessionStorage.getItem("terms:seeded")) return;
@@ -68,6 +80,7 @@ export async function checkTermInfoTargets(browser, base, failures) {
     try {
       await page.goto(base + target.hash);
       await page.waitForSelector(target.ready, { timeout: 20000 });
+      if (target.act) await target.act(page);
       await page.waitForSelector(".term-info", { timeout: 8000 });
       for (const chip of await page.evaluate(measureChips, CONTROLS)) {
         chips += 1;

@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { serveDist, loadPlaywright, saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { PLAYED_STATES } from "./a11y-states.mjs";
+import { openFaceOff, openMat, openScene } from "./mat-steps.mjs";
 
 const require = createRequire(import.meta.url);
 const AXE_SOURCE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -100,42 +101,12 @@ async function runAxe(page) {
     .filter((violation) => violation.nodes.length));
 }
 
-/** The first-match offer ("Take the guided match / Play normally") opens over #play on a fresh visit. */
-async function dismissTourOffer(page) {
-  const offer = page.locator("dialog.tour-offer[open] .button.ghost");
-  if (await offer.count()) await offer.click();
-}
-
 /** Presses Escape until no modal dialog is open. Returns whether one was open. */
 async function closeOpenDialogs(page) {
   const open = () => page.evaluate(() => [...document.querySelectorAll("dialog[open]")].some((dialog) => dialog.matches(":modal")));
   if (!await open()) return false;
   for (let tries = 0; tries < 4 && await open(); tries += 1) { await page.keyboard.press("Escape"); await page.waitForTimeout(300); }
   return true;
-}
-
-/** Opens a Quick Duel mat from #play and stops at its face-off. */
-async function openFaceOff(page) {
-  await dismissTourOffer(page);
-  await page.locator(".play-phone-fight:visible, .play-ready__go:visible").first().click({ timeout: 10_000 });
-  await page.waitForSelector(".playtest-shell .face-off", { timeout: 30_000 });
-  await page.waitForTimeout(800);
-}
-
-/** Past the face-off: the opening scene card is up. */
-async function openScene(page) {
-  await openFaceOff(page);
-  await page.locator(".face-off-go").click({ timeout: 10_000 });
-  await page.waitForSelector(".scene-reveal-dismiss", { timeout: 15_000 });
-  await page.waitForTimeout(800);
-}
-
-/** Past the opening scene: the mat itself (hand, HUD, Market). */
-async function openMat(page) {
-  await openScene(page);
-  await page.locator(".scene-reveal-dismiss").click({ timeout: 10_000 });
-  await page.waitForSelector(".scene-reveal-dismiss", { state: "detached", timeout: 15_000 });
-  await page.waitForTimeout(1500);
 }
 
 /** Opens the Field Agent (account) menu from the shell. */
