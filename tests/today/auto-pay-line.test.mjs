@@ -27,3 +27,10 @@ test("the Daily Bout says it beside its Fight, outside the pinned bar; each open
   assert.doesNotMatch(daily.slice(daily.indexOf("function DailyFight"), daily.indexOf("function AttendanceRecord")), /AutoPayLine/, "the pinned bar stays its height");
   assert.match(read("app/today/job-board-page.tsx"), /<FeeForecast posting=\{posting\} \/>\n\s+\{!posting\.done && <AutoPayLine className="job-auto-pay" \/>\}/);
 });
+
+test("the Job Board's bonus clause says 'when you fight it yourself' only while the rule pays it by hand alone", async () => {
+  const { BONUS_CLAUSE_BY_HAND_ONLY } = await import("../../app/today/job-pay.ts");
+  const page = read("app/today/job-board-page.tsx");
+  assert.match(page, /with the fee\$\{BONUS_CLAUSE_BY_HAND_ONLY \? ", when you fight it yourself" : ""\}/);
+  assert.equal(BONUS_CLAUSE_BY_HAND_ONLY, false, "today Auto meeting the clause is paid too (owner, Dec 17), so the board does not say otherwise");
+});
