@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import stub from "../../content/pay-stub.json" with { type: "json" };
 import { PAY_STUB_WORDS, payStubOn } from "../../app/career/pay-stub.ts";
-import { payStubLines } from "../../app/career/pay-stub-lines.ts";
-import { manualEntry } from "../../app/learn/field-manual.ts";
+import { amountWords, payStubLines } from "../../app/career/pay-stub-lines.ts";
+import { fillFacts, manualEntry } from "../../app/learn/field-manual.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
@@ -16,19 +16,34 @@ test("the stub ships hidden, with its words in content", () => {
   assert.deepEqual(PAY_STUB_WORDS, { title: stub.title, lede: stub.lede });
 });
 
-test("every line is a Field Manual term, named and explained by the Manual, one line each", () => {
+test("every line is a Field Manual term, its stored name and gist equal to the Manual's, one line each", () => {
   const lines = payStubLines(null, { pettyCash: () => 0 });
   assert.equal(lines.length, stub.lines.length);
   for (const [index, line] of lines.entries()) {
-    const entry = manualEntry(stub.lines[index].term);
-    assert.ok(entry, `${stub.lines[index].term} is a Field Manual term`);
-    assert.equal(line.name, entry.term, "the name comes from the Manual");
+    const stored = stub.lines[index];
+    const entry = manualEntry(stored.term);
+    assert.ok(entry, `${stored.term} is a Field Manual term`);
+    assert.equal(stored.name, entry.term, `${stored.term}: the name is the Manual's (rename the Manual, then this copy)`);
+    assert.equal(stored.gist, fillFacts(entry.gist), `${stored.term}: the gist is the Manual's`);
+    assert.equal(line.name, stored.label ?? entry.term);
     assert.doesNotMatch(line.gist, /\{\{|\n/, `${line.id}: one filled line`);
     assert.equal(line.amount, null, "no career, no amounts");
   }
+  assert.equal(lines.find((line) => line.id === "merit").name, "Counted Merit", "the Merit line holds only the Merit that counted, and says so");
   for (const word of ["Petty Cash", "Merit only", "Booster Ticket", "Foil Sheet", "Gold Star"]) {
     assert.doesNotMatch(read("app/career/pay-stub-lines.ts"), new RegExp(`"${word}"`), `no code names ${word}`);
   }
+});
+
+test("opening the stub loads no rules: the lines read content only", () => {
+  assert.doesNotMatch(read("app/career/pay-stub-lines.ts"), /field-manual|rules\.json|game-definition/);
+  assert.doesNotMatch(read("app/platform/pay-stub-panel.tsx"), /field-manual/);
+});
+
+test("Petty Cash spent twice on two devices reads as owed, as the Supply Cabinet says it", () => {
+  assert.equal(amountWords(1540), (1540).toLocaleString());
+  assert.equal(amountWords(-40), "You owe 40");
+  assert.match(read("app/platform/pay-stub-panel.tsx"), /balance\.owed \? -balance\.owed : balance\.left/);
 });
 
 test("amounts come from the career: counted Merit, Merit only, the Supply Cabinet balance and the wallet", () => {
