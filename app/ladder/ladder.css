@@ -410,3 +410,14 @@ html[data-shows-chain-split] { overflow-anchor: none; }
   .field-bout-choice { gap: 6px; }
   .field-pay-chip { padding-block: 0; font-size: 10px; }
 }
+
+/* Phones held upright (mobile app-feel #1): the pick is a screen (app/ui/pf-screen.tsx). Its heading heads it, the
+   first-visit card, the notice, the roster and its finders scroll in the body, and Clock in is the action row, never
+   pinned over the roster. */
+@media (max-width: 760px) and (min-height: 501px) {
+  .field-pick.is-screen h2 { margin: 0; }
+  .field-pick.is-screen .pf-screen-action .field-clock-in { margin-top: 0; }
+  /* Too short for a screen (the flow fallback): Clock in pins only once a fighter is chosen, as off a phone (ladder-8);
+     the greyed "Pick a fighter to clock in" stays in the page. */
+  .field-pick.is-screen .pf-screen[data-fit="flow"] > .pf-screen-action:has(.field-clock-in > button:disabled) { position: static; }
+}

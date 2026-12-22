@@ -22,7 +22,7 @@ export const PAGE_FLAGS: Readonly<Record<string, string>> = {
   "desk": ".desk",
   "pinned-cta": ".pf-pinned-cta",
   "flow-screen": '.pf-screen[data-fit="flow"]',
-  "fixed-screen": '.pf-screen:not([data-fit="flow"])',
+  "pf-screen": ".pf-screen",
   "sticky-tabs": ".page-tabs-shell.is-sticky",
   "live-dock-open": ".live-dock.is-open",
   "forge-page": "main.forge-page",

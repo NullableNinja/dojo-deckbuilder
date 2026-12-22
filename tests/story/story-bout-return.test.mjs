@@ -176,7 +176,7 @@ test("a result put away in another tab frees this tab's board: Done there is hea
 test("Story Mode's board wires the bout return and hands the hold to the chapter", () => {
   const home = readFileSync(new URL("../../app/story/story-home.tsx", import.meta.url), "utf8");
   assert.match(home, /const popUpHold = useBoardBoutReturn\(saga\.run \?\? null, \(\) => \{ void takeStored\(\{ quiet: true \}\); \}\);/);
-  assert.match(home, /popUpHold=\{popUpHold\}/);
+  assert.match(home, /popUpHold=\{popUpHold \?\? \(watching \? "ringside" : null\)\}/, "the pop-up's hold, or Ringside's while its reel is open");
   const play = readFileSync(new URL("../../app/story/story-play.tsx", import.meta.url), "utf8");
   assert.match(play, /const sheetsOpen = !busy && !menu && !wheel && !popUpHold;/, "every board sheet (and Autopilot) waits while the pop-up holds the bout");
   const dock = readFileSync(new URL("../../app/mat/live-bout-dock.tsx", import.meta.url), "utf8");

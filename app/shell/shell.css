@@ -161,7 +161,8 @@
   :root[data-theme="dark"] .desk { --pf-desk-offset: rgba(0, 0, 0, .55); }
   .site-frame--match .desk { top: 48px; }
   @media (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .desk { animation: pf-desk-in .2s ease-out both; } }
-  @keyframes pf-desk-in { from { opacity: 0; transform: translateY(8px); } }
+  /* The Desk rises like a sheet (mobile app-feel #4), still under reduced motion. */
+  @keyframes pf-desk-in { from { opacity: 0; transform: translateY(32px); } }
   /* Sideways on a notched phone the Desk's edges clear the notch (mobile audit shell-12). */
   .desk-in { max-width: 1440px; margin: 0 auto; padding: 12px max(var(--pf-shell-gutter), env(safe-area-inset-right, 0px)) 24px max(var(--pf-shell-gutter), env(safe-area-inset-left, 0px)); display: grid; gap: 12px; }
   /* The heading names the dialog everywhere; it shows on desktop, where the Desk opens as four columns. */

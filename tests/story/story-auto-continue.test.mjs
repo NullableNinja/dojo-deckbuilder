@@ -78,6 +78,23 @@ test("Stop after this fight hands back to Auto-path once the fight is filed, not
   assert.match(html(), /aria-pressed="false"[^>]*>Stop after this fight/, "and the toggle is ready for next time");
 });
 
+test("Stop after this fight pressed on the result, while the reel still holds the board, stops before the next bout", () => {
+  // Ringside files the fight at the reel's last beat and holds the board (not ready) until the reel closes: the step has
+  // already moved on when the player presses Stop on the WON screen.
+  const world = { on: true, view: "watch", decision: bout("fight"), ready: true, step: 7 };
+  const chain = hostChain(world);
+  chain.host.rerender();
+  assert.equal(chain.fights.length, 1, "the fight launched");
+  world.step = 8;
+  world.ready = false;
+  chain.host.rerender();
+  hostHook(() => StopAfterToggle()).current.props.onClick();
+  world.ready = true;
+  chain.host.rerender();
+  assert.equal(chain.stops, 1, "the stop pressed during the hold is honoured");
+  assert.equal(chain.fights.length, 1, "no next bout launches");
+});
+
 test("the run total adds every filed bout's Merit, and the dock's controls are 44px, labelled and in tokens", () => {
   assert.equal(runMerit([{ type: "roll" }, { type: "boutResult", pay: { merit: 166 } }, { type: "boutResult", pay: { merit: 122 } }, { type: "boutResult" }]), 288);
   const html = renderToStaticMarkup(createElement(AutoContinueBar, { view: "brief", onView: () => {}, merit: 288 }));
