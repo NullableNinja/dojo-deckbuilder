@@ -21,7 +21,7 @@ import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engi
 import { phoneSeatLabel } from "./seat-label";
 import { useFighterRank } from "../forge/fighter-rank";
 import { DockButton, MomentumMeter, HabitChip, OfferChip, OpponentRing, PHASE_WORD, StatGlyph, phaseWord, bossTitle, healthTier, hpValueText, useHpTrail, type DeskView, type MatButton, type MatCard, type MatExtras, type Vfx } from "./mat-parts";
-import { seatStats, statusLabels, type Exchange, type MatPhase, type PreviewLine } from "./mat-view.ts";
+import { seatStats, statusChips, statusLabels, type Exchange, type MatPhase, type PreviewLine } from "./mat-view.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { DurabilityStamp, useWearTable, WearGlyph } from "./durability-parts";
 import { carePackageOn } from "../play/care-package";
@@ -42,6 +42,7 @@ import { PhoneHandList } from "./phone-hand-list";
 import { PhoneStatGlossary } from "./phone-stat-glossary";
 import { dockSignature } from "./dock-settle.ts";
 import { useDockSettle } from "./dock-settle-hook.ts";
+import { useHandSwipeSeen } from "./hand-layout-setting";
 
 // ---------- Which layout ----------
 
@@ -124,6 +125,7 @@ export function PhoneMat(props: PhoneMatProps) {
   const [statsSeat, setStatsSeat] = useState<number | null>(null);
   const wearOn = useWearTable() === "on";
   const autoOn = Boolean(auto?.style);
+  const swipeSeen = useHandSwipeSeen();
   const why = handReasons(game, me.id);
   const nextAutoCard = hand.cards.find((card) => card.instanceId === auto?.pickId);
   const selected = !autoOn && hand.selectedId ? hand.cards.find((card) => card.instanceId === hand.selectedId) ?? null : null;
@@ -145,7 +147,7 @@ export function PhoneMat(props: PhoneMatProps) {
       {!over && <PhoneHandFan hand={hand} why={why} onList={() => setListOpen(true)} still={still} deck={me.deck.length} discard={me.discard.length} riffle={<DeckRiffle events={game.events} seat={me.id} still={still} />} onInspect={props.open.inspect} auto={autoOn ? { pickId: auto!.pickId } : null} />}
       {!over && !autoOn && props.slots && <MatSlotStrip area="actions" {...props.slots} />}
       {!over && (autoOn ? <footer className="pm-dock pm-dock--auto" aria-label="Auto is playing your seat"><AutoTakeOverBar auto={auto!} variant="phone" checkpoint={`Round ${game.round} · ${nextAutoCard ? `Next: ${nextAutoCard.name}` : props.autoCheckpoint}`} merit={props.autoMerit} showEstimate={props.autoPays} /></footer>
-        : <PhoneDock {...props.dock} seat={me} game={game} commit={selected ? hand.hint(selected) ?? "Play selected card" : undefined} inspectHint={selected && props.arena.coach ? `Read ${selected.name} for its full rule.` : undefined} stand={stand} />)}
+        : <PhoneDock {...props.dock} seat={me} game={game} swipeTip={!swipeSeen && hand.cards.length > 1 && !hand.selectedId} commit={selected ? hand.hint(selected) ?? "Play selected card" : undefined} inspectHint={selected && props.arena.coach ? `Read ${selected.name} for its full rule.` : undefined} stand={stand} />)}
     </div>
     <PhoneStatGlossary game={game} seat={statsSeat === null ? null : game.players[statsSeat] ?? null} mine={statsSeat === me.id} onCombos={() => props.open.combos(me.id)} onClose={() => setStatsSeat(null)} />
     <PhoneHandList hand={hand} why={why} open={listOpen && !over} onClose={() => setListOpen(false)} readOnly={autoOn} />
@@ -196,7 +198,9 @@ function PhoneHud({ game, seat, side, ghost, name, kicker, onStats, onLoadout }:
   const fighter = seat.character as MatCard;
   const belt = game.definition.progression.belts[seat.beltIndex];
   const stats = seatStats(game, seat);
-  const statuses = statusLabels(seat, game, Infinity);
+  // Each status's short badge for the strip ("Tempo lock", "ATK +2"); the full labels name it everywhere else.
+  const chips = statusChips(seat, game, Infinity);
+  const statuses = chips.map((chip) => chip.full);
   const percent = Math.max(0, Math.min(100, seat.hp / Math.max(1, seat.maxHp) * 100));
   const { trail, healed, hurt } = useHpTrail(percent);
   const portrait = fighterIllustrationUrl(fighter) ?? artistUrl(fighter) ?? cardPlaceholderUrl;
@@ -213,7 +217,7 @@ function PhoneHud({ game, seat, side, ghost, name, kicker, onStats, onLoadout }:
     </button>
     {/* One row (W1-01): the name with the first effect, HP and Focus; the rest is behind Stats, one tap away. More effects
         than the first are a "+N" pill after it (M1), a 44px button that opens Stats, clear of the portrait's button. */}
-    <p className="pm-hud-name" title={title}><b>{title}</b>{statuses[0] && <span className="pm-status">{statuses[0]}</span>}{statuses.length > 1 && <button type="button" className="pm-status-more" onClick={onStats} aria-haspopup="dialog" aria-label={`${statuses.length - 1} more ${statuses.length === 2 ? "effect" : "effects"}: ${statuses.slice(1).join(", ")}. Open Stats`}><span className="pm-status">+{statuses.length - 1}</span></button>}{seatLabel && <small>{seatLabel}</small>}</p>
+    <p className="pm-hud-name" title={title}><b>{title}</b>{chips[0] && <span className="pm-status" title={chips[0].full}>{chips[0].short}</span>}{statuses.length > 1 && <button type="button" className="pm-status-more" onClick={onStats} aria-haspopup="dialog" aria-label={`${statuses.length - 1} more ${statuses.length === 2 ? "effect" : "effects"}: ${statuses.slice(1).join(", ")}. Open Stats`}><span className="pm-status">+{statuses.length - 1}</span></button>}{seatLabel && <small>{seatLabel}</small>}</p>
     <button type="button" className="pm-stat-glossary-trigger" onClick={onStats} aria-haspopup="dialog" aria-label={`Stats for ${fighter.name}: Attack ${stats.atk}, Defense ${stats.def}, Speed ${stats.speed}${statuses.length ? `, ${statuses.length} ${statuses.length === 1 ? "effect" : "effects"}` : ""}${side === "ai" ? `, ${seat.hand.length} cards in hand` : ", Combos"}`}>Stats</button>
     <div className="pm-hud-main">
       <div className="pm-hp" role="progressbar" aria-label={`${fighter.name} health`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp} aria-valuetext={`${hpValueText(seat.hp, seat.maxHp)}${ghostValueWords(ghost)}`}>
@@ -289,7 +293,9 @@ function DockRow({ shown, waiting, stand }: { shown: MatButton[]; waiting: boole
   </div>;
 }
 
-function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions }) {
+/** `swipeTip`: until the player's first swipe along the hand, the owner line says the hand browses by swiping (the tip
+ *  takes no room from the hand; mat HUD review). */
+function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand, swipeTip = false }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions; swipeTip?: boolean }) {
   const chips = [...extras.answers, ...extras.exhausts];
   const shown = buttons.filter((button) => button.tone !== "cancel").map((button) => {
     if (button.id === "use" && commit) return { ...button, label: commit === "Attack" ? "Declare attack" : commit, ariaLabel: button.ariaLabel ?? button.label };
@@ -315,7 +321,7 @@ function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, i
   const settle = useDockSettle(dockSignature(shown, [...extras.offers, ...extras.combos, ...chips, ...extras.scene, ...extras.habits]));
   return <footer className="pm-dock" aria-label="Next legal action" {...settle}>
     <div className={`pm-decision is-${decision.priority}`} role="status" aria-live="polite">
-      <span className="pm-decision-owner">{decision.owner} <small>· Round {game.round}</small></span>
+      <span className="pm-decision-owner">{decision.owner} <small>· Round {game.round}</small>{swipeTip && <span className="pm-swipe-tip"> · Swipe the hand to browse</span>}</span>
       <b>{decision.title}</b>
       {decision.detail && <p>{decision.detail}</p>}
       {inspectHint && <p className="pm-decision-guide">{inspectHint}</p>}
