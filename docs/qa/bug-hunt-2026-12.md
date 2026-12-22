@@ -45,12 +45,16 @@ reason. Saves used were disposable local profiles only (a fresh guest and the Le
   fixed on main by d8e3d68d (W1-06). `needsOrientation` also asks whether the career has filed any Merit or receipt,
   and Merit only grows, so a Level 30 career never qualifies. Checked on main at 390 and 1440 with a veteran save and no
   Orientation record: no band.
+- Home's Card of the Day showed only 87 distinct cards and let Boss pieces in: fixed on main by Daily Bout v2
+  (a8e0bf06). The day's card now comes from content/daily-bout-rotation.json: two seeded cycles of 511 distinct
+  collectible cards (1,022 days), and the Boss Profile deck is not collectible. Existing tests pin the distinct
+  cards; a new guard in tests/today/daily-challenge.test.mjs pins that no day deals a Boss Profile (it fails when one
+  is put into the rotation).
 
 ## Not fixed
 
 | Where | What | Why not here |
 |---|---|---|
-| Home, Card of the Day | The stride shows only 87 distinct cards (and lets Boss pieces in). | The Daily Bout lane owns that file (lane brief). |
 | Field Manual › Terms, 360px | 2.63 screens against a 2.5 budget (visible only now that bug 2 lets `#manual` be measured). | Mobile layout lane; sent to the lead. |
 | Kata mat, phones | The problem banner's "Problems" button is clipped at the right edge at 390px, and the "You go first" card covers the commentary line ("The mat is re…"). | Mobile layout lane; sent to the lead. |
 
