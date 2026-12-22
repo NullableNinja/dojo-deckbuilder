@@ -18,6 +18,7 @@ import { ReturnToMatch } from "./reference-links";
 import { introParts, PAGED_MEDIA, partOf, sectionView } from "./rules-paging";
 import "./rules-reader.css";
 import { softFailure } from "../platform/soft-failure.ts";
+import { pageScroll } from "../ui/page-scroll";
 
 const INTRO_KEY = "intro";
 
@@ -98,7 +99,7 @@ function useChapterCertification(selected: RuleChapter, { certified, certify }: 
         : { kind: "stamp", eyebrow: `Chapter ${chapterNumber(selected)} certified`, title: "Certified reader", message: `${total} of ${RULE_CHAPTERS.length} chapters on file.`, duration: 2800 });
     };
     const observer = new IntersectionObserver((entries) => {
-      footerVisible = entries.some((entry) => entry.isIntersecting) && window.scrollY > 240;
+      footerVisible = entries.some((entry) => entry.isIntersecting) && pageScroll().top > 240;
       tryCertify();
     }, { threshold: .6 });
     observer.observe(footer);
