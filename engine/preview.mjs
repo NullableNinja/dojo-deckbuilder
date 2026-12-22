@@ -49,7 +49,7 @@ function readStrike(event, before, after) {
   return {
     resolved: true,
     attack: event.attack, block: event.block, damage: event.damage,
-    prevented: breakdown.prevented ?? 0, piercing: breakdown.piercing ?? 0,
+    prevented: breakdown.prevented ?? 0, piercing: breakdown.piercing ?? 0, ...(breakdown.lastStand ? { lastStand: breakdown.lastStand } : {}),
     attackParts: partsOf(breakdown.attackParts), blockParts: partsOf(breakdown.blockParts),
     defenseFocus: event.defenseFocus ?? 0, reversal: Boolean(event.reversal),
     ...before, ...after,

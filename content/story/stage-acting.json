@@ -82,14 +82,6 @@
         }
       ]
     },
-    "ch-007-2.mid": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-007",
-          "art": "c07-permits-inspection"
-        }
-      ]
-    },
     "ch-009-4.won": {
       "b2": [
         {
@@ -346,14 +338,6 @@
         }
       ]
     },
-    "ch-036-3.won": {
-      "b4": [
-        {
-          "actor": "DDB-CHR-CORE-036",
-          "art": "talk-blank-spaces-backup"
-        }
-      ]
-    },
     "ch-037-2.won": {
       "b5": [
         {
@@ -396,14 +380,6 @@
           "actor": "STORY-RECORDING-SECRETARY",
           "art": "secretary-steps-out-with-notebook",
           "side": "left"
-        }
-      ]
-    },
-    "ch-040-3.pre-boss": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-040",
-          "art": "wavey-davey-controlled-thump"
         }
       ]
     },

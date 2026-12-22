@@ -11,7 +11,7 @@ import type { EngineSession } from "../mat/engine-session";
 import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
 import { LeadOn } from "../result/result-primary";
-import { navigate } from "../shell/routing";
+import { ModeButton } from "../play/mode-link";
 import { CampaignCelebration } from "../ui/campaign-celebration";
 import { endingFor, errandOutcome, floorsCleared, FLOORS, halfFloorFor, stopsFor, twistFor, type FieldBest, type FieldRun } from "./ladder-run";
 import { GrudgeResult } from "./ladder-stops-ui";
@@ -135,7 +135,7 @@ export function RunReport({ run, best, commendation, onNew, onRunItBack, compact
     <div className="field-actions">
       <button type="button" className="button primary" onClick={onNew}>{won ? "Start a new run" : "Try again"}</button>
       {onRunItBack && <button type="button" className="button ghost" onClick={onRunItBack}>Run it back on orders</button>}
-      <button type="button" className="button ghost" onClick={() => navigate({ page: "personnel" })}>Personnel Files</button>
+      <ModeButton route={{ page: "personnel" }} className="button ghost">Personnel Files</ModeButton>
     </div>
   </div>;
 }

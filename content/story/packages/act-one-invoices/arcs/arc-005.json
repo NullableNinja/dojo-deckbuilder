@@ -17,6 +17,22 @@
   ],
   "next": [
     {
+      "arcId": "arc-040",
+      "when": {
+        "allOf": [
+          {
+            "arcComplete": "arc-005"
+          },
+          {
+            "not": {
+              "arcComplete": "arc-040"
+            }
+          }
+        ]
+      },
+      "tease": "Something in the equipment cage is knocking. It would like a word, and it has only thumps to say it with."
+    },
+    {
       "arcId": "arc-031",
       "when": {
         "allOf": [

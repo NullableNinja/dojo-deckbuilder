@@ -13,6 +13,7 @@ import {
   takeSeatBack, turnSplitOf, writeAutoSpeed, writeAutoStyle,
 } from "../../app/mat/auto-battle-controls.ts";
 import { finishedFacts, finishedSummary } from "../../app/mat/auto-finished-facts.ts";
+import { BOT_THINK_MS } from "../../app/mat/pose-sequence.ts";
 
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;
@@ -110,7 +111,7 @@ test("the Merit split reads as the plan words it", () => {
 test("Auto's pace: a whole beat for its own move, the opponent's floor otherwise, every wait divided by the speed", () => {
   assert.equal(autoWait({ speed: 1, beatLeft: 0, gap: 250, autoToAct: true }), AUTO_BEAT_MS);
   assert.equal(autoWait({ speed: 2, beatLeft: 0, gap: 250, autoToAct: true }), AUTO_BEAT_MS / 2);
-  assert.equal(autoWait({ speed: 4, beatLeft: 0, gap: 250, autoToAct: false }), 163);
+  assert.equal(autoWait({ speed: 4, beatLeft: 0, gap: 250, autoToAct: false }), Math.round(BOT_THINK_MS / 4), "the mat's own quiet-step think, at 4x");
   assert.equal(autoWait({ speed: 1, beatLeft: 1400, gap: 250, autoToAct: true }), 1650, "a hit on screen is seen whole first");
   assert.equal(autoWait({ speed: 4, beatLeft: 300, gap: 250, autoToAct: true }), 363);
 });

@@ -135,6 +135,7 @@ function perkLine(event: EngineEvent, w: LogWords): string | null {
   if (event.action === "nextAttackPower") return `Personnel Track: ${w.Possessive(event.player)} next Attack gets +${event.amount} Attack Power.`;
   if (event.action === "nextDefenseGuard") return `Personnel Track: ${w.Possessive(event.player)} next Defense gets +${event.amount} Guard.`;
   if (event.action === "signatureMove") return `Personnel Track: ${w.Possessive(event.player)} Signature Move is ready. Their next Attack gets +${event.amount} Attack Power.`;
+  if (event.action === "signatureFinisher") return `Personnel Track: ${w.Possessive(event.player)} Signature Finisher is ready. Their next Attack gets +${event.amount} Attack Power, unblockable while the opponent is at a third of their HP or less.`;
   return null;
 }
 

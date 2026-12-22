@@ -101,7 +101,7 @@ test("a refined Market card is placed once in the opening row and refined only o
 test("anything the upgrade rules do not offer is refused, never guessed", () => {
   const starter = data.byId.get(data.definition.starterDeck[0].catalogId);
   const bad = [
-    upgraded(FIGHTERS[0], [{ kind: "maxHp", amount: 4 }]),
+    upgraded(FIGHTERS[0], [{ kind: "maxHp", amount: 3 }]),
     upgraded(FIGHTERS[0], [{ kind: "maxAtk", amount: 1 }]),
     upgraded(FIGHTERS[0], [{ ...perkOf("promotion"), amount: 9 }]),
     upgraded(FIGHTERS[0], [{ ...perkOf("promotion"), limit: { per: "game", count: 9 } }]),
@@ -117,7 +117,8 @@ test("anything the upgrade rules do not offer is refused, never guessed", () => 
 
 test("a track can only carry what its levels print, each level once: no repeated perk, one Specialty and one Cross-Training pick", () => {
   const conditioning = perkOf("conditioning");
-  assert.equal(game(upgraded(FIGHTERS[0], [conditioning, perkOf("deep-conditioning")])).players[0].maxHp, 32, "the two Conditioning levels, each once");
+  assert.equal(game(upgraded(FIGHTERS[0], [conditioning, perkOf("deep-conditioning")])).players[0].maxHp, 25 + conditioning.amount + perkOf("deep-conditioning").amount, "the two Conditioning levels, each once");
+  // A retired dose stands only in its own level's place (#353's two +5 HP); today's Conditioning never repeats.
   const impossible = [
     Array.from({ length: 16 }, () => conditioning),
     [conditioning, conditioning],
@@ -141,12 +142,15 @@ test("the setup records the upgrades, so a replay rebuilds the same match", () =
 
 // ---------- Size: as measured (scripts/probes/fighter-track-levels.mjs) ----------
 
-/** Walk measured rows level by level from `previous` points: each playing level is felt, each look plays the same. */
+/**
+ * Walk measured rows level by level from `previous` points: each playing level is felt, each look plays the same, the
+ * rounds stay in range, and the top stays at the target.
+ */
 function assertFelt(measured, levels, previous, which) {
   const size = rules.sizeLimit;
   for (const level of levels) {
     const row = measured[level.level];
-    assert.ok(row && row.seeds >= 600, `level ${level.level} (${which}) is measured on at least 600 paired seeds`);
+    assert.ok(row && row.seeds >= 600, `level ${level.level} (${which}) is measured on at least 600 seeds, each pairing both ways`);
     // A level that only shows the player something (Read the Room) is felt at the table, not in a bot-versus-bot win rate.
     if ((level.effect || level.choices) && !level.informationOnly) assert.ok(row.change - previous >= size.perPlayingLevelMinPoints, `level ${level.level} (${level.id}, ${which}) adds ${(row.change - previous).toFixed(1)} points: not felt`);
     else assert.equal(row.change, previous, `level ${level.level} is a look and plays no differently`);
@@ -154,18 +158,21 @@ function assertFelt(measured, levels, previous, which) {
     previous = row.change;
   }
   const top = measured[LEVELS.length].winRate;
-  assert.ok(top <= size.trackCeilingWinRate, `the top (${which}) wins ${top}`);
+  assert.ok(top <= size.trackTargetWinRate && top <= size.trackCeilingWinRate, `the top (${which}) wins ${top}`);
 }
 
-test("the track is measured level by level: every playing level is felt, level 5 lands near 75%, the top stays under the ceiling", () => {
+test("the track is measured level by level on two seed ranges: every playing level is felt, level 5 lands near 75%, the top stays at the target", () => {
   const size = rules.sizeLimit;
-  const measured = rules.measured.levels;
-  assertFelt(measured, LEVELS, 0, "Cross-Training as max HP");
+  const ranges = Object.entries(rules.measured.levels);
+  assert.ok(ranges.length >= 2, "at least two seed ranges, so one lucky range cannot pass the track");
   // Cross-Training's other choice, a second stat, is measured from its level up on the same seeds (GS-26).
   const cross = LEVELS.filter((level) => level.choices?.length)[1];
-  assertFelt(rules.measured.crossTraining, LEVELS.filter((level) => level.level >= cross.level), measured[cross.level - 1].change, "Cross-Training as a second stat");
-  const atFive = measured[5].winRate;
-  assert.ok(atFive >= size.levelFiveWinRate[0] && atFive <= size.levelFiveWinRate[1], `level 5 wins ${atFive}`);
+  for (const [range, measured] of ranges) {
+    assertFelt(measured, LEVELS, 0, `${range}, Cross-Training as max HP`);
+    assertFelt(rules.measured.crossTraining[range], LEVELS.filter((level) => level.level >= cross.level), measured[cross.level - 1].change, `${range}, Cross-Training as a second stat`);
+    const atFive = measured[5].winRate;
+    assert.ok(atFive >= size.levelFiveWinRate[0] && atFive <= size.levelFiveWinRate[1], `level 5 wins ${atFive} (${range})`);
+  }
   for (const id of rules.cardRefinement.options.map((option) => option.id)) {
     const refinement = rules.measured.options[id]?.second;
     assert.ok(refinement && refinement.seeds >= 1500 && refinement.change <= size.refinementWinRatePoints, `${id} is measured within its limit`);
@@ -184,8 +191,8 @@ test("every level plays, looks or both, and every look is named", () => {
 
 test("the Loadout dialog names each perk and says where the HP comes from", () => {
   const table = upgraded(FIGHTERS[0], trackPerks(6, "Defense")).seatUpgrades;
-  const loadout = trackLoadout({ seatUpgrades: table }, 0, FIGHTERS[0].catalogId, 30);
-  assert.deepEqual(loadout.hp.parts.map((part) => [part.label, part.detail ?? null, part.value]), [["Fighter", null, 25], ["Personnel Track", "Conditioning", 5]]);
+  const loadout = trackLoadout({ seatUpgrades: table }, 0, FIGHTERS[0].catalogId, 25 + perkOf("conditioning").amount);
+  assert.deepEqual(loadout.hp.parts.map((part) => [part.label, part.detail ?? null, part.value]), [["Fighter", null, 25], ["Personnel Track", "Conditioning", perkOf("conditioning").amount]]);
   assert.deepEqual(loadout.perks.map((perk) => perk.label), ["Conditioning", "Specialty: Defense Training", "Signature Move", "Second Wind", "Mastery", "Field Prep"]);
   assert.equal(trackLoadout({ seatUpgrades: table }, 1, FIGHTERS[0].catalogId, 25), null, "the other seat carries none");
 });
@@ -214,7 +221,7 @@ test("seeded simulations: a level-5 fighter and a refinement play about as measu
   // 40 seeds cannot measure a few points finely (the probes run 600 to 6,000); they catch an upgrade dealt far bigger
   // or smaller than it was measured, e.g. a wrong amount or an ability that fires every turn.
   const allowance = 25;
-  const levelFive = rules.measured.levels[5].change;
+  const levelFive = Object.values(rules.measured.levels)[0][5].change;
   const track = pairedChange(second, SecondPrintingGame, (fighter) => ({ track: [{ character: fighter.catalogId, effects: trackPerks(5, "Attack") }], refinements: [] }), 40);
   assert.ok(track.count >= 15 && Math.abs(track.change - levelFive) <= allowance, `level 5 measured ${track.change.toFixed(1)} points over 40 seeds (recorded ${levelFive})`);
   const power = pairedChange(second, SecondPrintingGame, (_fighter, card) => ({ track: [], refinements: [{ catalogId: card.catalogId, stat: POWER, amount: 1 }] }), 40);

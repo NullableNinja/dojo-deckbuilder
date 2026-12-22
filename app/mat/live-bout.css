@@ -127,3 +127,8 @@
   .live-dock .live-bout, .live-chip { animation: none; }
 }
 :root[data-motion="reduced"] :is(.live-dock .live-bout, .live-chip) { animation: none; }
+/* Hosted in a modal dialog (app/mat/live-bout-host.ts), the dock stands over that dialog's own layers (the card inspector's
+   panels sit far above the page's z-index 50); only the top layer's confetti (z-index 2147483647) falls over it. */
+dialog > .live-bout-host .live-dock { z-index: 2147483000; }
+/* A move into or out of a sheet (app/mat/live-bout-host.ts) is not an entrance: no slide-in, no blink. */
+.live-bout-host[data-moved] :is(.live-dock .live-bout, .live-chip) { animation: none; }

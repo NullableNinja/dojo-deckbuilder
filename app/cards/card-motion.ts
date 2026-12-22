@@ -95,6 +95,11 @@ export const CARD_MOTION_DURATION: Record<CardMotionName, number> = {
   move: 260,
 };
 
+/** A flight's ghost stays this much past its motion, so the card is seen landing. */
+export const CARD_MOTION_TAIL_MS = 80;
+/** The longest a card takes to land, tail included. */
+export const CARD_MOTION_LONGEST_MS = Math.max(...Object.values(CARD_MOTION_DURATION)) + CARD_MOTION_TAIL_MS;
+
 /** True when any reduced-motion signal is on: OS setting, site Settings, or the in-game Motion select. */
 export function cardMotionDisabled(gameMotion?: string): boolean {
   if (gameMotion === "off" || gameMotion === "reduced") return true;

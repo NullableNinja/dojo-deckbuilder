@@ -43,6 +43,14 @@ export const stageFits = (profile, stage) => new RegExp(`Stage Fit:[^.]*\\b${lit
 
 // bossTarget below follows DDB-RUL-109: in co-op the first Attack of a Boss Turn goes to the lowest-HP fighter and
 // the second to a different player's fighter if one exists (ties break randomly).
+/** The Boss's played cards go to its Arsenal discard, except its Equipment, which stays in play (as a fighter's does
+ * at Hide: game-base.mjs hide). Returns the Boss. */
+export function discardBossPlay(boss) {
+  boss.discard.push(...boss.played.filter((card) => !boss.equipment.includes(card)));
+  boss.played = boss.played.filter((card) => boss.equipment.includes(card));
+  return boss;
+}
+
 export function withBossSeat(Base, printing) {
   return class BossSeatGame extends Base {
     constructor(data, config = {}) {
@@ -147,7 +155,7 @@ export function withBossSeat(Base, printing) {
       Object.assign(boss, { character: profile, hp, maxHp: hp, atk: number(profile.stats?.ATK) + number(rules.attackBonus), def: number(profile.stats?.DEF), speed: number(profile.stats?.Speed), tempSpeed: 0, statuses: [], nextAttackPower: 0, tempo: false, defeated: false, lastDamagedBy: null, guardCard: null });
       // A fresh, fully shuffled Arsenal at the start of every stage.
       const everyArsenalCard = [...boss.arsenal];
-      boss.deck = this.rng.shuffle(everyArsenalCard.slice()); boss.discard = []; boss.hand = []; boss.played = [];
+      boss.deck = this.rng.shuffle(everyArsenalCard.slice()); boss.discard = []; boss.hand = []; boss.played = boss.played.filter((card) => boss.equipment.includes(card));
       this.reportShuffle(boss.id, "setup", boss.deck.length);
       this.stageIndex = index; this.pendingStage = null;
       this.startEncounter(index);
@@ -321,7 +329,7 @@ export function withBossSeat(Base, printing) {
 
     endBossTurn() {
       const boss = this.boss;
-      boss.discard.push(...boss.played.splice(0));
+      discardBossPlay(boss);
       this.bossTurn = null;
       if (this.encounterState) { this.encounterState.active = null; this.encounterState.turns += 1; if (!this.encounterState.telegraphed) this.telegraph(); }
       if (this.winner === null && this.players[this.activePlayer] === boss) this.finishTurn();
@@ -411,7 +419,7 @@ export function withBossSeat(Base, printing) {
       // DDB-RUL-001/002: a player who KO'd the Boss on their own turn finishes Ascend and Hide;
       // everyone else skips the rest of the round. Outside a player turn, transition at once.
       this.skipRestOfRound = true;
-      if (this.players[this.activePlayer] === boss) { boss.discard.push(...boss.played.splice(0)); this.bossTurn = null; this.pendingChoice = null; this.finishTurn(); }
+      if (this.players[this.activePlayer] === boss) { discardBossPlay(boss); this.bossTurn = null; this.pendingChoice = null; this.finishTurn(); }
       return false;
     }
 

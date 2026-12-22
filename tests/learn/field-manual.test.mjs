@@ -51,8 +51,8 @@ test("every glossary term is filed under one of the Terms tab's five topics", ()
   assert.deepEqual(tabTopics("terms").map((group) => group.topic), topics);
 });
 
-test("the Manual's 27 own entries are published: no entry carries a draft flag", () => {
-  assert.equal(manual.entries.length, 27);
+test("the Manual's 42 own entries are published: no entry carries a draft flag", () => {
+  assert.equal(manual.entries.length, 42);
   for (const entry of manual.entries) {
     assert.ok(!("draft" in entry), `${entry.id} is published`);
     for (const id of entry.related ?? []) assert.ok(manualEntry(id), `${entry.id} relates to ${id}, an entry`);
@@ -167,7 +167,7 @@ test("a term slip sits below its word, or above it near the bottom, never under 
   assert.ok(cramped.top >= view.top && cramped.top + 200 <= 780 - 64, "with no room either side it stays between the bars");
 });
 
-test("term slips sit where the plan puts them, never on the mat", () => {
+test("term slips sit where the plan puts them, never on the live mat (the Stats sheet, opened on purpose, may)", () => {
   const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
   const uses = {
     "app/cards/printing-page.tsx": "durability", // the Card Library's Wear price
@@ -179,7 +179,11 @@ test("term slips sit where the plan puts them, never on the mat", () => {
     assert.match(read(file), new RegExp(`<Term id="${id}">`), `${file} carries the ${id} slip`);
     assert.ok(manualEntry(id), `${id} is an entry`);
   }
-  for (const file of [...phoneMatFiles(), ...tableMatFiles()].map((name) => `app/mat/${name}`)) assert.doesNotMatch(read(file), /<Term /, `${file}: no slips on the mat`);
+  // SN-121 refines the rule: the Stats sheet is a dialog the player opens on purpose, so its effects and the mat's words
+  // explain themselves there; everywhere else on the mat stays slip-free.
+  const sheet = "app/mat/phone-stat-glossary.tsx";
+  for (const file of [...phoneMatFiles(), ...tableMatFiles()].map((name) => `app/mat/${name}`).filter((file) => file !== sheet)) assert.doesNotMatch(read(file), /<Term /, `${file}: no slips on the live mat`);
+  assert.match(read(sheet), /<Term id=\{id\}>/, "the Stats sheet's words explain themselves");
   const incident = read("app/home/weekly-incident.tsx");
   assert.ok(manualEntry("tempo-advantage"));
   assert.match(incident, /id: "tempo-advantage", label: "Tempo", summary: "No Tempo bonus\. Speed still decides who goes first\."/);
