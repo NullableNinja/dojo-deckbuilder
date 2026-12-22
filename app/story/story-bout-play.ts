@@ -12,7 +12,8 @@ import { autoBoutReceipt } from "../mat/auto-bout-filing.ts";
 import { EngineSession, type Controller, type EngineGame, type SavedSession, type TableOptions } from "../mat/engine-session.ts";
 import { CAMPAIGN_REEL_RULES } from "../mat/campaign-reel-save.ts";
 import type { ReelEvent } from "../mat/bout-reel";
-import { boutChapter } from "./story-chapter.ts";
+import { boutChapter, storyBoutEvent } from "./story-chapter.ts";
+import { personnelFiling, type PersonnelFiling } from "../career/personnel-filing.ts";
 export { boutChapter };
 import type { MatchReceipt } from "../career/career.ts";
 import { boutSeating, type BossFight } from "./story-seating.ts";
@@ -54,8 +55,6 @@ export function playOnTape(session: EngineSession, game: EngineGame, onStep?: ()
 /** The protagonist's result: won or not, the HP they finished on, and the opponent's. */
 export const outcomeOf = (game: EngineGame): BoutOutcome => ({ won: game.winner === 0, hpAfter: Math.max(0, game.players[0].hp), opponentHpAfter: Math.max(0, game.players[1]?.hp ?? 0) });
 
-/** The event kind a Story Mode v2 bout files under (app/result/match-events.ts; app/story/story-launch.ts SAGA_EVENT). */
-const SAGA_EVENT = "saga";
 export type AutoReceipt = Omit<MatchReceipt, "day" | "at">;
 
 /**
@@ -128,10 +127,13 @@ export function playSagaBout(bout: BoutToPlay, table: TableOptions): BoutOutcome
   return outcomeOf(playOutSaga(bout, table).game);
 }
 
-/** Quick-file: the bout played from its own seed, its result, and its receipt (every turn unwatched). */
-export function quickFileSagaBout(bout: BoutToPlay, table: TableOptions): BoutOutcome & { receipt: AutoReceipt | null } {
-  const { session, game } = playOutSaga(bout, table, { kind: SAGA_EVENT, id: `quick:${bout.seed}`, ...boutChapter(bout) });
-  return { ...outcomeOf(game), receipt: storyReceipt(session, UNWATCHED) };
+/**
+ * Quick-file: the bout played from its own seed, its result, its receipt (every turn unwatched) and its Personnel
+ * filing, which the main thread files (app/story/story-odds.ts) as it files a bout Watch played.
+ */
+export function quickFileSagaBout(bout: BoutToPlay, table: TableOptions): BoutOutcome & { receipt: AutoReceipt | null; filing: PersonnelFiling | null } {
+  const { session, game } = playOutSaga(bout, table, storyBoutEvent(bout, `quick:${bout.seed}`));
+  return { ...outcomeOf(game), receipt: storyReceipt(session, UNWATCHED), filing: personnelFiling(session) };
 }
 
 /**
