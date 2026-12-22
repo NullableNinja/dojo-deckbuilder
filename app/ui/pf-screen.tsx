@@ -57,6 +57,8 @@ function useFitToViewport(screen: RefObject<HTMLDivElement | null>) {
     const observer = new ResizeObserver(fit);
     observer.observe(document.body);
     for (let box = element.parentElement; box && box !== document.body; box = box.parentElement) observer.observe(box);
+    // The head and action rows too: an action whose buttons arrive after the first fit (a portal) changes the room left.
+    element.querySelectorAll<HTMLElement>(":scope > :is(.pf-screen-head, .pf-screen-action)").forEach((row) => observer.observe(row));
     window.addEventListener("resize", fit);
     return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("resize", fit); };
   }, [screen]);

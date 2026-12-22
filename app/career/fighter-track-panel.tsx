@@ -5,7 +5,8 @@
 // files the next level, and the way to return Gold Stars spent in this visit. Story Mode's Gold Stars for the
 // fighter's own case are spent on their track first. Shown on the fighter's Personnel File and on the Forge's Upgrade
 // a fighter screen. Every change goes through app/forge/workshop.ts; the caller keeps it and announces it.
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { availableFor, chooseSpecialty, completesRank, fileTrackLevel, filedLabel, filedLine, nextRankAt, nextTrackLevel, rankAt, returnable, returnSpend, specialtyOf, trackCosmetics, trackLevel, trackLevels, trackRanks, UPGRADE_RULES, type RankInfo, type StampWallet, type TrackLevel, type Workshop, type WorkshopResult } from "../forge/workshop";
 import { WORKSHOP_VISIT } from "../forge/workshop-store";
 import { BrassStamp } from "../forge/workshop-stamp";
@@ -19,7 +20,18 @@ type Props = {
   seals: ReadonlySet<string>;
   /** Keep a change; `message` is what the page announces when it is kept. */
   onChange: (result: WorkshopResult, message: string) => void;
+  /**
+   * Where the File and Return buttons go (mobile app-feel #1): left out, they stay in the track; an element, they render
+   * there (a phone screen's action row, app/forge/forge-gold-stars.tsx); null, that row is not mounted yet.
+   */
+  actionsInto?: HTMLElement | null;
 };
+
+/** The track's buttons in place, in the row they were sent to, or nowhere until that row exists. */
+function placed(into: HTMLElement | null | undefined, actions: ReactNode): ReactNode {
+  if (into === undefined) return actions;
+  return into ? createPortal(actions, into) : null;
+}
 
 const stars = (count: number) => `${count} Gold ${count === 1 ? "Star" : "Stars"}`;
 const SEAL_NAME: Record<string, string> = { bronze: "Bronze Seal", silver: "Silver Seal", gold: "Gold Seal" };
@@ -94,7 +106,7 @@ function SpecialtyPicker({ name, choices, filed, specialty, picked, onPick }: { 
   </fieldset>;
 }
 
-export function FighterTrack({ fighter, workshop, wallet, seals, onChange }: Props) {
+export function FighterTrack({ fighter, workshop, wallet, seals, onChange, actionsInto }: Props) {
   const id = useId();
   const levels = trackLevels();
   const level = trackLevel(workshop, fighter.catalogId);
@@ -142,10 +154,10 @@ export function FighterTrack({ fighter, workshop, wallet, seals, onChange }: Pro
     <RankLadder ranks={ranks} level={level} fighter={fighter.name} />
     <p className="workshop-line" id={`${id}-status`}>{next ? `${rank.title}, level ${level} of ${levels.length}. Next: ${next.label}${working ? ` toward ${working.title}` : ""}, ${stars(next.price)} (you have ${have}${own ? `, ${own} of them from ${fighter.name}'s Story case` : ""}).` : `${rank.title}: every level filed.`}</p>
     {showChoices && offering?.choices && <SpecialtyPicker name={`${id}-specialty`} choices={offering.choices} filed={level >= offering.level} specialty={specialty} picked={picked} onPick={choose} />}
-    <div className="workshop-actions">
+    {placed(actionsInto, <div className="workshop-actions">
       {next && <button type="button" className="button primary" aria-disabled={Boolean(blocked) || undefined} aria-describedby={`${id}-status ${id}-why`} onClick={file}>File level {next.level}: {next.label} · {stars(next.price)}</button>}
       {returnable(workshop, "track", fighter.catalogId, WORKSHOP_VISIT) && <button type="button" className="button ghost" onClick={giveBack}>Return level {level}'s Gold Stars</button>}
-    </div>
+    </div>)}
     <p className="workshop-note" id={`${id}-why`}>{blocked ?? "Levels that play count in your own matches against the computer: Quick Duel, Personnel sparring, Story Mode chapters, the Corporate Ladder and the Job Board. A match in progress keeps the upgrades it started with."}</p>
     <RankedLevels workshop={workshop} fighter={fighter} seals={seals} level={level} />
   </section>;

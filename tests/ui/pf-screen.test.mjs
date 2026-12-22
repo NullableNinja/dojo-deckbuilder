@@ -66,7 +66,7 @@ test("Case Files and the Pack Counter are screens on a phone: hero in the body, 
 
 test("shell:check keeps every phone screen whole", () => {
   const check = read("scripts/check/phone-screens.mjs");
-  assert.match(check, /export const SCREEN_PAGES = \["#cases", "#collection"\];/);
+  assert.match(check, /export const SCREEN_PAGES = \["#cases", "#collection", "#forge\/fighter"\];/);
   assert.match(check, /export const SCREEN_SIZES = \[\[320, 568\], \[375, 553\], \[360, 640\], \[390, 664\], \[320, 700\], \[360, 800\], \[390, 844\], \[412, 915\]\];/, "short phones with their browser bars too");
   assert.match(check, /if \(!fit\.flow && fit\.pageScroll > 8\)/);
   assert.match(read("scripts/check/shell-check.mjs"), /phoneScreens = await checkPhoneScreens\(browser, server\.base, failures\);/);

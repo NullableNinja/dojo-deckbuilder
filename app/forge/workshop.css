@@ -147,3 +147,10 @@
 .personnel-track__notice[data-kind="warning"] { color: var(--pf-action-text); }
 .track :is(button, input):focus-visible, .track .workshop-option:has(input:focus-visible) { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .track .workshop-actions .button { min-height: 44px; }
+
+/* Upgrade a fighter as a phone screen (mobile app-feel #1): the track's File and Return buttons sit in the screen's
+   action row (app/forge/forge-gold-stars.tsx), outside .track, so they keep its 44px here; File spans the row. */
+@media (max-width: 760px) and (min-height: 501px) {
+  .forge-track-action .workshop-actions .button { min-height: 44px; }
+  .forge-track-action .workshop-actions .button.primary { flex: 1 1 100%; }
+}

@@ -16,6 +16,7 @@ import { CharacterCard } from "../cards/character-card";
 import { BrassStamp } from "./workshop-stamp";
 import { readCollection } from "../collection/collection";
 import { useLandFocus } from "../ui/focus-landing";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
 import { goldNotice, type GoldNotice } from "./forge-gold-notice";
 import "./workshop.css";
 
@@ -211,7 +212,10 @@ export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: 
   const [chosen, setChosen] = useState(() => fighters.find((fighter) => fighter.catalogId === fighterId)?.catalogId ?? upgraded[0]?.catalogId ?? fighters[0].catalogId);
   const fighter = fighters.find((entry) => entry.catalogId === chosen) ?? fighters[0];
   const seals = new Set(sealsFor(personnel.fighters[fighter.catalogId]).filter((seal) => seal.earned).map((seal) => seal.id));
-  return <div className="workshop forge-gold">
+  // On a phone the page is one screen (mobile app-feel #1): the File button is the screen's action row, never off screen.
+  const screen = usePfScreen();
+  const [actionRow, setActionRow] = useState<HTMLDivElement | null>(null);
+  const page = <>
     {header("Upgrade a fighter", ["Fighter", "Upgrade"], 0)}
     <section className="workshop-section" aria-label="Pick a fighter">
       <p className="workshop-line">Each fighter has a {UPGRADE_RULES.fighterTrack.name} of {UPGRADE_RULES.fighterTrack.levels.length} levels: small, measured upgrades that play in your matches against the computer, and new looks. File them in order with Gold Stars.</p>
@@ -224,8 +228,10 @@ export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: 
     </section>
     <div className="forge-fighter-pair">
       <CharacterCard fighter={fighter} className="forge-fighter-card" lazy={false} />
-      <FighterTrack key={fighter.catalogId} fighter={fighter} workshop={workshop} wallet={wallet} seals={seals} onChange={keep} />
+      <FighterTrack key={fighter.catalogId} fighter={fighter} workshop={workshop} wallet={wallet} seals={seals} onChange={keep} {...(screen ? { actionsInto: actionRow } : {})} />
     </div>
     <p className="workshop-note">Upgrades never count in the Daily Bout, the Weekly Incident, the Quarterly Review, Boss Blitz Cases, Kata Problems, Orientation Day, Story Mode's board bouts, The Fundamentals, the Forge's practice mat, or friend and online duels, and the computer never carries one.</p>
-  </div>;
+  </>;
+  if (screen) return <div className="workshop forge-gold is-screen"><PfScreen action={<div className="forge-track-action" ref={setActionRow} />}>{page}</PfScreen></div>;
+  return <div className="workshop forge-gold">{page}</div>;
 }
