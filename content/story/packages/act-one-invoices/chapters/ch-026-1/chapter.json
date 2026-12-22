@@ -10,9 +10,9 @@
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "Gather three registrations before the paragraph is clipped to them",
+    "kind": "exact",
+    "count": 1,
+    "label": "Land exactly on the archive cabinet to fasten one page to its original, asked first",
     "reward": [
       {
         "kind": "maxHp",
