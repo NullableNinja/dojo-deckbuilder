@@ -363,6 +363,9 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
   .phone-mat .pm-side > * { grid-column: 2; min-width: 0; }
   /* Its cards shrink to the height if a screen is ever too short for them (hand-layouts.ts fitCardWidth). */
   .phone-mat .pm-side > .pm-hand { --pm-hand-fit: height; grid-column: 1; grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; padding-top: 18px; }
+  /* With nothing standing, Hand list has its own row above the cards (with room for a line under it, and some air):
+     the fan's room starts below it (phone-hand-fan.tsx useFanBox), so no card or chip rises under it. */
+  .phone-mat:not(.has-stand) .pm-side > .pm-hand { padding-top: 76px; }
   .phone-mat .pm-side > .pm-dock { grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 8px; border-top: 0; border-inline-start: 3px solid var(--pf-action); }
   .phone-mat .pm-side > .pm-dock .pm-decision { margin-bottom: auto; }
   .phone-mat .pm-side > .pm-dock .pm-decision p { -webkit-line-clamp: 2; line-clamp: 2; } /* the column has room for the whole coach line (M1) */
