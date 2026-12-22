@@ -419,7 +419,7 @@ test("UX-05: the phone Play ticket shows a two-line power with a labelled 44px c
   assert.match(css, /\.play-ticket-phone__power \{[^}]*-webkit-line-clamp: 2;/);
   assert.match(css, /\.play-ticket-phone__info \{[^}]*min-width: 44px; min-height: 44px;/);
   const phone = read("app/play/play-phone.tsx");
-  assert.match(phone, /className="play-ticket-phone__info" aria-expanded=\{powerOpen\} aria-controls="play-phone-power"/);
+  assert.match(phone, /className="play-ticket-phone__info" aria-expanded=\{powerOpen\} aria-controls="play-phone-power" aria-label="Full ability"/, "a chevron with a fixed name; aria-expanded says open or closed (app-feel P2)");
   assert.match(phone, /<small className="play-phone-row__extra">\{DIFFICULTIES\[props\.difficulty\]\.label\} opponent/);
 });
 
