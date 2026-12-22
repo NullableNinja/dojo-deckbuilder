@@ -51,8 +51,12 @@ export function filePayGrade(personnel: Personnel, fighterId: string, grade: num
   return { ...personnel, fighters: { ...personnel.fighters, [fighterId]: { ...blank(), ...record, payGrade: cleared } } };
 }
 
+export type MatchInput = { id: string; saved: SavedSession; events: EngineEvent[]; winner: number | null; rounds: number; seat: number; at: string; continues?: true };
+/** A fighter's record either side of one filed match (`before` absent for their first): what a reel's payoff reads. */
+export type SealStep = { fighter: string; before: FighterRecord | undefined; after: FighterRecord };
+
 /** Adds one finished match (setup + decisions + its events) to the record of the seat's fighter. Files each match once. */
-export function fileMatch(personnel: Personnel, input: { id: string; saved: SavedSession; events: EngineEvent[]; winner: number | null; rounds: number; seat: number; at: string; continues?: true }): Personnel {
+export function fileMatch(personnel: Personnel, input: MatchInput): Personnel {
   if (personnel.filed.includes(input.id)) return personnel;
   const fighter = input.saved.setup.rosters?.[input.seat]?.[0] ?? input.saved.setup.fighters[input.seat];
   if (!fighter) return personnel;
@@ -127,14 +131,23 @@ function writePersonnel(before: Personnel, next: Personnel) {
   queueMicrotask(() => { for (const listener of listeners) listener(); });
 }
 
-export function recordPersonnel(input: Parameters<typeof fileMatch>[1]) {
+/** The step one match made in its fighter's record (fileMatch replaces that record alone); null when it filed nothing. */
+export function sealStepOf(before: Personnel, after: Personnel): SealStep | null {
+  const fighter = Object.keys(after.fighters).find((id) => after.fighters[id] !== before.fighters[id]);
+  return fighter ? { fighter, before: before.fighters[fighter], after: after.fighters[fighter] } : null;
+}
+
+/** Files one match, and returns the step it made in the fighter's record (null when it filed nothing). */
+export function recordPersonnel(input: MatchInput): SealStep | null {
   const before = readPersonnel();
-  writePersonnel(before, fileMatch(before, input));
+  const after = fileMatch(before, input);
+  writePersonnel(before, after);
+  return sealStepOf(before, after);
 }
 
 /** Files a match built by personnelFiling (a Story bout Auto played: Watch, Brief, Quick-file); nothing for null. */
-export function recordFiling(filing: PersonnelFiling | null, at = new Date().toISOString()) {
-  if (filing) recordPersonnel({ ...filing, at });
+export function recordFiling(filing: PersonnelFiling | null, at = new Date().toISOString()): SealStep | null {
+  return filing ? recordPersonnel({ ...filing, at }) : null;
 }
 
 /** The idea pay rule for a first clear (content/packs.json earnRules.ideas "pay-grades": Merit per grade unit). */
