@@ -200,7 +200,7 @@ export function createEconomy(packs, cards, stamps = null, { secondPrintingSerie
     ...pick(["migrateToOneCollection", "levelFor", "levelOf", "levelProgress", "progressOf", "quarterThreshold", "trackPosition", "earnedTrackRewards", "upcomingMilestones", "modeUnlockLevel", "diplomaFor",
       "ownedCards", "seriesStatus", "unlockedRoster", "editionUnlockLevel", "editionUnlocked", "forgeSlotsOpen", "unlockSource", "revealPlan", "collectionScore",
       "collectionComplete", "foilsComplete", "nothingLeftToCollect", "foilPool", "foilDrawBlocker", "drawFoil", "ticketUse", "foilTally", "settle", "migrateCurve", "newCareer", "boosterBlocker", "openBooster", "firstPackOffer", "claimCard",
-      "applyMatchResult", "applyFieldTestRun", "applyWeeklyBoss", "applyJobBoard", "applyPunchCard", "grantRewards", "timesheet", "paidTimeOff", "clearanceWeight", "applyPaidTimeOffHours", "applySparringSheet",
+      "applyMatchResult", "applyFieldTestRun", "applyWeeklyBoss", "applyJobBoard", "applyPunchCard", "grantRewards", "timesheet", "paidTimeOff", "clearanceWeight", "autoMeritShare", "applyPaidTimeOffHours", "applySparringSheet",
       "manifest", "poolIsPlayable", "resolveMatchPool", "mergeCareers", "chapterReplayShare"]),
   };
 }

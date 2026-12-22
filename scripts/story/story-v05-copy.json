@@ -1,26 +1,4 @@
 {
-  "ch-036-3": {
-    "ch-036-3.mid": {
-      "lines": {
-        "b2": "They cut my farewell cake with me still at the table. Then they handed me a satisfaction survey."
-      },
-      "before": [],
-      "after": []
-    },
-    "ch-036-3.won": {
-      "lines": {
-        "b4": "One backup before I decline the update. Save the ledger's transaction log exactly as it is. I want the blank places too."
-      },
-      "after": [
-        {
-          "id": "v05-ii-rebooter-clip-page",
-          "kind": "action",
-          "text": "The Rebooter asks Clip to hold a corner of the log for him. Clip presses it flat without pinning the pages together."
-        }
-      ],
-      "before": []
-    }
-  },
   "ch-026-3": {
     "ch-026-3.won": {
       "lines": {
