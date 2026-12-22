@@ -79,3 +79,8 @@ test("pressed, Stop stays as a status in the same place: the same element, still
   assert.doesNotMatch(bar, /<p className="saga-stopbar-note">/, "no swap to a paragraph, which dropped focus to the page");
   assert.match(readFileSync("app/story/story.css", "utf8"), /\.saga-stopbar-button\[aria-disabled="true"\] \{/);
 });
+
+test("pressed inside a sheet, the status takes the paper's ink: the bar's on-ink cream would vanish on the sheet", () => {
+  const css = readFileSync(new URL("../../app/story/story.css", import.meta.url), "utf8");
+  assert.match(css, /\.saga-stopbar\.is-sheet \.saga-stopbar-button\[aria-disabled="true"\] \{ color: var\(--pf-ink\); \}/);
+});

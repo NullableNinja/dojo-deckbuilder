@@ -835,6 +835,7 @@ dialog.bout-reel:has(> .saga-stopbar) { margin-top: calc(var(--pf-mobile-header-
 .saga-stopbar.is-dock .saga-stopbar-button { min-height: 44px; font-size: 15px; }
 /* In a sheet it is the sheet's last item, in the flow: pinned there it would cover an option on a short phone on its side. */
 .saga-stopbar.is-sheet { position: static; margin: 4px 0 0; padding: 0; background: none; border: 0; }
+.saga-stopbar.is-sheet .saga-stopbar-button[aria-disabled="true"] { color: var(--pf-ink); }
 .saga-stopbar.is-sheet .saga-stopbar-button { min-height: 44px; font-size: 15px; }
 @media (min-width: 861px) {
   .saga-page.is-board .saga-screen:has(> .saga-stopbar-space) { --saga-stopbar-reserve: 84px; }
