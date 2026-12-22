@@ -16,6 +16,7 @@ import { CashChip, RouteCards } from "./ladder-stops-ui";
 import { RunKitPanel } from "./run-kit-panel";
 import { BY_ID, portrait, TABLE } from "./ladder-fighters";
 import { FloorMap } from "./ladder-floor-map";
+import { FloorPlate } from "./ladder-floor-plate";
 import type { Report } from "./ladder-reports";
 import { LadderObjectiveAwards } from "./ladder-objective-preview";
 import { StopPanel, type BoutControls } from "./ladder-stop-panel";
@@ -179,6 +180,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
 
   return <div className={`field-board${chain.running ? " is-chain-split" : ""}`}>
     <FloorMap run={run} compact={compact} running={chain.running} />
+    <FloorPlate run={run} />
     <FoldedKit run={run} compact={compact} />
     <section ref={stageRef} className="field-stage paper-stack" aria-live={chain.running ? "off" : "polite"}>
       {/* While Standing Orders play, the stage is the split's pane and control bar, under the board (ladder-chain-split.tsx). */}
