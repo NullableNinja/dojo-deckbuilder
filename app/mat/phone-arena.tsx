@@ -76,7 +76,7 @@ export function PhoneFighter({ game, seat, side, vfx, still, onLoadout }: { game
       <FighterSprite card={fighter} pose={pose} alt="" still={still} fallback={fighterIllustrationUrl(fighter) ?? artistUrl(fighter) ?? cardPlaceholderUrl} />
     </button>
     {decor?.panel}
-    <HitFeedback hp={seat.hp} impact={impact} impactKey={vfx?.id} still={still} />
+    <HitFeedback hp={seat.hp} maxHp={seat.maxHp} impact={impact} impactKey={vfx?.id} still={still} />
   </figure>;
 }
 

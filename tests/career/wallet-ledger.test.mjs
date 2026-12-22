@@ -84,17 +84,24 @@ test("importing the same Dojo Record code again adds nothing more", async () => 
   assert.deepEqual(store.get().state.wallet, once, "the same copy merged again changes nothing");
 });
 
-test("the career store books its wallet changes under this device's own source, kept across page loads", () => {
+test("the career store books its spends under this device's own source, kept across page loads, and each receipt under its own", () => {
   const storage = memoryStorage();
   const store = createCareerStore({ storage: () => storage, now: () => new Date("2026-12-01T12:00:00Z"), random: () => 0.42 });
   store.grantRewards({ receiptId: "event-1", mode: "event", rewards: [{ kind: TICKET, count: 2 }] });
+  store.openBooster(openSeries(store.get().state));
   const saved = fromRecord(storage.getItem(CAREER_KEY));
   assert.equal(saved.ledgerSource, undefined, "the source is this device's, never written into the travelling record");
-  const sources = Object.keys(saved.ledger).filter((source) => source !== "starter");
-  assert.equal(sources.length, 1);
+  const deviceSources = (ledger) => Object.keys(ledger).filter((source) => source !== "starter" && !source.startsWith("receipt:"));
+  const receiptSources = (ledger) => Object.keys(ledger).filter((source) => source.startsWith("receipt:"));
+  const device = deviceSources(saved.ledger);
+  assert.equal(device.length, 1, "the pack's ticket is spent from this device's source");
+  assert.equal(receiptSources(saved.ledger).length, 1, "the grant books to its receipt");
   const reloaded = createCareerStore({ storage: () => storage, now: () => new Date("2026-12-01T13:00:00Z"), random: () => 0.9 });
   reloaded.grantRewards({ receiptId: "event-2", mode: "event", rewards: [{ kind: TICKET, count: 1 }] });
-  assert.deepEqual(Object.keys(fromRecord(storage.getItem(CAREER_KEY)).ledger).filter((source) => source !== "starter"), sources);
+  reloaded.openBooster(openSeries(reloaded.get().state));
+  const after = fromRecord(storage.getItem(CAREER_KEY)).ledger;
+  assert.deepEqual(deviceSources(after), device, "the same device source after a page load");
+  assert.equal(receiptSources(after).length, 2, "a second receipt, a second source");
 });
 
 test("a career saved before the ledger keeps its balance, and two copies of it do not double", () => {

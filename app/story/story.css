@@ -206,7 +206,7 @@
 /* Autopilot (app/story/story-autopilot.tsx): one segmented control, always in the dock; the checked mode is the ember tab. */
 .saga-autopilot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; min-width: 0; margin: 0; padding: 0; border: 0; color: var(--saga-on-ink); }
 .saga-autopilot legend { float: left; margin: 0; padding: 0; font: 800 var(--pf-text-floor)/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
-.saga-autopilot-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1.5px solid color-mix(in srgb, var(--saga-on-ink) 55%, transparent); border-radius: var(--pf-radius-small); overflow: hidden; }
+.saga-autopilot-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1.5px solid color-mix(in srgb, var(--saga-on-ink) 55%, transparent); border-radius: var(--pf-radius-small); overflow: hidden; }
 .saga-autopilot-mode { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 6px; font: 800 12px/1.1 var(--pf-label); letter-spacing: .04em; text-align: center; text-transform: uppercase; cursor: pointer; }
 .saga-autopilot-mode + .saga-autopilot-mode { border-left: 1.5px solid color-mix(in srgb, var(--saga-on-ink) 35%, transparent); }
 .saga-autopilot-mode input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -460,9 +460,12 @@
 /* The dock stands clear of the raised PLAY tab too (W1-07): the bar's height plus PLAY's rise. */
 .saga-page .saga-sheet-actions.is-docked { bottom: calc(var(--saga-chrome-bottom) + var(--pf-fab-rise, 0px)); }
 .saga-page.is-board .saga-screen { height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom)); padding-top: 0; }
+/* The board fills the room between the bars exactly and its dock already stands clear of PLAY, so the page's foot drops
+   the room the shell keeps for PLAY's overhang: no 20px of page scroll under a screen that does not scroll (APP-FEEL #1). */
+.site-frame:has(.saga-page.is-board > .saga-screen:not(.is-receipt)) { padding-bottom: calc(var(--pf-thumb-bar-space, 0px) + var(--pf-dock-space, 0px)); }
 /* The receipt ends with room for the site's Top button, so it never sits over the last button when scrolled down. */
 .saga-page.is-board .saga-screen.is-receipt { height: auto; min-height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom)); padding-bottom: calc(env(safe-area-inset-bottom) + 72px); }
-/* The receipt's next step is docked above the bar like the picker's (first-run pass: "Try again" and "Arc complete"
+/* The receipt's next step is docked above the bar like the picker's (first-run pass: "Try again" and the arc's next step
    sat below the fold), so the paper scrolls clear of the dock; from 1100px the actions sit in the page again. */
 @media (max-width: 1099px) { .saga-page.is-board .saga-screen.is-receipt { padding-bottom: calc(env(safe-area-inset-bottom) + 72px + 132px); } }
 /* Tablet and desktop: the phone board stays a phone-shaped column under the site header. */
@@ -792,6 +795,8 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
    bottom sheets), bottom centre on wide screens. Above sheets, so it can be reached while one is open. */
 /* While the bar shows, the board screen starts below it, so it never covers the top stats row (HP / LEVEL / RECEIPTS). */
 .saga-page.is-board .saga-screen:has(> .saga-stopbar-space) { --saga-stopbar-reserve: 63px; padding-top: var(--saga-stopbar-reserve); }
+/* A Ringside reel (Watch, and Auto-continue's Watch view) is a modal the bar moves into: it opens below the bar, not under it. */
+dialog.bout-reel:has(> .saga-stopbar) { margin-top: calc(var(--pf-mobile-header-space, 0px) + 75px); max-height: calc(100dvh - var(--pf-mobile-header-space, 0px) - 87px); }
 .saga-stopbar { position: fixed; z-index: 96; left: 0; right: 0; top: var(--pf-mobile-header-space, 0px); padding: 6px var(--saga-gutter, 12px); background: var(--pf-ink-panel); border-bottom: 3px solid var(--pf-action); }
 .saga-stopbar-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin: 0; color: var(--pf-on-action); background: var(--pf-action); border: 2px solid var(--pf-ink); border-radius: var(--pf-radius-small); box-shadow: 3px 4px 0 color-mix(in srgb, var(--pf-ink) 45%, transparent); font: 800 16px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .saga-stopbar-button:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 3px; }

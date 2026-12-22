@@ -3,8 +3,8 @@
 //   (a) a reload: the career store is rebuilt from storage and the same filing is made again;
 //   (b) a two-device merge: the same receipt is filed on two devices' copies of one career, which then merge;
 //   (c) a replay: the same receipt is filed twice on one copy.
-// Each grant door is one row of GRANTS. A row whose case fails today is a finding (docs/qa/bug-hunt-2026-12.md): its
-// test still runs, marked `todo` with the finding's id, so it reports without failing the suite until it is fixed.
+// Each grant door is one row of GRANTS, and every case must pass. The sweep's one finding, RS-1 (a receipt's wallet
+// items doubled on a merge), is fixed (docs/qa/bug-hunt-2026-12.md).
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CAREER_KEY, createCareerStore, crc32, economy } from "../../app/career/career.ts";
@@ -55,17 +55,6 @@ const GRANTS = [
     store: null },
 ];
 
-/**
- * The findings this sweep reported: the cases that fail today, by row name and case. RS-1: a receipt's own wallet
- * items (tickets, stubs, Foil Sheets) are booked to the filing device's ledger source, so two devices that file the
- * same receipt each book it and a merge adds both (Merit does not double: it merges as a pair). docs/qa/bug-hunt-2026-12.md.
- */
-const RS1 = "RS-1: a receipt's wallet items double on a two-device merge (not fixed yet)";
-const FINDINGS = Object.fromEntries([
-  "a finished match (fileResult)", "a Ladder run (recordFieldTestRun)", "a Quarterly Review week (recordWeeklyBoss)",
-  "a Job Board contract (recordContract)", "a punch card (recordPunchCard)", "an event's rewards (grantRewards)",
-].map((name) => [`${name} / merge`, RS1]));
-const finding = (name, kase) => FINDINGS[`${name} / ${kase}`];
 
 function memoryStorage() {
   const map = new Map();
@@ -78,12 +67,12 @@ const storeOn = (storage, source) => {
 };
 
 for (const grant of GRANTS) {
-  test(`${grant.name}: a replay of the same receipt grants nothing more`, { todo: finding(grant.name, "replay") }, () => {
+  test(`${grant.name}: a replay of the same receipt grants nothing more`, () => {
     const once = grant.engine(fresh());
     assert.deepEqual(holdings(grant.engine(once)), holdings(once));
   });
 
-  test(`${grant.name}: filed on two devices' copies of one career, a merge grants it once`, { todo: finding(grant.name, "merge") }, () => {
+  test(`${grant.name}: filed on two devices' copies of one career, a merge grants it once`, () => {
     const base = fresh();
     const phone = grant.engine({ ...base, ledgerSource: "phone" });
     const laptop = grant.engine({ ...base, ledgerSource: "laptop" });
@@ -92,7 +81,7 @@ for (const grant of GRANTS) {
     assert.deepEqual(holdings(economy.mergeCareers(laptop, phone, { source: "laptop" })), expected, "the laptop merges the phone's copy");
   });
 
-  if (grant.store) test(`${grant.name}: filed again after a reload grants nothing more`, { todo: finding(grant.name, "reload") }, () => {
+  if (grant.store) test(`${grant.name}: filed again after a reload grants nothing more`, () => {
     const storage = memoryStorage();
     storage.setItem(CAREER_KEY, JSON.stringify({ checksum: crc32(JSON.stringify(fresh())), data: fresh() }));
     const before = holdings(storeOn(storage).get().state);
