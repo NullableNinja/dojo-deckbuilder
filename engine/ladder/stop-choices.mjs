@@ -30,7 +30,7 @@ function eventAt(run, stop) {
         pacing: INCIDENT_DECK.pacedDecks.includes(deck) ? INCIDENT_DECK.pacing : null,
     }, rngAt(run, stop, 4));
 }
-/** An event's options as choices, their cards dealt; a choice that costs more Petty Cash than the run holds is disabled. */
+/** An event's options as choices, their cards dealt; a choice that costs more Per Diem than the run holds is disabled. */
 function choicesOf(run, options, salt) {
     const rng = rngFor(run, salt);
     return options.map((option) => {
@@ -97,14 +97,14 @@ export function chooseIncident(run, index) {
 const DECK_WORDS = {
     office: { label: "Office Incident", text: "A short story with a choice." },
     landing: { label: "Landing", text: "A story on the stairs, with a choice." },
-    wager: { label: "Office Pool", text: "Stake Petty Cash or HP on the odds.", chip: "A bet" },
+    wager: { label: "Office Pool", text: "Stake Per Diem or HP on the odds.", chip: "A bet" },
     errand: { label: "Errand", text: "Take on a job that pays off at the door or on the next landing.", chip: "Pays off later" },
     "coffee-break": { label: "Coffee Break", text: "Three things to do with fifteen minutes." },
     door: { label: "The door", text: "Stairs or elevator, and any errand comes due." },
 };
 const KIND_WORDS = {
     rival: { label: STOP_KINDS.rival?.label ?? "Grudge match", text: "An optional grudge match: no Merit, and a loss costs HP, not the run.", chip: "Off the clock" },
-    shop: { label: STOP_KINDS.shop?.label ?? "Merchant", text: "Spend Petty Cash on what the merchant has.", chip: "Petty Cash" },
+    shop: { label: STOP_KINDS.shop?.label ?? "Merchant", text: "Spend Per Diem on what the merchant has.", chip: "Per Diem" },
     boon: { label: "Lucky find", text: "Something left lying around. Pick one of three." },
     infirmary: { label: STOP_KINDS.infirmary?.label ?? "Infirmary", text: "The nurse allows one: heal, Max HP or a shred." },
 };
@@ -143,7 +143,7 @@ function stallFor(run) {
     const stock = pickWeighted(rng, SHOPS[shop].stock, SHOPS[shop].offers);
     return { stop: run.stop, shop, offers: stock.map((entry) => ({ label: entry.label, price: entry.price, effects: dealFor(run, entry.effects, rng) })), sold: [] };
 }
-/** The merchant at this stop: who keeps it, the Petty Cash on hand and the offers (sold or affordable). Null elsewhere. */
+/** The merchant at this stop: who keeps it, the Per Diem on hand and the offers (sold or affordable). Null elsewhere. */
 export function shopFor(run) {
     const stall = run.status === "active" ? stallFor(run) : null;
     if (!stall)
@@ -157,7 +157,7 @@ export function afterBuying(run, index) {
     const offer = stallFor(run)?.offers[index];
     return offer ? applyPlain(run, settleRunGamble(offer.effects, false).effects) : null;
 }
-/** Buy an offer: its price in Petty Cash, its effects filed. The run stays at the merchant. */
+/** Buy an offer: its price in Per Diem, its effects filed. The run stays at the merchant. */
 export function buyOffer(run, index) {
     const stall = run.status === "active" ? stallFor(run) : null;
     const offer = stall?.offers[index];

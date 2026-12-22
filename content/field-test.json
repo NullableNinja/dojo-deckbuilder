@@ -840,11 +840,11 @@
         "options": [
           {
             "id": "style",
-            "label": "Buy what my style would buy, best value per Petty Cash first"
+            "label": "Buy what my style would buy, best value per Per Diem first"
           },
           {
             "id": "save",
-            "label": "Save my Petty Cash"
+            "label": "Save my Per Diem"
           }
         ]
       },
@@ -1008,7 +1008,7 @@
                 "kind": "boon"
               }
             ],
-            "prize": "A grudge match for Petty Cash and a prize, then a lucky find"
+            "prize": "A grudge match for Per Diem and a prize, then a lucky find"
           },
           {
             "id": "b",
@@ -1053,7 +1053,7 @@
                 "kind": "rival"
               }
             ],
-            "prize": "An incident, then a grudge match for Petty Cash and a prize"
+            "prize": "An incident, then a grudge match for Per Diem and a prize"
           },
           {
             "id": "b",
@@ -1098,7 +1098,7 @@
                 "deck": "office"
               }
             ],
-            "prize": "A bet of Petty Cash or HP, then an incident"
+            "prize": "A bet of Per Diem or HP, then an incident"
           },
           {
             "id": "b",
@@ -1143,7 +1143,7 @@
                 "deck": "wager"
               }
             ],
-            "prize": "An incident, then a bet of Petty Cash or HP"
+            "prize": "An incident, then a bet of Per Diem or HP"
           },
           {
             "id": "b",
@@ -1234,7 +1234,7 @@
           },
           {
             "id": "b",
-            "name": "The Petty Cash Run",
+            "name": "The Per Diem Run",
             "stamp": "risk",
             "tags": [
               "risk",
@@ -1249,7 +1249,7 @@
                 "kind": "shop"
               }
             ],
-            "prize": "A bet, then an extra merchant to spend your Petty Cash"
+            "prize": "A bet, then an extra merchant to spend your Per Diem"
           }
         ]
       },
@@ -1365,7 +1365,7 @@
                 "kind": "rival"
               }
             ],
-            "prize": "A bet, then a grudge match for Petty Cash and a prize"
+            "prize": "A bet, then a grudge match for Per Diem and a prize"
           },
           {
             "id": "b",
@@ -1385,7 +1385,7 @@
                 "deck": "wager"
               }
             ],
-            "prize": "An incident, then a bet of Petty Cash or HP"
+            "prize": "An incident, then a bet of Per Diem or HP"
           }
         ]
       },
@@ -1410,7 +1410,7 @@
                 "deck": "office"
               }
             ],
-            "prize": "A grudge match for Petty Cash and a prize, then an incident"
+            "prize": "A grudge match for Per Diem and a prize, then an incident"
           },
           {
             "id": "b",
@@ -1469,7 +1469,7 @@
     }
   },
   "pettyCash": {
-    "summary": "Petty Cash: an in-run currency. Won fights pay it, a few incidents pay or charge it, and the mezzanine's merchant spends it. It never leaves the run and is never Merit.",
+    "summary": "Per Diem: an in-run currency. Won fights pay it, a few incidents pay or charge it, and the mezzanine's merchant spends it. It never leaves the run and is never Merit.",
     "perWin": {
       "bout": 1,
       "elite": 1,
@@ -1481,7 +1481,7 @@
   "shops": [
     {
       "id": "petty-cash",
-      "name": "The Petty Cash Window",
+      "name": "The Per Diem Window",
       "keeper": "Accounts Payable",
       "text": "A bell, a grille, and a clerk who has never once smiled at a receipt.",
       "offers": 4,
@@ -1650,7 +1650,7 @@
     }
   ],
   "rival": {
-    "summary": "A grudge match on the stairs: optional (it sits on one lane of the fork). Off the clock: it pays Petty Cash and a reward, never Merit, and is never charged to the Timesheet. Losing it does not spend a Spare Uniform or end the run: you limp on at lossHpShare of Max HP. A grudge match plays one difficulty above its floor (like an elite), so it is a real risk on a full tank.",
+    "summary": "A grudge match on the stairs: optional (it sits on one lane of the fork). Off the clock: it pays Per Diem and a reward, never Merit, and is never charged to the Timesheet. Losing it does not spend a Spare Uniform or end the run: you limp on at lossHpShare of Max HP. A grudge match plays one difficulty above its floor (like an elite), so it is a real risk on a full tank.",
     "lossHpShare": 0.25,
     "merit": 0,
     "timesheet": false,

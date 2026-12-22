@@ -28,7 +28,7 @@ const html = (component, props) => renderToStaticMarkup(h(component, props));
 const noop = () => {};
 
 const LANES = [
-  { id: "a", name: "The Back Stairs", stamp: "fight", prize: "Equipment and 2 Petty Cash", stops: [{ label: "Grudge match", chip: "Off the clock", kind: "rival", text: "A rematch." }, { label: "Errand", chip: "Pays off at the door", kind: "errand" }] },
+  { id: "a", name: "The Back Stairs", stamp: "fight", prize: "Equipment and 2 Per Diem", stops: [{ label: "Grudge match", chip: "Off the clock", kind: "rival", text: "A rematch." }, { label: "Errand", chip: "Pays off at the door", kind: "errand" }] },
   { id: "b", name: "The Long Corridor", stamp: "quiet", prize: "A card from your printing's Market", stops: [{ label: "Office Pool", kind: "wager" }, { label: "Lucky find", kind: "boon" }] },
 ];
 
@@ -51,7 +51,7 @@ test("route cards list both routes with stamp, 2 stops, every stop's chip, prize
   assert.match(out, />Quiet</);
   assert.equal(out.match(/>2 stops</g).length, 2);
   for (const chip of ["Off the clock", "Pays off at the door"]) assert.ok(out.includes(`<span class="lstop-chip">${chip}</span>`));
-  assert.ok(out.includes("Equipment and 2 Petty Cash"));
+  assert.ok(out.includes("Equipment and 2 Per Diem"));
   assert.match(out, />Take The Back Stairs</);
   assert.match(out, /aria-haspopup="dialog"[^>]*>See stops<span class="sr-only"> on The Long Corridor/);
   assert.match(out, /<dialog class="lstop-sheet lstop-sheet--route" aria-labelledby=/, "the Details sheet is a labelled dialog");
@@ -75,17 +75,17 @@ test("the route details sheet describes every stop", () => {
   assert.match(out, />Take The Back Stairs</);
 });
 
-test("the merchant prices in Petty Cash, disables what you cannot afford or is sold, and can be left", () => {
-  const out = html(ui.MerchantPanel, { name: "The Petty Cash Window", keeper: "Accounts Payable", text: "Cash only.", cash: 5, onBuy: noop, onLeave: noop, offers: [
+test("the merchant prices in Per Diem, disables what you cannot afford or is sold, and can be left", () => {
+  const out = html(ui.MerchantPanel, { name: "The Per Diem Window", keeper: "Accounts Payable", text: "Cash only.", cash: 5, onBuy: noop, onLeave: noop, offers: [
     { label: "Requisition form", text: "A card.", price: 3, affordable: true },
     { label: "Locker key", text: "Equipment.", price: 7, affordable: false },
     { label: "First-aid kit", text: "Heal 10.", price: 2, affordable: true, sold: true },
   ] });
   assert.match(out, /<section class="lstop-shop" aria-labelledby=/);
-  assert.match(out, /<span class="lstop-cash"><span class="sr-only">5 Petty Cash<\/span>/);
-  assert.match(out, /Buy · 3 Petty Cash/);
+  assert.match(out, /<span class="lstop-cash"><span class="sr-only">5 Per Diem<\/span>/);
+  assert.match(out, /Buy · 3 Per Diem/);
   assert.equal(out.match(/<button type="button" class="lstop-offer[^"]*" disabled="">/g).length, 2);
-  assert.match(out, /Need 2 more Petty Cash/);
+  assert.match(out, /Need 2 more Per Diem/);
   assert.match(out, />Sold this run</);
   assert.match(out, />Leave merchant</);
 });
@@ -125,14 +125,14 @@ test("the choice panel is a labelled section of buttons, and a disabled choice i
   assert.match(out, /<b>Stretch<\/b><span>\+1 Max HP, heal 6\.<\/span>/);
 });
 
-test("twist and Case chips name their kind; the cash chip reads as Petty Cash", () => {
+test("twist and Case chips name their kind; the cash chip reads as Per Diem", () => {
   assert.match(html(ui.TwistChip, { kind: "twist", name: "The Union Rep", text: "+6 HP." }), /lstop-twist is-twist.*>Twist<.*The Union Rep/);
   assert.match(html(ui.TwistChip, { kind: "case", name: "The Missing Stapler", text: "+1 Focus." }), /lstop-twist is-case.*>Case</);
   // Read as text: an aria-label on a plain span is ignored, and every visible part is hidden, so it said nothing (A11Y-D20).
   const chip = html(ui.CashChip, { amount: 0 });
-  assert.match(chip, /<span class="sr-only">0 Petty Cash<\/span>/);
+  assert.match(chip, /<span class="sr-only">0 Per Diem<\/span>/);
   assert.doesNotMatch(chip, /aria-label/);
-  assert.equal(ui.cashWords(4), "4 Petty Cash");
+  assert.equal(ui.cashWords(4), "4 Per Diem");
 });
 
 test("the half step and the half-floor path mark where you are and which route was taken", () => {

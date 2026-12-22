@@ -1,6 +1,6 @@
 /* The Corporate Ladder's richer stops and half floors (app/ladder/ladder-stops-ui.tsx). Paper-Fu tokens only, so light and
    dark come from the same rules (globals.css redefines the tokens for dark): paper surfaces, ink-blue structure, ember
-   for the action, brass for Petty Cash and certification, manila for the Building Notice. Green is never used.
+   for the action, brass for Per Diem and certification, manila for the Building Notice. Green is never used.
    Targets are at least 44px; motion is opt-in under prefers-reduced-motion: no-preference. */
 
 /* ---------- shared: stamps, chips, actions, focus ---------- */
@@ -73,7 +73,7 @@
   .lstop-sheet__paper { padding: 16px; border-radius: var(--pf-radius) var(--pf-radius) 0 0; }
 }
 
-/* ---------- Petty Cash and the merchant ---------- */
+/* ---------- Per Diem and the merchant ---------- */
 .lstop-cash { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-brass); border-radius: 999px; font: 700 13px/1.2 var(--pf-label); letter-spacing: .03em; white-space: nowrap; }
 .lstop-cash__coin { display: grid; place-items: center; width: 22px; height: 22px; color: var(--pf-manila-ink); background: var(--pf-brass); border: 1.5px solid var(--pf-brass-text); border-radius: 50%; font: 800 13px/1 var(--pf-mono); }
 .lstop-cash b { font: 800 15px/1 var(--pf-mono); font-variant-numeric: tabular-nums; }

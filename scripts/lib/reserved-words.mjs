@@ -23,7 +23,7 @@ export const STORY_ONLY = Object.freeze([
 
 /** Words only the Corporate Ladder may print. */
 export const LADDER_ONLY = Object.freeze([
-  { word: "Petty Cash", pattern: /\bpetty cash\b/i },
+  { word: "Per Diem", pattern: /\bper diem\b/i },
   { word: "Standing Orders", pattern: /\bstanding orders?\b/i },
   { word: "Timesheet", pattern: /\btimesheets?\b/i },
   { word: "fork", pattern: /\bforks?\b/i },

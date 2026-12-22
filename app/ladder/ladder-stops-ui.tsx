@@ -1,6 +1,6 @@
 // The Corporate Ladder's richer stops and half floors, on screen (docs/ladder-v2/contract.md, "UI components"): the
 // Building Notice slip, the fork's route cards and their Details sheet, the merchant, the grudge-match sheet and its
-// result, the three-way choice (Coffee Break, Infirmary, landings, doors), twist and Case chips, the Petty Cash chip,
+// result, the three-way choice (Coffee Break, Infirmary, landings, doors), twist and Case chips, the Per Diem chip,
 // and the half-floor map pieces (a half step on the rung strip, the vertical half-floor path with its fork).
 // Presentation only: every component takes plain props and calls back. Nothing here reads the run (app/ladder/ladder-run.ts)
 // or decides anything; the page passes in what to show and acts on the callbacks.
@@ -29,8 +29,8 @@ export const HALF_FLOOR_ICONS: Record<string, ReactNode> = {
 };
 const defaultIcon = (kind: string) => <svg className="lstop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{HALF_FLOOR_ICONS[kind] ?? HALF_FLOOR_ICONS.event}</svg>;
 
-/** Petty Cash, said the same way everywhere ("1 Petty Cash", "4 Petty Cash"). */
-export const cashWords = (amount: number) => `${amount} Petty Cash`;
+/** Per Diem, said the same way everywhere ("1 Per Diem", "4 Per Diem"). */
+export const cashWords = (amount: number) => `${amount} Per Diem`;
 
 /**
  * A sheet over the page: a native modal <dialog> (focus stays inside it, Escape closes it), and focus goes back to
@@ -104,7 +104,7 @@ type RouteResources = { hp: number; maxHp: number; pettyCash: number };
 function RouteComparison({ lanes, resources }: { lanes: readonly RouteLane[]; resources?: RouteResources }) {
   return <details className="lstop-route-compare" onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: "start" }); }}>
     <summary>Compare both routes</summary>
-    {resources && <p className="lstop-route-compare__kit">You carry <b>{resources.hp}/{resources.maxHp} HP</b> and <b>{resources.pettyCash} Petty Cash</b>.</p>}
+    {resources && <p className="lstop-route-compare__kit">You carry <b>{resources.hp}/{resources.maxHp} HP</b> and <b>{resources.pettyCash} Per Diem</b>.</p>}
     <table aria-label="Route comparison">
       <thead><tr><td />{lanes.map((lane) => <th scope="col" key={lane.id}>{lane.name}<small>{STAMP_WORD[lane.stamp]}</small></th>)}</tr></thead>
       <tbody>
@@ -196,20 +196,20 @@ export function RouteCards({ lanes, onChoose, chosen, label = "Choose a route", 
   </div>;
 }
 
-/* ---------------------------------------------------------------- Petty Cash and the merchant */
+/* ---------------------------------------------------------------- Per Diem and the merchant */
 
-/** The run's Petty Cash, for the kit row and the merchant's counter. Read as one phrase ("5 Petty Cash"): a label on a
+/** The run's Per Diem, for the kit row and the merchant's counter. Read as one phrase ("5 Per Diem"): a label on a
  *  plain span is ignored, so the words are hidden text and the coin, number and word are hidden from screen readers. */
 export function CashChip({ amount }: { amount: number }) {
   return <span className="lstop-cash"><span className="sr-only">{cashWords(amount)}</span>
     <span className="lstop-cash__coin" aria-hidden="true">¢</span>
-    <b aria-hidden="true">{amount}</b><span className="lstop-cash__word" aria-hidden="true">Petty Cash</span>
+    <b aria-hidden="true">{amount}</b><span className="lstop-cash__word" aria-hidden="true">Per Diem</span>
   </span>;
 }
 
 type MerchantOffer = { label: string; text: string; price: number; affordable: boolean; sold?: boolean };
 
-/** The merchant: offer cards priced in Petty Cash (an offer you cannot afford is shown, and disabled), and Leave. */
+/** The merchant: offer cards priced in Per Diem (an offer you cannot afford is shown, and disabled), and Leave. */
 export function MerchantPanel({ name, keeper, text, cash, offers, onBuy, onLeave, leaveLabel = "Leave merchant" }: {
   name: string; keeper: string; text: string; cash: number; offers: readonly MerchantOffer[];
   onBuy: (index: number) => void; onLeave: () => void; leaveLabel?: string;
@@ -227,7 +227,7 @@ export function MerchantPanel({ name, keeper, text, cash, offers, onBuy, onLeave
     <ul className="lstop-shop__offers">
       {offers.map((offer, index) => {
         const short = Math.max(0, offer.price - cash);
-        const why = !offer.sold && !offer.affordable ? `Need ${short} more Petty Cash` : null;
+        const why = !offer.sold && !offer.affordable ? `Need ${short} more Per Diem` : null;
         return <li key={index}>
           <button type="button" className={`lstop-offer${offer.sold ? " is-sold" : ""}`} disabled={offer.sold || !offer.affordable} onClick={() => onBuy(index)}>
             <b className="lstop-offer__label">{offer.label}</b>
@@ -238,7 +238,7 @@ export function MerchantPanel({ name, keeper, text, cash, offers, onBuy, onLeave
         </li>;
       })}
     </ul>
-    <p className="lstop-shop__text">Unspent Petty Cash stays with you for the next merchant.</p>
+    <p className="lstop-shop__text">Unspent Per Diem stays with you for the next merchant.</p>
     <div className="lstop-actions"><button type="button" className="button ghost" onClick={onLeave}>{leaveLabel}</button></div>
   </section>;
 }
