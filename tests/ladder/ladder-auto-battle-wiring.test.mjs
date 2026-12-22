@@ -98,7 +98,8 @@ test("hidden only after the last beat played: still watched", () => {
 test("the Ladder's reel passes Skip, its speed and its beats on to the dialog, whose Escape skips", async () => {
   const { readFile } = await import("node:fs/promises");
   const slot = await readFile(new URL("../../app/ladder/ladder-reel-slot.tsx", import.meta.url), "utf8");
-  assert.match(slot, /export function BoutReel\([^]*?<BoutReelDialog [^>]*onSkip=\{onSkip\} onSpeed=\{onPace\} onBeat=\{onBeat\}/);
+  // Its beats reach the host through the Finish it pause (app/ladder/ladder-finish-it.tsx), which hands them on as they were.
+  assert.match(slot, /export function BoutReel\([^]*?useFinishPrompt\(reel, \{ finish: onTakeOver, onBeat, inChain: false \}\)[^]*?<BoutReelDialog [^>]*onSkip=\{onSkip\} onSpeed=\{onPace\} onBeat=\{prompt\.onBeat\}/);
   const view = await readFile(new URL("../../app/ladder/ladder-run-view.tsx", import.meta.url), "utf8");
   assert.match(view, /<BoutReel [^>]*onClose=\{reelClosed\} onSkip=\{reelSkip\} onPace=\{reelPace\} onBeat=\{reelBeat\}/);
   const dialog = await readFile(new URL("../../app/mat/bout-reel-dialog.tsx", import.meta.url), "utf8");

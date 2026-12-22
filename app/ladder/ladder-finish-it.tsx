@@ -12,32 +12,37 @@ import type { Reel } from "./ladder-bout.ts";
 import { armFinish } from "./finish-it-armed.ts";
 import "./ladder-finish-it.css";
 
-// ---------- The switch and the measure: one small local record ----------
+// ---------- The switch (a setting) and the measure (this device's own count) ----------
 
-/** `prompts`: the Standing Orders switch. The rest is the local measure: chains run, chains with a Finish it, offers. */
-type FinishItRecord = { prompts: boolean; chains: number; chainsFinished: number; offered: number; taken: number; chain: string | null; chainCounted: boolean };
-const EMPTY: FinishItRecord = { prompts: true, chains: 0, chainsFinished: 0, offered: 0, taken: 0, chain: null, chainCounted: false };
+/** The Standing Orders switch: written only when the player changes it, so a device that never does keeps no record. */
+const switchRecord = defineRecord<{ prompts: boolean }>({
+  label: "Finish it setting", key: saveKey("paper-fu-ladder-finish-it-v1"), version: 1, empty: () => ({ prompts: true }),
+  parse: (stored: any) => (stored && typeof stored === "object" ? { prompts: stored.prompts !== false } : null),
+});
+/** The local measure: chains run, chains with a Finish it, offers and takes. This device's bookkeeping, never sent or saved out. */
+type Measure = { chains: number; chainsFinished: number; offered: number; taken: number; chain: string | null; chainCounted: boolean };
+const NO_MEASURE: Measure = { chains: 0, chainsFinished: 0, offered: 0, taken: 0, chain: null, chainCounted: false };
 const count = (value: unknown) => (Number.isFinite(value) && Number(value) >= 0 ? Math.floor(Number(value)) : 0);
-const record = defineRecord<FinishItRecord>({
-  label: "Finish it setting", key: saveKey("paper-fu-ladder-finish-it-v1"), version: 1, empty: () => ({ ...EMPTY }),
+const measureRecord = defineRecord<Measure>({
+  label: "Finish it count", key: saveKey("paper-fu-ladder-finish-it-count-v1"), version: 1, empty: () => ({ ...NO_MEASURE }),
   parse: (stored: any) => (stored && typeof stored === "object" ? {
-    prompts: stored.prompts !== false, chains: count(stored.chains), chainsFinished: count(stored.chainsFinished), offered: count(stored.offered), taken: count(stored.taken),
+    chains: count(stored.chains), chainsFinished: count(stored.chainsFinished), offered: count(stored.offered), taken: count(stored.taken),
     chain: typeof stored.chain === "string" ? stored.chain : null, chainCounted: stored.chainCounted === true,
   } : null),
 });
 const listeners = new Set<() => void>();
-const update = (change: (now: FinishItRecord) => FinishItRecord) => { record.write(change(record.read())); listeners.forEach((listener) => listener()); };
+const measure = (change: (now: Measure) => Measure) => { measureRecord.write(change(measureRecord.read())); };
 
 /** Whether "Finish it" prompts are on (the Standing Orders switch; on until turned off). */
-export const finishPromptsOn = () => record.read().prompts;
+export const finishPromptsOn = () => switchRecord.read().prompts;
 /** The local measure, for the docs and a later look: how many chains ran and how many had at least one Finish it. */
-export const finishItMeasure = () => { const { chains, chainsFinished, offered, taken } = record.read(); return { chains, chainsFinished, offered, taken }; };
+export const finishItMeasure = () => { const { chains, chainsFinished, offered, taken } = measureRecord.read(); return { chains, chainsFinished, offered, taken }; };
 /** An auto-continue chain started (`id`: the run and stop it started at). */
-export const noteChainStarted = (id: string) => update((now) => ({ ...now, chains: now.chains + 1, chain: id, chainCounted: false }));
-const noteOffered = () => update((now) => ({ ...now, offered: now.offered + 1 }));
+export const noteChainStarted = (id: string) => measure((now) => ({ ...now, chains: now.chains + 1, chain: id, chainCounted: false }));
+const noteOffered = () => measure((now) => ({ ...now, offered: now.offered + 1 }));
 /** Finish it was pressed; `inChain`: during an auto-continue chain, counted once per chain. */
 function noteTaken(inChain: boolean) {
-  update((now) => {
+  measure((now) => {
     const counts = inChain && now.chain !== null && !now.chainCounted;
     return { ...now, taken: now.taken + 1, ...(counts ? { chainsFinished: now.chainsFinished + 1, chainCounted: true } : {}) };
   });
@@ -47,7 +52,7 @@ function noteTaken(inChain: boolean) {
 export function FinishPromptsOption() {
   const on = useSyncExternalStore((listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; }, finishPromptsOn, finishPromptsOn);
   return <label className="orders-option">
-    <input type="checkbox" checked={on} onChange={(event) => update((now) => ({ ...now, prompts: event.target.checked }))} />
+    <input type="checkbox" checked={on} onChange={(event) => { switchRecord.write({ prompts: event.target.checked }); listeners.forEach((listener) => listener()); }} />
     <span><b>Offer the knockout</b><small>Pause the reel when your hand can finish the rival: Finish it yourself, or let it play.</small></span>
   </label>;
 }

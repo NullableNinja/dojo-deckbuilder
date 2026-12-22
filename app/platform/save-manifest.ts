@@ -141,9 +141,10 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("setting", ["auto-style"], { family: true }),
   // Standing Orders for auto-continue on the Corporate Ladder, and the Watch or Brief view (app/ladder/ladder-orders.ts).
   ...local("setting", ["paper-fu-ladder-orders-v1"]),
-  // "Finish it" on the Ladder's auto reels (app/ladder/ladder-finish-it.tsx): the Standing Orders switch, and a local
-  // count of chains and offers for the proposal's measure.
+  // "Finish it" on the Ladder's auto reels (app/ladder/ladder-finish-it.tsx): the Standing Orders switch, and this
+  // device's own count of chains and offers for the proposal's measure (never exported or synced).
   ...local("setting", ["paper-fu-ladder-finish-it-v1"]),
+  ...local("internal", ["paper-fu-ladder-finish-it-count-v1"]),
   ...local("device", ["paper-fu-mat-layout", "paper-fu-recent-searches-v1"]),
   // The last sync on this device (when, the cloud row's revision) and whose account it was: this device's bookkeeping,
   // never exported or synced. A save file or transfer code never carries the account id, and a save loaded on another
