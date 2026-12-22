@@ -4,19 +4,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { deployNeeds, workflowJob } from "../helpers/workflow-jobs.mjs";
 import { filesForTier, jobTestFiles } from "../../scripts/check/run-tests.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const workflow = read(".github/workflows/deploy-pages.yml");
 const FLOOR = "tests/story/story-auto-floor.test.mjs";
 
-/** One job's block: from its "  name:" line to the next top-level job. */
-function job(name) {
-  const start = workflow.indexOf(`\n  ${name}:\n`);
-  assert.ok(start >= 0, `the workflow has a ${name} job`);
-  const next = workflow.slice(start + 1).search(/\n {2}[\w-]+:\n/);
-  return next < 0 ? workflow.slice(start) : workflow.slice(start, start + 1 + next);
-}
+const job = (name) => workflowJob(workflow, name);
 
 test("the floor runs in its own job, in neither test tier", () => {
   assert.deepEqual(jobTestFiles()["story-floor"], [FLOOR]);
@@ -31,7 +26,7 @@ test("the story-floor job: 15 minutes, beside verify, not in deploy's needs, and
   assert.match(floor, /needs: art-intake\n/, "it waits on nothing but the art intake, as verify does");
   assert.match(floor, /run: npm run test:story-floor\n/);
   assert.doesNotMatch(floor, /continue-on-error/, "a new cell under its floor, or drift, fails the job");
-  assert.match(job("deploy"), /needs: \[verify, accessibility, shell-check\]/, "the deploy does not wait for it");
+  assert.ok(!deployNeeds(workflow).includes("story-floor"), "the deploy does not wait for it");
   assert.doesNotMatch(job("verify"), /story-floor/);
 });
 

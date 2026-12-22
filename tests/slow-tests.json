@@ -1,9 +1,11 @@
 {
-  "$comment": "The slow test tier (npm run test:slow): test files that take 10 seconds or more on their own, measured one file at a time (node --test, 4-core container, 2026-12-12). Everything else is the fast tier (npm test). See docs/testing.md to re-measure.",
+  "$comment": "The slow test tier (npm run test:slow): test files that take 10 seconds or more on their own, measured one file at a time (node --test, 4-core container, 2026-12-12; the card-trials shards and clearance re-measured 2026-12-22). The tier starts the longest first. Everything else is the fast tier (npm test). See docs/testing.md to re-measure.",
   "thresholdSeconds": 10,
   "measuredOn": "2026-12-12",
   "files": [
-    { "file": "tests/engine/card-trials.test.mjs", "seconds": 433 },
+    { "file": "tests/engine/card-trials-shard-1.test.mjs", "seconds": 144 },
+    { "file": "tests/engine/card-trials-shard-2.test.mjs", "seconds": 135 },
+    { "file": "tests/engine/card-trials-shard-3.test.mjs", "seconds": 135 },
     { "file": "tests/engine/boss-v3-balance.test.mjs", "seconds": 190 },
     { "file": "tests/career/receipt-archive.test.mjs", "seconds": 13 },
     { "file": "tests/today/daily-proof.test.mjs", "seconds": 12 },
@@ -13,7 +15,7 @@
     { "file": "tests/engine/sweep-2v2.test.mjs", "seconds": 83 },
     { "file": "tests/auto-play/play-out-sweep.test.mjs", "seconds": 30 },
     { "file": "tests/engine/sweep-brawl.test.mjs", "seconds": 63 },
-    { "file": "tests/career/clearance.test.mjs", "seconds": 37 },
+    { "file": "tests/career/clearance.test.mjs", "seconds": 196 },
     { "file": "tests/mat/auto-styles.test.mjs", "seconds": 30 },
     { "file": "tests/equivalence/ladder-auto-styles.test.mjs", "seconds": 25 },
     { "file": "tests/engine/engine-split-snapshot.test.mjs", "seconds": 25 },

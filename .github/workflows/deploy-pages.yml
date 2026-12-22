@@ -106,8 +106,8 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Verify canonical JSON, runtime, and production build
-        run: npm run verify
+      - name: Verify canonical JSON, runtime, the fast test tier, and production build (the slow tier is test-slow)
+        run: npm run verify:fast
         env:
           # Sign-in (docs/supabase-setup.md). Repository variables, not secrets: both values are public by design and
           # end up in the page. Absent by default, which leaves sign-in off and the site making no cloud requests.
@@ -198,6 +198,33 @@ jobs:
 
       - name: Run the shell check
         run: npm run shell:check
+
+  # The slow test tier (npm run test:slow, tests/slow-tests.json): long simulations and sweeps. Its own job beside verify,
+  # so verify (checks, the fast tier, the build) and the slow tier each fit their limit: run back to back in one job they
+  # took 11 to over 20 minutes a run and verify was cancelled at its limit. In deploy's needs, so a slow-tier failure still
+  # stops the deploy as it did inside verify. It runs on every pull request and every push to main.
+  test-slow:
+    needs: art-intake
+    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.art-intake.outputs.sha || '' }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run the slow test tier
+        run: npm run test:slow
 
   # Story Auto's real-engine floor (docs/decisions/story-auto-floor.md): every live chapter played on Auto on the real
   # engine against the package's floors (the ratchet), and the simulator's calibration checked for drift. About 7 min
@@ -299,7 +326,7 @@ jobs:
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [verify, accessibility, shell-check]
+    needs: [verify, test-slow, accessibility, shell-check]
     permissions:
       pages: write
       id-token: write

@@ -14,6 +14,8 @@ Cleanup wave 0h added three guardrails. They let the rest of the cleanup move co
 | `npm run test:slow` | the slow tier: long simulations and sweeps (`tests/slow-tests.json`) | before merging to `main`; `npm run verify` runs both |
 | `npm run test:all` | both tiers in one run | when you want everything at once |
 
+In CI the two tiers run in separate jobs beside each other (`.github/workflows/deploy-pages.yml`): `verify` runs `npm run verify:fast` (the checks, the fast tier and the build) and `test-slow` runs the slow tier. The deploy waits for both. Locally, `npm run verify` is `verify:fast` followed by the slow tier: everything the two jobs run.
+
 `scripts/check/run-tests.mjs` finds the test files itself:
 
 - **Where it looks.** `tests/*.test.mjs` plus `tests/<folder>/*.test.mjs`. The `fixtures` folder is skipped.
@@ -29,6 +31,7 @@ Tiers are decided by measured runtime, not by judgement:
 - **How it was measured.** Each file ran on its own with `node --experimental-strip-types --test <file>` in a 4-core container on 2026-12-12.
 - **The result.** The slow tier is 19 files and about 830 of the suite's roughly 1,080 CPU-seconds. `card-trials` alone is about 430 s.
 - **The fast tier.** It runs in about 1.5 minutes of wall time.
+- **Longest first, and the card trial in shards (2026-12-22).** `node --test` starts files in the order it is given, so the slow tier starts its longest files first (by `seconds` in `tests/slow-tests.json`). The card trial was one test file that played every wired card on one core, the tier's long pole. It is now three shard files, `tests/engine/card-trials-shard-<n>.test.mjs`, from `tests/helpers/card-trials.mjs`: the same cards on the same seeds, every card in exactly one shard, so the three play side by side. `card-trials.test.mjs` checks the split and stays in the fast tier.
 
 To re-measure, run `node scripts/check/run-tests.mjs measure`:
 
