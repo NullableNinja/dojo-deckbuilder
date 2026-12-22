@@ -169,9 +169,9 @@ jobs:
   # The app shell in a real browser (scripts/check/shell-check.mjs): aria-current on the bar, 44px controls, no sideways
   # scroll, the Desk and the Field Agent card's focus and Escape, PLAY never covered, at 320/390/820/1440 in light and
   # dark. Its own job, beside verify. In deploy's needs since it had three green runs on main (the lead's call, Dec 18),
-  # so a shell regression stops the deploy like a health rise does. It runs as two halves on separate runners, split by
-  # measured time (scripts/check/shell-check.mjs --part: the phone mat's standing card and idle hand, and everything
-  # else); the shell-check job below passes only when both did, so the required check keeps its one name.
+  # so a shell regression stops the deploy like a health rise does. It runs as three parts on separate runners, split by
+  # measured time (scripts/check/shell-check.mjs --part: pages, reach, stand); the shell-check job below passes only
+  # when all three did, so the required check keeps its one name.
   shell-check-part:
     needs: art-intake
     if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
@@ -180,7 +180,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [pages, mat]
+        part: [pages, reach, stand]
     name: shell-check (${{ matrix.part }})
     steps:
       - name: Check out repository
@@ -206,14 +206,14 @@ jobs:
       - name: Run the shell check (${{ matrix.part }})
         run: npm run shell:check -- --part ${{ matrix.part }}
 
-  # The one required check: both halves passed. Skipped when they were (art-intake stopped the run), like before.
+  # The one required check: every part passed. Skipped when they were (art-intake stopped the run), like before.
   shell-check:
     needs: shell-check-part
     if: ${{ always() && needs.shell-check-part.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Both halves of the shell check passed
+      - name: Every part of the shell check passed
         run: test "${{ needs.shell-check-part.result }}" = success
 
   # The slow test tier (npm run test:slow, tests/slow-tests.json): long simulations and sweeps. Its own job beside verify,

@@ -58,10 +58,11 @@ test("only a successful Pages deployment can automatically dispatch the read-onl
 
 test("the shell check runs in CI as its own job, reading only, and blocks the deploy", () => {
   const { text } = workflows.find(({ name }) => name === "deploy-pages.yml");
-  // Two halves on separate runners (both parts, never one dropped), and one job under the required name that passes
-  // only when both did.
+  // Its parts on separate runners (exactly the script's parts, never one dropped), and one job under the required name
+  // that passes only when every part did.
   const part = workflowJob(text, "shell-check-part");
-  assert.match(part, /part: \[pages, mat\]/);
+  const scriptParts = readFileSync(new URL("../../scripts/check/shell-check.mjs", import.meta.url), "utf8").match(/const PARTS = \[([^\]]+)\]/)[1].replaceAll('"', "");
+  assert.match(part, new RegExp(`part: \\[${scriptParts}\\]`));
   assert.match(part, /fail-fast: false/);
   assert.match(part, /npm run shell:check -- --part \$\{\{ matrix\.part \}\}/);
   assert.match(part, /playwright install --with-deps chromium/);

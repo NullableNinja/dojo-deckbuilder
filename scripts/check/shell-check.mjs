@@ -32,7 +32,7 @@
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
-//   npm run shell:check -- --part mat   (or pages: CI runs the two halves on separate runners, behind one shell-check)
+//   npm run shell:check -- --part reach   (or pages, stand: CI runs the three parts on separate runners, behind one shell-check)
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
@@ -54,13 +54,16 @@ const args = process.argv.slice(2);
 const flag = (name) => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : null; };
 
 /**
- * Which half runs. CI runs the two on separate runners (.github/workflows/deploy-pages.yml, shell-check-part), split
- * by measured time: "mat" is the phone mat's standing card and idle hand, "pages" everything else. No --part runs both.
+ * Which part runs. CI runs the three on separate runners (.github/workflows/deploy-pages.yml, shell-check-part), split
+ * by measured time (each about 8 minutes on a CI runner): "pages" is the shell's own pages and the phone screens;
+ * "reach" is what must stay in reach (the idle hand, controls clear of pinned docks, term chips); "stand" is the
+ * standing card, the live pop-up, page moves, the reels and first-visit cards. No --part runs all three.
  */
+const PARTS = ["pages", "reach", "stand"];
 const PART = flag("--part") ?? "all";
-if (!["all", "pages", "mat"].includes(PART)) throw new Error(`--part is pages or mat, not ${PART}`);
+if (PART !== "all" && !PARTS.includes(PART)) throw new Error(`--part is ${PARTS.join(", ")}, not ${PART}`);
 const runs = (part) => PART === "all" || PART === part;
-/** Runs one phase and prints how long it took, so the halves can be rebalanced from a CI log. */
+/** Runs one phase and prints how long it took, so the parts can be rebalanced from a CI log. */
 async function timed(name, phase) {
   const started = Date.now();
   const result = await phase();
@@ -304,32 +307,33 @@ try {
     console.log(`phase shell pages: ${Math.round((Date.now() - shellStarted) / 1000)} s`);
   }
   // A pinned dock never hides a focused control (A11Y-K1): scripts/check/pinned-docks.mjs.
-  if (runs("pages")) dockControls = await timed("pinned docks", () => checkPinnedDocks(browser, server.base, failures));
+  if (runs("reach")) dockControls = await timed("pinned docks", () => checkPinnedDocks(browser, server.base, failures));
   // The standing card never hides the hand (mat-clunky PR 1): scripts/check/mat-stand.mjs.
-  if (runs("mat")) stands = await timed("standing card", () => checkStandingCard(browser, server.base, failures));
+  if (runs("stand")) stands = await timed("standing card", () => checkStandingCard(browser, server.base, failures));
   // With nothing standing, every card of the hand is on screen and in reach: scripts/check/idle-hand.mjs.
-  if (runs("mat")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
+  if (runs("reach")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
   // A fixed phone screen keeps its action row on screen and the page still (scripts/check/phone-screens.mjs).
   if (runs("pages")) phoneScreens = await timed("phone screens", () => checkPhoneScreens(browser, server.base, failures));
   // A sheet opened over a bout playing in the live pop-up never shuts it out: scripts/check/live-bout-over-modal.mjs.
-  if (runs("pages")) liveBoutViews = await timed("live pop-up", () => checkLiveBoutOverModal(browser, server.base, failures));
+  if (runs("stand")) liveBoutViews = await timed("live pop-up", () => checkLiveBoutOverModal(browser, server.base, failures));
   // Term chips are 44px targets that cover nothing, and their notes keep focus: scripts/check/term-info-targets.mjs.
-  if (runs("pages")) termChips = await timed("term chips", () => checkTermInfoTargets(browser, server.base, failures));
+  if (runs("reach")) termChips = await timed("term chips", () => checkTermInfoTargets(browser, server.base, failures));
   // Moving between pages announces the new page once and strands no focus (A11Y-D25): scripts/check/route-moves.mjs.
-  if (runs("pages")) routeMoves = await timed("page moves", () => checkRouteMoves(browser, server.base, failures));
+  if (runs("stand")) routeMoves = await timed("page moves", () => checkRouteMoves(browser, server.base, failures));
   // A watched reel's payoff beat moves nothing on screen when it plays: scripts/check/reel-payoff-still.mjs.
-  if (runs("pages")) payoffReels = await timed("reel payoff", () => checkReelPayoffStill(browser, server.base, failures));
-  if (runs("pages")) reelWatches = await timed("reel watch", () => checkReelWatch(browser, server.base, failures));
-  if (runs("pages")) heroDismissals = await timed("first-visit cards", () => checkHeroDismiss(browser, server.base, failures));
+  if (runs("stand")) payoffReels = await timed("reel payoff", () => checkReelPayoffStill(browser, server.base, failures));
+  if (runs("stand")) reelWatches = await timed("reel watch", () => checkReelWatch(browser, server.base, failures));
+  if (runs("stand")) heroDismissals = await timed("first-visit cards", () => checkHeroDismiss(browser, server.base, failures));
 } finally {
   await browser.close();
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-// Each part reports only what it ran: a mat run that printed the pages' counts would claim checks it never made.
+// Each part reports only what it ran: a part that printed another's counts would claim checks it never made.
 const PART_COUNTS = {
-  pages: () => [`${SIZES.length * THEMES.length * PAGES.length} page views`, `${SIZES.length * THEMES.length} Desk and ID card openings`, "PLAY on top at 3 phone widths", `${dockControls} controls clear of pinned docks`, `${phoneScreens} phone screens whole`, `the live pop-up usable under a sheet in ${liveBoutViews} views`, `${termChips} term chips clear`, `${routeMoves} page moves announced once`, `${payoffReels} reel payoffs still`, `${reelWatches} watched Auto chain spoken briefly`, `${heroDismissals} first-visit cards set aside with focus kept`],
-  mat: () => [`${stands} standing cards clear of the hand`, `${idleHands} idle hands in reach`],
+  pages: () => [`${SIZES.length * THEMES.length * PAGES.length} page views`, `${SIZES.length * THEMES.length} Desk and ID card openings`, "PLAY on top at 3 phone widths", `${phoneScreens} phone screens whole`],
+  reach: () => [`${idleHands} idle hands in reach`, `${dockControls} controls clear of pinned docks`, `${termChips} term chips clear`],
+  stand: () => [`${stands} standing cards clear of the hand`, `the live pop-up usable under a sheet in ${liveBoutViews} views`, `${routeMoves} page moves announced once`, `${payoffReels} reel payoffs still`, `${reelWatches} watched Auto chain spoken briefly`, `${heroDismissals} first-visit cards set aside with focus kept`],
 };
 const ranCounts = Object.entries(PART_COUNTS).filter(([part]) => runs(part)).flatMap(([, counts]) => counts());
 console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${ranCounts.join(", ")}${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
