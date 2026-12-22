@@ -7,6 +7,7 @@ import { goldStarUse } from "../career/gold-star-words.ts";
 import { useOpensAt } from "../play/mode-link";
 import { receiptView, type RunEnv, type RunState } from "./story-view.ts";
 import { scrollPageTo } from "../ui/page-scroll";
+import "./story-receipt-phone.css";
 
 /**
  * `granted`: the Gold Stars the Saga paid when it filed this run (a replay of a cleared chapter pays none); null shows
