@@ -90,15 +90,15 @@
       "count": 2,
       "opponents": [
         "DDB-CHR-CORE-033",
-        "DDB-CHR-CORE-012"
+        "DDB-CHR-CORE-037"
       ],
       "difficulty": "student",
-      "opponentHp": 12
+      "opponentHp": 11
     },
     "elite": {
       "opponentId": "DDB-CHR-CORE-005",
       "difficulty": "student",
-      "opponentHp": 15
+      "opponentHp": 12
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-001",
@@ -110,7 +110,7 @@
     },
     "carbons": [
       "DDB-CHR-CORE-033",
-      "DDB-CHR-CORE-012"
+      "DDB-CHR-CORE-037"
     ]
   },
   "events": {

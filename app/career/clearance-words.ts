@@ -80,13 +80,13 @@ export function clearanceSplitWords(payroll: Pick<Payroll, "merit" | "counted" |
 
 /**
  * The level meter's note for a career with Spare Merit: "+1,240 Spare Merit: yours to spend, not counted toward your
- * level." `short` (the compact meter on Home and the Field Agent menu): "+1,240 Spare Merit, not counted toward level".
+ * level." `short` (the compact meter on Home and the Field Agent menu): "+1,240 Spare Merit, not counted toward your level".
  */
 export function meritOnlyNote(state: Pick<CareerState, "meritOnly"> | null, short = false) {
   const meritOnly = state?.meritOnly ?? 0;
   if (meritOnly <= 0) return null;
   const amount = `+${meritOnly.toLocaleString("en-US")} ${SPARE}`;
-  return short ? `${amount}, not counted toward level` : `${amount}: yours to spend, not counted toward your level.`;
+  return short ? `${amount}, not counted toward your level` : `${amount}: yours to spend, not counted toward your level.`;
 }
 
 /** A source's share in a sentence: "Sparring reports count 10% toward your level; the rest is Spare Merit." */

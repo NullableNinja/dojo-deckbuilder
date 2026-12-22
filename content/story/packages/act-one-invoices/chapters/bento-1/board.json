@@ -78,8 +78,7 @@
       "x": 17.16,
       "y": 8.82,
       "bout": {
-        "opponentId": "DDB-CHR-CORE-014",
-        "opponentHp": 9
+        "opponentId": "DDB-CHR-CORE-014"
       },
       "label": "Gramma inspects the soup"
     },

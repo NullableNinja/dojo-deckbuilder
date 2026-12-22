@@ -11,7 +11,11 @@ import { NOT_NOW, handReasons, marketWhy, stateSpeech, whyChip, whySentence } fr
 import { WHY_NOT_KINDS } from "../../engine/why-not.mjs";
 import { CARD_FACES, CARD_PRINTS, faceIdOf, faceRequirement, faceUnlocked, migrateFaceRecord, parseFaceRecord, printOf, wornFace } from "../../app/cards/card-style-rules.ts";
 import { recordSpec } from "../../app/platform/save-manifest.ts";
-import { softBreak } from "../../app/cards/card-name-breaks.ts";
+import { narrowFaceSoftBreak, softBreak } from "../../app/cards/card-name-breaks.ts";
+import ts from "typescript";
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { importTranspiled } from "../helpers/import-transpiled.mjs";
 import { tableMatSource, phoneMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -294,6 +298,60 @@ test("long names break where they read, and the name itself never changes", () =
   assert.equal(softBreak("Chestplate"), `Chest${shy}plate`, "never between a pair that opens a syllable (pl)");
   assert.equal(softBreak("Side Kick"), "Side Kick", "short words are left alone");
   for (const card of cards) assert.equal(softBreak(card.name).replaceAll(shy, ""), card.name);
+});
+
+test("on the narrowest faces eight-letter words break where they read too: Foot-work, not Footwo-rk", () => {
+  const shy = "\u00ad";
+  assert.equal(narrowFaceSoftBreak("Footwork Drill"), `Foot${shy}work Drill`, "a compound breaks between its words");
+  assert.equal(narrowFaceSoftBreak("Overtime Open-Palm"), `Over${shy}time Open-Palm`);
+  assert.equal(narrowFaceSoftBreak("Persistent Knocking Stance"), `Per${shy}sistent Knock${shy}ing Stance`, "before -ing when no syllable opens near the middle");
+  assert.equal(narrowFaceSoftBreak("Discount Dim Mak"), `Dis${shy}count Dim Mak`, "after a prefix when no syllable opens near the middle");
+  assert.equal(narrowFaceSoftBreak("Keychain Kubotan"), `Key${shy}chain Kubotan`, "before a pair that opens the next syllable (ch)");
+  assert.equal(narrowFaceSoftBreak("Lunchbox Breathing"), `Lunch${shy}box Breath${shy}ing`);
+  assert.equal(narrowFaceSoftBreak("Kick-Jam Doorstop"), `Kick-Jam Door${shy}stop`, "each part of a hyphenated name is its own word");
+  assert.equal(narrowFaceSoftBreak("Weighted Vest"), `Weigh${shy}ted Vest`);
+  assert.equal(narrowFaceSoftBreak("Toaster Uppercut"), `Toaster Upper${shy}cut`, "seven letters and fewer are left alone");
+  assert.equal(narrowFaceSoftBreak("Suspended Desk Pendulum"), `Suspen${shy}ded Desk Pendu${shy}lum`);
+  for (const card of cards) {
+    for (const part of narrowFaceSoftBreak(card.name).split(/[^A-Za-z\u00ad]+/)) {
+      const pieces = part.split(shy);
+      if (part.replaceAll(shy, "").length < 8) assert.equal(pieces.length, 1, `${card.name}: "${part}" stays whole`);
+      else assert.ok(pieces.length === 2 && pieces.every((piece) => piece.length >= 3), `${card.name}: "${part}" breaks once, three letters a side`);
+    }
+  }
+});
+
+test("an eight-letter word's break shows only on faces under 90 px, where balance cannot misuse it", () => {
+  const shy = "\u00ad";
+  assert.equal(softBreak("Sparring Headgear"), "Sparring Headgear", "wider faces keep eight-letter words whole");
+  assert.equal(narrowFaceSoftBreak("Sparring Headgear"), `Spar${shy}ring Head${shy}gear`);
+  assert.equal(softBreak("Lunchbox Breathing"), `Lunchbox Brea${shy}thing`, "nine letters and up break on every face, by the syllable rules alone");
+  const css = read("app/cards/card-face.css");
+  assert.match(css, /\.pf-name-narrow \{ display: none; \}/);
+  assert.match(css, /@container \(width < 90px\) \{\s*\.pf-name-wide \{ display: none; \}\s*\.pf-name-narrow \{ display: inline; \}\s*\}/);
+  for (const face of ["card-face-standard.tsx", "card-face-two-faces.tsx", "character-card.tsx"]) assert.match(read(`app/cards/${face}`), /<CardNameHeading name=/, `${face} prints its name through CardNameHeading`);
+});
+
+/** CardNameHeading as plain JS (JSX compiled), its card-name-breaks import pointed at the source file. */
+async function loadNameHeading() {
+  const source = read("app/cards/card-name-heading.tsx").replace('"./card-name-breaks.ts"', JSON.stringify(new URL("../../app/cards/card-name-breaks.ts", import.meta.url).href));
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+  return importTranspiled("card-name-heading-test", "card-name-heading", outputText);
+}
+
+test("a face's name heading is read once, as the plain name: no soft hyphen, the second copy display: none", async () => {
+  const { CardNameHeading } = await loadNameHeading();
+  const heading = (name) => renderToStaticMarkup(h(CardNameHeading, { name, className: "sf-name", long: false }));
+  for (const name of ["Footwork Drill", "Boardroom Paper Katana", "Side Kick"]) {
+    assert.match(heading(name), new RegExp(`^<h3 class="sf-name" aria-label="${name}">`), `${name}: named by the plain name, not by text with soft hyphens`);
+  }
+  assert.equal(heading("Footwork Drill"), `<h3 class="sf-name" aria-label="Footwork Drill"><span class="pf-name-wide">Footwork Drill</span><span class="pf-name-narrow">Foot\u00adwork Drill</span></h3>`);
+  assert.equal(heading("Side Kick"), `<h3 class="sf-name" aria-label="Side Kick">Side Kick</h3>`, "a name with no eight-letter word is printed once");
+  // display: none takes the copy out of the accessibility tree; a visually hidden copy (clipped, 1 px) would still be read.
+  const rules = read("app/cards/card-face.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const copy of ["pf-name-wide", "pf-name-narrow"]) {
+    for (const rule of rules.match(new RegExp(`[^{}]*\\.${copy}[^{]*\\{[^}]*\\}`, "g")) ?? []) assert.match(rule, /\{ display: (none|inline); \}/, `${copy} is shown or display: none, nothing else: ${rule.trim()}`);
+  }
 });
 
 test("a Library tile's notes sit under the card, never over its effect line", () => {

@@ -13,21 +13,26 @@ Story on Auto must not punish the player. Every live chapter's bouts are held to
 
 ## AF-1. Bento's case (bento-1)
 
-| Bout | Before | After |
-|---|---|---|
-| Boss, Parry | 56% (min 13%) | 89% (n=20, min 50%) |
-| Elite, Karen | 52% | 75% |
-| Fights | Broski 66%, Gramma (pinned) 53%, CORE-029 69% | Steve 95%, Broski 82%, Gramma 81%: average 86% |
-| Carbons | 94% / 75% | 100% / 94% |
-| Chapters won | 11 of 14 | 20 of 20 |
+Measured with the Auto floor check's own runs (`npm run story:auto-floor`: seeds 1–14, `scripts/story/auto-floor.mjs`).
 
-- **Roster.** CORE-029 (a 71% match for Bento at a fresh run) is replaced by Steve (88%). Steve is already in the case's story, at Parry's falling class. Broski stays.
+| Bout | Before (Economy's audit) | After |
+|---|---|---|
+| Boss, Parry | 43% | 86% |
+| Elite, Karen | 43% | 72% |
+| Fights (average) | Broski 65%, Gramma (pinned t10) 48%, CORE-029 65% | 87%: Steve 92%, the squirrels 90%, Gramma 82% |
+| Carbons | 94% | 100% |
+| Chapters won | 11 of 14 (fewer in Economy's audit) | 14 of 14 |
+
+- **Roster.** CORE-029 and Broski are replaced by Steve and the squirrels in the fights and Carbons. Against Bento at a fresh run they read 88% and 96%, against 71% and 83%. Steve is already in the case's story.
 - **HP.**
-  - Fights and Carbons: `opponentHp` 12.
-  - Gramma's pinned soup inspection (t10): `opponentHp` 9. She stays pinned, as the board's label says she is there.
-  - Karen: 15.
+  - Fights and Carbons: `opponentHp` 11.
+  - Karen: 12.
   - Parry: 16. He is the boss in the case's scenes, so he is tuned by HP.
-- **The goal.** The board goal is unchanged on the simulator: 49%.
+- **The known list.** Five cells came off: boss mean, elite mean, fight mean, Broski's per-bout floor and CORE-029's per-bout floor. One stays: **Gramma's pinned soup inspection**, at a 63–50% worst bout when Bento reaches her hurt.
+  - She stays pinned, because the board's label names her.
+  - A pinned tile's own `opponentHp` is not read: the engine takes a fight's HP from `bouts.fights`. So her cell can only move with the whole roster's HP.
+- **The goal.** The board goal is unchanged on the simulator.
+
 
 ## AF-2. Act II's key line: Davey, C-07, the Rebooter and Clip (ch-040-1, ch-007-1, ch-036-1, ch-026-1)
 
@@ -49,3 +54,5 @@ Measured on the real engine over 14 Auto runs (20 for the Rebooter's), at each b
 | Clip (ch-026-1) | 86% → **94%** | 79% → **77%** | Bobby 67%, squirrels 88% → Steve **94%**, squirrels **94%** | 74/96% → **88/98%** | 14 → **14** of 14 |
 
 The board goals on the simulator stay in the 22–58% band: Davey 47%, C-07 53%, the Rebooter 54%, Clip 37%.
+
+On the Auto floor check's own runs (seeds 1–14), all four pass every floor and every run is won (56 of 56). The lowest cells are C-07's boss at 86%, the Rebooter's boss at 85%, the Rebooter's elite Davey at 79%, and Clip's Carbon Steve at 91%. Their known cells came off the list.
