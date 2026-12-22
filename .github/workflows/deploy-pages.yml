@@ -169,12 +169,19 @@ jobs:
   # The app shell in a real browser (scripts/check/shell-check.mjs): aria-current on the bar, 44px controls, no sideways
   # scroll, the Desk and the Field Agent card's focus and Escape, PLAY never covered, at 320/390/820/1440 in light and
   # dark. Its own job, beside verify. In deploy's needs since it had three green runs on main (the lead's call, Dec 18),
-  # so a shell regression stops the deploy like a health rise does.
-  shell-check:
+  # so a shell regression stops the deploy like a health rise does. It runs as two halves on separate runners, split by
+  # measured time (scripts/check/shell-check.mjs --part: the phone mat's standing card and idle hand, and everything
+  # else); the shell-check job below passes only when both did, so the required check keeps its one name.
+  shell-check-part:
     needs: art-intake
     if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [pages, mat]
+    name: shell-check (${{ matrix.part }})
     steps:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -196,8 +203,18 @@ jobs:
       - name: Build the site
         run: npx --no-install vite build
 
-      - name: Run the shell check
-        run: npm run shell:check
+      - name: Run the shell check (${{ matrix.part }})
+        run: npm run shell:check -- --part ${{ matrix.part }}
+
+  # The one required check: both halves passed. Skipped when they were (art-intake stopped the run), like before.
+  shell-check:
+    needs: shell-check-part
+    if: ${{ always() && needs.shell-check-part.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Both halves of the shell check passed
+        run: test "${{ needs.shell-check-part.result }}" = success
 
   # Story Auto's real-engine floor (docs/decisions/story-auto-floor.md): every live chapter played on Auto on the real
   # engine against the package's floors (the ratchet), and the simulator's calibration checked for drift. About 7 min

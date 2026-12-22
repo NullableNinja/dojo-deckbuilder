@@ -72,5 +72,5 @@ test("shell:check keeps every phone screen whole", () => {
   assert.match(check, /if \(!fit\.flow && fit\.pageScroll > 8\)/);
   assert.match(check, /if \(!fit\.flow\) roomBelow\.record\(/, "a fixed screen stretches with the phone: the same room above the bar at every size");
   assert.match(check, /if \(fit\.noAction\) \{ if \(!fit\.reachesEnd\) failures\.push/, "a screen with no action row is checked for its scroll");
-  assert.match(read("scripts/check/shell-check.mjs"), /phoneScreens = await checkPhoneScreens\(browser, server\.base, failures\);/);
+  assert.match(read("scripts/check/shell-check.mjs"), /if \(runs\("pages"\)\) phoneScreens = await timed\("phone screens", \(\) => checkPhoneScreens\(browser, server\.base, failures\)\);/);
 });

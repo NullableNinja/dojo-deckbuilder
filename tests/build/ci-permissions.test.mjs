@@ -58,9 +58,18 @@ test("only a successful Pages deployment can automatically dispatch the read-onl
 
 test("the shell check runs in CI as its own job, reading only, and blocks the deploy", () => {
   const { text } = workflows.find(({ name }) => name === "deploy-pages.yml");
+  // Two halves on separate runners (both parts, never one dropped), and one job under the required name that passes
+  // only when both did.
+  const part = jobBlock(text, "shell-check-part");
+  assert.match(part, /part: \[pages, mat\]/);
+  assert.match(part, /fail-fast: false/);
+  assert.match(part, /npm run shell:check -- --part \$\{\{ matrix\.part \}\}/);
+  assert.match(part, /playwright install --with-deps chromium/);
+  assert.doesNotMatch(part, /:\s*write/);
   const job = jobBlock(text, "shell-check");
-  assert.match(job, /npm run shell:check/);
-  assert.match(job, /playwright install --with-deps chromium/);
+  assert.match(job, /needs: shell-check-part/);
+  assert.match(job, /if: \$\{\{ always\(\) && needs\.shell-check-part\.result != 'skipped' \}\}/);
+  assert.match(job, /test "\$\{\{ needs\.shell-check-part\.result \}\}" = success/);
   assert.doesNotMatch(job, /:\s*write/);
   // Blocking since it had three green runs on main (the lead, Dec 18): a shell regression stops the deploy.
   assert.match(jobBlock(text, "deploy"), /needs: \[[^\]]*\bshell-check\b[^\]]*\]/);
