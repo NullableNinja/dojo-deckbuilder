@@ -19,7 +19,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Entry. The register says four members joined on Monday. Three squirrels share one gi. I counted twice.",
+          "text": "Entry. The register says four members joined on Monday. Three squirrels share one gi. The Agent is to count them.",
           "id": "o1",
           "onstage": []
         },
@@ -109,13 +109,13 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-037",
-          "text": "Minutes: The register counts a member by uniform. One gi, one member. Then it counted us as well. Bottom: That's four.",
+          "text": "Minutes: Four lines on the register. Three of us. Bottom: I've counted my tail twice. Chairnut: I move that we are three.",
           "id": "m1"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-037",
-          "text": "Chairnut: I move that we are three. Bottom: Seconded. Minutes: Carried. Now somebody tell the register.",
+          "text": "Bottom: Seconded. Minutes: Carried. Now somebody tell the register.",
           "id": "m2"
         },
         {
@@ -199,7 +199,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-037",
-          "text": "Minutes: Three names in ink. Bottom: And mine isn't under Transport.",
+          "text": "Minutes: Three names in ink. Bottom: And mine isn't under Transferable.",
           "id": "w1"
         },
         {
@@ -212,15 +212,15 @@
           "backdrop": "night-shift-reception-kiosk"
         },
         {
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "The fourth count, explained: the register counts a member by uniform, as the old notice did. It counted the gi, then the three of them.",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-037",
+          "text": "Minutes, from the minutes: On paper the old Dojo charged membership by uniform, so the gi was counted as a member, then the three of us.",
           "id": "w3"
         },
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Count reconciled. Three squirrels and one gi. The gi has declined to answer.",
+          "text": "Your count: three squirrels and one gi. The gi has declined to answer.",
           "id": "w4"
         },
         {
@@ -257,7 +257,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-014",
-          "text": "Three names, one team. I'll fall with any of you. Not with the coat hook.",
+          "text": "Three names, one team. I'll fall with any of you. Not with the gi.",
           "id": "w7"
         }
       ]
