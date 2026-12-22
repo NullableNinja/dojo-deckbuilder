@@ -11,6 +11,7 @@
 //   - with motion on (390, light), the dock neither rides the card's opening animation nor blinks as it moves, and a new
 //     bout moving into the pop-up afterwards gets its slide-in back.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
+import { REPRINT_NOTE_READ } from "../probes/shots.mjs";
 import { newMatSession } from "../../app/mat/mat-session.ts";
 import { handToAuto } from "../../app/mat/auto-battle-controls.ts";
 import { LIVE_BOUT_EVENT } from "../../app/mat/auto-finished.ts";
@@ -43,7 +44,11 @@ function popupState() {
     inDock: Boolean(document.activeElement?.closest(".live-dock")), inCard: Boolean(document.activeElement?.closest("#agent-card")) };
 }
 
-/** Closes whatever notice opened on arrival (a reprint sheet, a first-visit note), so the sheet under test is the one. */
+/**
+ * Closes whatever notice is open on arrival (a first-visit note), so the sheet under test is the one. The reprint sheet
+ * is marked read before the page loads instead: it opens a moment after arrival, at no fixed time, so a check made on
+ * arrival can miss it and a later click lands on it (the flaky "locator.click: Timeout 30000ms exceeded").
+ */
 async function closeArrivalNotices(page) {
   for (let tries = 0; tries < 4 && (await page.evaluate(popupState)).modal; tries += 1) {
     await page.evaluate(() => [...document.querySelectorAll("dialog")].find((dialog) => dialog.matches(":modal"))?.querySelector("button")?.focus());
@@ -55,7 +60,7 @@ async function closeArrivalNotices(page) {
 /** A page with a bout playing in the open pop-up (expanded), arrival notices closed. */
 async function openWithBout(browser, base, hash, { width, height, theme, motion = "reduce" }) {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: width < 600, hasTouch: width < 600, reducedMotion: motion, serviceWorkers: "block" });
-  await context.addInitScript((entries) => { for (const { key, value } of entries) localStorage.setItem(key, value); }, [...saveEntries(veteranSave()), playingInPopup()]);
+  await context.addInitScript((entries) => { for (const { key, value } of entries) localStorage.setItem(key, value); }, [...saveEntries(veteranSave()), REPRINT_NOTE_READ, playingInPopup()]);
   const page = await context.newPage();
   await page.goto(`${base}${hash}`);
   await page.waitForSelector(".live-dock", { timeout: 20_000 });
@@ -109,8 +114,9 @@ async function checkUnderInspector(page, where, failures) {
 
 /** With motion on: watch the dock's anchored corner and its opacity for each frame while the ID card opens. */
 async function checkMotion(page, where, failures) {
-  // The pop-up's own entrance (its first showing, or the chip just opened) plays out before the watch starts.
-  await page.evaluate(() => Promise.all(document.querySelector(".live-dock").getAnimations({ subtree: true }).map((animation) => animation.finished)));
+  // The pop-up's own entrance (its first showing, or the chip just opened) plays out before the watch starts. One cut
+  // short (the dock re-rendered mid-entrance) has ended too: its `finished` rejects with an AbortError, so wait on both.
+  await page.evaluate(() => Promise.allSettled(document.querySelector(".live-dock").getAnimations({ subtree: true }).map((animation) => animation.finished)));
   const watch = page.evaluate((ms) => new Promise((resolve) => {
     const samples = []; const end = performance.now() + ms;
     const step = () => {

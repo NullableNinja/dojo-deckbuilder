@@ -39,7 +39,8 @@ test("a lost bout says what HP you carry on with", () => {
 });
 
 test("Merit and Petty Cash say what they do", () => {
-  assert.match(manualEntry("merit").gist, /raise your Clearance Level and fill your Petty Cash/);
+  assert.match(manualEntry("merit").gist, /^Raises your Clearance Level; almost every finished match pays it$/);
+  assert.match(manualEntry("petty-cash").gist, /^Spending money: every Merit you earn adds one, Spare Merit included$/, "NM-6: the two side by side never read as a mismatch");
   assert.match(manualEntry("petty-cash").meaning, /so it can read more than the Merit on your level bar/);
 });
 

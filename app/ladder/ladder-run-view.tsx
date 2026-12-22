@@ -29,13 +29,13 @@ const WATCH_KEY = saveKey("paper-fu-field-test-watch");
 const readWatch = () => { try { return saveStorage.getItem(WATCH_KEY) !== "off"; } catch { /* storage blocked or the record unreadable: use the fallback */ return true; } };
 const writeWatch = (on: boolean) => { try { saveStorage.setItem(WATCH_KEY, on ? "on" : "off"); } catch { /* a per-browser convenience only */ } };
 
-/** The run's kit. On a phone it folds under one line (HP, rerolls, Spare Uniform, Petty Cash), so the stop's choice
+/** The run's kit. On a phone it folds under one line (HP, rerolls, Spare Uniform, Per Diem), so the stop's choice
  * keeps the first screen (docs/cleanup/plan.md §2.1 #1). */
 function FoldedKit({ run, compact }: { run: FieldRun; compact: boolean }) {
   if (!compact) return <Kit run={run} />;
   const spares = run.spares ?? 0;
   return <details className="field-kit-fold">
-    <summary><span>Your kit</span> <small>{run.hp}/{run.maxHp} HP · {rerollsLeft(run)} reroll{rerollsLeft(run) === 1 ? "" : "s"} · {spares} Spare Uniform{spares === 1 ? "" : "s"} · {pettyCash(run)} Petty Cash</small></summary>
+    <summary><span>Your kit</span> <small>{run.hp}/{run.maxHp} HP · {rerollsLeft(run)} reroll{rerollsLeft(run) === 1 ? "" : "s"} · {spares} Spare Uniform{spares === 1 ? "" : "s"} · {pettyCash(run)} Per Diem</small></summary>
     <Kit run={run} />
   </details>;
 }
@@ -43,7 +43,7 @@ function FoldedKit({ run, compact }: { run: FieldRun; compact: boolean }) {
 function Kit({ run }: { run: FieldRun }) {
   const forge = run.forge?.specs.length ? [{ term: "Forge Five", text: `Forge Five on this run: ${run.forge.specs.length} (${run.forge.specs.map((spec) => spec.name).join(", ")}), in every bout's Market` }] : [];
   const references = (run.references ?? 0) > 0 ? [{ term: "References", text: `+${run.references} Max HP from fighters who vouched for you` }] : [];
-  const cash = [{ term: "Petty Cash", text: <><CashChip amount={pettyCash(run)} /> <small className="field-kit-note">won fights pay it; the half floors' merchants take it</small></> }];
+  const cash = [{ term: "Per Diem", text: <><CashChip amount={pettyCash(run)} /> <small className="field-kit-note">won fights pay it; the half floors' merchants take it</small></> }];
   return <><RunKitPanel kit={run} fighterName={BY_ID.get(run.fighterId)?.name ?? ""} portrait={portrait(run.fighterId)} rerolls={rerollsLeft(run)} rerollText="swap all three finds at a stop for new ones" rows={[...cash, ...forge, ...references]} nameOf={cardName} />
     <details className="field-briefing-compact"><summary>First day rules</summary><p>{floorCopy(0)?.briefing}</p></details>
   </>;

@@ -1,10 +1,9 @@
 {
   "id": "ch-031-1",
-  "title": "Three Bodies, One Membership",
-  "source": "classic",
+  "title": "I Am Not the Equipment",
   "livingDojoNode": "031-chapter-1",
   "canonId": "ch-031-1",
-  "location": "canteen-tray-return-conveyor",
+  "location": "night-shift-reception-kiosk",
   "titleCard": "campaigns/031/031-chapter-1",
   "board": {
     "topology": "ring-wings",
@@ -13,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Collect 3 witness statements for the headcount",
+    "label": "Gather three practice slips from students who asked Bobby first",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "A hazard in the entrance queue",
+        "label": "Someone hangs a coat on Bobby",
         "effects": [
           {
             "kind": "board.plant",
@@ -57,7 +56,7 @@
   "storyStops": [
     {
       "scene": "ch-031-1.open",
-      "opensOnLap": 1
+      "atStart": true
     },
     {
       "scene": "ch-031-1.mid",
@@ -72,33 +71,34 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-040",
-        "DDB-CHR-CORE-007"
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-033"
       ],
       "difficulty": "student"
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-012",
+      "opponentId": "DDB-CHR-CORE-023",
       "difficultySteps": 1
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-037",
+      "opponentId": "DDB-CHR-CORE-005",
       "difficulty": "student",
       "scene": "ch-031-1.vs",
       "onWin": "ch-031-1.won",
       "onLoss": "ch-031-1.lost"
     },
     "carbons": [
-      "DDB-CHR-CORE-040",
-      "DDB-CHR-CORE-007"
+      "DDB-CHR-CORE-006",
+      "DDB-CHR-CORE-033"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "II",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +106,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +114,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-031-1",
-      "title": "One Line on the Card",
-      "text": "One uniform was easy to count. Bobby was still waiting for somebody to say whom he should certify."
+      "title": "Two Bills for the Door",
+      "text": "Two bills for one sentry: a student's, and a training bag's. I filed both, the student one on top, and left room for his answer."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "031-chapter-1",
+    "031-chapter-2",
+    "031-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-031-1.pre-boss",
+    "label": "Karen asks Bobby what makes a bout stop"
+  }
 }

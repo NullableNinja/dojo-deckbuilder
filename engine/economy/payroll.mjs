@@ -306,7 +306,7 @@ export function applyMatchResult(e, state, receipt) {
   // Effort: longer modes and special events pay more (packs.json effortMeritMultiplier, eventMeritMultipliers), as
   // their own line, on top of the result's own Merit. Never below 1, so nothing pays less than Quick Duel.
   // A table without bonuses (auto-battles: the computer played your seat) pays the result alone.
-  // A match played wholly without its player pays the same way, whatever table it names: no bonuses, Merit only.
+  // A match played wholly without its player pays the same way, whatever table it names: no bonuses, only Merit.
   const extras = tableEntry(receipt.table).bonuses !== false && !unattended;
   const effort = extras ? Math.max(1, mode.effortMeritMultiplier ?? 1) * Math.max(1, earn.eventMeritMultipliers?.[receipt.event] ?? 1) : 1;
   const autoShare = autoPlayShare(receipt.control, { asHand: autoPaysAsHand(e, receipt.event) }), attended = effortAttendance(e, autoShare);
@@ -444,7 +444,7 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
  * A sheet of offline sparring reports (docs/proposals/progression-plan.md §3.2, engine/economy/away.mjs), filed once as
  * `away:<sheetId>`. Each report pays its result at the auto-battle table's rate and difficulty, with no bonuses, and
  * the sheet is charged to the Timesheet's "offline" source, so time away never pays past that source's share of the
- * day. Merit only: no Booster Tickets, Ticket Stubs, card stamps, streak or match record. `perReport` spreads what was
+ * day. Only Merit: no Booster Tickets, Ticket Stubs, card stamps, streak or match record. `perReport` spreads what was
  * paid over the reports in proportion to what each earned (largest remainder), for the "While you were out" sheet.
  */
 export function applySparringSheet(e, state, { sheetId, reports, difficulty = "certified", day = null, at = null }) {

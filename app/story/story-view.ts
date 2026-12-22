@@ -3,7 +3,7 @@
 // decision the engine is waiting on, and asks the engine itself where a die would land (by stepping a copy of the run:
 // `step` is pure), so nothing here prices, scores or moves anything. It never branches on a story, chapter or fighter id.
 import { COUNTED_GOALS, GOAL_NOTES, GOAL_WORDS, type GoalRole } from "./story-goal-words.ts";
-import { bossPreview, choiceBlockedReason, describe, legalActions, runReceipt, step } from "../../engine/story/chapter-run.mjs";
+import { bossPreview, choiceBlockedReason, describe, legalActions, reachableBouts, runReceipt, step } from "../../engine/story/chapter-run.mjs";
 import { companionsOf } from "../../engine/story/dice.mjs";
 import { gambleShares } from "../../engine/story/events.mjs";
 import { sceneTree } from "../../engine/story/scenes.mjs";
@@ -11,6 +11,7 @@ import { conditionMet } from "../../engine/story/conditions.mjs";
 import { runFacts } from "../../engine/story/run-state.mjs";
 import { resolveSpeaker } from "../../engine/story/package.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
+import type { BoutToPlay } from "./story-bout-play.ts";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type RunEnv = { pkg: any; catalog: unknown };
@@ -217,7 +218,7 @@ export type Decision =
   /** `intro`: the perspective switch a hand-off opens the chapter with. */
   | { kind: "scene"; scene: string; vs: boolean; halt: boolean; intro: boolean; outcome?: "won" | "lost" }
   | { kind: "bout"; bout: any }
-  /** `more`: level-ups queued behind this one (a big XP gain can cross two thresholds at once). */
+  /** `more`: tier-ups queued behind this one (a big XP gain can cross two thresholds at once). */
   | { kind: "levelUp"; pending: any; options: ListedOption[]; more: number }
   | { kind: "choice"; pending: any; options: ListedOption[] };
 
@@ -412,7 +413,7 @@ export function logNotes(log: LogEntry[], env?: RunEnv): string[] {
     else if (entry.kind === "receipts" && amount) notes.push(`${signed(amount)} Receipts`);
     else if (entry.kind === "hp" && amount) notes.push(`${signed(amount)} HP`);
     else if (entry.kind === "maxHp" && amount) notes.push(`${signed(amount)} max HP`);
-    else if (entry.kind === "levelUp") notes.push(`Level ${entry.level}!`);
+    else if (entry.kind === "levelUp") notes.push(`Tier ${entry.level}!`);
     else if (entry.kind === "lap") notes.push(`Lap ${Number(entry.lapsDone) + 1} begins`);
     else if (entry.kind === "mutation") notes.push(String(entry.label));
     else if (entry.kind === "reveal" && Array.isArray(entry.tiles) && entry.tiles.length) notes.push(`Default route ahead: ${entry.tiles.map((tile) => spaceName(tile.kind)).join(", ")}`);
@@ -431,10 +432,10 @@ export function logNotes(log: LogEntry[], env?: RunEnv): string[] {
   return notes;
 }
 
-// ---------- Boss odds on a level-up, and what a bout pays (asked of the engine) ----------
+// ---------- Boss odds on a tier-up, and what a bout pays (asked of the engine) ----------
 
 /**
- * The boss bout as it stands now and as it would stand after each option of a level-up (framework S7, SM2-235): the
+ * The boss bout as it stands now and as it would stand after each option of a tier-up (framework S7, SM2-235): the
  * engine plays each pick on a copy of the run (`step` is pure) and deals the boss preview from it. The odds worker
  * measures each setup; null for an option the engine refuses (or a reroll of the offer).
  */
@@ -444,6 +445,14 @@ export function levelUpPreviews(env: RunEnv, state: RunState, options: { option:
     try { return bossPreview(env, (step(env, state, { type: "choose", option: index }) as { state: RunState }).state); } catch (error) { softFailure("saga-boss-preview", error); return null; }
   });
   return { before: bossPreview(env, state), after };
+}
+
+/**
+ * The bouts worth measuring while a throw waits to be kept: every bout the throw can lead to (likeliest first), then
+ * the boss as it stands, which a level-up's odds start from.
+ */
+export function boutsAhead(env: RunEnv, state: RunState): BoutToPlay[] {
+  return [...reachableBouts(env, state), bossPreview(env, state)].filter(Boolean) as BoutToPlay[];
 }
 
 export type BoutPay = { fight: string; watch: string; quick: string | null };

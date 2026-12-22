@@ -165,12 +165,12 @@ export function walletOfLedger(ledger, ...wallets) {
   return Object.fromEntries(currenciesOf(...wallets, balance).map((currency) => [currency, Math.max(0, balance[currency] ?? 0)]));
 }
 
-/** Every Merit a career has been paid: what counted toward its level plus Merit only. Petty Cash reads this. */
+/** Every Merit a career has been paid: what counted toward its level plus Spare Merit. Petty Cash reads this. */
 export function lifetimeMerit(state) {
   return (state ? state.merit + (Number(state.meritOnly) || 0) : 0);
 }
 
-/** A payroll's totals: Merit paid, the part of it counted toward the level, Merit only, tickets and stubs. */
+/** A payroll's totals: Merit paid, the part of it counted toward the level, Spare Merit, tickets and stubs. */
 export function tally(lines) {
   const sum = (key) => lines.reduce((total, line) => total + (line[key] ?? 0), 0);
   const merit = sum("merit");
@@ -180,7 +180,7 @@ export function tally(lines) {
 
 /**
  * The one place a career is credited Merit (every payroll, and Booster Tickets that turn into Merit once the collection
- * is complete). `counted` moves the Clearance Level; `meritOnly`, when given, is kept as Merit only (lifetime Merit,
+ * is complete). `counted` moves the Clearance Level; `meritOnly`, when given, is kept as Spare Merit (lifetime Merit,
  * Petty Cash). Returns the career fields to write.
  */
 export function creditMerit(state, { counted, meritOnly }) {

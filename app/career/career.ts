@@ -148,7 +148,7 @@ export type Payroll = {
   reason: "unlock-everything" | "open-dojo" | "too-short" | "already-paid" | "no-career" | "forge" | "off-the-clock" | "rule-off" | null;
   lines: PayrollLine[];
   merit: number; tickets: number; stubs: number;
-  /** Of `merit`, what counted toward the Clearance Level and what was filed as Merit only (absent: all of it counted). */
+  /** Of `merit`, what counted toward the Clearance Level and what was filed as Spare Merit (absent: all of it counted). */
   counted?: number; meritOnly?: number;
   /** The career could not be written (storage full or blocked): shown, but a reload loses it until a retry saves it. */
   unsaved?: boolean;
@@ -248,7 +248,7 @@ type Economy = {
   applyFieldTestRun(state: CareerState, run: FieldRunFiling & { day?: string | null; at?: string | null }): { state: CareerState; payroll: Payroll };
   /** The Timesheet on `day` ("YYYY-MM-DD"), or null without Timesheet rules. */
   timesheet(state: CareerState, day: string | null, source?: TimesheetSource | null): TimesheetStatus | null;
-  /** Every Merit a career has been paid: counted toward the level plus Merit only. */
+  /** Every Merit a career has been paid: counted toward the level plus Spare Merit. */
   lifetimeMerit(state: CareerState | null): number;
   /** The share of a source's Merit that counts toward the Clearance Level. */
   clearanceWeight(source: string): number;
@@ -409,7 +409,7 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     packHistory: Array.isArray(raw.packHistory) ? (raw.packHistory as PackRecord[]) : [],
     wallet: Object.fromEntries(Object.entries(wallet).map(([currency, amount]) => [currency, Math.max(0, Math.floor(asNumber(amount)))])),
     merit: Math.max(0, Math.floor(asNumber(raw.merit))),
-    // A career from before the Clearance weights had every Merit counted toward its level: none is Merit only.
+    // A career from before the Clearance weights had every Merit counted toward its level: none is Spare Merit.
     meritOnly: Math.max(0, Math.floor(asNumber(raw.meritOnly))),
     claimedLevels: Array.isArray(raw.claimedLevels) ? raw.claimedLevels.filter((level): level is number => Number.isInteger(level)) : [],
     claimedSeries: [...new Set(asStrings(raw.claimedSeries))].sort(),
@@ -708,7 +708,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * career?" gate (no career, everything unlocked, or off the clock: nothing is filed and the payroll says why, see
      * `filedInCareer`), the Timesheet/Paid Time Off split (`source`: a match played without its player is charged to that
      * Timesheet source, and `unpaid`, "Keep going unpaid", files it for no Merit; one played by hand may draw Paid Time
-     * Off) and the Merit split (what counts toward the Clearance Level and what is Merit only, credited by the economy).
+     * Off) and the Merit split (what counts toward the Clearance Level and what is Spare Merit, credited by the economy).
      */
     fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", options: FilingOptions = {}): Payroll {
       return fileReceipt(timesheetReceipt(receipt, source, options));
