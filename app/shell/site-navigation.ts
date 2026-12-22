@@ -19,6 +19,9 @@ import { modeById } from "../play/mode-unlocks.ts";
  *  the site footer. Below it (phones and tablets) the footer is not drawn, and the Desk carries its lines instead. */
 export const SHELL_DESKTOP_QUERY = "(min-width: 1100px)";
 /** The site footer's words. The footer holds no links; on a phone the same lines close the Desk. */
+/** The game's name, as the brand mark and the page title give it. */
+export const GAME_NAME = "Dojo Deckbuilder";
+
 export const COLOPHON = { motto: "Build your deck. Earn your belt. File the incident.", filing: "Filed with the Department. Probably correctly." } as const;
 
 type ShellTab = "home" | "story" | "play" | "cards" | "desk";

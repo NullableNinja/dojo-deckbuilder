@@ -21,10 +21,10 @@ test("the chosen card is scrolled to the middle of the strip, and snaps there", 
   assert.match(css, /\.field-pick-roster > li:has\(\[aria-pressed="true"\]\) \{ scroll-snap-align: center; \}/);
 });
 
-test("Clock in sits outside the pick's section and shows the chosen fighter's face and name", () => {
-  const section = pick.slice(pick.indexOf('<section className="field-pick"'), pick.indexOf("</section>"));
-  assert.doesNotMatch(section, /field-clock-in/, "the bar is not inside the section");
-  assert.match(pick, /<\/section>\s*\{\/\*[^*]*\*\/\}\s*<div className=\{`field-clock-in/);
+test("Clock in sits outside the pick's section (the phone screen's action row on a phone) and shows the chosen fighter's face and name", () => {
+  assert.match(pick, /return <>\s*<section className="field-pick" aria-labelledby="field-pick-title">\{pick\}<\/section>\s*\{clockInRow\}\s*<\/>;/, "off a phone the bar follows the section");
+  assert.match(pick, /<PfScreen head=\{heading\} action=\{clockInRow\}>\{pick\}<\/PfScreen>/, "on a phone it is the screen's action row");
+  assert.match(pick, /const clockInRow = <div className=\{`field-clock-in/);
   assert.match(pick, /<img className="field-clock-in__face" src=\{face\} alt="" /);
   assert.match(css, /\.field-clock-in__face \{[^}]*width: 34px; height: 34px;[^}]*border-radius: 50%;/);
 });

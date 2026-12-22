@@ -13,7 +13,7 @@ export const sourceLabel = (source: string | undefined) => (source && SOURCES[so
 const days = (count: number) => `${count} day${count === 1 ? "" : "s"}`;
 
 /** Today's spend and the separate carryover spend. */
-export function timesheetUsageWords(used: number, allowance: number) {
+function timesheetUsageWords(used: number, allowance: number) {
   const spentFromBank = Math.max(0, used - allowance);
   return `${Math.min(used, allowance)} / ${allowance} today${spentFromBank ? ` · ${spentFromBank} from carry-over` : ""}`;
 }

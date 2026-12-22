@@ -460,6 +460,9 @@
 /* The dock stands clear of the raised PLAY tab too (W1-07): the bar's height plus PLAY's rise. */
 .saga-page .saga-sheet-actions.is-docked { bottom: calc(var(--saga-chrome-bottom) + var(--pf-fab-rise, 0px)); }
 .saga-page.is-board .saga-screen { height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom)); padding-top: 0; }
+/* The board fills the room between the bars exactly and its dock already stands clear of PLAY, so the page's foot drops
+   the room the shell keeps for PLAY's overhang: no 20px of page scroll under a screen that does not scroll (APP-FEEL #1). */
+.site-frame[data-shows-story-board] { padding-bottom: calc(var(--pf-thumb-bar-space, 0px) + var(--pf-dock-space, 0px)); }
 /* The receipt ends with room for the site's Top button, so it never sits over the last button when scrolled down. */
 .saga-page.is-board .saga-screen.is-receipt { height: auto; min-height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom)); padding-bottom: calc(env(safe-area-inset-bottom) + 72px); }
 /* The receipt's next step is docked above the bar like the picker's (first-run pass: "Try again" and the arc's next step
