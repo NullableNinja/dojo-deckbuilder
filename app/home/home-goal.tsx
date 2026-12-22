@@ -1,5 +1,5 @@
 // The one goal always in view on Home (x-factor proposal 5): under the Merit strip, one 44px row with a brass bar and the
-// nearest real reward ("40 Merit to your next Gold Star · about 1 win"); a tap goes there, and "Ahead" opens the next few
+// nearest real reward ("40 Merit to your next Gold Star · about 1 win"); a tap goes there, and "What's ahead" opens the next few
 // in order. Hidden until Orientation is done, so a new player's first screen stays "Fight the Dummy" (W1-06). The goal
 // itself is app/home/next-goal.ts; Screens owns where this sits.
 import { useState } from "react";
@@ -35,7 +35,7 @@ export function NextGoal() {
       <GoalBar goal={goal} />
       <span className="next-goal-words"><b>{goal.label}</b>{goal.detail && <small> · {goal.detail}</small>}</span>
     </a>
-    {goals.length > 1 && <button type="button" className="next-goal-ahead" aria-haspopup="dialog" onClick={() => setAhead(true)}>Ahead</button>}
+    {goals.length > 1 && <button type="button" className="next-goal-ahead" aria-haspopup="dialog" onClick={() => setAhead(true)}>What's ahead</button>}
     <FileSheet open={ahead} onClose={() => setAhead(false)} eyebrow="Your next rewards" title="What's ahead">
       <ol className="next-goal-list">{goals.map((entry) => <li key={entry.id}>
         <a href={serializeRoute(entry.route)} onClick={() => setAhead(false)}><GoalBar goal={entry} /><b>{entry.label}</b>{entry.detail && <small>{entry.detail}</small>}</a>

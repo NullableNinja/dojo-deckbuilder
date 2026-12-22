@@ -7,7 +7,7 @@ import type { SiteRoute } from "../shell/routing.ts";
 
 export type HomeGoal = {
   id: string;
-  /** "120 Merit to your next Gold Star" or "Iron Wall: 41 of 62 cards". */
+  /** "120 Merit to your next Gold Star" or "21 cards to finish Iron Wall": the number first. */
   label: string;
   /** "about 2 wins", or what completing it pays. */
   detail: string;
@@ -44,10 +44,11 @@ function goldStarGoals(state: CareerState, count: number): HomeGoal[] {
 function seriesGoals(state: CareerState): HomeGoal[] {
   return economy.seriesStatus(state).filter((series) => series.unlocked && !series.complete && !series.retired && series.total > 0).map((series) => ({
     id: `series:${series.id}`,
-    label: `${series.name}: ${series.owned} of ${series.total} cards`,
-    detail: series.total - series.owned === 1 ? "1 card to finish the series" : `${series.total - series.owned} cards to finish the series`,
+    // The number first, so a narrow screen's ellipsis cuts the series name, not the count.
+    label: `${series.total - series.owned} ${series.total - series.owned === 1 ? "card" : "cards"} to finish ${series.name}`,
+    detail: `${series.owned} of ${series.total} collected`,
     fraction: clamp(series.owned / series.total),
-    route: COLLECTION,
+    route: { ...COLLECTION, seriesId: series.id },
   }));
 }
 

@@ -46,8 +46,10 @@ test("an open series is a goal by cards owned of the series; no career, no goal"
   const open = economy.seriesStatus(state).find((series) => series.unlocked && !series.complete && !series.retired && series.total > 0);
   assert.ok(open, "a Level 30 career has an open series");
   const goal = goalsAhead(state, 50).find((entry) => entry.id === `series:${open.id}`);
-  assert.equal(goal.label, `${open.name}: ${open.owned} of ${open.total} cards`);
-  assert.deepEqual(goal.route, { page: "collection", tab: "packs" });
+  const left = open.total - open.owned;
+  assert.equal(goal.label, `${left} ${left === 1 ? "card" : "cards"} to finish ${open.name}`, "the number first, so an ellipsis cuts the name");
+  assert.equal(goal.detail, `${open.owned} of ${open.total} collected`);
+  assert.deepEqual(goal.route, { page: "collection", tab: "packs", seriesId: open.id }, "the Pack Counter opens on that series");
   assert.equal(nearestGoal(null), null);
   assert.deepEqual(goalsAhead(null), []);
 });
@@ -63,6 +65,10 @@ test("the goal line: hidden until Orientation is done, one 44px row that ellipsi
   assert.match(css, /\.next-goal-line \{[^}]*min-height: 44px;/);
   assert.match(css, /\.next-goal-ahead \{[^}]*min-height: 44px;/);
   assert.match(css, /\.next-goal-words \{[^}]*text-overflow: ellipsis; white-space: nowrap;/, "one row, never a wrap");
+  assert.match(css, /\.mobile-dojo-home > \.next-goal \{ margin-block: calc\(8px - clamp\(12px, 3\.4vw, 28px\)\); \}/, "8px above and below, not the column gap plus 8px");
+  assert.match(css, /@media \(max-height: 500px\) and \(orientation: landscape\) \{ \.next-goal \{ display: none; \} \}/, "a sideways phone keeps the lead's action on screen 1");
+  assert.match(css, /\.next-goal-bar \{[^}]*border: 1px solid var\(--pf-brass\);/, "an empty bar still reads in dark");
+  assert.match(view, />What's ahead<\/button>/);
   assert.doesNotMatch(css, /--pf-action\b|--pf-guard|#[0-9a-f]{3,8}\b/i, "brass and tokens only: not the ember action, never green");
   assert.match(read("app/shell/companion-app.tsx"), /\{!compact && <div className="shell"><NextGoal \/><\/div>\}/, "the wide stage shows it too");
 });
