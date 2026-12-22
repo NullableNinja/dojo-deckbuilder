@@ -37,7 +37,7 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
   - Carl: fight 98%, Carbon 98%;
   - Steve: fight 94%, Carbon 90%.
   - Every run was won.
-- The boss preview at a fresh lap 1 (level 1, full HP) reads 75%. The level-up sheet shows that early number; by the gate the run is stronger.
+- The boss preview at a fresh lap 1 (Tier 1, full HP) reads 75%. The odds sheet a new Tier shows that early number; by the gate the run is stronger.
 
 **Events.** 18 of the case's own: 12 first-run and 6 replay-only. The most-used voice is cast, at 5 of 18. Every template beat is reworded for this case, and the reuse and repeat-intro tests hold it.
 - First-run events can be dealt before Saturday, even before the opener, so they stay before Saturday. The deposit count, the last stick of chalk and the night before replace three after-show beats, one of which stated the reveal word for word.
