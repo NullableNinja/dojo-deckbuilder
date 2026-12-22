@@ -355,7 +355,8 @@ function boutScene(env: RunEnv, chapterId: string, sceneId: string | null | unde
 
 /**
  * The level-up with each pick's boss-odds change (framework S7, SM2-235): the engine deals the boss as it stands and as
- * it would stand after each pick; the odds worker measures them; the sheet prints "boss 48% → 55%".
+ * it would stand after each pick; the odds worker measures them all in one batch; the sheet prints "boss 48% → 55%"
+ * ("≈" first while a stored measure from an earlier page load stands in).
  */
 function LevelUpWithOdds({ env, state, decision, onChoose }: { env: RunEnv; state: RunState; decision: Extract<Decision, { kind: "levelUp" }>; onChoose: (index: number) => void }) {
   const previews = useMemo(() => levelUpPreviews(env, state, decision.options), [env, state, decision.options]);
@@ -363,7 +364,9 @@ function LevelUpWithOdds({ env, state, decision, onChoose }: { env: RunEnv; stat
   const odds = (option: Option) => {
     const at = decision.options.findIndex((entry) => entry.option === option);
     if (at < 0 || !previews.after[at]) return null;
-    return oddsChange(before, after[at]) ?? "boss odds: measuring…";
+    const change = oddsChange(before, after[at]);
+    if (!change) return "boss odds: measuring…";
+    return before?.approximate || after[at]?.approximate ? `≈ ${change}` : change;
   };
   return <LevelUpSheet decision={decision} odds={odds} onChoose={onChoose} />;
 }
