@@ -39,7 +39,7 @@ test("modes are four native radio buttons in one labelled group, the saved mode 
   assert.match(render("roll", false, "Choose a die to keep."), /You’re in control.*Choose a die to keep\./);
   assert.match(render("steer", true), /class="saga-autopilot is-running"[\s\S]*Autopilot is in control.*Rolling and choosing a landing\. You choose at crossroads\./);
   assert.match(render("off", false), /You’re in control.*Roll and choose each move\./);
-  assert.match(render("continue", true), /Autopilot is in control.*fighting routine bouts on Auto\. You choose at crossroads, elites and bosses\./);
+  assert.match(render("continue", true), /Autopilot is in control.*Auto plays the board, picks, routine bouts and a Spare Uniform after a knockdown\. You read the scenes, answer events, and start each elite and boss fight\./);
 });
 
 test("modes are 44px, and a tap does not hold the run it just started", () => {
