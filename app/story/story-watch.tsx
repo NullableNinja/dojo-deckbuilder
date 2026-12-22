@@ -12,7 +12,7 @@ import { archiveMatch } from "../replay/replay-archive.ts";
 import type { ArtCard } from "../cards/card-art";
 import { sagaCard, sagaNames } from "./story-assets";
 import { SAGA_EVENT, sagaTable, type SagaBout } from "./story-launch";
-import { boutChapter, handBackToRingside, outcomeOf, playOnTape, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
+import { boutChapter, handBackToRingside, outcomeOf, playOnTape, reelWatchRecord, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
 import { readSagaPrefs, withSpeed, writeSagaPrefs } from "./story-prefs";
 import { StopAfterToggle } from "./story-auto-continue";
 import { storyAutoPayLine } from "./story-pay";
@@ -128,7 +128,7 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTak
   const [report, setReport] = useState<Payroll | null>(null);
   const [filing] = useState(() => fileOnceAtEnd(() => {
     archiveWatched(watched.session, watched.outcome.won, place);
-    return onFile({ ...watched.outcome, receipt: watched.receipt({ speedRuns: speeds.runs(), skippedShare: skipped.current, watchedSeconds: watchedSeconds.current }) }) ?? null;
+    return onFile({ ...watched.outcome, receipt: watched.receipt(reelWatchRecord(speeds.runs(), skipped.current, watchedSeconds.current)) }) ?? null;
   }));
   const last = watched.beats.length - 1;
   const onBeat = useCallback((index: number) => { speeds.beat(index); filing.beat(index, last); }, [speeds, filing, last]);
