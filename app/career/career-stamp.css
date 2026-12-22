@@ -3,7 +3,7 @@
 @layer components {
   .career-stamp { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); text-align: left; font: inherit; }
   button.career-stamp { cursor: pointer; }
-  button.career-stamp:hover { border-color: var(--pf-action); }
+  @media (hover: hover) { button.career-stamp:hover { border-color: var(--pf-action); } }
   .career-stamp:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .career-stamp-seal { flex: none; width: 42px; height: 42px; display: grid; place-content: center; color: var(--pf-ink); background: color-mix(in srgb, var(--pf-brass) 22%, var(--pf-surface)); border: 2px solid var(--pf-brass); border-radius: 50%; font: 400 18px/1 var(--pf-display); text-align: center; transform: rotate(-6deg); }
   .career-stamp-seal small { display: block; color: var(--pf-ink-soft); font: 800 8px/1 var(--pf-mono); letter-spacing: .1em; }

@@ -23,7 +23,7 @@
 .exam-file .page-tabs-pager { order: -1; }
 .exam-file .page-tabs { gap: 4px; margin-bottom: -2px; padding: 0 8px; }
 .exam-file .page-tabs button { color: var(--pf-manila-ink); background: color-mix(in srgb, var(--pf-manila-deep) 40%, var(--pf-manila)); border: 1.5px solid var(--file-edge); border-bottom: 0; border-radius: 6px 14px 0 0; }
-.exam-file .page-tabs button:hover { background: var(--pf-manila); }
+@media (hover: hover) { .exam-file .page-tabs button:hover { background: var(--pf-manila); } }
 .exam-file .page-tabs button.is-on { color: var(--pf-manila-ink); background: var(--pf-manila); border-top: 5px solid var(--pf-action); }
 .exam-file .page-tabs button:focus-visible { outline-color: var(--pf-manila-ink); }
 /* The hint under a tab's name is the folder's ink at every width: the shared tabs' --pf-muted is 3.9:1 on manila in light
@@ -69,7 +69,7 @@
 .exhibit-practice button, .exhibit-techniques a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); font: 600 14px/1.2 var(--pf-sans); cursor: pointer; }
 .exhibit-practice button span { color: var(--pf-action-text); font: 700 12px/1 var(--pf-mono); }
 .exhibit-techniques a { border-style: dashed; text-decoration: none; }
-.exhibit-practice button:hover, .exhibit-techniques a:hover { border-color: var(--pf-action); }
+@media (hover: hover) { .exhibit-practice button:hover, .exhibit-techniques a:hover { border-color: var(--pf-action); } }
 .exhibit :is(button, a):focus-visible, .exhibit-certificate button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
 
 /* ---------- The certificate: the file's last page ---------- */

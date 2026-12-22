@@ -1,22 +1,4 @@
 {
-  "ch-026-3": {
-    "ch-026-3.won": {
-      "lines": {
-        "b3": "The courier called it a standard roof agreement and pointed to three places. I could see the bucket from my desk. I signed the Roof Rider.",
-        "b4": "The plans were to follow by post. They never came.",
-        "b7": "Schedule A, unnumbered insurer's report. Section 2: store-bought goods. Section 4: unlicensed private instruction.",
-        "b8": "Section 7: elderly participant, unfit to continue. Mrs. Gramma leaves her knitting on the chair."
-      },
-      "after": [
-        {
-          "id": "v05-ii-clip-gramma-knitting",
-          "kind": "action",
-          "text": "You tuck the hanging yarn onto Gramma's empty chair. Her last stitch is still on the needle."
-        }
-      ],
-      "before": []
-    }
-  },
   "ch-002-3": {
     "ch-002-3.open": {
       "after": [

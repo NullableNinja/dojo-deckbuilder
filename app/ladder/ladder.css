@@ -3,7 +3,7 @@
 
 .field-pick h2 { margin: 26px 0 12px; font: 400 clamp(24px, 3vw, 34px)/1 var(--pf-display); text-transform: uppercase; }
 .field-pick li > button { display: grid; gap: 6px; justify-items: center; width: 100%; min-height: 44px; padding: 8px 8px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); cursor: pointer; font: inherit; text-align: center; transition: transform .15s ease; }
-.field-pick li > button:hover { transform: translateY(-3px); }
+@media (hover: hover) { .field-pick li > button:hover { transform: translateY(-3px); } }
 .field-pick li > button > .pf-face { width: 100%; }
 
 .field-board { display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "track track" "kit stage" "kit abandon"; gap: 18px 24px; }
@@ -29,7 +29,7 @@
   .field-board { grid-template-columns: 1fr; grid-template-areas: "track" "stage" "kit" "abandon"; }
   .field-stage { padding: 18px 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .field-stamp { animation: none; } .field-pick li > button { transition: none; } .field-pick li > button:hover, .field-pick li > button.is-chosen { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .field-stamp { animation: none; } .field-pick li > button { transition: none; } .field-pick li > button.is-chosen { transform: none; } @media (hover: hover) { .field-pick li > button:hover { transform: none; } } }
 :root[data-motion="reduced"] .field-stamp { animation: none; }
 /* The Timesheet's brass meter runs along the foot of the header, and stays when the header compacts during a run. */
 .field-page > .page-hero > .field-timesheet { flex-basis: 100%; order: 3; }
@@ -267,6 +267,9 @@
   .field-page--ended .field-end > .field-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
   .field-page--ended .field-end > .field-actions > :first-child { grid-column: 1 / -1; }
   .field-page--ended .field-end > .field-actions > .button { width: 100%; }
+  /* A mode not open yet (Personnel Files before its Clearance Level) is a quiet label, not a button: centred in its cell
+     and free to wrap, so it never spills over the button beside it. */
+  .field-page--ended .field-end > .field-actions > .mode-locked { place-content: center; min-width: 0; min-height: 44px; text-align: center; overflow-wrap: anywhere; }
 
   /* The merchant: two offers a row, its shop line and keeper on fewer lines. */
   .field-page--run .lstop-shop { margin-top: 8px; padding: 12px; }

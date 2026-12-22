@@ -36,7 +36,7 @@
   .friend-duels h2 { margin: 0; font: 400 28px/1 var(--pf-display); text-transform: uppercase; }
   .friend-duels ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
   .friend-duels li > button { width: 100%; min-height: 72px; display: grid; gap: 3px; padding: 10px 14px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: left; cursor: pointer; }
-  .friend-duels li > button:hover { border-color: var(--pf-action); }
+  @media (hover: hover) { .friend-duels li > button:hover { border-color: var(--pf-action); } }
   .friend-duels small { color: var(--pf-ink-soft); }
   .friend-duel-status { justify-self: start; padding: 3px 8px; border: 2px solid currentColor; font: 700 11px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
   .friend-duel-status.is-your-move { color: var(--pf-action); }

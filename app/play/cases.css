@@ -163,3 +163,25 @@
   .case-briefing > .case-preview { grid-column: 1; grid-row: 1 / span 12; margin-bottom: 0; }
   .case-briefing > .bout-fight { margin-bottom: 0; }
 }
+
+/* Phones held upright (mobile app-feel #1): the briefing is a screen (app/ui/pf-screen.tsx). The case's name heads it,
+   the Boss art leads its body at a height taken from the body's own room (cqh, so a short phone still fits the stage
+   picker), and Start is the action row, in the layout, never pinned over the art. The panel's title and picker label
+   are read, not drawn (the shell bar says Boss Blitz); the closed tally stays, on one line. Unlayered, like this
+   sheet's other phone rules, which it must outrank (the 860px block pins .bout-fight). */
+@media (max-width: 760px) and (min-height: 501px) {
+  .cases-panel:has(.case-briefing.is-screen) :is(.cases-panel__head > div, .case-picker-label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cases-panel:has(.case-briefing.is-screen) .cases-panel__head { justify-content: flex-end; }
+  .cases-panel:has(.case-briefing.is-screen) .cases-panel__tally { display: flex; align-items: baseline; gap: 6px; }
+  .cases-panel:has(.case-briefing.is-screen) .cases-panel__tally b { font-size: 18px; }
+  .cases-panel:has(.case-briefing.is-screen) { padding-bottom: 0; }
+  .case-briefing.is-screen { display: block; padding-bottom: 0; }
+  .case-briefing.is-screen .case-preview-art { height: clamp(96px, 52cqh, 268px); }
+  .case-briefing.is-screen .pf-screen-action { padding-bottom: 12px; }
+  .case-briefing.is-screen .pf-screen-action .bout-fight { position: static; width: 100%; }
+}
+/* A short upright phone: the head is one line, the case's name (its number is on the tab above). */
+@media (max-width: 760px) and (min-height: 501px) and (max-height: 720px) {
+  .case-briefing.is-screen .pf-screen-head .eyebrow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .case-briefing.is-screen .pf-screen-head .case-title { overflow: hidden; font-size: 22px; white-space: nowrap; text-overflow: ellipsis; }
+}
