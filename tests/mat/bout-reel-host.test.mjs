@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import ts from "typescript";
 import { installFakeDom } from "../helpers/fake-dom.mjs";
+import { transpiledStub } from "../helpers/transpiled-stub.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const stub = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
@@ -24,13 +25,15 @@ const STUBS = {
   "../ui/modal-dialog": stub("export const openModal = (dialog) => globalThis.__modal.push(['open', dialog?.tagName]); export const closeModal = (dialog) => globalThis.__modal.push(['close', dialog?.tagName]);"),
   "../cards/card-motion": stub("export const cardMotionDisabled = () => false;"),
   "../ui/paper-foley": stub("export const playFoley = () => {};"),
-  "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 }); export const blockedRun = () => 0;"),
+  "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 }); export const blockedRun = () => 0; export const spokenLine = () => null;"),
   "./bout-reel-stage": stub(`import { createElement as h } from '${REACT}'; export const posesFor = () => []; export const captionFor = () => 'caption'; export const ReelPayoff = () => null; export const BoutReel = ({ stamp, children }) => h('div', { className: 'stage' }, stamp, children);`),
   "./reel-timing": stub("export const reelBeatMs = () => 4; export const reelLandsAtMs = () => 2; export const REEL_OPENING_MS = 700;"),
   "./impact": stub("export const KO_HOLD_MS = 5; export const KO_WORD = 'K.O.!';"),
   "../career/reel-payoff-model.ts": stub("export const payoffSentence = () => '';"),
   "./commentary": stub("export const ANNOUNCERS = {};"),
   "../platform/avatar-catalog": stub("export const AVATAR_IMAGES = {};"),
+  // The real auto-close (Stay, the one-time notice): the behaviour under test (A11Y-D26).
+  "./reel-auto-close": transpiledStub(join(root, "app/mat/reel-auto-close.tsx")),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
 };
 
