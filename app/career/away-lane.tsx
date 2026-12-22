@@ -290,9 +290,8 @@ function useAwayClock(back: () => void, openDrill: () => void, playing: RefObjec
 type SheetSummary = NonNullable<ReturnType<typeof summariseSheet>>;
 
 /** The lane under the header: reports coming in, then the filed slip with Open and Collect. */
-function AwaySlipLane({ progress, slip, summary, onOpen, onCollect }: { progress: Progress | null; slip: AwaySlip | null; summary: SheetSummary | null; onOpen: () => void; onCollect: () => void }) {
+function AwaySlipLane({ progress, slip, summary, announce, onOpen, onCollect }: { progress: Progress | null; slip: AwaySlip | null; summary: SheetSummary | null; announce: boolean; onOpen: () => void; onCollect: () => void }) {
   const titleId = useId();
-  const progressWords = progress ? `${fighterShortName(progress.fighterId)} is sparring: report ${Math.min(progress.played + 1, progress.total)} of ${progress.total}` : "";
   return <div className="auto-finished-lane away-lane">
     <section className="auto-finished auto-finished--page away-slip" role="region" aria-labelledby={titleId} data-state={progress ? "playing" : "ready"}>
       <span className="auto-finished-tape" aria-hidden="true">Sparring</span>
@@ -306,7 +305,7 @@ function AwaySlipLane({ progress, slip, summary, onOpen, onCollect }: { progress
         <h2 id={titleId}>{summary.headline}</h2>
         <p className="away-slip__totals"><b>{summary.wins}</b> won · <b>{summary.losses}</b> lost · <b>{summary.merit}</b> Merit already credited</p>
       </>}
-      <p className="sr-only" role="status" aria-live="polite">{progress ? progressWords : summary ? `${summary.headline} ${summary.merit} Merit filed.` : ""}</p>
+      {announce && <SlipStatus words={slipWords(progress, summary)} />}
       {!progress && slip && <div className="auto-finished-actions">
         <button type="button" className="auto-start" onClick={onOpen}>Open the sheet</button>
         <button type="button" className="auto-cancel" onClick={onCollect}>File report</button>
@@ -314,16 +313,27 @@ function AwaySlipLane({ progress, slip, summary, onOpen, onCollect }: { progress
       {/* The folded slip, shown only in a dock's folded slot (app/career/away-slot.tsx). */}
       {!progress && slip && summary && <div className="away-chip">
         <button type="button" className="away-chip__open" onClick={onOpen}>{fighterShortName(slip.fighterId)} sparred {summary.wins + summary.losses}</button>
-        <button type="button" className="away-chip__file" onClick={onCollect}>File</button>
+        <button type="button" className="away-chip__file" aria-label={`File ${fighterShortName(slip.fighterId)}'s sparring report`} onClick={onCollect}>File</button>
       </div>}
     </section>
   </div>;
 }
 
-/** `docked` (Story pages): the slip goes into the slot the page offers (app/career/away-slot.tsx), or nowhere. */
-function DockedLane({ lane }: { lane: ReactElement | null }) {
+/** What the slip says to a screen reader: the reports coming in, then the filed sheet. */
+function slipWords(progress: Progress | null, summary: SheetSummary | null): string {
+  if (progress) return `${fighterShortName(progress.fighterId)} is sparring: report ${Math.min(progress.played + 1, progress.total)} of ${progress.total}`;
+  return summary ? `${summary.headline} ${summary.merit} Merit filed.` : "";
+}
+
+const SlipStatus = ({ words }: { words: string }) => <p className="sr-only" role="status" aria-live="polite">{words}</p>;
+
+/**
+ * `docked` (Story pages): the slip goes into the slot the page offers (app/career/away-slot.tsx), or nowhere. Its status
+ * stays here, outside the portal, so moving from the board to the dock does not announce it again.
+ */
+function DockedLane({ lane, words }: { lane: ReactElement | null; words: string }) {
   const slot = useAwaySlot();
-  return lane && slot ? createPortal(lane, slot) : null;
+  return lane && slot ? <>{createPortal(lane, slot)}<SlipStatus words={words} /></> : null;
 }
 
 /** The lane under the header, and the two sheets. `quiet` (on the mat): reports still play and file, but the slip
@@ -367,9 +377,9 @@ function AwayLane({ quiet = false, docked = false }: { quiet?: boolean; docked?:
   const collect = () => { collectAwaySlip({ storage: saveStorage }); setSheetOpen(false); setSlip(null); };
   const summary = useMemo(() => slip && summariseSheet({ fighterName: fighterShortName(slip.fighterId), reports: slip.reports, merit: slip.merit, paid: slip.paid, names }), [slip]);
 
-  const lane = !quiet && (progress || (slip && summary)) ? <AwaySlipLane progress={progress} slip={slip} summary={summary} onOpen={() => setSheetOpen(true)} onCollect={collect} /> : null;
+  const lane = !quiet && (progress || (slip && summary)) ? <AwaySlipLane progress={progress} slip={slip} summary={summary} announce={!docked} onOpen={() => setSheetOpen(true)} onCollect={collect} /> : null;
   return <>
-    {docked ? <DockedLane lane={lane} /> : lane}
+    {docked ? <DockedLane lane={lane} words={slipWords(progress, summary)} /> : lane}
     {slip && <WhileYouWereOut slip={slip} open={sheetOpen} onClose={() => setSheetOpen(false)} onCollect={collect} onDrill={() => { setSheetOpen(false); setDrillOpen(true); }} />}
     <BeforeYouGo open={drillOpen} onClose={() => setDrillOpen(false)} />
   </>;
