@@ -13,6 +13,7 @@ import { liftedWhy, PhoneHandCard, playStateOf, useBadgedFace, useHandCardSpeech
 import { type HandWhy, type WhyReason } from "./why-chip.ts";
 import type { PhoneHand } from "./phone-mat";
 import { haptic } from "../ui/haptics.ts";
+import { afterNextPaint } from "./press-then-run.ts";
 
 /** A small buzz as an extra cue (never the only one). Skipped where unsupported and whenever motion is reduced. */
 function buzz(still: boolean, pattern: number | number[] = 8) {
@@ -58,8 +59,15 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const { cards, hint, preview, play } = hand;
   // While Auto plays, the hand is only to look at: nothing is playable, a tap reads the card, and the card Auto is
   // about to play stands up out of the fan instead of a card you picked.
-  const selectedId = auto ? null : hand.selectedId;
-  const select = auto ? () => undefined : hand.select;
+  // A pick shows in the fan at once, from the fan's own state; the mat learns of it after that frame is painted (the
+  // dock, its preview and the table's redraw are the heavy part of a pick), and the fan's own pick then gives way.
+  const [pickedNow, setPickedNow] = useState<{ id: string | null; over: string | null } | null>(null);
+  const shownPick = pickedNow && pickedNow.over === hand.selectedId ? pickedNow.id : hand.selectedId;
+  const selectedId = auto ? null : shownPick;
+  const select = auto ? () => undefined : (id: string | null) => {
+    setPickedNow({ id, over: hand.selectedId });
+    afterNextPaint(() => { setPickedNow(null); hand.select(id); });
+  };
   const enabled = auto ? () => false : hand.enabled;
   const [fanRef, { width, room }] = useFanBox<HTMLOListElement>();
   const layout = useHandLayout();
