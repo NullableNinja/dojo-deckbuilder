@@ -58,10 +58,12 @@ const hpShareClass = (share: number) => share <= 0.25 ? "is-low" : share <= 0.5 
  * One side of the stage: the fighter's HP bar, their standee in the beat's pose, the damage or Belt pop when the beat
  * lands on them, and what they say. `beatKey` restarts the pops' animation for each new beat.
  */
-function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWord, knockedOut = false }: {
+function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWord, knockedOut = false, hpBefore }: {
   which: ReelSideIndex; fighter: ReelFighter; pose: PoseId; beat: ReelBeat | null; impact: boolean; hp: number; beatKey: number | string;
   /** This fighter just took the finishing blow: the HP it took breaks off the bar as the last chip. */
   knockedOut?: boolean;
+  /** This fighter's HP before the beat on stage, so the chip is the HP the blow removed (an overkill hit's damage is more). */
+  hpBefore?: number;
   /** What this fighter says on this beat (a speech balloon), if anything. */
   line?: string | null;
   /** A word for the HP bar's band (Steady, Hurt, Critical) for screen readers. */
@@ -93,7 +95,7 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
       <b>{fighter.name}</b><span>{hp}/{fighter.maxHp}</span>
       <s className="reel-hp-trail" style={{ "--hp": share } as CSSProperties} aria-hidden="true" />
       <i style={{ "--hp": share } as CSSProperties} className={hpShareClass(share)} />
-      {knockedOut && struck && <s key={`chip-${beatKey}`} className="reel-hp-chip" style={{ "--from": share, "--chip": Math.min(1 - share, struck.damage / Math.max(1, fighter.maxHp)) } as CSSProperties} aria-hidden="true" />}
+      {knockedOut && struck && <s key={`chip-${beatKey}`} className="reel-hp-chip" style={{ "--from": share, "--chip": Math.min(1 - share, Math.max(0, Math.min(struck.damage, (hpBefore ?? hp + struck.damage) - hp)) / Math.max(1, fighter.maxHp)) } as CSSProperties} aria-hidden="true" />}
     </div>
     {statuses.length > 0 && <span id={statusesId} className="sr-only">{statuses.join(". ")}.</span>}
     <div className="reel-standee">
@@ -119,7 +121,7 @@ function useStampThud(stamped: boolean) {
  * stepped) both draw it, so a bout looks the same wherever it plays itself. `stamp`: the finish stamp's word, shown
  * only on the finish beat. `lines` and `hpWords`: each side's speech balloon and HP band word, if any.
  */
-export function BoutReel({ fighters, poses, beat, impact, hp, beatKey, lines, hpWords, stamp, ko, calm = false, className, children }: {
+export function BoutReel({ fighters, poses, beat, impact, hp, hpBefore, beatKey, lines, hpWords, stamp, ko, calm = false, quiet = false, className, children }: {
   fighters: readonly [ReelFighter, ReelFighter]; poses: readonly [PoseId, PoseId]; beat: ReelBeat | null; impact: boolean;
   hp: readonly [number, number]; beatKey: number | string;
   lines?: readonly [string | null, string | null] | null; hpWords?: readonly [string, string];
@@ -128,6 +130,10 @@ export function BoutReel({ fighters, poses, beat, impact, hp, beatKey, lines, hp
   ko?: string | null;
   /** Played fast (4x): a heavy hit does not shake the stage, which would only flicker at that rate. */
   calm?: boolean;
+  /** Both fighters' HP before the beat on stage (the last chip is what the finishing blow removed). */
+  hpBefore?: readonly [number, number];
+  /** The stage is out of sight (the pop-up made small): the stamp lands without its thud. */
+  quiet?: boolean;
   className?: string; children?: ReactNode;
 }) {
   // A landed strike freezes on contact; a heavy one shakes the stage (app/mat/impact.ts; no shake with reduced motion). The
@@ -137,9 +143,9 @@ export function BoutReel({ fighters, poses, beat, impact, hp, beatKey, lines, hp
   const knockedOut = landed && beat?.kind === "attack" && hp[1 - beat.attacker] <= 0 ? 1 - beat.attacker : null;
   const hit = landed ? ` is-hit${landed.heavy && !calm ? " is-heavy-hit" : ""}${knockedOut !== null ? " is-finishing" : ""}` : "";
   const stamped = Boolean(stamp && beat?.kind === "finish");
-  useStampThud(stamped);
+  useStampThud(stamped && !quiet);
   return <div className={`bout-reel__stage${hit}${className ? ` ${className}` : ""}`} style={knockedOut !== null ? KO_STYLE : IMPACT_STYLE}>
-    {([0, 1] as const).map((side) => <ReelSide key={side} which={side} fighter={fighters[side]} pose={poses[side]} beat={beat} impact={impact} hp={hp[side]} beatKey={beatKey} line={lines?.[side]} hpWord={hpWords?.[side]} knockedOut={knockedOut === side} />)}
+    {([0, 1] as const).map((side) => <ReelSide key={side} which={side} fighter={fighters[side]} pose={poses[side]} beat={beat} impact={impact} hp={hp[side]} beatKey={beatKey} line={lines?.[side]} hpWord={hpWords?.[side]} knockedOut={knockedOut === side} hpBefore={hpBefore?.[side]} />)}
     {children}
     {ko && <span className="bout-reel__ko" aria-hidden="true">{ko}</span>}
     {stamped && beat?.kind === "finish" && <span className={`bout-reel__stamp${beat.winner === 0 ? " is-won" : " is-lost"}`} aria-hidden="true">{stamp}</span>}

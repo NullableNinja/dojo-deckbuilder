@@ -30,6 +30,8 @@ test("the finishing blow: a longer freeze divided by the playback rate, and the 
   assert.doesNotMatch(hit, /is-finishing|reel-hp-chip/, "any other hit is a hit");
   assert.match(hit, new RegExp(`--hit-stop:calc\\(${HIT_STOP_MS}ms / var\\(--reel-speed, 1\\)\\)`), "and keeps its 70 ms freeze, scaled by speed too");
   assert.doesNotMatch(stage({ ...strike(0, 0), blocked: true }, [12, 0]), /is-finishing/, "a blocked strike never finishes");
+  // Overkill: a 10-damage blow on 1 HP left breaks off the one HP it removed, not half the bar.
+  assert.match(stage(strike(10, 0), [12, 0], { hpBefore: [12, 1] }), /<s class="reel-hp-chip" style="--from:0;--chip:0.05"/, "the chip is the HP the blow removed (1 of 20)");
 });
 
 test("it adds no time: the freeze and the chip fit inside the finishing beat, whose length is unchanged", () => {
@@ -44,6 +46,8 @@ test("the stamp lands with one paper thud, through the guarded foley, never with
   const source = read("app/mat/bout-reel-stage.tsx");
   assert.match(source, /if \(stamped && !cardMotionDisabled\(\)\) playFoley\("stamp", 0\.9, STAMP_LANDS_MS\);/);
   assert.match(source, /\}, \[stamped\]\);/, "once per stamp, not per render");
+  assert.match(source, /useStampThud\(stamped && !quiet\);/, "and none from a stage out of sight");
+  assert.match(read("app/mat/live-bout-dock.tsx"), /quiet=\{state\.view !== "open"\}/, "the pop-up made small is quiet");
   assert.match(stage(finish, [12, 0], { stamp: "Won" }), /class="bout-reel__stamp is-won"/, "the stamp is drawn: the thud is never the only sign");
 });
 

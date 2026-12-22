@@ -185,7 +185,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       <span className="bout-reel__round">{beat ? `Round ${beat.round}` : `Round ${resumedAt ?? 1}`}</span>
       {onDismiss && <button type="button" className="bout-reel__close" aria-label={dismissLabel} onClick={onDismiss}><span aria-hidden="true">✕</span></button>}
     </header>
-    <BoutReel fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} beatKey={index} lines={talk}
+    <BoutReel fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} hpBefore={previousHp} beatKey={index} lines={talk}
       stamp={stamped && beat?.kind === "finish" ? stamp ?? (beat.winner === 0 ? "Won" : "Lost") : null} ko={knockout ? KO_WORD : null} calm={scale <= 0.25}>
       {called && called.length > 0 && <div className="reel-calls" key={`calls-${index}`} aria-hidden="true">{called.map((line) => <p key={line.id} className={`reel-call reel-call--${line.voice}`}>
         <img src={AVATAR_IMAGES[ANNOUNCERS[line.voice].avatar as AvatarKey]} alt="" /><span><b>{ANNOUNCERS[line.voice].name}</b>{line.text}</span>
