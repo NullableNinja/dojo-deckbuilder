@@ -50,24 +50,6 @@
       "rule": "min"
     },
     {
-      "chapterId": "ch-007-1",
-      "kind": "fight",
-      "opponentId": "DDB-CHR-CORE-031",
-      "rule": "min"
-    },
-    {
-      "chapterId": "ch-026-1",
-      "kind": "fight",
-      "opponentId": "all",
-      "rule": "mean"
-    },
-    {
-      "chapterId": "ch-026-1",
-      "kind": "fight",
-      "opponentId": "DDB-CHR-CORE-031",
-      "rule": "min"
-    },
-    {
       "chapterId": "ch-033-1",
       "kind": "boss",
       "opponentId": "all",
@@ -77,30 +59,6 @@
       "chapterId": "ch-033-1",
       "kind": "fight",
       "opponentId": "DDB-CHR-CORE-012",
-      "rule": "min"
-    },
-    {
-      "chapterId": "ch-036-1",
-      "kind": "boss",
-      "opponentId": "all",
-      "rule": "mean"
-    },
-    {
-      "chapterId": "ch-036-1",
-      "kind": "fight",
-      "opponentId": "all",
-      "rule": "mean"
-    },
-    {
-      "chapterId": "ch-036-1",
-      "kind": "fight",
-      "opponentId": "DDB-CHR-CORE-040",
-      "rule": "min"
-    },
-    {
-      "chapterId": "ch-040-1",
-      "kind": "fight",
-      "opponentId": "DDB-CHR-CORE-031",
       "rule": "min"
     },
     {
