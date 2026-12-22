@@ -24,7 +24,7 @@ const REEL_STUBS = {
   "../ui/modal-dialog": stub(SHOW_MODAL),
   "../cards/card-motion": stub("export const cardMotionDisabled = () => false;"),
   "../ui/paper-foley": stub("export const playFoley = () => {};"),
-  "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 });"),
+  "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 }); export const blockedRun = () => 0;"),
   "./bout-reel-stage": stub(`import { createElement as h } from '${REACT}'; export const posesFor = () => []; export const captionFor = () => 'caption'; export const BoutReel = ({ children }) => h('div', { className: 'stage' }, children);`),
   "./commentary": stub("export const ANNOUNCERS = {};"),
   "../platform/avatar-catalog": stub("export const AVATAR_IMAGES = {};"),
