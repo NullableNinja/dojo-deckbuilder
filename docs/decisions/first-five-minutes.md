@@ -39,3 +39,19 @@ on the seeded match against the Crash Test Dummy, after a face-off. That match i
   card sits under its neighbour in the fanned hand: the tour cannot light it, and a tap at its centre lands on the
   neighbour. The probe and the screenshot harness both stop there, on main as on this branch, so the two sheet states
   were shot at the other five sizes only.
+
+## Measured after the lead's review (Dec 22)
+
+Measured at 390x844 with touch, with the pushed #393 (9e737926) and this change run interleaved on one machine. The
+probe taps visible controls with a 300–600 ms pause; reading adds the guide's visible words at 230 a minute.
+
+| | Probe time to the win (reduced / motion on) | Taps | Next taps | Words read | First card |
+|---|---|---|---|---|---|
+| #393 as pushed, light | 24.8 / 46.1 s | 18 / 17 | 0 | 283 | 6.5 / 9.9 s |
+| #393 as pushed, dark | 25.2 / 42.9 s | 18 | 0 | 283 | 6.9 / 7.1 s |
+| This change, light | 25.2 / 45.6 s | 18 / 17 | 0 | 283 | 6.9 / 9.8 s |
+| This change, dark | 24.8 / 44.6 s | 18 | 0 | 283 | 6.5 / 8.2 s |
+
+The beat change (1.6 s to 1.9 s) is inside the run-to-run noise. With reading time, a new player needs about
+**1.7 min (reduced motion) to 2.0 min (motion on)** to the first win. The 17-tap runs are the ones where the face-off rang
+its own bell before the probe tapped Fight!.
