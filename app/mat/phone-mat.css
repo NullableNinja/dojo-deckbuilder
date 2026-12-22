@@ -9,7 +9,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .playtest-shell.playtest-shell--live.mat-v3.phone-shell {
   position: fixed; inset: 0; z-index: 60;
   width: auto !important; max-width: none; min-height: 0; height: 100dvh;
-  margin: 0; padding: 0 !important; overflow: hidden;
+  /* clip, not hidden: the fan's outer cards reach past the edge, and a hidden box can still be scrolled (tapping a card
+     scrolled it 28px and slid the whole mat left of centre). A clipped box can't be scrolled at all. */
+  margin: 0; padding: 0 !important; overflow: clip;
   touch-action: manipulation;
 }
 
@@ -322,6 +324,8 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-chips button b { font-size: 13px; }
 /* The current Location's action: a double brass rule (shape, not colour alone, tells it from Equipment). */
 .phone-mat .pm-chips button.is-scene { border-style: double; border-width: 4px; border-color: var(--pf-brass-on-ink); }
+/* Cashing a Bad Habit for Focus: a brass chip on the dock's ink, a side action beside the ember lead. */
+.phone-mat .pm-chips button.is-habit { color: var(--pf-brass-on-ink); border-color: var(--pf-brass-on-ink); }
 
 /* ---------- Menu (a native dialog: focus trap and Escape come with it) ---------- */
 .pm-menu { width: 100%; max-width: 520px; max-height: 92dvh; margin: auto auto 0; padding: 0; color: var(--pf-ink); background: transparent; border: 0; }

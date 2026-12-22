@@ -14,13 +14,14 @@ import { useSheetTabTrap } from "./sheet-tab-trap";
 import { useCardMotion } from "../cards/use-card-motion";
 import type { EngineCard } from "./clash-engine.ts";
 import { sceneChangeOf, type CardNameSource } from "./session-card-name.ts";
+import { useSceneRevealQueue, type QueuedReveal } from "./scene-reveal-queue.ts";
 import { EngineSession, type TableOptions, type EngineAction, type EngineGame, type EnginePending, type EngineSeat, type SavedSession } from "./engine-session.ts";
 import { ASCEND_STATIONS, choicePrompt, choiceTitle, draftSheet, standingOfferSheet, findInstance, incomingAttack, latestExchange, livePreviews, matPhase, type PreviewLine } from "./mat-view.ts";
 import { fightLog, fightLogEntries } from "./fight-log.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { KnownCombosSheet, LoadoutPanel } from "../play/loadout-panel";
 import { LiveBossRun } from "../play/boss-run-brief";
-import { BEAT_GAP_MS, beatLength } from "./pose-sequence.ts";
+import { BEAT_GAP_MS, beatLength, botWait } from "./pose-sequence.ts";
 import { beltRequirements, stripeStatus } from "../career/belt-progress.ts";
 import { arenaCardDecor } from "./arena-card-fx";
 import { arenaMomentsIn } from "./arena-moment";
@@ -54,7 +55,7 @@ import { EventContextStrip } from "./event-context-strip";
 import { playFoleyCues, setFoleySettings, useFoleySettings } from "../ui/paper-foley";
 import { aimedAction, BossTelegraphStrip, equipSheetVariants } from "./boss-telegraph";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
-import { CardPicture, isDigitalCard, DockRow, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, phaseWord, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
+import { CardPicture, isDigitalCard, DockRow, HabitChip, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, phaseWord, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
 import { PhoneMat, usePhoneMat, type PhoneMatProps } from "./phone-mat";
 import { useHandRaise } from "./use-hand-raise";
 import { phoneDecision } from "./phone-decisions.ts";
@@ -236,13 +237,13 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   useSheetTabTrap(equipSheet, Boolean(equipChoices));
   // A quiet Breakthrough offer's sheet, opened from its chip (or at once, for a player who asked for that in Settings).
   const [offerOpen, setOfferOpen] = useState(false);
-  const [sceneReveal, setSceneReveal] = useState<{ key: number; card: MatCard; opening: boolean; leaving: string | null; round: number; showing: boolean } | null>(null);
+  const sceneRevealState = useState<QueuedReveal<MatCard> | null>(null);
+  const [sceneReveal, setSceneReveal] = sceneRevealState;
   const overlayHeld = useShellOverlay();
   const shellRef = useRef<HTMLElement>(null);
   /** When the moment on screen (a hit, a block, a K.O.) has played out; the computer waits for it before moving again. */
   const beatUntil = useRef(0);
   const seenEvents = useRef(game.events.length);
-  const seenLocation = useRef<string | null>(null);
   const reducedMotion = cardMotionDisabled(motion);
   const toast = usePaperToast();
   // Durability (a house rule): which price the Market charges, the mat stamp, and break notices.
@@ -417,7 +418,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // has played out: a hit, block or K.O. is seen whole, then a short rest, then the next move.
   // (After the effects reader below, so a beat that just started is already counted.)
   useEffect(() => {
-    const wait = Math.max(reducedMotion ? 150 : 650, beatUntil.current - performance.now() + (reducedMotion ? 0 : BEAT_GAP_MS));
+    const wait = botWait(beatUntil.current - performance.now(), reducedMotion);
     if (sceneReveal) return;
     // A friend who is not at this device may have left standing orders for their defense windows.
     const standing = !over && game.pendingChoice && game.pendingChoice.playerId !== HUMAN && autoChoice ? autoChoice(game, game.pendingChoice) : null;
@@ -434,23 +435,11 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // The fight log with Auto's plays marked, once the seat has changed hands.
   const autoLog = useMemo(() => logOpen && auto.switches.length ? autoFightLog(fightLogEntries(game, HUMAN), auto.switches, HUMAN) : null, [logOpen, tick, auto.switches, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The opening Location and every scene change take the stage once.
-  useEffect(() => {
-    const location = game.currentLocation as MatCard | null;
-    if (!location || over || seenLocation.current === location.catalogId) return;
-    const previous = seenLocation.current;
-    seenLocation.current = location.catalogId;
-    // Unattended Auto keeps moving and logs its scenes. When the player is reading an open dialog, keep the
-    // change queued for them and let the dialog finish before revealing it.
-    if (autoOn && !shellOverlayHeld() && !domModalOpen(document)) return;
-    setSceneReveal({ key: Date.now(), card: location, ...sceneChangeOf(game as unknown as CardNameSource, previous), round: game.round, showing: false });
-  }, [tick, over]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // The reveal holds the shell once it opens. Keep it mounted while that hold is active.
-  useEffect(() => {
-    if (!sceneReveal || sceneReveal.showing || over || facingOff || packOpen || overlayHeld || shellOverlayHeld() || domModalOpen(document)) return;
-    setSceneReveal({ ...sceneReveal, showing: true });
-  }, [sceneReveal, over, facingOff, packOpen, overlayHeld]);
+  // The opening Location and every scene change take the stage once, never over Auto (scene-reveal-queue.ts).
+  useSceneRevealQueue(sceneRevealState, {
+    location: game.currentLocation as MatCard | null, round: game.round, tick, over, autoOn, held: facingOff || packOpen || overlayHeld,
+    screenBusy: () => shellOverlayHeld() || domModalOpen(document), sceneChange: (previous) => sceneChangeOf(game as unknown as CardNameSource, previous),
+  });
 
   useCardMotion(shellRef, { deck: ids(human.deck), hand: ids(human.hand), discard: ids(human.discard), playArea: ids(human.played), market: ids(game.market) }, motion, sessionKey);
 
@@ -565,7 +554,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     hand: { cards: human.hand, selectedId, select: setSelectedId, enabled: handCardEnabled, hint: (card) => handChoice ? answerHint(handChoice) : actionHint(primaryAction(legal, card)), preview: (card) => card.instanceId && handCardEnabled(card) ? previews.byCard[card.instanceId] ?? null : null, play: commitHandCard, answering: handChoice?.kind ?? null, heading: handHeading(game, phase, handChoice, human) },
     dock: {
       decision: phoneDecision({ game, phase, viewer: HUMAN, actor: yourTurn ? "Your fighter" : actor,
-        ownsDecision: yourTurn, pending: game.pendingChoice, selectedName: selectedUse?.name ?? null, damage: previews.takeTheHit }),
+        ownsDecision: yourTurn, pending: game.pendingChoice, selectedName: selectedUse?.name ?? null, selectedAction: selectedUse ? primaryAction(legal, selectedUse)?.type ?? null : null, selectedPreview: Boolean(selectedUse?.instanceId && previews.byCard[selectedUse.instanceId]), damage: previews.takeTheHit }),
       buttons, extras, tags: legal.filter((action) => action.type === "tag"), tag: act,
     },
     arena: { incoming, exchange, latest, coach: guided ? coach : null, takeTheHit: previews.takeTheHit, thinking, vfx, location: currentLocation },
@@ -585,7 +574,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {extras.exhausts.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Available Equipment actions">{extras.exhausts.map((extra) => <button type="button" onClick={extra.run} key={extra.id} title={extra.title}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
     {extras.combos.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Learned Combos you can use now">{extras.combos.map((extra) => <button type="button" className="is-combo" onClick={extra.run} key={extra.id} title={extra.title} aria-label={`Use Combo: ${extra.label}. ${extra.kicker}. ${extra.title ?? ""}`}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
     {extras.offers.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Combo offer waiting">{extras.offers.map((extra) => <OfferChip key={extra.id} chip={extra} />)}</div>}
-    {extras.scene.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Location action">{extras.scene.map((extra) => <button type="button" className="is-scene" onClick={extra.run} key={extra.id} title={extra.title} aria-label={`Use the scene: ${extra.label}. ${extra.title ?? ""}`}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
+    {extras.scene.length + extras.habits.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Other actions">{extras.scene.map((extra) => <button type="button" className="is-scene" onClick={extra.run} key={extra.id} title={extra.title} aria-label={`Use the scene: ${extra.label}. ${extra.title ?? ""}`}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}{extras.habits.map((chip) => <HabitChip key={chip.id} chip={chip} />)}</div>}
     <MatSlotStrip area="actions" {...slotProps} layout="table" />
   </nav>;
 
