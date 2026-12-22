@@ -5,7 +5,7 @@ import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { serializeRoute, type SiteRoute } from "./routing";
 import { DESK_ID, routeClick } from "./shell-bar";
 import { ShellIcon } from "./shell-icons";
-import { backLabel, backRoute, barTabs, isTabRoot, pageLabel, pageShortLabel, routeSection, type PlacePage } from "./site-navigation";
+import { backLabel, backRoute, barTabs, GAME_NAME, isTabRoot, pageLabel, pageShortLabel, routeSection, type PlacePage } from "./site-navigation";
 import { formatTitle } from "../play/play-formats";
 
 
@@ -31,11 +31,12 @@ export function ShellTop({ route, match, deskOpen, brand, badge, onNavigate, onD
   const back = backRoute(route);
   // Play is titled by the format being set up (#play/tag-team reads "Tag Team", not the page's "Quick Duel").
   const title = route.page === "playtest" && route.format ? formatTitle(route.format) : pageLabel(route.page);
-  // A long name's short form, never a second name (W2-10: Fundamentals, never a second word for the exams).
-  const phoneTitle = route.page === "playtest" ? title : pageShortLabel(route.page);
+  // A long name's short form, never a second name (W2-10: Fundamentals, never a second word for the exams). Home names
+  // the game, as an app's first screen does; the HOME tab already says where you are (app-feel H3).
+  const phoneTitle = route.page === "playtest" ? title : route.page === "home" ? GAME_NAME : pageShortLabel(route.page);
   return <header className="shell-top">
     {root
-      ? <a className="shell-brand" href={serializeRoute({ page: "home" })} aria-label="Dojo Deckbuilder, Home" onClick={(event) => routeClick(event, () => onNavigate({ page: "home" }))}>{brand}</a>
+      ? <a className="shell-brand" href={serializeRoute({ page: "home" })} aria-label={`${GAME_NAME}, Home`} onClick={(event) => routeClick(event, () => onNavigate({ page: "home" }))}>{brand}</a>
       : <a className="shell-back" href={serializeRoute(back)} aria-label={`Back to ${backLabel(back.page)}`} onClick={(event) => routeClick(event, () => onNavigate(back))}><ShellIcon name="back" /></a>}
     <div className="shell-title">
       {!root && <small>{section.label}</small>}

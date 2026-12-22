@@ -190,9 +190,11 @@ export function mergeTimesheets(left, right) {
  * when they apply, and a watched reel's seconds on screen and beats. A preview of the same filing (the Ladder reel's
  * "+N Merit" stamp) tags it the same way.
  */
-export function timesheetReceipt(receipt, source, { unpaid = false, speed = 1, watchedSeconds, reelBeats } = {}) {
+export function timesheetReceipt(receipt, source, { unpaid = false, speed = 1, watchedSeconds, reelBeats, reelSeconds } = {}) {
   if (source === "hand") return receipt;
-  const seconds = Number.isFinite(watchedSeconds) ? { watchedSeconds: Math.round(watchedSeconds * 10) / 10 } : {};
+  const tenths = (value) => Math.round(value * 10) / 10;
+  const seconds = Number.isFinite(watchedSeconds) ? { watchedSeconds: tenths(watchedSeconds) } : {};
   const beats = Number.isInteger(reelBeats) && reelBeats > 0 ? { reelBeats } : {};
-  return { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}), ...(speed > 1 ? { speed } : {}), ...seconds, ...beats } };
+  const planned = Number.isFinite(reelSeconds) && reelSeconds > 0 ? { reelSeconds: tenths(reelSeconds) } : {};
+  return { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}), ...(speed > 1 ? { speed } : {}), ...seconds, ...beats, ...planned } };
 }

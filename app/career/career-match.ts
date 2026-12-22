@@ -88,7 +88,7 @@ export function matchReceipt(session: EngineSession, { auto = false, forfeit = f
     ...(setup.event?.kind ? { event: setup.event.kind } : {}),
     ...(auto && setup.event?.kind === "weekly" ? { timesheet: { source: "quarterly-review" } } as const : {}),
     // A story chapter's bout names its chapter, and whether winning it finishes the chapter (earnRules.storyReplay).
-    ...(setup.event?.chapter ? { chapter: setup.event.chapter, ...(setup.event.finishes ? { finishes: true } : {}), ...(setup.event.finishedBefore ? { finishedBefore: setup.event.finishedBefore } : {}) } : {}),
+    ...(setup.event?.chapter ? { chapter: setup.event.chapter, ...(setup.event.finishes ? { finishes: true } : {}), ...(setup.event.finishedBefore ? { finishedBefore: setup.event.finishedBefore } : {}), ...(setup.event.slot ? { slot: setup.event.slot } : {}) } : {}),
     // A Care Package match pays like any other; the receipt only notes it, so it never counts as a clean win.
     ...(carePackageUsed(setup) ? { assist: CARE_PACKAGE } : {}),
     ...(control ? { control } : {}),
