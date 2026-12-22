@@ -504,14 +504,13 @@
    and the run strip and the dice pinned on the right, so the next action is always on screen. */
 @media (max-height: 560px) and (orientation: landscape) {
   .saga-page.is-board .saga-screen:not(.is-receipt) {
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 42%); grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 42%); grid-template-rows: auto minmax(0, 1fr);
     height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom)); min-height: 240px;
   }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-strip { grid-column: 2; grid-row: 1; }
-  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap { grid-column: 1; grid-row: 1 / span 3; overflow-y: auto; overscroll-behavior: contain; }
+  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap { grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; overscroll-behavior: contain; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap > .saga-board { position: relative; inset: auto; height: 560px; }
-  .saga-page.is-board .saga-screen:not(.is-receipt) > .away-slot.is-board { grid-column: 2; grid-row: 2; }
-  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock { grid-column: 2; grid-row: 3; --saga-dock-room: 0px; align-content: end; border-top: 0; border-left: 3px solid var(--pf-action); }
+  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock { grid-column: 2; grid-row: 2; --saga-dock-room: 0px; align-content: end; border-top: 0; border-left: 3px solid var(--pf-action); }
   .saga-page.is-board .saga-screen.is-map-expanded:not(.is-receipt) { grid-template-columns: minmax(0, 1fr) minmax(200px, 32%); }
   .saga-page.is-board .saga-screen.is-map-expanded:not(.is-receipt) > .saga-board-wrap > .saga-board.is-illustrated { width: min(100%, 500px); }
   /* The shell's centered notices leave the leading edge of the map clear in landscape. */

@@ -20,7 +20,7 @@ test("Story's board offers the slot above the board until the first move, then i
   assert.match(play, /<AwaySlot at="board" step=\{run\.actions\.length\} \/><div className="saga-board-wrap"/);
   assert.match(play, /<footer className="saga-dock"><AwaySlot at="dock" step=\{run\.actions\.length\} \/>/);
   const slot = read("app/career/away-slot.tsx");
-  assert.match(slot, /const \[first\] = useState\(step\);\s*const folded = step > first;\s*const owns = \(at === "dock"\) === folded;/, "one place owns the slip at a time");
+  assert.match(slot, /const \[first\] = useState\(step\);\s*const folded = useMediaQuery\(SHORT_LANDSCAPE\) \|\| step > first;\s*const owns = \(at === "dock"\) === folded;/, "one place owns the slip at a time");
   assert.match(slot, /return \(\) => \{ if \(slot === element\) setSlot\(null\); \};/, "leaving the board takes the slot away");
 });
 
@@ -38,9 +38,10 @@ test("the board's slot has a row of its own, so the board keeps the flexible row
   const css = read("app/story/story.css");
   assert.match(css, /\.saga-screen \{\s*display: grid; grid-template-rows: auto auto minmax\(0, 1fr\) auto;/, "strip, slot, board, dock");
   assert.match(css, /\.saga-screen > \.away-slot\.is-board \{ grid-row: 2; \}\s*\.saga-screen > \.saga-board-wrap \{ grid-row: 3; \}\s*\.saga-screen > \.saga-dock \{ grid-row: 4; \}/);
-  // A short phone on its side: the board fills the left column, the slot sits between the strip and the dock on the right.
-  assert.match(css, /grid-template-columns: minmax\(0, 1fr\) minmax\(260px, 42%\); grid-template-rows: auto auto minmax\(0, 1fr\);/);
-  assert.match(css, /> \.saga-board-wrap \{ grid-column: 1; grid-row: 1 \/ span 3;/);
-  assert.match(css, /> \.away-slot\.is-board \{ grid-column: 2; grid-row: 2; \}/);
-  assert.match(css, /> \.saga-dock \{ grid-column: 2; grid-row: 3;/);
+});
+
+test("a short phone on its side has no room for the whole slip beside the dock: it starts folded there", () => {
+  const slot = read("app/career/away-slot.tsx");
+  assert.match(slot, /const SHORT_LANDSCAPE = "\(max-height: 560px\) and \(orientation: landscape\)";/, "the board's side-column layout in story.css");
+  assert.match(slot, /const folded = useMediaQuery\(SHORT_LANDSCAPE\) \|\| step > first;/);
 });
