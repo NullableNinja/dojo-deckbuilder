@@ -203,7 +203,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     {bout.bossFight?.corner?.length ? <p className="saga-who"><b>Your corner</b> {[bout.protagonistId, ...bout.bossFight.corner].map((id: string) => sagaNames.fighter(id)).join(" / ")} · tag in during the fight</p> : null}
     {prizes && <p className="saga-prize-line"><b>Win prize</b> pick one: {prizes}</p>}
     <BoutDecks decks={bout.decks} added={yourSeat.deck ?? []} you={you.name} them={them.name} />
-    <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{percent(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable in this browser." : "Measuring the odds…"}</p>
+    <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{percent(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable right now." : "Measuring the odds…"}</p>
     <details className="saga-decks">
       <summary><b>Career Merit</b> <span>{merit.replay ?? "Paid per eligible bout"}</span></summary>
       <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds.{merit.autoRate ? ` ${merit.autoRate}` : ""} Story bouts are exempt from the Timesheet.</p>

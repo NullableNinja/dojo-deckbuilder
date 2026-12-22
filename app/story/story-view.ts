@@ -3,7 +3,7 @@
 // decision the engine is waiting on, and asks the engine itself where a die would land (by stepping a copy of the run:
 // `step` is pure), so nothing here prices, scores or moves anything. It never branches on a story, chapter or fighter id.
 import { COUNTED_GOALS, GOAL_NOTES, GOAL_WORDS, type GoalRole } from "./story-goal-words.ts";
-import { bossPreview, choiceBlockedReason, describe, legalActions, runReceipt, step } from "../../engine/story/chapter-run.mjs";
+import { bossPreview, choiceBlockedReason, describe, legalActions, reachableBouts, runReceipt, step } from "../../engine/story/chapter-run.mjs";
 import { companionsOf } from "../../engine/story/dice.mjs";
 import { gambleShares } from "../../engine/story/events.mjs";
 import { sceneTree } from "../../engine/story/scenes.mjs";
@@ -11,6 +11,7 @@ import { conditionMet } from "../../engine/story/conditions.mjs";
 import { runFacts } from "../../engine/story/run-state.mjs";
 import { resolveSpeaker } from "../../engine/story/package.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
+import type { BoutToPlay } from "./story-bout-play.ts";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type RunEnv = { pkg: any; catalog: unknown };
@@ -444,6 +445,14 @@ export function levelUpPreviews(env: RunEnv, state: RunState, options: { option:
     try { return bossPreview(env, (step(env, state, { type: "choose", option: index }) as { state: RunState }).state); } catch (error) { softFailure("saga-boss-preview", error); return null; }
   });
   return { before: bossPreview(env, state), after };
+}
+
+/**
+ * The bouts worth measuring while a throw waits to be kept: every bout the throw can lead to (likeliest first), then
+ * the boss as it stands, which a level-up's odds start from.
+ */
+export function boutsAhead(env: RunEnv, state: RunState): BoutToPlay[] {
+  return [...reachableBouts(env, state), bossPreview(env, state)].filter(Boolean) as BoutToPlay[];
 }
 
 export type BoutPay = { fight: string; watch: string; quick: string | null };
