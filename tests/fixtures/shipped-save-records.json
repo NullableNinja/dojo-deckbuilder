@@ -9,6 +9,7 @@
     "cloud-session-v1",
     "cloud-sync-v1",
     "combo-offers-open-v1",
+    "crash-install-id-v1",
     "ddb-engine-duel",
     "ddb-experiments",
     "ddb-field-match",

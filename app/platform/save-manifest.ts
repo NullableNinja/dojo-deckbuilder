@@ -191,6 +191,10 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // until the cloud ghosts lane decides how they travel; losing the file only means fewer former employees on floors.
   ...local("internal", ["paper-fu-former-employees-v1"]),
   ...local("private", ["cloud-session-v1", "cloud-pkce-v1"]),
+  // Crash reports (app/platform/crash-reporter.ts): this install's anonymous random id, never exported or synced, and
+  // this tab's count of reports sent and their fingerprints (five per session).
+  ...local("internal", ["crash-install-id-v1"]),
+  ...visit(["crash-reports-sent-v1"]),
   // Ghosts this player reported (app/platform/cloud-community.ts): hidden for this visit; nothing is sent. Kept to the tab
   // for now: a local record would change the save round-trip digest (tests/equivalence), a lane of its own.
   ...visit(["cloud-hidden-ghosts-v1"]),

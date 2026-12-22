@@ -106,7 +106,7 @@ function Pitch({ title, busy, error, run, status, progress, onAction }: StepProp
       <ul className="office-onfile"><li>Level &amp; Merit</li><li>Cards &amp; packs</li><li>Story &amp; Ladder</li><li>Settings</li></ul>
       <p className="office-fine">{progress ? `Right now Level ${progress.level}${progress.cards ? ` and ${progress.cards.toLocaleString()} cards` : ""} live only in this browser.` : "Been here before? Signing in brings your file to this device."}</p>
     </section>
-    <p className="office-fine">No password, ever. Nothing leaves this device until you sign in.</p>
+    <p className="office-fine">No password, ever. Your progress stays on this device until you sign in.</p>
   </>;
 }
 

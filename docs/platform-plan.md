@@ -152,7 +152,8 @@ keeps its own pure reducer; only the read/write lines change).
 - **Inert by default.** `cloud-supabase.ts` is only imported if `import.meta.env.VITE_SUPABASE_URL` and
   `VITE_SUPABASE_ANON_KEY` are both present at build time. Without them: no sign-in button, no network calls, no
   extra download. The Supabase client is loaded lazily, only when the player opens Account or already has a session.
-- **Nothing leaves the device unless the player signs in.** No analytics, no anonymous sessions.
+- **Nothing leaves the device unless the player signs in.** No analytics, no anonymous sessions. One exception: an
+  anonymous, scrubbed crash report when the game errors (`docs/decisions/crash/crash-reports.md`).
 - **Sign-in** lives in the Field Agent menu: "Keep my progress everywhere" opens a sheet with "Continue with Google"
   and "E-mail me a sign-in link". Uses Supabase Auth with the **PKCE flow** (the sign-in returns `?code=` in the
   query string, which does not collide with our `#hash` routes).

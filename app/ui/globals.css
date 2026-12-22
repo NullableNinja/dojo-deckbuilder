@@ -1242,6 +1242,12 @@
   .load-failure p { margin: 0; color: var(--pf-ink-soft); }
   .load-failure-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
   .load-failure-actions .button { min-height: 44px; }
+  /* The whole-app crash memo (app/shell/crash-boundary.tsx): it stands alone, with no shell around it. */
+  .crash-notice { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; padding: 24px 16px; background: var(--pf-canvas); color: var(--pf-ink); }
+  .crash-notice-memo { display: grid; gap: 10px; max-width: 34rem; padding: 24px; text-align: center; }
+  .crash-notice-memo .eyebrow { margin: 0; }
+  .crash-notice-memo h1 { margin: 0; font-family: var(--pf-display); font-size: clamp(28px, 6vw, 40px); font-weight: 400; line-height: 1.05; text-transform: uppercase; }
+  .crash-notice-memo p:not(.eyebrow) { margin: 0; color: var(--pf-ink-soft); font-size: 16px; line-height: 1.5; }
 }
 
 
