@@ -8,15 +8,21 @@ import "./run-kit.css";
 /** The cards a run deals, for their pictures (an offer names a card by catalog ID). */
 const BY_ID = new Map(SECOND_PRINTING_RUNTIME_CARDS.map((card) => [card.catalogId, { ...card, edition: "second-printing" }]));
 
-export function OfferCard({ offer, disabled = false, disabledText, selected, onTake }: { offer: Offer; disabled?: boolean; disabledText?: string; selected?: boolean; onTake: () => void }) {
+type OfferProps = { offer: Offer; disabled?: boolean; disabledText?: string; selected?: boolean; onTake: () => void };
+
+/** One offer as a card-shaped button: its cost (or why it cannot be taken), its art, its name and what it does. */
+export function OfferButton({ offer, disabled = false, disabledText, selected, onTake }: OfferProps) {
   const art = offer.catalogId ? BY_ID.get(offer.catalogId) ?? null : null;
   const url = art ? artistUrl(art) : undefined;
-  return <li><button type="button" className={`field-offer is-${offer.boon}`} onClick={onTake} disabled={disabled} aria-pressed={selected}>
+  return <button type="button" className={`field-offer is-${offer.boon}`} onClick={onTake} disabled={disabled} aria-pressed={selected}>
     {offer.cost ? <span className="field-offer-cost">{disabled ? `Needs more than ${offer.cost} HP` : `Costs ${offer.cost} HP`}</span> : disabled && disabledText ? <span className="field-offer-cost">{disabledText}</span> : null}
     {url ? <img src={url} alt="" loading="lazy" /> : <span className="field-offer-mark" aria-hidden="true">✦</span>}
     <b>{offer.label}</b><span>{offer.text}</span>
-  </button></li>;
+  </button>;
 }
+
+/** An offer as an item of a list of offers. */
+export const OfferCard = (props: OfferProps) => <li><OfferButton {...props} /></li>;
 
 /** `disabled`: the run cannot take it now (on the Ladder, it costs more Petty Cash than the run holds). */
 type IncidentChoice = { label: string; summary: string; disabled?: boolean };

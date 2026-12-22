@@ -13,6 +13,7 @@
     {
       "id": "training-dummy",
       "name": "The Dummy",
+      "pathTitle": "Dummy Exam",
       "actor": "dummy",
       "stage": "Prologue",
       "bio": "A patient target on the school’s test bench. The Department awarded it an attendance certificate before anyone checked its pulse.",
@@ -46,6 +47,8 @@
     {
       "id": "training-alice",
       "name": "Alice",
+      "examinerNote": "Examiner: Alice (your guide)",
+      "guideLine": "Alice runs this exam herself. No favours.",
       "actor": "alice",
       "stage": "Exam I",
       "bio": "The school’s most exacting demonstration partner. She used to lose bouts by waiting for an ideal opening, and now teaches students to make one.",
