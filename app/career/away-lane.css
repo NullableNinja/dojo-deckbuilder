@@ -10,7 +10,7 @@
 .away-slot.is-board { padding: 8px var(--saga-gutter, 16px) 0; }
 .away-slot.is-board .auto-finished-lane { margin: 0; padding: 0; }
 .away-slot[data-folded] .auto-finished-lane { margin: 0; padding: 0; }
-.away-slot[data-folded] .away-slip { display: block; padding: 0; background: none; border: 0; box-shadow: none; clip-path: none; animation: none; }
+.away-slot[data-folded] .away-slip { display: block; width: auto; padding: 0; background: none; border: 0; box-shadow: none; clip-path: none; animation: none; }
 .away-slot[data-folded] .away-slip > :not(.away-chip, .sr-only) { display: none; }
 .away-slot[data-folded] .away-chip { display: flex; gap: 8px; }
 .away-chip button {
