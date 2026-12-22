@@ -1,10 +1,9 @@
 // The reel's payoff beat (docs/decisions/gold-stars/reel-payoff.md): what one bout did for its fighter, built from a
 // filing (or the same filing's forecast): the Payroll the reward door returned and the fighter's Personnel record before
 // and after. Nothing here files, pays or counts; payoffOf is pure. Its shape and words: app/career/reel-payoff-model.ts.
-import { careerStore, economy, type Payroll } from "./career.ts";
+import { careerStore, economy, GOLD_STAR_REWARD, type Payroll } from "./career.ts";
 import { fileMatch, readPersonnel, sealsFor, sealStepOf, type FighterRecord, type MatchInput, type Seal, type SealStep } from "./personnel.ts";
 import { levelMeritOf } from "../result/payroll-reveal.ts";
-import { GOLD_STAR_KIND } from "../forge/gold-star-kind.ts";
 import type { LevelRun, Payoff, SealTick } from "./reel-payoff-model.ts";
 
 type Progress = { level: number; into: number; span: number; maxed?: boolean };
@@ -32,7 +31,7 @@ export function sealTick(step: SealStep): SealTick | null {
 
 /** Gold Stars among the rewards of the levels and quarters this payroll crossed. */
 export const payrollStars = (payroll: Pick<Payroll, "levels">) =>
-  payroll.levels.reduce((sum, milestone) => sum + milestone.rewards.filter((reward) => reward.kind === GOLD_STAR_KIND).reduce((count, reward) => count + (reward.count ?? 1), 0), 0);
+  payroll.levels.reduce((sum, milestone) => sum + milestone.rewards.filter((reward) => reward.kind === GOLD_STAR_REWARD).reduce((count, reward) => count + (reward.count ?? 1), 0), 0);
 
 // Rounded down, so the bar never reads full before the level is reached.
 const pct = ({ into, span }: Progress) => (span ? Math.max(0, Math.min(100, Math.floor((into / span) * 100))) : 100);
@@ -76,5 +75,5 @@ export const forecastPayoff = (name: string, forecast: Payroll | null, step: Sea
 /** The step filing this match would make now, with nothing written: the payoff of a bout shown before it files (the Ladder). */
 export function previewSealStep(input: MatchInput): SealStep | null {
   const before = readPersonnel();
-  return sealStepOf(before, fileMatch(before, input), input);
+  return sealStepOf(before, fileMatch(before, input));
 }

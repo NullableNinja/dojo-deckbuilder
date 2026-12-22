@@ -15,7 +15,7 @@ import { watchPace, type ReelSeen } from "../ladder/ladder-merit-stamp";
 import { reelPlannedSeconds } from "./reel-timing";
 import { afterHandBack, readOrdersPreference, writeOrdersPreference, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
 import { recordPersonnel } from "../career/personnel";
-import { forecastPayoff, previewSealStep } from "../career/reel-payoff";
+import { forecastPayoff, previewSealStep } from "./reel-payoff";
 import type { Payoff } from "../career/reel-payoff-model";
 import { softFailure } from "../platform/soft-failure.ts";
 import { saveStorage } from "../platform/save-store.ts";

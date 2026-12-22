@@ -26,7 +26,7 @@ import { STORY_REELS } from "./story-store";
 import { fileOnceAtEnd } from "./watch-filing.ts";
 import type { Payroll } from "../career/career.ts";
 import type { BoutFiled } from "./story-play";
-import { filedPayoff } from "../career/reel-payoff.ts";
+import { filedPayoff } from "../mat/reel-payoff";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
 

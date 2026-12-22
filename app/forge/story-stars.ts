@@ -6,7 +6,7 @@
 // adapter, so the Workshop's cached copy hears them.
 import { saveKey } from "../platform/save-manifest.ts";
 import { saveStorage } from "../platform/save-store.ts";
-import { GOLD_STAR_KIND as GOLD_STAR } from "./gold-star-kind.ts";
+import { GOLD_STAR_REWARD as GOLD_STAR } from "../career/career.ts";
 
 const WORKSHOP_KEY = saveKey("paper-fu-forge-workshop-v1");
 /** The cap on one grant, as app/forge/workshop.ts MAX_GRANT keeps it. */

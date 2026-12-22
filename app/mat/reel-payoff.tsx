@@ -7,6 +7,11 @@ import { cardMotionDisabled } from "../cards/card-motion";
 import { levelWords, sealWords, type Payoff } from "../career/reel-payoff-model.ts";
 import "./reel-payoff.css";
 
+// Built from a filing (or the Ladder's forecast of one) by app/career/reel-payoff.ts. The reels import the builders from
+// here, beside the strip they feed, so both ride in the reel's shared chunk rather than a chunk of their own that every
+// lazy route's preload list in the shell would have to name.
+export { filedPayoff, forecastPayoff, previewSealStep } from "../career/reel-payoff.ts";
+
 /** The beat's clock: the seal ticks at once, the star lands at 300 ms, the bar runs 300-1100 ms (a level-up fills to the
  * end by 800 ms, then the new level's bar grows from empty). */
 const PAYOFF_MS = { tick: 60, levelUp: 820, regrow: 860, done: 1100 } as const;

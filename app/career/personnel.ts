@@ -55,12 +55,10 @@ export type MatchInput = { id: string; saved: SavedSession; events: EngineEvent[
 /** A fighter's record either side of one filed match (`before` absent for their first): what a reel's payoff reads. */
 export type SealStep = { fighter: string; before: FighterRecord | undefined; after: FighterRecord };
 
-const fighterOf = (input: Pick<MatchInput, "saved" | "seat">): string | undefined => input.saved.setup.rosters?.[input.seat]?.[0] ?? input.saved.setup.fighters[input.seat];
-
 /** Adds one finished match (setup + decisions + its events) to the record of the seat's fighter. Files each match once. */
 export function fileMatch(personnel: Personnel, input: MatchInput): Personnel {
   if (personnel.filed.includes(input.id)) return personnel;
-  const fighter = fighterOf(input);
+  const fighter = input.saved.setup.rosters?.[input.seat]?.[0] ?? input.saved.setup.fighters[input.seat];
   if (!fighter) return personnel;
   const record = { ...blank(), ...personnel.fighters[fighter], cards: { ...personnel.fighters[fighter]?.cards } };
   const won = input.winner === input.seat;
@@ -133,10 +131,10 @@ function writePersonnel(before: Personnel, next: Personnel) {
   queueMicrotask(() => { for (const listener of listeners) listener(); });
 }
 
-/** The step one match makes in its fighter's record; null when it files nothing (already filed, or no fighter). */
-export function sealStepOf(before: Personnel, after: Personnel, input: Pick<MatchInput, "saved" | "seat">): SealStep | null {
-  const fighter = after === before ? undefined : fighterOf(input);
-  return fighter && after.fighters[fighter] ? { fighter, before: before.fighters[fighter], after: after.fighters[fighter] } : null;
+/** The step one match made in its fighter's record (fileMatch replaces that record alone); null when it filed nothing. */
+export function sealStepOf(before: Personnel, after: Personnel): SealStep | null {
+  const fighter = Object.keys(after.fighters).find((id) => after.fighters[id] !== before.fighters[id]);
+  return fighter ? { fighter, before: before.fighters[fighter], after: after.fighters[fighter] } : null;
 }
 
 /** Files one match, and returns the step it made in the fighter's record (null when it filed nothing). */
@@ -144,7 +142,7 @@ export function recordPersonnel(input: MatchInput): SealStep | null {
   const before = readPersonnel();
   const after = fileMatch(before, input);
   writePersonnel(before, after);
-  return sealStepOf(before, after, input);
+  return sealStepOf(before, after);
 }
 
 /** Files a match built by personnelFiling (a Story bout Auto played: Watch, Brief, Quick-file); nothing for null. */

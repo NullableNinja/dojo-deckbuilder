@@ -10,6 +10,9 @@ import { arenaCardDecor } from "./arena-card-fx";
 import { notesFor } from "./reel-fold";
 import { HIT_STOP_MS, SHAKE_MS, SHAKE_PX, impactOf } from "./impact";
 import type { ArenaSeatState } from "./arena-moment";
+// The finished frame's payoff strip is drawn by both hosts of this stage (the reel and the pop-up); exported from here so
+// it travels in the stage's chunk instead of a chunk of its own that every lazy route's preload list would name.
+export { ReelPayoff } from "./reel-payoff";
 
 export { captionFor, posesFor, type ReelSideIndex } from "./bout-reel";
 

@@ -12,7 +12,7 @@ setSaveBackend("local", memory);
 
 const { sealTick, payrollStars, levelRun, payoffOf, previewSealStep } = await import("../../app/career/reel-payoff.ts");
 const { payoffSentence, sealWords, levelWords } = await import("../../app/career/reel-payoff-model.ts");
-const { GOLD_STAR_KIND } = await import("../../app/forge/gold-star-kind.ts");
+const { GOLD_STAR_REWARD } = await import("../../app/career/career.ts");
 const { readPersonnel, recordPersonnel, sealStepOf, emptyPersonnel, fileMatch } = await import("../../app/career/personnel.ts");
 const { chainFiling } = await import("../../app/mat/auto-continue.ts");
 const React = await import("react");
@@ -38,7 +38,7 @@ test("the seal line moves the first seal still to earn, and says when it is earn
 
 test("Gold Stars are the gold-star rewards of the levels the payroll crossed, the Workshop's own reward kind", () => {
   const upgrades = JSON.parse(read("content/fighter-upgrades.json"));
-  assert.equal(GOLD_STAR_KIND, upgrades.material.id);
+  assert.equal(GOLD_STAR_REWARD, upgrades.material.id);
   assert.equal(payrollStars(payroll(50)), 0);
   assert.equal(payrollStars(payroll(50, [{ level: 12, rewards: [{ kind: "gold-star" }, { kind: "booster-ticket", count: 2 }] }, { level: 12, quarter: 25, rewards: [{ kind: "gold-star", count: 2 }] }])), 3);
 });
@@ -74,9 +74,11 @@ test("filing returns the step it made, once: the same match filed again makes no
   assert.deepEqual(filed, preview, "the preview is what filing does");
   assert.deepEqual({ before: filed.before, matches: filed.after.matches, wins: filed.after.wins }, { before: undefined, matches: 1, wins: 1 });
   assert.equal(recordPersonnel(match("m-1", true)), null, "a match is counted once");
-  assert.equal(sealStepOf(emptyPersonnel(), emptyPersonnel(), match("m-2", false)), null);
-  const after = fileMatch(emptyPersonnel(), match("m-3", false));
-  assert.equal(sealStepOf(emptyPersonnel(), after, match("m-3", false)).after.matches, 1);
+  assert.equal(sealStepOf(emptyPersonnel(), emptyPersonnel()), null);
+  const empty = emptyPersonnel();
+  const after = fileMatch(empty, match("m-3", false));
+  assert.equal(sealStepOf(empty, after).after.matches, 1);
+  assert.equal(sealStepOf(after, fileMatch(after, match("m-3", false))), null, "the same match again files nothing");
 });
 
 test("a grudge match on orders files nothing, so its reel has no payoff; an unpaid one files no Personnel", () => {

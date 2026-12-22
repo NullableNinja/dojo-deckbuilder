@@ -11,7 +11,7 @@ import { AutoFinishedCard, AutoReelLayer, FINISHED_WORDS, openFinishedResult } f
 import { confirmSavedMatchReplacement } from "../today/event-handoff";
 import { CURRENT_RULES, finishSavedDuel } from "./auto-runner.ts";
 import { BEAT_MS, captionFor, posesFor } from "./bout-reel.ts";
-import { BoutReel } from "./bout-reel-stage";
+import { BoutReel, ReelPayoff } from "./bout-reel-stage";
 import { autoBattleScene } from "./auto-battle-scenes";
 import { fighterIllustrationUrl } from "../cards/card-art";
 import { cardMotionDisabled } from "../cards/card-motion";
@@ -28,9 +28,8 @@ import "./bout-reel-dialog.css";
 import "./live-bout.css";
 import "./live-bout-scene.css";
 import { haptic } from "../ui/haptics.ts";
-import { ReelPayoff } from "./reel-payoff";
 import { payoffSentence } from "../career/reel-payoff-model.ts";
-import { filedPayoff } from "../career/reel-payoff.ts";
+import { filedPayoff } from "./reel-payoff";
 
 /** The hit lands this far through a strike, as in the modal reel. */
 const IMPACT = 0.45;

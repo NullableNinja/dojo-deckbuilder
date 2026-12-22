@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { careerStore, matchIdFor } from "../career/career";
 import { recordPersonnel } from "../career/personnel";
-import { forecastPayoff, previewSealStep } from "../career/reel-payoff";
+import { forecastPayoff, previewSealStep } from "../mat/reel-payoff";
 import type { Payoff } from "../career/reel-payoff-model";
 import { recordForgeMatch, type ForgeMatchRecord } from "../forge/forge-ledger-record";
 import { readAutoStyle } from "../mat/auto-battle-controls";

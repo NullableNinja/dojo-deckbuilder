@@ -18,12 +18,11 @@ import { playFoley } from "../ui/paper-foley";
 import { blockedRun, type ReelBeat, type ReelStatus } from "./bout-reel";
 import { REEL_OPENING_MS, reelBeatMs, reelLandsAtMs } from "./reel-timing";
 import { KO_HOLD_MS, KO_WORD } from "./impact";
-import { BoutReel, captionFor, posesFor, type ReelFighter } from "./bout-reel-stage";
+import { BoutReel, captionFor, posesFor, ReelPayoff, type ReelFighter } from "./bout-reel-stage";
 import { ANNOUNCERS, type CommentaryLine } from "./commentary";
 import { AVATAR_IMAGES } from "../platform/avatar-catalog";
 import type { AvatarKey } from "../platform/user-preferences";
 import { radioArrowKeys } from "../ui/radio-keys";
-import { ReelPayoff } from "./reel-payoff";
 import { payoffSentence, type Payoff } from "../career/reel-payoff-model.ts";
 import "./bout-reel-dialog.css";
 
