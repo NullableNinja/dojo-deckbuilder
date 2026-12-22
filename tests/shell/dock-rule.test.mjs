@@ -19,7 +19,17 @@ test("PLAY's rise is one token, and the pinned bottom is derived from it", () =>
   assert.match(shell, /:root:has\(\.site-frame--match\) \{[^}]*--pf-fab-rise: 0px;/, "no rise when the bar is gone");
   assert.match(shell, /--pf-shell-bar: 48px; --pf-fab-rise: 4px;/, "short landscape phones raise PLAY 4px");
   assert.match(shell, /\.pf-pinned-cta, \.play-ready \{ bottom: var\(--pf-pinned-bottom\); \}/);
-  assert.match(shell, /div\.pf-pinned-cta \{ background: var\(--pf-canvas\);/);
+  assert.match(shell, /div\.pf-pinned-cta \{ background: var\(--pf-canvas\); box-shadow: 0 0 0 var\(--pf-pinned-collar\) var\(--pf-canvas\); \}/);
+  assert.match(shell, /--pf-pinned-collar: 8px;/, "one collar width for every pinned row (A11Y-K1)");
+});
+
+test("a pinned row's canvas collar takes taps, so none reach a control it hides (A11Y-K1)", () => {
+  assert.match(read("app/ui/globals.css"), /div\.pf-pinned-cta::after \{ content: ""; position: absolute; inset: calc\(-1 \* var\(--pf-pinned-collar, 0px\)\); z-index: -1; \}/, "a painted collar gets a hit area as wide");
+  for (const [path, selector] of [["app/play/friends.css", ".friend-panel .friend-start-dock"], ["app/play/play-phone.css", ".play-phone-launch"]]) {
+    const css = read(path), at = css.lastIndexOf(`${selector} {`), rule = css.slice(at, css.indexOf("}", at));
+    assert.doesNotMatch(rule, /box-shadow: 0 0 0/, `${selector}: its collar is padding, not a painted shadow`);
+    assert.match(rule, /margin: calc\(-1 \* var\(--pf-pinned-collar\)\);/, `${selector}: the collar adds no layout`);
+  }
 });
 
 test("every pinned call to action rides at the one bottom; the dead offsets are gone", () => {
@@ -36,7 +46,8 @@ test("every pinned call to action rides at the one bottom; the dead offsets are 
     for (const selector of selectors) {
       const at = css.lastIndexOf(`${selector} {`);
       assert.ok(at >= 0, `${path}: ${selector}`);
-      assert.match(css.slice(at, css.indexOf("}", at)), /bottom: var\(--pf-pinned-bottom\)/, `${path}: ${selector}`);
+      // A row that pads its own collar sits that much lower, so its button still rides at the one bottom.
+      assert.match(css.slice(at, css.indexOf("}", at)), /bottom: (?:var\(--pf-pinned-bottom\)|calc\(var\(--pf-pinned-bottom\) - var\(--pf-pinned-collar\)\))/, `${path}: ${selector}`);
     }
   }
   assert.doesNotMatch(read("app/ui/globals.css"), /\.pf-pinned-cta \{[^}]*82px/);

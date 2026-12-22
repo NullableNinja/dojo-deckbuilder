@@ -160,7 +160,8 @@
 
 @layer components {
   :root:has(.play-phone-launch) { --pf-pinned-dock-height: 88px; } /* focus lands clear of it (A11Y-K1) */
-  .play-phone-launch { position: sticky; z-index: 3; bottom: var(--pf-pinned-bottom); background: var(--pf-canvas); box-shadow: 0 0 0 8px var(--pf-canvas); }
+  /* Its canvas collar is padding, not a painted shadow, so a tap beside the button never reaches what it hides (A11Y-K1). */
+  .play-phone-launch { position: sticky; z-index: 3; bottom: calc(var(--pf-pinned-bottom) - var(--pf-pinned-collar)); margin: calc(-1 * var(--pf-pinned-collar)); padding: var(--pf-pinned-collar); background: var(--pf-canvas); }
   .play-phone-launch .play-phone-fight { margin: 4px 0; }
   @media (min-width: 680px) and (max-height: 520px) and (pointer: coarse) {
     .play-phone { gap: 10px; padding-bottom: 12px; }
