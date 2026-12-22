@@ -45,6 +45,14 @@ The Auditor, refusal, policy and visitor beats (c08, c13, c16, c17) had grown a 
 
 Three cases had leaned on a coat hung on a still figure. Bobby's case keeps its doorstop event but now offers "Bring a real doorstop", and its lap-2 hazard reads "Someone leaves a lost-and-found sign on Bobby". C-07's "A Lab Coat, Unattended" is now "A Clipboard, Unattended", on the heat-trial bench.
 
+## RT2-12. The key line's rosters on the Auto floors
+
+RT2-1 put Carl in place of the squirrels as a routine opponent in Act II's key cases, for canon. #493 had replaced Bobby with Steve in the same four chapters (AF-2, `docs/decisions/story-auto-floors.md`). Here both apply:
+- The fights and Carbons in Davey's, C-07's, the Rebooter's and Clip's cases are **Steve and Carl**, both from Act I.
+- `opponentHp` is 14, and the Rebooter's boss is at 22, as in AF-2.
+
+On the floor check, all four chapters pass with every run won. `--shrink` removed seven known cells. When #493 reaches this branch, its four `chapter.json` files resolve to this version: Carl, not the squirrels.
+
 ## Not found
 The read-through found none of these:
 - a name or prop introduced twice with different facts;
