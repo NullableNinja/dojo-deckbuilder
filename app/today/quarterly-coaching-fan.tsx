@@ -1,11 +1,11 @@
 // The Quarterly Review's coaching break and damage meter (x-factor proposal 12; docs/decisions/qr-coaching-fan.md). At a
-// break the reel stops and the coaching plans fan up as cards (content/quarterly-review.json `coaching.plans`, on the
-// mat's fan arc, app/mat/hand-layouts.ts); a pick is the host's `onCall(planId)`, which files it as a `coach()` control
+// break the reel stops and the coaching plans fan up as cards (content/quarterly-review.json `coaching.plans`, laid out
+// by the shared CardFan, app/mat/card-fan.tsx, on the mat's fan arc); a pick is the host's `onCall(planId)`, which files it as a `coach()` control
 // entry. The meter draws every milestone of the attempt's table as a notch on the bar ahead of time: the table comes
 // from the caller (attemptMilestones, the table the attempt is paid on), never from here. Presentation only.
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { ReelBeat } from "../mat/bout-reel";
-import { fanSlots } from "../mat/hand-layouts";
+import { CardFan } from "../mat/card-fan";
 import { COACHING, PLANS, currentPlan, planById, reviewDamage, type CoachedReview } from "./quarterly-coaching";
 
 type Milestone = { damage: number };
@@ -63,14 +63,8 @@ export function MilestoneMeter({ damage, milestones, isReached, label }: { damag
   </div>;
 }
 
-/**
- * The plans as fan cards, in content order: each card's tilt and drop from the mat's classic fan (fanSlots), so the
- * three read as a hand; they sit side by side rather than overlapping, so every call stays readable.
- */
-export function coachingFanCards(current: string) {
-  const arc = fanSlots(PLANS.length, 0, 0);
-  return PLANS.map((plan, index) => ({ id: plan.id, name: plan.name, call: plan.call, current: plan.id === current, rotate: arc[index].rotate, drop: arc[index].drop }));
-}
+/** The plans as fan cards, in content order, the plan in force marked: CardFan turns each to its place on the arc. */
+export const coachingFanCards = (current: string) => PLANS.map((plan) => ({ id: plan.id, name: plan.name, call: plan.call, current: plan.id === current }));
 
 /**
  * Where focus goes when the fan closes: back where it was when the fan opened if that is inside the reel, else the
@@ -109,14 +103,11 @@ export function CoachCall({ review, beats, names, milestones, onCall, onTakeOver
     <dl className="qr-call-score" aria-label="Where the bout stands"><div><dt>Round</dt><dd>{last?.round ?? 1}</dd></div><div><dt>{names[0]}</dt><dd>{last?.hp[0] ?? 0} HP</dd></div><div><dt>{names[1]}</dt><dd>{last?.hp[1] ?? 0} HP</dd></div></dl>
     <p id="qr-call-title"><b>Call {Math.min(review.calls.length, COACHING.calls)} of {COACHING.calls}.</b> {damage} damage dealt. Current plan: {planById(current).name}.</p>
     <MilestoneMeter damage={damage} milestones={milestones} label="This attempt" />
-    <ul className="qr-fan" aria-label={`Pick a plan for the next ${COACHING.every} rounds`}>
-      {coachingFanCards(current).map((card, index) => <li key={card.id} className="qr-fan-slot" style={{ "--fan-r": `${card.rotate}deg`, "--fan-drop": `${card.drop}px`, "--fan-i": index } as CSSProperties}>
-        <button type="button" ref={card.current ? currentRef : undefined} className={`qr-plan${card.current ? " is-current" : ""}`} onClick={() => onCall(card.id)}>
-          {card.current && <small className="qr-plan-tag">Current plan</small>}
-          <b>{card.name}</b><span>{card.call}</span>
-        </button>
-      </li>)}
-    </ul>
+    <CardFan items={coachingFanCards(current)} label={`Pick a plan for the next ${COACHING.every} rounds`} renderCard={(card) =>
+      <button type="button" ref={card.current ? currentRef : undefined} className={`qr-plan${card.current ? " is-current" : ""}`} onClick={() => onCall(card.id)}>
+        {card.current && <small className="qr-plan-tag">Current plan</small>}
+        <b>{card.name}</b><span>{card.call}</span>
+      </button>} />
     <p className="qr-call-takeover"><button type="button" className="button ghost" onClick={onTakeOver}>Take over</button> <span>Fight the rest yourself on the mat. Your score then counts as played by hand, and the coaching stops.</span></p>
   </div>;
 }

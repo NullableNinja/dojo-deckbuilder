@@ -266,7 +266,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
 
 test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars, one clear button, Top steps aside", () => {
   assert.match(read("app/today/quarterly-review.css"), /\.bout-reel:has\(\.qr-call\) \.reel-standee img \{ height: clamp\(80px, 13vh, 120px\); \}/, "the three plans fit a short phone (ladder-5)");
-  assert.match(read("app/today/quarterly-review.css"), /\.qr-fan \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/, "the plans sit side by side at every size, sideways too (the fan, proposal 12)");
+  assert.match(read("app/mat/card-fan.css"), /\.card-fan \{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\);/, "the plans sit side by side at every size, sideways too (the shared card fan, proposal 12)");
   assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : phoneSeatLabel\(\{ side, name, title, kicker \}\)/, "the Boss keeps its stage line, with a separate identity for each other seat (app/mat/seat-label.ts)");
   assert.match(read("app/play/play-stepper.css"), /body \.play-ready \{ padding-block: 4px; gap: 10px; \}/, "a slim ready bar sideways (mat-6)");
   assert.match(read("app/ui/globals.css"), /\.search-box input\[type="search"\]::-webkit-search-cancel-button \{ -webkit-appearance: none; appearance: none; \}/, "one clear button (reference-10)");
