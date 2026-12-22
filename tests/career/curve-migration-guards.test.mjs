@@ -30,3 +30,20 @@ test("a record already on this track passes through unchanged", () => {
   const { keptRoster: _roster, ledger: _ledger, ...sparse } = current;
   assert.deepEqual(economy.migrateCurve(sparse), sparse, "fields this track does not need are not added");
 });
+
+// Revision 5 (the refit for Auto full pay, earnRules.fullPay; lead, Dec 22): a save on revision 4 keeps the level it had,
+// never one below, and the same share of the way to the next.
+test("a revision 4 save keeps its level on revision 5, never lower, at the same share of the way to the next", () => {
+  const old = economy.packs.levelTrack.previousRevisions.find((entry) => entry.revision === 4).meritTotals;
+  assert.equal(economy.curveRevision, 5);
+  for (let level = 1; level < old.length; level += 1) {
+    for (const share of [0, 0.5, 0.99]) {
+      const merit = Math.floor(old[level - 1] + share * (old[level] - old[level - 1]));
+      const moved = economy.migrateCurve({ ...fresh(level), curveRevision: 4, merit, meritOnly: 0 });
+      const reached = economy.levelOf(economy.settle(moved).state);
+      assert.ok(reached >= level, `Level ${level} at ${share}: now ${reached}`);
+      assert.equal(reached, level, `Level ${level} at ${share}: the same level`);
+      assert.equal(moved.levelFloor >= level, true, "the floor holds the level");
+    }
+  }
+});

@@ -1,8 +1,8 @@
 // Full pay for Auto (content/packs.json earnRules.fullPay; owner, Dec 22: Auto must not be penalized). A match Auto
 // played pays by a hand-rate view of the earn rules (`fullPay.rules` over earnRules): watched Auto pays as by hand, and
 // Auto finished unwatched pays hand-rate Merit inside its Timesheet room, without tickets. Modes bounded by their
-// content always pay in full; any other mode draws the Merit its Auto earned from a daily allowance of hand-play hours,
-// and past it the match pays by the base rules, by the minute. The allowance's use is kept on the Timesheet ledger,
+// content always pay in full; any other mode draws the Merit its Auto earned from a daily allowance of Merit, and past
+// it the match pays by the base rules, by the minute. The allowance's use is kept on the Timesheet ledger,
 // under a key of its own that no Timesheet room counts, so it opens, resets and merges with that ledger. Pure.
 import { openTimesheet } from "./timesheet.mjs";
 
@@ -21,13 +21,12 @@ export function fullPayEarnRules(earn) {
 /** Whether a match of this event kind is bounded by its content, so its Auto always pays in full. */
 export const boundedByContent = (fullPay, event) => Boolean(event) && Boolean(fullPay?.boundedEvents?.includes(event));
 
-/** The full-pay allowance on `day`: its size in Merit, what Auto drew of it, what is left, and that in minutes of hand play. */
+/** The full-pay allowance on `day`, in Merit: its size, what Auto drew of it, and what is left. */
 export function fullPayStatus(fullPay, timesheetRules, state, day) {
-  const allowance = Math.round(fullPay.hours * fullPay.handMeritPerHour);
+  const allowance = fullPay.dayMerit;
   const ledger = openTimesheet(state.timesheet, timesheetRules, day);
   const used = Math.min(allowance, ledger.bySource?.[FULL_PAY_LEDGER] ?? 0);
-  const left = allowance - used;
-  return { allowance, used, left, minutesLeft: Math.floor((left / fullPay.handMeritPerHour) * 60), spent: left <= 0 };
+  return { allowance, used, left: allowance - used, spent: allowance - used <= 0 };
 }
 
 /** The state with `merit` drawn from `day`'s allowance. */

@@ -8,7 +8,7 @@ import test from "node:test";
 import { economy } from "../../app/career/career.ts";
 import { timesheetReceipt, mergeTimesheets } from "../../engine/economy/timesheet.mjs";
 import { boundedByContent, FULL_PAY_LEDGER, fullPayEarnRules } from "../../engine/economy/full-pay.mjs";
-import { fullPayWords, hoursAndMinutes } from "../../app/career/full-pay-meter.ts";
+import { fullPayWords } from "../../app/career/full-pay-meter.ts";
 import { spendFullPay } from "../helpers/full-pay.mjs";
 
 const earn = economy.packs.earnRules;
@@ -52,7 +52,7 @@ test("Auto you skip pays hand-rate Merit, counted in full, inside its Timesheet 
 });
 
 test("the Ladder, Quick Duel and Boss Blitz draw the day's allowance with Auto's Merit; past it, Auto pays by the minute", () => {
-  const allowance = Math.round(earn.fullPay.hours * earn.fullPay.handMeritPerHour);
+  const allowance = earn.fullPay.dayMerit;
   let state = fresh();
   const first = economy.applyMatchResult(state, ladderReel());
   assert.equal(economy.fullPay(first.state, DAY).used, first.payroll.merit, "a watched reel draws what it paid");
@@ -99,12 +99,10 @@ test("a Ladder run's commendation pays its watched bouts in full, Tickets includ
   assert.equal(merged.bySource[FULL_PAY_LEDGER], Math.max(watched.state.timesheet.bySource[FULL_PAY_LEDGER], other.timesheet.bySource[FULL_PAY_LEDGER]));
 });
 
-test("the meter says time left positively, and once it is used up that Auto is still earning", () => {
-  assert.equal(hoursAndMinutes(130), "2h 10m");
-  assert.equal(hoursAndMinutes(45), "45m");
-  assert.equal(hoursAndMinutes(180), "3h 00m");
-  assert.equal(fullPayWords({ allowance: 3000, used: 830, left: 2170, minutesLeft: 130, spent: false }), "Full pay today: 2h 10m left");
-  assert.equal(fullPayWords({ allowance: 3000, used: 3000, left: 0, minutesLeft: 0, spent: true }), "Bonus pay used up for today — still earning Merit.");
+test("the meter says the Merit left positively (lead, Dec 22: honest, never a clock), and once it is used up that Auto is still earning", () => {
+  assert.equal(earn.fullPay.dayMerit, 6000);
+  assert.equal(fullPayWords({ allowance: 6000, used: 1830, left: 4170, spent: false }), "Full pay today: 4,170 Merit left");
+  assert.equal(fullPayWords({ allowance: 6000, used: 6000, left: 0, spent: true }), "Bonus pay used up for today — still earning Merit.");
   assert.equal(fullPayWords(null), null);
-  assert.deepEqual(economy.fullPay(fresh(), DAY), { allowance: 3000, used: 0, left: 3000, minutesLeft: 180, spent: false });
+  assert.deepEqual(economy.fullPay(fresh(), DAY), { allowance: 6000, used: 0, left: 6000, spent: false });
 });

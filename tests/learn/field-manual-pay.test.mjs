@@ -32,8 +32,8 @@ test("Auto battle: Auto you watch pays the same as playing yourself at any speed
 });
 
 test("Auto battle: past the day's full pay, Auto keeps earning Merit and level at its everyday rate, without tickets", () => {
-  assert.match(manualEntry("auto-battle").meaning, new RegExp(`Auto's full pay covers ${FACTS.fullPayHours} of play a day\\. After that, Auto keeps earning Merit and level at its everyday rate, without tickets\\.`));
-  assert.equal(FACTS.fullPayHours, `${earn.fullPay.hours} hours`);
+  assert.match(manualEntry("auto-battle").meaning, new RegExp(`Auto's full pay covers ${FACTS.fullPayMerit} Merit a day\\. After that, Auto keeps earning Merit and level at its everyday rate, without tickets\\.`));
+  assert.equal(FACTS.fullPayMerit, earn.fullPay.dayMerit.toLocaleString("en-US"));
   const late = (overrides) => economy.applyMatchResult(spendFullPay(fresh(), "2027-03-02"), receipt(overrides)).payroll;
   const hand = late({ event: "field-test" });
   const watched = late({ event: "field-test", control: ALL_AUTO });

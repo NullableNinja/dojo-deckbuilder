@@ -356,9 +356,8 @@
       "handRateWatchedBySpeed": { "1": 1, "2": 0.57, "4": 0.36 }
     },
     "fullPay": {
-      "summary": "Full pay for Auto (owner, Dec 22: Auto must not be penalized; the lead's decisions, docs/decisions/auto-rewards/auto-full-pay.md). A bout Auto plays while you watch it, at any speed, or auto-continued while you watch, pays as by hand: every Merit line and bonus, Booster Tickets and Stubs, and full level credit. Auto turns finished unwatched, and sparring reports, pay hand-rate Merit with full level credit inside their Timesheet rooms, and no tickets. `rules` is that hand-rate view of earnRules: each section's keys replace the ones above it, a table's by its id. Modes bounded by their content (`boundedEvents`: Story, the Daily Bout, the Weekly Incident, the Quarterly Review, the Job Board) always pay in full. Every other mode (the Corporate Ladder, Quick Duel, Boss Blitz) draws the Merit its Auto earns from a daily allowance of `hours` of hand play, `handMeritPerHour` an hour (the Corporate Ladder by hand pays 998 an hour and Story 1,044: scripts/measure/progression-measure.mjs). Past it, Auto pays by the rules above, by the minute: Merit and level go on, without tickets.",
-      "hours": 3,
-      "handMeritPerHour": 1000,
+      "summary": "Full pay for Auto (owner, Dec 22: Auto must not be penalized; the lead's decisions, docs/decisions/auto-rewards/auto-full-pay.md). A bout Auto plays while you watch it, at any speed, or auto-continued while you watch, pays as by hand: every Merit line and bonus, Booster Tickets and Stubs, and full level credit. Auto turns finished unwatched, and sparring reports, pay hand-rate Merit with full level credit inside their Timesheet rooms, and no tickets. `rules` is that hand-rate view of earnRules: each section's keys replace the ones above it, a table's by its id. Modes bounded by their content (`boundedEvents`: Story, the Daily Bout, the Weekly Incident, the Quarterly Review, the Job Board) always pay in full. Every other mode (the Corporate Ladder, Quick Duel, Boss Blitz) draws the Merit its Auto earns from a daily allowance of `dayMerit`, counted and shown in Merit (lead, Dec 22: about 50 minutes of the Ladder's auto-continue watched, or 3 hours and more of Quick Duel watched at 4x). Past it, Auto pays by the rules above, by the minute: Merit and level go on, without tickets.",
+      "dayMerit": 6000,
       "boundedEvents": ["story", "story-mode", "saga", "daily", "incident", "weekly", "contract"],
       "rules": {
         "autoPlay": { "allAutoMeritShare": 1, "unwatchedEffortShare": 1, "ticketsCountWatched": true, "handRateWatchedBySpeed": { "1": 1, "2": 1, "4": 1 } },
@@ -641,7 +640,7 @@
   "levelTrack": {
     "name": "Clearance Level",
     "currency": "merit",
-    "curveRevision": 4,
+    "curveRevision": 5,
     "summary": "Career progression across matches. Each level pays at 25%, 50% and 75% of the way to the next (a Foil Sheet, something decent, a collectible) and then the level-up itself: modes, fighters, Forge slots and Gold Stars. Diplomas borrow the Belt colors, but Belts stay an in-match rank. Plain-English table and measurements: docs/progression.md.",
     "diplomas": [
       {
@@ -764,7 +763,7 @@
       },
       {
         "level": 2,
-        "meritTotal": 150,
+        "meritTotal": 200,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -811,7 +810,7 @@
       },
       {
         "level": 3,
-        "meritTotal": 450,
+        "meritTotal": 650,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -858,7 +857,7 @@
       },
       {
         "level": 4,
-        "meritTotal": 900,
+        "meritTotal": 1550,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -905,7 +904,7 @@
       },
       {
         "level": 5,
-        "meritTotal": 1400,
+        "meritTotal": 2600,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -952,7 +951,7 @@
       },
       {
         "level": 6,
-        "meritTotal": 2150,
+        "meritTotal": 3750,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -999,7 +998,7 @@
       },
       {
         "level": 7,
-        "meritTotal": 2900,
+        "meritTotal": 5100,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -1049,7 +1048,7 @@
       },
       {
         "level": 8,
-        "meritTotal": 3700,
+        "meritTotal": 6450,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -1096,7 +1095,7 @@
       },
       {
         "level": 9,
-        "meritTotal": 4850,
+        "meritTotal": 8100,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1135,7 +1134,7 @@
       },
       {
         "level": 10,
-        "meritTotal": 6000,
+        "meritTotal": 9950,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -1195,7 +1194,7 @@
       },
       {
         "level": 11,
-        "meritTotal": 7550,
+        "meritTotal": 11800,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1238,7 +1237,7 @@
       },
       {
         "level": 12,
-        "meritTotal": 9350,
+        "meritTotal": 14000,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1285,7 +1284,7 @@
       },
       {
         "level": 13,
-        "meritTotal": 11150,
+        "meritTotal": 16200,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1329,7 +1328,7 @@
       },
       {
         "level": 14,
-        "meritTotal": 12950,
+        "meritTotal": 18600,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1368,7 +1367,7 @@
       },
       {
         "level": 15,
-        "meritTotal": 14750,
+        "meritTotal": 21100,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -1410,7 +1409,7 @@
       },
       {
         "level": 16,
-        "meritTotal": 16550,
+        "meritTotal": 23600,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1454,7 +1453,7 @@
       },
       {
         "level": 17,
-        "meritTotal": 18350,
+        "meritTotal": 26100,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1505,7 +1504,7 @@
       },
       {
         "level": 18,
-        "meritTotal": 20150,
+        "meritTotal": 28600,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1544,7 +1543,7 @@
       },
       {
         "level": 19,
-        "meritTotal": 21950,
+        "meritTotal": 31100,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1588,7 +1587,7 @@
       },
       {
         "level": 20,
-        "meritTotal": 23750,
+        "meritTotal": 33600,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1631,7 +1630,7 @@
       },
       {
         "level": 21,
-        "meritTotal": 25550,
+        "meritTotal": 36100,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1670,7 +1669,7 @@
       },
       {
         "level": 22,
-        "meritTotal": 27350,
+        "meritTotal": 38600,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1717,7 +1716,7 @@
       },
       {
         "level": 23,
-        "meritTotal": 29150,
+        "meritTotal": 41100,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1756,7 +1755,7 @@
       },
       {
         "level": 24,
-        "meritTotal": 30950,
+        "meritTotal": 43600,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1804,7 +1803,7 @@
       },
       {
         "level": 25,
-        "meritTotal": 32750,
+        "meritTotal": 46100,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1842,7 +1841,7 @@
       },
       {
         "level": 26,
-        "meritTotal": 34550,
+        "meritTotal": 48600,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1881,7 +1880,7 @@
       },
       {
         "level": 27,
-        "meritTotal": 36350,
+        "meritTotal": 51100,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1928,7 +1927,7 @@
       },
       {
         "level": 28,
-        "meritTotal": 38150,
+        "meritTotal": 53600,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1967,7 +1966,7 @@
       },
       {
         "level": 29,
-        "meritTotal": 39950,
+        "meritTotal": 56100,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -2006,7 +2005,7 @@
       },
       {
         "level": 30,
-        "meritTotal": 41750,
+        "meritTotal": 58600,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -2056,7 +2055,7 @@
       }
     ],
     "afterFinalLevel": {
-      "meritPerReward": 1800,
+      "meritPerReward": 2500,
       "rewards": [
         {
           "kind": "booster-ticket",
@@ -2069,6 +2068,12 @@
       ]
     },
     "previousRevisions": [
+      {
+        "revision": 4,
+        "note": "Dec 18 track (revision 4: every level capped at 1,800 Merit, Level 30 at 41,750). Revision 5 (Dec 22, the lead's call on Auto full pay, earnRules.fullPay) refits the track to the owner's targets with Auto paid as by hand: fitCurve in scripts/measure/progression-measure.mjs, so the typical player (60 minutes a day, part of it on Auto, with time away) reaches each anchor level near its target again. Level 30 is at 58,600, every level from 15 on costs 2,500, and a post-30 bonus comes every 2,500. The same rewards at every level, so a career moves at the same level and share of the way to the next, and never below the level it had.",
+        "meritTotals": [0, 150, 450, 900, 1400, 2150, 2900, 3700, 4850, 6000, 7550, 9350, 11150, 12950, 14750, 16550, 18350, 20150, 21950, 23750, 25550, 27350, 29150, 30950, 32750, 34550, 36350, 38150, 39950, 41750],
+        "afterFinalMeritPerReward": 1800
+      },
       {
         "revision": 3,
         "note": "Dec 12 track (decision 268, refit as revision 3). Revision 4 (Dec 18, lead's call delegated by the owner; docs/design/auto-pacing-case-study.md target B) caps every level at 1,800 Merit, so a level-up fits an evening by hand or on Auto: Levels 1-10 unchanged, Level 30 at 41,750, a post-30 bonus every 1,800. The same rewards at every level, so a career moves at the same level and share of the way to the next.",

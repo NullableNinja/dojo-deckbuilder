@@ -332,7 +332,7 @@
             "summary": { "type": "string" },
             "roomsSummary": { "type": "string", "description": "Why each source's daily room is the size it is (owner, Dec 17)." },
             "watchedIsAttended": { "type": "boolean", "description": "Full pay (earnRules.fullPay): a reel watched to its end (a free source) is attended play, with its bonuses and Tickets." },
-            "unattendedBonuses": { "type": "boolean", "description": "Full pay (earnRules.fullPay): play without the player keeps the bonuses of its Merit (still Merit only, still charged to its room)." },
+            "unattendedBonuses": { "type": "boolean", "description": "Full pay (earnRules.fullPay): play without the player keeps the bonuses of its Merit (still without tickets, still charged to its room)." },
             "dailyMerit": { "type": "integer", "minimum": 0 },
             "carryDays": { "type": "integer", "minimum": 0 },
             "sources": {
@@ -378,13 +378,12 @@
         },
         "fullPay": {
           "type": "object",
-          "description": "Full pay for Auto (engine/economy/full-pay.mjs): `rules` is the hand-rate view of these earn rules that pays what Auto played, in the modes bounded by their content always and elsewhere within a daily allowance of hand-play hours; past it, Auto pays by the rules above.",
-          "required": ["summary", "hours", "handMeritPerHour", "boundedEvents", "rules"],
+          "description": "Full pay for Auto (engine/economy/full-pay.mjs): `rules` is the hand-rate view of these earn rules that pays what Auto played, in the modes bounded by their content always and elsewhere within a daily allowance of Merit; past it, Auto pays by the rules above.",
+          "required": ["summary", "dayMerit", "boundedEvents", "rules"],
           "additionalProperties": false,
           "properties": {
             "summary": { "type": "string" },
-            "hours": { "type": "number", "exclusiveMinimum": 0, "description": "The daily allowance, in hours of hand play." },
-            "handMeritPerHour": { "type": "integer", "minimum": 1, "description": "An hour of hand play in Merit (scripts/measure/progression-measure.mjs)." },
+            "dayMerit": { "type": "integer", "minimum": 0, "description": "The daily allowance, in Merit: what Auto in the modes not bounded by their content earns on full pay a day." },
             "boundedEvents": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }, "uniqueItems": true, "description": "Match event kinds bounded by their content: their Auto always pays in full and draws no allowance." },
             "rules": {
               "type": "object",

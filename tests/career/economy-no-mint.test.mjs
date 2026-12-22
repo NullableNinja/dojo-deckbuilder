@@ -207,6 +207,7 @@ test("curve back pay is one move per career: a copy that moved in two steps and 
 });
 
 test("moving tracks rounds Merit down, so a career one Merit short of a milestone is still short after the move", () => {
+  // The rounding, with Spare Merit enough to fund a rise (a costlier track takes it from Spare Merit; nothing is minted).
   const revisionThree = packs.levelTrack.previousRevisions.find((entry) => entry.revision === 3);
   const span = (level) => meritFor(level + 1) - meritFor(level);
   const oldSpan = (level) => revisionThree.meritTotals[level] - revisionThree.meritTotals[level - 1];
@@ -216,8 +217,16 @@ test("moving tracks rounds Merit down, so a career one Merit short of a mileston
     { label: "Level 20's 25% quarter", old: revisionThree.meritTotals[19] + Math.ceil(oldSpan(20) / 4), now: meritFor(20) + Math.ceil(span(20) / 4) },
   ];
   for (const { label, old, now } of cases) {
-    const moved = (merit) => economy.migrateCurve({ ...fresh(), curveRevision: 3, merit, bonusRewards: 0 }).merit;
+    const moved = (merit) => economy.migrateCurve({ ...fresh(), curveRevision: 3, merit, meritOnly: 100_000, bonusRewards: 0 }).merit;
     assert.ok(moved(old - 1) < now, `${label}: ${old - 1} on revision 3 stays short of ${now} (got ${moved(old - 1)})`);
     assert.ok(moved(old) >= now, `${label}: ${old} on revision 3 reaches ${now} (got ${moved(old)})`);
   }
 });
+test("a move to a costlier track mints nothing: without Spare Merit the level floor holds the level, and the Merit stays", () => {
+  const revisionFour = packs.levelTrack.previousRevisions.find((entry) => entry.revision === 4);
+  const merit = revisionFour.meritTotals[19];
+  const moved = economy.migrateCurve({ ...fresh(), curveRevision: 4, merit, meritOnly: 0, bonusRewards: 0 });
+  assert.equal(moved.merit, merit, "no Merit is made up");
+  assert.ok(moved.levelFloor >= 20 && economy.levelOf(economy.settle(moved).state) === 20, "the level is kept");
+});
+
