@@ -152,7 +152,7 @@
 }
 @media (max-width: 860px) {
   /* The Take reward button sits in the flow until an offer is picked: keep the Top button off it. */
-  body:has(.field-reward-accept) .back-to-top { display: none; }
+  body[data-shows-field-reward-accept] .back-to-top { display: none; }
 }
 /* LD2: on a portrait phone the bout bar leads with one choice. The lead (Fight it yourself; the reel at a grudge match)
    takes the whole first row, its pay chip beside it; Auto-battle and Auto-continue share the second row as quieter
@@ -263,7 +263,7 @@
   /* A finished run: the report is the page; its buttons stay in reach. */
   .field-page--ended .ladder-map, .field-page--ended .field-kit-fold { display: none; }
   .field-page--ended .field-board { grid-template-areas: "stage"; }
-  :root:has(.field-page--ended .field-end > .field-actions) { --pf-pinned-dock-height: 120px; } /* two rows (A11Y-K1) */
+  :root[data-shows-field-ended-actions] { --pf-pinned-dock-height: 120px; } /* two rows (A11Y-K1) */
   .field-page--ended .field-end > .field-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
   .field-page--ended .field-end > .field-actions > :first-child { grid-column: 1 / -1; }
   .field-page--ended .field-end > .field-actions > .button { width: 100%; }
@@ -362,7 +362,7 @@
 
 /* Auto-continue keeps the board on screen at every width (ladder-chain-split.css lays out the split stage); the page
    only stops scroll anchoring while it plays, which would scroll the bar away as the log and stamps grow. */
-html:has(.field-board.is-chain-split) { overflow-anchor: none; }
+html[data-shows-chain-split] { overflow-anchor: none; }
 
 /* The Auto-continue switch in a hand-started auto-battle's reel (owner: it must be reachable while the bout plays). */
 .field-chain-after { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
