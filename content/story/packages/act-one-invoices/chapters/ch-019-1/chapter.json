@@ -72,9 +72,10 @@
       "count": 2,
       "opponents": [
         "DDB-CHR-CORE-023",
-        "DDB-CHR-CORE-014"
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "student"
+      "difficulty": "student",
+      "opponentHp": 12
     },
     "elite": {
       "opponentId": "DDB-CHR-CORE-001",
@@ -85,11 +86,12 @@
       "difficulty": "student",
       "scene": "ch-019-1.vs",
       "onWin": "ch-019-1.won",
-      "onLoss": "ch-019-1.lost"
+      "onLoss": "ch-019-1.lost",
+      "opponentHp": 20
     },
     "carbons": [
       "DDB-CHR-CORE-023",
-      "DDB-CHR-CORE-014"
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
