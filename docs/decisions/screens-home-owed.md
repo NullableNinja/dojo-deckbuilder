@@ -34,6 +34,11 @@ On a phone held upright (the `.pf-screen` query: up to 760px wide and at least 5
 - the lead, the other saved runs, Today's work, the tiles, the Card of the Day folder and the coffee slip scroll in its
   body.
 
-There is no pinned action row, because the lead card's button belongs to its card. The page itself no longer scrolls,
+There is no pinned action row, because the lead card's button belongs to its card. One shared fix came with it: content
+that loads as it nears view (`useNearViewport`) measured against the window, and the window's look-ahead margin does not
+reach past a scrolling box's clipped edge, so the Card of the Day folder never loaded inside the screen. The hook now
+watches against the nearest box that scrolls the element, and against the window when there is none (every page that is
+not a phone screen, unchanged). The lobby's spacing is one property, `--home-lobby-gap`, so the goal line's pull-up and the
+folder's 14px read the same inside and outside the screen. The page itself no longer scrolls,
 so the Top button has nothing to do there (pf-screen.css already hides it), and the HOME tab's tap-to-top goes through
 the one page-scroll path. Sideways phones and tablets lay Home out as before.

@@ -40,5 +40,12 @@ test("on an upright phone Home is one screen: the standing is its head, the lobb
   const home = read("app/home/mobile-dojo-home.tsx");
   assert.match(home, /<PfScreen head=\{<><HomeStrip \/><NextGoal \/><\/>\}>/);
   assert.match(home, /\{children\}\n  <\/PfScreen><\/section>;/, "the lower folder and the coffee slip end the body");
-  assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-home \.pf-screen \{ --pf-screen-gap: clamp\(12px, 3\.4vw, 28px\); \}/, "the lobby's own spacing");
+  assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-home \.pf-screen \{ --pf-screen-gap: var\(--home-lobby-gap\); \}/, "the lobby's own spacing");
+});
+
+test("content that loads near view watches the box that scrolls it, so Home's folder loads inside the phone screen", () => {
+  const near = read("app/ui/use-near-viewport.ts");
+  assert.match(near, /\{ root: scrollRoot\(target\), rootMargin: margin \}/, "the margin reaches past the box that clips it");
+  assert.match(near, /for \(let box = element\.parentElement; box && box !== document\.body; box = box\.parentElement\) \{\n\s*if \(\/\(auto\|scroll\)\/\.test\(getComputedStyle\(box\)\.overflowY\)\) return box;/);
+  assert.match(near, /return null;/, "a page with no scrolling box keeps the viewport");
 });
