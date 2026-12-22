@@ -199,7 +199,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
   const [celebrating, setCelebrating] = useState<ArcCompleteView | null>(null);
   const { synced, takeStored } = useOtherTabSaga(ensure, setState);
   // A bout handed to Auto and finished in the live pop-up while the board is on screen files now, not on a reload.
-  const popUpHold = useBoardBoutReturn(saga.run?.bout?.key ?? null, () => { void takeStored({ quiet: true }); });
+  const popUpHold = useBoardBoutReturn(saga.run ?? null, () => { void takeStored({ quiet: true }); });
   const still = cardMotionDisabled();
   const run = finished?.run ?? saga.run;
 

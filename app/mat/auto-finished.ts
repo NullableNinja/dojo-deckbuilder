@@ -20,6 +20,8 @@ const AWAY_KEY = saveKey("auto-finished-v1");
 export const AUTO_FINISHED_EVENT = "paper-fu-auto-finished";
 /** Fired on the window when a bout moves into the pop-up (app/mat/live-bout.ts), so the shell loads the pop-up at once. */
 export const LIVE_BOUT_EVENT = "paper-fu-live-bout";
+/** Fired on the window when a save marked as the pop-up's could not be picked up by it and lost the mark, so no page waits on it. */
+export const REEL_RELEASED_EVENT = "paper-fu-reel-released";
 /** Fired on the window when a finished bout's card is put away (Done), so a page holding back for it carries on. */
 export const FINISHED_PUT_AWAY_EVENT = "paper-fu-auto-finished-put-away";
 /** Fired on the window when the pop-up hands its bout back to the mat, so a Play page already open opens the mat on it. */

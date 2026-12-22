@@ -6,9 +6,10 @@
 // sheets: they are modal, so one would shut the pop-up out, and the bout sheet would offer a second launch of a bout
 // already playing. Flow only: the result is still filed by fileBoutResult, through the same door as "Back to the board".
 import { useEffect, useRef, useState } from "react";
-import { AUTO_FINISHED_EVENT, FINISHED_PUT_AWAY_EVENT, LIVE_BOUT_EVENT, readFinishedAway, reelSaveWaiting } from "../mat/auto-finished.ts";
+import { AUTO_FINISHED_EVENT, FINISHED_PUT_AWAY_EVENT, LIVE_BOUT_EVENT, readFinishedAway, reelSaveWaiting, REEL_RELEASED_EVENT } from "../mat/auto-finished.ts";
 import { savedDuelEvent } from "../play/launch-queue";
 import { SAGA_EVENT, sagaBoutResult } from "./story-launch";
+import { boutKey, type SagaRun } from "./story-store";
 
 /** Listens on the window for these events while `active`; `onEvent` is read fresh on each event. */
 function useWindowEvents(names: readonly string[], active: boolean, onEvent: () => void) {
@@ -35,19 +36,35 @@ function useBoutFinishedElsewhere(key: string | null, hasResult: (key: string) =
 /** What the live bout pop-up holds of Story Mode's: a bout it is playing, the result card of one it finished, or nothing. */
 export type PopUpHold = "playing" | "result" | null;
 
+/** The run as the hold reads it: which run it is, and the bout it has out, if any. */
+type HoldRun = Pick<SagaRun, "chapterId" | "seed" | "actions"> & { bout?: { key: string } | null };
+
+/** What every bout key of this run starts with: its key (story-store.ts boutKey) without the step it was out at. */
+const runKeyStart = (run: HoldRun) => boutKey(run).replace(/\d+$/, "");
+
 /**
  * Read from the device's records, without loading the pop-up: its result card waits in the finished-bout record until
- * Done, and a bout it plays is the mat's saved duel marked `reel` (the mat does not resume one).
+ * Done, and a bout it plays is the mat's saved duel marked `reel`. Only this run's bouts count: a result card from this
+ * run, or a reel save of the very bout the run has out. A reel save the pop-up cannot pick up loses its mark
+ * (duel-save.ts dropReelMark), so the board never waits on it for good.
  */
-function storyPopUpHold(): PopUpHold {
-  if (readFinishedAway()?.saved?.setup?.event?.kind === SAGA_EVENT) return "result";
-  return reelSaveWaiting() && savedDuelEvent()?.kind === SAGA_EVENT ? "playing" : null;
+export function storyPopUpHold(run: HoldRun | null): PopUpHold {
+  if (!run) return null;
+  const card = readFinishedAway()?.saved?.setup?.event;
+  if (card?.kind === SAGA_EVENT && typeof card.id === "string" && card.id.startsWith(runKeyStart(run))) return "result";
+  const playing = run.bout?.key ? savedDuelEvent() : null;
+  return playing?.kind === SAGA_EVENT && playing.id === run.bout?.key && reelSaveWaiting() ? "playing" : null;
 }
 
-/** The pop-up's hold, asked again whenever a bout moves in, finishes, or has its result put away. */
-function usePopUpHold(): PopUpHold {
-  const [hold, setHold] = useState(storyPopUpHold);
-  useWindowEvents([LIVE_BOUT_EVENT, AUTO_FINISHED_EVENT, FINISHED_PUT_AWAY_EVENT], true, () => setHold(storyPopUpHold()));
+/**
+ * The pop-up's hold, asked again whenever a bout moves in, finishes, loses its mark or has its result put away, and
+ * whenever another tab changes a saved record (its pop-up may be the one playing this run's bout).
+ */
+function usePopUpHold(run: HoldRun | null): PopUpHold {
+  const [hold, setHold] = useState(() => storyPopUpHold(run));
+  const ask = () => setHold(storyPopUpHold(run));
+  useEffect(ask, [run?.chapterId, run?.seed, run?.actions.length, run?.bout?.key]); // eslint-disable-line react-hooks/exhaustive-deps -- a new step of the run is asked once
+  useWindowEvents([LIVE_BOUT_EVENT, AUTO_FINISHED_EVENT, FINISHED_PUT_AWAY_EVENT, REEL_RELEASED_EVENT, "storage"], true, ask);
   return hold;
 }
 
@@ -56,9 +73,9 @@ const boutResultNoted = (key: string) => sagaBoutResult(key) !== null;
 
 /**
  * The board's side of a bout played off it: `takeIn` (file the stored Saga, quietly) runs when the run's bout out
- * (`key`) finished in the pop-up, and the pop-up's hold is returned for the board to wait on.
+ * finished in the pop-up, and the pop-up's hold on this run is returned for the board to wait on.
  */
-export function useBoardBoutReturn(key: string | null, takeIn: () => void): PopUpHold {
-  useBoutFinishedElsewhere(key, boutResultNoted, takeIn);
-  return usePopUpHold();
+export function useBoardBoutReturn(run: HoldRun | null, takeIn: () => void): PopUpHold {
+  useBoutFinishedElsewhere(run?.bout?.key ?? null, boutResultNoted, takeIn);
+  return usePopUpHold(run);
 }
