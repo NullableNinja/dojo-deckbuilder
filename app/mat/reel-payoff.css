@@ -13,7 +13,8 @@
 .reel-payoff__needs { color: var(--pf-ink-soft); font-size: 12px; font-weight: 700; }
 .reel-payoff__level { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
 .reel-payoff__label { font: 800 12px/1.2 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
-.reel-payoff__bar { height: 8px; overflow: hidden; background: var(--pf-surface-dim); border: 1px solid var(--pf-line); border-radius: 4px; }
+/* The track stays visible when the bar is empty (just after a level-up), in both themes: the deeper canvas under a strong line. */
+.reel-payoff__bar { height: 8px; overflow: hidden; background: var(--pf-canvas-deep); border: 1px solid var(--pf-line-strong); border-radius: 4px; }
 .reel-payoff__bar i { display: block; width: var(--payoff-pct, 0%); height: 100%; background: var(--pf-accent-progress); }
 
 /* The beat: the seal ticks, the star stamps in at 300 ms, the bar runs to 1100 ms (a level-up fills by 820 ms, empties,

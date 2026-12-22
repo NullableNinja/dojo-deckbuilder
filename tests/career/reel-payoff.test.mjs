@@ -120,15 +120,21 @@ test("the payoff plays inside the end beat: it is done before an Auto reel close
 test("wiring: one component on every reel, fed by the filing or its forecast, never a second filing", () => {
   const dialog = read("app/mat/bout-reel-dialog.tsx");
   assert.match(dialog, /const paidOff = stamped && !onBreak \? payoff : null;/, "drawn once the finish is stamped");
-  assert.match(dialog, /aria-live="polite">\{paidOff \? payoffSentence\(paidOff\) : ""\}/, "one polite sentence, in a region that stays mounted");
+  assert.match(dialog, /aria-live="polite">\{stamped && !onBreak \? \[stampSaid, paidOff && payoffSentence\(paidOff\)\]\.filter\(Boolean\)\.join\(" "\) : ""\}/, "one polite sentence, in a region that stays mounted, with any stamp words first");
+  assert.match(dialog, /\{finished && !onBreak && payoff && <ReelPayoff payoff=\{payoff\} waiting=\{!stamped\} \/>\}/, "laid out from the finish beat, shown at the stamp");
+  const slot = read("app/ladder/ladder-reel-slot.tsx");
+  assert.match(slot, /stampSaid=\{reelStampWords\(merit\)\}/, "the Ladder's Merit words join the one sentence");
+  assert.doesNotMatch(slot, /role="status">\{reelStampWords/, "and have no region of their own");
   const dock = read("app/mat/live-bout-dock.tsx");
   assert.match(dock, /filedPayoff\(.*finishedBout\.filed\?\.payroll.*finishedBout\.filed\?\.seal/);
   assert.match(read("app/result/match-filing.ts"), /const seal = filesPersonnel\(session\.setup\) \? deps\.recordPersonnel\(session, resultId\) : null;/);
   const ladder = read("app/ladder/ladder-auto-battle.ts");
-  assert.match(ladder, /forecastPayoff\(.*reelForecast|forecastPayoff\(shortName\(reel\.ids\[0\]\), forecast, previewSealStep\(personnelMatch\(pending\.bout\)\)\)/);
+  assert.match(ladder, /forecastPayoff\(name, forecast, previewSealStep\(personnelMatch\(bout\)\)\)/, "the stop reel forecasts the Personnel entry it files");
+  assert.match(ladder, /setStamp\(stopReelForecast\(pending\.bout, pending\.rival, verdict\(\)/, "the hook runs the exported forecast the forecast test checks");
   assert.match(ladder, /recordPersonnel\(personnelMatch\(bout\)\)/, "the preview and the filing are the same Personnel entry");
   const chain = read("app/mat/use-auto-continue.ts");
   assert.match(chain, /chainFiling\(prepared\.played/, "the chain's forecast is built as its filing is");
+  assert.match(chain, /setWorked\(\{ reel, payoff: chainReelPayoff\(prepared, verdict\(\)/, "and the hook runs the exported forecast the forecast test checks");
   assert.match(chain, /const watch = watchOf\(seen\.current, reel\);/, "and with the same watch verdict");
   assert.match(read("app/ladder/ladder-reel-slot.tsx"), /payoff=\{chain\.payoff\}/);
   const story = read("app/story/story-watch.tsx");

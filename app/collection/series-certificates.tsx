@@ -1,6 +1,6 @@
 // A completed series' rewards as small paper certificates, dealt one after another (shared by the pack opening's last
 // beat and the page-wide celebration). Reduced motion: they are simply there.
-import type { Reward } from "../career/career";
+import { GOLD_STAR_REWARD, type Reward } from "../career/career";
 import { plural, rewardLabel } from "../career/career-labels";
 import { foilSheetLabel, FOIL_SHEET } from "./foil-sheet-adapter";
 import "./series-certificates.css";
@@ -8,7 +8,7 @@ import "./series-certificates.css";
 /** One reward in a certificate's words. */
 export function certificateLabel(reward: Reward) {
   if (reward.kind === FOIL_SHEET) return `${foilSheetLabel(reward.count ?? 1)}: each prints one card you own in foil`;
-  if (reward.kind === "gold-star") return `${plural(reward.count ?? 1, "Gold Star")} for the Card Forge`;
+  if (reward.kind === GOLD_STAR_REWARD) return `${plural(reward.count ?? 1, "Gold Star")} for the Card Forge`;
   if (reward.kind === "title") return `The title ${rewardLabel(reward).replace(/^Title: /, "")}`;
   return rewardLabel(reward);
 }
@@ -17,7 +17,7 @@ export function certificateLabel(reward: Reward) {
 export function shortRewardLabel(reward: Reward) {
   if (reward.kind === "unlock-character") return reward.name ?? rewardLabel(reward);
   if (reward.kind === FOIL_SHEET) return foilSheetLabel(reward.count ?? 1);
-  if (reward.kind === "gold-star") return plural(reward.count ?? 1, "Gold Star");
+  if (reward.kind === GOLD_STAR_REWARD) return plural(reward.count ?? 1, "Gold Star");
   if (reward.kind === "title") return rewardLabel(reward).replace(/^Title: /, "");
   return rewardLabel(reward);
 }
