@@ -39,7 +39,7 @@
   .pack-counter-missing a { display: flex; align-items: center; color: var(--pf-ink); }
   /* UX-15: the counter's one button runs the panel's full width under the meter and the bag. */
   .pack-counter-hero .button.pack-counter-open { border-color: var(--pf-action-on-stage); color: var(--pf-on-action-on-stage); background: var(--pf-action-on-stage); }
-  .pack-counter-hero .button.pack-counter-open:hover { background: color-mix(in srgb, var(--pf-action-on-stage) 82%, #fff); }
+  @media (hover: hover) { .pack-counter-hero .button.pack-counter-open:hover { background: color-mix(in srgb, var(--pf-action-on-stage) 82%, #fff); } }
   .pack-counter-open { grid-column: 1 / -1; display: grid !important; justify-items: start; gap: 4px; width: 100%; min-height: 60px; padding: 10px 18px; text-align: left; }
   .pack-counter-open.is-one-line { justify-items: center; padding-inline: 12px; text-align: center; }
   .pack-counter-open.is-one-line > span { font-size: clamp(18px, 5vw, 26px); white-space: nowrap; }
