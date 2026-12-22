@@ -17,5 +17,5 @@ export function dailyEvent(bout: DailyChallenge, practice: boolean, from = "#tod
 
 /** The request for a challenge, on the table the builder makes of the challenge's own. */
 export function dailyLaunchRequest(bout: DailyChallenge, practice: boolean, from: string, matchTable: TableBuilder) {
-  return { mode: "quick-duel" as const, fighterId: bout.fighterId, opponentId: bout.opponentId, seed: bout.seed, table: matchTable("daily", challengeTable(bout)), position: challengeStart(bout), difficulty: DAILY_DIFFICULTY, event: dailyEvent(bout, practice, from), auto: OFFERS_AUTO };
+  return { mode: "quick-duel" as const, fighterId: bout.fighterId, opponentId: bout.opponentId, seed: bout.seed, table: matchTable("daily", challengeTable(bout)), position: challengeStart(bout), difficulty: DAILY_DIFFICULTY, event: dailyEvent(bout, practice, from), auto: OFFERS_AUTO, autoGoal: { seat: 0, goal: bout.type.goal as Record<string, unknown>, card: bout.card.catalogId } };
 }
