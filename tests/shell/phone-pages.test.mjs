@@ -199,7 +199,7 @@ test("mobile audit batch 7: the phone mat, reference pages and Collection keep r
   }
   // mat-4, under W1-01: the one-row strip shows the first effect and how many more; the Stats sheet lists every one whole.
   assert.match(read("app/mat/phone-mat.tsx"), /\{statuses\.length > 1 && <button type="button" className="pm-status-more"[^>]*><span className="pm-status">\+\{statuses\.length - 1\}<\/span><\/button>\}/, "the strip says how many more effects (M1: a pill on the portrait that opens Stats)");
-  assert.match(read("app/mat/phone-stat-glossary.tsx"), /\{statuses\.map\(\(status\) => <li key=\{status\}>\{status\}<\/li>\)\}/, "the sheet lists every effect, never cut");
+  assert.match(read("app/mat/phone-stat-glossary.tsx"), /\{statuses\.map\(\(status\) => <li key=\{status\}><StatusWords label=\{status\} \/><\/li>\)\}/, "the sheet lists every effect, never cut (each name explains itself, SN-121)");
   assert.match(read("app/learn/fundamentals.css"), /\.exam-file \.page-tabs button small \{ display: block; color: currentColor; opacity: \.8; font-size: 12px;/);
   assert.match(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked > :first-child \{ opacity: \.45; filter: grayscale\(1\); \}/);
   assert.doesNotMatch(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked \{[^}]*opacity/, "locked text keeps full contrast (collection-9)");

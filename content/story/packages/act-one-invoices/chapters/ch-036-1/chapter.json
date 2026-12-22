@@ -1,10 +1,9 @@
 {
   "id": "ch-036-1",
-  "title": "Save Before Exit",
-  "source": "classic",
+  "title": "Your Memories Are Not Temporary Files",
   "livingDojoNode": "036-chapter-1",
   "canonId": "ch-036-1",
-  "location": "department-lobby-during-a-fire-drill",
+  "location": "night-shift-reception-kiosk",
   "titleCard": "campaigns/036/036-chapter-1",
   "board": {
     "topology": "ring-wings",
@@ -13,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Collect 3 witness statements about the update",
+    "label": "Back up three of C-07's test logs before the update",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "A hazard by the terminal queue",
+        "label": "The update's progress bar creeps on",
         "effects": [
           {
             "kind": "board.plant",
@@ -57,7 +56,7 @@
   "storyStops": [
     {
       "scene": "ch-036-1.open",
-      "opensOnLap": 1
+      "atStart": true
     },
     {
       "scene": "ch-036-1.mid",
@@ -94,11 +93,12 @@
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "II",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +106,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -119,5 +119,14 @@
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "036-chapter-1",
+    "036-chapter-2",
+    "036-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-036-1.pre-boss",
+    "label": "The Rebooter counts past eighty-seven"
+  }
 }
