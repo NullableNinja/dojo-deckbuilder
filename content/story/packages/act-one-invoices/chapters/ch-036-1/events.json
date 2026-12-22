@@ -288,7 +288,7 @@
         ]
       },
       {
-        "label": "Note the time for the Board",
+        "label": "Note when his hand moved away",
         "effects": [
           {
             "kind": "deskItem.add",
@@ -511,7 +511,7 @@
         ]
       },
       {
-        "label": "Note the time for the Board",
+        "label": "Note when the fan went quiet",
         "effects": [
           {
             "kind": "xp",

@@ -506,7 +506,7 @@
         ]
       },
       {
-        "label": "Note the time for the Board",
+        "label": "Note when the candle went out",
         "effects": [
           {
             "kind": "xp",
