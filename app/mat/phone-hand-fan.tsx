@@ -55,6 +55,8 @@ function useFanBox<T extends HTMLElement>(standing: boolean) {
 const SWIPE_PLAY = 72;
 /** The width of the picked card's empty slot while it stands above the hand (phone-stand.css draws it). */
 const EMPTY_SLOT_W = 64;
+/** The fan's left edge the upright card keeps clear: the Hand list button (phone-mat.css) and a little air. */
+const HAND_LIST_ROOM = 64;
 /** How far a spotlight card behind moves: up clear of the dock while a card stands, else down a little when it can't be
  *  played now (as well as its ✕ NOT NOW mark). */
 const BEHIND_LIFT = { standing: -20, notNow: 14 };
@@ -77,7 +79,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const [peekId, setPeekId] = useState<string | null>(null);
   const [handTip, setHandTip] = useState(true);
   const peekIndex = layout !== "spotlight" ? -1 : uprightIndex(cards.map((card) => ({ id: card.instanceId!, playable: enabled(card), junk: card.subtype === "Junk", action: hand.action(card) })), { picked: selectedId, autoPick: auto?.pickId ?? null, peek: peekId });
-  const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth, selected ? EMPTY_SLOT_W : cardWidth) : fanSlots(cards.length, width, cardWidth);
+  const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth, selected ? { uprightWidth: EMPTY_SLOT_W } : { leftReserve: HAND_LIST_ROOM }) : fanSlots(cards.length, width, cardWidth);
   const pickAt = (index: number) => {
     if (auto) return;
     setHandTip(false);

@@ -130,3 +130,11 @@ test("the card that stands by default ranks by its action: an Attack or a card b
   assert.equal(uprightIndex([attack, { ...attack, id: "attack-2" }]), 0, "ties go to the leftmost");
   assert.equal(uprightIndex([habit, attack], { peek: "habit" }), 0, "a card brought up by hand still wins");
 });
+
+test("the upright card keeps clear of the Hand list button at the fan's left edge (no chip under it)", () => {
+  const free = spotlightSlots(7, 0, 390, 140);
+  const kept = spotlightSlots(7, 0, 390, 140, { leftReserve: 64 });
+  assert.ok(390 / 2 + free[0].x - 70 < 64, "unbounded, the first card leans under the button");
+  assert.ok(390 / 2 + kept[0].x - 70 >= 64 - 0.01, "bounded, its left edge stays right of it");
+  assert.deepEqual(spotlightSlots(7, 3, 390, 140, { leftReserve: 64 }), spotlightSlots(7, 3, 390, 140), "a centred upright card is untouched");
+});

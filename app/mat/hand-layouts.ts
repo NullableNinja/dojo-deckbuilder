@@ -67,15 +67,17 @@ export const BEHIND_SCALE = .7;
  * those after to its right, each side spread over the room it has. The upright card leans toward the emptier side, so
  * the whole hand sits centred even when the upright card is the first or the last. `uprightWidth` is the room the
  * upright place takes: the card's width, or less while that card stands above the hand and its place is an empty slot,
- * so the cards behind spread wider (mat-clunky PR 1).
+ * so the cards behind spread wider (mat-clunky PR 1). `leftReserve` keeps the upright card's left edge that far from
+ * the fan's, clear of the hand's Hand list button, so its chip is never under it.
  */
-export function spotlightSlots(count: number, at: number, width: number, cardWidth: number, uprightWidth = cardWidth): HandSlot[] {
+export function spotlightSlots(count: number, at: number, width: number, cardWidth: number, { uprightWidth = cardWidth, leftReserve = 0 }: { uprightWidth?: number; leftReserve?: number } = {}): HandSlot[] {
   if (count < 1) return [];
   const before = at, after = count - 1 - at;
   const reach = Math.max(0, width / 2 - uprightWidth / 2 - 6);
   // An empty slot (uprightWidth < cardWidth) leans further toward the emptier side: the cards behind need the room.
   const leanShare = uprightWidth < cardWidth ? .4 : .22;
-  const lean = count > 1 ? Math.max(-reach, Math.min(reach, ((before - after) / (count - 1)) * width * leanShare)) : 0;
+  const leftmost = Math.max(-reach, Math.min(reach, leftReserve + uprightWidth / 2 - width / 2));
+  const lean = count > 1 ? Math.max(leftmost, Math.min(reach, ((before - after) / (count - 1)) * width * leanShare)) : 0;
   const behind = cardWidth * BEHIND_SCALE;
   const stepFor = (side: -1 | 1, many: number) => {
     if (many < 2) return 0;

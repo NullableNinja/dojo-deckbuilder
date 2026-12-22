@@ -8,7 +8,8 @@
 //   - the picked card's empty slot is at least 44px each way, and the pager meets neither Hand list nor the piles;
 //   - each card behind wears its state in shape and word (▲ for one it can play, ✕ NOT NOW for one it can't);
 //   - upright, the stood card covers at most 30% of either fighter;
-//   - a tap on the stood card reads it, and a tap on the arena or on its empty slot puts it back.
+//   - a tap on the stood card reads it, and a tap on the arena or on its empty slot puts it back;
+//   - in Initiate, in Yell and while a card stands, no fan chip sits under Hand list or the pager.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
@@ -46,14 +47,30 @@ function measureStand() {
   return { stood: Boolean(stand), cards, empty: empty ? { width: empty.width, height: empty.height } : null, fighters, crowded, upright: innerHeight > innerWidth };
 }
 
-/** Opens a seeded duel, moves to Yell and stands the first playable card. Returns false when it could not. */
-async function standACard(page, base) {
+/** Runs in the page: the fan chips (why-chips and hints) that sit under one of the hand's controls. */
+function chipsUnderControls() {
+  const box = (element) => element.getBoundingClientRect();
+  const chips = [...document.querySelectorAll(".phone-mat .pm-fan :is(.sf-why, .pm-card-hint)")].filter((chip) => getComputedStyle(chip).visibility === "visible" && box(chip).width > 0);
+  const controls = [...document.querySelectorAll(".phone-mat .pm-hand :is(.pm-hand-list-trigger, .pm-stand-tools)")].filter((control) => box(control).width > 0);
+  const under = [];
+  for (const chip of chips) for (const control of controls) {
+    const a = box(chip), b = box(control);
+    if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) under.push(`the chip "${chip.textContent.trim().slice(0, 16)}" is under ${control.className.split(" ")[0]}`);
+  }
+  return under;
+}
+
+/** Opens a seeded duel, moves to Yell and stands the first playable card, checking on the way (in Initiate and in
+ *  Yell) that no fan chip sits under a hand control. Returns false when no card could stand. */
+async function standACard(page, base, problems) {
   await page.goto(`${base}#play`);
   await page.locator("button:has-text('Start duel')").filter({ visible: true }).first().click({ timeout: 20000 });
   for (let step = 0; step < 4; step += 1) { await page.waitForTimeout(1200); await page.locator(INTRO).filter({ visible: true }).first().click({ timeout: 1200 }).catch(() => {}); }
+  for (const problem of await page.evaluate(chipsUnderControls)) problems.push(`Initiate: ${problem}`);
   await page.evaluate(() => document.querySelector('.phone-mat .pm-dock [data-tour="dock-to-yell"]')?.click());
   await page.waitForTimeout(1200);
   await page.locator(INTRO).filter({ visible: true }).first().click({ timeout: 800 }).catch(() => {});
+  for (const problem of await page.evaluate(chipsUnderControls)) problems.push(`Yell: ${problem}`);
   const picked = await page.evaluate(() => { const card = document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card"); card?.click(); return Boolean(card); });
   await page.waitForTimeout(900);
   return picked;
@@ -126,7 +143,10 @@ export async function checkStandingCard(browser, base, failures) {
     }, saveEntries(save));
     const page = await context.newPage();
     const where = `${width}x${height} ${theme} motion:${motion}`;
-    if (!(await standACard(page, base))) failures.push(`${where}: no playable card to stand in Yell`);
+    const chipProblems = [];
+    const stood = await standACard(page, base, chipProblems);
+    for (const problem of chipProblems) failures.push(`${where} ${problem}`);
+    if (!stood) failures.push(`${where}: no playable card to stand in Yell`);
     else {
       // The first playable card (the rest fanned to one side), then one from the middle of the hand (both sides).
       for (const which of ["first", "middle"]) {
@@ -136,7 +156,7 @@ export async function checkStandingCard(browser, base, failures) {
           await page.waitForTimeout(700);
         }
         measured += 1;
-        for (const problem of standProblems(await page.evaluate(measureStand))) failures.push(`${where} ${which} card: ${problem}`);
+        for (const problem of [...standProblems(await page.evaluate(measureStand)), ...await page.evaluate(chipsUnderControls)]) failures.push(`${where} ${which} card: ${problem}`);
       }
       for (const problem of await gestureProblems(page)) failures.push(`${where}: ${problem}`);
     }
