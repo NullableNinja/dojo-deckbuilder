@@ -3,7 +3,7 @@
 // the bout reel the Corporate Ladder uses (app/story/story-bout-play.ts plays it). The result is the engine's, so watching the
 // same bout again gives the same result. Loaded only when Watch is pressed,
 // so the board never carries the match runtime.
-import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { reelBeats, type HpSnapshot, type ReelStatus } from "../mat/bout-reel";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import type { SavedSession } from "../mat/engine-session";
@@ -21,10 +21,12 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { keepAside } from "../platform/unreadable-saves.ts";
 import { fileOnceAtEnd } from "./watch-filing.ts";
 import type { Payroll } from "../career/career.ts";
+import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
 
-// The report sheet (the mat's payroll slip) loads when "See the report" is pressed, not with the reel.
-const RingsideReport = lazy(() => import("./ringside-report"));
+// The report sheet (the mat's payroll slip) stays out of the reel's bundle: it is fetched as the reel reaches its last
+// beat, so "See the report" opens it at once.
+const RingsideReport = lazyWithRetry(() => import("./ringside-report"));
 
 /**
  * Plays the whole bout on the engine with the computer on both seats, in the run's printing, on tape; the reel and the
@@ -132,7 +134,11 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTak
     return onFile({ ...watched.outcome, receipt: watched.receipt(reelWatchRecord(speeds.runs(), skipped.current, watchedSeconds.current)) }) ?? null;
   }));
   const last = watched.beats.length - 1;
-  const onBeat = useCallback((index: number) => { speeds.beat(index); filing.beat(index, last); }, [speeds, filing, last]);
+  const onBeat = useCallback((index: number) => {
+    speeds.beat(index);
+    if (index >= last && !onward) void RingsideReport.preload();
+    filing.beat(index, last);
+  }, [speeds, filing, last, onward]);
   const payLine = storyAutoPayLine();
   // "See the report" opens what the bout paid; Auto's reel (onward) and a bout that paid nothing go straight back.
   const close = () => {

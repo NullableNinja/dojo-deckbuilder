@@ -47,7 +47,8 @@ test("See the report opens the bout's payroll (the mat's slip), then goes back t
   const watch = read("app/story/story-watch.tsx");
   assert.match(watch, /if \(!onward && paid\) setReport\(paid\);\s*else onClose\(\);/, "a watched bout's pay opens the report; Auto's reel goes straight on");
   assert.match(watch, /if \(report\) return <Suspense fallback=\{.*?\}><RingsideReport payroll=\{report\} onClose=\{onClose\} \/><\/Suspense>;/, "the report replaces the reel, and closing it closes Ringside");
-  assert.match(watch, /const RingsideReport = lazy\(\(\) => import\("\.\/ringside-report"\)\);/, "loaded on demand, so the slip's styles stay out of the reel's bundle");
+  assert.match(watch, /const RingsideReport = lazyWithRetry\(\(\) => import\("\.\/ringside-report"\)\);/, "loaded on demand, so the slip's styles stay out of the reel's bundle");
+  assert.match(watch, /if \(index >= last && !onward\) void RingsideReport\.preload\(\);/, "fetched at the last beat, so the report opens at once");
   const report = read("app/story/ringside-report.tsx");
   assert.match(report, /<FileSheet open [^>]*doneLabel="Back to the board"[^>]*onClose=\{onClose\}>\s*<PayrollReceipt payroll=\{payroll\}/, "the report is the payroll slip");
   const play = read("app/story/story-play.tsx");
@@ -59,7 +60,7 @@ test("See the report opens the bout's payroll (the mat's slip), then goes back t
 test("Ringside files through the rule at the last beat, and the report button only closes the reel", () => {
   const watch = read("app/story/story-watch.tsx");
   assert.match(watch, /fileOnceAtEnd\(/, "SagaWatch uses the rule");
-  assert.match(watch, /const onBeat = useCallback\(\(index: number\) => \{ speeds\.beat\(index\); filing\.beat\(index, last\); \}/, "every beat goes through it, so the last one files");
+  assert.match(watch, /const onBeat = useCallback\(\(index: number\) => \{\s*speeds\.beat\(index\);[\s\S]*?filing\.beat\(index, last\);\s*\}/, "every beat goes through it, so the last one files");
   assert.match(watch, /const paid = filing\.close\(\);/, "closing files only if the end did not");
   const home = read("app/story/story-home.tsx");
   assert.match(home, /<SagaWatch [^>]*onFile=\{\(result\) => watching\.file\(\{ \.\.\.result, how: "watched" \}\)\}/, "the result is filed while the reel still shows it");
