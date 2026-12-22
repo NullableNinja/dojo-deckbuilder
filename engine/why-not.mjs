@@ -9,7 +9,8 @@
  * - Nothing is changed: no state is written, no choice is offered, and the random-number generator never advances.
  *
  * A reason is `{ kind }` from the fixed vocabulary WHY_NOT_KINDS, with `incoming` (the strike's zone) for "zone" and
- * `window` (where the card is used) for "timing". The words for each live in content/why-chips.json.
+ * `window` (where the card is used) for "timing", `zone` for "stapled", and the restricting card's `source` and `until`
+ * for "restricted" when a card set it. The words for each live in content/why-chips.json.
  */
 
 export const WHY_NOT_KINDS = /* @__PURE__ */ Object.freeze([
@@ -20,7 +21,8 @@ export const WHY_NOT_KINDS = /* @__PURE__ */ Object.freeze([
   "zone", // the incoming strike's zone is one this Defense does not cover
   "timing", // the card is used in another phase (Initiate, Yell, Ascend) or on Defense
   "no-target", // no fighter can be targeted
-  "restricted", // an effect forbids it right now
+  "restricted", // an effect forbids it right now (with `source`, `until` and `action` when a card set the restriction)
+  "stapled", // Stapled: an Attack must use the stapled `zone`, and nothing is left to discard to pull the staple
   "cost", // a mandatory cost cannot be paid
   "condition", // its "play only if" does not hold
   "used", // its once-per-turn use is spent
@@ -73,7 +75,8 @@ function explain(game, seat, card, scene) {
   if (scene.offered.has(card.instanceId)) return null;
   const windows = game.playWindows(card);
   if (!windows.includes(game.phase)) return timing(game.phase, windows);
-  return reason(game.handPlayBlock(seat, card));
+  const block = game.handPlayBlock(seat, card);
+  return block === "restricted" ? game.playRestrictionCause?.(seat, card) ?? reason(block) : reason(block);
 }
 
 /** A choice is open: the seat's own hand window, the seat's other choice, or another seat's. */

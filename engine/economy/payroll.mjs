@@ -359,7 +359,7 @@ export function applyMatchResult(e, state, receipt) {
   // what was earned without the player still counts toward the level at its source's weight (countLines).
   const exempt = timesheetExempt(timesheetRules, receipt.event);
   const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid: Boolean(unattended && receipt.timesheet?.unpaid) });
-  countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelBeats));
+  countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds));
   // Paid Time Off (engine/economy/paid-time-off.mjs): a match played by hand draws its bonus from the bank, scaled by the
   // share of turns played by hand. A match played wholly without its player never touches it.
   const pto = unattended ? null : paidTimeOffLine(state, lines, autoShare);

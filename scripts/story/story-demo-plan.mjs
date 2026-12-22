@@ -29,6 +29,15 @@ export const DEMO = {
             "Next: two knocks from the equipment cage, every night at 2 a.m. I will start there.",
           ],
         },
+        II: {
+          title: "Act II filed",
+          lines: [
+            "Entry. Four cases closed. Each friend was on file twice: as a person who pays, and as a thing to sell, clamp or reset.",
+            "Kept for the Board: Davey's own word, C-07's stop card, the Rebooter's backup, and the paragraph Clip carried sealed all week.",
+            "Sensei stood up and said he signed a roof agreement, unread. The front office says it has no original.",
+            "Next: the slip upstairs that signs for the copier. I will start at the locked door at the top of our stairs.",
+          ],
+        },
       },
     },
     credits: "Cut from the Act I campaign scripts (content/story/campaigns). Events, perks and Desk Items: first drafts for the owner.",
@@ -48,6 +57,6 @@ export const DEMO = {
     caseArc("arc-parry", "DDB-CHR-CORE-001"), caseArc("arc-bento", "DDB-CHR-CORE-023"), caseArc("arc-006", "DDB-CHR-CORE-006"),
     caseArc("arc-033", "DDB-CHR-CORE-033"), caseArc("arc-005", "DDB-CHR-CORE-005"),
     // Act II, case by case (S3): each goes live as it ships; the rest of the act stays coming soon.
-    caseArc("arc-040", "DDB-CHR-CORE-040"), caseArc("arc-007", "DDB-CHR-CORE-007"), caseArc("arc-036", "DDB-CHR-CORE-036"),
+    caseArc("arc-040", "DDB-CHR-CORE-040"), caseArc("arc-007", "DDB-CHR-CORE-007"), caseArc("arc-036", "DDB-CHR-CORE-036"), caseArc("arc-026", "DDB-CHR-CORE-026"),
   ],
 };

@@ -374,7 +374,7 @@
       }
     },
     "clearance": {
-      "summary": "What counts toward the Clearance Level (owner, Dec 12: \"Stretch the curve we want online playing to be prioritized for level increases\"; docs/progression.md, \"What counts toward your level\"). Every Merit paid is the player's to keep (lifetime Merit fills Petty Cash), but only `weights[source]` of it counts toward the level: hand-played turns in full, Auto turns you watched at `watchedBySpeed` by the speed you watched them at (1x is `watched`; faster counts less, so watching never out-levels playing per minute), and each way to earn without the player (the Timesheet's sources) and the Paid Time Off bonus at their own weight. The rest is filed as Merit only. A bout finished unwatched after fewer than handOffFullCreditShare of its turns were played by hand counts and charges those hand turns as unwatched. Owner, Dec 17 (\"STOP PENALIZING AUTO\"; docs/design/auto-pacing-case-study.md, target B): Auto you watch counts in full (1x; 2x and 4x by the minute), a watched Ladder reel (ladder-watched) counts in full, and the Ladder's unwatched Auto counts 0.346. The hand-off share stays: without it, one hand turn then Skip would count at the hand rate in seconds.",
+      "summary": "What counts toward the Clearance Level (owner, Dec 12: \"Stretch the curve we want online playing to be prioritized for level increases\"; docs/progression.md, \"What counts toward your level\"). Every Merit paid is the player's to keep (lifetime Merit fills Petty Cash), but only `weights[source]` of it counts toward the level: hand-played turns in full, Auto turns you watched at `watchedBySpeed` by the speed you watched them at (1x is `watched`; faster counts less, so watching never out-levels playing per minute), and each way to earn without the player (the Timesheet's sources) and the Paid Time Off bonus at their own weight. The rest is filed as Merit only. A bout finished unwatched after fewer than handOffFullCreditShare of its turns were played by hand counts and charges those hand turns as unwatched. Owner, Dec 17 (\"STOP PENALIZING AUTO\"; docs/design/auto-pacing-case-study.md, target B): Auto you watch counts in full (1x; 2x and 4x by the minute), a watched Ladder reel (ladder-watched) counts in full, and the Ladder's unwatched Auto counts 0.346. The hand-off share stays: without it, one hand turn then Skip would count at the hand rate in seconds. A watched Ladder reel counts by its seconds on screen against referenceBoutSeconds (lead, Dec 22: \"an hour watched levels you as fast as an hour played\", whatever the reel's length).",
       "weights": {
         "hand": 1,
         "watched": 1,
@@ -392,8 +392,7 @@
         "4": 0.25
       },
       "handOffFullCreditShare": 0.5,
-      "referenceBeatSeconds": 0.96,
-      "referenceReelSeconds": 30
+      "referenceBoutSeconds": { "ladder-watched": 21.5 }
     },
     "paidTimeOff": {
       "summary": "Paid Time Off (docs/proposals/progression-plan.md section 3.2, engine/economy/paid-time-off.mjs): each whole hour away (the app closed or hidden) banks perHour Merit, up to bank (three days). A hand-played match draws bonus x its Merit x the share of turns played by hand from the bank until it is spent. Not on the Timesheet: only hand play spends it, and it never decays.",

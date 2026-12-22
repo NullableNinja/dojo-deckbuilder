@@ -36,6 +36,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { keepStoredAside } from "../platform/unreadable-saves.ts";
 import { SAGA_KEY } from "../../engine/story/saga.mjs";
 import { chapterLabel } from "./story-chapter-label";
+import { scrollPageTo } from "../ui/page-scroll";
 
 const SagaStage = lazyWithRetry(() => import("./story-stage"));
 
@@ -153,7 +154,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const [quickBusy, setQuickBusy] = useState(false);
   const savePrefs = (next: SagaPrefs) => { window.clearTimeout(autoTimer.current); setPrefs(writeSagaPrefs(next)); };
   // A chapter opens at the top of the page, never at the scroll the last receipt or arc screen left behind.
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => { scrollPageTo(0); }, []);
 
   const described = useMemo(() => describe(env, run.state), [env, run.state]);
   const decision = useMemo(() => decisionOf(env, run.state), [env, run.state]);
