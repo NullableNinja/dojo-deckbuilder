@@ -154,7 +154,9 @@ function handStepCard() {
   const tour = JSON.parse(readFileSync(new URL("../../content/tours/first-match.json", import.meta.url), "utf8"));
   const step = tour.steps.find((one) => one.id === HAND_STEP);
   const { cards } = JSON.parse(readFileSync(new URL("../../content/cards.json", import.meta.url), "utf8"));
-  return { title: step.title, name: cards.find((card) => card.catalogId === step.target.card).details["Card Name"] };
+  // The note heads with the step's title, or folded (a phone held sideways) with its brief.
+  const headings = [step.title, step.brief].filter(Boolean);
+  return { title: step.title, onStep: (heading) => headings.includes(heading), name: cards.find((card) => card.catalogId === step.target.card).details["Card Name"] };
 }
 
 /** Runs in the page: the tour note's heading, and the names of the fan cards it lights. */
@@ -167,20 +169,21 @@ function tourNow() {
 
 /** Orientation, sideways: walks the tour to its hand step, then taps the lit card at its centre. */
 async function checkOrientation(browser, base, failures) {
-  const { title, name } = handStepCard();
+  const { title, onStep, name } = handStepCard();
   const { context, page } = await phonePage(browser, SIDEWAYS, 20261218, null);
   await page.goto(`${base}#home`);
   await page.getByRole("button", { name: /Fight the Dummy/i }).first().click({ timeout: 20000 });
   let now = { title: null, lit: [] };
-  for (let step = 0; step < 30 && now.title !== title; step += 1) {
+  for (let step = 0; step < 30 && !onStep(now.title); step += 1) {
     await page.waitForTimeout(900);
     now = await page.evaluate(tourNow);
-    if (now.title === title) break;
-    const lit = await page.evaluate(() => { const element = document.querySelector("[data-tour-lit]"); element?.click(); return Boolean(element); });
-    if (!lit) await clickIfShown(page, `.tour-layer button:has-text('Next'), ${INTRO}`, 1500);
+    if (onStep(now.title)) break;
+    // A step that only shows things (lit to look at) moves on by Next; one that asks for a press lights its control.
+    if (await clickIfShown(page, `.tour-layer button:has-text('Next'), ${INTRO}`, 1500)) continue;
+    await page.evaluate(() => document.querySelector("[data-tour-lit]")?.click());
   }
   const where = `Orientation ${SIDEWAYS.width}x${SIDEWAYS.height} "${title}"`;
-  if (now.title !== title) failures.push(`${where}: the tour never reached the step`);
+  if (!onStep(now.title)) failures.push(`${where}: the tour never reached the step`);
   else if (now.lit.join() !== name) failures.push(`${where}: lights [${now.lit.join(", ")}], not ${name}`);
   else {
     const box = await page.locator(".phone-mat .pm-fan .pm-card[data-tour-lit]").first().boundingBox();
@@ -188,7 +191,7 @@ async function checkOrientation(browser, base, failures) {
     await page.waitForTimeout(1200);
     const stood = await page.evaluate(() => (document.querySelector(".phone-mat .pm-stand-card")?.getAttribute("aria-label") ?? "").split(".")[0]);
     if (stood !== name) failures.push(`${where}: a tap at the centre of ${name} stood up "${stood || "nothing"}"`);
-    if ((await page.evaluate(tourNow)).title === title) failures.push(`${where}: the tour did not move on after the tap`);
+    if (onStep((await page.evaluate(tourNow)).title)) failures.push(`${where}: the tour did not move on after the tap`);
   }
   await context.close();
 }
