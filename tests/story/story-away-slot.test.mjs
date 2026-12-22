@@ -18,10 +18,11 @@ test("on Story pages the shell's slip goes into the page's slot, or nowhere", ()
 test("Story's board offers the slot above the board until the first move, then in the dock, folded", () => {
   const play = read("app/story/story-play.tsx");
   assert.match(play, /<AwaySlot at="board" step=\{run\.actions\.length\} \/><div className="saga-board-wrap"/);
-  assert.match(play, /<footer className="saga-dock"><AwaySlot at="dock" step=\{run\.actions\.length\} \/>/);
+  assert.match(play, /<footer className="saga-dock">(<StopSlot \/>)?<AwaySlot at="dock" step=\{run\.actions\.length\} \/>/);
   const slot = read("app/career/away-slot.tsx");
   assert.match(slot, /const \[first\] = useState\(step\);\s*const folded = useMediaQuery\(SHORT_LANDSCAPE\) \|\| step > first;\s*const owns = \(at === "dock"\) === folded;/, "one place owns the slip at a time");
-  assert.match(slot, /return \(\) => \{ if \(slot === element\) setSlot\(null\); \};/, "leaving the board takes the slot away");
+  assert.match(slot, /useEffect\(\(\) => \(owns \? awaySlot\.offer\(ref\.current\) : undefined\), \[owns\]\);/, "offered while it owns the slip");
+  assert.match(read("app/ui/portal-slot.ts"), /offer: \(element\) => \{ set\(element\); return \(\) => \{ if \(slot === element\) set\(null\); \}; \},/, "leaving the board takes the slot away");
 });
 
 test("the folded slip is one chip in the dock: who sparred and File, each a 44px target", () => {
