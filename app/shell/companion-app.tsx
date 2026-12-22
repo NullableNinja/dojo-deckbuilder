@@ -123,7 +123,7 @@ const prefetchShellMenus = () => {
 // faces and reads the Forge: one chunk of its own, like the stacked Home's card panels (docs/performance-audit.md).
 const loadHomeFolder = () => import("../home/home-folder");
 const LazyHomeLowerFolder = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeLowerFolder })));
-function HomeLowerFolder(props: { oriented: boolean; onBrowse: () => void }) {
+function HomeLowerFolder(props: { oriented: boolean }) {
   const [focused, setFocused] = useState(false);
   const [ref, near] = useNearViewport<HTMLDivElement>("240px 0px", focused);
   return <div ref={ref} role="group" aria-label="Around the dojo" tabIndex={near ? undefined : 0} onFocus={() => setFocused(true)}>
@@ -344,7 +344,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
 
     {/* Phones: the standing is the lobby's strip above the lead (W2-03), then one small folder (docs/design/pages/pages-plan.md, M9). */}
     {compact ? <>
-      <HomeLowerFolder oriented={oriented} onBrowse={() => goTo("cards")} />
+      <HomeLowerFolder oriented={oriented} />
     </> : <>
       <TodayChecklist />
 
