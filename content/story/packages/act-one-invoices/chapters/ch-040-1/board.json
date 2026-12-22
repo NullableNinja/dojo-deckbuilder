@@ -25,10 +25,11 @@
     },
     {
       "id": "t03",
-      "kind": "witness",
+      "kind": "hazard",
       "x": 11.25,
       "y": 83.01,
-      "objective": true
+      "objective": true,
+      "label": "Spring-lock clamp"
     },
     {
       "id": "t04",
@@ -81,7 +82,8 @@
       "kind": "hazard",
       "x": 15.78,
       "y": 8.92,
-      "label": "Wet floor"
+      "label": "Spring-lock clamp",
+      "objective": true
     },
     {
       "id": "t11",
@@ -103,10 +105,11 @@
     },
     {
       "id": "t14",
-      "kind": "witness",
+      "kind": "hazard",
       "x": 82.58,
       "y": 9.3,
-      "objective": true
+      "objective": true,
+      "label": "Spring-lock clamp"
     },
     {
       "id": "t15",
@@ -186,11 +189,12 @@
     },
     {
       "id": "a3",
-      "kind": "witness",
+      "kind": "hazard",
       "x": 39.63,
       "y": 39.45,
       "wing": "side-office",
-      "objective": true
+      "objective": true,
+      "label": "Spring-lock clamp"
     },
     {
       "id": "a4",

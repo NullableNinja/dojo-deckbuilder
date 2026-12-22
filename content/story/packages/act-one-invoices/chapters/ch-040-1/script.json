@@ -17,72 +17,77 @@
       ],
       "beats": [
         {
-          "id": "v03-field-agent",
-          "kind": "action",
-          "text": "You bring the docket to the cage. The register has your job under Equipment. Before you cross it out, something knocks twice."
-        },
-        {
-          "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "The Agent took the register. I gave them the date stamp and told them to leave room for a correction."
+          "text": "Entry. Act II. The Board sits next week. Tonight, a knocking from the equipment cage, steady as a clock.",
+          "id": "o1",
+          "onstage": []
         },
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "At two in the morning I heard two knocks. By the time I got to the cage, a bag was keeping perfect time.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b2",
-          "kind": "caption",
-          "text": "I asked it to stop so I could hear myself think. It stopped.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
           "kind": "action",
-          "text": "You read the order on Davey’s stem. SPRING LOCK. FIT FRIDAY."
+          "text": "In the cage: Wavey Davey, a tall training bag who sways back after every hit. He talks in thumps. Two knocks is yes; one hard knock, stop.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-040"
+          ]
         },
         {
-          "id": "b4",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-040",
+          "text": "[Two knocks] Yes, the knocking is me. Sorry. Read the tag on my stem, Agent. It says Friday.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-040"
+          ]
+        },
+        {
           "kind": "action",
-          "text": "The diagram shows the spring upright. It leaves the face out."
+          "text": "The tag: “Equipment, item nine. Fit spring lock Friday.” A locked spring can't sway, so Davey couldn't thump. He couldn't talk.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-040"
+          ]
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "[Two knocks] That was yes. One hard knock is stop. Don’t worry, I will repeat it as often as necessary.",
-          "speaker": "DDB-CHR-CORE-040"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "[Creak] The spring is how I talk. I’d also like to pick the hour you punch me.",
-          "speaker": "DDB-CHR-CORE-040"
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "[Thump] The order says a student hit the shoe rack. Ask him whether I called him back for a second round.",
-          "speaker": "DDB-CHR-CORE-040"
-        },
-        {
-          "id": "b8",
-          "kind": "line",
-          "text": "[Squeak] If they put a lock on me, hang their coats on somebody else.",
-          "speaker": "DDB-CHR-CORE-040"
-        },
-        {
-          "id": "b9",
-          "kind": "action",
-          "text": "The Temporary Auditor arrives with a terminal. You put the register between its feet and Davey’s spring."
-        },
-        {
-          "id": "b10",
-          "kind": "line",
-          "text": "Item nine. Three-segment bag. Makes noises. We can inventory you without interrupting the noise.",
-          "speaker": "NPC-TEMP-AUDITOR"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "How do you write Davey down in the register?",
+          "options": [
+            {
+              "label": "His own words, as he knocks them: “Yes.”",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.davey-verbatim"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.davey-spoke-for-himself"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "In the box for people, not items.",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.davey-person-box"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.davey-listed-as-person"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -101,26 +106,32 @@
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "line",
+          "speaker": "NPC-TEMP-AUDITOR",
+          "text": "Just reconciling! A bag that sways back after a paid strike is striking back. That's a hazard, so the clamps go on tonight.",
+          "id": "m1"
+        },
+        {
           "kind": "action",
-          "text": "The equipment review calls Davey's speech 'noises'. At the word, he rocks back and sends the clipboard into the shoe rack."
+          "text": "Three spring-lock clamps lie open along the corridor, waiting for Davey's stem. Step in one, and the fitter counts it as a yes.",
+          "id": "m2"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "[creak] That's a reflex. [thump] This is the objection. Please put it in the other box.",
-          "speaker": "DDB-CHR-CORE-040"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "I'm Disco Dojo Dan. I keep time for this Dojo. That's not a hazard, Davey. That's a backbeat.",
+          "id": "m3"
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "[thump] Item nine has been trying to get the other box ticked for a year.",
-          "speaker": "DDB-CHR-CORE-040"
+          "speaker": "DDB-CHR-CORE-040",
+          "text": "[Thump] Then put it in the record. A sway is how I say I'm fine. Please don't clamp my voice.",
+          "id": "m4"
         }
       ]
     },
     "ch-040-1.pre-boss": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -134,33 +145,33 @@
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Three thumps and a rest. That's a backbeat, Davey. If the clipboard wants a second opinion, I'll keep time.",
-          "speaker": "DDB-CHR-CORE-009"
-        },
-        {
-          "id": "b2",
           "kind": "caption",
-          "text": "Mr. Dan contests the entry 'makes noises' under the Demonstration Clause: a rhythm bout, with Davey to signal the start and the stop.",
-          "delivery": "minutes"
+          "delivery": "minutes",
+          "text": "Minutes. The Board allows a demonstration: Mr. Dan's rhythm bout, with Davey giving the signals to start and to stop.",
+          "id": "p1"
         },
         {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Entered.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b4",
           "kind": "line",
-          "text": "[thump] Yes. My signal means ready. My next stop signal means stop.",
-          "speaker": "DDB-CHR-CORE-040"
+          "speaker": "DDB-CHR-CORE-040",
+          "text": "[Two knocks] Two knocks, start. [One hard knock] One knock, stop. Write them as words, please. They are words.",
+          "id": "p2"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Entered as speech: two knocks, “start”; one knock, “stop”. Signed by the speaker, in his own thumps.",
+          "id": "p3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Agent, you're on Davey's spring tonight, and I'm the other side of the mat. Listen for the rest between thumps.",
+          "id": "p4"
         }
       ]
     },
     "ch-040-1.vs": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -174,10 +185,10 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Your signal starts us. Yours stops us. Listen for the rest. That's where the groove lives.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Your signal starts us. Yours stops us. It's Davey's bout, Agent, and you're swinging for him.",
+          "id": "v1"
         }
       ]
     },
@@ -198,59 +209,78 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "[Two knocks] There. I said yes to one bout, and the same spring said yes to a second.",
-          "speaker": "DDB-CHR-CORE-040"
+          "speaker": "DDB-CHR-CORE-040",
+          "text": "[Two knocks] There. I said yes to one bout, and I said stop when I meant it. Nobody had to guess.",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "caption",
-          "text": "Item nine communicates by thump. You may invite him to demonstrate.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Davey registered on the night the upstairs office filed the copier fault as plumbing.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b4",
-          "kind": "action",
-          "text": "You ease the dated card out of Davey’s pads. He waits for you to read it back."
-        },
-        {
-          "id": "b5",
-          "kind": "caption",
-          "text": "The next inventory entry is yours. Field clerk, one unit.",
           "delivery": "minutes",
+          "text": "The Board rules: Davey speaks by thump. A person's speech is not a hazard, and a person is not equipment.",
+          "id": "w2"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Davey's first words in the register are his own: “Yes.”",
+          "id": "w3",
+          "when": {
+            "flag": "arc.davey-verbatim"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Davey's line in the register sits in the box for people now.",
+          "id": "w4",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.davey-person-box"
+              },
+              {
+                "notFlag": "arc.davey-verbatim"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "action",
+          "text": "You turn over the clamp order. It isn't signed by the fitter, or by the Auditor. It's signed “the Administrator”.",
+          "id": "w5",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b6",
           "kind": "caption",
-          "text": "Second disputed entry filed with the Board. First entry, issued instructor credential, still unresolved.",
-          "delivery": "minutes"
+          "delivery": "night_book",
+          "text": "The Administrator works behind the locked door at the top of our stairs. Nobody I know has been inside. I wrote the name down anyway.",
+          "id": "w6"
         },
         {
-          "id": "b7",
-          "kind": "line",
-          "text": "Baby, the spring oil has a better personnel file than you do.",
-          "speaker": "DDB-CHR-CORE-009"
-        },
-        {
-          "id": "b8",
-          "kind": "line",
-          "text": "[One hard knock] If anybody swings before you answer, use that one.",
-          "speaker": "DDB-CHR-CORE-040"
-        },
-        {
-          "id": "v05-ii-davey-clerk-card",
           "kind": "action",
-          "text": "You leave both lines visible and put your name under Witness. Davey pushes the edge of the register toward you with his pad."
+          "text": "The next line on the equipment list is yours: “Field agent, one unit.” The office upstairs had you down as equipment too.",
+          "id": "w7"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Struck from the Field Agent's record: “Equipment: field agent, one unit.”",
+          "id": "w8"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Baby, that spring oil has a better personnel file than you do.",
+          "id": "w9"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-040",
+          "text": "[One soft knock] Ask the crash dummy in the test lab next. It's been listed as equipment longer than me.",
+          "id": "w10"
         }
       ]
     },
@@ -271,16 +301,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "[squeak] Again, slower. The captions missed a word.",
-          "speaker": "DDB-CHR-CORE-040"
+          "speaker": "DDB-CHR-CORE-040",
+          "text": "[Squeak] Again, slower. The Minutes missed a word.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Slow count this time. Let the captions catch up with the groove.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Slow count this time. Let the record catch up with the groove.",
+          "id": "l2"
         }
       ]
     }

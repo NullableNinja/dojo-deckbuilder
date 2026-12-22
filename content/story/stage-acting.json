@@ -399,14 +399,6 @@
         }
       ]
     },
-    "ch-040-3.pre-boss": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-040",
-          "art": "wavey-davey-controlled-thump"
-        }
-      ]
-    },
     "ch-041-1.won": {
       "b6": [
         {

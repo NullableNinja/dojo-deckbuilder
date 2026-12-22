@@ -1,164 +1,111 @@
 [
   {
-    "id": "overhaul-ch-040-1-caption-lag",
-    "title": "Three Beats Late",
-    "rarity": "uncommon",
-    "kind": "multi",
-    "delivery": "cast",
-    "text": [
-      {
-        "delivery": "cast",
-        "text": "The caption screen puts Davey's objection under FLOOR NOISE. He taps the same rhythm twice and waits."
-      }
-    ],
-    "options": [
-      {
-        "label": "Ask Davey to confirm the words",
-        "effects": [
-          {
-            "kind": "hp",
-            "amount": -1
-          }
-        ],
-        "then": {
-          "title": "The speaker checks the transcript",
-          "delivery": "minutes",
-          "text": [
-            {
-              "delivery": "minutes",
-              "text": "Davey approves “I object.” Then he asks that you keep the pause. That was the half where he was waiting for an answer."
-            }
-          ],
-          "options": [
-            {
-              "label": "File Davey's version",
-              "effects": [
-                {
-                  "kind": "objective.progress"
-                },
-                {
-                  "kind": "focus",
-                  "amount": 1
-                }
-              ]
-            },
-            {
-              "label": "Keep the timing as a practice cue",
-              "effects": [
-                {
-                  "kind": "token.add",
-                  "token": "nudge"
-                },
-                {
-                  "kind": "xp",
-                  "amount": 2
-                }
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "label": "Test the microphone on the next mat",
-        "effects": [
-          {
-            "kind": "board.plant",
-            "tileKind": "training",
-            "ahead": [
-              2,
-              5
-            ]
-          },
-          {
-            "kind": "xp",
-            "amount": 2
-          }
-        ]
-      },
-      {
-        "label": "Let the replay finish",
-        "walkAway": true
-      }
-    ],
-    "tags": [
-      "ch-040-1"
-    ]
-  },
-  {
-    "id": "overhaul-ch-040-1-coat-rack",
-    "title": "An Object With Hours",
+    "id": "ch-040-1-c01-item-nine",
+    "title": "Item Nine",
     "rarity": "common",
     "kind": "choice",
-    "delivery": "sticky_note",
-    "text": [
-      {
-        "delivery": "sticky_note",
-        "text": "Please collect your coats from Davey before his practice hour. Davey has a practice hour. This is notice of it."
-      }
-    ],
-    "options": [
-      {
-        "label": "Hang the coats on a real rack",
-        "effects": [
-          {
-            "kind": "receipts",
-            "amount": -1
-          },
-          {
-            "kind": "board.plant",
-            "tileKind": "rest",
-            "ahead": [
-              2,
-              5
-            ]
-          }
-        ]
-      },
-      {
-        "label": "Find the witness who wrote the notice",
-        "effects": [
-          {
-            "kind": "board.reveal",
-            "ahead": 5
-          },
-          {
-            "kind": "xp",
-            "amount": 2
-          }
-        ]
-      },
-      {
-        "label": "Leave the notice up",
-        "walkAway": true
-      }
-    ],
     "tags": [
       "ch-040-1"
-    ]
-  },
-  {
-    "id": "overhaul-ch-040-1-clean-copy",
-    "title": "Name Before Item Number",
-    "rarity": "common",
-    "kind": "choice",
+    ],
     "delivery": "receipt",
     "text": [
       {
         "delivery": "receipt",
-        "text": "The inventory printer has room for a name or a barcode. Davey's name takes six letters. It insists the barcode needs twelve."
+        "text": "INVENTORY. ITEM 9: BAG, TRAINING, THREE-SEGMENT. MAKES NOISES. CONDITION: TALKATIVE."
       }
     ],
     "options": [
       {
-        "label": "File a handwritten statement",
+        "label": "Cross out “noises”, write “words”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Keep the sheet for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c02-coat-rack",
+    "title": "Not a Coat Rack",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“[Creak] Someone has hung a raincoat on me again. I am not a coat rack. I'm not even a good one.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Hang the coat on the actual rack",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Check the coat's pockets first",
         "effects": [
           {
             "kind": "receipts",
-            "amount": -2
+            "amount": 2
           },
           {
-            "kind": "objective.progress"
-          },
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c03-two-knocks",
+    "title": "Two Knocks",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "2:10 a.m. Two knocks from the cage. I said “come in”. It turned out to mean “yes, thank you”."
+      }
+    ],
+    "options": [
+      {
+        "label": "Knock twice back",
+        "effects": [
           {
             "kind": "focus",
             "amount": 1
@@ -166,11 +113,577 @@
         ]
       },
       {
-        "label": "Keep the rejected name strip",
+        "label": "Write “yes” in the margin",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c04-fitters-toolbox",
+    "title": "The Fitter's Toolbox",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Fitter: bring the spring lock, three clamps and a drill. Do not bring the drill near the talking one."
+      }
+    ],
+    "options": [
+      {
+        "label": "Hide one clamp in the lost property bin",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Take it up with the fitter",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c05-caption-lag",
+    "title": "Caption Lag",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“What's the bag saying?” “It's saying stop.” “When did it say that?” “About four thumps ago.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Teach them the signals",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.davey-signals-taught"
+          }
+        ]
+      },
+      {
+        "label": "Write the signals on a card",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c06-backbeat",
+    "title": "Backbeat",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“[Thump. Thump. Thump.] Rest.” Dan nods along. “Hear that rest? That's him thinking.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Count along with Dan",
         "effects": [
           {
             "kind": "token.add",
-            "token": "nudge"
+            "token": "nudge",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask what he's thinking",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c07-spring-oil",
+    "title": "A Tin of Spring Oil",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On the oil tin, a note: “For the stem. Not for the lock. —B.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Oil the stem",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Keep the note",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c08-auditor-terminal",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! If he says yes to a bout, is that a sale? I need a box to tick, and none of them fit.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Hand the Auditor a blank box",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Ask the Auditor who wants the boxes ticked",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-who-ticks"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c09-wet-floor",
+    "title": "Wet Floor, Swaying Bag",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "CAUTION: WET FLOOR. CAUTION: SWAYING BAG. CAUTION: THE SECOND SIGN IS NOT REQUIRED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take the second sign down",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk round both",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c10-register",
+    "title": "The Register",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Register of persons present: Mr. Dan, the Field Agent, the Auditor. Item nine: see equipment list."
+      }
+    ],
+    "options": [
+      {
+        "label": "Move Davey up to the persons",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.davey-registered"
+          }
+        ]
+      },
+      {
+        "label": "Ask the Board to read the list aloud",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c11-clamp-practice",
+    "title": "Clamp Practice",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "The fitter practises on a coat stand. Click. The coat stand does not object. “See? Easy,” he says."
+      }
+    ],
+    "options": [
+      {
+        "label": "Show him Davey objecting",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Move the clamps back a step",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c12-lights-out",
+    "title": "Lights Out in the Cage",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Five a.m. Davey knocked once, so I put the “Closed” side of the sign out. He meant it, and so did I."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the light on for him",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Leave him the night's crossword",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-040-1-c13-first-thump",
+    "title": "His First Thump",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Davey's file says he came the night the copier upstairs flooded the stairs. He knocked to say the water was rising."
+      },
+      {
+        "delivery": "night_book",
+        "text": "Nobody wrote it down."
+      }
+    ],
+    "options": [
+      {
+        "label": "Write it down now",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.davey-first-thump"
+          }
+        ]
+      },
+      {
+        "label": "Ask him about that night",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-040-1-c14-radio-edit",
+    "title": "The Radio Edit",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“The poster says ‘Freedom of recoil’.” “He said more than that.” “It's the radio edit.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin the full line under the poster",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Sell the poster for the canteen fund",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-040-1-c15-spring-spacer",
+    "title": "A Spring Spacer",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "HARDWARE. SPACER, SPRING, ONE. KEEPS A STEM FROM BEING LOCKED. NO RETURNS."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fit it to Davey's stem",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it in your pocket",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-040-1-c16-handshake",
+    "title": "A Handshake, Sort Of",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“[Two knocks] I can't shake hands. I can knock twice while you shake my pad. Same thing, legally.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Shake the pad",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
           },
           {
             "kind": "xp",
@@ -179,12 +692,105 @@
         ]
       },
       {
-        "label": "Leave both blanks intact",
+        "label": "Get it witnessed",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
         "walkAway": true
       }
     ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-040-1-c17-second-opinion",
+    "title": "A Second Opinion",
+    "rarity": "uncommon",
+    "kind": "bout",
     "tags": [
       "ch-040-1"
-    ]
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Equipment review, second opinion: “Still noises.” Signed by the same person as the first opinion."
+      }
+    ],
+    "options": [
+      {
+        "label": "Contest it with a bout",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "File a third opinion",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-040-1-c18-door-upstairs",
+    "title": "The Door Upstairs",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-040-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At the top of the stairs, the door marked ADMINISTRATOR has a new lock. The old one is in the cage, tagged “equipment”."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it where it is",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Tag it “evidence” instead",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.lock-tagged-evidence"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
   }
 ]
