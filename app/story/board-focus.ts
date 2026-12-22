@@ -9,7 +9,7 @@ import { useEffect, type RefObject } from "react";
 import { focusDropped, landFocus } from "../ui/focus-landing";
 
 const NEXT_MOVE = ".saga-dock :is(.saga-roll, .saga-keep-main, .saga-faces button):enabled";
-const STOP = ".saga-stopbar-button";
+const STOP = ".saga-stopbar-button:not([aria-disabled='true'])";
 const DOCK_CONTROL = ".saga-dock :is(button, a[href]):not(:disabled):not(.saga-autopilot *)";
 const OWN_TAP_MS = 400;
 
