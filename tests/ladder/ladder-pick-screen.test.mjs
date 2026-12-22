@@ -14,3 +14,20 @@ test("the pick is a screen on an upright phone, with Clock in as its action row"
   assert.match(pick, /\{!screen && heading\}/, "the heading heads the screen, and keeps its place elsewhere");
   assert.match(read("app/ladder/ladder.css"), /\.field-pick\.is-screen h2 \{ margin: 0; \}/);
 });
+
+test("too short for a screen, the greyed Clock in stays in the page until a fighter is chosen (ladder-8)", () => {
+  assert.match(read("app/ladder/ladder.css"), /\.field-pick\.is-screen \.pf-screen\[data-fit="flow"\] > \.pf-screen-action:has\(\.field-clock-in > button:disabled\) \{ position: static; \}/);
+});
+
+test("Top never floats over a screen's action row, fallback included, and the check tests the whole row", () => {
+  assert.match(read("app/ui/pf-screen.css"), /body:has\(\.pf-screen\) \.back-to-top \{ display: none; \}/);
+  const check = read("scripts/check/phone-screens.mjs");
+  assert.match(check, /const points = \[\[box\.left \+ 2, box\.top \+ 2\], \[box\.right - 2, box\.top \+ 2\], \[box\.left \+ 2, box\.bottom - 2\], \[box\.right - 2, box\.bottom - 2\], \[box\.left \+ box\.width \/ 2, box\.top \+ box\.height \/ 2\]\];/);
+  assert.match(check, /something covers the action row at \$\{fit\.covered\.join\(" "\)\}/);
+});
+
+test("the check exempts only a fallback row the page leaves unpinned", () => {
+  const check = read("scripts/check/phone-screens.mjs");
+  assert.match(check, /const waiting = flow && getComputedStyle\(action\)\.position !== "sticky";/);
+  assert.match(check, /if \(fit\.waiting\) continue;/);
+});

@@ -417,4 +417,7 @@ html:has(.field-board.is-chain-split) { overflow-anchor: none; }
 @media (max-width: 760px) and (min-height: 501px) {
   .field-pick.is-screen h2 { margin: 0; }
   .field-pick.is-screen .pf-screen-action .field-clock-in { margin-top: 0; }
+  /* Too short for a screen (the flow fallback): Clock in pins only once a fighter is chosen, as off a phone (ladder-8);
+     the greyed "Pick a fighter to clock in" stays in the page. */
+  .field-pick.is-screen .pf-screen[data-fit="flow"] > .pf-screen-action:has(.field-clock-in > button:disabled) { position: static; }
 }
