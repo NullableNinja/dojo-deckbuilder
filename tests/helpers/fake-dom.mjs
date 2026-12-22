@@ -42,17 +42,20 @@ class FakeElement extends FakeNode {
   getAttribute(name) { return this.attributes[name] ?? null; }
   hasAttribute(name) { return name in this.attributes; }
   removeAttribute(name) { delete this.attributes[name]; }
+  /** `data-*` values, kept apart from the attributes: only the modal helper's fallback mark uses it. */
+  get dataset() { return (this.data ??= {}); }
+  /** A <dialog> is open while it has the attribute: the helper's fallback when there is no showModal(). */
+  get open() { return this.hasAttribute("open"); }
   get tabIndex() { return Number(this.attributes.tabindex ?? (this.tagName === "BUTTON" ? 0 : -1)); }
   set tabIndex(value) { this.attributes.tabindex = String(value); }
   get hidden() { for (let node = this; node?.style; node = node.parentNode) if (node.style.display === "none") return true; return false; }
   focus() { this.ownerDocument.focused = this; }
   /** Every element below this one (depth first) that `test` accepts. */
   findAll(test) { return this.childNodes.flatMap((child) => child.nodeType === 1 ? [...(test(child) ? [child] : []), ...child.findAll(test)] : []); }
+  /** The first match in document order of a tag, a `.class`, an `[attribute]`, a tag without one, or a list of those. */
   querySelector(selector) {
-    const tag = /^[a-z]\w*$/.test(selector) ? selector.toUpperCase() : null;
-    const className = selector.startsWith(".") ? selector.slice(1) : null;
-    if (!tag && !className) throw new Error(`fake-dom: querySelector("${selector}") is not supported`);
-    return this.findAll((node) => tag ? node.tagName === tag : (node.attributes.class ?? "").split(" ").includes(className))[0] ?? null;
+    const tests = selector.split(",").map((part) => selectorTest(part.trim()));
+    return this.findAll((node) => tests.some((accepts) => accepts(node)))[0] ?? null;
   }
   closest(selector) {
     for (let node = this; node?.nodeType === 1; node = node.parentNode) if (matches(node, selector)) return node;
@@ -63,6 +66,17 @@ class FakeElement extends FakeNode {
     Object.defineProperty(event, "target", { value: this });
     for (let node = this; node; node = node.parentNode) node.dispatchEvent(event);
   }
+}
+
+/** One simple selector as a test: `button`, `.class`, `[data-autofocus]` or `button:not([disabled])`. */
+function selectorTest(selector) {
+  if (/^[a-z]\w*$/.test(selector)) return (node) => node.tagName === selector.toUpperCase();
+  if (selector.startsWith(".")) return (node) => (node.attributes.class ?? "").split(" ").includes(selector.slice(1));
+  const attribute = /^\[([\w-]+)\]$/.exec(selector)?.[1];
+  if (attribute) return (node) => node.hasAttribute(attribute);
+  const without = /^([a-z]\w*):not\(\[([\w-]+)\]\)$/.exec(selector);
+  if (without) return (node) => node.tagName === without[1].toUpperCase() && !node.hasAttribute(without[2]);
+  throw new Error(`fake-dom: querySelector("${selector}") is not supported`);
 }
 
 const matches = (node, selector) => selector.split(",").map((part) => part.trim()).some((part) =>

@@ -1,7 +1,10 @@
 @layer components {
+  /* Home is one screen on an upright phone (app/ui/pf-screen.tsx): the strip stays, the lobby scrolls, with the lobby's own gap. */
+  .mobile-dojo-home .pf-screen { --pf-screen-gap: var(--home-lobby-gap); }
   .mobile-dojo-home {
+    --home-lobby-gap: clamp(12px, 3.4vw, 28px);
     display: grid;
-    gap: clamp(12px, 3.4vw, 28px);
+    gap: var(--home-lobby-gap);
     max-width: 650px;
     width: calc(100% - 28px);
     padding-block: 12px 0;
@@ -172,4 +175,12 @@
     .mobile-dojo-feature-copy { align-content: center; }
     .mobile-dojo-feature-copy h1 { font-size: clamp(26px, 4.5vw, 38px); }
   }
+}
+
+/* The folder and the coffee slip sit in the lobby's column, which already has the page's gutter, at their own spacing
+   from before Home was a screen. In the responsive layer, after the shell's narrow-screen width for every .shell. */
+@layer responsive {
+  .mobile-dojo-home .home-folder { width: 100%; margin-block: calc(14px - var(--home-lobby-gap)) 8px; }
+  /* The coffee slip ends the same column (shown once a support link is set): its own 18px above, as before the screen. */
+  .mobile-dojo-home .coffee-slip { width: 100%; margin-block: calc(18px - var(--home-lobby-gap)) 18px; }
 }
