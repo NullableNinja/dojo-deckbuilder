@@ -11,7 +11,8 @@ test("Today leads with the fight (W2-05): one \"N things open\" line, no chip li
   const page = read("app/today/today-page.tsx");
   assert.doesNotMatch(page, /today-next-tasks/, "the chip list is gone: the tabs below carry each task's dot and name");
   assert.match(page, /\$\{remaining\} thing\$\{remaining === 1 \? "" : "s"\} still open today\./);
-  assert.ok(page.indexOf("<PageTabs id=\"today\"") < page.indexOf("<MemoOfTheDay now={date}"), "the fight's tabs come before the rule of the day");
+  assert.ok(page.indexOf("<PageTabs id=\"today\"") < page.indexOf("{!screen && memo}"), "the fight's tabs come before the rule of the day");
+  assert.ok(page.indexOf("<ContractOfTheDay now={now}") < page.indexOf("House rules today"), "on a phone screen it folds at the end of the fight's body (app feel #1)");
   assert.match(page, /<a className="today-memo-builder" href=\{serializeRoute\(\{ page: "duel" \}\)\}>Write your own house rules/);
   assert.match(read("app/today/today-page.css"), /\.today-memo-builder \{[^}]*min-block-size: 44px;/, "the builder link is a 44px target");
 });

@@ -11,7 +11,10 @@
 //   - a tap on the stood card reads it; a tap on plain arena or on its empty slot puts it back, a tap on a fighter
 //     leaves it standing; Enter on a card focuses the dock's play button and a second Enter plays it; a swipe up that
 //     starts on the card's lower third (under its hint) plays it;
-//   - in Initiate, in Yell and while a card stands, no fan chip sits under Hand list or the pager.
+//   - in Initiate, in Yell and while a card stands, no fan chip sits under Hand list, the tip or the pager;
+//   - upright, the computer's incoming panel never covers your own fighter's head;
+//   - in Yell, none of the mat's own words (its bar, strips, hand row, edge strips, dock) is under 12px, and upright,
+//     before any touch, no card is buried (each keeps at least a 44x10 strip; the idle-hand fix raises this).
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
@@ -26,6 +29,8 @@ const STAND_CASES = [
   { width: 844, height: 390, theme: "light", motion: "reduce", seed: 13 },
 ];
 const MIN_TAP_AREA = 44 * 44;
+/** The least a card of the idle hand keeps to tap before any touch, until the idle-hand fix: a 44x10 strip. */
+const IDLE_MIN_TAP_AREA = 44 * 10;
 const MAX_FIGHTER_COVER = 0.3;
 const INTRO = "button.face-off-go, button.scene-reveal-dismiss, button:has-text('Back to the mat')";
 
@@ -69,6 +74,23 @@ function chipsUnderControls() {
   return under;
 }
 
+/** Runs in the page: the mat's own words drawn under 12px (a card's printed face or a sticker on it is the faces' own type;
+ *  a card behind is drawn at 0.7, so its edge strip counts at that size). */
+function wordsUnderTwelve() {
+  const small = new Set();
+  const walker = document.createTreeWalker(document.querySelector(".phone-mat"), NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const element = node.parentElement, text = node.textContent.trim();
+    const printed = element.closest(".pm-card, .pm-stand-card, .pm-clash-card, .card-fx") && !element.closest(".pm-card-name, .pm-card-hint");
+    if (!text || printed || element.closest(".sr-only, [hidden]")) continue;
+    const style = getComputedStyle(element), box = element.getBoundingClientRect();
+    if (!box.width || style.visibility === "hidden" || box.bottom < 0 || box.top > innerHeight) continue;
+    const size = parseFloat(style.fontSize) * (element.closest(".pm-slot.is-behind") ? 0.7 : 1);
+    if (size < 11.95) small.add(`"${text.slice(0, 16)}" is ${size.toFixed(1)}px`);
+  }
+  return [...small];
+}
+
 /** Clicks past a phase's intro card. Not every phase shows one, so a missing intro is the normal case, not a failure. */
 function skipIntro(page, timeout) {
   return page.locator(INTRO).filter({ visible: true }).first().click({ timeout }).then(() => true, () => false);
@@ -90,6 +112,11 @@ async function standACard(page, base, problems) {
   await page.waitForTimeout(1200);
   await skipIntro(page, 800);
   for (const problem of await page.evaluate(chipsUnderControls)) problems.push(`Yell: ${problem}`);
+  for (const words of await page.evaluate(wordsUnderTwelve)) problems.push(`Yell: the mat's own words go under 12px: ${words}`);
+  // Before any touch, upright, no card of the hand is buried: each keeps at least a 44x10 strip to tap. The idle fan's
+  // outer cards still fall short of a 44px square; L15's idle-hand fix raises this to MIN_TAP_AREA, and sideways.
+  const idle = await page.evaluate(measureStand);
+  if (idle.upright) for (const card of idle.cards) if (card.tappable < IDLE_MIN_TAP_AREA) problems.push(`Yell, before any touch: "${card.name}" keeps only ${card.tappable}px² to tap (needs ${IDLE_MIN_TAP_AREA})`);
   const picked = await page.evaluate(() => { const card = document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card"); card?.click(); return Boolean(card); });
   await page.waitForTimeout(900);
   return picked;
@@ -191,6 +218,30 @@ function standProblems(found) {
   return problems;
 }
 
+/** The computer's first strike, upright: its incoming panel never covers your own fighter's head (the top 40% of
+ *  the fighter). It sits over the attacker, whose strike it names. */
+async function incomingProblems(browser, base, save, [width, height]) {
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript(({ entries }) => {
+    let seed = 7;
+    Math.random = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value);
+  }, { entries: saveEntries(save) });
+  const page = await context.newPage();
+  await startDuel(page, base);
+  for (const id of ["to-yell", "to-ascend", "finish"]) { await page.evaluate((id) => document.querySelector(`.phone-mat .pm-dock [data-tour="dock-${id}"]`)?.click(), id); await page.waitForTimeout(1500); await page.keyboard.press("Escape"); }
+  const came = await page.locator(".phone-mat .pm-incoming").first().waitFor({ timeout: 25000 }).then(() => true, () => false);
+  const overlap = came ? await page.evaluate(() => {
+    const panel = document.querySelector(".phone-mat .pm-incoming").getBoundingClientRect(), you = document.querySelector(".phone-mat .pm-fighter--player")?.getBoundingClientRect();
+    if (!you) return 0;
+    const width = Math.min(panel.right, you.right) - Math.max(panel.left, you.left), height = Math.min(panel.bottom, you.top + you.height * 0.4) - Math.max(panel.top, you.top);
+    return width > 0 && height > 0 ? Math.round(width * height) : 0;
+  }) : 0;
+  await context.close();
+  if (!came) return [`${width}x${height}: the computer's strike never showed its incoming panel`];
+  return overlap ? [`${width}x${height}: the incoming panel covers ${overlap}px² of your fighter's head`] : [];
+}
+
 /** The gate: pushes one line per problem onto `failures`; returns how many stands were measured. */
 export async function checkStandingCard(browser, base, failures) {
   const save = veteranSave();
@@ -218,12 +269,14 @@ export async function checkStandingCard(browser, base, failures) {
           await page.waitForTimeout(700);
         }
         measured += 1;
-        for (const problem of [...standProblems(await page.evaluate(measureStand)), ...await page.evaluate(chipsUnderControls)]) failures.push(`${where} ${which} card: ${problem}`);
+        const wordsStanding = (await page.evaluate(wordsUnderTwelve)).map((words) => `the mat's own words go under 12px: ${words}`);
+        for (const problem of [...standProblems(await page.evaluate(measureStand)), ...await page.evaluate(chipsUnderControls), ...wordsStanding]) failures.push(`${where} ${which} card: ${problem}`);
       }
       for (const problem of await gestureProblems(page)) failures.push(`${where}: ${problem}`);
     }
     await context.close();
   }
+  for (const size of STAND_SIZES.filter(([width, height]) => height > width)) failures.push(...await incomingProblems(browser, base, save, size));
   return measured;
 }
 

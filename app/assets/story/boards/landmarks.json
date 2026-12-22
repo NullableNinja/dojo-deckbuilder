@@ -4148,7 +4148,7 @@
         "x": 53.611,
         "y": 42.578
       },
-      "label": "shared uniform rack",
+      "label": "sand-filled sentry base",
       "labelX": 65.37,
       "labelY": 53.62,
       "x": 65.37,
@@ -4161,7 +4161,7 @@
         "x": 49.259,
         "y": 27.63
       },
-      "label": "membership register",
+      "label": "two invoices",
       "labelX": 59.444,
       "labelY": 36.901,
       "x": 59.444,
@@ -4174,134 +4174,11 @@
         "x": 55.185,
         "y": 65.234
       },
-      "label": "weighted training bag",
+      "label": "ask-first practice notice",
       "labelX": 65.37,
       "labelY": 74.505,
       "x": 65.37,
       "y": 70.208
-    }
-  ],
-  "ch-031-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 52.474
-      },
-      "label": "separate student card",
-      "labelX": 59.444,
-      "labelY": 63.516,
-      "x": 59.444,
-      "y": 58.333
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 31.481,
-        "y": 21.693
-      },
-      "label": "inventory tag clip",
-      "labelX": 41.667,
-      "labelY": 30.964,
-      "x": 41.667,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 49.259,
-        "y": 65.234
-      },
-      "label": "equipment records table",
-      "labelX": 59.444,
-      "labelY": 74.505,
-      "x": 59.444,
-      "y": 70.208
-    }
-  ],
-  "ch-031-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "unfinished scorecard",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 19.714
-      },
-      "label": "sentry doorpost",
-      "labelX": 65.37,
-      "labelY": 28.984,
-      "x": 65.37,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "witness practice mat",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-031-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "voluntary practice sign",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "sand-filled sentry base",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 19.63,
-        "y": 27.63
-      },
-      "label": "front entrance threshold",
-      "labelX": 29.815,
-      "labelY": 36.901,
-      "x": 29.815,
-      "y": 32.604
     }
   ],
   "ch-032-1": [
