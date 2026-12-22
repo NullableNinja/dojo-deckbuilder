@@ -98,4 +98,5 @@ test("the board plays Auto's chores only with Auto-continue on, says what it too
   const sheet = read("app/story/story-sheet.tsx");
   assert.match(sheet, /autoFocus=\{recommended === null \? !cards\.length && at === 0 : index === recommended\} recommended=\{index === recommended\}/, "Auto's answer takes focus: one tap (or Enter) agrees");
   assert.match(sheet, /\{recommended && <span className="saga-option-auto">Auto's pick<\/span>\}/, "named in words, not by colour alone");
+  assert.match(sheet, /\(ref\.current\?\.querySelector<HTMLElement>\("\[data-autofocus\]"\) \?\? ref\.current\?\.querySelector<HTMLElement>\("button:not\(\[disabled\]\)"\)\)\?\.focus\(\)/, "the sheet focuses the marked option even when it is not the first button (Codex review)");
 });
