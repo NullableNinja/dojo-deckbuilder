@@ -166,6 +166,7 @@ function RecentFighters({ recent, selectedId, onPick }: { recent: Fighter[]; sel
       </div>;
 }
 
+/** #play on a phone. Its h1 is for screen readers only: the app bar already names the game being set up (app-feel P1). */
 export function PlayPhone(props: Props) {
   const { mode, onMode, tagMode, team, selected, startLabel, disabled, onLaunch } = props;
   const modes = useOpenModes(props.formats);
@@ -182,7 +183,6 @@ export function PlayPhone(props: Props) {
   const [powerOpen, setPowerOpen] = useState(false);
   const missing = 3 - team.length;
   return <main className="playtest-shell playtest-shell--setup shell play-phone">
-    {/* The app bar already names the game being set up; a second, bigger heading under it is a web page's (app-feel P1). */}
     <h1 className="sr-only">Choose your fight</h1>
     <section className="play-ticket-phone" aria-label="Your match">
       <span className="play-ticket-phone__tape" aria-hidden="true" />
