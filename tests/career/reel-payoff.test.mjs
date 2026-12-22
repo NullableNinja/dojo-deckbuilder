@@ -120,7 +120,7 @@ test("the payoff plays inside the end beat: it is done before an Auto reel close
 test("wiring: one component on every reel, fed by the filing or its forecast, never a second filing", () => {
   const dialog = read("app/mat/bout-reel-dialog.tsx");
   assert.match(dialog, /const paidOff = stamped && !onBreak \? payoff : null;/, "drawn once the finish is stamped");
-  assert.match(dialog, /aria-live="polite">\{stamped && !onBreak \? \[stampSaid, paidOff && payoffSentence\(paidOff\)(?:, [^\]]*nextFightWords\(closeAfterMs\))?\]\.filter\(Boolean\)\.join\(" "\) : ""\}/, "one polite sentence, in a region that stays mounted, with any stamp words first (and an Auto reel's next-fight notice last, A11Y-D26)");
+  assert.match(dialog, /aria-live="polite">\{stamped && !onBreak \? \[stampSaid, paidOff && payoffSentence\(paidOff\)\]\.filter\(Boolean\)\.join\(" "\) : ""\}/, "one polite sentence, in a region that stays mounted, with any stamp words first");
   assert.match(dialog, /\{finished && !onBreak && payoff && <ReelPayoff payoff=\{payoff\} waiting=\{!stamped\} \/>\}/, "laid out from the finish beat, shown at the stamp");
   const slot = read("app/ladder/ladder-reel-slot.tsx");
   assert.match(slot, /stampSaid=\{reelStampWords\(merit\)\}/, "the Ladder's Merit words join the one sentence");

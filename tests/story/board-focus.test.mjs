@@ -9,11 +9,13 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 
 test("the board lands dropped focus on its next move, never on the Autopilot control", () => {
   const guard = read("app/story/board-focus.ts");
-  assert.match(guard, /root\.querySelector<HTMLElement>\(NEXT_MOVE\) \?\? root\.querySelector<HTMLElement>\(STOP\) \?\? root\.querySelector<HTMLElement>\(DOCK_CONTROL\)/);
-  assert.match(guard, /DOCK_CONTROL = "[^"]*:not\(\.saga-autopilot \*\)"/, "the Autopilot control holds Auto while it has keyboard focus");
+  assert.match(guard, /root\.querySelector<HTMLElement>\(NEXT_MOVE\) \?\? root\.querySelector<HTMLElement>\(STOP\) \?\? \(last \? root\.querySelector<HTMLElement>\(DOCK_CONTROL\) : null\)/, "the next move, then Stop; the rest only after a frame's retry");
+  assert.match(guard, /if \(!target && !retried\) \{ retried = true; frame = window\.requestAnimationFrame\(check\); return; \}/, "Stop may still be leaving a closing reel");
+  assert.match(guard, /STOP = "\.saga-stopbar-button:not\(\[aria-disabled='true'\]\)"/, "never a Stop already pressed (#502's status)");
+  assert.match(guard, /DOCK_CONTROL = "[^"]*:not\(\[role='radio'\]\):not\(\[aria-pressed\]\):not\(\.saga-autopilot \*\):not\(\.saga-continue \*\)"/, "never a setting: Autopilot holds Auto while it has keyboard focus, and Watch/Brief is a choice");
   assert.doesNotMatch(guard, /saga-autopilot-cue/);
   assert.match(guard, /document\.querySelector\("dialog:modal"\)\) return;/, "an open modal keeps its own focus");
-  assert.match(guard, /landFocus\(boardTarget\(root\)\)/, "only on a page the player has used (app/ui/focus-landing.ts)");
+  assert.match(guard, /landFocus\(target\)/, "only on a page the player has used (app/ui/focus-landing.ts)");
   assert.match(read("app/story/story-play.tsx"), /useBoardFocusGuard\(frameRef, onBoard\);/);
 });
 

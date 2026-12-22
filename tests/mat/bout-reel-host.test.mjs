@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import ts from "typescript";
 import { installFakeDom } from "../helpers/fake-dom.mjs";
+import { transpiledStub } from "../helpers/transpiled-stub.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const stub = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
@@ -31,6 +32,8 @@ const STUBS = {
   "../career/reel-payoff-model.ts": stub("export const payoffSentence = () => '';"),
   "./commentary": stub("export const ANNOUNCERS = {};"),
   "../platform/avatar-catalog": stub("export const AVATAR_IMAGES = {};"),
+  // The real auto-close (Stay, the one-time notice): the behaviour under test (A11Y-D26).
+  "./reel-auto-close": transpiledStub(join(root, "app/mat/reel-auto-close.tsx")),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
 };
 

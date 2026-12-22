@@ -31,11 +31,23 @@ test("a reel taken back from the player says so; a coaching break is told", () =
 test("the reel reads its one line; the per-beat caption speaks only in Step; a modal reel opens on its heading", () => {
   const reel = readFileSync(new URL("../../app/mat/bout-reel-dialog.tsx", import.meta.url), "utf8");
   assert.match(reel, /<p className="sr-only" aria-live="polite">\{stepping \? "" : spoken\}<\/p>/);
-  assert.match(reel, /\[stampSaid, paidOff && payoffSentence\(paidOff\), beat\?\.kind === "finish" && closeAfterMs !== undefined && nextFightWords\(closeAfterMs\)\]/, "after the winner: the payoff, then when the next fight starts")
-  assert.match(reel, /press any key or tap to stay/, "and how to stay (WCAG 2.2.1)");
-  assert.match(reel, /setTimeout\(\(\) => \{ if \(!handled\.current\) onClose\(\); \}, closeAfterMs\)/, "a key or a tap in the reel holds the close");
   assert.match(reel, /<p className="bout-reel__caption" aria-live=\{stepping \? "polite" : "off"\}>/);
   assert.match(reel, /openModal\(dialog\);\n\s*headingRef\.current\?\.focus\(\{ preventScroll: true \}\);/, "never a toggle or a speed the player did not pick");
   assert.match(reel, /<h2 id=\{titleId\} ref=\{headingRef\} tabIndex=\{-1\}>/);
-  assert.match(reel, /window\.setTimeout\(\(\) => \{ if \(!handled\.current\) onClose\(\); \}, closeAfterMs\)/, "a player who touched the reel keeps it (WCAG 2.2.1)");
+});
+
+test("an Auto-continue reel closes itself unless the player chose to stay: Stay, or their own Tab inside it (WCAG 2.2.1)", () => {
+  const reel = readFileSync(new URL("../../app/mat/bout-reel-dialog.tsx", import.meta.url), "utf8");
+  const close = readFileSync(new URL("../../app/mat/reel-auto-close.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(reel, /onPointerDownCapture|onKeyDownCapture/, "a tap, a scroll or the reel's own controls never hold it");
+  assert.match(reel, /useAutoClose\(\{ reel: dialogRef, heading: headingRef, finish: finishRef \}, stamped && !onBreak, closeAfterMs, onClose\)/);
+  assert.match(close, /if \(!stayRef\.current && !keyboardHolds\(reel\.current, heading\.current, tabbedTo\.current\)\) \{ onClose\(\); return; \}/);
+  assert.match(close, /active === tabbedTo/, "only focus the player moved with Tab, never the reel's own (heading, Carry on)");
+  assert.match(close, /PLAYS_ON = "\.bout-reel__ticker, \.bout-reel__speeds, \.bout-reel__skip, \.finish-it__choice"/, "Skip, speed, Let it play and Stop-after never hold it");
+  assert.match(close, /aria-pressed=\{stay\} onClick=\{toggleStay\}>Stay</, "a Stay toggle any player can press");
+  assert.match(close, /useEffect\(\(\) => \{ if \(paused\) finish\.current\?\.scrollIntoView\(\{ block: "nearest" \}\); \}, \[paused, finish\]\);/, "held, Carry on comes into view once the Paused line is drawn");
+  assert.match(close, /role="status">\{paused \? `Paused · \$\{finishLabel\} when you're ready\.` : ""\}/, "and the reel says Paused once");
+  assert.match(close, /Next fight in \$\{seconds\} .*\. Press Stay to stay\./, "the notice says how to stay");
+  assert.match(close, /if \(!stayRef\.current\) setNotice\(/, "written once, in its own region, never once the player stays");
+  assert.match(reel, /\[stampSaid, paidOff && payoffSentence\(paidOff\)\]\.filter\(Boolean\)\.join\(" "\)/, "the payoff sentence's region holds the payoff alone");
 });

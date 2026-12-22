@@ -24,6 +24,7 @@ import { AVATAR_IMAGES } from "../platform/avatar-catalog";
 import type { AvatarKey } from "../platform/user-preferences";
 import { radioArrowKeys } from "../ui/radio-keys";
 import { payoffSentence, type Payoff } from "../career/reel-payoff-model.ts";
+import { AutoCloseBar, useAutoClose } from "./reel-auto-close";
 import "./bout-reel-dialog.css";
 
 /** With lines to read before the bell, the opening holds long enough to read them; a beat with a call holds longer. */
@@ -162,15 +163,10 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const stepping = speeds && rate === 0;
   const spoken = useSpokenLine(beats, index, fighters, cardName, resumedAt, inline);
   const finishRef = useRef<HTMLButtonElement>(null);
-  // A player who has pressed or tapped inside the reel keeps it: it does not close itself under them (WCAG 2.2.1).
-  const handled = useRef(false);
   // Inline, the finish button takes focus only from inside the reel (or the page body): never from a control beside it.
   useEffect(() => { if (finished && !onBreak && (!inline || focusIsWithin(dialogRef.current))) finishRef.current?.focus(); }, [finished, onBreak]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!stamped || onBreak || closeAfterMs === undefined) return;
-    const timer = window.setTimeout(() => { if (!handled.current) onClose(); }, closeAfterMs);
-    return () => window.clearTimeout(timer);
-  }, [stamped, onBreak, closeAfterMs]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Auto-continue closes the reel itself; only Stay or the player's own keyboard focus keeps it (reel-auto-close.tsx).
+  const autoClose = useAutoClose({ reel: dialogRef, heading: headingRef, finish: finishRef }, stamped && !onBreak, closeAfterMs, onClose);
 
   // Talk on show: the opening lines before the first beat, the closing lines once the bout is over.
   const talk = index < 0 ? opening : finished && beat?.kind === "finish" ? closing : undefined;
@@ -184,8 +180,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const hostProps = inline
     ? { onKeyDown: (event: KeyboardEvent) => { if (event.key === "Escape" && onEscape()) { event.preventDefault(); event.stopPropagation(); } } }
     : { onCancel: (event: { preventDefault(): void }) => { event.preventDefault(); onEscape(); }, onClick: onDismiss ? (event: { target: unknown; currentTarget: unknown }) => { if (event.target === event.currentTarget) onDismiss(); } : undefined };
-  return <Host ref={dialogRef as never} className={className} style={style} aria-labelledby={titleId} {...hostProps}
-    onPointerDownCapture={() => { handled.current = true; }} onKeyDownCapture={() => { handled.current = true; }}>
+  return <Host ref={dialogRef as never} className={className} style={style} aria-labelledby={titleId} {...hostProps}>
     <header className="bout-reel__head">
       <span className="eyebrow">{eyebrow ?? `Auto-battle · ${place}`}</span>
       <h2 id={titleId} ref={headingRef} tabIndex={-1}>{fighters[0].name} <em>vs</em> {fighters[1].name}</h2>
@@ -204,8 +199,9 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       {talk && <span className="sr-only">{talk.map((line, side) => line ? ` ${fighters[side].name}: “${line}”` : "").join("")}</span>}
       {(called || beat?.folded) && <span className="sr-only">{beat?.folded?.map((rider) => ` ${captionFor(rider, fighters, cardName)}`).join("")}{called?.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}</p>
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
-    <p className="sr-only" aria-live="polite">{stamped && !onBreak ? [stampSaid, paidOff && payoffSentence(paidOff), beat?.kind === "finish" && closeAfterMs !== undefined && nextFightWords(closeAfterMs)].filter(Boolean).join(" ") : ""}</p>
+    <p className="sr-only" aria-live="polite">{stamped && !onBreak ? [stampSaid, paidOff && payoffSentence(paidOff)].filter(Boolean).join(" ") : ""}</p>
     {finished && !onBreak && payoff && <ReelPayoff payoff={payoff} waiting={!stamped} />}
+    {closeAfterMs !== undefined && !onBreak && <AutoCloseBar {...autoClose} finishLabel={finishLabel} />}
     {ticker && <div className="bout-reel__ticker">{ticker}</div>}
     <ReelControls finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} onClose={onClose}
       speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
@@ -226,9 +222,6 @@ function useSpokenLine(beats: readonly ReelBeat[], index: number, fighters: read
   if (line !== null) said.current = line;
   return ready ? said.current : "";
 }
-
-/** An Auto-continue reel says when it moves on, and that a key or a tap keeps it (the lead's call on WCAG 2.2.1). */
-const nextFightWords = (ms: number) => { const seconds = Math.max(1, Math.round(ms / 1000)); return `Next fight in ${seconds} ${seconds === 1 ? "second" : "seconds"}; press any key or tap to stay.`; };
 
 /** The playback rate as a factor on every duration (Step plays a beat at 2x, then waits for Next beat). */
 const playbackScale = (speeds: boolean, rate: ReelSpeed, fast: boolean) => speeds ? (rate === 0 ? 0.5 : 1 / rate) : fast ? 0.5 : 1;

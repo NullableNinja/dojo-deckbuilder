@@ -10,24 +10,29 @@ import { focusDropped, landFocus } from "../ui/focus-landing";
 
 const NEXT_MOVE = ".saga-dock :is(.saga-roll, .saga-keep-main, .saga-faces button):enabled";
 const STOP = ".saga-stopbar-button:not([aria-disabled='true'])";
-const DOCK_CONTROL = ".saga-dock :is(button, a[href]):not(:disabled):not(.saga-autopilot *)";
+// Never a setting: the Autopilot control (focus there holds Auto) or Auto-continue's Watch/Brief and Stop-after choices.
+const DOCK_CONTROL = ".saga-dock :is(button, a[href]):not(:disabled):not([role='radio']):not([aria-pressed]):not(.saga-autopilot *):not(.saga-continue *)";
 const OWN_TAP_MS = 400;
 
-/** Where dropped focus goes on the board: the dock's next move, else Stop autopilot, else the dock's first control. */
-const boardTarget = (root: HTMLElement) => root.querySelector<HTMLElement>(NEXT_MOVE) ?? root.querySelector<HTMLElement>(STOP) ?? root.querySelector<HTMLElement>(DOCK_CONTROL);
+/** Where dropped focus goes on the board: the dock's next move, else Stop autopilot; the dock's first control only as
+ *  a `last` resort (Stop may still be leaving a closing reel for the board this frame). */
+const boardTarget = (root: HTMLElement, last: boolean) => root.querySelector<HTMLElement>(NEXT_MOVE) ?? root.querySelector<HTMLElement>(STOP) ?? (last ? root.querySelector<HTMLElement>(DOCK_CONTROL) : null);
 
 /** Guards focus on the screen around `inside` (the board frame) while `active`. */
 export function useBoardFocusGuard(inside: RefObject<HTMLElement | null>, active: boolean) {
   useEffect(() => {
     const root = inside.current?.closest<HTMLElement>("main") ?? inside.current;
     if (!active || !root) return undefined;
-    let frame = 0, tapped = 0;
+    let frame = 0, tapped = 0, retried = false;
     const check = () => {
       frame = 0;
       const active = document.activeElement;
       const lost = focusDropped(active, document.body) || !active?.isConnected;
       if (!lost || Date.now() - tapped < OWN_TAP_MS || document.querySelector("dialog:modal")) return;
-      landFocus(boardTarget(root));
+      const target = boardTarget(root, retried);
+      if (!target && !retried) { retried = true; frame = window.requestAnimationFrame(check); return; }
+      retried = false;
+      landFocus(target);
     };
     const soon = () => { if (!frame) frame = window.requestAnimationFrame(check); };
     const tap = () => { tapped = Date.now(); };
