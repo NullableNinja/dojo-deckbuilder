@@ -1,6 +1,6 @@
 ✗ cards-new-desktop-dark.png: 248304 of 6716160 pixels differ, in 1430x393 at 725,724
 ✗ cards-new-desktop-light.png: 235782 of 6716160 pixels differ, in 1404x380 at 738,724
-✗ cards-new-phone-360-dark.png: 145187 of 1252800 pixels differ, in 720x565 at 0,622
+✗ cards-new-phone-360-dark.png: 145186 of 1252800 pixels differ, in 720x565 at 0,622
 ✗ cards-new-phone-360-light.png: 138995 of 1252800 pixels differ, in 720x552 at 0,622
 ✗ cards-new-phone-390-dark.png: 147776 of 1425840 pixels differ, in 780x465 at 0,626
 ✗ cards-new-phone-390-light.png: 142366 of 1425840 pixels differ, in 780x452 at 0,626
@@ -12,7 +12,7 @@
 ✗ cards-new-tablet-light.png: 226676 of 4172160 pixels differ, in 1400x380 at 120,640
 ✗ collection-new-desktop-dark.png: 237233 of 6716160 pixels differ, in 1430x393 at 725,778
 ✗ collection-new-desktop-light.png: 227284 of 6716160 pixels differ, in 1404x380 at 738,778
-✗ collection-new-phone-360-dark.png: 138584 of 1252800 pixels differ, in 720x565 at 0,668
+✗ collection-new-phone-360-dark.png: 138583 of 1252800 pixels differ, in 720x565 at 0,668
 ✗ collection-new-phone-360-light.png: 133533 of 1252800 pixels differ, in 720x552 at 0,668
 ✗ collection-new-phone-390-dark.png: 151484 of 1425840 pixels differ, in 780x463 at 0,674
 ✗ collection-new-phone-390-light.png: 146076 of 1425840 pixels differ, in 780x450 at 0,674
@@ -24,7 +24,7 @@
 ✗ collection-new-tablet-light.png: 235148 of 4172160 pixels differ, in 1400x380 at 120,696
 ✗ collection-record-new-desktop-dark.png: 237233 of 6716160 pixels differ, in 1430x393 at 725,778
 ✗ collection-record-new-desktop-light.png: 227284 of 6716160 pixels differ, in 1404x380 at 738,778
-✗ collection-record-new-phone-360-dark.png: 138584 of 1252800 pixels differ, in 720x565 at 0,668
+✗ collection-record-new-phone-360-dark.png: 138583 of 1252800 pixels differ, in 720x565 at 0,668
 ✗ collection-record-new-phone-360-light.png: 133533 of 1252800 pixels differ, in 720x552 at 0,668
 ✗ collection-record-new-phone-390-dark.png: 151484 of 1425840 pixels differ, in 780x463 at 0,674
 ✗ collection-record-new-phone-390-light.png: 146076 of 1425840 pixels differ, in 780x450 at 0,674
@@ -34,28 +34,28 @@
 ✗ collection-record-new-phone-landscape-light.png: size 1688x1270 -> 1688x1282
 ✗ collection-record-new-tablet-dark.png: 247396 of 4172160 pixels differ, in 1426x393 at 107,696
 ✗ collection-record-new-tablet-light.png: 235148 of 4172160 pixels differ, in 1400x380 at 120,696
-✗ collection-record-veteran-desktop-dark.png: 60008 of 9774720 pixels differ, in 1292x695 at 726,316
-✗ collection-record-veteran-desktop-light.png: 60058 of 9774720 pixels differ, in 1292x695 at 726,316
-✗ collection-record-veteran-phone-360-dark.png: size 720x3676 -> 720x3758
-✗ collection-record-veteran-phone-360-light.png: size 720x3676 -> 720x3758
-✗ collection-record-veteran-phone-390-dark.png: size 780x3590 -> 780x3602
-✗ collection-record-veteran-phone-390-light.png: size 780x3590 -> 780x3602
-✗ collection-record-veteran-phone-412-dark.png: size 824x3518 -> 824x3528
-✗ collection-record-veteran-phone-412-light.png: size 824x3518 -> 824x3528
-✗ collection-record-veteran-phone-landscape-dark.png: size 1688x3362 -> 1688x3374
-✗ collection-record-veteran-phone-landscape-light.png: size 1688x3362 -> 1688x3374
-✗ collection-record-veteran-tablet-dark.png: size 1640x3584 -> 1640x3596
-✗ collection-record-veteran-tablet-light.png: size 1640x3584 -> 1640x3596
-✗ collection-veteran-desktop-dark.png: 9721 of 9417600 pixels differ, in 576x70 at 1300,316
-✗ collection-veteran-desktop-light.png: 9717 of 9417600 pixels differ, in 576x70 at 1300,316
-✗ collection-veteran-phone-360-dark.png: size 720x3244 -> 720x3314
-✗ collection-veteran-phone-360-light.png: size 720x3244 -> 720x3314
-✗ collection-veteran-phone-390-dark.png: size 780x3330 -> 780x3328
-✗ collection-veteran-phone-390-light.png: size 780x3330 -> 780x3328
-✗ collection-veteran-phone-412-dark.png: size 824x3468 -> 824x3466
-✗ collection-veteran-phone-412-light.png: size 824x3468 -> 824x3466
-✗ collection-veteran-phone-landscape-dark.png: 8368 of 4621744 pixels differ, in 574x70 at 206,178
-✗ collection-veteran-phone-landscape-light.png: 8366 of 4621744 pixels differ, in 574x70 at 206,178
-✗ collection-veteran-tablet-dark.png: size 1640x2978 -> 1640x2976
-✗ collection-veteran-tablet-light.png: size 1640x2978 -> 1640x2976
+✗ collection-record-veteran-desktop-dark.png: 59774 of 9774720 pixels differ, in 1292x691 at 726,320
+✗ collection-record-veteran-desktop-light.png: 59823 of 9774720 pixels differ, in 1292x691 at 726,320
+✗ collection-record-veteran-phone-360-dark.png: size 720x3758 -> 720x3754
+✗ collection-record-veteran-phone-360-light.png: size 720x3758 -> 720x3754
+✗ collection-record-veteran-phone-390-dark.png: size 780x3592 -> 780x3670
+✗ collection-record-veteran-phone-390-light.png: size 780x3592 -> 780x3670
+✗ collection-record-veteran-phone-412-dark.png: size 824x3520 -> 824x3596
+✗ collection-record-veteran-phone-412-light.png: size 824x3520 -> 824x3596
+✗ collection-record-veteran-phone-landscape-dark.png: size 1688x3362 -> 1688x3372
+✗ collection-record-veteran-phone-landscape-light.png: size 1688x3362 -> 1688x3372
+✗ collection-record-veteran-tablet-dark.png: size 1640x3584 -> 1640x3598
+✗ collection-record-veteran-tablet-light.png: size 1640x3584 -> 1640x3598
+✗ collection-veteran-desktop-dark.png: 9487 of 9417600 pixels differ, in 577x66 at 1299,320
+✗ collection-veteran-desktop-light.png: 9482 of 9417600 pixels differ, in 577x66 at 1299,320
+✗ collection-veteran-phone-360-dark.png: 256947 of 1152000 pixels differ, in 616x1098 at 54,166
+✗ collection-veteran-phone-360-light.png: 256912 of 1152000 pixels differ, in 616x1098 at 54,166
+✗ collection-veteran-phone-390-dark.png: 468626 of 1316640 pixels differ, in 676x1186 at 54,166
+✗ collection-veteran-phone-390-light.png: 464891 of 1316640 pixels differ, in 676x1186 at 54,166
+✗ collection-veteran-phone-412-dark.png: 546762 of 1507920 pixels differ, in 720x1328 at 54,166
+✗ collection-veteran-phone-412-light.png: 542997 of 1507920 pixels differ, in 720x1328 at 54,166
+✗ collection-veteran-phone-landscape-dark.png: size 1688x2738 -> 1688x2736
+✗ collection-veteran-phone-landscape-light.png: size 1688x2738 -> 1688x2736
+✗ collection-veteran-tablet-dark.png: size 1640x2978 -> 1640x2980
+✗ collection-veteran-tablet-light.png: size 1640x2978 -> 1640x2980
 36 identical, 60 different; diff images in /home/user/dojo-deckbuilder/shots/after-diff
