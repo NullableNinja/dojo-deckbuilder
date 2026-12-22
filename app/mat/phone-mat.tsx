@@ -331,7 +331,7 @@ function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, i
     <PhoneLineup seat={seat} tags={tags} tag={tag} game={game} />
     {chipCount > 0 && <div ref={railRef} className="pm-chips" onScroll={updateMore} role="group" aria-label="Other legal actions">
       {extras.offers.map((chip) => <OfferChip key={chip.id} chip={chip} />)}
-      {extras.combos.map((chip) => <button type="button" key={chip.id} className="is-combo" onClick={chip.run} title={chip.title} aria-label={`Use Combo: ${chip.label}. ${chip.kicker}. ${chip.title ?? ""}`}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
+      {extras.combos.map((chip) => <button type="button" key={chip.id} className="is-combo" onClick={chip.run} title={chip.title} aria-label={`Use Combo: ${chip.label}. ${chip.kicker}. ${chip.warning ? `${chip.warning}. ` : ""}${chip.title ?? ""}`}><span>{chip.kicker}</span><b>{chip.label}</b>{chip.warning && <small className="combo-warning">{chip.warning}</small>}</button>)}
       {chips.map((chip) => <button type="button" key={chip.id} onClick={chip.run} title={chip.title}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
       {extras.scene.map((chip) => <button type="button" key={chip.id} className="is-scene" onClick={chip.run} title={chip.title} aria-label={`Use the scene: ${chip.label}. ${chip.title ?? ""}`}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
       {extras.habits.map((chip) => <HabitChip key={chip.id} chip={chip} />)}

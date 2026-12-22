@@ -91,16 +91,26 @@ function wordsUnderTwelve() {
   return [...small];
 }
 
+/** Clicks past a phase's intro card. Not every phase shows one, so a missing intro is the normal case, not a failure. */
+function skipIntro(page, timeout) {
+  return page.locator(INTRO).filter({ visible: true }).first().click({ timeout }).then(() => true, () => false);
+}
+
+/** Opens #play, starts the seeded duel and clicks through its opening intros. */
+async function startDuel(page, base) {
+  await page.goto(`${base}#play`);
+  await page.locator("button:has-text('Start duel')").filter({ visible: true }).first().click({ timeout: 20000 });
+  for (let step = 0; step < 4; step += 1) { await page.waitForTimeout(1200); await skipIntro(page, 1200); }
+}
+
 /** Opens a seeded duel, moves to Yell and stands the first playable card, checking on the way (in Initiate and in
  *  Yell) that no fan chip sits under a hand control. Returns false when no card could stand. */
 async function standACard(page, base, problems) {
-  await page.goto(`${base}#play`);
-  await page.locator("button:has-text('Start duel')").filter({ visible: true }).first().click({ timeout: 20000 });
-  for (let step = 0; step < 4; step += 1) { await page.waitForTimeout(1200); await page.locator(INTRO).filter({ visible: true }).first().click({ timeout: 1200 }).catch(() => {}); }
+  await startDuel(page, base);
   for (const problem of await page.evaluate(chipsUnderControls)) problems.push(`Initiate: ${problem}`);
   await page.evaluate(() => document.querySelector('.phone-mat .pm-dock [data-tour="dock-to-yell"]')?.click());
   await page.waitForTimeout(1200);
-  await page.locator(INTRO).filter({ visible: true }).first().click({ timeout: 800 }).catch(() => {});
+  await skipIntro(page, 800);
   for (const problem of await page.evaluate(chipsUnderControls)) problems.push(`Yell: ${problem}`);
   for (const words of await page.evaluate(wordsUnderTwelve)) problems.push(`Yell: the mat's own words go under 12px: ${words}`);
   // Before any touch, upright, no card of the hand is buried: each keeps at least a 44x10 strip to tap. The idle fan's
@@ -218,10 +228,8 @@ async function incomingProblems(browser, base, save, [width, height]) {
     for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value);
   }, { entries: saveEntries(save) });
   const page = await context.newPage();
-  await page.goto(`${base}#play`);
-  await page.locator("button:has-text('Start duel')").filter({ visible: true }).first().click({ timeout: 20000 });
-  for (let step = 0; step < 4; step += 1) { await page.waitForTimeout(1200); await page.locator(INTRO).filter({ visible: true }).first().click({ timeout: 1200 }).catch(() => {}); }
-  for (const id of ["to-yell", "to-ascend", "finish"]) { await page.evaluate((id) => document.querySelector(`.phone-mat .pm-dock [data-tour="dock-${id}"]`)?.click(), id); await page.waitForTimeout(1500); await page.keyboard.press("Escape").catch(() => {}); }
+  await startDuel(page, base);
+  for (const id of ["to-yell", "to-ascend", "finish"]) { await page.evaluate((id) => document.querySelector(`.phone-mat .pm-dock [data-tour="dock-${id}"]`)?.click(), id); await page.waitForTimeout(1500); await page.keyboard.press("Escape"); }
   const came = await page.locator(".phone-mat .pm-incoming").first().waitFor({ timeout: 25000 }).then(() => true, () => false);
   const overlap = came ? await page.evaluate(() => {
     const panel = document.querySelector(".phone-mat .pm-incoming").getBoundingClientRect(), you = document.querySelector(".phone-mat .pm-fighter--player")?.getBoundingClientRect();

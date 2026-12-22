@@ -6,7 +6,8 @@
   /* An invisible pad, centred on the word: the tap target is at least 44 x 44px (a short word, a 15px line) without
      moving the line it sits in or growing the word. */
   .term-word::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100% + 8px, 44px); height: max(100% + 28px, 44px); transform: translate(-50%, -50%); }
-  .term-word:hover, .term-word[aria-expanded="true"] { border-bottom-style: solid; }
+  .term-word[aria-expanded="true"] { border-bottom-style: solid; }
+  @media (hover: hover) { .term-word:hover { border-bottom-style: solid; } }
   .term-word:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; border-radius: 2px; }
   .term-slip { position: fixed; z-index: 70; display: grid; gap: 6px; max-width: 320px; padding: 14px 14px 6px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: 3px; box-shadow: 4px 5px 0 var(--pf-shadow-ink-color); font: 400 14px/1.45 var(--pf-sans); text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; }
   /* The tape that holds the slip to the page. */
@@ -14,7 +15,7 @@
   .term-slip-where { display: flex; align-items: center; gap: 8px; color: var(--pf-action-text); font: 800 11px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
   .term-slip b { color: var(--pf-ink); font: 400 19px/1.05 var(--pf-display); text-transform: uppercase; }
   .term-slip-open { justify-self: start; min-height: 44px; padding: 0 2px; color: var(--pf-ink); background: none; border: 0; font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
-  .term-slip-open:hover { color: var(--pf-action-text); }
+  @media (hover: hover) { .term-slip-open:hover { color: var(--pf-action-text); } }
   .term-slip-open:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) {
     :root:not([data-motion="reduced"]) .term-slip { animation: term-slip-in .14s ease-out; }

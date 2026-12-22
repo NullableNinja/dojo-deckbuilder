@@ -1,6 +1,6 @@
 // The phone mat's hand: the fan along the bottom, and the card stood up to read before it is played.
 
-import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { EngineCard } from "./clash-engine.ts";
 import { CardPicture, cardKind, hpText, tourCard, type MatCard } from "./mat-parts";
 import { type PreviewLine } from "./mat-view.ts";
@@ -10,7 +10,7 @@ import { RefinedMark, refinedCardWords } from "../cards/refined-mark";
 import { fanSlots, fitCardWidth, handCardWidth, pressMoved, spotlightSlots, uprightIndex, wideSlots } from "./hand-layouts";
 import { markHandSwipeSeen, useHandLayout } from "./hand-layout-setting";
 import { liftedWhy, PhoneHandCard, playStateOf, useBadgedFace, useHandCardSpeech } from "./phone-hand-card";
-import { type HandWhy, type WhyReason } from "./why-chip.ts";
+import { isPlayLock, whyChip, type HandWhy, type WhyReason } from "./why-chip.ts";
 import type { PhoneHand } from "./phone-mat";
 import { haptic } from "../ui/haptics.ts";
 import "./phone-stand.css";
@@ -120,7 +120,42 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const putBack = () => { select(null); if (selectedIndex >= 0) focusHandCard(selectedIndex); };
   useOutsideTap(Boolean(selected), putBack);
 
-  // Sliding a finger sideways along the fan flips through the hand; the card under the finger stands up.
+  const { onDown, onMove, onUp } = useSideScrub(fanRef, slots, layout, pickAt);
+
+  const onKey = (event: ReactKeyboardEvent<HTMLOListElement>) => {
+    // Arrows move on from the card in focus (in the spotlight, the upright one), else the picked card.
+    const focused = [...(fanRef.current?.querySelectorAll<HTMLButtonElement>(".pm-card") ?? [])].findIndex((button) => button === document.activeElement);
+    const from = Math.max(0, focused >= 0 ? focused : layout === "spotlight" && selectedIndex < 0 ? peekIndex : selectedIndex);
+    const to = ({ ArrowRight: from + 1, ArrowLeft: from - 1, Home: 0, End: cards.length - 1 } as Record<string, number>)[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    pickAt(to);
+    window.requestAnimationFrame(() => fanRef.current?.querySelectorAll<HTMLButtonElement>(".pm-card")[Math.max(0, Math.min(cards.length - 1, to))]?.focus());
+  };
+
+  return <section className="pm-hand" data-hand={layout} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
+    {!auto && !hand.answering && <LockTab reasons={cards.map((card) => why(card.instanceId))} onList={onList} />}
+    <p className="pm-piles"><span>Deck {deck}{riffle}</span><span>Discard {discard}</span></p>
+    <button type="button" className="pm-hand-list-trigger" aria-haspopup="dialog" onClick={onList}>Hand list</button>
+    <ol ref={fanRef} className="pm-fan pf-fan" data-pager-ignore="" aria-label={`Your hand, ${cards.length} card${cards.length === 1 ? "" : "s"}. ${auto ? "Auto is playing it; tap a card to read it." : hand.heading}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey}>
+      {cards.map((card, index) => {
+        const playable = enabled(card);
+        const isSelected = card.instanceId === selectedId;
+        const spotlit = layout === "spotlight" && Boolean(slots[index].behind);
+        const lift = !spotlit ? undefined : selected ? BEHIND_LIFT.standing : playable ? undefined : BEHIND_LIFT.notNow;
+        return <PhoneHandCard key={card.instanceId} card={card} index={index} count={cards.length} slot={slots[index]} playable={playable} lift={lift} width={layout === "spotlight" && isSelected ? EMPTY_SLOT_W : undefined} why={why(card.instanceId)} answering={Boolean(hand.answering)} selected={isSelected}
+          action={playable ? hint(card) : undefined} preview={playable ? preview(card) : null} auto={auto ? { pick: auto.pickId === card.instanceId } : null}
+          onPress={(byKeyboard) => { if (auto) onInspect(card as MatCard); else if (isSelected) putBack(); else { select(card.instanceId!); if (byKeyboard) focusDockPlay(); } }} />;
+      })}
+    </ol>
+    {standing && selected && <StandPager position={selectedIndex + 1} total={cards.length} onBrowse={(step) => pickAt(selectedIndex + step)} />}
+    {standing && selected && <StandingCard key={selected.instanceId} card={selected} playable={enabled(selected)} why={why(selected.instanceId)} action={hint(selected)} preview={enabled(selected) ? preview(selected) : null} answering={Boolean(hand.answering)} still={still}
+      onPlay={() => { buzz(still, [6, 30, 12]); pressThenRun(null, () => play(selected)); }} onBrowse={(step) => pickAt(selectedIndex + step)} onInspect={() => onInspect(selected as MatCard)} />}
+  </section>;
+}
+
+/** Sliding a finger sideways along the fan flips through the hand; the card under the finger stands up. */
+function useSideScrub(fanRef: RefObject<HTMLOListElement | null>, slots: { x: number }[], layout: string, pickAt: (index: number) => void) {
   const scrub = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
   const indexAt = (clientX: number) => {
     const box = fanRef.current?.getBoundingClientRect();
@@ -139,36 +174,19 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
     if (now.active) pickAt(indexAt(event.clientX));
   };
   const onUp = () => { scrub.current = null; };
+  return { onDown, onMove, onUp };
+}
 
-  const onKey = (event: ReactKeyboardEvent<HTMLOListElement>) => {
-    // Arrows move on from the card in focus (in the spotlight, the upright one), else the picked card.
-    const focused = [...(fanRef.current?.querySelectorAll<HTMLButtonElement>(".pm-card") ?? [])].findIndex((button) => button === document.activeElement);
-    const from = Math.max(0, focused >= 0 ? focused : layout === "spotlight" && selectedIndex < 0 ? peekIndex : selectedIndex);
-    const to = ({ ArrowRight: from + 1, ArrowLeft: from - 1, Home: 0, End: cards.length - 1 } as Record<string, number>)[event.key];
-    if (to === undefined) return;
-    event.preventDefault();
-    pickAt(to);
-    window.requestAnimationFrame(() => fanRef.current?.querySelectorAll<HTMLButtonElement>(".pm-card")[Math.max(0, Math.min(cards.length - 1, to))]?.focus());
-  };
-
-  return <section className="pm-hand" data-hand={layout} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
-    <p className="pm-piles"><span>Deck {deck}{riffle}</span><span>Discard {discard}</span></p>
-    <button type="button" className="pm-hand-list-trigger" aria-haspopup="dialog" onClick={onList}>Hand list</button>
-    <ol ref={fanRef} className="pm-fan pf-fan" data-pager-ignore="" aria-label={`Your hand, ${cards.length} card${cards.length === 1 ? "" : "s"}. ${auto ? "Auto is playing it; tap a card to read it." : hand.heading}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey}>
-      {cards.map((card, index) => {
-        const playable = enabled(card);
-        const isSelected = card.instanceId === selectedId;
-        const spotlit = layout === "spotlight" && Boolean(slots[index].behind);
-        const lift = !spotlit ? undefined : selected ? BEHIND_LIFT.standing : playable ? undefined : BEHIND_LIFT.notNow;
-        return <PhoneHandCard key={card.instanceId} card={card} index={index} count={cards.length} slot={slots[index]} playable={playable} lift={lift} width={layout === "spotlight" && isSelected ? EMPTY_SLOT_W : undefined} why={why(card.instanceId)} answering={Boolean(hand.answering)} selected={isSelected}
-          action={playable ? hint(card) : undefined} preview={playable ? preview(card) : null} auto={auto ? { pick: auto.pickId === card.instanceId } : null}
-          onPress={(byKeyboard) => { if (auto) onInspect(card as MatCard); else if (isSelected) putBack(); else { select(card.instanceId!); if (byKeyboard) focusDockPlay(); } }} />;
-      })}
-    </ol>
-    {standing && selected && <StandPager position={selectedIndex + 1} total={cards.length} onBrowse={(step) => pickAt(selectedIndex + step)} />}
-    {standing && selected && <StandingCard key={selected.instanceId} card={selected} playable={enabled(selected)} why={why(selected.instanceId)} action={hint(selected)} preview={enabled(selected) ? preview(selected) : null} answering={Boolean(hand.answering)} still={still}
-      onPlay={() => { buzz(still, [6, 30, 12]); pressThenRun(null, () => play(selected)); }} onBrowse={(step) => pickAt(selectedIndex + step)} onInspect={() => onInspect(selected as MatCard)} />}
-  </section>;
+/** One tab over the hand when a play locks cards ("2 LOCKED · STAPLED HIGH", mat-clunky PR 3): it opens the hand list,
+ *  where each card says why. It stands on its own, outside the fan's per-card chips. */
+function LockTab({ reasons, onList }: { reasons: WhyReason[]; onList: () => void }) {
+  const locks = reasons.filter(isPlayLock);
+  if (!locks.length) return null;
+  const cause = whyChip(locks[0]);
+  const count = locks.filter((reason) => whyChip(reason) === cause).length;
+  return <button type="button" className="pm-lock-tab" aria-haspopup="dialog" onClick={onList} aria-label={`${count} card${count === 1 ? "" : "s"} locked: ${cause.toLowerCase()}. Open the hand list to see why.`}>
+    <b>{count} LOCKED</b><span className="pm-lock-dot" aria-hidden="true"> · </span>{cause}
+  </button>;
 }
 
 /** The numbers under the stood card. Your own HP bar sits under the card, so a Defense or Reaction says its projection

@@ -29,6 +29,7 @@ import { pagesBase } from "../lib/pages-base.mjs";
 
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
+import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -71,6 +72,7 @@ const failures = [];
 const browser = await chromium.launch();
 let dockControls = 0;
 let stands = 0;
+let phoneScreens = 0;
 let liveBoutViews = 0;
 try {
   for (const [width, height] of SIZES) for (const theme of THEMES) {
@@ -257,6 +259,8 @@ try {
   dockControls = await checkPinnedDocks(browser, server.base, failures);
   // The standing card never hides the hand (mat-clunky PR 1): scripts/check/mat-stand.mjs.
   stands = await checkStandingCard(browser, server.base, failures);
+  // A fixed phone screen keeps its action row on screen and the page still (scripts/check/phone-screens.mjs).
+  phoneScreens = await checkPhoneScreens(browser, server.base, failures);
   // A sheet opened over a bout playing in the live pop-up never shuts it out: scripts/check/live-bout-over-modal.mjs.
   liveBoutViews = await checkLiveBoutOverModal(browser, server.base, failures);
 } finally {
@@ -264,4 +268,4 @@ try {
   server.stop();
 }
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, all clear`);
+console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, all clear`);
