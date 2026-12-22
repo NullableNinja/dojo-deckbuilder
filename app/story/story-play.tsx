@@ -245,7 +245,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   // quick-filed bout ends the run, and React blanks the whole app (mobile audit story-1).
   if (!onBoard) {
     return <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
-      <SagaReceipt env={env} state={run.state} granted={granted} shardFiled={shardFiled} nextLabel={nextLabel ?? "Back to the chapters"} onNext={onNext ?? onExit} onBoard={onNext ? onExit : undefined} extra={receiptExtra} />
+      <SagaReceipt env={env} state={run.state} granted={granted} shardFiled={shardFiled} nextLabel={nextLabel ?? "Back to the chapters"} onNext={onNext ?? onExit} onBoard={onNext ? onExit : undefined} extra={receiptExtra} covered={Boolean(popUpHold)} />
     </main>;
   }
   return <main className={`saga-screen${still ? " is-still" : ""}${prefs.fast ? " is-fast" : ""}${mapExpanded ? " is-map-expanded" : ""}`}>

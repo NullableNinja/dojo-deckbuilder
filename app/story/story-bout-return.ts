@@ -33,7 +33,6 @@ function useBoutFinishedElsewhere(key: string | null, hasResult: (key: string) =
   useWindowEvents([AUTO_FINISHED_EVENT], Boolean(key), () => { if (key && hasResult(key)) onFinished(); });
 }
 
-/** What the live bout pop-up holds of Story Mode's: a bout it is playing, the result card of one it finished, or nothing. */
 /** What a Story pop-up holds the board for: a bout in the live pop-up, its result there, or a bout watched in Ringside. */
 export type PopUpHold = "playing" | "result" | "ringside" | null;
 

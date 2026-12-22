@@ -320,7 +320,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
         boutOnMat={Boolean(saga.run?.bout && boutOnMat(key))} onResumeBout={() => resumeSagaBout(key)} popUpHold={popUpHold ?? (watching ? "ringside" : null)}
         />
       {watching && <Suspense fallback={<p className="saga-watch-loading" role="status">Setting up the bout…</p>}>
-        <SagaWatch bout={watching.bout} boutKey={watching.key} place={chapterPlace} onward={watching.onward} onFile={(result) => watching.file({ ...result, how: "watched" })} onClose={() => setWatching(null)}
+        <SagaWatch key={watching.key} bout={watching.bout} boutKey={watching.key} place={chapterPlace} onward={watching.onward} onFile={(result) => watching.file({ ...result, how: "watched" })} onClose={() => setWatching(null)}
           onTakeOver={(save) => takeOver(watching, save)} from={watching.from?.save ?? null} />
       </Suspense>}
     </div>;

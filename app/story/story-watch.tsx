@@ -97,7 +97,7 @@ export function briefBout(bout: SagaBout, key: string, place: string) {
   return { ...watched.outcome, receipt: watched.receipt({ skippedShare: 1 }) };
 }
 
-/** The watched bout as the bout reel; closing it files the result. `onward`: Auto-continue's reel, which closes itself. */
+/** The watched bout as the bout reel, filed at its last beat. `onward`: Auto-continue's reel, which closes itself. */
 export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTakeOver, from = null, onward = false }: {
   bout: SagaBout; boutKey: string; place: string;
   /** Files the result: once, when the reel reaches its end (or on a close before it), so leaving on the result keeps it. */
