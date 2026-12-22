@@ -19,6 +19,7 @@ export const SCREEN_PAGES = [
   { hash: "#collection" },
   { hash: "#collection/cards" },
   { hash: "#ladder" },
+  { hash: "#forge" },
   { hash: "#forge/fighter" },
   { hash: "#play" },
   { hash: "#cards" },
