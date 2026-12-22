@@ -59,7 +59,7 @@ function FeeForecast({ posting }: { posting: Posting }) {
     const request = { day, contractId: contract.id, tier: contract.tier, control };
     const payroll = forecastContractPay(state, request);
     const extras = [payroll.tickets && `${payroll.tickets} ${payroll.tickets === 1 ? "Ticket" : "Tickets"}`, payroll.stubs && `${payroll.stubs} ${payroll.stubs === 1 ? "Stub" : "Stubs"}`].filter(Boolean).join(" + ");
-    return <div key={label}><dt>{label}</dt><dd><b>{payroll.merit} Merit</b>{extras && ` + ${extras}`}<small>{levelMeritOf(payroll)} toward Clearance</small></dd></div>;
+    return <div key={label}><dt>{label}</dt><dd><b>{payroll.merit} Merit</b>{extras && ` + ${extras}`}<small>{levelMeritOf(payroll)} toward your level</small></dd></div>;
   })}</dl>;
 }
 const backupRoster = (roster: string[], posting: Posting) => roster.filter((id) => id !== posting.contract.opponent);

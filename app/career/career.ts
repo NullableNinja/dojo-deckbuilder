@@ -11,7 +11,7 @@
 //   - A corrupt primary is restored from the backup. A record from a newer schema is never overwritten:
 //     the career opens read-only so it can still be exported.
 import packsJson from "../../content/packs.json" with { type: "json" };
-import { FIGHTER_CARDS, SECOND_PRINTING_COLLECTIBLE, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { FIGHTER_CARDS, SECOND_PRINTING_COLLECTIBLE, SHELL_BOSS_CARDS } from "../cards/card-index.ts";
 import cardStamps from "../../content/card-stamps.json" with { type: "json" };
 import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy/collection.mjs";
 import { readTimesheet, timesheetReceipt } from "../../engine/economy/timesheet.mjs";
@@ -279,7 +279,8 @@ type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; f
 // The economy reads no First Printing card but the shared fighters: the collectible cards are the Second Printing's
 // ("SP:" keys), its Boss Profiles come from the cards the browser deals, and the series, the migration's lists and the
 // renamed cards' names are their own files.
-const ECONOMY_CARDS = economyCards(packsJson, { fighters: FIGHTER_CARDS, printed: SECOND_PRINTING_RUNTIME_CARDS, collectible: SECOND_PRINTING_COLLECTIBLE });
+// The economy files only the runtime cards that are Boss Profiles, which the shell slice holds in full.
+const ECONOMY_CARDS = economyCards(packsJson, { fighters: FIGHTER_CARDS, printed: SHELL_BOSS_CARDS, collectible: SECOND_PRINTING_COLLECTIBLE });
 export const economy = createEconomy(packsJson, ECONOMY_CARDS, cardStamps, { secondPrintingSeries, migration: collectionMigration, reprints }) as Economy;
 export const TICKET = "booster-ticket";
 export const STUB = "ticket-stub";
