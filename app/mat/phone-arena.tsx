@@ -51,7 +51,7 @@ function IncomingStrike({ card, zone, attackTotal, damage, onInspect }: { card: 
   return <button type="button" className="pm-incoming" data-tour="incoming" onClick={() => onInspect(card as MatCard)} aria-label={`${label}: ${card.name}${attackTotal === undefined ? "" : `, ${attackTotal} ATK`}${damage === undefined ? "" : `, ${damage} damage without a card`}. Inspect`}>
     <span><i className="pm-lane-icon" aria-hidden="true">◆</i> {label}{attackTotal === undefined ? "" : ` · ${attackTotal} ATK`}</span>
     <strong>{card.name}</strong>
-    {damage !== undefined && <small>{damage} damage without a card</small>}
+    {damage !== undefined && <small>{damage} dmg if unanswered</small>}
   </button>;
 }
 

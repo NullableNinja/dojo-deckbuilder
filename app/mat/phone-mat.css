@@ -552,7 +552,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-card-hint.is-unavailable { color: var(--pm-dock-ink); background: var(--pf-ink-panel); }
 
 .phone-mat .pm-lane-icon { font: normal 10px/1 var(--pf-sans); }
-.phone-mat .pm-hand-tip { position: absolute; top: 0; left: calc(var(--pm-gutter) + 58px); z-index: 2; display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0 6px; white-space: nowrap; border-radius: 4px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); pointer-events: none; font: 750 11px/1.15 var(--pf-label); }
 
 /* One decision at a time, with controls still supplied by the shared engine. */
 .phone-mat .pm-decision { display: grid; gap: 2px; min-width: 0; padding-inline-start: 9px; border-inline-start: 3px solid var(--pf-action); }
@@ -675,4 +674,4 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 @keyframes pm-dock-arrive { from { opacity: .55; } }
 /* The mat's own words never go under 12px on a phone (mobile re-score: 16–20 items were 10–11px): the bar's Menu and
    Log, the strips' Kit and Stats, the scene line, the lane words, the hand's row and the dock's owner line. */
-.phone-mat :is(.pm-icon small, .pm-portrait-label, .pm-stat-glossary-trigger, .pm-location small, .pm-zones b, .pm-incoming small, .pm-lane-icon, .pm-hand-tip, .pm-piles > span, .pm-hand-list-trigger, .pm-decision-owner, .pm-decision-owner small, .pm-status) { font-size: 12px; }
+.phone-mat :is(.pm-icon small, .pm-portrait-label, .pm-stat-glossary-trigger, .pm-location small, .pm-zones b, .pm-incoming small, .pm-lane-icon, .pm-dock-stand, .pm-stand-browse, .pm-stand-hint, .pm-stand-why, .pm-piles > span, .pm-hand-list-trigger, .pm-decision-owner, .pm-decision-owner small, .pm-status) { font-size: 12px; }

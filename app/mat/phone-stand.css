@@ -32,8 +32,6 @@
   .phone-mat .pm-side > .pm-hand > .pm-stand { --pm-stand-w: min(30vw, 150px); position: relative; left: auto; translate: none; order: -1; align-self: center; margin-top: 30px; }
   .phone-mat .pm-side > .pm-hand > .pm-stand .pm-stand-card { max-height: 26dvh; overflow: hidden; }
   .phone-mat.has-stand .pm-side > .pm-hand > .pm-piles { display: none; }
-  /* The column is too narrow for Hand list, the tip and the piles in one row: the tip takes the room under it. */
-  .phone-mat .pm-side > .pm-hand > .pm-hand-tip { top: 48px; left: var(--pm-gutter); }
   /* The fan lies flatter while a card stands, so its outer cards stay on screen and clear of the action column. */
   .phone-mat.has-stand .pm-side .pm-hand[data-hand="spotlight"] .pm-slot.is-behind { transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) * .3)) rotate(calc(var(--pm-slot-r) * .3)) scale(var(--pm-slot-s)); }
 }

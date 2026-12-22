@@ -42,10 +42,10 @@ test("your strip keeps its worn title, your rank is in your Stats sheet, and the
 
 test("the first effect stays named in the strip; more effects are a 44px +N pill after it that opens Stats", () => {
   const mat = read("app/mat/phone-mat.tsx");
-  assert.match(mat, /<b>\{title\}<\/b>\{statuses\[0\] && <span className="pm-status" title=\{statuses\[0\]\}>\{statusWord\(statuses\[0\]\)\}<\/span>\}/);
+  assert.match(mat, /<b>\{title\}<\/b>\{chips\[0\] && <span className="pm-status" title=\{chips\[0\]\.full\}>\{chips\[0\]\.short\}<\/span>\}/);
   assert.match(mat, /className="pm-status-more" onClick=\{onStats\} aria-haspopup="dialog" aria-label=\{`\$\{statuses\.length - 1\} more \$\{statuses\.length === 2 \? "effect" : "effects"\}: \$\{statuses\.slice\(1\)\.join\(", "\)\}\. Open Stats`\}/);
   assert.match(mat, /stats and loadout\$\{statuses\.length \? `, effects: \$\{statuses\.join\(", "\)\}` : ""\}/, "the portrait names every effect");
-  assert.match(mat, /<span className="pm-status" title=\{statuses\[0\]\}>\{statusWord\(statuses\[0\]\)\}<\/span>\}\{statuses\.length > 1 && <button type="button" className="pm-status-more"/, "in the name row, after the first effect");
+  assert.match(mat, /<span className="pm-status" title=\{chips\[0\]\.full\}>\{chips\[0\]\.short\}<\/span>\}\{statuses\.length > 1 && <button type="button" className="pm-status-more"/, "in the name row, after the first effect");
   assert.match(css, /\.phone-mat \.pm-status-more \{[^}]*min-width: 44px; height: 44px; margin: 0 -8px -24px;/, "44px, hanging over the HP bar");
   assert.doesNotMatch(css, /\.pm-status-more \{[^}]*grid-area: portrait/, "never over the portrait's button (scripts/probes/phone-hud-targets-check.mjs)");
   assert.match(css, /\.phone-mat \.pm-status-more \.pm-status \{ border: 1px solid var\(--pf-brass\); \}/);
