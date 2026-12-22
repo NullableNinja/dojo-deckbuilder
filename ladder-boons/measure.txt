@@ -1,0 +1,6 @@
+Seeded simulation: 40 runs (base seed 1), default orders, real engine bouts.
+  completion, switch off:          23/40 (57.5%)
+  completion, switch on (same pick): 23/40 (57.5%)
+  runs identical both ways:        40/40 (100%)
+  runs with at least one hand pick: off 0/40 (0%), on 40/40 (100%)
+  boons walked 294, halts 294, takes filed by hand 294
