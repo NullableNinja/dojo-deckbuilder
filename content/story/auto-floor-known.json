@@ -1,0 +1,89 @@
+{
+  "$comment": "Story Auto floor ratchet (npm run story:auto-floor, docs/decisions/story-auto-floor.md): the cells under their floor today. Each is a chapter, a bout kind, an opponent ('all' for a kind's average) and the rule it misses. The list may only shrink: a cell that passes must come off it (npm run story:auto-floor -- --shrink), and a new failure is never added here; fix the content instead.",
+  "cells": [
+    {
+      "chapterId": "bento-1",
+      "kind": "fight",
+      "opponentId": "DDB-CHR-CORE-014",
+      "rule": "min"
+    },
+    {
+      "chapterId": "ch-005-1",
+      "kind": "elite",
+      "opponentId": "all",
+      "rule": "mean"
+    },
+    {
+      "chapterId": "ch-005-1",
+      "kind": "fight",
+      "opponentId": "DDB-CHR-CORE-033",
+      "rule": "min"
+    },
+    {
+      "chapterId": "ch-006-1",
+      "kind": "boss",
+      "opponentId": "all",
+      "rule": "mean"
+    },
+    {
+      "chapterId": "ch-006-1",
+      "kind": "carbon",
+      "opponentId": "all",
+      "rule": "mean"
+    },
+    {
+      "chapterId": "ch-006-1",
+      "kind": "fight",
+      "opponentId": "all",
+      "rule": "mean"
+    },
+    {
+      "chapterId": "ch-006-1",
+      "kind": "fight",
+      "opponentId": "DDB-CHR-CORE-023",
+      "rule": "min"
+    },
+    {
+      "chapterId": "ch-006-1",
+      "kind": "fight",
+      "opponentId": "DDB-CHR-CORE-029",
+      "rule": "min"
+    },
+    {
+      "chapterId": "ch-033-1",
+      "kind": "boss",
+      "opponentId": "all",
+      "rule": "mean"
+    },
+    {
+      "chapterId": "ch-033-1",
+      "kind": "fight",
+      "opponentId": "DDB-CHR-CORE-012",
+      "rule": "min"
+    },
+    {
+      "chapterId": "parry-1",
+      "kind": "boss",
+      "opponentId": "all",
+      "rule": "mean"
+    },
+    {
+      "chapterId": "parry-1",
+      "kind": "fight",
+      "opponentId": "all",
+      "rule": "mean"
+    },
+    {
+      "chapterId": "parry-1",
+      "kind": "fight",
+      "opponentId": "DDB-CHR-CORE-012",
+      "rule": "min"
+    },
+    {
+      "chapterId": "parry-1",
+      "kind": "fight",
+      "opponentId": "DDB-CHR-CORE-029",
+      "rule": "min"
+    }
+  ]
+}

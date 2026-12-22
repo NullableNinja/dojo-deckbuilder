@@ -53,7 +53,7 @@
 .orders-log__line.is-fight { border-left-color: var(--pf-auto-tape); }
 .orders-log__line.is-fight.is-lost { border-left-color: var(--pf-danger); }
 .orders-log__stop { color: var(--pf-muted); font: 800 12px/1.2 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
-.orders-log__pay { color: var(--pf-brass-text); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.orders-log__pay { color: var(--pf-brass-text); font-size: max(var(--pf-text-floor), 1em); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 560px) { .orders-log__line { grid-template-columns: 1fr auto; } .orders-log__stop { grid-column: 1 / -1; } }
 
 /* The chain's control bar and log while it plays are the split stage's (ladder-chain-split.css). */

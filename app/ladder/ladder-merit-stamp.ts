@@ -40,11 +40,14 @@ export const filedMeritStamp = (payroll: Pick<Payroll, "eligible" | "merit"> | n
 /** The door's read-only forecast (careerStore.forecastResult), as the stamp needs it. */
 type Forecaster = { forecastResult: (receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource, options: Omit<LadderFiling, "source">) => Payroll };
 
-/** The Merit filing this bout's receipt would pay now, exactly as fileResult would file it, or null when it would pay none. */
-export function reelMeritStamp(door: Forecaster, receipt: Omit<MatchReceipt, "day" | "at">, seen: ReelSeen) {
+/** What filing this bout's receipt would pay now, exactly as fileResult would file it (the reel's stamp and payoff read it). */
+export function reelForecast(door: Forecaster, receipt: Omit<MatchReceipt, "day" | "at">, seen: ReelSeen) {
   const { source, ...options } = ladderFiling(seen);
-  return filedMeritStamp(door.forecastResult(receipt, source, options));
+  return door.forecastResult(receipt, source, options);
 }
+
+/** The Merit filing this bout's receipt would pay now, or null when it would pay none. */
+export const reelMeritStamp = (door: Forecaster, receipt: Omit<MatchReceipt, "day" | "at">, seen: ReelSeen) => filedMeritStamp(reelForecast(door, receipt, seen));
 
 /** The reel stamp's words for a screen reader: a forecast, since the bout is filed when the reel closes. */
 export const reelStampWords = (merit: number | null) => (merit ? `This bout pays ${merit.toLocaleString("en-US")} Merit when you close the reel.` : "");
