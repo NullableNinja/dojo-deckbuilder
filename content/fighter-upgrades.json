@@ -19,6 +19,7 @@
   "fighterTrack": {
     "name": "Personnel Track",
     "summary": "Each fighter's own ladder of permanent upgrades, bought with Gold Stars one level at a time and filed on their Personnel File (docs/design/gold-stars-fighter-track.md). A level needs the one before it, its price in Gold Stars and, where it names one, a Mastery seal the fighter has earned (app/career/personnel.ts sealsFor). Levels are grouped two by two into `ranks` (`level.rank`, docs/design/fighter-ranks-study.md): a fighter holds a rank once every level of it is filed, and before any is filed holds `unranked`; each rank asks for at most one seal. Levels with an `effect` play in the player's own matches against the computer (the same rule as refinements); levels with a `cosmetic` change how the fighter looks and play no differently. A level with `choices` is filed once and its choice can be changed for free between matches; `upgrades` names the earlier level whose choice it doubles.",
+    "distinctChoiceStats": true,
     "unranked": { "title": "New Hire", "line": "No level filed yet." },
     "ranks": [
       { "id": "temp", "title": "Temp", "line": "On the books: Conditioning and a Specialty." },

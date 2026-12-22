@@ -38,7 +38,7 @@ type Measurement = { seeds: number; change: number; margin: number };
 export type UpgradeRules = {
   material: { id: string; name: string; plural: string; summary: string };
   sizeLimit: { refinementWinRatePoints: number; trackCeilingWinRate: number; probe: string };
-  fighterTrack: { name: string; summary: string; unranked: { title: string; line: string }; ranks: TrackRank[]; levels: TrackLevel[]; renamed?: Record<string, string> };
+  fighterTrack: { name: string; summary: string; distinctChoiceStats?: boolean; unranked: { title: string; line: string }; ranks: TrackRank[]; levels: TrackLevel[]; renamed?: Record<string, string> };
   cardRefinement: { name: string; price: number; perCard: number; maxPerMatch: number; printing: string; eligible: { decks: string; subtypes: string[] }; options: RefinementOption[]; openingRow: boolean };
   sources: { kind: string; note: string }[];
   measured: {

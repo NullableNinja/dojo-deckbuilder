@@ -98,3 +98,14 @@ test("at the table a Specialty and a different Cross-Training both play their op
   game.startTurn(player);
   assert.equal(player.nextAttackPower, 1, "and the Attack edge, on their own");
 });
+
+test("the engine refuses two picks of one stat, as the rules say (distinctChoiceStats), even from a table built by hand", () => {
+  assert.equal(data.upgrades.fighterTrack.distinctChoiceStats, true);
+  const table = (effects) => ({ seatUpgrades: [{ seat: 0, track: [{ character: FIGHTER, effects }], refinements: [] }] });
+  const build = (effects) => new SecondPrintingGame(data, { seed: 7, characters: [FIGHTERS[0], FIGHTERS[1]], table: table(effects) });
+  for (const stat of ["Attack", "Defense", "Speed"]) {
+    assert.throws(() => build([choice(SPECIALTY, stat).effect, choice(CROSS, stat).effect]), /second pick of one stat/, `${stat} twice`);
+  }
+  assert.doesNotThrow(() => build([choice(SPECIALTY, "Attack").effect, choice(CROSS, "Speed").effect]), "two stats");
+  assert.doesNotThrow(() => build(trackPerks(trackLevels().at(-1).level, "Defense", "Attack")), "the whole track as the app deals it");
+});

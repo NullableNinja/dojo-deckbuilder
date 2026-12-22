@@ -22,13 +22,14 @@ export const recordOf = (level: TrackLevel): PickRecord | null => PICK_RECORDS[c
 
 /**
  * What each level with choices plays, from the stats stored for it in order: the stored stat when that level offers it
- * and no earlier level already plays it, otherwise its first choice an earlier level does not play. So a Cross-Training
- * pick that matches the Specialty plays as the first choice (more max HP) instead: never the same edge twice.
+ * and (with `fighterTrack.distinctChoiceStats`, as the engine checks) no earlier level already plays it, otherwise its
+ * first choice an earlier level does not play. So a Cross-Training pick that matches the Specialty plays as the first
+ * choice (more max HP) instead: never the same edge twice.
  */
 export function playedChoices(stored: readonly (string | null | undefined)[]): TrackChoice[] {
   const taken = new Set<string>();
   return choiceLevels().map((level, index) => {
-    const open = (level.choices ?? []).filter((choice) => !taken.has(choice.stat));
+    const open = (level.choices ?? []).filter((choice) => !TRACK.distinctChoiceStats || !taken.has(choice.stat));
     const choice = open.find((entry) => entry.stat === stored[index]) ?? open[0];
     taken.add(choice.stat);
     return choice;
