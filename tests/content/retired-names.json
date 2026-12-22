@@ -1,0 +1,96 @@
+{
+  "$comment": "The rename map's retired half (docs/decisions/pay-stub-names.md, NM-1..NM-10), read only by tests/content/player-names.test.mjs: a player-facing name a player no longer sees in the places `in` names (files or folders), with what replaced it and the decision. The test fails when one comes back. `match` is a regular expression, case-insensitive unless `flags` says otherwise. Field Manual `alias` lists are skipped, so an old name stays searchable. Only names change: storage keys, engine keys and Field Manual term ids stay (pettyCash, meritOnly, merit-only), and card text is never in scope.",
+  "retired": [
+    {
+      "name": "Petty Cash (the Corporate Ladder's run money)",
+      "now": "Per Diem",
+      "decision": "PN-1, NM-3",
+      "match": "\\bpetty cash\\b(?! letter opener)",
+      "in": [
+        "app/ladder",
+        "engine/ladder",
+        "engine/run/effects.mjs",
+        "content/field-test.json",
+        "content/ladder-events.json",
+        "content/ladder-dice.json"
+      ]
+    },
+    {
+      "name": "Petty Cash (the Ladder run's money, in the Field Manual)",
+      "now": "Per Diem",
+      "decision": "PN-1, NM-3 (lead review, Dec 22)",
+      "match": "\\bpetty cash\\b[^.\"]{0,60}\\b(?:ladder|run|merchant)\\b|\\b(?:ladder|run|merchant)\\b[^.\"]{0,60}\\bpetty cash\\b",
+      "in": [
+        "content/field-manual.json"
+      ]
+    },
+    {
+      "name": "Level (a Story run's own)",
+      "now": "Tier",
+      "decision": "NM-1",
+      "flags": "",
+      "match": "\\b[Ll]evel[- ]ups?\\b|(?<!Clearance )\\bLevel (?:\\$\\{|\\d)|[\"'>`]Level[\"'<`]",
+      "in": [
+        "app/story",
+        "content/story/packages"
+      ]
+    },
+    {
+      "name": "L14 (the Field Agent badge's level chip)",
+      "now": "CL 14",
+      "decision": "NM-1",
+      "flags": "",
+      "match": "<b>L\\{level\\}</b>",
+      "in": [
+        "app/platform/agent-badge-button.tsx"
+      ]
+    },
+    {
+      "name": "Office Pool (the Corporate Ladder's bet stop)",
+      "now": "Side Bet",
+      "decision": "NM-8 (lead, Dec 22)",
+      "match": "\\boffice pool\\b",
+      "in": [
+        "app/ladder",
+        "engine/ladder",
+        "content/field-test.json",
+        "content/ladder-events.json",
+        "content/ladder-dice.json"
+      ]
+    },
+    {
+      "name": "Scene rule, Scene:, Current Scene (the mat's Location words; the printed keyword Scene Change stays)",
+      "now": "Location rule, Location:, Current Location",
+      "decision": "NM-2 (lead, Dec 22)",
+      "flags": "",
+      "match": "\\bScene rule\\b|\\bScene: |<span>Scene</span>|\\bCurrent Scene\\b",
+      "in": [
+        "app/mat",
+        "app/play",
+        "app/story/scene-reveal.tsx"
+      ]
+    },
+    {
+      "name": "Scene (the table notes' word for a Location)",
+      "now": "Location",
+      "decision": "NM-2 (lead review, Dec 22)",
+      "flags": "",
+      "match": "\\bScenes?\\b",
+      "in": [
+        "app/play"
+      ]
+    },
+    {
+      "name": "Merit only",
+      "now": "Spare Merit",
+      "decision": "PN-2, NM-5",
+      "match": "\\bmerit only\\b",
+      "in": [
+        "app",
+        "content",
+        "engine",
+        "scripts"
+      ]
+    }
+  ]
+}

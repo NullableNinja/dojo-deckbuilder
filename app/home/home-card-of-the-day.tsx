@@ -15,9 +15,10 @@ const Pending = () => <div className="cotd-print cotd-print--pending" aria-hidde
 
 /**
  * `inFolder`: inside Home's lower folder on a phone (app/home/home-folder.tsx). The folder tab names it, so the heading is
- * the card's name, and the card prints small beside its words instead of a whole screen tall.
+ * the card's name, and the card prints small beside its words instead of a whole screen tall. `onBrowse`: the Card
+ * Library button, on the stacked Home only (a phone has the CARDS tab, app-feel H2).
  */
-export function HomeCardOfTheDay({ onBrowse, inFolder = false }: { onBrowse: () => void; inFolder?: boolean }) {
+export function HomeCardOfTheDay({ onBrowse, inFolder = false }: { onBrowse?: () => void; inFolder?: boolean }) {
   const [ref, near] = useNearViewport<HTMLElement>("800px 0px");
   const access = useModeAccess();
   const libraryOpen = access.forMode("card-library")?.open !== false;
@@ -34,11 +35,11 @@ export function HomeCardOfTheDay({ onBrowse, inFolder = false }: { onBrowse: () 
       {inFolder
         ? <h3 id="cotd-title"><span className="sr-only">Card of the day: </span>{challenge ? challenge.card.name : <span className="sr-only">loading today's card</span>}</h3>
         : <h2 id="cotd-title">Card of the day{challenge ? <>: <em>{challenge.card.name}</em></> : <span className="sr-only">: loading today's card</span>}</h2>}
-      {shown ? <Suspense fallback={<p className="cotd-skeleton" aria-hidden="true"><i /><i /></p>}><ChallengeBrief challenge={challenge} named={false} /></Suspense>
+      {shown ? <Suspense fallback={<p className="cotd-skeleton" aria-hidden="true"><i /><i /></p>}><ChallengeBrief challenge={challenge} named={false} compact={inFolder} /></Suspense>
         : <p className="cotd-skeleton" aria-hidden="true"><i /><i /></p>}
       <div className="cotd-actions">
         {dailyOpen && <button type="button" className="button primary" onClick={() => navigate({ page: "daily" })}>Take the challenge <span aria-hidden="true">→</span></button>}
-        {libraryOpen && <button type="button" className="button ghost" onClick={onBrowse}>Browse the Card Library</button>}
+        {libraryOpen && onBrowse && <button type="button" className="button ghost" onClick={onBrowse}>Browse the Card Library</button>}
       </div>
     </div>
   </section>;

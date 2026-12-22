@@ -22,6 +22,18 @@ export function useHandLayout(): HandLayout {
   return useSyncExternalStore(subscribe, current, () => "spotlight");
 }
 
+const swipeSeen = () => readUserPreferences().handSwipeSeen;
+/** Whether the player has ever swiped the phone hand (until then the dock says "Swipe the hand to browse"). */
+export function useHandSwipeSeen(): boolean {
+  return useSyncExternalStore(subscribe, swipeSeen, () => true);
+}
+/** Files the player's first swipe along the hand, once; the tip never shows again. */
+export function markHandSwipeSeen() {
+  if (swipeSeen()) return;
+  updateUserPreferences({ handSwipeSeen: true });
+  window.dispatchEvent(new Event(CHANGED));
+}
+
 /** File a new hand layout and tell every open mat. */
 function chooseHandLayout(layout: HandLayout) {
   updateUserPreferences({ handLayout: layout });

@@ -14,7 +14,7 @@ export const SEARCH_SHORTCUTS: SearchPlace[] = [
   { title: "Dojo Record", detail: "Your Clearance Level, record and diplomas", keywords: ["clearance level", "clearance", "level up", "my level", "record", "diplomas"], route: { page: "collection", tab: "record" } },
   { title: "Pack Counter", detail: "Open packs with Booster Tickets; the Supply Cabinet takes Petty Cash", keywords: ["booster ticket", "tickets", "ticket stub", "stubs", "open packs", "supply cabinet", "petty cash"], route: PACKS },
   { title: "What a match pays", detail: "Field Manual · Rewards: Merit, tickets and stubs for each result", keywords: ["merit", "pay", "payroll", "first win of the day", "tickets", "stubs"], route: REWARDS },
-  { title: "What counts toward your level", detail: "Field Manual · Rewards: the timesheet, Merit only and Auto pay", keywords: ["timesheet", "merit only", "auto pay", "level credit"], route: REWARDS },
+  { title: "What counts toward your level", detail: "Field Manual · Rewards: the timesheet, Spare Merit and Auto pay", keywords: ["timesheet", "spare merit", "auto pay", "level credit"], route: REWARDS },
   { title: "Lighting", detail: "Settings · Look: light or dark", keywords: ["dark mode", "light mode", "night mode", "theme"], route: { page: "settings", tab: "look" } },
   { title: "Sound and commentary", detail: "Settings · Play: volume, mute and the commentary", keywords: ["sound", "volume", "mute", "commentary"], route: { page: "settings", tab: "play", setting: "audio" } },
   { title: "Motion", detail: "Settings · Play: reduce motion and animations", keywords: ["reduce motion", "animations"], route: { page: "settings", tab: "play", setting: "motion" } },

@@ -322,7 +322,7 @@
   .footer-brand { opacity: .9; }
   .footer-inner p { margin: 0 auto 0 0; font-size: 12px; }
   .footer-inner > span { color: var(--pf-brass-on-ink); font-family: var(--pf-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
-  .site-frame:has(.playtest-shell--live) .back-to-top { display: none; }
+  .site-frame[data-shows-live-mat] .back-to-top { display: none; }
   /* A page's one primary action, pinned above the thumb bar on phones (upright and sideways) while its panel scrolls (Case Files' Open the
      case, a Fundamentals exhibit's Take the exam). The Top button steps aside while one is on the page, so it never
      covers the action or takes its taps. */
@@ -336,15 +336,15 @@
     .pf-pinned-cta:not(.bout-fight) { position: sticky; z-index: 5; }
   }
   @media (max-width: 760px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-    :root:has(.pf-pinned-cta) { --pf-pinned-dock-height: 96px; } /* the tallest: a two-line button on its paper bar */
+    :root[data-shows-pinned-cta] { --pf-pinned-dock-height: 96px; } /* the tallest: a two-line button on its paper bar */
     /* A pinned row's painted collar (app/shell/shell.css) takes taps too, so none reach a control it hides (A11Y-K1). */
     div.pf-pinned-cta::after { content: ""; position: absolute; inset: calc(-1 * var(--pf-pinned-collar, 0px)); z-index: -1; }
-    body:has(.pf-pinned-cta) .back-to-top { display: none; }
+    body[data-shows-pinned-cta] .back-to-top { display: none; }
   }
   /* The Ladder pins its bout bar up to 860px, and the Job Board's contracts end in a button at the right edge: the Top
      button stays out of both on phones and small tablets (mobile audit ladder-7). */
   @media (max-width: 860px) {
-    body:has(.pf-pinned-cta) .back-to-top, :root[data-app-route="jobs"] .back-to-top { display: none; }
+    body[data-shows-pinned-cta] .back-to-top, :root[data-app-route="jobs"] .back-to-top { display: none; }
   }
   /* On a phone the Rules strip stays pinned under the header with its chapter picker, so Top only covers the text it
      sits on (mobile re-score, rules). */
@@ -358,6 +358,12 @@
   .back-to-top span { color: var(--pf-action-text); font-size: 16px; font-weight: 900; line-height: 1; }
   .back-to-top b { font-size: 12px; font-weight: 850; letter-spacing: .1em; line-height: 1; text-transform: uppercase; }
   @media (prefers-reduced-motion: reduce) { .back-to-top { transition: none; transform: none; } @media (hover: hover) { .back-to-top:hover { transition: none; transform: none; } } }
+  /* On a phone a page a bottom tab owns has no floating Top button: it read as a web page and covered buttons (owner,
+     Dec 21, app-feel H1). Tapping that tab takes the page back to its top instead, as a phone app does
+     (app/shell/shell-bar.tsx). The Desk's pages and the Field Agent's have no such tab, so they keep Top (SN-127). */
+  @media (max-width: 760px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+    :root:not([data-route-owner="desk"]):not([data-route-owner="agent"]) .back-to-top { display: none; }
+  }
 
     .quick-section h2, .combat-primer h2, .quick-footer-card h2 { margin: 0; color: var(--pf-ink); font-family: var(--pf-display); font-size: clamp(34px, 4vw, 56px); line-height: .93; letter-spacing: 0; text-transform: uppercase; }
 
@@ -747,13 +753,14 @@
      flat and, where motion is welcome, the paper presses in 1-2px over 80ms; under reduced motion only the shadow
      changes. Left out: controls with their own press or a transform of their own (Fight, PLAY, the agent card's quick
      buttons, the fighter chip), paper whose shadow is its stack of sheets or its selected ring (.interactive-paper,
-     .paper-stack, .pf-mode-card), and the mat (Play's setup screens are not the mat). Links fade a little. Keyboard
+     .paper-stack, .pf-mode-card), and the mat (Play's setup screens are not the mat). Links fade a little; Home's mode
+     tiles are links drawn as paper, so they press like paper. Keyboard
      focus rings are untouched. */
-  :is(button, a.button, .button, [role="tab"], [role="option"], summary):not(:disabled, [aria-disabled="true"], .bout-fight, .shell-tab--play, .agent-card-quick button, .fighter-pick-chip, .interactive-paper, .paper-stack, .pf-mode-card, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { box-shadow: none; }
+  :is(button, a.button, .button, .mobile-dojo-tile, [role="tab"], [role="option"], summary):not(:disabled, [aria-disabled="true"], .bout-fight, .shell-tab--play, .agent-card-quick button, .fighter-pick-chip, .interactive-paper, .paper-stack, .pf-mode-card, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { box-shadow: none; }
   @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion="reduced"]) :is(button, a.button, .button, [role="tab"], [role="option"], summary):not(:disabled, [aria-disabled="true"], .bout-fight, .shell-tab--play, .agent-card-quick button, .fighter-pick-chip, .interactive-paper, .paper-stack, .pf-mode-card, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { translate: 1px 2px; transition: translate 80ms ease-out, box-shadow 80ms ease-out; }
+    :root:not([data-motion="reduced"]) :is(button, a.button, .button, .mobile-dojo-tile, [role="tab"], [role="option"], summary):not(:disabled, [aria-disabled="true"], .bout-fight, .shell-tab--play, .agent-card-quick button, .fighter-pick-chip, .interactive-paper, .paper-stack, .pf-mode-card, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { translate: 1px 2px; transition: translate 80ms ease-out, box-shadow 80ms ease-out; }
   }
-  a:not(.button, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { opacity: .72; }
+  a:not(.button, .mobile-dojo-tile, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { opacity: .72; }
   /* A disabled action reads "not yet": dashed paper in muted ink, the same in both themes (an opacity wash turned ember
      pink on paper and brown at night). The one rule for every .button and .bout-fight; utilities come after components,
      so it wins without specificity games. */

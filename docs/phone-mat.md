@@ -28,13 +28,17 @@ We looked at how phone card games handle a hand, a play and the table between th
 2. **The fighters face off.** The arena shows both fighters' posing sprites on the scene, the High / Mid / Low bands
    across their bodies (the active zone lights up), the clash in the middle and the result stamped on it
    ("−4" or "Blocked"). Damage numbers and impact marks land on the fighters.
-3. **Read before you play.** A tap stands a card up, enlarged over the fan (the Design Lab's hand treatment: one card
-   upright, the rest fanned behind it). Playing takes a deliberate second step: swipe the standing card up, or
-   press the dock's button. A card that cannot be played only lifts a little, so the gesture never promises a play.
-   Tapping the standing card opens the inspector; swiping it sideways flips to the next card.
+3. **Read before you play.** A tap stands a card up above the hand, never over it (mat-clunky PR 1): the fan stays
+   whole, with the picked card's place an empty dashed slot, and on an upright phone only the card's top shows, so
+   the fighters stay in view. Playing takes a deliberate second step: swipe the standing card up, or press the
+   dock's button. A card that cannot be played only lifts a little, so the gesture never promises a play. Tapping
+   the standing card opens the inspector; swiping it sideways flips to the next card. Tapping anywhere else on the
+   mat, or the empty slot, puts it back.
 4. **Browse by sliding.** Sliding a finger along the fan stands up whichever card is under it.
 5. **Playable cards are obvious.** They sit higher, carry an ember edge and a label (Attack, Play, +1 Focus); answers
-   to an incoming strike carry brass and "Block"; the rest are dimmed. Each card shows a corner index (kind, its key
+   to an incoming strike carry brass and "Block"; the rest are dimmed. In the spotlight, each card behind wears its
+   state at the start of its edge strip, in shape and word as well as colour: ember ▲ with its action, or hatched
+   ✕ NOT NOW. Each card shows a corner index (kind, its key
    number, its zone) because a fanned card's printed text is too small to read.
 6. **The numbers are done for you.** The damage preview appears on the standing card and in the arena; "Take the
    hit" shows exactly what it costs.

@@ -100,7 +100,7 @@ export type CareerState = {
   storyFinishes?: Record<string, number>;
   /** Story fight pays by "<event>:<chapter>:<slot>" (earnRules.storyReplay.slotShares): each fight pays in full once. */
   storySlots?: Record<string, number>;
-  receipts: { matchId: string; mode: string; result: string; merit: number; tickets: number; stubs: number; at: string | null; counted?: number; event?: string; control?: TurnControl; source?: TimesheetSource }[];
+  receipts: { matchId: string; mode: string; result: string; merit: number; tickets: number; stubs: number; at: string | null; counted?: number; event?: string; control?: TurnControl; source?: TimesheetSource; /** The Ladder run it was filed for. */ runId?: string }[];
   /** The player's Open Dojo switch: play with the full catalog, earn nothing. */
   openDojo: boolean;
   /** Before the Timesheet: Merit paid today by the auto-battle table. Read once as today's use, with no carry. */
@@ -148,7 +148,7 @@ export type Payroll = {
   reason: "unlock-everything" | "open-dojo" | "too-short" | "already-paid" | "no-career" | "forge" | "off-the-clock" | "rule-off" | null;
   lines: PayrollLine[];
   merit: number; tickets: number; stubs: number;
-  /** Of `merit`, what counted toward the Clearance Level and what was filed as Merit only (absent: all of it counted). */
+  /** Of `merit`, what counted toward the Clearance Level and what was filed as Spare Merit (absent: all of it counted). */
   counted?: number; meritOnly?: number;
   /** The career could not be written (storage full or blocked): shown, but a reload loses it until a retry saves it. */
   unsaved?: boolean;
@@ -165,7 +165,7 @@ export type Payroll = {
  */
 /** How a match was played, as the reward door files it: unpaid, a watched reel's speed, seconds on screen and beats. */
 export type FilingOptions = { unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number; reelSeconds?: number };
-export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; slot?: string; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number; reelSeconds?: number } };
+export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; /** The Ladder run the bout was fought in. */ runId?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; slot?: string; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number; reelSeconds?: number } };
 /** `retired`: a First Printing booster no longer opened (migration data), listed for the careers that completed it before the switch. */
 export type SeriesStatus = { id: string; name: string; edition: string; retired?: boolean; /** A retired booster's: the series it became. */ successor?: string; unlockLevel: number | null; unlocked: boolean; owned: number; total: number; complete: boolean; rewards: Reward[]; completionReward: Reward | null; foils: number; gilded: boolean; cardsPerPack: number; look: SeriesLook | null };
 /** A series' bag colours (content/editions/second-printing/series.json `look`): a printed object, the same in both themes. */
@@ -248,7 +248,7 @@ type Economy = {
   applyFieldTestRun(state: CareerState, run: FieldRunFiling & { day?: string | null; at?: string | null }): { state: CareerState; payroll: Payroll };
   /** The Timesheet on `day` ("YYYY-MM-DD"), or null without Timesheet rules. */
   timesheet(state: CareerState, day: string | null, source?: TimesheetSource | null): TimesheetStatus | null;
-  /** Every Merit a career has been paid: counted toward the level plus Merit only. */
+  /** Every Merit a career has been paid: counted toward the level plus Spare Merit. */
   lifetimeMerit(state: CareerState | null): number;
   /** The share of a source's Merit that counts toward the Clearance Level. */
   clearanceWeight(source: string): number;
@@ -409,7 +409,7 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     packHistory: Array.isArray(raw.packHistory) ? (raw.packHistory as PackRecord[]) : [],
     wallet: Object.fromEntries(Object.entries(wallet).map(([currency, amount]) => [currency, Math.max(0, Math.floor(asNumber(amount)))])),
     merit: Math.max(0, Math.floor(asNumber(raw.merit))),
-    // A career from before the Clearance weights had every Merit counted toward its level: none is Merit only.
+    // A career from before the Clearance weights had every Merit counted toward its level: none is Spare Merit.
     meritOnly: Math.max(0, Math.floor(asNumber(raw.meritOnly))),
     claimedLevels: Array.isArray(raw.claimedLevels) ? raw.claimedLevels.filter((level): level is number => Number.isInteger(level)) : [],
     claimedSeries: [...new Set(asStrings(raw.claimedSeries))].sort(),
@@ -633,7 +633,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
   const fileReceipt = (receipt: Omit<MatchReceipt, "day" | "at">): Payroll => filePaid(matchPay(receipt));
 
   /** An event's rewards, paid once per receipt id: the one grant path behind grantRewards and fileIdeaPay. */
-  function grantEventRewards(grant: { receiptId: string; mode: string; rewards: Reward[] }): Payroll {
+  function grantEventRewards(grant: { receiptId: string; mode: string; rewards: Reward[]; runId?: string }): Payroll {
     return filePaid((state, _day, at) => economy.grantRewards(state, { ...grant, at }));
   }
   return {
@@ -684,10 +684,11 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * practice bout or a used-up daily cap pays nothing ("rule-off"). Paid once per `receiptId` (one ledger entry, the
      * same grant path as every event reward); a second filing of the same receipt is "already-paid".
      */
-    fileIdeaPay(ruleId: string, receiptId: string, usage: IdeaUsage = {}): Payroll {
+    /** `runId`: the Ladder run an award was earned in, kept on its receipt (the run end's Merit figure reads it). */
+    fileIdeaPay(ruleId: string, receiptId: string, usage: IdeaUsage = {}, { runId }: { runId?: string } = {}): Payroll {
       const grants = ideaPay(earnRules, ruleId, usage) as Record<string, number>;
       const rewards = Object.entries(grants).filter(([kind]) => kind !== EVENT_CARD || usage.card).map(([kind, count]) => (kind === EVENT_CARD ? { kind, count, catalogId: usage.card } : { kind, count }));
-      return rewards.length ? grantEventRewards({ receiptId, mode: `idea:${ruleId}`, rewards }) : emptyPayroll("rule-off");
+      return rewards.length ? grantEventRewards({ receiptId, mode: `idea:${ruleId}`, rewards, ...(runId ? { runId } : {}) }) : emptyPayroll("rule-off");
     },
     /** Note that the player has played a mode, so it stays open for them whatever the table says later. */
     noteModesUsed(modes: string[]) {
@@ -707,7 +708,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * career?" gate (no career, everything unlocked, or off the clock: nothing is filed and the payroll says why, see
      * `filedInCareer`), the Timesheet/Paid Time Off split (`source`: a match played without its player is charged to that
      * Timesheet source, and `unpaid`, "Keep going unpaid", files it for no Merit; one played by hand may draw Paid Time
-     * Off) and the Merit split (what counts toward the Clearance Level and what is Merit only, credited by the economy).
+     * Off) and the Merit split (what counts toward the Clearance Level and what is Spare Merit, credited by the economy).
      */
     fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", options: FilingOptions = {}): Payroll {
       return fileReceipt(timesheetReceipt(receipt, source, options));
@@ -870,7 +871,4 @@ export function currencyName(id: string, count = 1) {
   return count === 1 ? name : currency?.plural ?? `${name}s`;
 }
 
-/** A stable id for a match, so each match pays once even if its result is shown twice. */
-export function matchIdFor(setup: { mode: string; seed: number; fighters: string[] }) {
-  return `${setup.mode}:${setup.seed}:${setup.fighters.join("+")}`;
-}
+export { matchIdFor } from "./match-id.ts";

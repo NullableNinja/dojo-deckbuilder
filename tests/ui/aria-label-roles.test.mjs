@@ -1,6 +1,6 @@
 // A name on an element whose role cannot carry one is dropped by screen readers: an `aria-label` on a plain span, div,
 // paragraph or <b> with no role (ARIA 1.2 prohibits naming generic, paragraph, strong, emphasis and code). Where every
-// child was aria-hidden the element said nothing at all (the Ladder's Petty Cash and its locked Pay Grades, A11Y-D20 and
+// child was aria-hidden the element said nothing at all (the Ladder's Per Diem and its locked Pay Grades, A11Y-D20 and
 // A11Y-D21). Give such an element a role that takes a name (group, img, status), say it as visually hidden text, or
 // drop a label the visible text already says.
 import test from "node:test";

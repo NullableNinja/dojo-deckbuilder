@@ -104,7 +104,7 @@
   .live-bout.is-over .reel-standee img { height: clamp(64px, 11dvh, 104px); }
   /* A page that keeps its notes above its own pinned bar (the Forge) keeps them above the dock too. */
   /* The open pop-up already fills the foot of a phone: the Top button steps aside rather than float over the page. */
-  body:has(.live-dock.is-open) .back-to-top { display: none; }
+  body[data-shows-live-dock-open] .back-to-top { display: none; }
 }
 /* A tablet, or a phone on its side, still has the bottom bar but room beside the pop-up: it keeps to the right corner. */
 @media (min-width: 600px) and (max-width: 1099px) {

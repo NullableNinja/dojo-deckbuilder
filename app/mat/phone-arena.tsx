@@ -32,7 +32,7 @@ export function PhoneArena({ game, me, them, incoming, exchange, latest, takeThe
       {!backdrop && <span className="pm-floor" />}
     </div>
     <div className="pm-arena-rail">
-      {location && <button type="button" className="pm-location" onClick={() => onInspect(location)} aria-label={`Scene: ${location.name}. Read its rule`}><span>Scene</span><b>{location.name}</b>{sceneRule && <small>{sceneRule}</small>}</button>}
+      {location && <button type="button" className="pm-location" onClick={() => onInspect(location)} aria-label={`Location: ${location.name}. Read its rule`}><span>Location</span><b>{location.name}</b>{sceneRule && <small>{sceneRule}</small>}</button>}
       {incoming && <IncomingStrike card={incoming} zone={game.pendingChoice?.zone ?? incoming.zone} attackTotal={takeTheHit?.attackTotal} damage={takeTheHit?.amount} onInspect={onInspect} />}
       {thinking && <span className="pm-thinking"><i /><i /><i /> {thinking}</span>}
       {!incoming && <GoesFirstNote game={game} me={me.id} them={them.id} variant="phone" />}
@@ -51,7 +51,7 @@ function IncomingStrike({ card, zone, attackTotal, damage, onInspect }: { card: 
   return <button type="button" className="pm-incoming" data-tour="incoming" onClick={() => onInspect(card as MatCard)} aria-label={`${label}: ${card.name}${attackTotal === undefined ? "" : `, ${attackTotal} ATK`}${damage === undefined ? "" : `, ${damage} damage without a card`}. Inspect`}>
     <span><i className="pm-lane-icon" aria-hidden="true">◆</i> {label}{attackTotal === undefined ? "" : ` · ${attackTotal} ATK`}</span>
     <strong>{card.name}</strong>
-    {damage !== undefined && <small>{damage} damage without a card</small>}
+    {damage !== undefined && <small>{damage} dmg if unanswered</small>}
   </button>;
 }
 

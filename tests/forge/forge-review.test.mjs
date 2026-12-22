@@ -87,7 +87,7 @@ test("no Forge text is set under 10 px, the slot and backdrop words included, an
   // <small> would otherwise shrink these to the browser's "smaller" (about 9 px).
   assert.match(css, /\.forge-five-strip li > small \{ font-size: 11px;/);
   assert.match(css, /\.forge-swatches button small \{ font-size: 11px; \}/);
-  assert.match(css, /html:has\(main\.forge-page\) \{ scroll-padding-top: 88px; \}/);
+  assert.match(css, /html\[data-shows-forge-page\] \{ scroll-padding-top: 88px; \}/);
   // A phone sees its saved card and "Play a Quick Duel with it" on the first screen.
   const phone = css.slice(css.indexOf("@media (max-width: 600px) {"), css.indexOf("\n}\n", css.indexOf("@media (max-width: 600px) {")));
   assert.match(phone, /\.forge-card-frame \{ max-width: 180px; \}/);
