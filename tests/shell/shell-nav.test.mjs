@@ -96,7 +96,7 @@ test("one toast lane at the top under the top bar; the bottom belongs to the bar
   assert.match(shell, /\.site-frame--match \.paper-toast-stack \{ top: auto;/, "in a live match notes keep to the bottom, clear of the HUD");
   // Outside a live mat no stylesheet sends the toasts back to the bottom lane.
   for (const file of CSS_FILES.filter((path) => path !== "app/shell/shell.css" && path !== "app/ui/globals.css")) {
-    for (const line of read(file).split("\n").filter((text) => text.includes(".paper-toast-stack {"))) assert.match(line, /playtest-shell|site-frame--match/, `${file}: ${line.trim()}`);
+    for (const line of read(file).split("\n").filter((text) => text.includes(".paper-toast-stack {"))) assert.match(line, /playtest-shell|site-frame--match|data-shows-(live|engine)-mat\]/, `${file}: ${line.trim()}`);
   }
   assert.match(shell, /\.site-frame \{ padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\); \}/, "the page foot clears the bar and the pop-up");
   assert.match(read("app/mat/live-bout.css"), /@media \(max-width: 1099px\) \{\s*\/\*[^*]*\*\/\s*\.live-dock \{[^}]*var\(--pf-thumb-bar-space/, "the pop-up stands above the bar wherever the bar shows");
