@@ -12,6 +12,9 @@ type DecisionState = {
   ownsDecision: boolean;
   pending: EnginePending | null;
   selectedName: string | null;
+  /** The selected card's action (`bad-habit-focus` gets its own words), and whether it shows a preview to check. */
+  selectedAction?: string | null;
+  selectedPreview?: boolean;
   damage: PreviewLine | null;
   /** What holds the hand when nothing is left to play (Stapled, a Combo that ended your Attacks), else null. The
    * chips and the lock tab say which; the bar says where to go. */
@@ -24,7 +27,7 @@ const TURN: Record<"player-initiate" | "player-yell" | "player-ascend", { title:
   "player-ascend": { title: "Upgrade or end the turn", detail: "Spend Focus in the Market or check your Belt." },
 };
 
-export function phoneDecision({ game, phase, viewer, actor, ownsDecision, pending, selectedName, damage, lock = null }: DecisionState): PhoneDecision {
+export function phoneDecision({ game, phase, viewer, actor, ownsDecision, pending, selectedName, selectedAction = null, selectedPreview = false, damage, lock = null }: DecisionState): PhoneDecision {
   if (!ownsDecision || phase === "ai-ready") {
     return { owner: actor, title: "Waiting for the next decision", detail: null, priority: "wait" };
   }
@@ -40,7 +43,8 @@ export function phoneDecision({ game, phase, viewer, actor, ownsDecision, pendin
     }
     return action(selectedName ? `Confirm ${selectedName}` : choiceTitle(pending), choicePrompt(game, pending, viewer), "reaction");
   }
-  if (selectedName) return action(`Confirm ${selectedName}`, "Check the preview before playing.");
+  if (selectedName && selectedAction === "bad-habit-focus") return action("Discard for +1 Focus", `${selectedName} goes to your discard pile.`);
+  if (selectedName) return action(`Confirm ${selectedName}`, selectedPreview ? "Check the preview before playing." : null);
   if (phase === "defense-window" || phase === "reversal-window") return action("Answer the opening move", null, "reaction");
   // A locked hand says where to go next, instead of "Play an available card" (mat-clunky PR 3).
   if (phase === "player-yell" && lock) return action("Nothing left to play", "Press Done · Upgrade to move to Ascend.");

@@ -59,7 +59,7 @@ export function bossTitle(game: EngineGame) {
 export function actionHint(action: EngineAction | null) {
   if (!action) return undefined;
   if (action.replaceCardIds?.length) return "Swap Weapon";
-  return ({ "play-attack": "Attack", "play-card": "Play", practice: "Practice", "bad-habit-focus": "+1 Focus" } as Record<string, string>)[action.type];
+  return ({ "play-attack": "Attack", "play-card": "Play", practice: "Practice", "bad-habit-focus": "Discard for +1 Focus" } as Record<string, string>)[action.type];
 }
 
 export function answerHint(choice: EnginePending) {
@@ -84,6 +84,7 @@ function playLabel(card: EngineCard, handChoice: EnginePending | null, action: E
   }
   if (handChoice) return `${answerHint(handChoice)} · ${card.name}`;
   if (action?.type === "play-attack") return "Declare Attack →";
+  if (action?.type === "bad-habit-focus") return actionHint(action)!;
   return `${actionHint(action) ?? "Play"} · ${card.name}`;
 }
 
@@ -243,7 +244,7 @@ export function dockButtons(state: DockState): MatButton[] {
   return buttons;
 }
 
-export type MatExtras = { answers: MatExtra[]; exhausts: MatExtra[]; scene: MatExtra[]; combos: MatExtra[]; offers: MatExtra[] };
+export type MatExtras = { answers: MatExtra[]; exhausts: MatExtra[]; scene: MatExtra[]; habits: MatExtra[]; combos: MatExtra[]; offers: MatExtra[] };
 
 /** A Combo's warning line when its program ends your Attacks (mat-clunky PR 3). */
 const ENDS_ATTACKS = "Ends your Attacks this Yell";
@@ -251,7 +252,7 @@ const ENDS_ATTACKS = "Ends your Attacks this Yell";
 /** What can act now besides your hand: an Equipment answer to the open window, an Exhaust on your own turn, the
  * current Location's action, a known Learned Combo the meter can pay for, or a quiet Breakthrough offer waiting to be
  * opened (Second Printing). */
-export function dockExtras({ game, legal, handChoice, act, choose, findCard, openOffer }: Pick<DockState, "game" | "legal" | "handChoice" | "act" | "choose" | "findCard" | "openOffer">): MatExtras {
+export function dockExtras({ game, legal, handChoice, act, choose, findCard, openOffer, selected = null }: Pick<DockState, "game" | "legal" | "handChoice" | "act" | "choose" | "findCard" | "openOffer"> & { selected?: EngineCard | null }): MatExtras {
   // An Equipment's activation, or a Learned Combo that makes the Reversal: answers the hand cannot show.
   const answers = windowAnswers(game, handChoice).map((answer) => ({ ...answer, run: () => choose(answer.id) }));
   const exhausts = legal.filter((action) => action.type === "activate-equipment").map((action) => { const item = findCard(action.cardId!); return { id: action.cardId!, kicker: "Exhaust", label: item?.name ?? "Equipment", title: item?.rulesText ?? undefined, run: () => act(action) }; });
@@ -265,7 +266,20 @@ export function dockExtras({ game, legal, handChoice, act, choose, findCard, ope
   });
   const offer = openOffer ? standingOfferSheet(game, legal)?.offers[0] : undefined;
   const offers = offer && openOffer ? [{ id: offer.instanceId!, kicker: "Breakthrough!", label: offer.name, title: offer.rulesText ?? undefined, run: openOffer }] : [];
-  return { answers, exhausts, scene, combos, offers };
+  // Any Bad Habit copy cashes for Focus: one chip, one press, no stand (the standing copy when one stands). Never
+  // automatic: keeping Junk in hand can matter (a Junk-bottoming Guard). Its numbers are the rule's.
+  const cashes = handChoice ? [] : legal.filter((action) => action.type === "bad-habit-focus");
+  const habit = cashes.find((action) => action.cardId === selected?.instanceId) ?? cashes[0];
+  const rule = (game.definition as { economy?: { badHabitFocus?: { focusGain?: number; usesPerTurn?: number } } } | undefined)?.economy?.badHabitFocus;
+  const gain = Number(rule?.focusGain) || 0, uses = Number(rule?.usesPerTurn) || 0;
+  const habitName = habit ? findCard(habit.cardId!)?.name ?? "card" : "";
+  const habits = habit ? [{ id: "bad-habit", kicker: `Discard a ${habitName}`, label: `+${gain} Focus`, title: `Discard any one ${habitName} for ${gain} Focus, ${uses === 1 ? "once" : `${uses} times`} a turn.`, run: () => act(habit) }] : [];
+  return { answers, exhausts, scene, habits, combos, offers };
+}
+
+/** The Bad Habit chip: discard any one copy for Focus in one press (brass, a side action beside the ember lead). */
+export function HabitChip({ chip }: { chip: MatExtra }) {
+  return <button type="button" className="is-habit" data-tour="dock-bad-habit" onClick={chip.run} title={chip.title} aria-label={`${chip.kicker} for ${chip.label}`}><span>{chip.kicker}</span><b>{chip.label}</b></button>;
 }
 
 /** A quiet Breakthrough offer: opens its sheet (learn it, decline it, or leave it for later). */
