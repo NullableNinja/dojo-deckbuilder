@@ -33,7 +33,7 @@
   .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px; }
   .sp-detail-face { max-width: 320px; margin: 0 auto; }
 }
-@media (prefers-reduced-motion: reduce) { .sp-tile { transition: none; } .sp-tile:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sp-tile { transition: none; } @media (hover: hover) { .sp-tile:hover { transform: none; } } }
 .sp-style-pick { margin: 0 0 18px; padding: 12px 14px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
 .sp-style-pick-title { display: block; margin-bottom: 8px; color: var(--pf-muted); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .sp-style-pick [role="radiogroup"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
@@ -122,7 +122,6 @@
 .sp-result-toolbar select { min-height: 44px; padding: 6px 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; }
 .sp-roomy-toggle { display: none !important; }
 .sp-active-filters { grid-column: 1 / -1; }
-.sp-two-prices .term-word { min-height: 44px; }
 @media (max-width: 760px) {
   .sp-roomy-toggle { display: inline-flex !important; }
   /* One 44px view row on a phone (W1-22): the layout pair, the sort (its word read from its label) and Larger cards. */

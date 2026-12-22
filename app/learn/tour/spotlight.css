@@ -47,7 +47,7 @@
   min-width: 88px; min-height: 44px; padding: 0 18px; border: 2px solid var(--pf-stage-edge); border-radius: 8px 4px 8px 5px; cursor: pointer;
   color: var(--pf-on-action); background: var(--pf-action); box-shadow: 2px 3px 0 var(--pf-stage-edge); font: 400 17px/1 var(--pf-display); text-transform: uppercase;
 }
-.tour-next:hover, .tour-chip-action:hover { background: var(--pf-action-deep); }
+@media (hover: hover) { .tour-next:hover, .tour-chip-action:hover { background: var(--pf-action-deep); } }
 .tour-quiet { min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; cursor: pointer; color: var(--pf-ink-soft); background: none; font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-decoration: underline; text-transform: uppercase; }
 .tour-quit { margin-inline-start: 4px; border-inline-start: 1px solid var(--pf-line-strong); padding-inline-start: 10px; }
 .tour-do-hint { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }

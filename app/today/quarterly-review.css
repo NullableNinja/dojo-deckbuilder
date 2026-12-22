@@ -129,7 +129,7 @@
 .qr-plan-tag { justify-self: start; padding: 2px 4px; white-space: nowrap; border: 1.5px solid var(--pf-brass); border-radius: 2px; color: var(--pf-brass-text); font: 800 10px/1.2 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
 .qr-plan span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
 .qr-plan.is-current { border-color: var(--pf-brass); box-shadow: 3px 3px 0 var(--pf-brass); }
-.qr-plan:hover { border-color: var(--pf-action); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pf-line-strong); }
+@media (hover: hover) { .qr-plan:hover { border-color: var(--pf-action); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pf-line-strong); } }
 .qr-plan:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .qr-calls { color: var(--pf-ink-soft); font-size: 13.5px; }
 /* A portrait phone: three cards to a row in thumb reach at the foot of the reel, the type a step smaller. */
@@ -140,7 +140,7 @@
   .bout-reel:has(.qr-call) .bout-reel__stage { min-height: 0; }
   .bout-reel:has(.qr-call) .reel-standee img { height: clamp(80px, 13vh, 120px); }
 }
-@media (prefers-reduced-motion: reduce) { .qr-plan:hover { transform: none; } .qr-equipment, .qr-equipment:active { transition: none; translate: none; } }
+@media (prefers-reduced-motion: reduce) { @media (hover: hover) { .qr-plan:hover { transform: none; } } .qr-equipment, .qr-equipment:active { transition: none; translate: none; } }
 
 /* Take over at a coaching call (lane 18): a quiet row under the plans, the button kept at a 44px target. */
 .qr-call-takeover { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; }
