@@ -20,7 +20,7 @@ import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { phoneSeatLabel } from "./seat-label";
 import { useFighterRank } from "../forge/fighter-rank";
-import { DockButton, MomentumMeter, OfferChip, OpponentRing, PHASE_WORD, StatGlyph, phaseWord, bossTitle, healthTier, hpValueText, useHpTrail, type DeskView, type MatButton, type MatCard, type MatExtras, type Vfx } from "./mat-parts";
+import { DockButton, MomentumMeter, HabitChip, OfferChip, OpponentRing, PHASE_WORD, StatGlyph, phaseWord, bossTitle, healthTier, hpValueText, useHpTrail, type DeskView, type MatButton, type MatCard, type MatExtras, type Vfx } from "./mat-parts";
 import { seatStats, statusLabels, type Exchange, type MatPhase, type PreviewLine } from "./mat-view.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { DurabilityStamp, useWearTable, WearGlyph } from "./durability-parts";
@@ -98,7 +98,7 @@ export type PhoneMatProps = {
   names: { me: string; meKicker?: string; them: string; themKicker?: string };
   crowd: { on: boolean; selected: number; attacker: number | null; target: (seat: number) => void };
   hand: PhoneHand;
-  dock: { decision: PhoneDecision; manual: boolean; buttons: MatButton[]; extras: MatExtras; tags: EngineAction[]; tag: (action: EngineAction) => void };
+  dock: { decision: PhoneDecision; buttons: MatButton[]; extras: MatExtras; tags: EngineAction[]; tag: (action: EngineAction) => void };
   arena: { incoming: EngineCard | null; exchange: Exchange | null; latest: { text: string; kind: string } | null; coach: string | null; takeTheHit: PreviewLine | null; thinking: string | null; vfx: Vfx | null; location: MatCard | null };
   open: { inspect: (card: MatCard) => void; loadout: (seat: number) => void; /** Known Combos (the strip's Combos chip). */ combos: (seat: number) => void; desk: (view: DeskView) => void; log: () => void; exit: () => void; tableLayout: () => void; reference?: () => void };
   sound: { on: boolean; toggle: () => void };
@@ -158,6 +158,8 @@ const STEPS: { phase: MatPhase; label: string; short: string }[] = [
   { phase: "player-yell", label: "Yell", short: "Attack" },
   { phase: "player-ascend", label: "Ascend", short: "Upgrade" },
 ];
+/** A phase by its one mat name, with the rules term once: "Attack (Yell)". Other windows keep their word. */
+const phaseName = (phase: MatPhase) => { const step = STEPS.find((entry) => entry.phase === phase); return step ? `${step.short} (${step.label})` : PHASE_WORD[phase]; };
 const PHASE_HELP: Record<MatPhase, string> = {
   "player-initiate": "Prepare your fighter. Tag before equipping, then move on to Yell when ready.",
   "player-yell": "Attack, practice a Defense for Focus, or play a legal support card. Ascend when you’re finished.",
@@ -285,7 +287,7 @@ function DockRow({ shown, waiting, stand }: { shown: MatButton[]; waiting: boole
   </div>;
 }
 
-function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions }) {
+function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions }) {
   const chips = [...extras.answers, ...extras.exhausts];
   const shown = buttons.filter((button) => button.tone !== "cancel").map((button) => {
     if (button.id === "use" && commit) return { ...button, label: commit === "Attack" ? "Declare attack" : commit, ariaLabel: button.ariaLabel ?? button.label };
@@ -293,7 +295,7 @@ function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, c
   });
   const railRef = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(0);
-  const chipCount = chips.length + extras.scene.length + extras.combos.length + extras.offers.length;
+  const chipCount = chips.length + extras.scene.length + extras.habits.length + extras.combos.length + extras.offers.length;
   const updateMore = () => {
     const rail = railRef.current;
     if (!rail) { setMore(0); return; }
@@ -308,10 +310,10 @@ function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, c
     observer.observe(rail);
     return () => observer.disconnect();
   }, [chipCount]);
-  const settle = useDockSettle(dockSignature(shown, [...extras.offers, ...extras.combos, ...chips, ...extras.scene]));
+  const settle = useDockSettle(dockSignature(shown, [...extras.offers, ...extras.combos, ...chips, ...extras.scene, ...extras.habits]));
   return <footer className="pm-dock" aria-label="Next legal action" {...settle}>
     <div className={`pm-decision is-${decision.priority}`} role="status" aria-live="polite">
-      <span className="pm-decision-owner">{decision.owner} <small>· Round {game.round}{manual ? " · Manual" : ""}</small></span>
+      <span className="pm-decision-owner">{decision.owner} <small>· Round {game.round}</small></span>
       <b>{decision.title}</b>
       {decision.detail && <p>{decision.detail}</p>}
       {inspectHint && <p className="pm-decision-guide">{inspectHint}</p>}
@@ -324,6 +326,7 @@ function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, c
       {extras.combos.map((chip) => <button type="button" key={chip.id} className="is-combo" onClick={chip.run} title={chip.title} aria-label={`Use Combo: ${chip.label}. ${chip.kicker}. ${chip.title ?? ""}`}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
       {chips.map((chip) => <button type="button" key={chip.id} onClick={chip.run} title={chip.title}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
       {extras.scene.map((chip) => <button type="button" key={chip.id} className="is-scene" onClick={chip.run} title={chip.title} aria-label={`Use the scene: ${chip.label}. ${chip.title ?? ""}`}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
+      {extras.habits.map((chip) => <HabitChip key={chip.id} chip={chip} />)}
     </div>}
   </footer>;
 }
@@ -341,7 +344,7 @@ function PhoneMenu({ open, explain, phase, onClose, desk, loadout, log, exit, ta
       {wear && <section className="pm-menu-match" aria-label="This match"><span className="eyebrow">This match</span><DurabilityStamp /><p>Weapons and Armor wear out with use and can break. The Market charges their Wear price.</p></section>}
       {assist && <section className="pm-menu-match" aria-label="This match's assist"><span className="eyebrow">This match</span><CarePackageStamp /><p>Five Common cards from your Care Package are shuffled into your deck for this bout only.</p></section>}
       <details className="pm-menu-match" open={explain || undefined}>
-        <summary>Explain this phase</summary><p><b>{PHASE_WORD[phase]}</b> · {PHASE_HELP[phase]}</p>
+        <summary>Explain this phase</summary><p><b>{phaseName(phase)}</b> · {PHASE_HELP[phase]}</p>
       </details>
       <details className="pm-menu-match"><summary>Hand gestures</summary><p>Swipe sideways to browse cards. Tap a card to lift it, then Read for its rule. Swipe a playable lifted card up to commit it.</p></details>
       <div className="pm-menu-grid">

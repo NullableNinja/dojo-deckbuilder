@@ -14,12 +14,12 @@ test("the stamp on the photo says the account state at a glance", () => {
   assert.equal(photoStamp("framed", "signed-out").word, "Own tab only");
 });
 
-test("the account strip leads to sign-in when signed out, to the account when on file, nowhere without cloud or in a frame", () => {
+test("the account strip leads to sign-in when signed out, to the account when on file, to Saves without cloud, nowhere in a frame", () => {
   assert.equal(accountStrip("out", "signed-out", null).goesTo, "sign-in");
   assert.equal(accountStrip("in", "synced", "2 min ago").line, "Synced 2 min ago");
   assert.equal(accountStrip("in", "working", null).line, "Filing now…");
   assert.equal(accountStrip("attention", "offline", null).goesTo, "account");
-  assert.equal(accountStrip("local", "off", null).goesTo, null, "no sign-in in a build without cloud settings");
+  assert.deepEqual([accountStrip("local", "off", null).action, accountStrip("local", "off", null).goesTo], ["Back up", "saves"], "without sign-in, the way to another device is a save file: the strip opens Saves");
   assert.equal(accountStrip("framed", "signed-out", null).goesTo, null, "no account buttons inside a frame");
 });
 

@@ -4,7 +4,8 @@
 // reel in the page: no modal, Escape only from inside it (skip, close, nothing on a coaching break), the finish button
 // never takes focus from a control beside the reel, and closeAfterMs closes it once.
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { importTranspiled } from "../helpers/import-transpiled.mjs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -37,11 +38,7 @@ async function loadReel() {
       if (!STUBS[specifier]) throw new Error(`bout-reel-host test: unstubbed import ${specifier}`);
       return `from "${STUBS[specifier]}"`;
     });
-  const dir = join(root, "node_modules/.cache/bout-reel-host-test");
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, "bout-reel-dialog.mjs");
-  writeFileSync(file, js);
-  return import(pathToFileURL(file).href);
+  return importTranspiled("bout-reel-host-test", "bout-reel-dialog", js);
 }
 
 const dom = installFakeDom();

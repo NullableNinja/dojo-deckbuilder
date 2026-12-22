@@ -1,5 +1,10 @@
 # Gold Stars: each fighter's Personnel Track
 
+> **Rebuilt Dec 18, 2026 (owner).** The size caps below (+3.5 points a perk, +12.5 for the track: GS-3, GS-10) are
+> revoked, and the levels have changed. The track as it plays now, its measured sizes and its rules are in
+> docs/decisions/gold-stars/personnel-track-v2.md and `content/fighter-upgrades.json` (`sizeLimit`, `measured.levels`).
+> The rest of this study is kept as the record of why the first track was small.
+
 The owner (Dec 17): *"Redesign Gold Stars as a permanent stat bonus per level (e.g. L1 +5 HP, L2 +1 ATK, L3 +1 DEF,
 L4 +1 SPD, more after). Design the full ladder of levels and balance it."* It is per fighter ("see what YOU come up
 with"), and folds in the owner's earlier five-step idea:
@@ -38,8 +43,8 @@ rides with the Auto pacing study's doc PR so it can be reviewed first.
 - **How the engine plays them.** The table option `seatUpgrades` (`engine/seat-upgrades.mjs`) is checked against the
   rules file. It only plays in the player's own matches against the computer (the Forge Five activity list,
   `app/forge/workshop-table.ts`), never on the computer's seat, a shared table, an event or a resumed match.
-- **Size limit.** No upgrade may move a fighter's paired-seed win rate by more than **3.5 points**
-  (`sizeLimit.winRatePoints`, tested).
+- **Size limit (revoked Dec 18).** No upgrade could move a fighter's paired-seed win rate by more than **3.5 points**
+  (then `sizeLimit.winRatePoints`).
 - **UI.** The Forge's Upgrade a fighter screen; a Field Commendation line on the Personnel File; the Loadout's HP
   ledger; a line on the mat's fighter panel; a fight-log line when Second Wind heals.
 
@@ -156,9 +161,9 @@ about the sum of the four levels that play.
 
 ### Caps
 
-- **Per perk:** at most +3.5 win-rate points (`sizeLimit.winRatePoints`, unchanged). Every perk is measured, and
+- **Per perk (revoked Dec 18):** at most +3.5 win-rate points (then `sizeLimit.winRatePoints`). Every perk is measured, and
   `tests/career/fighter-upgrades.test.mjs` fails if the recorded measurement is over.
-- **Whole track:** at most **+12.5 points** (`sizeLimit.trackWinRatePoints`, new, tested). In the probe, the average
+- **Whole track (revoked Dec 18):** at most **+12.5 points** (then `sizeLimit.trackWinRatePoints`). In the probe, the average
   fighter wins 47.8% without the track and about 60% with all of it (58.1% to 60.1%, by Specialty): the top of the
   40-60% balance band (`docs/BALANCE.md`). Fighters already above the band
   (Venue Val 71%, for example) were above it before; the track is a vs-computer bonus and never touches mirror
@@ -259,4 +264,4 @@ The Brass Nameplate (level 7) needs no art; it is drawn with the brass tokens.
 1. **Gold Star supply.** Story Mode's per-fighter grants feed that fighter's track (section 4); the level-up grants stay
    as they are, with no Gold Star at every level-up. Revisit after the design study if players' main fighters still
    cannot reach the top.
-2. **The power ceiling** stays at +12.5 points for the whole track (measured +10.3 to +12.3).
+2. **The power ceiling** stayed at +12.5 points for the whole track (measured +10.3 to +12.3); revoked Dec 18 (GS-18).

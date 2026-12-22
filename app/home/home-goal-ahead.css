@@ -1,0 +1,7 @@
+/* What's ahead (app/home/home-goal-ahead.tsx): the goal sheet's list, loaded with the sheet. The bar is styled in
+   app/home/home-goal.css. Tokens only, so both themes come from one rule. */
+@layer components {
+  .next-goal-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .next-goal-list a { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 4px 10px; min-height: 44px; padding: 8px 10px; color: var(--pf-ink); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); text-decoration: none; }
+  .next-goal-list small { grid-column: 2; color: var(--pf-ink-soft); }
+}

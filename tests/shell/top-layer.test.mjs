@@ -18,6 +18,7 @@ const OWN_PORTALS = {
   "app/ui/paper-confetti.tsx": "decoration, aria-hidden and click-through, that portals into the top modal dialog (topModalDialog)",
   "app/learn/tour/spotlight-overlay.tsx": "portals into the top modal dialog (topModalDialog)",
   "app/story/story-stopbar.tsx": "a non-modal bar that portals into the top modal dialog (topModalDialog) so Stop stays reachable",
+  "app/mat/live-bout-mount.tsx": "the non-modal live bout pop-up, drawn in a host that moves into the top modal dialog (app/mat/live-bout-host.ts)",
   "app/labs/design-lab.tsx": "the internal Design Lab, never in production",
 };
 

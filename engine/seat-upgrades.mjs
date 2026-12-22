@@ -149,6 +149,7 @@ const waiting = (player, action) => player.statuses.some((status) => status.sour
 const CONDITIONS = {
   always: () => true,
   hpAtOrBelowHalfMax: (player) => player.hp > 0 && player.hp <= player.maxHp / 2,
+  hpAtOrBelowThirdMax: (player) => player.hp > 0 && player.hp <= player.maxHp / 3,
   // No perk bonus still waiting for the next Attack (or Defense), so a second use never stacks onto the first.
   nextAttackUnboosted: (player) => !waiting(player, "modifyAttackPower"),
   nextDefenseUnguarded: (player) => !waiting(player, "modifyGuard"),
@@ -177,19 +178,33 @@ const ACTIONS = {
     table.guardNextDefense(player, amount);
     return amount;
   },
+  // A Guard bonus for this turn only (it expires at the turn's end): the first Defense played this turn takes it.
+  thisTurnGuard: (player, amount, table) => {
+    table.guardThisTurn(player, amount);
+    return amount;
+  },
+  gainFocus: (player, amount) => {
+    player.focus += amount;
+    return amount;
+  },
+  // A Signature Move: the next Attack's bonus, announced when that Attack lands (the status's `announce`).
+  signatureMove: (player, amount, table) => {
+    table.signatureNextAttack(player, amount);
+    return amount;
+  },
 };
 
 /** What the game lends perk actions: statuses added with the perk's source, through the game's own `addStatus`. */
 export function perkTable(addStatus) {
-  const status = (action, duration) => (target, amount) => addStatus(target, { action, amount, duration, sourceId: PERK_SOURCE });
-  return { boostNextAttack: status("modifyAttackPower", "nextAttack"), guardNextDefense: status("modifyGuard", "nextDefense") };
+  const status = (action, duration, extra = {}) => (target, amount) => addStatus(target, { action, amount, duration, sourceId: PERK_SOURCE, ...extra });
+  return { boostNextAttack: status("modifyAttackPower", "nextAttack"), guardNextDefense: status("modifyGuard", "nextDefense"), guardThisTurn: status("modifyGuard", "nextDefense", { expires: "endOfTurn" }), signatureNextAttack: status("modifyAttackPower", "nextAttack", { announce: "signatureMove" }) };
 }
 
 /** The usage key a perk counts its uses under in the player's per-game record: the perk itself. */
 const usageKey = (effect) => `perk:${canonical(effect)}`;
 
 /**
- * Run a perk ability at a moment (`startOfTurn`, `startOfAnyTurn`, `promotion`). `usage` is the player's per-game
+ * Run a perk ability at a moment (`startOfTurn`, `startOfAnyTurn`, `promotion`, `afterDamage`: the fighter was hit and still stands). `usage` is the player's per-game
  * usage record (the same effectUsage.game the printed abilities count in). Returns what happened, for the game's event
  * log, or null.
  */

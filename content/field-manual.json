@@ -44,7 +44,8 @@
     "mat": [
       "Momentum",
       "Auto battle",
-      "Auto styles"
+      "Auto styles",
+      "Story board"
     ]
   },
   "termTopics": {
@@ -265,7 +266,7 @@
       "term": "Merit",
       "tab": "rewards",
       "topic": "Earning",
-      "gist": "Career points from almost every finished match",
+      "gist": "Career points: they raise your Clearance Level and fill your Petty Cash",
       "meaning": "Career experience, paid by almost every finished match: a win {{winMerit}}, a loss {{lossMerit}}. Your first win of the day pays {{firstWinMerit}} more. A match pays once {{minimumRounds}} rounds are complete.\n\nMerit raises your Clearance Level. Turns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is Merit only. All your Merit fills Petty Cash. It is not the XP you earn inside a match.",
       "alias": [
         "XP",
@@ -345,7 +346,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Spending money that your Merit fills",
-      "meaning": "Your spending money. Every Merit you earn adds Petty Cash, Merit only included. Spend it in the Supply Cabinet, at fixed prices. Spending it never lowers your Clearance Level.\n\nInside a Corporate Ladder run, Petty Cash is the run's own money. It stays in that run and is never Merit.",
+      "meaning": "Your spending money. Every Merit you earn adds Petty Cash, Merit only included, so it can read more than the Merit on your level bar. Spend it in the Supply Cabinet, at fixed prices. Spending it never lowers your Clearance Level.\n\nInside a Corporate Ladder run, Petty Cash is the run's own money. It stays in that run and is never Merit.",
       "alias": [
         "cash",
         "supply cabinet",
@@ -717,6 +718,81 @@
       ],
       "related": [
         "auto-battle"
+      ]
+    },
+    {
+      "id": "receipts",
+      "term": "Receipts",
+      "tab": "mat",
+      "topic": "Story board",
+      "gist": "A Story case's own money, spent at the Bake Sale",
+      "meaning": "A Story case's own money. Spaces, events and won bouts pay them. Spend them at the Bake Sale on cards, a Desk Item or a meal. They stay in the case: they are never Merit or Petty Cash.",
+      "alias": [
+        "receipt",
+        "case money"
+      ],
+      "seen": [
+        "campaigns"
+      ],
+      "related": [
+        "reroll",
+        "nudge",
+        "merit",
+        "petty-cash"
+      ]
+    },
+    {
+      "id": "reroll",
+      "term": "Reroll",
+      "tab": "mat",
+      "topic": "Story board",
+      "gist": "Throw both Story dice again",
+      "meaning": "On the Story board you throw two dice and keep one. A Reroll throws both again, once. A case starts you with some, and spaces and events can pay more.",
+      "alias": [
+        "rerolls"
+      ],
+      "seen": [
+        "campaigns"
+      ],
+      "related": [
+        "nudge",
+        "receipts"
+      ]
+    },
+    {
+      "id": "nudge",
+      "term": "Nudge",
+      "tab": "mat",
+      "topic": "Story board",
+      "gist": "Move the kept Story die one up or down",
+      "meaning": "On the Story board, a Nudge moves the die you keep one up or down. That lets you land where you want. Spaces and events pay them.",
+      "alias": [
+        "nudges"
+      ],
+      "seen": [
+        "campaigns"
+      ],
+      "related": [
+        "reroll",
+        "receipts"
+      ]
+    },
+    {
+      "id": "spare-uniform",
+      "term": "Spare Uniform",
+      "tab": "mat",
+      "topic": "Story board",
+      "gist": "Lose a Story bout and carry on at half HP",
+      "meaning": "Lose a bout on the Story board and a Spare Uniform puts you back up at half HP. The case goes on. Lose without one and the case closes. A Spare Gi is the same thing.",
+      "alias": [
+        "spare gi",
+        "spare uniforms"
+      ],
+      "seen": [
+        "campaigns"
+      ],
+      "related": [
+        "receipts"
       ]
     }
   ]

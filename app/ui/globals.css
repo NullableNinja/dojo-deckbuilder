@@ -52,6 +52,10 @@
     --pf-on-action: #fffaf0;
     /* The action colour as small text on paper (eyebrows, links, labels): deep enough for 4.5:1 on the canvas. */
     --pf-action-text: color-mix(in srgb, var(--pf-action) 72%, #000);
+    /* The ember on a stage, and the ink on an ember fill there (docs/decisions/light-stage-ember.md). The stage stays
+       ink-navy by day, where --pf-action is 2.9:1 on it and 1.9:1 on its glow: a lit ember reads at 4.5:1 or more on
+       every stage surface, so it carries ink, not cream. Only stage users take it; the action brand is unchanged. */
+    --pf-action-on-stage: #ffa890; --pf-on-action-on-stage: #1b1310;
     --pf-brass: #c7962e;
     --pf-brass-soft: #f0dca9;
     --pf-guard: #427283;
@@ -156,6 +160,8 @@
     --pf-shadow-ink-color: rgba(5, 15, 28, .28);
     --pf-radius: 7px;
     --pf-radius-small: 3px;
+    /* The smallest readable text off the game mat (mobile re-score #8; collection-12 set it first for the Collection). */
+    --pf-text-floor: 12px;
     --pf-display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
     --pf-impact: "Dela Gothic One", "Lilita One", "Arial Black", Impact, sans-serif;
     --pf-label: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
@@ -172,7 +178,7 @@
     --pf-chart-you: #e2654a; --pf-chart-them: #5b9be0;
     --pf-canvas: #202328; --pf-canvas-deep: #181a1e; --pf-surface: #2a2e34; --pf-surface-raised: #343941; --pf-surface-dim: #25292e;
     --pf-ink: #f3f1ec; --pf-ink-soft: #d5d3ce; --pf-muted: #a9adb3; --pf-faint: #81868d; --pf-line: rgba(243, 241, 236, .14); --pf-line-strong: rgba(243, 241, 236, .38);
-    --pf-blue: #cfd3d8; --pf-blue-deep: #0d1a2c; --pf-blue-line: #6f9bd1; --pf-action: #f3866c; --pf-on-action: #1b1310; --pf-action-text: var(--pf-action); --pf-action-deep: #b84535; --pf-brass: #e3b457; --pf-brass-soft: #5a4522; --pf-guard: #8fc6c4; --pf-guard-soft: #1e4046; --pf-violet: #c9adde; --pf-danger: #f0786d;
+    --pf-blue: #cfd3d8; --pf-blue-deep: #0d1a2c; --pf-blue-line: #6f9bd1; --pf-action: #f3866c; --pf-on-action: #1b1310; --pf-action-text: var(--pf-action); --pf-action-on-stage: var(--pf-action); --pf-on-action-on-stage: var(--pf-on-action); --pf-action-deep: #b84535; --pf-brass: #e3b457; --pf-brass-soft: #5a4522; --pf-guard: #8fc6c4; --pf-guard-soft: #1e4046; --pf-violet: #c9adde; --pf-danger: #f0786d;
     --pf-brass-on-ink: #ecd59c; --pf-brass-text: #e8bd62; --pf-focus: var(--pf-brass); --pf-on-blue: #16181b; --pf-blue-fill: #2b5580; --pf-on-blue-fill: #fffaf0; --pf-scrim: rgba(8, 9, 11, .8);
     --pf-ink-panel: #1d3352;
     --pf-on-guard: #16181b; --pf-status-fire: #f3866c;
@@ -211,6 +217,8 @@
   :root[data-accent="guard"] { --pf-action: #377b7d; --pf-action-deep: #215456; --pf-brass-soft: #c9e3e0; }
   :root[data-accent="hot-pink"] { --pf-action: #c51f60; --pf-action-deep: #861541; --pf-brass-soft: #f4ccdd; }
   :root[data-accent="crimson"] { --pf-action: #b20d30; --pf-action-deep: #790821; --pf-brass-soft: #f0d4d8; }
+  /* Another accent by day: its own hue, lit the same way for the stage (30% of it over white keeps 4.5:1 on every stage). */
+  :root[data-accent]:not([data-accent="ember"], [data-theme="dark"]) { --pf-action-on-stage: color-mix(in srgb, var(--pf-action) 30%, #fff); }
   :root[data-theme="dark"][data-accent="cobalt"] { --pf-action: #7da9f1; --pf-action-deep: #466fbd; --pf-brass-soft: #2b3d63; }
   :root[data-theme="dark"][data-accent="brass"] { --pf-action: #efc85f; --pf-action-deep: #bd8c27; --pf-brass-soft: #604a1e; }
   :root[data-theme="dark"][data-accent="plum"] { --pf-action: #c19ad6; --pf-action-deep: #9566ae; --pf-brass-soft: #49344f; }
@@ -1230,7 +1238,7 @@
   .standee-stats i { border: 1px solid var(--pf-line-strong); border-radius: 3px; padding: 1px 6px; font-family: var(--pf-mono); font-size: 10px; font-style: normal; }
   .standee-stats strong { color: var(--pf-action-text); }
   .bout-vs { align-self: center; margin-bottom: 70px; }
-  .bout-vs b { display: block; color: var(--pf-action); font-family: var(--pf-impact); font-size: clamp(64px, 10vw, 150px); font-weight: 400; line-height: .8; text-shadow: 5px 5px 0 var(--pf-surface-raised), 11px 11px 0 var(--pf-stage-edge); transform: rotate(-8deg); animation: pf-vs-slam .5s cubic-bezier(.2, 1.5, .4, 1) .25s both; }
+  .bout-vs b { display: block; color: var(--pf-action-on-stage); font-family: var(--pf-impact); font-size: clamp(64px, 10vw, 150px); font-weight: 400; line-height: .8; text-shadow: 5px 5px 0 var(--pf-surface-raised), 11px 11px 0 var(--pf-stage-edge); transform: rotate(-8deg); animation: pf-vs-slam .5s cubic-bezier(.2, 1.5, .4, 1) .25s both; }
   .bout-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; }
   .bout-fight { min-height: 56px; display: inline-flex; align-items: center; gap: 12px; border: 3px solid var(--pf-stage-edge); border-radius: 8px 4px 8px 5px; padding: 0 28px; color: var(--pf-on-action); background: var(--pf-action); box-shadow: 5px 6px 0 var(--pf-stage-edge); font-family: var(--pf-display); font-size: 24px; text-decoration: none; text-transform: uppercase; cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s ease, translate .15s ease, box-shadow .15s ease; }
   /* Lift and press use the translate property, so they compose with each page's own tilt (design study W1-19). */
@@ -1310,6 +1318,7 @@
   .home-final h2 em { color: #f0dca9; font-size: .45em; font-style: normal; }
   .home-final-inner > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
   .home-final .button.ghost { border-color: #f0dca9; color: #f0dca9; background: transparent; }
+  .home-final .bout-fight { color: var(--pf-on-action-on-stage); background: var(--pf-action-on-stage); }
   .home-final .button.ghost:hover { color: var(--pf-stage); background: #f0dca9; }
 
   @keyframes pf-burst-spin { to { rotate: 360deg; } }

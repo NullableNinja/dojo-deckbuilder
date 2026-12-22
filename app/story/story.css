@@ -23,10 +23,10 @@
 :where(.saga-screen, .saga-sheet, .saga-stage, .saga-arcs) :where(button:not(.button)) { font: inherit; color: inherit; cursor: pointer; }
 :is(.saga-screen, .saga-sheet, .saga-stage, .saga-arcs) :is(button, input, [tabindex]):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 :is(.saga-screen, .saga-sheet, .saga-stage, .saga-arcs) button:disabled { cursor: default; opacity: .55; }
-.saga-eyebrow { display: block; color: var(--pf-muted); font: 800 11px/1.3 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
+.saga-eyebrow { display: block; color: var(--pf-muted); font: 800 var(--pf-text-floor)/1.3 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
 
 /* ---------- Run strip ---------- */
-.saga-strip { display: grid; gap: 4px; padding: 6px var(--saga-gutter) 8px; color: var(--saga-on-ink); background: var(--pf-ink-panel); border-bottom: 3px solid var(--pf-action); }
+.saga-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 6px var(--saga-gutter) 8px; color: var(--saga-on-ink); background: var(--pf-ink-panel); border-bottom: 3px solid var(--pf-action); }
 .saga-strip-top { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .saga-strip-title { display: flex; flex: 1 1 auto; align-items: baseline; gap: 8px; min-width: 0; margin: 0; }
 .saga-strip-title b { overflow: hidden; font: 400 18px/1.1 var(--pf-display); white-space: nowrap; text-overflow: ellipsis; }
@@ -40,7 +40,8 @@
 .saga-icon-button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: var(--pf-radius-small); }
 .saga-icon-button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .saga-loan { display: inline-block; padding: 2px 6px; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border-radius: 2px; font: 800 12px/1.3 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
-.saga-strip-facts { display: grid; grid-template-columns: 1.15fr 1.6fr repeat(3, 1fr); gap: 4px; margin: 0; }
+/* minmax(0, …): the five facts share the strip and never push it past a narrow column (844x390, the board beside it). */
+.saga-strip-facts { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; }
 .saga-strip-facts > div { position: relative; display: grid; gap: 1px; padding: 3px 6px 4px; overflow: hidden; background: color-mix(in srgb, var(--saga-on-ink) 9%, transparent); border-radius: var(--pf-radius-small); }
 .saga-strip-facts > div::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; width: calc(var(--share, 0) * 100%); }
 /* HP in ink-on-paper white, ember when low (SM2-038): green stays the guard colour. */
@@ -56,7 +57,7 @@
 .saga-goal .is-missed { opacity: .7; }
 .saga-goal.is-open span:last-child { color: var(--pf-brass-on-ink); font-weight: 800; }
 .saga-slips { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
-.saga-slip { padding: 2px 7px; color: var(--pf-manila-ink); background: var(--pf-manila); border-radius: 2px; font: 700 11px/1.3 var(--pf-sans); transform: rotate(-1deg); }
+.saga-slip { padding: 2px 7px; color: var(--pf-manila-ink); background: var(--pf-manila); border-radius: 2px; font: 700 var(--pf-text-floor)/1.3 var(--pf-sans); transform: rotate(-1deg); }
 .saga-slip.is-curse { color: var(--saga-on-ink); background: var(--pf-danger); }
 
 /* ---------- The board ---------- */
@@ -101,7 +102,7 @@
   position: absolute; left: var(--x); top: var(--y); translate: -50% -50%;
   width: max-content; max-width: var(--plate-width); padding: 2px 5px; border: 1px solid var(--pf-line-strong); border-radius: 3px;
   color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 1px 1px 0 var(--pf-object-shadow);
-  font: 800 10px/1.15 var(--pf-label); text-align: center; text-wrap: balance;
+  font: 800 var(--pf-text-floor)/1.15 var(--pf-label); text-align: center; text-wrap: balance;
 }
 .saga-spaces { margin: 0; padding: 0; list-style: none; }
 .saga-space { position: absolute; left: var(--x); top: var(--y); width: var(--saga-space); height: var(--saga-space); translate: calc(-50% + var(--dx, 0px)) calc(-50% + var(--dy, 0px)); }
@@ -148,7 +149,7 @@
 .saga-space.is-carbon button::before { border-style: dashed; }
 /* A space the lap changed: a small brass "New" tab, stuck on with the board's stamp language (still under reduced motion). */
 .saga-fresh {
-  position: absolute; left: 50%; bottom: -7px; translate: -50% 0; z-index: 1; padding: 1px 4px; font: 800 9px/1.1 var(--pf-mono); font-style: normal;
+  position: absolute; left: 50%; bottom: -7px; translate: -50% 0; z-index: 1; padding: 1px 4px; font: 800 var(--pf-text-floor)/1.1 var(--pf-mono); font-style: normal;
   letter-spacing: .04em; text-transform: uppercase; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border: 1px solid var(--pf-ink); border-radius: 2px; rotate: -4deg;
 }
 /* The two landing spaces of a throw, lit before you keep a die; the one under focus brighter. */
@@ -179,6 +180,8 @@
 /* ---------- The dock: dice in the thumb zone ---------- */
 /* The dock keeps one height from Roll to Keep (contents sit at the bottom, in the thumb zone), so the board above never
    resizes, and its spaces never jump, between a throw and the keep. */
+/* The ink-panel dock and the docked sheet actions are a stage: their ember buttons take the stage ember. */
+.saga-dock, .saga-sheet-actions.is-docked, .saga-stage { --saga-action: var(--pf-action-on-stage); --saga-on-action: var(--pf-on-action-on-stage); }
 .saga-dock {
   --saga-dock-room: 150px;
   display: grid; align-content: end; gap: 8px; min-height: calc(var(--saga-dock-room) + env(safe-area-inset-bottom));
@@ -190,7 +193,7 @@
 .saga-dice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .saga-roll, .saga-primary {
   display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; padding: 0 16px;
-  color: var(--pf-on-action) !important; background: var(--pf-action); border: 2px solid var(--pf-action); border-radius: var(--pf-radius-small);
+  color: var(--saga-on-action, var(--pf-on-action)) !important; background: var(--saga-action, var(--pf-action)); border: 2px solid var(--saga-action, var(--pf-action)); border-radius: var(--pf-radius-small);
   box-shadow: 3px 4px 0 var(--pf-action-deep); font: 400 22px/1 var(--pf-display) !important; letter-spacing: .03em; text-transform: uppercase;
 }
 .saga-primary { min-height: 50px; font-size: 19px !important; }
@@ -202,12 +205,12 @@
 /* Auto-play switches under Roll, and Stop in Roll's place while it runs. */
 /* Autopilot (app/story/story-autopilot.tsx): one segmented control, always in the dock; the checked mode is the ember tab. */
 .saga-autopilot { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; min-width: 0; margin: 0; padding: 0; border: 0; color: var(--saga-on-ink); }
-.saga-autopilot legend { float: left; margin: 0; padding: 0; font: 800 11px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.saga-autopilot legend { float: left; margin: 0; padding: 0; font: 800 var(--pf-text-floor)/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
 .saga-autopilot-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1.5px solid color-mix(in srgb, var(--saga-on-ink) 55%, transparent); border-radius: var(--pf-radius-small); overflow: hidden; }
 .saga-autopilot-mode { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 6px; font: 800 12px/1.1 var(--pf-label); letter-spacing: .04em; text-align: center; text-transform: uppercase; cursor: pointer; }
 .saga-autopilot-mode + .saga-autopilot-mode { border-left: 1.5px solid color-mix(in srgb, var(--saga-on-ink) 35%, transparent); }
 .saga-autopilot-mode input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.saga-autopilot-mode.is-on { color: var(--pf-on-action); background: var(--pf-action); }
+.saga-autopilot-mode.is-on { color: var(--saga-on-action); background: var(--saga-action); }
 .saga-autopilot-mode:has(input:focus-visible) { outline: 3px solid var(--pf-focus-on-stage); outline-offset: -3px; }
 /* UX-14: what the two automatic modes hand over, on screen at every width. */
 .saga-autopilot-cue { grid-column: 1 / -1; margin: 0; color: var(--saga-on-ink); font-size: 12px; font-weight: 600; line-height: 1.3; }
@@ -231,7 +234,7 @@
 .saga-keep-to small { color: var(--pf-muted); font-size: 14px; }
 .saga-keep-to .saga-glyph { width: 18px; height: 18px; stroke: var(--pf-ink); }
 .saga-keep-to b { overflow: hidden; font: 800 14px/1.15 var(--pf-label); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
-.saga-keep-to em { grid-column: 1 / -1; color: var(--pf-action-text); font: 700 11px/1.2 var(--pf-sans); font-style: normal; }
+.saga-keep-to em { grid-column: 1 / -1; color: var(--pf-action-text); font: 700 var(--pf-text-floor)/1.2 var(--pf-sans); font-style: normal; }
 .saga-nudges { display: flex; gap: 6px; }
 .saga-nudges button { flex: 1; min-height: 44px; color: var(--saga-on-ink); background: transparent; border: 1.5px dashed color-mix(in srgb, var(--pf-brass-on-ink) 75%, transparent); border-radius: var(--pf-radius-small); font: 900 14px/1 var(--pf-mono); }
 .saga-faces-name:has(img) { display: flex; align-items: center; gap: 4px; }
@@ -263,7 +266,7 @@
 .saga-option.is-quiet b { color: var(--pf-ink-soft); }
 .saga-option-text { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
 .saga-option-terms { display: flex; flex-wrap: wrap; gap: 4px; }
-.saga-option-terms i { padding: 2px 6px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 2px; font: 800 11px/1.3 var(--pf-mono); font-style: normal; }
+.saga-option-terms i { padding: 2px 6px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 2px; font: 800 var(--pf-text-floor)/1.3 var(--pf-mono); font-style: normal; }
 .saga-option-terms i.is-cost { color: var(--pf-action-text); border-color: currentColor; }
 .saga-option-terms i.is-gamble { border-style: dashed; }
 .saga-option-terms i.is-none { opacity: .7; }
@@ -275,7 +278,7 @@
 .saga-space-head > .saga-space-badge .saga-glyph { width: 28px; height: 28px; }
 .saga-space-rows { display: grid; gap: 10px; margin: 12px 0 14px; }
 .saga-space-rows > div { display: grid; gap: 2px; padding-top: 8px; border-top: 1.5px dashed var(--pf-line); }
-.saga-space-rows dt { color: var(--pf-muted); font: 800 11px/1.3 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
+.saga-space-rows dt { color: var(--pf-muted); font: 800 var(--pf-text-floor)/1.3 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
 .saga-space-rows dd { margin: 0; color: var(--pf-ink); font-size: 15px; line-height: 1.4; }
 .saga-space-vignette { display: block; width: 100%; height: clamp(64px, 15vh, 106px); margin: 0 0 12px; object-fit: contain; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); }
 .saga-note { margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
@@ -288,8 +291,8 @@
 .saga-perk[aria-checked="true"] { background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); box-shadow: 3px 4px 0 var(--pf-brass-text); }
 .saga-perk b { font: 400 19px/1.1 var(--pf-display); }
 .saga-perk > span { color: var(--pf-ink-soft); font-size: 14px; line-height: 1.35; }
-.saga-perk-kind { color: var(--pf-muted) !important; font: 800 10px/1.2 var(--pf-label) !important; letter-spacing: .12em; text-transform: uppercase; }
-.saga-perk small { color: var(--pf-muted); font: 700 11px/1.2 var(--pf-mono); }
+.saga-perk-kind { color: var(--pf-muted) !important; font: 800 var(--pf-text-floor)/1.2 var(--pf-label) !important; letter-spacing: .12em; text-transform: uppercase; }
+.saga-perk small { color: var(--pf-muted); font: 700 var(--pf-text-floor)/1.2 var(--pf-mono); }
 .saga-perk.rarity-rare { border-style: double; border-width: 4px; }
 .saga-odds { color: var(--pf-brass-text); font: 800 12px/1.2 var(--pf-mono); font-style: normal; }
 .saga-tag-meter { margin: 0; color: var(--pf-muted); font: 700 12px/1.3 var(--pf-mono); }
@@ -324,23 +327,23 @@
 .saga-actor img.is-portrait { width: 80%; height: auto; max-height: 36dvh; border: 3px solid var(--pf-surface-raised); border-radius: 10px; object-fit: cover; }
 .saga-actor.is-right img { transform: scaleX(-1); }
 .saga-actor.is-listening { filter: brightness(.62) saturate(.7); transform: scale(.94); transform-origin: 50% 100%; }
-.saga-actor figcaption { position: absolute; bottom: 6px; padding: 2px 8px; color: var(--saga-on-ink); background: color-mix(in srgb, var(--pf-stage-deep) 80%, transparent); border-radius: 2px; font: 800 11px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.saga-actor figcaption { position: absolute; bottom: 6px; padding: 2px 8px; color: var(--saga-on-ink); background: color-mix(in srgb, var(--pf-stage-deep) 80%, transparent); border-radius: 2px; font: 800 var(--pf-text-floor)/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
 .saga-beat { padding: 0 var(--saga-gutter); animation: saga-beat-in .18s ease-out both; }
 .saga-bubble { position: relative; margin: 0; padding: 12px 14px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-ink); border-radius: 14px; box-shadow: 3px 4px 0 var(--pf-object-shadow); font-size: 16px; line-height: 1.4; }
-.saga-bubble b { display: block; margin-bottom: 2px; color: var(--pf-action-text); font: 800 11px/1.2 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
+.saga-bubble b { display: block; margin-bottom: 2px; color: var(--pf-action-text); font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
 .saga-bubble::after { content: ""; position: absolute; top: -12px; width: 18px; height: 12px; background: inherit; border: solid var(--pf-ink); border-width: 2px 2px 0 0; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
 .saga-bubble.from-left::after { left: 22%; transform: scaleX(-1); }
 .saga-bubble.from-right::after { right: 22%; }
 .saga-bubble.from-off-stage::after { display: none; }
 .saga-caption { margin: 0; padding: 12px 14px; color: var(--saga-on-ink); background: color-mix(in srgb, var(--pf-ink-panel) 94%, transparent); border-left: 4px solid var(--pf-brass-on-ink); border-radius: var(--pf-radius-small); font-size: 15px; line-height: 1.45; }
-.saga-caption b { display: block; margin-bottom: 3px; color: var(--pf-brass-on-ink); font: 800 10px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
+.saga-caption b { display: block; margin-bottom: 3px; color: var(--pf-brass-on-ink); font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
 .saga-caption.is-night_book { font-style: italic; }
 .saga-direction { margin: 0; padding: 10px 14px; color: var(--saga-on-ink); background: color-mix(in srgb, var(--pf-stage-deep) 82%, transparent); border-radius: var(--pf-radius-small); font-size: 14px; font-style: italic; line-height: 1.45; }
 .saga-stage-choice { display: grid; gap: 8px; }
 .saga-stage-prompt { margin: 0; padding: 8px 12px; color: var(--saga-on-ink); background: color-mix(in srgb, var(--pf-ink-panel) 94%, transparent); border-radius: var(--pf-radius-small); font: 400 18px/1.2 var(--pf-display); }
 .saga-stage-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px var(--saga-gutter) 12px; }
 .saga-stage-count { color: color-mix(in srgb, var(--saga-on-ink) 70%, transparent); font: 800 12px/1 var(--pf-mono); }
-.saga-next { min-width: 120px; min-height: 50px; padding: 0 18px; color: var(--pf-on-action) !important; background: var(--pf-action); border: 2px solid var(--pf-action); border-radius: var(--pf-radius-small); box-shadow: 3px 4px 0 var(--pf-action-deep); font: 400 19px/1 var(--pf-display) !important; text-transform: uppercase; }
+.saga-next { min-width: 120px; min-height: 50px; padding: 0 18px; color: var(--saga-on-action) !important; background: var(--saga-action); border: 2px solid var(--saga-action); border-radius: var(--pf-radius-small); box-shadow: 3px 4px 0 var(--pf-action-deep); font: 400 19px/1 var(--pf-display) !important; text-transform: uppercase; }
 
 @media (min-width: 520px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .saga-stage-set { grid-template-columns: minmax(0, 1fr) minmax(280px, 43%); grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -367,23 +370,23 @@
 .saga-receipt-stamp.is-lost { color: var(--pf-ink-soft); }
 .saga-receipt dl { display: grid; gap: 4px; margin: 6px 0 0; }
 .saga-receipt dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding-bottom: 3px; border-bottom: 1px dashed var(--pf-line-strong); font-size: 13px; }
-.saga-receipt dt { color: var(--pf-muted); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
+.saga-receipt dt { color: var(--pf-muted); font-weight: 700; text-transform: uppercase; font-size: var(--pf-text-floor); letter-spacing: .06em; }
 .saga-receipt dd { margin: 0; font-weight: 800; }
 .saga-receipt-route { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; margin: 4px 0 0; }
-.saga-receipt-route > span:first-child { color: var(--pf-muted); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
+.saga-receipt-route > span:first-child { color: var(--pf-muted); font-weight: 700; text-transform: uppercase; font-size: var(--pf-text-floor); letter-spacing: .06em; }
 .saga-receipt-dots { display: flex; flex-wrap: wrap; gap: 3px; }
 .saga-receipt-dots i { width: 10px; height: 10px; background: var(--pf-ink); border-radius: 50%; }
 .saga-receipt-stars { margin: 6px 0 0; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-brass-soft); border: 2px solid var(--pf-brass); border-radius: var(--pf-radius-small); font-family: var(--pf-sans); font-size: 14px; }
 .saga-receipt-stars b { display: block; color: var(--pf-brass-text); font: 400 22px/1.1 var(--pf-display); }
 .saga-receipt-stars.is-none { background: var(--pf-surface); border-color: var(--pf-line-strong); }
-.saga-receipt-case { margin: 0; color: var(--pf-muted); font-size: 11px; }
+.saga-receipt-case { margin: 0; color: var(--pf-muted); font-size: var(--pf-text-floor); }
 
 /* ---------- Arcs and chapters ---------- */
 .saga-arcs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 560px; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) var(--saga-gutter) calc(env(safe-area-inset-bottom) + 96px); color: var(--pf-ink); background: var(--pf-canvas); }
 .saga-covers { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
 .saga-cover { display: grid; flex: 0 0 auto; justify-items: center; gap: 4px; width: 92px; min-height: 44px; padding: 6px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
 .saga-cover img, .saga-cover .saga-silhouette { width: 64px; height: 64px; object-fit: cover; object-position: 50% 15%; border-radius: 4px; background: var(--pf-stage); }
-.saga-cover b { font: 800 11px/1.2 var(--pf-label); letter-spacing: .04em; text-align: center; text-transform: uppercase; }
+.saga-cover b { font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .04em; text-align: center; text-transform: uppercase; }
 .saga-cover[aria-pressed="true"] { background: var(--pf-surface-raised); border: 2px solid var(--pf-action); box-shadow: 2px 3px 0 var(--pf-action-deep); }
 .saga-lead { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: end; gap: 12px; padding: 12px; background: radial-gradient(ellipse at 30% 80%, var(--pf-stage-glow), var(--pf-stage) 70%); color: var(--saga-on-ink); border-radius: var(--pf-radius-small); }
 .saga-lead img, .saga-lead .saga-silhouette { width: 112px; height: 150px; object-fit: contain; object-position: 50% 100%; }
@@ -392,7 +395,7 @@
 .saga-act-nav select { min-height: 44px; padding-inline: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
 .saga-cover.is-locked b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; white-space: normal; }
 .saga-primary.saga-chapter-go, .saga-sheet-actions .saga-return { text-align: center; overflow-wrap: anywhere; }
-.saga-ledger-stars small { display: block; font: 700 11px/1.2 var(--pf-label); }
+.saga-ledger-stars small { display: block; font: 700 var(--pf-text-floor)/1.2 var(--pf-label); }
 .saga-lead h1 { margin: 0 0 4px; font: 400 24px/1.05 var(--pf-display); }
 .saga-lead p { margin: 0 0 6px; font-size: 14px; line-height: 1.35; }
 .saga-lead .saga-note { color: color-mix(in srgb, var(--saga-on-ink) 85%, transparent); }
@@ -411,6 +414,9 @@
 .saga-sheet-actions.is-docked { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px var(--saga-gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--pf-ink-panel); border-top: 3px solid var(--pf-action); }
 /* Every quiet button in a dock sits on the ink panel, so it takes the on-ink colour (the sheets' ink is for paper). */
 .saga-sheet-actions.is-docked :is(.saga-return, .saga-ghost) { color: var(--saga-on-ink); }
+/* A locked mode's entry in the dock (app/play/mode-link.tsx: the Forge before it opens) reads on ink too. */
+.saga-sheet-actions.is-docked :is(.mode-locked, .mode-locked-when) { color: var(--saga-on-ink); }
+.saga-sheet-actions .mode-locked { place-content: center; min-height: 44px; text-align: center; }
 @media (min-width: 600px) { .saga-sheet-actions.is-docked { left: 50%; right: auto; width: 560px; translate: -50% 0; } }
 @media (min-width: 1100px) { .saga-sheet-actions.is-docked { position: static; width: auto; translate: none; } }
 
@@ -428,7 +434,7 @@
   .saga-strip-facts { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.55fr) repeat(3, minmax(0, 1fr)); }
   .saga-strip-facts .is-hp dd { overflow: visible; }
   .saga-strip-facts .is-level dd { overflow: visible; white-space: normal; }
-  .saga-strip-facts .is-level small { font-size: 11px; }
+  .saga-strip-facts .is-level small { font-size: var(--pf-text-floor); }
 }
 @media (max-width: 600px) and (orientation: portrait) {
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap { overflow-y: auto; overscroll-behavior: contain; }
@@ -441,7 +447,8 @@
 /* ---------- Motion, and its still twin ---------- */
 @keyframes saga-sheet-in { from { transform: translateY(26px); opacity: .5; } }
 @keyframes saga-beat-in { from { transform: translateY(6px); opacity: 0; } }
-:is(.saga-screen, .saga-sheet, .saga-stage).is-still *, .saga-stage.is-still *::after { animation: none !important; transition: none !important; }
+/* The live bout pop-up a sheet may host (app/mat/live-bout-host.ts) keeps its own motion rules. */
+:is(.saga-screen, .saga-sheet, .saga-stage).is-still *:not(:where(.live-bout-host *)), .saga-stage.is-still *:not(:where(.live-bout-host *))::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   :is(.saga-screen, .saga-sheet, .saga-stage, .saga-arcs) *, :is(.saga-screen, .saga-sheet, .saga-stage, .saga-arcs) *::before, :is(.saga-screen, .saga-sheet, .saga-stage, .saga-arcs) *::after { animation: none !important; transition: none !important; }
   .saga-roll:active, .saga-primary:active { translate: none; }
@@ -474,7 +481,7 @@
 .saga-vs-scene { position: relative; display: grid; margin: 8px 0 0; overflow: hidden; height: 64px; background: var(--pf-manila); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
 .saga-vs-scene img, .saga-vs-scene-placeholder { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; }
 .saga-vs-scene-placeholder { background: repeating-linear-gradient(-45deg, transparent 0 10px, color-mix(in srgb, var(--pf-manila-ink) 10%, transparent) 10px 11px); }
-.saga-vs-scene figcaption { position: relative; z-index: 1; grid-area: 1 / 1; align-self: end; justify-self: start; margin: 6px; padding: 2px 6px; color: var(--pf-manila-ink); background: var(--pf-manila); border-radius: 2px; font: 800 11px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.saga-vs-scene figcaption { position: relative; z-index: 1; grid-area: 1 / 1; align-self: end; justify-self: start; margin: 6px; padding: 2px 6px; color: var(--pf-manila-ink); background: var(--pf-manila); border-radius: 2px; font: 800 var(--pf-text-floor)/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
 
 .saga-watch-loading { position: fixed; inset: auto 12px calc(var(--pf-thumb-bar-space, 0px) + 12px); z-index: 70; padding: 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: center; }
 .saga-note.is-on-ink { margin: 0; color: var(--saga-on-ink); text-align: center; }
@@ -531,7 +538,7 @@
 .saga-way-ahead { display: flex; flex-wrap: wrap; gap: 6px; }
 .saga-way-step { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 3px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 999px; }
 .saga-way-step .saga-glyph { width: 16px; height: 16px; stroke: var(--pf-ink); }
-.saga-way-step small { font: 800 10px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+.saga-way-step small { font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
 .saga-way-step + .saga-way-step::before { content: "→"; margin: 0 4px 0 -2px; color: var(--pf-muted); font-weight: 800; }
 
 /* ---------- The gamble wheel: segments are the engine's odds ---------- */
@@ -552,7 +559,7 @@
 .saga-wheel-swatch { flex: none; width: 14px; height: 14px; border: 1.5px solid var(--pf-ink); border-radius: 3px; }
 
 /* ---------- The Saga spine and the arc screen ---------- */
-.saga-cover small { color: var(--pf-muted); font: 800 11px/1 var(--pf-mono); }
+.saga-cover small { color: var(--pf-muted); font: 800 var(--pf-text-floor)/1 var(--pf-mono); }
 .saga-cover.is-locked { border-style: dashed; }
 .saga-cover.is-locked b { color: var(--pf-muted); }
 /* A locked cover's silhouette is stage-coloured, and the night stage sits on the dark paper at about 1.3:1; the strong
@@ -565,7 +572,7 @@
 .saga-lead.is-locked .saga-note { color: var(--pf-ink-soft); }
 .saga-kept { margin-top: 4px; }
 .saga-chapter-state.is-locked { color: var(--pf-muted); border-style: dashed; }
-.saga-stamp-word { display: inline-block; padding: 0 5px; color: var(--pf-action-text); border: 1.5px solid currentColor; border-radius: 2px; font: 800 10px/1.4 var(--pf-mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
+.saga-stamp-word { display: inline-block; padding: 0 5px; color: var(--pf-action-text); border: 1.5px solid currentColor; border-radius: 2px; font: 800 var(--pf-text-floor)/1.4 var(--pf-mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
 .saga-arc-pays { margin: 10px 2px 0; }
 
 /* ---------- Arc complete (S14) and the hand-off ---------- */
@@ -622,12 +629,12 @@
 .saga-card-picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .saga-card-blank { display: grid; align-content: center; gap: 6px; height: 100%; padding: 10px; text-align: center; color: var(--pf-ink); background: repeating-linear-gradient(0deg, transparent 0 17px, color-mix(in srgb, var(--pf-line) 60%, transparent) 17px 18px), var(--pf-surface); }
 .saga-card-blank b { font: 400 16px/1.1 var(--pf-display); }
-.saga-card-blank small { color: var(--pf-muted); font: 800 10px/1.2 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+.saga-card-blank small { color: var(--pf-muted); font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
 .saga-card-text { display: grid; gap: 6px; min-width: 0; }
 .saga-card-text h3 { margin: 0; font: 400 20px/1.1 var(--pf-display); overflow-wrap: anywhere; }
 .saga-card-stats { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .saga-card-stats li { display: grid; padding: 2px 6px; background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: 2px; }
-.saga-card-stats small { color: var(--pf-muted); font: 800 9px/1.2 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+.saga-card-stats small { color: var(--pf-muted); font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
 .saga-card-stats b { font: 800 13px/1.2 var(--pf-mono); }
 .saga-card-rules { margin: 0; color: var(--pf-ink); font-size: 15px; line-height: 1.45; }
 .saga-card-flavor { margin: 0; color: var(--pf-ink-soft); font-size: 13px; font-style: italic; line-height: 1.4; }
@@ -645,7 +652,7 @@
 @media (prefers-reduced-motion: no-preference) { .saga-card-row { scroll-behavior: smooth; } }
 /* The bout card's named prize and both decks, folded under one line. */
 .saga-prize-line { margin: 0; font-size: 14px; line-height: 1.4; }
-.saga-prize-line b { margin-right: 4px; color: var(--pf-brass-text); font: 800 11px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+.saga-prize-line b { margin-right: 4px; color: var(--pf-brass-text); font: 800 var(--pf-text-floor)/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
 .saga-decks { border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
 .saga-decks > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px; padding: 6px 12px; cursor: pointer; }
 .saga-decks > summary b { font: 800 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
@@ -656,7 +663,7 @@
 .saga-deck-list { display: grid; gap: 2px; max-height: 40dvh; margin: 0; padding: 0 10px 10px; overflow-y: auto; list-style: none; }
 .saga-deck-list button { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 8px; text-align: left; color: var(--pf-ink); background: none; border: 0; border-bottom: 1px dashed var(--pf-line); }
 .saga-deck-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
-.saga-deck-list i { padding: 1px 5px; color: var(--pf-manila-ink); background: var(--pf-manila); font: 700 10px/1.3 var(--pf-sans); font-style: normal; border-radius: 2px; }
+.saga-deck-list i { padding: 1px 5px; color: var(--pf-manila-ink); background: var(--pf-manila); font: 700 var(--pf-text-floor)/1.3 var(--pf-sans); font-style: normal; border-radius: 2px; }
 .saga-deck-list b { font: 800 13px/1 var(--pf-mono); }
 /* The arc screen's "Who fights": the lead's card, ability and stats, then the starter deck. */
 .saga-lead-file { border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
@@ -680,7 +687,7 @@
 /* top: below the Cast pill (top right, 60px down, 44px tall) so the note is never covered on a phone. */
 .saga-margin-note { position: absolute; top: 112px; right: 12px; z-index: 2; max-width: min(260px, 70%); padding: 6px 10px; color: var(--pf-manila-ink); background: var(--pf-manila); border-left: 4px solid var(--pf-brass); box-shadow: 2px 3px 0 rgba(0, 0, 0, .2); font: 700 12px/1.35 var(--pf-sans); transform: rotate(1deg); }
 .saga-margin-note p { margin: 0; }
-.saga-later-lead { position: absolute; top: 6px; left: 50%; translate: -50% 0; padding: 2px 6px; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border-radius: 2px; font: 800 9px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.saga-later-lead { position: absolute; top: 6px; left: 50%; translate: -50% 0; padding: 2px 6px; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border-radius: 2px; font: 800 var(--pf-text-floor)/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 
 /* The Arc Ledger (#campaigns/story/ledger, SM2-158): acts as filed sections, each arc a card of chapter rows, Gold
    Stars in brass, the best run in mono. Same paper and ink tokens in both themes. */
@@ -708,7 +715,7 @@
 .saga-ledger-text { display: grid; gap: 2px; min-width: 0; }
 .saga-ledger-text b { font: 400 16px/1.15 var(--pf-display); }
 .saga-ledger-text small { color: var(--pf-ink-soft); font-size: 12px; line-height: 1.35; }
-.saga-ledger-text small.saga-ledger-best { font-family: var(--pf-mono); font-size: 11px; }
+.saga-ledger-text small.saga-ledger-best { font-family: var(--pf-mono); font-size: var(--pf-text-floor); }
 .saga-ledger-case { color: var(--pf-brass-text); }
 
 /* Fast animations (Story menu, SM2-174): every Story duration at half length. The hop and the throw are paced in
@@ -806,7 +813,7 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock > .saga-dice { order: -1; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-roll { min-height: 44px; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-autopilot { row-gap: 2px; }
-  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-autopilot-cue { font-size: 11px; line-height: 1.2; }
+  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-autopilot-cue { font-size: var(--pf-text-floor); line-height: 1.2; }
   /* As on a short upright phone: the dice hint (the same every roll) gives its line to the Roll button. */
   .saga-dice > .saga-dice-hint:first-child { display: none; }
   /* Owner (Dec 13): while Autopilot is moving the run, the dice tray steps out of the side column, so it never scrolls
@@ -822,3 +829,13 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
 .saga-closed-actions .saga-ghost { color: var(--pf-ink); }
 /* A coming-soon case's dock button: quiet and disabled, never an ember primary. */
 .saga-ghost.saga-chapter-go.is-soon { width: 100%; min-height: 50px; opacity: .75; cursor: not-allowed; }
+/* The first board's one-time note on its counters (story-strip.tsx): on the ink strip, two quiet buttons under it. */
+.saga-first-note { display: grid; gap: 6px; margin: 0; padding: 6px 8px; color: var(--saga-on-ink); border: 1.5px dashed color-mix(in srgb, var(--saga-on-ink) 45%, transparent); border-radius: var(--pf-radius-small); font-size: 13px; line-height: 1.35; }
+.saga-first-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.saga-first-short { display: none; }
+@media (max-height: 560px) and (orientation: landscape) {
+  .saga-first-note { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: 2px; }
+  .saga-first-note .saga-first-long { display: none; }
+  .saga-first-note .saga-first-short { display: inline; }
+  .saga-first-actions { flex-wrap: nowrap; gap: 6px; }
+}

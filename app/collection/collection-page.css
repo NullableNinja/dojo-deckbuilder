@@ -133,10 +133,10 @@
 /* The Collection as one folder (docs/design/pages/pages-plan.md, M10): the Pack Counter's tab first, and how Merit is
    earned one tap from the page head (it turns to the Dojo Record and unfolds there). */
 @layer components {
-  .collection-earn-link { justify-self: start; min-height: 44px; padding: 0; font: 700 14px/1.2 var(--pf-sans); white-space: nowrap; }
+  /* The link is an inline-flex text link: its words are separate flex items, so the space at a span's edge collapses
+     ("HowMeritis earned", mobile re-score #9). A column gap spaces them; on phones the long words leave the flow. */
+  .collection-earn-link { justify-self: start; min-width: 44px; min-height: 44px; column-gap: .25em; padding: 0; font: 700 14px/1.2 var(--pf-sans); white-space: nowrap; }
   .collection-earn-link:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-  /* The page head's links: how Merit is earned, and (for a player whose cards were renamed) the quiet way back to the list. */
-  .collection-head-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; }
   details.collection-earn { scroll-margin-top: 96px; }
   details.collection-earn > summary { display: grid; gap: 2px; min-height: 44px; cursor: pointer; list-style: none; }
   details.collection-earn > summary::-webkit-details-marker { display: none; }
@@ -151,10 +151,11 @@
    their own (data-pager-ignore), so each tab stays short; the Dojo Record's ring and wallet sit compactly. */
 @layer responsive {
   @media (max-width: 520px) {
-    .collection-heading .collection-head-links { flex-basis: 100%; }
-    /* The two links share one row down to 360px (they did while production ranked base above components). */
-    .collection-heading .collection-head-links { gap: 0 14px; }
+    /* G1: "Merit ›" rides the score row, down to 360px, so the page head is one 44px row. */
+    .collection-heading { flex-wrap: nowrap; align-items: center; gap: 8px; }
+    .collection-heading > span { letter-spacing: .04em; }
     .collection-heading .collection-earn-link { font-size: 13px; }
+    .collection-earn-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .collection-hero { gap: 10px 12px; padding: 14px 12px; box-shadow: 4px 5px 0 var(--pf-brass); }
     .collection-ring { transform: scale(.6); margin: -26px -52px -26px -26px; }
     .collection-wallet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; }
@@ -196,23 +197,25 @@
   @media (prefers-reduced-motion: reduce) { .collection-more > summary::after { transition: none; } }
 }
 
-/* Phones under 560px (W2-25, docs/design/design-study-2026-12.md): the six Collection tabs never fit one row, and the
-   folder strip hid Wardrobe and Series behind ‹ › steps. Here they wrap into a 3 x 2 grid of chips, so every tab is in
-   sight and one tap away; it is the same tablist (arrow keys, aria-selected), so nothing changes for a keyboard or a
-   screen reader. The strip stays sticky; its height (two 44px rows) feeds the panel's scroll margin. Unlayered, like
-   the rule above, to beat the shared sticky strip in app/ui/globals.css. */
+/* Phones under 560px: the six Collection tabs are one row of 44px chips that scrolls sideways on its own (G1, after
+   W2-25's 3 x 2 grid cost a second row above the Pack Counter). The trailing edge fades where more tabs wait, the ‹ ›
+   steps step aside, and the shared PageTabs keeps the open tab in view; it is the same tablist (arrow keys,
+   aria-selected), so nothing changes for a keyboard or a screen reader. The strip stays sticky; its height (one 44px
+   row and its padding) feeds the panel's scroll margin. Unlayered, like the rule above, to beat the shared sticky
+   strip in app/ui/globals.css. */
 @media (max-width: 559px) {
-  .page-tabs-shell.is-sticky.collection-folder { --pf-strip-height: 104px; }
-  .page-tabs-shell.is-sticky.collection-folder > .page-tabs-bar { grid-template-columns: minmax(0, 1fr); padding: 6px 0 8px; }
+  .page-tabs-shell.is-sticky.collection-folder { --pf-strip-height: 56px; }
+  .page-tabs-shell.is-sticky.collection-folder > .page-tabs-bar { grid-template-columns: minmax(0, 1fr); padding: 6px 0; }
   .page-tabs-shell.is-sticky.collection-folder > .page-tabs-bar > .page-tabs-pager { display: none; }
   .page-tabs-shell.is-sticky.collection-folder > .page-tabs-bar > .page-tabs,
   .page-tabs-shell.is-sticky.collection-folder > .page-tabs-bar:has(> .page-tabs-pager) > .page-tabs {
-    grid-column: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow: visible; padding: 0; scroll-snap-type: none; -webkit-mask-image: none; mask-image: none;
+    grid-column: 1; display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding: 0 26px 0 0; scroll-padding-inline-end: 26px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
   }
   .page-tabs-shell.is-sticky.collection-folder > .page-tabs-bar > .page-tabs button {
-    min-height: 44px; justify-items: center; padding: 4px 6px; text-align: center; color: var(--pf-ink-soft); background: var(--pf-surface);
-    border: 1.5px solid var(--pf-line-strong); border-radius: 6px; scroll-snap-align: none;
+    flex: 0 0 auto; min-height: 44px; justify-items: center; padding: 4px 14px; text-align: center; color: var(--pf-ink-soft); background: var(--pf-surface);
+    border: 1.5px solid var(--pf-line-strong); border-radius: 6px;
   }
-  .page-tabs-shell.is-sticky.collection-folder > .page-tabs-bar > .page-tabs button.is-on { color: var(--pf-ink); background: var(--pf-surface-raised); border-color: var(--pf-blue); box-shadow: inset 0 -4px 0 var(--pf-blue), 2px 3px 0 var(--pf-line-strong); }
+  .page-tabs-shell.is-sticky.collection-folder > .page-tabs-bar > .page-tabs button.is-on { color: var(--pf-ink); background: var(--pf-surface-raised); border-color: var(--pf-blue); box-shadow: inset 0 -4px 0 var(--pf-blue); }
   .page-tabs-shell.is-sticky.collection-folder > .page-tabs-bar > .page-tabs button b { font-size: 14px; }
 }
