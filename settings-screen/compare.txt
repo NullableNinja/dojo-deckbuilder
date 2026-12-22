@@ -1,0 +1,53 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/before shots/after
+
+✗ settings-look-new-phone-360-dark.png: size 720x1604 -> 720x1600
+✗ settings-look-new-phone-360-light.png: size 720x1604 -> 720x1600
+✗ settings-look-new-phone-390-dark.png: size 780x1692 -> 780x1688
+✗ settings-look-new-phone-390-light.png: size 780x1692 -> 780x1688
+✗ settings-look-new-phone-412-dark.png: size 824x1834 -> 824x1830
+✗ settings-look-new-phone-412-light.png: size 824x1834 -> 824x1830
+✗ settings-look-veteran-phone-360-dark.png: size 720x1604 -> 720x1600
+✗ settings-look-veteran-phone-360-light.png: size 720x1604 -> 720x1600
+✗ settings-look-veteran-phone-390-dark.png: size 780x1692 -> 780x1688
+✗ settings-look-veteran-phone-390-light.png: size 780x1692 -> 780x1688
+✗ settings-look-veteran-phone-412-dark.png: size 824x1834 -> 824x1830
+✗ settings-look-veteran-phone-412-light.png: size 824x1834 -> 824x1830
+✗ settings-play-new-phone-360-dark.png: size 720x2708 -> 720x1600
+✗ settings-play-new-phone-360-light.png: size 720x2708 -> 720x1600
+✗ settings-play-new-phone-390-dark.png: size 780x2708 -> 780x1688
+✗ settings-play-new-phone-390-light.png: size 780x2708 -> 780x1688
+✗ settings-play-new-phone-412-dark.png: size 824x2708 -> 824x1830
+✗ settings-play-new-phone-412-light.png: size 824x2708 -> 824x1830
+✗ settings-play-veteran-phone-360-dark.png: size 720x2708 -> 720x1600
+✗ settings-play-veteran-phone-360-light.png: size 720x2708 -> 720x1600
+✗ settings-play-veteran-phone-390-dark.png: size 780x2708 -> 780x1688
+✗ settings-play-veteran-phone-390-light.png: size 780x2708 -> 780x1688
+✗ settings-play-veteran-phone-412-dark.png: size 824x2708 -> 824x1830
+✗ settings-play-veteran-phone-412-light.png: size 824x2708 -> 824x1830
+✗ settings-save-new-phone-360-dark.png: size 720x2446 -> 720x1600
+✗ settings-save-new-phone-360-light.png: size 720x2446 -> 720x1600
+✗ settings-save-new-phone-390-dark.png: size 780x2408 -> 780x1688
+✗ settings-save-new-phone-390-light.png: size 780x2408 -> 780x1688
+✗ settings-save-new-phone-412-dark.png: size 824x2370 -> 824x1830
+✗ settings-save-new-phone-412-light.png: size 824x2370 -> 824x1830
+✗ settings-save-veteran-phone-360-dark.png: size 720x2446 -> 720x1600
+✗ settings-save-veteran-phone-360-light.png: size 720x2446 -> 720x1600
+✗ settings-save-veteran-phone-390-dark.png: size 780x2408 -> 780x1688
+✗ settings-save-veteran-phone-390-light.png: size 780x2408 -> 780x1688
+✗ settings-save-veteran-phone-412-dark.png: size 824x2370 -> 824x1830
+✗ settings-save-veteran-phone-412-light.png: size 824x2370 -> 824x1830
+✗ settings-you-new-phone-360-dark.png: size 720x2274 -> 720x1600
+✗ settings-you-new-phone-360-light.png: size 720x2274 -> 720x1600
+✗ settings-you-new-phone-390-dark.png: size 780x2240 -> 780x1688
+✗ settings-you-new-phone-390-light.png: size 780x2240 -> 780x1688
+✗ settings-you-new-phone-412-dark.png: size 824x2240 -> 824x1830
+✗ settings-you-new-phone-412-light.png: size 824x2240 -> 824x1830
+✗ settings-you-veteran-phone-360-dark.png: size 720x2274 -> 720x1600
+✗ settings-you-veteran-phone-360-light.png: size 720x2274 -> 720x1600
+✗ settings-you-veteran-phone-390-dark.png: size 780x2240 -> 780x1688
+✗ settings-you-veteran-phone-390-light.png: size 780x2240 -> 780x1688
+✗ settings-you-veteran-phone-412-dark.png: size 824x2240 -> 824x1830
+✗ settings-you-veteran-phone-412-light.png: size 824x2240 -> 824x1830
+48 identical, 48 different; diff images in /home/user/w21a/shots/after-diff
