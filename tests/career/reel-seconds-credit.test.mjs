@@ -1,67 +1,89 @@
-// A watched Ladder reel's level credit is keyed to its seconds on screen (lead, Dec 18; docs/decisions/reel-pacing-credit.md,
-// option B). A reel filed with its beats counts in full when it was on screen for its beats at 1x
-// (earnRules.clearance.referenceBeatSeconds a beat), so a whole 1x reel counts in full at any length and 2x or a faster
-// pacing counts its share. A reel filed without its beats keeps the fixed 30 s rule (referenceReelSeconds).
+// A watched Ladder reel's level credit follows the time it played (lead, Dec 22: "an hour watched levels you as fast as
+// an hour played", whatever the reel's length). Each reel counts min(1, k x its watched seconds / its 1x seconds), with
+// k per way of watching (earnRules.clearance.watchedReelShare: the stop's reel, the auto-continue chain), calibrated over
+// seeded reels and each way's real time between reels (scripts/measure/auto-pacing-measure.mjs), so an hour of either
+// at 1x counts within 5% under an hour of the Ladder by hand, and 2x or 4x counts less.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { economy } from "../../app/career/career.ts";
 import { timesheetReceipt } from "../../engine/economy/timesheet.mjs";
-import { ladderFiling } from "../../app/ladder/ladder-merit-stamp.ts";
+import { ladderFiling, watchPace } from "../../app/ladder/ladder-merit-stamp.ts";
 import { reelWatch } from "../../app/ladder/ladder-reel-watch.ts";
+import { reelPlannedSeconds } from "../../app/mat/reel-timing.ts";
+import { sessionYield, watchedReelShareFor } from "../../scripts/measure/auto-pacing-measure.mjs";
+import { ladderReelSeconds, reelSpread } from "../../scripts/measure/ladder-reels.mjs";
 
-const REFERENCE = economy.packs.earnRules.clearance.referenceReelSeconds;
+const SHARES = economy.packs.earnRules.clearance.watchedReelShare;
 const fresh = () => economy.newCareer({ profileId: "reel", createdAt: "2026-12-01T00:00:00Z", rngSeed: 4 });
 const bout = (won) => ({ matchId: `reel-${won}`, mode: "quick-duel", table: "auto-battle", result: won ? "win" : "loss", rounds: 7, difficulty: "certified", promotions: 0, opponents: 1, event: "field-test", day: "2026-12-18", at: null });
-const counted = (receipt) => economy.applyMatchResult(fresh(), receipt).payroll.counted;
-const reel = (won, options) => counted(timesheetReceipt(bout(won), "ladder-watched", options));
+const payroll = (won, source, options) => economy.applyMatchResult(fresh(), timesheetReceipt(bout(won), source, options)).payroll;
+const WAYS = [["ladder-watched", "the stop's reel"], ["ladder-chain-watched", "the auto-continue chain"]];
 
-test("without its beats, a 1x reel of 30 s files today's credit and a 10 s reel a third (the fallback)", () => {
-  assert.equal(REFERENCE, 30);
-  for (const won of [true, false]) {
-    const today = reel(won, {});
-    assert.ok(today > 0);
-    assert.equal(reel(won, { watchedSeconds: 30 }), today, "30 s: today's credit");
-    assert.equal(reel(won, { watchedSeconds: 10 }), Math.round(today / 3), "10 s: a third");
-    assert.equal(reel(won, { watchedSeconds: 90 }), today, "longer than the reference: never more than in full");
-    assert.equal(reel(won, { watchedSeconds: 15, speed: 2 }), reel(won, { speed: 2 }), "today's 2x reel (15 s) files what the 2x label filed");
+test("a reel counts k times the share of its 1x length it played, never more than in full; faster counts less", () => {
+  for (const source of ["ladder-watched", "auto-continue-watched"]) {
+    const k = SHARES[source];
+    assert.ok(k > 0 && k <= 1, `${source}: ${k}`);
+    for (const won of [true, false]) {
+      const { merit } = payroll(won, source, { watchedSeconds: 20, reelSeconds: 20 });
+      const counted = (watchedSeconds, reelSeconds) => payroll(won, source, { watchedSeconds, reelSeconds }).counted;
+      assert.equal(counted(20, 20), Math.round(merit * k), `${source}: a whole 1x reel counts k`);
+      assert.equal(counted(10, 20), Math.round(merit * k / 2), `${source}: at 2x, half that`);
+      assert.equal(counted(40, 10), merit, `${source}: never more than in full`);
+      assert.equal(counted(12, 12), counted(30, 30), `${source}: a short reel and a long one, both whole at 1x, count the same`);
+    }
   }
+  // Without both seconds, the speed rule.
+  assert.equal(payroll(true, "ladder-watched", { speed: 2 }).counted, payroll(true, "ladder-watched", { speed: 2, reelBeats: 12 }).counted);
 });
 
-test("the reel measures its seconds on screen, and the Ladder files them with a watched reel only", () => {
+test("the payroll says a watched reel counted by its time", () => {
+  const { lines } = payroll(true, "ladder-watched", { watchedSeconds: 10, reelSeconds: 20 });
+  const line = lines.find((entry) => entry.id === "watched-time");
+  assert.equal(line.share, Math.round(100 * SHARES["ladder-watched"] / 2) / 100);
+  assert.equal(line.merit, 0);
+});
+
+test("each way files its own watched source with the reel's 1x seconds, and its pace for the run's commendation", () => {
+  const seen = { watched: true, speed: 2, seconds: 9, planned: 18, beats: 14 };
+  assert.deepEqual(ladderFiling(seen), { source: "ladder-watched", speed: 2, watchedSeconds: 9, reelSeconds: 18, reelBeats: 14 });
+  assert.equal(ladderFiling(seen, "auto-continue").source, "auto-continue-watched");
+  assert.deepEqual(ladderFiling({ ...seen, watched: false }, "auto-continue"), { source: "auto-continue", speed: 1 });
+  assert.equal(watchPace(seen), 0.5);
+  assert.equal(watchPace({ ...seen, seconds: 30 }), 1, "never above 1");
+  assert.equal(timesheetReceipt(bout(true), "ladder-watched", { watchedSeconds: 9.04, reelSeconds: 18.06 }).timesheet.reelSeconds, 18.1);
   let clock = 1000;
   const watch = reelWatch(() => clock);
   watch.start();
   clock += 10_000;
+  watch.played(8.5);
   watch.finish();
-  clock += 5_000;
-  assert.equal(watch.seconds(), 10, "start to last beat; time after it does not count");
-  assert.deepEqual(ladderFiling({ watched: true, speed: 1, seconds: 10 }), { source: "ladder-watched", speed: 1, watchedSeconds: 10 });
-  assert.deepEqual(ladderFiling({ watched: false, speed: 1, seconds: 10 }), { source: "ladder-auto", speed: 1 });
-  assert.equal(timesheetReceipt(bout(true), "ladder-watched", { watchedSeconds: 10.04 }).timesheet.watchedSeconds, 10);
+  assert.equal(watch.seconds(), 8.5, "the seconds the reel reports it played, not the wall clock");
 });
 
-const PER_BEAT = economy.packs.earnRules.clearance.referenceBeatSeconds;
+test("the run's commendation counts its watched bouts by their pace, with the same factor as their reels", () => {
+  const run = (watchedPace, timesheetSource = "ladder-auto") => economy.applyFieldTestRun(fresh(), { runId: `r-${watchedPace}-${timesheetSource}`, floorsCleared: 4, passed: false, foughtShare: 0, watchedShare: 1, watchedPace, timesheetSource }).payroll;
+  const whole = run(1);
+  const half = run(0.5);
+  assert.equal(whole.merit, half.merit, "the same Merit paid");
+  assert.equal(whole.counted, Math.round(whole.merit * SHARES["ladder-watched"]));
+  assert.ok(half.counted < whole.counted);
+  assert.equal(run(1, "auto-continue").counted, Math.round(whole.merit * SHARES["auto-continue-watched"]), "the chain's factor for a run on orders");
+});
 
-test("with its beats, a whole 1x reel counts in full at any length; 2x or a faster pacing counts its share", () => {
-  assert.equal(PER_BEAT, 0.96);
-  for (const won of [true, false]) {
-    const full = reel(won, {});
-    for (const beats of [6, 12, 31, 60]) {
-      const oneX = beats * PER_BEAT;
-      assert.equal(reel(won, { watchedSeconds: oneX, reelBeats: beats }), full, `${beats} beats at 1x: in full`);
-      assert.equal(reel(won, { watchedSeconds: oneX / 2, speed: 2, reelBeats: beats }), Math.round(full / 2), `${beats} beats at 2x: half`);
-      assert.equal(reel(won, { watchedSeconds: oneX * 2, reelBeats: beats }), full, `${beats} beats watched slowly: never more than in full`);
-    }
-    // A short reel no longer loses credit to the 30 s reference: 12 beats at 1x is ~11.5 s, which the fallback counts at ~38%.
-    assert.ok(reel(won, { watchedSeconds: 12 * PER_BEAT, reelBeats: 12 }) > reel(won, { watchedSeconds: 12 * PER_BEAT }));
+test("the seeded reels spread like real reels, timed as the reel times itself", () => {
+  const spread = reelSpread();
+  assert.equal(spread.n, ladderReelSeconds().length);
+  assert.ok(spread.p10 < spread.median && spread.median < spread.p90 && spread.p90 > spread.p10 * 2, JSON.stringify(spread));
+  assert.ok(reelPlannedSeconds([], [20, 20]) > 0, "a reel's face-off counts");
+});
+
+test("an hour of either way at 1x counts within 5% under an hour of the Ladder by hand; 2x and 4x count less; data = calibration", () => {
+  const hand = sessionYield(economy, "ladder-hand").counted;
+  for (const [way, label] of WAYS) {
+    const source = way === "ladder-watched" ? "ladder-watched" : "auto-continue-watched";
+    assert.equal(SHARES[source], watchedReelShareFor(economy, way), `${label}: the data is the measure's calibration`);
+    const [one, two, four] = [1, 2, 4].map((speed) => sessionYield(economy, way, { speed }).counted);
+    assert.ok(one <= hand && one >= hand * 0.95, `${label}: ${one} an hour at 1x against ${hand} by hand`);
+    assert.ok(two < one && four < two, `${label}: 2x ${two} and 4x ${four} under 1x ${one}`);
   }
-});
-
-test("the reel's beats are filed with a watched reel, and only with a watched one", () => {
-  assert.deepEqual(ladderFiling({ watched: true, speed: 2, seconds: 6, beats: 12 }), { source: "ladder-watched", speed: 2, watchedSeconds: 6, reelBeats: 12 });
-  assert.deepEqual(ladderFiling({ watched: false, speed: 2, seconds: 6, beats: 12 }), { source: "ladder-auto", speed: 1 });
-  assert.deepEqual(ladderFiling({ watched: false, speed: 1, beats: 12 }, "auto-continue"), { source: "auto-continue", speed: 1 }, "a bout on orders not watched stays auto-continue");
-  const tagged = timesheetReceipt(bout(true), "ladder-watched", { watchedSeconds: 6, reelBeats: 12 }).timesheet;
-  assert.deepEqual(tagged, { source: "ladder-watched", watchedSeconds: 6, reelBeats: 12 });
-  assert.equal(timesheetReceipt(bout(true), "ladder-watched", { reelBeats: 0 }).timesheet.reelBeats, undefined, "no beats, no tag");
 });
