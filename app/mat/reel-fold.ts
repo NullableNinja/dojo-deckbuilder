@@ -17,9 +17,16 @@ function foldable(beat: ReelBeat, hpBefore: readonly number[]): beat is Folded {
   return beat.kind === "status" && sameHp(beat.hp, hpBefore);
 }
 
-/** Where a folded beat rides: the strike in its round nearest it in the log, else the next strike, else the closing beat. */
-function hostFor(folded: Folded, hosts: Host[]): Host {
-  const strikes = hosts.filter((host): host is Extract<Host, { kind: "attack" }> => host.kind === "attack");
+/** Event indices a note never rides across (a reel's pause, as the Ladder's Finish it offer): which side `at` is on. */
+const sideOf = (at: number, barriers: readonly number[]) => barriers.filter((barrier) => at > barrier).length;
+
+/**
+ * Where a folded beat rides: the strike in its round nearest it in the log, else the next strike, else the closing beat;
+ * never a strike across a barrier from it, so a pause never shows a moment from after it.
+ */
+function hostFor(folded: Folded, hosts: Host[], barriers: readonly number[]): Host {
+  const side = sideOf(folded.at, barriers);
+  const strikes = hosts.filter((host): host is Extract<Host, { kind: "attack" }> => host.kind === "attack" && sideOf(host.at, barriers) === side);
   const inRound = strikes.filter((strike) => strike.round === folded.round);
   const distance = (strike: { at: number }) => Math.abs(strike.at - folded.at);
   const nearest = inRound.sort((a, b) => distance(a) - distance(b) || a.at - b.at)[0];
@@ -27,7 +34,7 @@ function hostFor(folded: Folded, hosts: Host[]): Host {
 }
 
 /** The reel with its bookkeeping folded into strikes: each host beat carries `folded`, in the order they happened. */
-export function foldReelBeats(beats: ReelBeat[], start: readonly [number, number]): ReelBeat[] {
+export function foldReelBeats(beats: ReelBeat[], start: readonly [number, number], barriers: readonly number[] = []): ReelBeat[] {
   const kept: ReelBeat[] = [];
   const folded: Folded[] = [];
   let hp: readonly number[] = start;
@@ -40,13 +47,23 @@ export function foldReelBeats(beats: ReelBeat[], start: readonly [number, number
   if (!hosts.length) return beats;
   const riders = new Map<Host, Folded[]>();
   for (const beat of folded) {
-    const host = hostFor(beat, hosts);
+    const host = hostFor(beat, hosts, barriers);
     riders.set(host, [...(riders.get(host) ?? []), beat]);
   }
   return kept.map((beat) => {
-    const riding = riders.get(beat as Host);
-    return riding ? { ...beat, folded: riding.sort((a, b) => a.at - b.at) } : beat;
+    const riding = riders.get(beat as Host)?.sort((a, b) => a.at - b.at);
+    if (!riding) return beat;
+    // The status strip agrees with the chips: it shows the bout as of the latest moment on this beat.
+    const latest = [beat, ...riding].reduce((last, next) => ("at" in next && (!("at" in last) || next.at > last.at) ? next : last));
+    return { ...beat, folded: riding, ...(latest.status && { status: latest.status }) };
   });
+}
+
+/** A beat's notes for one fighter, Belt promotions first (never counted into "+N"): their words and whether each is a Belt. */
+export function notesFor(beat: ReelBeat | null, side: 0 | 1): { words: string; belt: boolean }[] {
+  const riders = (beat?.folded ?? []).filter((rider): rider is Folded => (rider.kind === "status" || rider.kind === "promotion") && rider.player === side);
+  return [...riders.filter((rider) => rider.kind === "promotion"), ...riders.filter((rider) => rider.kind !== "promotion")]
+    .map((rider) => ({ words: noteWords(rider), belt: rider.kind === "promotion" }));
 }
 
 /** A folded beat as a chip's few words: "+Rush Order", "Barrier −1", "Gold Belt". */

@@ -77,8 +77,9 @@ function fileEffect(effects: Map<string, ArenaEntry>, event: ReelEvent, moment: 
 
 /** The beats of a finished bout, or of a stretch of one (`ongoing`: it ends on a break, not a finish). `start` is both
  *  fighters' HP before the first event. `fold` (the default) rides each status and promotion on its strike
- *  (app/mat/reel-fold.ts); a review that shows every moment as its own beat (Instant Replay) turns it off. */
-export function reelBeats({ events, snapshots, start, winner, reason, ongoing = false, startArena, includeBlocked = false, fold = true }: { events: ReelEvent[]; snapshots: HpSnapshot[]; start: [number, number]; winner: number | null; reason: string; ongoing?: boolean; startArena?: ReelArena; includeBlocked?: boolean; fold?: boolean }): ReelBeat[] {
+ *  (app/mat/reel-fold.ts), never across `fold.barriers` (event indices a reel pauses at); a review that shows every moment
+ *  as its own beat (Instant Replay) turns it off. */
+export function reelBeats({ events, snapshots, start, winner, reason, ongoing = false, startArena, includeBlocked = false, fold = true }: { events: ReelEvent[]; snapshots: HpSnapshot[]; start: [number, number]; winner: number | null; reason: string; ongoing?: boolean; startArena?: ReelArena; includeBlocked?: boolean; fold?: boolean | { barriers: number[] } }): ReelBeat[] {
   const snapshotAfter = (index: number) => snapshots.find((snapshot) => snapshot.events > index) ?? snapshots.at(-1);
   const hpAfter = (index: number): [number, number] => snapshotAfter(index)?.hp ?? start;
   const effects = ([0, 1] as const).map((side) => new Map(startArena?.[side]?.effects.map((entry) => [entry.name ?? entry.id, entry])));
@@ -109,7 +110,7 @@ export function reelBeats({ events, snapshots, start, winner, reason, ongoing = 
   const lastStatus = snapshots.at(-1)?.status;
   const closing: ReelBeatCore = ongoing ? { kind: "break", round, hp: last } : { kind: "finish", round, winner: winner === null ? null : seat(winner), reason, hp: last };
   beats.push(withStatus(closing, lastStatus));
-  return fold ? foldReelBeats(beats, start) : beats;
+  return fold ? foldReelBeats(beats, start, fold === true ? [] : fold.barriers) : beats;
 }
 
 // ---------- Telling a beat: each fighter's pose and the caption (the modal reel and the live pop-up share them) ----------

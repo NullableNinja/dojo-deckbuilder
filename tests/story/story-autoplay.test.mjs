@@ -96,8 +96,13 @@ test("the preferences: off by default, Auto-steer needs Auto-roll, one settings 
   assert.equal(readSagaPrefs().speeds.elite, 4);
   const prefs = readSagaPrefs();
   assert.equal(withSpeed(prefs, "nonsense", 4), prefs, "an unknown bout kind changes nothing");
-  data.set(SAGA_PREFS_KEY, JSON.stringify({ speeds: { fight: 3, boss: 0 } }));
+  data.set(SAGA_PREFS_KEY, JSON.stringify({ version: 2, speeds: { fight: 3, boss: 0 } }));
   assert.deepEqual(readSagaPrefs().speeds, { ...DEFAULT_SPEEDS, boss: 0 });
+  // A record from before every reel opened at 1x forgets its speeds once, and keeps the rest.
+  data.set(SAGA_PREFS_KEY, JSON.stringify({ autoRoll: true, autoSteer: false, fast: true, speeds: { fight: 2, boss: 4 } }));
+  assert.deepEqual(readSagaPrefs(), { autoRoll: true, autoSteer: false, fast: true, speeds: DEFAULT_SPEEDS });
+  writeSagaPrefs(withSpeed(readSagaPrefs(), "fight", 2));
+  assert.equal(readSagaPrefs().speeds.fight, 2, "a speed chosen after the reset is remembered");
   assert.equal(recordSpec(SAGA_PREFS_KEY.split(":")[1])?.policy, "setting");
   assert.equal(paced(260, true), 130);
   assert.equal(paced(260, false), 260);

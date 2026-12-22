@@ -44,7 +44,9 @@
 /* What rode in on a beat (a status, a Belt; app/mat/reel-fold.ts): small paper chips on the floor under the fighter. */
 .reel-fighter { position: relative; }
 .reel-notes { position: absolute; inset: auto 0 6px; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; pointer-events: none; }
-.reel-notes i { padding: 1px 6px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 3px; font: 800 11px/1.4 var(--pf-label); font-style: normal; letter-spacing: .02em; white-space: nowrap; box-shadow: 1px 2px 0 var(--pf-line-strong); }
+.reel-notes i { padding: 1px 6px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 3px; font: 800 12px/1.4 var(--pf-label); font-style: normal; letter-spacing: .02em; white-space: nowrap; box-shadow: 1px 2px 0 var(--pf-line-strong); }
+/* A Belt promotion is certification: brass, like the mat's Belt pop. */
+.reel-notes i.is-belt { color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border-color: var(--pf-brass); box-shadow: 1px 2px 0 var(--pf-brass-text); }
 .bout-reel:not(.is-still) .reel-notes i { animation: reel-talk .25s ease-out both; }
 .reel-standee-status { position: absolute; inset: 5% 2px 18px; z-index: 1; max-width: 230px; margin-inline: auto; pointer-events: none; }
 

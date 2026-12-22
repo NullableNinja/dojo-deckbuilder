@@ -21,7 +21,16 @@ function prefsFrom(stored: any): SagaPrefs | null {
   return { autoRoll: stored.autoRoll === true, autoSteer: stored.autoSteer === true, fast: stored.fast === true, speeds };
 }
 
-const prefsRecord = defineRecord<SagaPrefs>({ label: "Story Mode setting", key: SAGA_PREFS_KEY, version: 1, parse: prefsFrom, empty: () => ({ ...DEFAULT_SAGA_PREFS }) });
+/** Version 2 (Dec 22): every bout opens at 1×, so a record from before forgets its remembered speeds once. */
+const PREFS_VERSION = 2;
+const speedsKept = (stored: unknown) => {
+  const record = stored && typeof stored === "object" ? stored as Record<string, unknown> : null;
+  return record && record.version !== PREFS_VERSION ? { ...record, speeds: undefined } : stored;
+};
+const prefsRecord = defineRecord<SagaPrefs>({
+  label: "Story Mode setting", key: SAGA_PREFS_KEY, version: PREFS_VERSION, parse: prefsFrom, empty: () => ({ ...DEFAULT_SAGA_PREFS }),
+  migrate: speedsKept, serialize: (prefs) => JSON.stringify({ ...prefs, version: PREFS_VERSION }),
+});
 
 /** The stored preferences; anything unreadable is the defaults. */
 export const readSagaPrefs = (): SagaPrefs => prefsRecord.read();

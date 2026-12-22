@@ -5,7 +5,7 @@
 
 /** The beat freezes on contact this long before the target recoils (kept with reduced motion: it is a pause). */
 export const HIT_STOP_MS = 70;
-/** A heavy hit shakes the stage for two frames, this far; never with reduced motion. */
+/** A heavy hit (a quarter of full HP or more) shakes the stage for two frames, this far; never with reduced motion or at 4x. */
 export const SHAKE_MS = 66;
 export const SHAKE_PX = 4;
 /** The K.O.: the finishing strike plays this much slower, and the "K.O.!" word holds this long before the stamp. */
@@ -13,11 +13,14 @@ export const KO_SLOW = 1.6;
 export const KO_HOLD_MS = 1200;
 export const KO_WORD = "K.O.!";
 
-/** Tiers by share of full HP, biggest first: the damage number's scale, and whether the hit is heavy (shake, longer beat). */
+/** Tiers by share of full HP, biggest first: the damage number's scale, whether the hit is heavy (the shake), and how much
+ * longer its beat holds. Close tiers below heavy, so a -3, a -4 and a -5 on a 30 HP fighter each read differently. */
 const TIERS = [
-  { share: 0.25, scale: 1.7, heavy: true, extraMs: 500 },
-  { share: 0.15, scale: 1.4, heavy: true, extraMs: 300 },
-  { share: 0.08, scale: 1.15, heavy: false, extraMs: 120 },
+  { share: 0.25, scale: 1.75, heavy: true, extraMs: 500 },
+  { share: 0.18, scale: 1.56, heavy: false, extraMs: 300 },
+  { share: 0.14, scale: 1.42, heavy: false, extraMs: 200 },
+  { share: 0.11, scale: 1.28, heavy: false, extraMs: 140 },
+  { share: 0.08, scale: 1.15, heavy: false, extraMs: 80 },
   { share: 0, scale: 1, heavy: false, extraMs: 0 },
 ] as const;
 

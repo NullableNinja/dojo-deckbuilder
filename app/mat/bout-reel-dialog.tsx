@@ -105,7 +105,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const previousHp = index > 0 ? beats[index - 1].hp : start;
   const hp = beat && (impact || beat.kind !== "attack") ? beat.hp : previousHp;
   const poses = posesFor(beat, impact, hp, fighters);
-  const { knockout, koHeld, stamped, scale } = useKnockoutHold(finished ? beat : null, playbackScale(speeds, rate, fast));
+  const { knockout, stamped, scale, cutHold } = useKnockoutHold(finished ? beat : null, playbackScale(speeds, rate, fast));
 
   useEffect(() => {
     if (inline) return;
@@ -142,7 +142,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const bigMoment = onTakeOver && !finished && index >= 0 ? (hp[0] <= fighters[0].maxHp * 0.3 ? "yours" : hp[1] <= fighters[1].maxHp * 0.25 ? "theirs" : null) : null;
   /** The event index of the beat on screen (the opening face-off is before the first). */
   const takeOverAt = () => onTakeOver?.(beat && "at" in beat ? beat.at : -1);
-  const skip = () => { if (index < last) onSkip?.((last - Math.max(index, 0)) / Math.max(1, beats.length)); setImpact(false); setIndex(last); };
+  const skip = () => { if (index < last) onSkip?.((last - Math.max(index, 0)) / Math.max(1, beats.length)); cutHold(); setImpact(false); setIndex(last); };
   const stepOn = () => { setImpact(false); setIndex((now) => Math.min(last, now + 1)); };
   // At 2× and 4× a screen reader hears one line a round, not every beat (SM2-193).
   const perRound = speeds && rate >= 2;
@@ -176,7 +176,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       {onDismiss && <button type="button" className="bout-reel__close" aria-label={dismissLabel} onClick={onDismiss}><span aria-hidden="true">✕</span></button>}
     </header>
     <BoutReel fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} beatKey={index} lines={talk}
-      stamp={stamped && beat?.kind === "finish" ? stamp ?? (beat.winner === 0 ? "Won" : "Lost") : null} ko={knockout && !koHeld ? KO_WORD : null}>
+      stamp={stamped && beat?.kind === "finish" ? stamp ?? (beat.winner === 0 ? "Won" : "Lost") : null} ko={knockout ? KO_WORD : null} calm={scale <= 0.25}>
       {called && called.length > 0 && <div className="reel-calls" key={`calls-${index}`} aria-hidden="true">{called.map((line) => <p key={line.id} className={`reel-call reel-call--${line.voice}`}>
         <img src={AVATAR_IMAGES[ANNOUNCERS[line.voice].avatar as AvatarKey]} alt="" /><span><b>{ANNOUNCERS[line.voice].name}</b>{line.text}</span>
       </p>)}</div>}
@@ -210,12 +210,15 @@ function holdMs(beats: ReelBeat[], index: number, fighters: [Fighter, Fighter], 
 function useKnockoutHold(finish: ReelBeat | null, scale: number) {
   const knockout = finish?.kind === "finish" && (finish.reason === "knockout" || finish.reason === "simultaneous-knockout");
   const [koHeld, setKoHeld] = useState(false);
+  // Skip to the end goes straight to the stamp; a reel taken back from its finish holds the K.O. again next time.
+  const [cut, setCut] = useState(false);
   useEffect(() => {
-    if (!knockout) return;
+    if (!knockout) { setKoHeld(false); setCut(false); return; }
     const timer = window.setTimeout(() => setKoHeld(true), KO_HOLD_MS * scale);
     return () => window.clearTimeout(timer);
   }, [knockout]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { knockout, koHeld, stamped: Boolean(finish) && (!knockout || koHeld), scale };
+  const held = koHeld || cut;
+  return { knockout: knockout && !held, stamped: Boolean(finish) && (!knockout || held), scale, cutHold: () => setCut(true) };
 }
 
 /** Whether focus is inside `element` (or nowhere in particular: on the page body). */

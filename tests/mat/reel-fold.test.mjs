@@ -67,3 +67,28 @@ test("a chip says the moment in a few words", () => {
   assert.equal(noteWords(status({ kind: "ended", effectName: "Scorch" })), "Scorch off");
   assert.equal(noteWords({ kind: "promotion", round: 1, player: 1, belt: "Gold", hp: [10, 10], at: 0 }), "Gold Belt");
 });
+
+test("a Belt chip comes first and is never counted into the rest; the strip agrees with the latest note", async () => {
+  const { foldReelBeats, notesFor } = await import("../../app/mat/reel-fold.ts");
+  const status = (at, kind, effectName, belt) => ({ kind: "status", round: 1, player: 0, moment: { index: at, player: 0, kind, effectName }, hp: [20, 20], at, status: { belts: [belt, "White"] } });
+  const strike = { kind: "attack", round: 1, attacker: 0, damage: 2, zone: "Mid", card: "x", reversal: false, blocked: false, hp: [20, 18], at: 1, status: { belts: ["White", "White"] } };
+  const promotion = { kind: "promotion", round: 1, player: 0, belt: "Gold", hp: [20, 18], at: 6, status: { belts: ["Gold", "White"] } };
+  const beats = [strike, status(2, "applied", "Rush Order", "White"), status(3, "applied", "Scorch", "White"), status(4, "stacked", "Crumpled", "White"), status(5, "applied", "Barrier", "White"), promotion, { kind: "finish", round: 1, winner: 0, reason: "knockout", hp: [20, 0] }];
+  const [host] = foldReelBeats(beats, [20, 20]);
+  const notes = notesFor(host, 0);
+  assert.deepEqual(notes[0], { words: "Gold Belt", belt: true }, "the promotion leads");
+  assert.equal(notes.filter((note) => note.belt).length, 1);
+  assert.deepEqual(host.status, promotion.status, "the strip shows the Belt the chip shows");
+});
+
+test("a note never rides across a barrier (the Ladder's Finish it pause), so a pause shows nothing from after it", async () => {
+  const { foldReelBeats } = await import("../../app/mat/reel-fold.ts");
+  const strike = (at, round) => ({ kind: "attack", round, attacker: 0, damage: 1, zone: "Mid", card: "x", reversal: false, blocked: false, hp: [20, 20 - at], at });
+  const tick = { kind: "status", round: 2, player: 0, moment: { index: 11, player: 0, kind: "applied", effectName: "Rush Order" }, hp: [20, 10], at: 11 };
+  const beats = [strike(10, 2), tick, strike(14, 2), { kind: "finish", round: 2, winner: 0, reason: "knockout", hp: [20, 0] }];
+  const free = foldReelBeats(beats, [20, 20]);
+  assert.equal(free[0].folded?.length, 1, "with no barrier it rides on the nearest strike, before it");
+  const paused = foldReelBeats(beats, [20, 20], [10]);
+  assert.equal(paused[0].folded, undefined, "the strike before the pause carries nothing from after it");
+  assert.equal(paused[1].folded?.length, 1, "it rides on the strike after the pause");
+});
