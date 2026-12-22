@@ -73,7 +73,7 @@ test("the cut is a lookup on the tape: the same cut the old search over replays 
   }
 });
 
-test("handing back plays it to the end under the watcher, and the payroll pays in proportion to the turns played by hand", () => {
+test("handing back plays it to the end under the watcher, and the payroll pays the same as playing it by hand", () => {
   const { session, tape, mid } = watched();
   const save = takeOverAtBeat(session, tape, mid);
   const back = handBackToRingside(save);
@@ -88,7 +88,9 @@ test("handing back plays it to the end under the watcher, and the payroll pays i
   const day = { day: "2027-03-02", at: "2027-03-02T10:00:00Z" };
   const auto = economy.applyMatchResult(fresh(), { ...receipt, ...day }).payroll;
   const byHand = economy.applyMatchResult(fresh(), { ...receipt, matchId: `${receipt.matchId}:hand`, control: { turns: receipt.control.turns, autoTurns: Math.floor(receipt.control.turns / 2) }, ...day }).payroll;
-  assert.ok(byHand.merit > auto.merit, `playing half by hand pays more: ${byHand.merit} > ${auto.merit}`);
+  // Owner, Dec 22 (earnRules.autoPlay.handRateEvents): Story's Auto, watched, pays exactly what playing it pays.
+  assert.equal(auto.merit, byHand.merit, `watched Auto pays as by hand: ${auto.merit} = ${byHand.merit}`);
+  assert.equal(auto.counted, byHand.counted, "and counts toward the level the same");
 });
 
 test("handed straight back, a taken-over bout ends exactly as watching it would have", () => {

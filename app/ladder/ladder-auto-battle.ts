@@ -17,6 +17,7 @@ import type { Report } from "./ladder-reports";
 import { reelWatch } from "./ladder-reel-watch";
 import { softFailure } from "../platform/soft-failure.ts";
 import { ladderFiling, reelMeritStamp, type ReelSeen } from "./ladder-merit-stamp";
+import { readLadderReelSpeed } from "./ladder-reel-speed";
 
 const NOT_WATCHED: ReelSeen = { watched: false, speed: 1 };
 
@@ -132,7 +133,7 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
         const watched = watch || stop.kind === "rival";
         setReelPlace(placeLine(run));
         // A watched bout is filed when its reel closes: until then the player may take it over (docs/auto-play.md §4).
-        if (watched) { reelSeen.current.start(pageIsHidden()); inReel.current = { bout, rival: stop.kind === "rival", file: (seen, promised) => fileBout(bout, seen, promised) }; setReel(bout.reel); } else fileBout(bout, NOT_WATCHED);
+        if (watched) { reelSeen.current.start(pageIsHidden()); reelSeen.current.pace(readLadderReelSpeed()); inReel.current = { bout, rival: stop.kind === "rival", file: (seen, promised) => fileBout(bout, seen, promised) }; setReel(bout.reel); } else fileBout(bout, NOT_WATCHED);
         setAutoError(false);
       } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
       finally { setBattling(false); }

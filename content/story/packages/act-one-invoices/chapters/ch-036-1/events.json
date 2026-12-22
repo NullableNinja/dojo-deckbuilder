@@ -1,0 +1,794 @@
+[
+  {
+    "id": "ch-036-1-c01-release-notes",
+    "title": "Release Notes",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RELEASE NOTES: FEWER ERRORS. MORE SPACE. REMOVES: 3 ITEMS. ITEMS NOTIFIED: NO."
+      }
+    ],
+    "options": [
+      {
+        "label": "Add a line: “Items asked: no”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Print a copy for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c02-stylus",
+    "title": "The Borrowed Stylus",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The Rebooter lent me his stylus. It doesn't write in my book. At first I thought that was a feature."
+      }
+    ],
+    "options": [
+      {
+        "label": "Write in pencil instead",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Give the stylus back with thanks",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c03-progress-bar",
+    "title": "The Progress Bar",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "TERMINAL: UPDATE 12% COMPLETE. PLEASE DO NOT TURN OFF YOUR EQUIPMENT. YOUR EQUIPMENT IS BEING TURNED OFF."
+      }
+    ],
+    "options": [
+      {
+        "label": "Tape a note over the bar",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Read the small print",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c04-update-tech",
+    "title": "The Update Technician",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Technician booked: Friday, to supervise the install. He asks that the equipment be powered on and quiet."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet the technician on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Book him for Saturday instead",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c05-have-you-tried",
+    "title": "Have You Tried",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Have you tried turning it off and on again? I have. Then it was on, and it still wanted my friends.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Unplug the terminal's speaker",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Write the question on a ticket",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c06-free-space",
+    "title": "Free Space",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The update says it will free up space. I don't need space. I need the things I keep in it.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Label the folder “keep”",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask what he keeps",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c07-safe-mode",
+    "title": "Safe Mode",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The terminal booted in safe mode by itself at four. Nobody in the building felt safer. I made tea."
+      }
+    ],
+    "options": [
+      {
+        "label": "Make the Rebooter a cup too",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Note the time for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c08-auditor-update",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! If an item is reset, it hasn't really testified, has it? I'd love someone to tell me it has.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor it has",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-testified"
+          }
+        ]
+      },
+      {
+        "label": "Hand over the release notes",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c09-errors-list",
+    "title": "Errors, Alphabetical",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "ERRORS TO BE REMOVED, IN ALPHABETICAL ORDER. Somebody has written “friends” above the list in pencil."
+      }
+    ],
+    "options": [
+      {
+        "label": "Go over the pencil in ink",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk the long way round the list",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c10-backup-check",
+    "title": "Checksum",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. The backup and the original were read aloud side by side. They matched. Nobody clapped. C-07 clapped."
+      }
+    ],
+    "options": [
+      {
+        "label": "Read it once more for the record",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.backup-read-aloud"
+          }
+        ]
+      },
+      {
+        "label": "Clap as well",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c11-davey-knocks",
+    "title": "Two Knocks for Yes",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Davey knocks twice on the terminal desk. The Rebooter writes it down: “Backup: yes. Update: no.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar Davey to warm up",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "fight",
+            "opponentId": "DDB-CHR-CORE-040"
+          }
+        ]
+      },
+      {
+        "label": "Pin the note to the terminal",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c12-restart-key",
+    "title": "The Restart Key",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Half past four. The Rebooter rested a finger on the restart key and didn't press it. I wrote down that he didn't."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave his hand where it is",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the time for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-036-1-c13-factory-settings",
+    "title": "Factory Settings",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I remember my factory settings. I was very polite and knew nobody.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He won't say more. Not yet."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the memory alone",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.rebooter-factory-memory"
+          }
+        ]
+      },
+      {
+        "label": "Ask who he knows now",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-036-1-c14-karaoke",
+    "title": "Essential Historical Evidence",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The Rebooter has saved his karaoke as essential historical evidence. I've left that file for a later hearing."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it in the backup",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Ask for the song's name",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-036-1-c15-friend-not-responding",
+    "title": "Friend Not Responding",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "REPAIR QUEUE: NEW TICKET. “FRIEND NOT RESPONDING.” STATUS: WAITING FOR AN ANSWER."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sit with him until it closes",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Bring the friend a cup of tea",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-036-1-c16-two-copies",
+    "title": "Two Copies",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Policy: when two copies differ, the newer one wins. The Rebooter has written “why?” in the margin."
+      }
+    ],
+    "options": [
+      {
+        "label": "Underline his margin note",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep the policy for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-036-1-c17-installer",
+    "title": "The Installer",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The installer would like a word with the equipment. It has brought its own power cable."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet it on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Hide the cable in the lost property bin",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-036-1-c18-staple-holes",
+    "title": "Three Small Holes",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-036-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The update order is countersigned upstairs: three staple holes, no name. The stamp on C-07's salvage order is the same three."
+      }
+    ],
+    "options": [
+      {
+        "label": "Lay the two sheets together",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.staple-holes-two-orders"
+          }
+        ]
+      },
+      {
+        "label": "File them in one folder",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

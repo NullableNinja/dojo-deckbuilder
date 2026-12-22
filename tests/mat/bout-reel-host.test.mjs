@@ -22,7 +22,7 @@ const STUBS = {
   "../ui/modal-dialog": stub("export const openModal = (dialog) => globalThis.__modal.push(['open', dialog?.tagName]); export const closeModal = (dialog) => globalThis.__modal.push(['close', dialog?.tagName]);"),
   "../cards/card-motion": stub("export const cardMotionDisabled = () => false;"),
   "../ui/paper-foley": stub("export const playFoley = () => {};"),
-  "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 });"),
+  "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 }); export const blockedRun = () => 0;"),
   "./bout-reel-stage": stub(`import { createElement as h } from '${REACT}'; export const posesFor = () => []; export const captionFor = () => 'caption'; export const BoutReel = ({ stamp, children }) => h('div', { className: 'stage' }, stamp, children);`),
   "./reel-timing": stub("export const reelBeatMs = () => 4; export const reelLandsAtMs = () => 2;"),
   "./impact": stub("export const KO_HOLD_MS = 5; export const KO_WORD = 'K.O.!';"),
