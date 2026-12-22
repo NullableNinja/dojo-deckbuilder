@@ -23,7 +23,7 @@ modules uses them now.
 
 - "CASE 2729" sat at the top right like a document's reference number. The number is now inked into the verdict stamp
   as a fourth line (#2729, 12px mono). The Incident Report sheet keeps "Case 2729" in its eyebrow.
-- The winner's line was a pull quote with a brass bar, as on a blog. It is now a speech bubble with a tail, in the
+- The winner's line was a pull quote with a brass bar, as on a blog. It is now a speech bubble with a tail below it, in the
   paper tokens, with the speaker's name under the line.
 
 ## SN-139: one-line tiles on a phone (R4)
