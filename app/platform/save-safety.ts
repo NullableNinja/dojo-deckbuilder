@@ -9,9 +9,13 @@ import { localDay } from "../today/local-day.ts";
 
 /** What asking the browser to keep storage gave: kept, refused, or no such request in this browser. */
 export type PersistResult = "granted" | "denied" | "unsupported";
-type SaveSafety = { lastBackupAt: string | null; persist: PersistResult | null; quietUntilDay: number | null };
+/**
+ * `playDays`: the local days of play seen since the last backup, at most REMIND_AFTER_PLAY_DAYS of them. Kept here
+ * because the career keeps only its latest 100 receipts: a busy week would push its first days out of that window.
+ */
+type SaveSafety = { lastBackupAt: string | null; persist: PersistResult | null; quietUntilDay: number | null; playDays: string[] };
 
-const EMPTY: SaveSafety = { lastBackupAt: null, persist: null, quietUntilDay: null };
+const EMPTY: SaveSafety = { lastBackupAt: null, persist: null, quietUntilDay: null, playDays: [] };
 const isResult = (value: unknown): value is PersistResult => value === "granted" || value === "denied" || value === "unsupported";
 
 const safetyRecord = defineRecord<SaveSafety>({ label: "Save safety record",
@@ -23,6 +27,7 @@ const safetyRecord = defineRecord<SaveSafety>({ label: "Save safety record",
       lastBackupAt: typeof saved?.lastBackupAt === "string" ? saved.lastBackupAt : null,
       persist: isResult(saved?.persist) ? saved.persist : null,
       quietUntilDay: Number.isSafeInteger(saved?.quietUntilDay) ? saved!.quietUntilDay! : null,
+      playDays: Array.isArray(saved?.playDays) ? saved.playDays.filter((day): day is string => typeof day === "string").slice(-REMIND_AFTER_PLAY_DAYS) : [],
     };
   },
   empty: () => ({ ...EMPTY }),
@@ -36,7 +41,7 @@ export const saveSafety = (): SaveSafety => safetyRecord.read();
 
 /** A save file was downloaded or shared, or a transfer code made (its QR and link come with it). */
 export function markBackedUp(now = new Date()) {
-  safetyRecord.update((current) => ({ ...current, lastBackupAt: now.toISOString() }));
+  safetyRecord.update((current) => ({ ...current, lastBackupAt: now.toISOString(), playDays: [] }));
 }
 
 /** The line under "Your saves": when this device last made a backup. */
@@ -51,8 +56,25 @@ export function lastBackupWords(lastBackupAt: string | null, locale?: string) {
  * calendar (the Daily's day, app/today/local-day.ts), so a late evening is never split across two days.
  */
 export function playDaysSince(receipts: readonly { at?: string | null }[], lastBackupAt: string | null) {
+  return localPlayDays(receipts, lastBackupAt).size;
+}
+
+function localPlayDays(receipts: readonly { at?: string | null }[], lastBackupAt: string | null) {
   const after = receipts.map((receipt) => receipt.at ?? "").filter((at) => at && (!lastBackupAt || at > lastBackupAt));
-  return new Set(after.map((at) => new Date(at)).filter((date) => !Number.isNaN(date.getTime())).map((date) => localDay(date))).size;
+  return new Set(after.map((at) => new Date(at)).filter((date) => !Number.isNaN(date.getTime())).map((date) => localDay(date)));
+}
+
+/** The days of play since the last backup: those kept in the record, and those the receipts still show. */
+const knownPlayDays = (receipts: readonly { at?: string | null }[], safety: SaveSafety) => new Set([...safety.playDays, ...localPlayDays(receipts, safety.lastBackupAt)]);
+
+/**
+ * Keep the days of play the career's receipts show since the last backup (the latest REMIND_AFTER_PLAY_DAYS), so the
+ * count outlives the receipts' 100-entry window. Run whenever the Field Agent card sees the career. Writes only on a change.
+ */
+export function notePlayDays(receipts: readonly { at?: string | null }[]) {
+  const safety = saveSafety();
+  const days = [...knownPlayDays(receipts, safety)].sort().slice(-REMIND_AFTER_PLAY_DAYS);
+  if (days.join() !== safety.playDays.join()) safetyRecord.write({ ...safety, playDays: days });
 }
 
 /**
@@ -61,7 +83,7 @@ export function playDaysSince(receipts: readonly { at?: string | null }[], lastB
  */
 export function backupDue({ cloudCopy, receipts, today, safety = saveSafety() }: { cloudCopy: boolean; receipts: readonly { at?: string | null }[]; today: number; safety?: SaveSafety }) {
   if (cloudCopy || (safety.quietUntilDay !== null && today < safety.quietUntilDay)) return false;
-  return playDaysSince(receipts, safety.lastBackupAt) >= REMIND_AFTER_PLAY_DAYS;
+  return knownPlayDays(receipts, safety).size >= REMIND_AFTER_PLAY_DAYS;
 }
 
 /** The player opened Saves from the badge's button: no badge again for QUIET_DAYS days. */

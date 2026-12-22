@@ -26,7 +26,7 @@ import { ShellIcon } from "../shell/shell-icons";
 import type { ThemeChoice } from "./user-preferences";
 import type { RivalryStamp } from "../home/rivalry";
 import { useWonSeasons } from "./use-won-seasons.ts";
-import { askToKeepStorage, backupDue, quietBackupBadge } from "./save-safety.ts";
+import { askToKeepStorage, backupDue, notePlayDays, quietBackupBadge } from "./save-safety.ts";
 import { localDayNumber } from "../today/local-day.ts";
 import "./agent-card.css";
 
@@ -79,6 +79,9 @@ export function AgentCard(props: AgentCardProps) {
   // Once a career has filed its first match (Orientation Day, or any other), ask the browser once to keep the save.
   const filedOnce = Boolean(props.career?.receipts.length);
   useEffect(() => { if (filedOnce) void askToKeepStorage(); }, [filedOnce]);
+  // The days of play since the last backup are kept as results arrive: the career keeps only its latest 100 receipts.
+  const lastFiled = props.career?.receipts.at(-1)?.at ?? null;
+  useEffect(() => { if (props.career) notePlayDays(props.career.receipts); }, [lastFiled]); // eslint-disable-line react-hooks/exhaustive-deps
   // The card opens on its title, so a screen reader hears whose card it is and Tab moves through it from the top.
   useEffect(() => { if (props.open && props.face === "front") window.requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true })); }, [props.open, props.face]);
   const Front = FRONTS[props.variant] ?? FRONTS.c;

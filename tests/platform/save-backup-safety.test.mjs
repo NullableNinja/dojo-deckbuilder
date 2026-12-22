@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { resetSaveBackends, setSaveBackend } from "../../app/platform/save-store.ts";
-import { askToKeepStorage, backupDue, lastBackupWords, markBackedUp, playDaysSince, QUIET_DAYS, quietBackupBadge, saveSafety } from "../../app/platform/save-safety.ts";
+import { askToKeepStorage, backupDue, lastBackupWords, markBackedUp, notePlayDays, playDaysSince, QUIET_DAYS, quietBackupBadge, saveSafety } from "../../app/platform/save-safety.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 function memoryStorage() {
@@ -81,12 +81,31 @@ test("the badge: no cloud copy and 7 days of play since the last backup; a tap q
   assert.equal(backupDue({ cloudCopy: false, receipts: seven, today: today + QUIET_DAYS }), false, "a backup resets the count");
 });
 
+test("a busy week: more than 100 results over 7 days still counts all 7 days (the career keeps only 100 receipts)", () => {
+  const today = 30_000;
+  let receipts = [];
+  for (let day = 1; day <= 7; day += 1) {
+    // 20 results a day, the career's rolling window of its latest 100, and the card seeing the career as they arrive.
+    for (let match = 0; match < 20; match += 1) receipts = [...receipts, { at: new Date(2026, 11, day, 9, match).toISOString() }].slice(-100);
+    notePlayDays(receipts);
+  }
+  assert.equal(playDaysSince(receipts, null), 5, "the receipts alone have lost two days");
+  assert.equal(saveSafety().playDays.length, 7, "the record kept them (never more than 7)");
+  assert.equal(backupDue({ cloudCopy: false, receipts, today }), true, "so the badge is due");
+  notePlayDays([...receipts, { at: new Date(2026, 11, 8, 9).toISOString() }]);
+  assert.equal(saveSafety().playDays.length, 7, "still at most 7 days kept");
+  markBackedUp(new Date(2026, 11, 8, 12));
+  assert.deepEqual(saveSafety().playDays, [], "a backup clears them");
+  assert.equal(backupDue({ cloudCopy: false, receipts, today }), false);
+});
+
 test("the card wires the badge and the request; Saves marks every backup and shows the line", () => {
   const card = read("app/platform/agent-card.tsx");
   assert.match(card, /cloudCopy: props\.account === "in" \|\| props\.account === "attention"/);
   assert.match(card, /const openSaves = \(\) => \{ if \(remind\) quietBackupBadge\(today\); props\.onSaves\(\); \};/);
   assert.match(card, /\{remind && <em className="agent-card-due">Back up<\/em>\}/, "the badge is inside the Saves button: its words are the button's");
   assert.match(card, /useEffect\(\(\) => \{ if \(filedOnce\) void askToKeepStorage\(\); \}, \[filedOnce\]\);/);
+  assert.match(card, /useEffect\(\(\) => \{ if \(props\.career\) notePlayDays\(props\.career\.receipts\); \}, \[lastFiled\]\);/, "days are kept as results arrive");
   const css = read("app/platform/agent-card.css");
   assert.match(css, /\.agent-card-quick \.agent-card-due \{[^}]*color: var\(--pf-ink\); background: var\(--pf-brass-soft\);[^}]*font: 700 12px/, "tokens only, 12px text");
   const save = read("app/platform/profile-save.tsx");
