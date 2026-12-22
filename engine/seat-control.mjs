@@ -76,9 +76,9 @@ export function validateAutoStyles(data) {
     const gauges = style?.gauges ?? {};
     if (!["attack", "guard", "focus"].every((key) => Number.isInteger(gauges[key]) && gauges[key] >= 1 && gauges[key] <= 3)) errors.push(`${label}: gauges attack, guard and focus must be 1–3`);
     try { coachedPolicy(data.base, style?.habits ?? {}); } catch (error) { errors.push(`${label}: ${error.message}`); }
-    if (style?.ladderHabits !== undefined) {
-      // Habits laid over the style's own on the Corporate Ladder (app/mat/auto-styles.ts ladderHabitsOf).
-      try { coachedPolicy(data.base, { ...style.habits, ...style.ladderHabits }); } catch (error) { errors.push(`${label} ladderHabits: ${error.message}`); }
+    if (style?.ladderHabits !== undefined || data.ladderHabits !== undefined) {
+      // Habits laid over the style's own on the Corporate Ladder (styleLadderHabits).
+      try { coachedPolicy(data.base, styleLadderHabits(data, style)); } catch (error) { errors.push(`${label} ladderHabits: ${error.message}`); }
     }
   }
   if (!ids.has(data.default)) errors.push(`auto styles: default "${data.default}" is not a style`);
@@ -86,6 +86,12 @@ export function validateAutoStyles(data) {
 }
 
 export const autoStyle = (data, id) => data.styles.find((style) => style.id === id) ?? null;
+
+/**
+ * The habits a style plays by on the Corporate Ladder: its own, then the styles file's `ladderHabits` (every style's
+ * there), then the style's own `ladderHabits`.
+ */
+export const styleLadderHabits = (data, style) => ({ ...style?.habits, ...data.ladderHabits, ...style?.ladderHabits });
 
 /**
  * Policies for controllers, built once each so switching back and forth rebuilds nothing. `computer` is the match's
