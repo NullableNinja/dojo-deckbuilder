@@ -111,7 +111,7 @@ test("filing at match end runs the special match's own filing once, and keeps th
   assert.equal(calls.events[0].event.opponentId, fighters[8]);
   fileFinishedMatch(session, deps);
   assert.equal(calls.events.length, 1, "a second call finds it filed");
-  assert.deepEqual(Object.keys(KIND_FILERS).sort(), ["case", "contract", "field-test", "ladder-grudge", "orientation"]);
+  assert.deepEqual(Object.keys(KIND_FILERS).sort(), ["case", "contract", "field-test", "ladder-grudge", "orientation", "weekly"], "a Quarterly Review bout files its week at the finish (app/today/quarterly-filing.ts)");
 });
 
 test("a Ladder bout counts as fought yourself only when the player played at least half of their turns", () => {
