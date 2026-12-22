@@ -75,6 +75,7 @@ import { prefetchMatchTables } from "../result/match-tables";
 import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { onPageScroll, pageScroll, scrollPageTo } from "../ui/page-scroll";
 // An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
 // lazyWithRetry and offer recovery when their files cannot be loaded.
 function lazyOptional<Props>(label: string, load: () => Promise<ComponentType<Props>>) {
@@ -517,7 +518,7 @@ export default function CompanionApp() {
     if (shownPage.current === samePage(route.page)) return;
     shownPage.current = samePage(route.page);
     if (route.page === "rules" && route.sectionId) return;
-    window.scrollTo({ top: 0, behavior: "auto" });
+    scrollPageTo(0);
   }, [route]);
   // A move made from the page (not Back or a typed address) hands focus to the new page if it went with the old one.
   const movedByPage = useRef(false);
@@ -576,14 +577,14 @@ export default function CompanionApp() {
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const available = document.documentElement.scrollHeight - window.innerHeight;
-        setScrollProgress(available > 0 ? Math.min(1, Math.max(0, window.scrollY / available)) : 0);
+        const { top, range } = pageScroll();
+        setScrollProgress(range > 0 ? Math.min(1, Math.max(0, top / range)) : 0);
       });
     };
     update();
-    window.addEventListener("scroll", update, { passive: true });
+    const stopListening = onPageScroll(update);
     window.addEventListener("resize", update);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+    return () => { cancelAnimationFrame(frame); stopListening(); window.removeEventListener("resize", update); };
   }, [view]);
 
   // "/" and Ctrl/Cmd+K open the Desk with its search focused (never while typing, and never over a dialog).
@@ -605,7 +606,7 @@ export default function CompanionApp() {
     closeDesk(false);
     closeUserMenu();
     navigate(next);
-    window.scrollTo({ top: 0, behavior: paperScrollBehavior() });
+    scrollPageTo(0, paperScrollBehavior());
   };
   const goTo = (next: ViewId) => goRoute(topLevelRoute(next));
 
@@ -687,7 +688,7 @@ export default function CompanionApp() {
     <TaskDotsContext.Provider value={openWork.at}><div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div></TaskDotsContext.Provider>
     {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} dots={openWork.at} packs={{ tab: placeById("collection")?.owner ?? "", count: ticketsWaiting }} onNavigate={goRoute} onDesk={toggleDesk} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
     {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
-    {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
+    {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => scrollPageTo(0, paperScrollBehavior())} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
     <PaperToastStack toasts={toasts} home={view === "home"} onDismiss={dismissToast} />
     <SeriesCelebrationHost />
   </div></ToastContext.Provider>;

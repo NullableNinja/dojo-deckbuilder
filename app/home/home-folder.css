@@ -28,6 +28,9 @@
   .home-folder-tabs .page-tabs { gap: 4px; margin-bottom: 8px; padding: 3px; overflow: visible; background: var(--pf-surface-dim); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
   .home-folder-tabs .page-tabs button { flex: 1 1 0; min-height: 44px; justify-items: center; padding: 6px 8px; border-bottom: 0; border-radius: 4px; text-align: center; }
   .home-folder-tabs .page-tabs button.is-on { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
+  /* The focus ring would be ink-blue on an ink-blue fill in light: the chosen segment rings in the on-stage focus colour,
+     set off from its fill, in both themes. */
+  .home-folder-tabs .page-tabs button.is-on:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: -5px; }
   .home-folder-tabs .page-tabs button b { font-size: 14px; }
   /* A lone view: the same small label as Today's work (app/home/home-work.css) over the same manila panel. */
   .home-folder-label { display: flex; align-items: center; min-height: 44px; margin: 0; color: var(--pf-ink-soft); font: 700 14px/1.1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }

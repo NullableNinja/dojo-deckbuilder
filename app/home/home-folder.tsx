@@ -23,8 +23,9 @@ export function HomeLowerFolder({ oriented }: { oriented: boolean }) {
     {tab === "forge" && <HomeForgeFive oriented={oriented} inFolder />}
   </>;
   // One view needs no control to pick it: a lone segment reads as a button (app-feel H5), so it gets a section label.
-  if (tabs.length === 1) return <section className="shell home-folder" aria-labelledby="home-folder-title">
-    <h2 id="home-folder-title" className="home-folder-label">{tabs[0].label}</h2>
+  // The label is for sight only: the view's own heading already says "Card of the day", so a reader hears it once.
+  if (tabs.length === 1) return <section className="shell home-folder">
+    <p className="home-folder-label" aria-hidden="true">{tabs[0].label}</p>
     <div className="home-folder-panel">{view}</div>
   </section>;
   return <section className="shell home-folder" aria-labelledby="home-folder-title">

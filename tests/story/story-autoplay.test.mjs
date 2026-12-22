@@ -88,7 +88,7 @@ test("the preferences: off by default, Auto-steer needs Auto-roll, one settings 
   assert.deepEqual(readSagaPrefs(), DEFAULT_SAGA_PREFS);
   data.set(SAGA_PREFS_KEY, "{not json");
   assert.deepEqual(readSagaPrefs(), DEFAULT_SAGA_PREFS);
-  assert.deepEqual(writeSagaPrefs({ autoRoll: false, autoSteer: true, fast: true, speeds: DEFAULT_SPEEDS }), { autoRoll: false, autoSteer: false, fast: true, speeds: DEFAULT_SPEEDS });
+  assert.deepEqual(writeSagaPrefs({ autoRoll: false, autoSteer: true, fast: true, speeds: DEFAULT_SPEEDS }), { autoRoll: false, autoSteer: false, autoFight: false, fightView: "watch", fast: true, speeds: DEFAULT_SPEEDS });
   assert.deepEqual(writeSagaPrefs({ autoRoll: true, autoSteer: true, fast: false, speeds: DEFAULT_SPEEDS }), readSagaPrefs());
   // Ringside remembers a rate per bout kind (SM2-144): fights 2x, elites and the boss 1x until changed; junk is ignored.
   assert.deepEqual(DEFAULT_SPEEDS, { fight: 2, elite: 1, boss: 1, carbon: 2 });

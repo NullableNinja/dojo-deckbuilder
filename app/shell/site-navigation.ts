@@ -19,6 +19,9 @@ import { modeById } from "../play/mode-unlocks.ts";
  *  the site footer. Below it (phones and tablets) the footer is not drawn, and the Desk carries its lines instead. */
 export const SHELL_DESKTOP_QUERY = "(min-width: 1100px)";
 /** The site footer's words. The footer holds no links; on a phone the same lines close the Desk. */
+/** The game's name, as the brand mark and the page title give it. */
+export const GAME_NAME = "Dojo Deckbuilder";
+
 export const COLOPHON = { motto: "Build your deck. Earn your belt. File the incident.", filing: "Filed with the Department. Probably correctly." } as const;
 
 type ShellTab = "home" | "story" | "play" | "cards" | "desk";
@@ -53,8 +56,7 @@ export type Place = {
 type PlaceEntry = Omit<Place, "note"> & { note?: string };
 
 const LISTED: readonly PlaceEntry[] = [
-  // The app bar on Home names the game, as an app's first screen does, not the page (app-feel H3); the HOME tab says where you are.
-  { id: "home", page: "home", label: "Home", short: "Dojo Deckbuilder", note: "Today's desk: your next fight and what is new.", owner: "home", aliases: ["dojo", "dojo desk", "start"] },
+  { id: "home", page: "home", label: "Home", note: "Today's desk: your next fight and what is new.", owner: "home", aliases: ["dojo", "dojo desk", "start"] },
   { id: "playtest", page: "playtest", label: "Quick Duel", owner: "play", drawer: "play", mode: "quick-duel", aliases: ["play", "play the game", "fight the computer", "match", "fight"], art: "gramma-uppercut" },
   { id: "campaigns", page: "campaigns", label: "Story Mode", owner: "story", drawer: "play", mode: "story-mode", aliases: ["story", "acts", "testimony", "board", "saga"], art: "paper-crane" },
   { id: "fieldtest", page: "fieldtest", label: "Corporate Ladder", owner: "play", drawer: "play", mode: "corporate-ladder", aliases: ["the corporate ladder", "ladder", "run", "roguelike", "roguelite", "field test"], art: "sensei-ducktape" },

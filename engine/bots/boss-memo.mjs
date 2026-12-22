@@ -13,7 +13,7 @@
 
 /** A number in [0, 1) from the game's seeded state and a salt, without advancing the RNG. */
 function stateChance(game, salt) {
-  let hash = (Number(game.rng?.state ?? 0) ^ Math.imul((game.events?.length ?? 0) + 1, 0x9e3779b1)) >>> 0;
+  let hash = (Number(game.rng?.state ?? 0) ^ Math.imul((typeof game.decisionLogLength === "function" ? game.decisionLogLength() : game.events?.length ?? 0) + 1, 0x9e3779b1)) >>> 0;
   for (const character of String(salt)) hash = Math.imul(hash ^ character.charCodeAt(0), 0x01000193) >>> 0;
   hash ^= hash >>> 15; hash = Math.imul(hash, 0x2c1b3c6d); hash ^= hash >>> 12;
   return (hash >>> 0) / 2 ** 32;
