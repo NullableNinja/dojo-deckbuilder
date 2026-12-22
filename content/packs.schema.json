@@ -460,7 +460,8 @@
           "properties": {
             "summary": { "type": "string" },
             "events": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }, "minItems": 1 },
-            "meritShares": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 1 }
+            "meritShares": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 1 },
+            "slotShares": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 1, "description": "A chapter fight's Merit share by its pays so far across runs (engine/economy/story-replay.mjs); the lower of this and meritShares applies." }
           }
         },
         "tables": {

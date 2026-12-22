@@ -98,6 +98,8 @@ export type CareerState = {
   claimedGrants?: string[];
   /** Story chapter finishes by "<event>:<chapter>" (earnRules.storyReplay): the replay Merit share reads them. */
   storyFinishes?: Record<string, number>;
+  /** Story fight pays by "<event>:<chapter>:<slot>" (earnRules.storyReplay.slotShares): each fight pays in full once. */
+  storySlots?: Record<string, number>;
   receipts: { matchId: string; mode: string; result: string; merit: number; tickets: number; stubs: number; at: string | null; counted?: number; event?: string; control?: TurnControl; source?: TimesheetSource }[];
   /** The player's Open Dojo switch: play with the full catalog, earn nothing. */
   openDojo: boolean;
@@ -136,7 +138,7 @@ type QuarterMark = { quarter: number; merit: number; claimed: boolean; rewards: 
  * "timesheet" line, what was charged to the Timesheet, what did not fit, and the meter after it. `bank`: the
  * "paid-time-off" line, what Paid Time Off is left after this match drew its bonus.
  */
-export type PayrollLine = { id: string; merit: number; counted?: number; tickets: number; stubs: number; times?: number; cap?: number; tier?: string; dispatched?: boolean; multiplier?: { kind: "difficulty" | "stage" | "effort"; key: string; value: number } | null; turns?: number; autoTurns?: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number>; rate?: number; asHand?: boolean; source?: TimesheetSource; charged?: number; asked?: number; short?: number; unpaid?: boolean; used?: number; allowance?: number; carried?: number; bank?: number; wins?: number };
+export type PayrollLine = { id: string; merit: number; counted?: number; tickets: number; stubs: number; times?: number; cap?: number; tier?: string; dispatched?: boolean; multiplier?: { kind: "difficulty" | "stage" | "effort"; key: string; value: number } | null; turns?: number; autoTurns?: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number>; rate?: number; asHand?: boolean; share?: number; slotPays?: number; finishes?: number; source?: TimesheetSource; charged?: number; asked?: number; short?: number; unpaid?: boolean; used?: number; allowance?: number; carried?: number; bank?: number; wins?: number };
 type StampEarned = { key: string; stamp: string; unlocks: string };
 export type StampRung = { id: string; name: string; plays: number; wins: number; unlocks: string };
 export type Payroll = {
@@ -163,7 +165,7 @@ export type Payroll = {
  */
 /** How a match was played, as the reward door files it: unpaid, a watched reel's speed, seconds on screen and beats. */
 export type FilingOptions = { unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number };
-export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number } };
+export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; slot?: string; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number } };
 /** `retired`: a First Printing booster no longer opened (migration data), listed for the careers that completed it before the switch. */
 export type SeriesStatus = { id: string; name: string; edition: string; retired?: boolean; /** A retired booster's: the series it became. */ successor?: string; unlockLevel: number | null; unlocked: boolean; owned: number; total: number; complete: boolean; rewards: Reward[]; completionReward: Reward | null; foils: number; gilded: boolean; cardsPerPack: number; look: SeriesLook | null };
 /** A series' bag colours (content/editions/second-printing/series.json `look`): a printed object, the same in both themes. */
@@ -266,7 +268,7 @@ type Economy = {
   /** Book the wallet's unbooked change to `source` (default: the copy's own) in its ledger. */
   bookWallet(state: CareerState, source?: string): CareerState;
   /** The Merit share a story chapter's bouts pay now (earnRules.storyReplay): 1, then 0.5 for the first replay, then 0. */
-  chapterReplayShare(state: CareerState, event: string, chapter: string, finishedBefore?: number): number;
+  chapterReplayShare(state: CareerState, event: string, chapter: string, finishedBefore?: number, slot?: string): number;
 };
 
 /** A finished Corporate Ladder run's commendation. `timesheetSource`: who played its auto bouts (default the one-tap auto-battle); `unpaid`: Keep going unpaid. */
@@ -296,7 +298,7 @@ export async function exportCode(state: CareerState) {
     ...(state.milestoneLedger ? { ml: 1 } : {}), ...(state.levelFloor ? { lf: state.levelFloor } : {}), ...(state.keptRoster?.length ? { kr: state.keptRoster } : {}), ...(state.modesUsed?.length ? { mu: state.modesUsed } : {}),
     ...(state.collectionMigration ? { cm: state.collectionMigration } : {}),
     ...(state.ledger ? { lg: state.ledger } : {}), ...(state.claimedGrants?.length ? { cg: state.claimedGrants } : {}),
-    ...(state.storyFinishes && Object.keys(state.storyFinishes).length ? { sf: state.storyFinishes } : {}), ...(state.timesheet ? { ts: state.timesheet } : {}), ...(state.pto ? { pt: state.pto } : {}),
+    ...(state.storyFinishes && Object.keys(state.storyFinishes).length ? { sf: state.storyFinishes } : {}), ...(state.storySlots && Object.keys(state.storySlots).length ? { ss: state.storySlots } : {}), ...(state.timesheet ? { ts: state.timesheet } : {}), ...(state.pto ? { pt: state.pto } : {}),
     ...(state.latestDay ? { ld: state.latestDay } : {}), ...(state.paidIds ? { pi: state.paidIds } : {}),
   });
   const bytes = new TextEncoder().encode(payload);
@@ -377,7 +379,7 @@ export async function parseCode(code: string): Promise<CareerState> {
     merit: data.m, meritOnly: data.mo, claimedLevels: data.l, bonusRewards: data.b, streak: data.st, stats: data.x, foils: data.f, usage: data.u,
     claimedSeries: data.cs, purchases: data.pu,
     claimedQuarters: data.q, curveRevision: data.cv, milestoneLedger: data.ml === 1, levelFloor: data.lf, keptRoster: data.kr, modesUsed: data.mu, collectionMigration: data.cm,
-    ledger: data.lg, claimedGrants: data.cg, storyFinishes: data.sf, timesheet: data.ts, pto: data.pt, latestDay: data.ld, paidIds: data.pi,
+    ledger: data.lg, claimedGrants: data.cg, storyFinishes: data.sf, storySlots: data.ss, timesheet: data.ts, pto: data.pt, latestDay: data.ld, paidIds: data.pi,
   });
 }
 
@@ -438,6 +440,7 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     ...(asLedger(raw.ledger) ? { ledger: asLedger(raw.ledger)! } : {}),
     ...(asStrings(raw.claimedGrants).length ? { claimedGrants: [...new Set(asStrings(raw.claimedGrants))].sort() } : {}),
     ...(Object.keys(asCounts(raw.storyFinishes)).length ? { storyFinishes: asCounts(raw.storyFinishes) } : {}),
+    ...(Object.keys(asCounts(raw.storySlots)).length ? { storySlots: asCounts(raw.storySlots) } : {}),
     // The one-collection migration's stamp survives every reload, so it never runs twice (it would add stamps again).
     ...(collectionMigrationOf(raw.collectionMigration) ? { collectionMigration: collectionMigrationOf(raw.collectionMigration)! } : {}),
     ...(laterDay(raw.latestDay as string, null) ? { latestDay: raw.latestDay as string } : {}),
