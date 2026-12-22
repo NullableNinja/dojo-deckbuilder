@@ -1,6 +1,6 @@
 // A receipt's wallet items book to the receipt's own ledger source (engine/economy/wallet.mjs bookReceipt; RS-1, bug
 // hunt Dec 2026). Two devices that file the same receipt book the same entry, so a merge counts it once. Two guards:
-// a seeded two-device sync replay that never creates currency, and the size of the source each filing adds (the
+// a seeded two-device sync replay that never creates currency (stubs included, now that SP-2 exchanges them once), and the size of the source each filing adds (the
 // sources grow until wallet ledger v5's eviction bounds them).
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -8,14 +8,15 @@ import { economy } from "../../app/career/career.ts";
 
 const TICKET = "booster-ticket";
 const FOIL = "foil-sheet";
+const STUB = "ticket-stub";
 const AT = "2026-12-14T15:00:00Z";
 const fresh = (source) => ({ ...economy.newCareer({ profileId: "receipts", createdAt: "2026-12-01T00:00:00Z", rngSeed: 7 }), ledgerSource: source });
-const held = (state) => ({ tickets: state.wallet[TICKET] ?? 0, foils: state.wallet[FOIL] ?? 0 });
+const held = (state) => ({ tickets: state.wallet[TICKET] ?? 0, foils: state.wallet[FOIL] ?? 0, stubs: state.wallet[STUB] ?? 0 });
 
-/** Ten receipts the devices can file, each with its own tickets and Foil Sheets. */
-const RECEIPTS = Array.from({ length: 10 }, (_, index) => ({ id: `story:receipts-${index}`, tickets: 1 + (index % 3), foils: index % 2 }));
-const file = (state, receipt) => economy.grantRewards(state, { receiptId: receipt.id, mode: "story-mode", at: AT, rewards: [{ kind: TICKET, count: receipt.tickets }, ...(receipt.foils ? [{ kind: FOIL, count: receipt.foils }] : [])] }).state;
-const owed = (filed) => [...filed].map((id) => RECEIPTS.find((receipt) => receipt.id === id)).reduce((sum, receipt) => ({ tickets: sum.tickets + receipt.tickets, foils: sum.foils + receipt.foils }), { tickets: 0, foils: 0 });
+/** Ten receipts the devices can file, each with its own tickets, Foil Sheets and Ticket Stubs. */
+const RECEIPTS = Array.from({ length: 10 }, (_, index) => ({ id: `story:receipts-${index}`, tickets: 1 + (index % 3), foils: index % 2, stubs: index % 3 }));
+const file = (state, receipt) => economy.grantRewards(state, { receiptId: receipt.id, mode: "story-mode", at: AT, rewards: [{ kind: TICKET, count: receipt.tickets }, ...(receipt.foils ? [{ kind: FOIL, count: receipt.foils }] : []), ...(receipt.stubs ? [{ kind: STUB, count: receipt.stubs }] : [])] }).state;
+const owed = (filed) => [...filed].map((id) => RECEIPTS.find((receipt) => receipt.id === id)).reduce((sum, receipt) => ({ tickets: sum.tickets + receipt.tickets, foils: sum.foils + receipt.foils, stubs: sum.stubs + receipt.stubs }), { tickets: 0, foils: 0, stubs: 0 });
 
 test("one receipt filed on two devices merges to one payment, both ways and merged again", () => {
   const receipt = RECEIPTS[2];
@@ -27,8 +28,11 @@ test("one receipt filed on two devices merges to one payment, both ways and merg
   assert.deepEqual(held(economy.mergeCareers(onPhone, laptop, { source: "phone" })), held(phone), "merging again adds nothing");
 });
 
-test("a seeded two-device sync replay never creates a ticket or a Foil Sheet, and never loses one", () => {
+test("a seeded two-device sync replay never creates a ticket, a stub or a Foil Sheet, and never loses one", () => {
   const start = held(fresh("phone"));
+  const rate = economy.packs.earnRules.currencies.find((currency) => currency.id === STUB).exchangeRate;
+  // Stubs exchange for tickets at the rate, so a ticket bought with stubs is counted in stubs (worth = tickets x rate + stubs).
+  const worth = (tickets, stubs) => tickets * rate + stubs;
   for (let seed = 1; seed <= 40; seed += 1) {
     let random = seed;
     const next = (limit) => { random = (random * 1103515245 + 12345) % 2147483648; return Math.floor((random / 2147483648) * limit); }; // high bits: an LCG's low bits cycle
@@ -47,12 +51,15 @@ test("a seeded two-device sync replay never creates a ticket or a Foil Sheet, an
       }
       const due = owed(device.filed);
       const now = held(device.state);
-      assert.ok(now.tickets - start.tickets <= due.tickets && now.foils - start.foils <= due.foils, `seed ${seed} step ${step}: holds ${JSON.stringify(now)} for ${JSON.stringify(due)} filed`);
+      assert.ok(worth(now.tickets - start.tickets, now.stubs) <= worth(due.tickets, due.stubs) && now.foils - start.foils <= due.foils, `seed ${seed} step ${step}: holds ${JSON.stringify(now)} for ${JSON.stringify(due)} filed`);
     }
     const [phone, laptop] = devices;
     const merged = economy.mergeCareers(laptop.state, economy.mergeCareers(phone.state, laptop.state, { source: "phone" }), { source: "laptop" });
     const due = owed(new Set([...phone.filed, ...laptop.filed]));
-    assert.deepEqual(held(merged), { tickets: start.tickets + due.tickets, foils: start.foils + due.foils }, `seed ${seed}: every receipt paid exactly once`);
+    const final = held(merged);
+    assert.equal(worth(final.tickets - start.tickets, final.stubs), worth(due.tickets, due.stubs), `seed ${seed}: every ticket and stub paid exactly once`);
+    assert.equal(final.foils - start.foils, due.foils, `seed ${seed}: every Foil Sheet paid exactly once`);
+    assert.ok(final.stubs < rate, `seed ${seed}: every full set of stubs is exchanged`);
   }
 });
 

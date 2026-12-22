@@ -111,7 +111,7 @@ Dec 18) replaces that with frozen receipts and derived balances and fixes all th
 recommendation below is the smallest step that stops the harm now and that v5 absorbs: v5 freezes every pre-v5
 source as it stands (its part D), so a new source family needs one line added to that list.
 
-#### SP-2: the Ticket Stub exchange on a merge
+#### SP-2: the Ticket Stub exchange on a merge (fixed: option A, `fix/stub-exchange-once`)
 
 **The problem, still on main.** `settle` (engine/economy/career-schema.mjs) swaps every full set of Ticket Stubs for a
 Booster Ticket and books the swap (stubs spent, a ticket earned) to the device's own ledger source. A merge takes the
@@ -239,7 +239,7 @@ checks the spend changes something, so none passes vacuously.
 | Opening a booster (`openBooster`) | (no receipt) | kept | kept | **SP-1**: one pack, two tickets |
 | Drawing a foil (`drawFoil`) | (no receipt) | kept | kept | **SP-1**: one foil, two sheets |
 | A Supply Cabinet purchase (`shop.buy`) | refused | kept | kept | two purchases: both stand, each charged once |
-| Ticket Stub exchange (`settle`) | (automatic) | kept | kept | **SP-2**: four stubs exchanged as six |
+| Ticket Stub exchange (`settle`) | (automatic) | kept | kept | **SP-2**: four stubs exchanged as six. Fixed: each exchange books to `stub-exchange:<n>` |
 | Gold Stars on the Personnel Track or a refinement (`fileTrackLevel`, `refineCard`) | refused | kept | kept | **SP-3**: the older device's spend is dropped |
 
 Different packs opened on two copies are fine: each costs its own ticket and both packs are kept.
@@ -249,7 +249,7 @@ copies that open the same series get the same cards. The merge keeps one pack (p
 series), but each copy's ticket or sheet was booked to its own ledger source, so the merge charges both. The player
 pays twice for one pack. Never mints; it loses a ticket. The wallet-ledger design's per-device spends would still charge both; a fix keys a pack's spend by its serial and series, so two copies of one pack merge to one charge.
 
-**SP-2 (not fixed yet):** stubs earned on two copies from different receipts are each exchanged on their own copy, and a
+**SP-2 (fixed, `fix/stub-exchange-once`):** stubs earned on two copies from different receipts are each exchanged on their own copy, and a
 merge adds both exchanges, so four stubs pay two tickets. This is BH-STUB (#158, held), which the wallet-ledger design
 (docs/design/wallet-ledger.md, derived exchanges) replaces.
 
@@ -259,7 +259,7 @@ device's spend stands, and the other's Gold Star comes back. Story grants in the
 Never mints; it loses an upgrade. A likely fix is a union merge of the record's grants (by source) and spends (by
 target and option), like the #166 `merge: "union"` record; that is outside the career ledger design.
 
-SP-1, SP-2 and SP-3 run as `todo` with their ids until fixed.
+SP-1 and SP-3 run as `todo` with their ids until fixed; SP-2 is fixed and its case must pass.
 
 ## Silent unreadable saves: a save, code or launch this build can't read is never dropped without a word
 
