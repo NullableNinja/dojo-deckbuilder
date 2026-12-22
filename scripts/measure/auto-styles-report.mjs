@@ -118,14 +118,10 @@ export function measureStyles({ seeds = 60, printings = PRINTINGS, levels = LEVE
 }
 
 /**
- * Every style's signature against Balanced on the same seeds (docs/auto-battle-plan.md §3.4, as tuned). Returns one
- * `{ check, pass, detail }` per rule. `margins: false` asks only for the direction (the test's small sample), and
- * `winBand: false` skips the win-rate rules, which a small sample is too noisy to judge.
- */
-/**
- * Combo-hunter is THE Combo style: of all the styles it learns or uses Combos most, and in the First Printing it learns
- * at least one a game and half as many again as Balanced. (Lead, Dec 22: the signature, not Balanced's own rate, which
- * rose from 0.42 to 0.83 a game once the blind look-ahead weighed two deals; docs/decisions/auto-rewards/auto-lookahead.md.)
+ * Combo-hunter is THE Combo style: of all the styles it learns or uses Combos most, and where Combos are learned with
+ * Focus it learns at least one a game and half as many again as Balanced. (Lead, Dec 22: the signature, not Balanced's
+ * own rate, which rose from 0.42 to 0.83 a game once the blind look-ahead weighed two deals;
+ * docs/decisions/auto-rewards/auto-lookahead.md.)
  */
 function comboSignature(printing, combos, styles, more) {
   const hunter = combos("combo-hunter");
@@ -136,6 +132,11 @@ function comboSignature(printing, combos, styles, more) {
   return [[`${printing}: Combo-hunter learns at least 1 Combo per game, and 1.5× Balanced`, hunter >= 1 && hunter >= 1.5 * combos("balanced"), detail], best];
 }
 
+/**
+ * Every style's signature against Balanced on the same seeds (docs/auto-battle-plan.md §3.4, as tuned). Returns one
+ * `{ check, pass, detail }` per rule. `margins: false` asks only for the direction (the test's small sample), and
+ * `winBand: false` skips the win-rate rules, which a small sample is too noisy to judge.
+ */
 export function signatureChecks(rows, { winBand = true, margins = true } = {}) {
   const checks = [];
   const add = (check, pass, detail) => checks.push({ check, pass, detail });
