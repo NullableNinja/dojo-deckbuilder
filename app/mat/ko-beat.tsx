@@ -11,6 +11,7 @@ import type { KoStory } from "../replay/ko-story.ts";
 import { KO_BEAT_MS } from "../result/result-flow.ts";
 import { sessionCard, type CardNameSource } from "./session-card-name.ts";
 import { LAYER, TopLayer } from "../shell/top-layer";
+import { pressThenRun } from "./press-then-run.ts";
 import "./ko-beat.css";
 
 export function KoBeat({ game, story, onDone }: { game: EngineGame; story: KoStory; onDone: () => void }) {
@@ -24,14 +25,16 @@ export function KoBeat({ game, story, onDone }: { game: EngineGame; story: KoSto
     window.addEventListener("keydown", onKey);
     return () => { window.clearTimeout(timer); window.removeEventListener("keydown", onKey); };
   }, []);
+  // The result is a whole page to build: Skip shows it was pressed first, and the result follows the paint.
+  const skip = () => { if (skipRef.current) pressThenRun(skipRef.current, () => done.current()); else done.current(); };
   const winner = resolveSprite(game.players[story.attacker].character, "victory");
   const loser = resolveSprite(game.players[story.defender].character, "ko-flat");
   const move = sessionCard(game as unknown as CardNameSource, story.card)?.name ?? "The finishing move";
   const tape = [`Round ${story.round}`, move, story.zone, `${story.damage} damage`].filter(Boolean).join(" · ");
   return <TopLayer rank={LAYER.page}>
     <section className="ko-beat" aria-label="Knockout">
-      <button type="button" ref={skipRef} className="ko-beat-skip" onClick={onDone}>Skip <span aria-hidden="true">»</span></button>
-      <div className="ko-beat-stage" onClick={onDone} aria-hidden="true">
+      <button type="button" ref={skipRef} className="ko-beat-skip" onClick={skip}>Skip <span aria-hidden="true">»</span></button>
+      <div className="ko-beat-stage" onClick={skip} aria-hidden="true">
         <span className="ko-beat-floor" />
         {winner.url && <img className="ko-beat-winner" src={winner.url} alt="" draggable={false} {...facingProps(winner.url)} />}
         {loser.url && <span className={`ko-beat-loser${loser.source === "portrait" ? " is-portrait" : ""}`}><img src={loser.url} alt="" draggable={false} {...facingProps(loser.url)} /></span>}

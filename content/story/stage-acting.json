@@ -82,14 +82,6 @@
         }
       ]
     },
-    "ch-007-2.mid": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-007",
-          "art": "c07-permits-inspection"
-        }
-      ]
-    },
     "ch-009-4.won": {
       "b2": [
         {
@@ -343,14 +335,6 @@
         {
           "actor": "DDB-CHR-CORE-035",
           "art": "nerfhammer-checks-unsigned-rule"
-        }
-      ]
-    },
-    "ch-036-3.won": {
-      "b4": [
-        {
-          "actor": "DDB-CHR-CORE-036",
-          "art": "talk-blank-spaces-backup"
         }
       ]
     },

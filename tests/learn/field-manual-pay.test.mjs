@@ -18,10 +18,10 @@ test("Auto battle: watched Auto pays between the all-Auto share and in full; ski
   const sentence = manualEntry("auto-battle").meaning;
   assert.match(sentence, new RegExp(`With Auto you watch, every Merit line pays between ${FACTS.allAutoShare} \\(all Auto\\) and in full`));
   assert.match(sentence, /Auto turns you skip also lose their part of any effort bonus/);
-  // A Story bout (event "saga") pays an effort bonus, so all three ways of playing it differ.
-  const hand = payroll({ event: "saga" });
-  const watched = payroll({ event: "saga", control: ALL_AUTO });
-  const skipped = payroll({ event: "saga", control: { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns } });
+  // A Ladder bout on the mat (event "field-test") pays an effort bonus, so all three ways of playing it differ.
+  const hand = payroll({ event: "field-test" });
+  const watched = payroll({ event: "field-test", control: ALL_AUTO });
+  const skipped = payroll({ event: "field-test", control: { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns } });
   assert.ok(effortOf(hand) > 0, "the bout pays an effort bonus");
   for (const line of hand.lines) {
     const auto = watched.lines.find((other) => other.id === line.id)?.merit ?? 0;
@@ -30,6 +30,16 @@ test("Auto battle: watched Auto pays between the all-Auto share and in full; ski
   assert.ok(effortOf(skipped) < effortOf(watched), "skipped turns lose their part of the effort bonus");
   assert.equal(effortOf(skipped), Math.round(effortOf(watched) * earn.autoPlay.unwatchedEffortShare));
   assert.ok(total(skipped) < total(watched) && total(watched) < total(hand));
+});
+
+test("Auto battle: in Story Mode, Auto pays the same as playing yourself, watched or skipped", () => {
+  assert.match(manualEntry("auto-battle").meaning, /In Story Mode, Auto pays the same as playing yourself at any speed, watched or skipped\. Every way pays in full\. Level progress follows your time: an hour of watching levels you as fast as an hour of playing\./);
+  const hand = payroll({ event: "saga" });
+  for (const control of [ALL_AUTO, { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns }]) {
+    const auto = payroll({ event: "saga", control });
+    assert.deepEqual([auto.merit, auto.tickets, auto.stubs, effortOf(auto)], [hand.merit, hand.tickets, hand.stubs, effortOf(hand)]);
+  }
+  assert.ok(payroll({ event: "saga", control: { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns } }).counted < hand.counted, "a skipped fight's level progress counts the time spent watching");
 });
 
 test("Merit, Merit only and Clearance Level say the level rule in one wording, and the weights make it true", () => {
