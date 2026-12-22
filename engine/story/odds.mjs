@@ -5,12 +5,14 @@
 // `rules.quickFile.minOdds` or better (SM2-238); the chapter run checks the odds it is given.
 
 /** The fixed seeds every odds measurement plays (a setup's own seed is not used, so odds do not move with it). */
-const ODDS_SEEDS = /* @__PURE__ */ Object.freeze([1009, 2003, 3001, 4007, 5003, 6007, 7001, 8009]);
+export const ODDS_SEEDS = /* @__PURE__ */ Object.freeze([1009, 2003, 3001, 4007, 5003, 6007, 7001, 8009]);
 
-/** The parts of a bout setup that change its odds (not its seed, scene or prizes): the cache key. */
+/** The parts of a bout setup that change its odds (not its seed, scene or prizes): the cache key. A Boss fight's
+ *  profile, stage, encounter and corner are part of it. */
 export function oddsKey(setup) {
   const { kind, protagonistId, opponentId, difficulty, opponentHp, seats } = setup;
-  return JSON.stringify({ kind, protagonistId, opponentId, difficulty, opponentHp, seats });
+  const boss = setup.bossFight ? { bossProfileId: setup.bossFight.bossProfileId, stage: setup.bossFight.stage, encounter: setup.bossFight.encounter ?? null, corner: setup.bossFight.corner ?? [] } : null;
+  return JSON.stringify({ kind, protagonistId, opponentId, difficulty, opponentHp, seats, ...(boss ? { bossFight: boss } : {}) });
 }
 
 /**
