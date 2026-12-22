@@ -3,18 +3,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { deployNeeds, workflowJob } from "../helpers/workflow-jobs.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const scripts = JSON.parse(read("package.json")).scripts;
 const workflow = read(".github/workflows/deploy-pages.yml");
 
-/** One job's block: from its "  name:" line to the next top-level job. */
-function job(name) {
-  const start = workflow.indexOf(`\n  ${name}:\n`);
-  assert.ok(start >= 0, `the workflow has a ${name} job`);
-  const next = workflow.slice(start + 1).search(/\n {2}[\w-]+:\n/);
-  return next < 0 ? workflow.slice(start) : workflow.slice(start, start + 1 + next);
-}
+const job = (name) => workflowJob(workflow, name);
 
 test("npm run a11y:check is the axe probe and fails the run on serious or critical findings", () => {
   assert.equal(scripts["a11y:check"], "node scripts/probes/a11y-axe.mjs");
@@ -40,7 +35,7 @@ test("CI builds the site and runs the accessibility check", () => {
 });
 
 test("the Pages deploy waits for the accessibility check", () => {
-  const needs = job("deploy").match(/needs: \[([^\]]*)\]/)?.[1].split(",").map((name) => name.trim()) ?? [];
+  const needs = deployNeeds(workflow);
   // The deploy waits for verify and the accessibility check (and any other gate, e.g. shell-check since #235).
   assert.ok(needs.includes("verify") && needs.includes("accessibility"), `deploy needs: ${needs.join(", ")}`);
 });
