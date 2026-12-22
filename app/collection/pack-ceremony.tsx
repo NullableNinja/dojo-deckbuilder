@@ -38,6 +38,7 @@ import { useShellHold } from "../shell/shell-busy-hooks";
 import { useBackCloses } from "../shell/use-back-closes";
 import { LAYER, TopLayer } from "../shell/top-layer";
 import { closeLabel, eyebrowFor, PackCardRow, PackCeremonyFooter, slotsFor, useCeremonyModal, type Phase, type Slot } from "./pack-ceremony-parts";
+import { sealedPackLines } from "./pack-contents.ts";
 
 const PackCardDossier = lazyWithRetry(() => import("./pack-card-dossier"));
 
@@ -297,6 +298,17 @@ function useCeremonyFlow({ slots, ms, reduced, completion, dialogRef }: FlowInpu
   return { phase, reading, setReading, readingRef, dossierShown, stopReadingRef, timers: clock.timers, turns, tear, tapCard, stopReading, resetForPack };
 }
 
+/** The ceremony's head: the series, its tagline and, on a sealed career booster, what is in it (app/collection/pack-contents.ts). */
+function CeremonyHead({ eyebrow, source, phase, sealed, closeLabel, onDone }: { eyebrow: string; source: UnlockSource; phase: Phase; sealed: string[] | null; closeLabel: string; onDone: () => void }) {
+  return <header className="pack-ceremony-head">
+    <span className="eyebrow">{eyebrow}</span>
+    <h2 id="pack-ceremony-title">{source.name}</h2>
+    {phase === "sealed" && <p>{source.tagline}</p>}
+    {phase === "sealed" && sealed && <p className="pack-ceremony-contents"><b>What's in this pack</b> {sealed.join(" ")}</p>}
+    {phase !== "summary" && <button type="button" className="pack-ceremony-close" onClick={onDone} aria-label={closeLabel}><span aria-hidden="true">×</span></button>}
+  </header>;
+}
+
 export function PackCeremony({ source, cards, packNumber, remaining, mode, tickets = 0, imageUrlFor, faceFor, artFor, onKeepGoing, onDone, onSeen, returnFocus, daily = false, foils = [], still = false, plan, completion = null, progress, cardKeyOf = catalogKey }: PackCeremonyProps) {
   useShellHold("pack");
   useBackCloses("pack-ceremony", true, onDone);
@@ -339,12 +351,7 @@ export function PackCeremony({ source, cards, packNumber, remaining, mode, ticke
 
   return <TopLayer rank={LAYER.sheet}><div className="pack-ceremony-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onDone()}>
     <div ref={dialogRef} className={`pack-ceremony is-${phase}${daily ? " pack-ceremony--daily" : ""}${reduced ? " is-still" : ""}`} role="dialog" aria-modal="true" aria-labelledby="pack-ceremony-title" aria-describedby="pack-ceremony-reveal">
-      <header className="pack-ceremony-head">
-        <span className="eyebrow">{eyebrow}</span>
-        <h2 id="pack-ceremony-title">{source.name}</h2>
-        {phase === "sealed" && <p>{source.tagline}</p>}
-        {phase !== "summary" && <button type="button" className="pack-ceremony-close" onClick={onDone} aria-label={closeLabel(mode, daily)}><span aria-hidden="true">×</span></button>}
-      </header>
+      <CeremonyHead eyebrow={eyebrow} source={source} phase={phase} sealed={career && !daily ? sealedPackLines(source.id) : null} closeLabel={closeLabel(mode, daily)} onDone={onDone} />
       <CeremonyStage phase={phase} source={source} slots={slots} daily={daily} reduced={reduced} packNumber={packNumber} showNew={career && !daily} allUp={allUp}
         completion={completion} turns={turns} face={face} art={artFor} cardLabel={cardLabel} tapCard={tapCard} onTear={flow.tear} />
       <p className="sr-only" id="pack-ceremony-reveal" aria-live="polite">{announcement}</p>

@@ -15,6 +15,7 @@ import { attemptsLeft, readReview, REVIEW, reviewFor } from "../today/quarterly-
 import { serializeRoute } from "../shell/routing";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
 import { useModeAccess } from "../play/mode-gate";
+import { ModeLink } from "../play/mode-link";
 import { economy } from "../career/career";
 import { useCareerSummary } from "../career/career-ui";
 import { currentWorldFlags } from "../story/world-state.ts";
@@ -83,7 +84,7 @@ export function TodaysWork({ storyUrl, storyFighterId }: { storyUrl: string; sto
   const client = (open[0] ?? board[0])?.client;
 
   return <section className="home-work" aria-labelledby="home-work-title">
-    <h2 id="home-work-title"><a href={serializeRoute({ page: "today" })}>Today’s work <span aria-hidden="true">→</span></a><OpensAtStamp /></h2>
+    <h2 id="home-work-title"><ModeLink route={{ page: "today" }} className="home-work-link" arrow saysWhen={false}>Today’s work</ModeLink><OpensAtStamp /></h2>
     <ol className="home-work-chain">
       {shown("daily") && <Medallion href={serializeRoute({ page: "daily" })} label="Daily Bout" state={dailyState(today, filed)} done={filed}
         art={bout && <FighterArt fighterId={bout.fighterId} />} dot={dot("daily", "today")} />}
