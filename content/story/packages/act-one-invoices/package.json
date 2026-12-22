@@ -140,6 +140,33 @@
     "xp": {
       "lapBonus": 5
     },
-    "pityAfter": 0
+    "pityAfter": 0,
+    "autoFloors": {
+      "fight": {
+        "mean": 0.85,
+        "min": 0.75
+      },
+      "carbon": {
+        "mean": 0.8
+      },
+      "elite": {
+        "mean": 0.7
+      },
+      "boss": {
+        "mean": 0.75
+      },
+      "byAct": {
+        "III": {
+          "fight": {
+            "mean": 0.85,
+            "min": 0.85
+          },
+          "boss": {
+            "mean": 0.85,
+            "min": 0.85
+          }
+        }
+      }
+    }
   }
 }

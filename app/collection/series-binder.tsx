@@ -26,9 +26,11 @@ export const BINDER_PREVIEW = 8;
 
 /**
  * One series' binder page. `preview` (the Collection's Series tab) shows the first eight cards that pass the filter
- * and a door to the whole page in a sheet; without it (inside that sheet) every card is shown.
+ * and a door to the whole page in a sheet; without it (inside that sheet) every card is shown. `headless`: a phone
+ * screen (app/collection/series-screen.tsx) shows the name, count and filter in its own head, so the page starts with
+ * its cards.
  */
-export function SeriesBinder({ series, state, preview = false }: { series: SeriesStatus; state: CareerState; preview?: boolean }) {
+export function SeriesBinder({ series, state, preview = false, headless = false }: { series: SeriesStatus; state: CareerState; preview?: boolean; headless?: boolean }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const titleId = useId();
   const career = useCareer();
@@ -42,15 +44,15 @@ export function SeriesBinder({ series, state, preview = false }: { series: Serie
   const refined = useRefinedCards();
   const refinable = keys.filter((key) => REFINABLE.has(key) && owned.has(key) && !refined.has(cardId(key))).length;
   const improved = keys.filter((key) => refined.has(cardId(key))).length;
-  return <section className="series-binder" aria-labelledby={titleId}>
-    <header className={`series-binder-head${preview ? "" : " is-in-sheet"}`}>
+  return <section className={`series-binder${headless ? " is-headless" : ""}`} aria-labelledby={headless ? undefined : titleId} aria-label={headless ? `${name} binder page` : undefined}>
+    {!headless && <header className={`series-binder-head${preview ? "" : " is-in-sheet"}`}>
       <div>
         <span className="eyebrow">Binder page</span>
         <h2 id={titleId}>{name}</h2>
         <p><b>{series.owned} / {series.total}</b> collected{series.foils ? ` · ${plural(series.foils, "foil")}` : ""}{series.complete ? " · complete" : ""}</p>
       </div>
       <OwnershipFilterChips value={filter} onChange={setFilter} />
-    </header>
+    </header>}
     {shown.length ? <ul className={`series-binder-grid${preview ? " is-preview" : ""}`} data-pager-ignore={preview ? "" : undefined}>
       {(preview ? shown.slice(0, BINDER_PREVIEW) : shown).map((key) => {
         const look = collection.look(key);

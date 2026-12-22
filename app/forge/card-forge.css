@@ -6,9 +6,9 @@
 /* ---------- The page and its shared pieces ---------- */
 main.forge-page { min-width: 0; border: 0; background: transparent; padding-inline: 0; }
 /* The site header is sticky: a control reached with Tab or Shift+Tab scrolls into view below it, never under it. */
-html:has(main.forge-page) { scroll-padding-top: 88px; }
+html[data-shows-forge-page] { scroll-padding-top: 88px; }
 /* The how-to's paused and waiting chip sits at the bottom, clear of the site's bottom bar (and, below, of the dock). */
-body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 0px) + 12px); }
+body[data-shows-forge-page] { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 0px) + 12px); }
 .forge-page :is(h1, h2, h3) { margin: 0; color: var(--pf-ink); font-family: var(--pf-display); font-weight: 400; line-height: 1.05; text-transform: uppercase; }
 .forge-page .eyebrow { display: block; color: var(--pf-action-text); font: 800 12px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
 .forge-page .eyebrow::before { content: "// "; color: var(--pf-brass-text); }
@@ -529,7 +529,7 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
   .forge-card-frame { max-width: 260px; }
   .forge-card-copy h1 { text-align: center; }
   .forge-card-more { grid-template-columns: minmax(0, 1fr); }
-  :root:has(.forge-gold-actions) { --pf-pinned-dock-height: 80px; } /* focus lands clear of it (A11Y-K1) */
+  :root[data-shows-forge-gold-actions] { --pf-pinned-dock-height: 80px; } /* focus lands clear of it (A11Y-K1) */
   .forge-gold-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 4; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); }
   .forge-gold-compare { grid-template-columns: minmax(0, 1fr); }
   .forge-gold-arrow { justify-self: center; rotate: 90deg; }
@@ -594,21 +594,22 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
   .forge-builder[data-mode="steps"] .forge-step-body { gap: 10px; }
   .forge-builder[data-mode="steps"] .forge-zones button { min-height: 52px; }
   /* The how-to's paused and waiting chip floats just above the fixed dock (app/learn/tour/spotlight.css, .tour-chip.is-bottom). */
-  body:has(main.forge-page .forge-dock.is-fixed) { --pf-tour-chip-lift: 80px; }
-  /* The fixed Back/Next dock is the bottom of the visible page: scrolling a control into view (the tour lighting the
-     Power +, focus moving) stops above it, not behind it (mobile audit collection-1). */
-  html:has(main.forge-page .forge-dock.is-fixed) { scroll-padding-bottom: 80px; }
+  body[data-shows-forge-dock-fixed] { --pf-tour-chip-lift: 80px; }
   .forge-sheet-card { width: min(100%, 280px); }
   .forge-sheet-parts { grid-template-columns: minmax(0, 1fr); }
   /* The builder takes the bottom of the screen: the site's bottom bar steps aside (decision 235), the dock is in reach. */
-  .site-frame:has(.forge-builder) { padding-bottom: var(--pf-dock-space, 0px); }
+  .site-frame[data-shows-forge-builder] { padding-bottom: var(--pf-dock-space, 0px); }
   /* With no bottom bar under it, an auto battle's pop-up stands on the builder's own dock (app/mat/live-bout-dock.tsx lifts it). */
-  body:has(.forge-builder) .live-dock { bottom: calc(8px + var(--live-dock-lift, 0px)); }
+  body[data-shows-forge-builder] .live-dock { bottom: calc(8px + var(--live-dock-lift, 0px)); }
   /* The shell's Thumb Tabs bar steps aside too, and its space with it, so nothing measured from the bar floats over
      the dock. Notes keep the shell's one lane at the top (app/shell/shell.css), clear of the dock. */
-  :root:has(.forge-builder) { --pf-shell-bar: 0px; }
-  .site-frame:has(.forge-builder) .shell-bar, body:has(.forge-builder) .back-to-top { display: none; }
-  html:has(.forge-builder) { scroll-padding-bottom: 170px; }
+  :root[data-shows-forge-builder] { --pf-shell-bar: 0px; }
+  .site-frame[data-shows-forge-builder] .shell-bar, body[data-shows-forge-builder] .back-to-top { display: none; }
+  html[data-shows-forge-builder] { scroll-padding-bottom: 170px; }
+  /* The fixed Back/Next dock is the bottom of the visible page: scrolling a control into view (the tour lighting the
+     Power +, focus moving) stops above it, not behind it (mobile audit collection-1). It comes after the builder's
+     170px so it wins while the dock is fixed. */
+  html[data-shows-forge-dock-fixed] { scroll-padding-bottom: 80px; }
   /* The pose sheet and the other sheets rise from the bottom edge on phones. */
   .modal-backdrop--sheet { place-items: end stretch; padding: 0; }
   .detail-modal--sheet { width: 100%; max-height: min(86vh, 720px); padding: 18px 14px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 14px 14px 0 0; }

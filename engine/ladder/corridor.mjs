@@ -40,7 +40,7 @@ export function validateLadderDice(data = dice) {
     const at = `gamble "${gamble.id}"`;
     if (!(Number.isInteger(gamble.target) && gamble.target >= low && gamble.target <= high)) problems.push(`${at}: target must be ${low} to ${high}.`);
     const costs = Object.entries(gamble.cost ?? {});
-    if (costs.length !== 1 || !["hp", "cash"].includes(costs[0][0])) problems.push(`${at}: cost must be HP or Petty Cash, one of them.`);
+    if (costs.length !== 1 || !["hp", "cash"].includes(costs[0][0])) problems.push(`${at}: cost must be HP or Per Diem, one of them.`);
     else if (!(Number.isInteger(costs[0][1]) && costs[0][1] >= 1 && costs[0][1] <= rules.maxCost)) problems.push(`${at}: cost must be 1 to ${rules.maxCost}.`);
     if (gamble.cost?.hp !== undefined && !(gamble.cost.hp >= gamble.costHpMin && gamble.cost.hp <= gamble.costHpMax)) problems.push(`${at}: its HP cost is outside costHpMin to costHpMax.`);
     if (!(gamble.payout ?? []).length) problems.push(`${at}: needs a payout.`);
@@ -73,7 +73,7 @@ function dealtGamble(run) {
 const gambleById = (id) => GAMBLES.find((gamble) => gamble.id === id);
 const winChance = (target) => Math.max(0, GAMBLE_RULES.die - target + 1) / GAMBLE_RULES.die;
 const costEffects = (gamble) => Object.entries(gamble.cost).map(([kind, amount]) => ({ kind, amount: -amount }));
-/** Whether the run can pay a gamble's cost: Petty Cash on hand, or HP to spare (paying never leaves you on 0). */
+/** Whether the run can pay a gamble's cost: Per Diem on hand, or HP to spare (paying never leaves you on 0). */
 const canPay = (run, gamble) => (gamble.cost.cash === undefined || pettyCash(run) >= gamble.cost.cash) && (gamble.cost.hp === undefined || run.hp > gamble.cost.hp);
 /** Rolling a gamble as one run effect list: its cost up front, then a gamble on the die (engine/run/effects.mjs). */
 const rollEffects = (gamble) => [...costEffects(gamble), { kind: "gamble", chance: winChance(gamble.target), win: gamble.payout, lose: [] }];
@@ -131,7 +131,7 @@ const corridorLine = (run, face) => fill(rngAt(run, currentStop(run), SALT.line)
 export const gambleDie = (run) => rollDie(rngAt(run, currentStop(run), SALT.gamble), GAMBLE_RULES.die);
 
 /**
- * Make the corridor's choice. Keep phase: `index` is the die kept; a heal or Petty Cash files and the run moves on, a
+ * Make the corridor's choice. Keep phase: `index` is the die kept; a heal or Per Diem files and the run moves on, a
  * corridor event deals its gamble and the run stays (run.corridor). Gamble phase: 0 rolls (cost paid, payout on target
  * or higher), 1 walks away. Unchanged when the choice is not open.
  */
@@ -153,7 +153,7 @@ export function chooseCorridor(run, index) {
   const won = rolled >= gamble.target;
   const paid = applyPlain(run, costEffects(gambleById(gamble.id)));
   const after = won ? applyPlain(paid, gambleById(gamble.id).payout) : paid;
-  return advance(after, { die: rolled, title: `${gamble.title}: rolled ${rolled}`, text: won ? `Won: ${gamble.payout}.` : `Needed ${gamble.target}. ${sentence(gamble.price.cash !== undefined ? `${gamble.price.cash} Petty Cash spent` : `${gamble.price.hp} HP spent`)}` });
+  return advance(after, { die: rolled, title: `${gamble.title}: rolled ${rolled}`, text: won ? `Won: ${gamble.payout}.` : `Needed ${gamble.target}. ${sentence(gamble.price.cash !== undefined ? `${gamble.price.cash} Per Diem spent` : `${gamble.price.hp} HP spent`)}` });
 }
 
 /** The orders log's line for a corridor choice (engine/ladder/orders.mjs stepWords). */

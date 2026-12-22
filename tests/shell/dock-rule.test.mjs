@@ -16,7 +16,7 @@ test("PLAY's rise is one token, and the pinned bottom is derived from it", () =>
   assert.match(shell, /--pf-pinned-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\);/);
   assert.match(shell, /\.site-frame \{ padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\); \}/, "a page's foot clears the stamp (mobile re-score #2)");
   assert.match(shell, /scroll-padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+/, "focus lands clear of the stamp");
-  assert.match(shell, /:root:has\(\.site-frame--match\) \{[^}]*--pf-fab-rise: 0px;/, "no rise when the bar is gone");
+  assert.match(shell, /:root\[data-shows-match-frame\] \{[^}]*--pf-fab-rise: 0px;/, "no rise when the bar is gone");
   assert.match(shell, /--pf-shell-bar: 48px; --pf-fab-rise: 4px;/, "short landscape phones raise PLAY 4px");
   assert.match(shell, /\.pf-pinned-cta, \.play-ready \{ bottom: var\(--pf-pinned-bottom\); \}/);
   assert.match(shell, /div\.pf-pinned-cta \{ background: var\(--pf-pinned-bar, var\(--pf-canvas\)\); box-shadow: var\(--pf-pinned-bar-shadow, 0 0 0 var\(--pf-pinned-collar\) var\(--pf-canvas\)\); \}/, "a canvas backing unless the row names its own bar");
@@ -43,7 +43,10 @@ test("every pinned call to action rides at the one bottom; the dead offsets are 
   for (const [path, selectors] of Object.entries(pinned)) {
     const css = read(path);
     for (const selector of selectors) {
-      const at = css.lastIndexOf(`${selector} {`);
+      // The rule whose whole selector is this one (a longer selector that ends the same, such as a phone screen's
+      // unpinned launch row, is another rule).
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const at = [...css.matchAll(new RegExp(`(?:^|[\\n{};])\\s*${escaped} \\{`, "g"))].map((match) => match.index + match[0].indexOf(selector)).pop() ?? -1;
       assert.ok(at >= 0, `${path}: ${selector}`);
       // A row that pads its own collar sits that much lower, so its button still rides at the one bottom.
       assert.match(css.slice(at, css.indexOf("}", at)), /bottom: (?:var\(--pf-pinned-bottom\)|calc\(var\(--pf-pinned-bottom\) - var\(--pf-pinned-collar\)\))/, `${path}: ${selector}`);

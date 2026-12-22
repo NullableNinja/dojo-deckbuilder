@@ -4,6 +4,8 @@
 // Swiping along the hand or pressing ← → brings another card upright; a tap picks a card as before. The other layouts
 // are the player's to choose in Settings › Play (owner: "maybe those are optional settings ... so that users can
 // choose what works for them"): the wide fan, the rail and the classic fan.
+import { HAND_PRIORITY } from "./hand-action.ts";
+
 export type HandLayout = "spotlight" | "wide" | "rail" | "fan";
 /** `behind`: which side of the upright card a spotlight card sits on (its name strip runs down that outer edge). */
 export type HandSlot = { x: number; rotate: number; drop: number; scale?: number; z?: number; behind?: -1 | 1 };
@@ -27,16 +29,8 @@ export function handCardWidth(layout: HandLayout, width: number, count: number):
   return count >= 8 ? 112 : 124;
 }
 
-/** What each layout's fan adds below and above a card's 5:7 face (app/mat/phone-mat.css, `.pm-fan` heights). */
-const FAN_EXTRA: Record<HandLayout, number> = { spotlight: 20, wide: 44, fan: 30, rail: 38 };
-const SMALLEST_FIT = 72;
-
-/** A card no taller than the hand has room for: sideways the hand's height is fixed by the screen, not its cards (W2-01).
- *  `room` is null when the hand grows to fit its cards, which is every upright layout. */
-export function fitCardWidth(layout: HandLayout, cardWidth: number, room: number | null): number {
-  if (room === null) return cardWidth;
-  return Math.max(SMALLEST_FIT, Math.min(cardWidth, Math.floor((room - FAN_EXTRA[layout]) / 1.4)));
-}
+/** A card face is 5:7. */
+export const CARD_ASPECT = 1.4;
 
 /** The overlapping fan: more overlap as the hand grows, on a shallow arc. */
 export function fanSlots(count: number, width: number, cardWidth: number): HandSlot[] {
@@ -59,44 +53,82 @@ export function wideSlots(count: number, width: number, cardWidth: number): Hand
 
 /** How far the cards behind the upright one shrink. */
 export const BEHIND_SCALE = .7;
+/** How far the upright card sits up from the fan's foot (a negative drop), and how much lower each card behind sits
+ *  than the next one in when the phone is sideways. */
+const UPRIGHT_DROP = -10;
+const SIDEWAYS_STEP = 10;
+/** The fan stops this far short of the screen's edges (app/mat/phone-mat.css, `.pm-fan`). */
+export const FAN_INSET = 4;
 
 /**
  * The spotlight: the card at `at` stands upright; the others keep hand order, those before it fanned to its left and
  * those after to its right, each side spread over the room it has. The upright card leans toward the emptier side, so
- * the whole hand sits centred even when the upright card is the first or the last.
+ * the whole hand sits centred even when the upright card is the first or the last. `uprightWidth` is the room the
+ * upright place takes: the card's width, or less while that card stands above the hand and its place is an empty slot,
+ * so the cards behind spread wider (mat-clunky PR 1). `leftReserve` keeps the upright card's left edge that far from
+ * the fan's, clear of the hand's Hand list button, so its chip is never under it. Idle, the outermost card's tilt counts
+ * too, so its far corner stays on the screen (it used to leave it on upright phones), unless `keepCorners` is false: a
+ * loose hand (fitHand) keeps the placement it had before.
+ *
+ * `sideways` (a phone held sideways, nothing standing): the hand is a narrow column beside the action column, so the
+ * upright card sits where both sides get the same strip each, as the empty slot does, and the cards behind stand
+ * untilted, each one further out a step lower, the outermost on the upright card's foot: nothing drops off the screen,
+ * and each card shows a band along its foot as well as its strip (docs/decisions/landscape-idle-hand.md).
  */
-export function spotlightSlots(count: number, at: number, width: number, cardWidth: number): HandSlot[] {
+export function spotlightSlots(count: number, at: number, width: number, cardWidth: number, { uprightWidth = cardWidth, leftReserve = 0, sideways = false, keepCorners = true }: { uprightWidth?: number; leftReserve?: number; sideways?: boolean; keepCorners?: boolean } = {}): HandSlot[] {
   if (count < 1) return [];
   const before = at, after = count - 1 - at;
-  const reach = Math.max(0, width / 2 - cardWidth / 2 - 6);
-  const lean = count > 1 ? Math.max(-reach, Math.min(reach, ((before - after) / (count - 1)) * width * .22)) : 0;
+  const reach = Math.max(0, width / 2 - uprightWidth / 2 - 6);
   const behind = cardWidth * BEHIND_SCALE;
+  const leftmost = Math.max(-reach, Math.min(reach, leftReserve + uprightWidth / 2 - width / 2));
+  const clampLean = (lean: number) => Math.max(leftmost, Math.min(reach, lean));
+  const idle = uprightWidth >= cardWidth;
+  const tilt = (depth: number) => sideways ? 0 : 4 + depth * 2;
+  // An empty slot (uprightWidth < cardWidth, a card standing above the hand) sits where both sides' cards get the same
+  // strip each: side room A ± lean shared over its cards, so lean = A (before − after) / (before + after − 2).
+  const side = width / 2 - behind / 2 - 4 - uprightWidth / 2;
+  const evenLean = before + after > 2 ? side * (before - after) / (before + after - 2) : 0;
+  const lean = count < 2 ? 0 : clampLean(!idle || sideways ? evenLean : ((before - after) / (count - 1)) * width * .22);
   const stepFor = (side: -1 | 1, many: number) => {
     if (many < 2) return 0;
     const edge = width / 2 - side * lean;
-    const room = edge - behind / 2 - 4 - cardWidth * .5;
-    return Math.max(8, Math.min(cardWidth * .42, room / (many - 1)));
+    const room = edge - behind / 2 - 4 - uprightWidth * .5;
+    // The outermost card turns about its foot, so its top corner swings out past its half width: it may reach the
+    // screen's edge, FAN_INSET beyond the fan's, and no further.
+    const turn = tilt(many) * Math.PI / 180;
+    const swung = idle && keepCorners ? Math.min(room, edge + FAN_INSET - behind / 2 * Math.cos(turn) - behind * CARD_ASPECT * Math.sin(turn) - uprightWidth * .5) : room;
+    return Math.max(8, Math.min(cardWidth * .42, swung / (many - 1)));
   };
   const steps = { [-1]: stepFor(-1, before), [1]: stepFor(1, after) } as Record<number, number>;
+  const deepest = Math.max(before, after);
   return Array.from({ length: count }, (_, index) => {
     const k = index - at;
-    if (k === 0) return { x: lean, rotate: 0, drop: -10, scale: 1, z: count + 2 };
+    if (k === 0) return { x: lean, rotate: 0, drop: UPRIGHT_DROP, scale: 1, z: count + 2 };
     const side = Math.sign(k) as -1 | 1, depth = Math.abs(k);
-    return { x: lean + side * (cardWidth * .5 + (depth - 1) * steps[side]), rotate: side * (4 + depth * 2), drop: 18 + depth * 4, scale: BEHIND_SCALE, z: count - depth, behind: side };
+    const drop = sideways ? UPRIGHT_DROP - SIDEWAYS_STEP * (deepest - depth) : 18 + depth * 4;
+    return { x: lean + side * (uprightWidth * .5 + (depth - 1) * steps[side]), rotate: side * tilt(depth), drop, scale: BEHIND_SCALE, z: count - depth, behind: side };
   });
 }
 
-/** What the spotlight needs to know about each card to choose the one that stands up. */
-type UprightCard = { id: string; playable: boolean; junk: boolean };
+/** What the spotlight needs to know about each card to choose the one that stands up: `action` is the type of the
+ *  card's primary action (hand-action.ts), when it has one. */
+type UprightCard = { id: string; playable: boolean; junk: boolean; action?: string | null };
+
+/** A playable card's rank for standing up: its action's place in HAND_PRIORITY (an Attack before cashing a Bad Habit). */
+const actionRank = (action: string | null | undefined) => {
+  const at = action ? HAND_PRIORITY.indexOf(action) : -1;
+  return at >= 0 ? at : HAND_PRIORITY.length;
+};
 
 /**
  * Which card stands upright: the one picked, else the one Auto is about to play, else the one last brought up, else
- * the first playable card, else the first that is not Junk, else the middle of the hand.
+ * the playable card whose action ranks first in HAND_PRIORITY (the leftmost on a tie), else the first that is not
+ * Junk, else the middle of the hand.
  */
 export function uprightIndex(cards: UprightCard[], { picked = null, autoPick = null, peek = null }: { picked?: string | null; autoPick?: string | null; peek?: string | null } = {}): number {
   if (!cards.length) return -1;
   for (const id of [picked, autoPick, peek]) { const at = id ? cards.findIndex((card) => card.id === id) : -1; if (at >= 0) return at; }
-  const playable = cards.findIndex((card) => card.playable);
+  const playable = cards.reduce((best, card, index) => card.playable && (best < 0 || actionRank(card.action) < actionRank(cards[best].action)) ? index : best, -1);
   if (playable >= 0) return playable;
   const notJunk = cards.findIndex((card) => !card.junk);
   return notJunk >= 0 ? notJunk : Math.floor((cards.length - 1) / 2);

@@ -68,7 +68,7 @@
   .playtest-shell.mat-v3 .fighter-loadout { align-self: end; min-height: 48px; }
   .playtest-shell.mat-v3 .fighter-loadout :is(small, .fighter-loadout__gear i) { font-size: 11px; }
 
-  /* ---------- The stage: Current Scene, the clash, the readout, zones and filed cards ---------- */
+  /* ---------- The stage: Current Location, the clash, the readout, zones and filed cards ---------- */
   .playtest-shell.mat-v3 .playtest-combat-desk.combat-stage {
     height: 100%; min-height: 0;
     grid-template-rows: auto minmax(calc(var(--clash-card-h) + 88px), 1fr) auto auto auto minmax(0, auto) !important;
@@ -80,7 +80,7 @@
   .playtest-shell--engine .combat-stage > .combat-zone-board { grid-row: 5; }
   .playtest-shell--engine .combat-stage > .live-mat-play--stage { grid-row: 6; }
   .playtest-shell.mat-v3 .combat-stage-heading { flex-wrap: wrap; }
-  /* Current Scene: the label over the name, and the name wraps instead of clipping in the narrow ring. */
+  /* Current Location: the label over the name, and the name wraps instead of clipping in the narrow ring. */
   .playtest-shell--live .combat-stage-heading,
   .playtest-shell.mat-v3 .combat-stage-heading > button { height: auto; }
   .playtest-shell.mat-v3 .combat-stage-heading > button { flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; }
@@ -196,7 +196,7 @@
   .qd-mat-rules { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* Toasts float over the board, above the action bar. */
-  .site-frame:has(.playtest-shell--engine) .paper-toast-stack { bottom: 120px; }
+  .site-frame[data-shows-engine-mat] .paper-toast-stack { bottom: 120px; }
 }
 
 /* ---------- Auto battle (app/mat/auto-battle-ui.tsx) on a tablet ----------

@@ -23,7 +23,7 @@ test("a screen is head | body | action on phones held upright, and lays its chil
   assert.match(css, /\.pf-screen-action \{ grid-row: 3; \}/, "a screen without a head still gives the body the stretching row");
   assert.match(tsx, /element\.style\.setProperty\("--pf-screen-height", `\$\{height\}px`\)/, "the screen measures the room it has");
   assert.match(tsx, /element\.style\.removeProperty\("--pf-screen-height"\);\n\s*delete element\.dataset\.fit;\n\s*element\.dataset\.measuring = "";/, "it measures at its content's height, so it grows back when the window does");
-  assert.match(css, /\.pf-screen\[data-measuring\] \.pf-screen-body \{ container-type: normal; \}/);
+  assert.match(css, /\.pf-screen\[data-measuring\] \.pf-screen-body \{ container-type: normal; min-height: 100vh; \}/, "a body still loading measures at least the window, so no frame's min-height gap reads as room below");
   assert.match(css, /container: pf-screen-body \/ size;/, "a hero sizes itself from the body's own room (cqh)");
 });
 
@@ -37,7 +37,7 @@ test("a screen too short to fit falls back to the page flow with its action pinn
 
 test("Back finds a screen's body where it was; a new visit starts at the top", () => {
   const tsx = read("app/ui/pf-screen.tsx");
-  assert.match(tsx, /const SCROLL_STATE = "pfScreenScroll";/);
+  assert.match(tsx, /const SCROLL_STATE = "entry:pfScreenScroll";/);
   assert.match(tsx, /window\.history\.replaceState\(\{ \.\.\.\(window\.history\.state \?\? \{\}\), \[SCROLL_STATE\]: element\.scrollTop \}/, "kept on the history entry, beside the overlay marks");
   assert.match(tsx, /if \(restoring\) return;/, "an early 0 while restoring never overwrites the entry");
 });
@@ -66,8 +66,11 @@ test("Case Files and the Pack Counter are screens on a phone: hero in the body, 
 
 test("shell:check keeps every phone screen whole", () => {
   const check = read("scripts/check/phone-screens.mjs");
-  assert.match(check, /export const SCREEN_PAGES = \["#cases", "#collection", "#ladder"\];/);
+  assert.match(check, /\{ hash: "#cases" \},\n\s*\{ hash: "#collection" \},\n\s*\{ hash: "#collection\/cards" \},\n\s*\{ hash: "#ladder" \},\n\s*\{ hash: "#forge\/fighter" \},\n\s*\{ hash: "#play" \},\n\s*\{ hash: "#cards" \},\n\s*\{ hash: "#today", clock: "2026-12-22T10:00:00" \},\n\s*\{ hash: "#today", clock: "2026-12-26T10:00:00", screen: false \},/, "Today on a weekday is a screen, on a Saturday (Night Shift) it is not");
+  assert.match(check, /await page\.clock\.setFixedTime\(clock \? new Date\(clock\) : new Date\(\)\);/);
   assert.match(check, /export const SCREEN_SIZES = \[\[320, 568\], \[375, 553\], \[360, 640\], \[390, 664\], \[320, 700\], \[360, 800\], \[390, 844\], \[412, 915\]\];/, "short phones with their browser bars too");
   assert.match(check, /if \(!fit\.flow && fit\.pageScroll > 8\)/);
+  assert.match(check, /if \(!fit\.flow\) roomBelow\.record\(/, "a fixed screen stretches with the phone: the same room above the bar at every size");
+  assert.match(check, /if \(fit\.noAction\) \{ if \(!fit\.reachesEnd\) failures\.push/, "a screen with no action row is checked for its scroll");
   assert.match(read("scripts/check/shell-check.mjs"), /phoneScreens = await checkPhoneScreens\(browser, server\.base, failures\);/);
 });

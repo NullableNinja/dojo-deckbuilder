@@ -78,14 +78,16 @@
     },
     "elite": {
       "opponentId": "DDB-CHR-CORE-023",
-      "difficultySteps": 1
+      "difficultySteps": 1,
+      "opponentHp": 18
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-014",
       "difficulty": "student",
       "scene": "ch-018-1.vs",
       "onWin": "ch-018-1.won",
-      "onLoss": "ch-018-1.lost"
+      "onLoss": "ch-018-1.lost",
+      "opponentHp": 10
     },
     "carbons": [
       "DDB-CHR-CORE-006",
