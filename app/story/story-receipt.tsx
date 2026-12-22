@@ -8,16 +8,21 @@ import { scrollPageTo } from "../ui/page-scroll";
 
 /**
  * `granted`: the Gold Stars the Saga paid when it filed this run (a replay of a cleared chapter pays none); null shows
- * what a first clear pays.
+ * what a first clear pays. `covered`: a reel or pop-up is still open over it (a watched bout that ended the run).
  */
-export function SagaReceipt({ env, state, granted = null, shardFiled = null, onNext, nextLabel, onBoard, extra }: { env: RunEnv; state: RunState; granted?: number | null; shardFiled?: boolean | null; onNext: () => void; nextLabel: string; onBoard?: () => void; extra?: ReactNode }) {
+export function SagaReceipt({ env, state, granted = null, shardFiled = null, onNext, nextLabel, onBoard, extra, covered = false }: { env: RunEnv; state: RunState; granted?: number | null; shardFiled?: boolean | null; onNext: () => void; nextLabel: string; onBoard?: () => void; extra?: ReactNode; covered?: boolean }) {
   const receipt = receiptView(env, state, sagaNames);
   const stars = granted ?? receipt.goldStars;
   // The shard the run proposed, said only when the Saga filed it (none once a chapter is cleared or its shards are in).
   const shard = Boolean(receipt.consolation?.shard) && shardFiled !== false;
   const headingRef = useRef<HTMLHeadingElement>(null);
-  // The paper reads from its top: the page scrolls there and focus moves to the heading.
-  useEffect(() => { scrollPageTo(0); headingRef.current?.focus({ preventScroll: true }); }, []);
+  // The paper reads from its top: the page scrolls there and focus moves to the heading, once nothing covers it (a
+  // heading behind an open modal reel can't take focus, which would leave it on the page body when the reel closes).
+  useEffect(() => {
+    if (covered) return;
+    scrollPageTo(0);
+    headingRef.current?.focus({ preventScroll: true });
+  }, [covered]);
   const rows: [string, string][] = [
     ["Rolls", String(receipt.rolls)], ["Laps", String(receipt.laps)], ["Spaces", String(receipt.spacesVisited)],
     ["Bouts", receipt.boutsLine],

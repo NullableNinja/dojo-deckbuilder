@@ -3,6 +3,7 @@
 // story-1, a blocker: the receipt used to return before the auto-play effect).
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { hooksOf } from "../helpers/tsx-hooks.mjs";
 import { demoEnv } from "../helpers/story-fixtures.mjs";
 import { createChapterRun, step } from "../../engine/story/chapter-run.mjs";
@@ -43,3 +44,18 @@ for (const run of RUNS) {
     assert.deepEqual(receipt.hooks, board.hooks);
   });
 }
+
+// #433 review: a watched loss that ends the run mounts its receipt behind the open reel, where the heading can't take
+// focus; after "See the report" focus was left on the page body. The receipt now waits until nothing covers it.
+test("a run-ending watched loss keeps its receipt covered while Ringside is open, then hands it focus", () => {
+  const run = RUNS.find((candidate) => candidate.ends === "lost");
+  const { before, last } = playedToTheEnd(run);
+  const ended = [...before, { ...last, how: "watched" }];
+  const receiptOf = (popUpHold) => flatten(hooksOf("SagaChapterPlay", () => SagaChapterPlay({ env: ENV, ...run, actions: ended, still: true, onBout: () => {}, onExit: () => {}, popUpHold })).result)
+    .find((node) => node.type?.name === "SagaReceipt");
+  assert.equal(receiptOf("ringside").props.covered, true, "behind the reel, the receipt waits");
+  assert.equal(receiptOf(null).props.covered, false, "once the reel closes, it takes the page");
+  const source = readFileSync(new URL("../../app/story/story-receipt.tsx", import.meta.url), "utf8");
+  assert.match(source, /useEffect\(\(\) => \{\s*if \(covered\) return;\s*scrollPageTo\(0\);\s*headingRef\.current\?\.focus\(\{ preventScroll: true \}\);\s*\}, \[covered\]\);/,
+    "the heading takes focus when the cover lifts, not only on mount");
+});

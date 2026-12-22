@@ -205,7 +205,7 @@ test("mobile audit batch 7: the phone mat, reference pages and Collection keep r
   assert.doesNotMatch(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked \{[^}]*opacity/, "locked text keeps full contrast (collection-9)");
   assert.match(read("app/cards/library-filters.tsx"), /\{phone \? <>\n\s*<button type="button" className=\{`sp-filters-open/, "on a phone the sticky block is the search and one Filters button (collection-4, then UX-09)");
   assert.match(read("app/forge/forge-builder.tsx"), /scrollPageTo\(0, "instant"\);/, "the step jump ends before the how-to scrolls (collection-1, through app/ui/page-scroll.ts)");
-  assert.match(read("app/forge/card-forge.css"), /html:has\(main\.forge-page \.forge-dock\.is-fixed\) \{ scroll-padding-bottom: 80px; \}/, "scrolled controls stop above the one-row dock (LP-3 shrank it to ~64px)");
+  assert.match(read("app/forge/card-forge.css"), /html\[data-shows-forge-dock-fixed\] \{ scroll-padding-bottom: 80px; \}/, "scrolled controls stop above the one-row dock (LP-3 shrank it to ~64px)");
 });
 
 test("mobile audit batch 8: phone landscape keeps actions in reach without stacking bars", () => {
@@ -271,7 +271,7 @@ test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars
   assert.match(read("app/play/play-stepper.css"), /body \.play-ready \{ padding-block: 4px; gap: 10px; \}/, "a slim ready bar sideways (mat-6)");
   assert.match(read("app/ui/globals.css"), /\.search-box input\[type="search"\]::-webkit-search-cancel-button \{ -webkit-appearance: none; appearance: none; \}/, "one clear button (reference-10)");
   assert.match(read("app/ui/globals.css"), /:root\[data-app-route="jobs"\] \.back-to-top \{ display: none; \}/, "Top stays off the Job Board's buttons (ladder-7)");
-  assert.match(read("app/ladder/ladder-fighter-pick.tsx"), /className=\{`field-clock-in\$\{chosen \? " pf-pinned-cta" : ""\}`\}/, "the clock-in bar pins once a fighter is chosen (ladder-8)");
+  assert.match(read("app/ladder/ladder-fighter-pick.tsx"), /className=\{`field-clock-in\$\{chosen && !screen \? " pf-pinned-cta" : ""\}`\}/, "the clock-in bar pins once a fighter is chosen, unless the phone screen holds it (ladder-8)");
   assert.match(read("app/story/story-play.tsx"), /onResume=\{\(\) => \{ setMenu\(false\); window\.requestAnimationFrame\(\(\) => document\.querySelector<HTMLElement>\("\.saga-strip \.saga-icon-button"\)\?\.focus\(\)\); \}\}/, "focus back on the menu button (story-10)");
   assert.match(read("app/shell/shell.css"), /@media \(max-width: 600px\), \(max-height: 500px\) and \(orientation: landscape\) \{/, "compact notes sideways too");
 });
@@ -419,7 +419,7 @@ test("UX-05: the phone Play ticket shows a two-line power with a labelled 44px c
   assert.match(css, /\.play-ticket-phone__power \{[^}]*-webkit-line-clamp: 2;/);
   assert.match(css, /\.play-ticket-phone__info \{[^}]*min-width: 44px; min-height: 44px;/);
   const phone = read("app/play/play-phone.tsx");
-  assert.match(phone, /className="play-ticket-phone__info" aria-expanded=\{powerOpen\} aria-controls="play-phone-power"/);
+  assert.match(phone, /className="play-ticket-phone__info" aria-expanded=\{powerOpen\} aria-controls="play-phone-power" aria-label="Full ability"/, "a chevron with a fixed name; aria-expanded says open or closed (app-feel P2)");
   assert.match(phone, /<small className="play-phone-row__extra">\{DIFFICULTIES\[props\.difficulty\]\.label\} opponent/);
 });
 
