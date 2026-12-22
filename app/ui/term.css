@@ -28,7 +28,7 @@
   .term-sheet.is-in-dialog { bottom: 0; }
   .term-sheet b { font-size: 24px; }
   .term-sheet-actions { display: flex; gap: 10px; margin-top: 4px; }
-  .term-sheet-actions .button { flex: 1; min-height: 48px; justify-content: center; }
+  .term-sheet-actions .button { flex: 1; min-height: 48px; justify-content: center; padding-inline: 12px; white-space: nowrap; }
   :is(.term-slip, .term-sheet) .term-slip-where { display: flex; align-items: center; gap: 8px; color: var(--pf-action-text); font: 800 11px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
   :is(.term-slip, .term-sheet) b { color: var(--pf-ink); font-family: var(--pf-display); font-weight: 400; line-height: 1.05; text-transform: uppercase; }
   .term-slip b { font-size: 19px; }
