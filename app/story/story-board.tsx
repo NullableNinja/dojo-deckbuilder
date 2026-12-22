@@ -3,7 +3,7 @@
 // the dice in the thumb zone with each die's result beside it. Spaces are real buttons (44 px, keyboard-reachable) that
 // name what they are and how they stand (ahead, passed, landed). Every fact comes from the engine's describe(); the
 // board draws, it never decides.
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { boardEdges, boardSpaces, type RunEnv, type RunState } from "./story-view.ts";
 import type { GoalRole } from "./story-goal-words.ts";
 import { sagaBoardArt, sagaPeg, sagaPortrait, sagaStoryArt } from "./story-assets";
@@ -130,13 +130,8 @@ export function SagaBoard({ id, env, described, state, pegAt, hopMs, lights, pro
     return () => { current = false; stop?.(); };
   }, [described.chapterId]);
   const pegY = peg?.y;
-  useEffect(() => {
-    const element = boardRef.current;
-    const frame = element?.parentElement;
-    if (!element || !frame || pegY === undefined || frame.scrollHeight <= frame.clientHeight + 1) return;
-    const top = element.offsetTop + (pegY / 100) * element.offsetHeight - frame.clientHeight / 2;
-    frame.scrollTo({ top: Math.max(0, Math.min(top, element.offsetTop + element.offsetHeight - frame.clientHeight)), behavior: hopMs ? "smooth" : "auto" });
-  }, [pegAt, pegY, hopMs, illustrated]);
+  useMapFollow(boardRef, pegAt, pegY, hopMs, illustrated);
+  usePegAboveSheets(boardRef, pegY);
   return <div id={id} ref={boardRef} className={`saga-board${illustrated ? " is-illustrated" : ""}`} role="group" aria-label={`The board: ${spaces.length} spaces`}>
     {illustrated && <img className="saga-board-art" src={art.image} srcSet={art.compact ? `${art.compact} 540w, ${art.image} 1080w` : undefined}
       sizes="(max-width: 440px) calc(100vw - 24px), 420px" width={1080} height={1920} alt="" onError={() => setFailedImage(art.image)} />}
@@ -177,4 +172,91 @@ export function SagaBoard({ id, env, described, state, pegAt, hopMs, lights, pro
     {/* Announced once the move ends (the engine's peg), not on every hop. */}
     <p className="sr-only" role="status" aria-live="polite">{byId.get(described.peg) ? `The peg is on ${byId.get(described.peg)!.name}.` : ""}</p>
   </div>;
+}
+
+/**
+ * While one of the board's sheets is open over the map (a phone held upright: the sheet rises from the bottom), the map
+ * scrolls so the peg's square sits in the band still in view above it (mobile app-feel #1). Where the map cannot scroll
+ * that far (the peg low on the board), its window takes the sheet's overlap as room below the board for as long as the
+ * sheet is open. A sheet beside the map (sideways) covers none of it: nothing moves.
+ */
+function usePegAboveSheets(boardRef: RefObject<HTMLDivElement | null>, pegY: number | undefined) {
+  useEffect(() => {
+    const board = boardRef.current, frame = board?.parentElement;
+    if (!board || !frame || pegY === undefined) return;
+    let frameRequest = 0;
+    const place = () => {
+      cancelAnimationFrame(frameRequest);
+      frameRequest = requestAnimationFrame(() => {
+        const sheet = document.querySelector<HTMLElement>("dialog.saga-sheet[open] .saga-sheet-paper");
+        const view = frame.getBoundingClientRect(), paper = sheet?.getBoundingClientRect();
+        const covers = paper && paper.left < view.right && paper.right > view.left && paper.top < view.bottom;
+        if (!covers) { frame.style.removeProperty("padding-bottom"); return; }
+        const band = Math.max(0, paper.top - view.top);
+        if (band < 48) return; // no useful band: leave the map where the follow put it
+        frame.style.paddingBottom = `${Math.ceil(view.bottom - paper.top) + 10}px`;
+        const peg = board.offsetTop + (pegY / 100) * board.offsetHeight;
+        frame.scrollTo({ top: Math.max(0, Math.min(peg - band / 2, frame.scrollHeight - frame.clientHeight)) });
+      });
+    };
+    place();
+    const observer = new MutationObserver(place);
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
+    return () => { observer.disconnect(); cancelAnimationFrame(frameRequest); frame.style.removeProperty("padding-bottom"); };
+  }, [boardRef, pegY]);
+}
+
+/**
+ * Puts the map back where it was and keeps it there while the board settles: the overview above it mounts a frame or
+ * two later and moves the board down. Re-applied each frame for half a second, stopping once it holds for two frames.
+ */
+function holdScroll(frame: HTMLElement, at: () => number): () => void {
+  let frames = 0, steady = 0, request = 0;
+  const apply = () => {
+    const top = Math.max(0, Math.round(at()));
+    if (Math.abs(frame.scrollTop - top) < 1) steady += 1; else { steady = 0; frame.scrollTop = top; }
+    if (steady < 2 && ++frames < 30) request = requestAnimationFrame(apply);
+  };
+  apply();
+  return () => cancelAnimationFrame(request);
+}
+
+/** The history-state key the map's scroll is kept under: Back or Forward to the board finds the map where it was. */
+const MAP_STATE = "sagaMapScroll";
+/** `top`: the scroll from the board's own top edge, so the overview mounting above the board later shifts both alike. */
+type MapState = { top: number; peg: string };
+
+/**
+ * Where the board is taller than its window, the window follows the peg (above). Coming back to the board by Back or
+ * Forward with the peg where it was (out to a scene's chapter list and back, or a bout on the mat), the map opens where
+ * the player left it instead of re-centring (mobile app-feel #1). The scroll is kept in the board's own history entry,
+ * so a new visit (Continue) centres on the peg as before.
+ */
+function useMapFollow(boardRef: RefObject<HTMLDivElement | null>, pegAt: string, pegY: number | undefined, hopMs: number, illustrated: boolean) {
+  const restored = useRef(false);
+  useEffect(() => {
+    const element = boardRef.current;
+    const frame = element?.parentElement;
+    if (!element || !frame || pegY === undefined || frame.scrollHeight <= frame.clientHeight + 1) return;
+    const saved = window.history.state?.[MAP_STATE] as MapState | undefined;
+    if (!restored.current && saved?.peg === pegAt) { restored.current = true; return holdScroll(frame, () => element.offsetTop + saved.top); }
+    restored.current = true;
+    const top = element.offsetTop + (pegY / 100) * element.offsetHeight - frame.clientHeight / 2;
+    frame.scrollTo({ top: Math.max(0, Math.min(top, element.offsetTop + element.offsetHeight - frame.clientHeight)), behavior: hopMs ? "smooth" : "auto" });
+  }, [boardRef, pegAt, pegY, hopMs, illustrated]);
+  useEffect(() => {
+    const board = boardRef.current, frame = board?.parentElement;
+    if (!board || !frame) return;
+    let timer = 0;
+    const remember = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const next: MapState = { top: Math.round(frame.scrollTop - board.offsetTop), peg: pegAt };
+        window.history.replaceState({ ...(window.history.state ?? {}), [MAP_STATE]: next }, "", window.location.href);
+      }, 150);
+    };
+    frame.addEventListener("scroll", remember, { passive: true });
+    // Leaving drops a save still waiting: the address may already be the next page's.
+    return () => { window.clearTimeout(timer); frame.removeEventListener("scroll", remember); };
+  }, [boardRef, pegAt]);
 }

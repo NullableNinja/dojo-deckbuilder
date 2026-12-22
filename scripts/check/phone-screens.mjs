@@ -99,6 +99,53 @@ async function checkPlayRotation(browser, base, failures) {
   await context.close();
 }
 
+/**
+ * A Story run in progress is an app screen on a phone held upright (mobile app-feel #1): the page does not scroll, the
+ * head is short, the dock ends above the bar, and a sheet over the map (a space's card here) leaves the peg's square in
+ * view above it (app/story/story-board.tsx usePegAboveSheets). Returns how many board views it checked.
+ */
+async function checkStoryBoard(browser, base, failures) {
+  let checked = 0;
+  for (const [width, height] of [[360, 800], [390, 844], [412, 915]]) for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    const where = `${width}x${height} ${theme} Story board`;
+    await page.goto(base + "#campaigns");
+    await page.getByRole("button", { name: /^(Open the first case|Continue|Resume|Play chapter)/i }).first().click();
+    await page.waitForSelector(".saga-board-wrap");
+    // The chapter's opening scene mounts a moment after the board: wait for it, and skip each scene while one is open.
+    for (let wait = 0; wait < 10 && !(await page.locator("dialog.saga-stage[open]").count()); wait += 1) await page.waitForTimeout(300);
+    for (let i = 0; i < 8 && await page.locator("dialog.saga-stage[open]").count(); i += 1) {
+      await page.locator("dialog.saga-stage[open]").getByRole("button", { name: /^Skip scene$/i }).click();
+      await page.waitForTimeout(500);
+    }
+    const gotIt = page.locator(".saga-strip").getByRole("button", { name: /^Got it$/i });
+    if (await gotIt.count()) await gotIt.click();
+    await page.waitForTimeout(700);
+    const rest = await page.evaluate(() => {
+      const box = (selector) => document.querySelector(selector)?.getBoundingClientRect();
+      const root = document.scrollingElement ?? document.documentElement;
+      return { pageScroll: Math.round(root.scrollHeight - innerHeight), head: Math.round(box(".saga-strip")?.height ?? 0), dock: Math.round(box(".saga-dock")?.bottom ?? 0), bar: Math.round(box(".shell-bar")?.top ?? innerHeight) };
+    });
+    if (rest.pageScroll > 8) failures.push(`${where}: the page scrolls ${rest.pageScroll}px under the board`);
+    if (rest.head > 100) failures.push(`${where}: the head is ${rest.head}px tall (a short head is at most 100px)`);
+    if (rest.dock > rest.bar + 1) failures.push(`${where}: the dock runs under the bar (${JSON.stringify(rest)})`);
+    await page.locator(".saga-spaces button").first().click();
+    await page.waitForSelector("dialog.saga-sheet[open] .saga-sheet-paper");
+    await page.waitForTimeout(600);
+    const sheet = await page.evaluate(() => {
+      const peg = document.querySelector(".saga-peg img, .saga-peg i")?.getBoundingClientRect(), map = document.querySelector(".saga-board-wrap")?.getBoundingClientRect(), paper = document.querySelector("dialog.saga-sheet[open] .saga-sheet-paper")?.getBoundingClientRect();
+      return peg && map && paper ? { peg: Math.round(peg.top + peg.height / 2), mapTop: Math.round(map.top), sheetTop: Math.round(paper.top) } : null;
+    });
+    if (!sheet) failures.push(`${where}: no peg or sheet to measure`);
+    else if (sheet.peg < sheet.mapTop || sheet.peg > sheet.sheetTop) failures.push(`${where}: the peg's square is hidden by the sheet (${JSON.stringify(sheet)})`);
+    checked += 1;
+    await context.close();
+  }
+  return checked;
+}
+
 export async function checkPhoneScreens(browser, base, failures) {
   const save = veteranSave();
   let checked = 0;
@@ -127,5 +174,6 @@ export async function checkPhoneScreens(browser, base, failures) {
   }
   await checkDoubleTapFiles(browser, base, failures);
   await checkPlayRotation(browser, base, failures);
+  checked += await checkStoryBoard(browser, base, failures);
   return checked;
 }
