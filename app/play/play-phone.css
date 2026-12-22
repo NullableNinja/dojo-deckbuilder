@@ -2,7 +2,6 @@
    Paper-Fu tokens, designed in light and dark together. Green stays out: Free-for-All's edge is ink blue. */
 @layer components {
   .play-phone { display: grid; gap: 14px; align-content: start; padding: 12px 16px 104px; }
-  .play-phone__title { margin: 0 0 4px; color: var(--pf-ink); font: 400 24px/1 var(--pf-display); text-transform: uppercase; }
   .play-phone-label { margin: 0; color: var(--pf-ink-soft); font: 700 var(--pf-text-floor)/1.1 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
   .play-phone-badge { padding: 3px 6px; border-radius: 3px; color: var(--pf-on-action); background: var(--pf-action); font: 700 var(--pf-text-floor)/1 var(--pf-label); font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
   :root[data-theme="dark"] .play-phone-badge { color: var(--pf-canvas-deep); }
@@ -18,10 +17,12 @@
   .play-ticket-phone__who { display: grid; gap: 6px; align-content: start; min-width: 0; }
   .play-ticket-phone__name { overflow-wrap: anywhere; font: 400 22px/1 var(--pf-display); text-transform: uppercase; }
   .play-ticket-phone__name.is-team { font-size: 17px; line-height: 1.1; }
-  .play-ticket-phone__ability { display: grid; justify-items: start; gap: 2px; }
+  /* The power and its disclosure chevron side by side: no "Full ability" text link (app-feel P2). */
+  .play-ticket-phone__ability { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start; gap: 0 4px; }
   .play-ticket-phone__power { display: -webkit-box; overflow: hidden; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
   .play-ticket-phone__ability.is-open .play-ticket-phone__power { display: block; -webkit-line-clamp: unset; line-clamp: none; }
-  .play-ticket-phone__info { min-width: 44px; min-height: 44px; padding: 0 4px; color: var(--pf-action-text); background: none; border: 0; font: 750 13px/1.2 var(--pf-label); cursor: pointer; }
+  .play-ticket-phone__info { display: grid; place-items: center; min-width: 44px; min-height: 44px; margin-top: -8px; padding: 0; color: var(--pf-action-text); background: none; border: 0; font: 700 24px/1 var(--pf-sans); cursor: pointer; }
+  .play-ticket-phone__ability.is-open .play-ticket-phone__info span { transform: rotate(180deg); }
   :root[data-theme="dark"] .play-ticket-phone__info { color: var(--pf-action); }
   .play-ticket-phone__actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 6px; margin-top: 2px; }
   .play-ticket-phone__rows, .play-ticket-phone__recent { grid-column: 1 / -1; min-width: 0; }
@@ -33,15 +34,14 @@
   .play-recent span { font: 650 var(--pf-text-floor)/1.15 var(--pf-sans); overflow-wrap: anywhere; text-align: center; }
   .play-recent[aria-pressed="true"] { border-color: var(--pf-action); box-shadow: inset 0 0 0 1px var(--pf-action); }
 
-  /* Rows that name a choice and open its sheet: label, value, Change. */
+  /* Rows that name a choice and open its sheet: label, value and one chevron, the same on every row (app-feel P4). */
   .play-phone-row { min-height: 52px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label change" "value change"; align-items: center; gap: 2px 10px; width: 100%; margin: 0; padding: 8px 12px; border: 2px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); text-align: left; }
   .play-phone-row .play-phone-label { grid-area: label; }
   .play-phone-row > b { grid-area: value; overflow: hidden; font: 700 15px/1.25 var(--pf-sans); text-overflow: ellipsis; white-space: nowrap; }
   /* The difficulty has its own line under the rules (UX-05), so neither is cut. */
   .play-phone-row:has(.play-phone-row__extra) { grid-template-areas: "label change" "value change" "extra change"; }
   .play-phone-row__extra { grid-area: extra; color: var(--pf-ink-soft); font: 600 13px/1.25 var(--pf-sans); }
-  .play-phone-row__change { grid-area: change; color: var(--pf-action-text); font: 700 var(--pf-text-floor)/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
-  :root[data-theme="dark"] .play-phone-row__change, :root[data-theme="dark"] .play-phone-row__go { color: var(--pf-action); }
+  :root[data-theme="dark"] .play-phone-row__go { color: var(--pf-action); }
   .play-phone-row.is-compact { min-height: 48px; grid-template-areas: "value change"; padding: 6px 10px; }
   .play-phone-row.is-compact > b { font-size: 13px; white-space: normal; overflow: visible; }
   .play-phone-row__go { grid-area: change; color: var(--pf-action-text); font: 700 22px/1 var(--pf-sans); }
@@ -68,25 +68,21 @@
   .play-phone-fight { width: 100%; min-height: 60px; margin: 6px 0 8px; font: 400 26px/1 var(--pf-display); letter-spacing: .02em; text-transform: uppercase; }
   .play-phone-fight.is-waiting { border: 2px dashed var(--pf-ink-soft); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); font: 700 16px/1.2 var(--pf-sans); text-transform: none; cursor: pointer; }
 
-  /* More ways to play, and your replays: one row of chips that scrolls sideways inside the page gutter. */
+  /* More ways to play, and your replays: one grid of equal paper cards, two to a row, every mode in view (app-feel P5). A
+     sideways rail of pills beside cards cut the last one off and mixed two styles; with every mode in view, the All
+     modes sheet only repeated the page, so it is gone (the Game row still opens the game tiles). */
   .play-phone-more { display: grid; gap: 6px; min-width: 0; }
-  .play-phone-more header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .play-phone-more header .text-link { min-height: 44px; }
-  .play-phone-more__rail { position: relative; min-width: 0; }
-  .play-phone-more:not(.is-list) .play-phone-more__rail::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 18px; pointer-events: none; background: linear-gradient(to left, var(--pf-canvas), transparent); }
-  .play-phone-more ul { display: flex; gap: 8px; margin: 0; padding: 2px 20px 6px 2px; overflow-x: auto; list-style: none; scrollbar-width: none; }
-  .play-phone-more.is-list { margin-top: 16px; }
-  .play-phone-more.is-list ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding: 6px 0; }
+  /* 44px tall, as when it held a button: the pinned Start's collar sits just above it and would cover a shorter label. */
+  .play-phone-more header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .play-phone-more__grid { min-width: 0; }
+  .play-phone-more ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 2px 4px 6px 0; list-style: none; }
 
-  /* Scoped to the rail's buttons so it outranks the Play buttons' font reset without !important. */
-  .play-phone-more li > button.play-phone-chip { position: relative; display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; min-height: 44px; padding: 4px 14px; border: 2px solid var(--pf-line-strong); border-radius: 999px; color: var(--pf-ink); background: var(--pf-surface); font-weight: 700; font-size: 13px; white-space: nowrap; }
+  /* Scoped to the rail's buttons so it outranks the Play buttons' font reset without !important. Today's work (Daily,
+     Jobs, Review) carries its live status as a second line (design study W1-27). Nothing in this sheet is clipped, so
+     the ticket's tape and shadows stay whole. */
+  .play-phone-more li > button.play-phone-chip { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; width: 100%; height: 100%; min-height: 52px; padding: 6px 12px; border: 2px solid var(--pf-line-strong); border-radius: 2px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-shadow-ink-color); font-weight: 700; font-size: 13px; text-align: left; }
   .play-phone-chip__title { display: inline-flex; align-items: center; gap: 6px; }
-  /* Today's work (Daily, Jobs, Review) carries its live status as a second line (design study W1-27): a square paper
-     card with an ink offset shadow. Nothing in this sheet is clipped, so the ticket's tape and shadows stay whole. */
-  .play-phone-more li > button.play-phone-chip.is-today { min-height: 52px; margin: 0 4px 5px 0; border-radius: 2px; background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-shadow-ink-color); }
-  .play-phone-chip small { color: var(--pf-ink-soft); font: 600 var(--pf-text-floor)/1.2 var(--pf-sans); white-space: nowrap; text-align: left; }
-  .play-phone-more.is-list .play-phone-chip small { white-space: normal; text-align: center; }
-  .play-phone-more.is-list li > button.play-phone-chip { justify-content: center; align-items: center; width: 100%; white-space: normal; text-align: center; }
+  .play-phone-chip small { color: var(--pf-ink-soft); font: 600 var(--pf-text-floor)/1.2 var(--pf-sans); text-align: left; }
   .play-phone-chip i { padding: 2px 5px; border-radius: 3px; color: var(--pf-ink); background: var(--pf-brass-soft); font: 700 var(--pf-text-floor)/1 var(--pf-label); font-style: normal; text-transform: uppercase; }
 
   /* The sheets: a native modal dialog along the bottom of the screen. */
@@ -153,13 +149,13 @@
   .play-phone-slot__moves button[aria-disabled="true"] { opacity: .54; cursor: default; }
 
   /* On a phone the ticket replaces the desk's sticky ready bar, and the Top button steps aside. */
-  body:has(.play-phone) .back-to-top { display: none; }
+  body[data-shows-play-phone] .back-to-top { display: none; }
 
   @media (min-width: 400px) { .play-ticket-phone { grid-template-columns: 128px minmax(0, 1fr); } .play-face-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 }
 
 @layer components {
-  :root:has(.play-phone-launch) { --pf-pinned-dock-height: 88px; } /* focus lands clear of it (A11Y-K1) */
+  :root[data-shows-play-phone-launch] { --pf-pinned-dock-height: 88px; } /* focus lands clear of it (A11Y-K1) */
   .play-phone-launch { position: sticky; z-index: 3; bottom: var(--pf-pinned-bottom); background: var(--pf-canvas); box-shadow: 0 0 0 var(--pf-pinned-collar) var(--pf-canvas); }
   /* Its painted collar takes taps too, so none reach what it hides (A11Y-K1). Not padding: the setup column shares its
      height out among its rows, so a padded collar would move them. */

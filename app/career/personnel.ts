@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { EngineEvent, SavedSession } from "../mat/engine-session.ts";
 import { forgedCardIds } from "../forge/forge-table-ids.ts";
+import type { PersonnelFiling } from "./personnel-filing.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
 import { editionOf } from "../play/editions.ts";
 import { usageKey } from "../../engine/economy/card-stamps.mjs";
@@ -42,7 +43,7 @@ export function filePayGrade(personnel: Personnel, fighterId: string, grade: num
 }
 
 /** Adds one finished match (setup + decisions + its events) to the record of the seat's fighter. Files each match once. */
-export function fileMatch(personnel: Personnel, input: { id: string; saved: SavedSession; events: EngineEvent[]; winner: number | null; rounds: number; seat: number; at: string }): Personnel {
+export function fileMatch(personnel: Personnel, input: { id: string; saved: SavedSession; events: EngineEvent[]; winner: number | null; rounds: number; seat: number; at: string; continues?: true }): Personnel {
   if (personnel.filed.includes(input.id)) return personnel;
   const fighter = input.saved.setup.rosters?.[input.seat]?.[0] ?? input.saved.setup.fighters[input.seat];
   if (!fighter) return personnel;
@@ -59,8 +60,11 @@ export function fileMatch(personnel: Personnel, input: { id: string; saved: Save
     // Starter cards and the table's forged cards (the Forge Five, a Forge test match) are not favourites to file.
     if (!catalogId.startsWith("DDB-STA-") && !forged.has(catalogId)) { const key = usageKey(catalogId, edition); record.cards[key] = (record.cards[key] ?? 0) + 1; }
   }
-  record.matches += 1;
-  if (won) { record.wins += 1; record.fastestWin = record.fastestWin === null ? input.rounds : Math.min(record.fastestWin, input.rounds); }
+  // A match going on from a knockout already filed (a Spare Uniform retry) is the same match: no second match played,
+  // and its rounds started mid-fight, so it is no fast win; its win still counts.
+  if (!input.continues) record.matches += 1;
+  if (won) record.wins += 1;
+  if (won && !input.continues) record.fastestWin = record.fastestWin === null ? input.rounds : Math.min(record.fastestWin, input.rounds);
   record.damage += damage;
   record.biggest = Math.max(record.biggest, biggest);
   record.lastPlayed = input.at;
@@ -116,6 +120,11 @@ function writePersonnel(before: Personnel, next: Personnel) {
 export function recordPersonnel(input: Parameters<typeof fileMatch>[1]) {
   const before = readPersonnel();
   writePersonnel(before, fileMatch(before, input));
+}
+
+/** Files a match built by personnelFiling (a Story bout Auto played: Watch, Brief, Quick-file); nothing for null. */
+export function recordFiling(filing: PersonnelFiling | null, at = new Date().toISOString()) {
+  if (filing) recordPersonnel({ ...filing, at });
 }
 
 /** The idea pay rule for a first clear (content/packs.json earnRules.ideas "pay-grades": Merit per grade unit). */
