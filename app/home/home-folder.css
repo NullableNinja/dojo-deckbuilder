@@ -1,7 +1,7 @@
-/* Home's lower half on a phone (app/home/home-folder.tsx): one small folder of Card of the day · Forge Five on the shell's
-   quiet page tabs. Light and dark come from the same tokens. */
+/* Home's lower half on a phone (app/home/home-folder.tsx): one small folder of Card of the day · Forge Five under a
+   segmented control. Light and dark come from the same tokens. */
 @layer components {
-  .home-folder { width: calc(100% - 28px); max-width: 650px; margin-block: 4px 8px; }
+  .home-folder { width: calc(100% - 28px); max-width: 650px; margin-block: 14px 8px; }
 
   /* Card of the day: the card prints small beside its words. */
   .cotd.is-in-folder { display: grid; grid-template-columns: minmax(96px, 34%) minmax(0, 1fr); align-items: start; gap: 12px; padding: 10px; background: var(--pf-surface-raised); border-radius: var(--pf-radius-small); }
@@ -14,6 +14,7 @@
   .cotd.is-in-folder .cotd-type { color: var(--pf-muted); font: 700 var(--pf-text-floor)/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
   .cotd.is-in-folder .cotd-actions { gap: 8px; }
   .cotd.is-in-folder .cotd-actions .button { min-height: 44px; padding-inline: 12px; font-size: 13px; }
+  .cotd.is-in-folder .cotd-actions .button.primary { flex: 1 1 100%; justify-content: center; }
   .cotd.is-in-folder .cotd-skeleton i { height: 14px; }
 
   @media (prefers-reduced-motion: reduce) { .cotd.is-in-folder .cotd-card { transform: none; } }
@@ -22,8 +23,19 @@
 /* The folder's panel: in the responsive layer, after the shell's phone rules for every tab panel. The open sheet sits in
    the folder on manila; the folder flavour stays subtle (a manila edge under the quiet tabs). */
 @layer responsive {
-  .home-folder-tabs .page-tabs { margin-bottom: 0; border-bottom-color: var(--pf-manila-deep); }
-  .home-folder-tabs .page-tabpanel { gap: 8px; padding: 6px; background: var(--pf-manila); border: 1px solid var(--pf-manila-deep); border-top: 0; border-radius: 0 0 var(--pf-radius-small) var(--pf-radius-small); }
+  /* The two views are a segmented control, as in a phone app, not underlined web tabs (app-feel H5): equal segments on one
+     track, the chosen one filled ink-blue (W1-16). */
+  .home-folder-tabs .page-tabs { gap: 4px; margin-bottom: 8px; padding: 3px; overflow: visible; background: var(--pf-surface-dim); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+  .home-folder-tabs .page-tabs button { flex: 1 1 0; min-height: 44px; justify-items: center; padding: 6px 8px; border-bottom: 0; border-radius: 4px; text-align: center; }
+  .home-folder-tabs .page-tabs button.is-on { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
+  /* The focus ring would be ink-blue on an ink-blue fill in light: the chosen segment rings in the on-stage focus colour,
+     set off from its fill, in both themes. */
+  .home-folder-tabs .page-tabs button.is-on:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: -5px; }
+  .home-folder-tabs .page-tabs button b { font-size: 14px; }
+  /* A lone view: the same small label as Today's work (app/home/home-work.css) over the same manila panel. */
+  .home-folder-label { display: flex; align-items: center; min-height: 44px; margin: 0; color: var(--pf-ink-soft); font: 700 14px/1.1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  .home-folder-panel { display: grid; gap: 8px; padding: 6px; background: var(--pf-manila); border: 1px solid var(--pf-manila-deep); border-radius: var(--pf-radius-small); }
+  .home-folder-tabs .page-tabpanel { gap: 8px; padding: 6px; background: var(--pf-manila); border: 1px solid var(--pf-manila-deep); border-radius: var(--pf-radius-small); }
 }
 
 /* Forge Five: a short fan above its words. Outside the layers, like app/forge/forge-showcase.css it adjusts. */

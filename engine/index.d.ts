@@ -255,7 +255,7 @@ export declare function withVoiceLines(voice: unknown, files: unknown): any;
  * guard stops it from storing or syncing a copy without the ledger. A schema-2 career opens its ledger on the way in
  * (what it holds is the baseline), so nothing about reading older careers changes.
  */
-export declare const CAREER_SCHEMA: 4;
+export declare const CAREER_SCHEMA: 5;
 /**
  * Bind the economy to one packs.json, one card catalog and the booster series. Everything is precomputed once, so the
  * returned functions are cheap enough to call on every render.

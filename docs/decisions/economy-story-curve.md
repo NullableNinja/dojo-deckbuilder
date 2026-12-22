@@ -24,7 +24,8 @@ counted.
 
 So a first play-through counts 2.05x (docket only) to about 2.7x (a typical run) the whole curve. To land at about 70%
 by hand, Story's per-bout level credit has to fall to about **0.26–0.34x** of today's. Live today (the arcs players can
-play) is 8.8% for the docket, so nothing has to change until more acts open.
+play) is 9.9% for the docket (8.8% at #420; Act II's new cases added a chapter), so nothing has to change until more
+acts open.
 
 ## Constraint (lead, Dec 22)
 
@@ -67,4 +68,4 @@ first run.
 
 Option A, with the act budgets as data and a guard test: the measure's docket play-through stays within 50–60% of the curve
 (about 65–78% for a typical run), and no act above its budget plus 10%. Decide the budgets before Act III goes live. Until then nothing changes: live Story
-is 8.8% of the curve (docket).
+is 9.9% of the curve (docket).

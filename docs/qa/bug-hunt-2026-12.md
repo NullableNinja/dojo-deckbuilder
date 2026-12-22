@@ -147,7 +147,7 @@ for a rare case. If you choose A, the PR is:
 - `stub-exchange:` added to the frozen-source list in docs/design/wallet-ledger.md (D);
 - equivalence digests re-recorded only where the ledger keys move, each payroll compared seed by seed.
 
-#### RS-1: a receipt's wallet items filed on two copies
+#### RS-1: a receipt's wallet items filed on two copies (fixed: option A, `fix/receipt-wallet-sources`)
 
 **The problem.** A receipt's Merit merges correctly: Merit and Merit only travel as a pair from the copy with the
 larger lifetime total. Its wallet items don't. The tickets, stubs and Foil Sheets are booked to the filing device's
@@ -208,23 +208,26 @@ Every reload case checks the first filing grants something, so none passes vacuo
 
 | Door | Replay | Reload | Two-device merge |
 |---|---|---|---|
-| A finished match (`fileResult`) | once | once | **RS-1**: +1 ticket, +1 stub |
-| A Ladder run (`recordFieldTestRun`) | once | once | **RS-1**: +1 ticket |
+| A finished match (`fileResult`) | once | once | **RS-1**: +1 ticket, +1 stub (fixed) |
+| A Ladder run (`recordFieldTestRun`) | once | once | **RS-1**: +1 ticket (fixed) |
 | A sparring sheet (`recordSparringSheet`) | once | once | once (Merit only) |
-| A Quarterly Review week (`recordWeeklyBoss`) | once | once | **RS-1**: +3 tickets (one stub fewer) |
-| A Job Board contract (`recordContract`) | once | once | **RS-1**: +1 stub |
-| A punch card (`recordPunchCard`) | once | once | **RS-1**: +5 tickets |
-| An event's rewards (`grantRewards`) | once | once | **RS-1**: +2 tickets, +1 Foil Sheet |
+| A Quarterly Review week (`recordWeeklyBoss`) | once | once | **RS-1**: +3 tickets (one stub fewer) (fixed) |
+| A Job Board contract (`recordContract`) | once | once | **RS-1**: +1 stub (fixed) |
+| A punch card (`recordPunchCard`) | once | once | **RS-1**: +5 tickets (fixed) |
+| An event's rewards (`grantRewards`) | once | once | **RS-1**: +2 tickets, +1 Foil Sheet (fixed) |
 | An idea's pay (`fileIdeaPay`) | once | once | once (Merit only) |
 | One card outside a booster (`claimCard`) | once | once | once |
 | The level track's milestones (`settle`) | once | (engine only) | once (fixed in #123) |
 
-**RS-1 (not fixed yet):** a receipt's own wallet items (tickets, stubs, Foil Sheets) are booked to the filing
+**RS-1 (fixed, `fix/receipt-wallet-sources`):** a receipt's own wallet items (tickets, stubs, Foil Sheets) are booked to the filing
 device's ledger source. Two devices that file the same receipt (today's Job Board contract, the same punch card or
 Quarterly Review week, a Story grant, a match finished after a sync) each book it, and a merge adds both. Merit does
 not double: it merges as a pair from the copy with the larger lifetime total. The likely fix is the #123/#158 pattern:
 book each receipt's wallet items to a source named by the receipt (`receipt:<id>`), so a merge counts it once. The six
-cases run as `todo` with the finding's id until that fix lands.
+cases now pass. The fix books each receipt's items to `receipt:<hash of the id>`, about 90 bytes whatever the
+id's length (a test holds it under 100). The newest 1,024 stay live and older days fold into one `receipt-archive` that
+records its last day, so a merge counts a receipt once at most (docs/decisions/bug-hunt-receipts.md, BH-RS-4); sources are named by the receipt alone, with the day inside (BH-RS-2), and the career schema is 5 (BH-RS-8). The
+stub exchange books to one `stub-exchange` source, so neither grows past a bound.
 
 ## Spend-door sweep: a spend must be charged once and never lost (tests only, findings not fixed)
 

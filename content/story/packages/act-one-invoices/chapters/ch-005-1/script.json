@@ -147,7 +147,7 @@
         {
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Three slips: the appeal, the fee for filing it, the fee for disagreeing. All cite the Dojo's old deal with the office upstairs: clause 9.",
+          "text": "Three slips: the appeal, the fee for filing it, the fee for disagreeing. All cite “the Agreement, cl. 9”.",
           "cue": {
             "visual": "reveal"
           },
@@ -206,6 +206,10 @@
         {
           "id": "DDB-CHR-CORE-022",
           "side": "left"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
         }
       ],
       "beats": [
@@ -240,10 +244,24 @@
           "id": "w5"
         },
         {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Sensei read “the Agreement, cl. 9” on the slips and went quiet. Later he asked me which agreement it was. I didn't know.",
+          "id": "dt1",
+          "onstage": [
+            "DDB-CHR-CORE-005",
+            "DDB-CHR-CORE-030"
+          ]
+        },
+        {
           "kind": "line",
           "speaker": "STORY-BOARD",
           "text": "Field Agent, you'll be the Hearing's clerk. Take the record to every bout, and ask each speaker to check it.",
-          "id": "w6"
+          "id": "w6",
+          "onstage": [
+            "DDB-CHR-CORE-005",
+            "DDB-CHR-CORE-022"
+          ]
         },
         {
           "kind": "caption",
