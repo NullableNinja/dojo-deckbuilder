@@ -3,13 +3,24 @@
 // 28 HP fighter; how long the strike freezes on contact, how the stage shakes on a heavy one, and how the K.O. is held.
 // Durations here are the only copies; presentation only (the engine's damage is never read for a rule).
 
-/** The beat freezes on contact this long before the target recoils (kept with reduced motion: it is a pause). */
+/** The beat freezes on contact this long at 1x before the target recoils, divided by the playback rate (kept with reduced
+ * motion: it is a pause). */
 export const HIT_STOP_MS = 70;
+/**
+ * A damage number's pop never plays shorter than this, at any speed, so it is readable for about 180 ms or more at 4x
+ * (docs/decisions/gold-stars/reel-readability.md); and it stays on stage at least POP_KEPT_MS after it lands, past the
+ * next beat if that comes sooner (it never delays it).
+ */
+export const POP_SHORTEST_MS = 420;
+export const POP_KEPT_MS = 520;
 /** A heavy hit (a quarter of full HP or more) shakes the stage for two frames, this far; never with reduced motion or at 4x. */
 export const SHAKE_MS = 66;
 export const SHAKE_PX = 4;
 /** The K.O.: the finishing strike plays this much slower, and the "K.O.!" word holds this long before the stamp. */
 export const KO_SLOW = 1.6;
+/** The finishing blow freezes this long on contact at 1x, divided by the playback rate (docs/decisions/gold-stars/ko-moment.md
+ * GS-44); it is taken from the finishing beat's own time, which KO_SLOW already lengthens, so no reel plays longer. */
+export const KO_HIT_STOP_MS = 120;
 export const KO_HOLD_MS = 1200;
 export const KO_WORD = "K.O.!";
 
