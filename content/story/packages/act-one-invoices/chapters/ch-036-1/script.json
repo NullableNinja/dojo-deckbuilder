@@ -17,56 +17,78 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "caption",
-          "text": "At three the registration terminal woke everybody who was still asleep. UPDATE AVAILABLE.",
-          "delivery": "night_book"
+          "delivery": "night_book",
+          "text": "Entry. Three a.m. The front-desk terminal woke the whole Dojo with two words: UPDATE AVAILABLE.",
+          "id": "o1",
+          "onstage": []
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "The Rebooter lent me his stylus. It didn’t write in my book. At first I thought that was a feature.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Mandatory Friday release. Returns animated equipment to factory settings.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b4",
           "kind": "action",
-          "text": "You scroll past the explanation to the list of things the factory settings would remove."
+          "text": "Beside it stands the Rebooter, built to restart this terminal. He fixes machines that won't let go.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-036"
+          ]
         },
         {
-          "id": "b5",
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "Mandatory release, Friday: returns animated equipment to factory settings. Errors to remove: C-07, Davey, the Rebooter.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-036"
+          ]
+        },
+        {
           "kind": "line",
-          "text": "I’ve been waiting for this. A clean version, fewer errors, and enough free space to keep everything useful.",
-          "speaker": "DDB-CHR-CORE-036"
+          "speaker": "DDB-CHR-CORE-036",
+          "text": "I wanted fewer errors. I didn't know the errors were my friends. Or me. Agent, you're in my place tonight. Help me save them.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-036"
+          ]
         },
         {
-          "id": "b6",
-          "kind": "line",
-          "text": "I made a shortlist of what I might miss. Mostly the people who bring me problems.",
-          "speaker": "DDB-CHR-CORE-036"
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "Then I recognized the names under Errors.",
-          "speaker": "DDB-CHR-CORE-036"
-        },
-        {
-          "id": "b8",
-          "kind": "line",
-          "text": "C-07. Davey. Bobby. Clip. Me. It’s everybody who tells the machines when they’re wrong.",
-          "speaker": "DDB-CHR-CORE-036"
-        },
-        {
-          "id": "b9",
-          "kind": "action",
-          "text": "You put C-07’s original log beside the release. Check that every minute is still there before the update can touch it."
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Rebooter save first?",
+          "options": [
+            {
+              "label": "C-07's test logs, every dent in them",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.reb-saved-logs"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.rebooter-saved-friends"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "His own memory, so he remembers why he said no",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.reb-saved-self"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.rebooter-saved-himself"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -85,16 +107,39 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Please save my test logs before the update installs. I want to remember why I stopped working for the lab.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "Save my logs, please. Even the crash I cried over. I want to remember why I stopped working for the lab.",
+          "id": "m1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Even the inconvenient parts.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "I still have my stop card. If the update reaches me, I'm pressing it.",
+          "id": "m2",
+          "when": {
+            "worldFlag": "world.c07-holds-its-stop"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "My stop card is in the Board's file. Does an update read files? Let's not find out.",
+          "id": "m2b",
+          "when": {
+            "worldFlag": "world.c07-stop-on-file"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-036",
+          "text": "Davey's on the list too. He knocked twice when I told him. Yes to the backup, not to the update.",
+          "id": "m3"
+        },
+        {
+          "kind": "action",
+          "text": "C-07's test logs lie all over the front desk, and the terminal is eating them one by one. Back up three and the case holds.",
+          "id": "m4"
         }
       ]
     },
@@ -113,20 +158,26 @@
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "action",
+          "text": "The Rebooter opens the terminal's oldest folder, the maintenance log. Eighty-seven unresolved repairs. He was told to stop counting there.",
+          "id": "p1"
+        },
+        {
+          "kind": "action",
+          "text": "He counts further. Eighty-eight. Eighty-nine. Each one is a service visit for the copier upstairs, put off for another month.",
+          "id": "p2"
+        },
+        {
           "kind": "line",
-          "text": "I'll verify a backup before the practice bout. C-07's original logs will stay where they are during the test.",
-          "speaker": "DDB-CHR-CORE-036"
+          "speaker": "DDB-CHR-CORE-036",
+          "text": "The terminal only writes a backup while it's busy. So we keep it busy. Who says no to all these repairs can wait for the bout.",
+          "id": "p3"
         },
         {
-          "id": "b2",
-          "kind": "action",
-          "text": "The Rebooter clears space in the terminal's oldest folder: the maintenance log. Eighty-seven unresolved repairs."
-        },
-        {
-          "id": "b3",
-          "kind": "action",
-          "text": "He was once forbidden to count further. He counts further."
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "Then test it properly. Spar me. If my logs survive a bout with you, they'll survive a Friday.",
+          "id": "p4"
         }
       ]
     },
@@ -145,10 +196,10 @@
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "The Board records the purpose of the bout. C-07's logs are testimony. An update cannot overwrite anything already entered.",
-          "delivery": "minutes"
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "Agent, you're in the Rebooter's place. I swing, the backup holds. That's the whole test.",
+          "id": "v1"
         }
       ]
     },
@@ -169,49 +220,67 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Backup matches. There’s a ticket stuck to the log, dated before either of us met.",
-          "speaker": "DDB-CHR-CORE-036"
+          "speaker": "DDB-CHR-CORE-036",
+          "text": "Backup matches, every minute. C-07, your crash is still in there. So is the part you cried over.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "Copier warning light: taped over. File opened six years ago. Status, still waiting.",
-          "speaker": "DDB-CHR-CORE-036",
+          "kind": "action",
+          "text": "Stuck to the end of the log: a ticket for the copier's warning light, taped over. Sixty service visits, one a month, each put off.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b3",
           "kind": "caption",
-          "text": "Sixty service visits are listed under it. One every month.",
-          "delivery": "minutes"
+          "delivery": "memo",
+          "text": "Deferred per authorization on file: maintenance slip, Room 6.",
+          "id": "w3"
         },
         {
-          "id": "b4",
           "kind": "caption",
-          "text": "Every visit was deferred by a signature on a maintenance slip in Room 6. None of the copies includes the slip itself.",
-          "delivery": "minutes"
+          "delivery": "night_book",
+          "text": "Room 6 is behind the locked door at the top of our stairs. Nobody has seen the slip, or knows whose signature is on it.",
+          "id": "w4"
         },
         {
-          "id": "b5",
           "kind": "line",
-          "text": "The deletions have one thing in common. Every one of us is registered to testify.",
-          "speaker": "DDB-CHR-CORE-036"
+          "speaker": "DDB-CHR-CORE-036",
+          "text": "Everyone on the update's list is registered to testify for the Board. There's a progress bar for removing witnesses. I've paused it.",
+          "id": "w5"
         },
         {
-          "id": "b6",
-          "kind": "line",
-          "text": "There is a progress bar for getting rid of the witnesses. I’d like someone to pause it.",
-          "speaker": "DDB-CHR-CORE-036"
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "C-07 reads its saved log twice, then gives the Rebooter a stop card of his own.",
+          "id": "w6",
+          "when": {
+            "flag": "arc.reb-saved-logs"
+          }
         },
         {
-          "id": "b7",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The Rebooter saved his own memory first. He says he wants to remember why he said no.",
+          "id": "w6b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.reb-saved-self"
+              },
+              {
+                "notFlag": "arc.reb-saved-logs"
+              }
+            ]
+          }
+        },
+        {
           "kind": "line",
-          "text": "You saved the entries I would’ve been tempted to remove. The crash I cried over is still there. Good.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-036",
+          "text": "One more name on the list: Mr. Clip, the retired office assistant. Beside it, “legacy experience”. Agent, he's next.",
+          "id": "w7"
         }
       ]
     },
@@ -232,16 +301,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "We can try again. I am not overwriting the original.",
-          "speaker": "DDB-CHR-CORE-036"
+          "speaker": "DDB-CHR-CORE-036",
+          "text": "We try again. I am not overwriting the original.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Repeat the transfer. No destructive changes until we confirm the copy.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "Repeat the transfer. Nothing destructive until the copy checks out.",
+          "id": "l2"
         }
       ]
     }
