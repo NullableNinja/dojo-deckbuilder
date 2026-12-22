@@ -31,8 +31,7 @@ export function Sheet({ label, tone = "paper", onDismiss, children }: { label: s
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useModalDialog(ref, true);
-  // The control marked to take first focus wins over the first button in the page (a selector list matched whichever
-  // came first, so a card's Inspect beat its Take, A11Y-D27).
+  // The marked target first (a selector list matches in document order, so an earlier button would win), else the first.
   useEffect(() => { (ref.current?.querySelector<HTMLElement>("[data-autofocus]") ?? ref.current?.querySelector<HTMLElement>("button:not([disabled])"))?.focus(); }, []);
   return <dialog ref={ref} className={`saga-sheet tone-${tone}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onDismiss?.(); }} onKeyDown={(event) => trapTab(event, ref.current)}>
     <div className="saga-sheet-paper"><span id={titleId} className="sr-only">{label}</span>{children}</div>
@@ -45,9 +44,10 @@ function textOf(text: unknown): { delivery: string | null; text: string }[] {
 }
 
 /** One option as a button: what it is, what it costs (first) and what it gives. */
-function OptionButton({ option, unavailable, details = [], onPick, autoFocus }: { option: Option; unavailable: string | null; details?: string[]; onPick: () => void; autoFocus?: boolean }) {
+function OptionButton({ option, unavailable, details = [], onPick, autoFocus, recommended = false }: { option: Option; unavailable: string | null; details?: string[]; onPick: () => void; autoFocus?: boolean; recommended?: boolean }) {
   const view = optionView(option, sagaNames);
-  return <button type="button" className={`saga-option${view.walkAway ? " is-quiet" : ""}`} disabled={unavailable !== null} onClick={onPick} data-autofocus={autoFocus ? "" : undefined}>
+  return <button type="button" className={`saga-option${view.walkAway ? " is-quiet" : ""}${recommended ? " is-recommended" : ""}`} disabled={unavailable !== null} onClick={onPick} data-autofocus={autoFocus ? "" : undefined}>
+    {recommended && <span className="saga-option-auto">Auto's pick</span>}
     <b>{view.label}</b>
     {view.text && <span className="saga-option-text">{view.text}</span>}
     <span className="saga-option-terms">
@@ -61,7 +61,8 @@ function OptionButton({ option, unavailable, details = [], onPick, autoFocus }: 
   </button>;
 }
 
-export function ChoiceSheet({ decision, env, onChoose }: { decision: Extract<Decision, { kind: "choice" }>; env: RunEnv; onChoose: (index: number) => void }) {
+/** `recommended`: on Auto-continue, the option Auto would take in an event (the story stays the player's: one tap, marked). */
+export function ChoiceSheet({ decision, env, onChoose, recommended = null }: { decision: Extract<Decision, { kind: "choice" }>; env: RunEnv; onChoose: (index: number) => void; recommended?: number | null }) {
   const { pending, options } = decision;
   const lines = textOf(pending.text);
   const voice = DELIVERY[pending.delivery ?? lines[0]?.delivery ?? ""] ?? "";
@@ -80,7 +81,7 @@ export function ChoiceSheet({ decision, env, onChoose }: { decision: Extract<Dec
       const view = optionView(option, sagaNames);
       return { key: index, cardId: option.card!, take: { label: view.costs.length ? "Buy" : "Take", terms: [...view.costs, ...view.gains.filter((gain) => !gain.startsWith("Add "))], disabled: unavailable, onTake: () => onChoose(index) } };
     })} />}
-    <div className="saga-options">{rest.map(({ option, index, unavailable }, at) => <OptionButton key={index} option={option} unavailable={unavailable} details={option.deskItem ? deskItemView(env, option.deskItem, sagaNames).effects : []} autoFocus={!cards.length && at === 0} onPick={() => onChoose(index)} />)}</div>
+    <div className="saga-options">{rest.map(({ option, index, unavailable }, at) => <OptionButton key={index} option={option} unavailable={unavailable} details={option.deskItem ? deskItemView(env, option.deskItem, sagaNames).effects : []} autoFocus={recommended === null ? !cards.length && at === 0 : index === recommended} recommended={index === recommended} onPick={() => onChoose(index)} />)}</div>
   </Sheet>;
 }
 
