@@ -90,7 +90,7 @@ test("every layout keeps the hand's keys, touch rules and reduced motion", () =>
   assert.match(css, /\.phone-mat\.is-still \*, \.phone-mat\.is-still \*::before, \.phone-mat\.is-still \*::after \{ animation: none !important; transition: none !important; \}/);
   // Spotlight: the cards behind carry their name down their outer edge, after their playable mark (▲ action or ✕ NOT
   // NOW), out of the accessible name (the card says both).
-  assert.match(source("app/mat/phone-hand-card.tsx"), /slot\.behind && <span className=\{`pm-card-name is-\$\{slot\.behind < 0 \? "left" : "right"\}`\} aria-hidden="true"><EdgeMark playable=\{playable\} action=\{action\} why=\{why\} auto=\{Boolean\(auto\)\} \/>\{card\.name\}<\/span>/);
+  assert.match(source("app/mat/phone-hand-card.tsx"), /slot\.behind && <span className=\{`pm-card-name is-\$\{slot\.behind < 0 \? "left" : "right"\}`\} aria-hidden="true"><EdgeMark playable=\{playable\} auto=\{Boolean\(auto\)\} \/>\{card\.name\}<\/span>/);
 });
 
 test("the chosen hand layout survives page changes: the app keeps no copy of the profile and writes none back", () => {
