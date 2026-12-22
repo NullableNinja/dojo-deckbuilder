@@ -138,23 +138,23 @@ function TeamSlots({ team, fighterById, onMove }: Props) {
   })}</ol>;
 }
 
-/** Other modes and replays, in a scrollable row or a list inside the All modes sheet; like a closed mode, closed replays stay off it. */
+/** Other modes and replays, as a grid of cards on the page and in the All modes sheet; like a closed mode, closed replays stay off it. */
 function Elsewhere({ specials, onAll, onChoose }: { specials: SpecialCard[]; onAll?: () => void; onChoose?: () => void }) {
   const access = useModeAccess(), dots = useTaskDots();
   const open = specials.filter((special) => access.forPlayCard(special.id)?.open !== false);
   const replaysOpen = useOpensAt({ page: "replay" }) === null;
   return <nav className={`play-phone-more${onAll ? "" : " is-list"}`} aria-label="Other ways to play">
-    <header><h2 className="play-phone-label">More ways to play</h2>{onAll && <button type="button" className="text-link" onClick={onAll} aria-haspopup="dialog">All modes</button>}</header>
-    <div className="play-phone-more__rail"><ul>{open.map((special) => <li key={special.id}><button type="button" className={`play-phone-chip${special.group === "today" ? " is-today" : ""}`} onClick={() => { onChoose?.(); special.onSelect(); }}><span className="play-phone-chip__title">{special.title}{special.badge ? <i>{special.badge}</i> : null}</span>{special.group === "today" && <small>{special.kicker}</small>}{special.place && <TaskDot tasks={dots(special.place)} />}</button></li>)}
+    <header><h2 className="play-phone-label">More ways to play</h2>{onAll && <button type="button" className="play-phone-more__all" onClick={onAll} aria-haspopup="dialog">All modes <span aria-hidden="true">›</span></button>}</header>
+    <div className="play-phone-more__rail"><ul>{open.map((special) => <li key={special.id}><button type="button" className="play-phone-chip" onClick={() => { onChoose?.(); special.onSelect(); }}><span className="play-phone-chip__title">{special.title}{special.badge ? <i>{special.badge}</i> : null}</span>{special.group === "today" && <small>{special.kicker}</small>}{special.place && <TaskDot tasks={dots(special.place)} />}</button></li>)}
       {replaysOpen && <li><button type="button" className="play-phone-chip" onClick={() => { onChoose?.(); navigate({ page: "replay" }); }}>Your replays</button></li>}</ul></div>
   </nav>;
 }
 
-/** The fighter's power, clipped to a line until "Full ability" opens it. */
+/** The fighter's power, clipped to two lines; a chevron beside it opens the rest, as an app's disclosure does (app-feel P2, P3). */
 function FighterAbility({ power, powerOpen, onToggle }: { power: ReturnType<typeof fighterPowers>[number]; powerOpen: boolean; onToggle: () => void }) {
   return <div className={`play-ticket-phone__ability${powerOpen ? " is-open" : ""}`}>
           <small className="play-ticket-phone__power" id="play-phone-power">{power.name ? <b>{power.name}. </b> : null}{power.text}</small>
-          <button type="button" className="play-ticket-phone__info" aria-expanded={powerOpen} aria-controls="play-phone-power" onClick={onToggle}>{powerOpen ? "Hide full ability" : "Full ability"} <span aria-hidden="true">{powerOpen ? "▴" : "▾"}</span></button>
+          <button type="button" className="play-ticket-phone__info" aria-expanded={powerOpen} aria-controls="play-phone-power" aria-label={powerOpen ? "Hide full ability" : "Show full ability"} onClick={onToggle}><span aria-hidden="true">⌄</span></button>
         </div>;
 }
 
@@ -182,7 +182,8 @@ export function PlayPhone(props: Props) {
   const [powerOpen, setPowerOpen] = useState(false);
   const missing = 3 - team.length;
   return <main className="playtest-shell playtest-shell--setup shell play-phone">
-    <h1 className="play-phone__title">Choose your fight</h1>
+    {/* The app bar already names the game being set up; a second, bigger heading under it is a web page's (app-feel P1). */}
+    <h1 className="sr-only">Choose your fight</h1>
     <section className="play-ticket-phone" aria-label="Your match">
       <span className="play-ticket-phone__tape" aria-hidden="true" />
       <div className="play-ticket-phone__art">
@@ -203,9 +204,9 @@ export function PlayPhone(props: Props) {
       {recent.length > 0 && !tagMode && <RecentFighters recent={recent} selectedId={selected.id} onPick={props.onPick} />}
       <div className="play-ticket-phone__rows">
         {modes.length > 1
-          ? <button type="button" className="play-phone-row" onClick={() => setSheet("game")} aria-haspopup="dialog"><span className="play-phone-label">Game</span><b>{current?.name}</b><span className="play-phone-row__change" aria-hidden="true">Change</span></button>
+          ? <button type="button" className="play-phone-row" onClick={() => setSheet("game")} aria-haspopup="dialog"><span className="play-phone-label">Game</span><b>{current?.name}</b><span className="play-phone-row__go" aria-hidden="true">›</span></button>
           : <p className="play-phone-row is-static"><span className="play-phone-label">Game</span><b>{current?.name}</b></p>}
-        <button type="button" className="play-phone-row" onClick={() => setSheet("rules")} aria-haspopup="dialog"><span className="play-phone-label">Rules</span><b>{rules}</b>{props.difficulty && <small className="play-phone-row__extra">{DIFFICULTIES[props.difficulty].label} opponent{merit && <span> · {merit.lossMerit}–{merit.winMerit} base Merit</span>}</small>}<span className="play-phone-row__change" aria-hidden="true">Change</span></button>
+        <button type="button" className="play-phone-row" onClick={() => setSheet("rules")} aria-haspopup="dialog"><span className="play-phone-label">Rules</span><b>{rules}</b>{props.difficulty && <small className="play-phone-row__extra">{DIFFICULTIES[props.difficulty].label} opponent{merit && <span> · {merit.lossMerit}–{merit.winMerit} base Merit</span>}</small>}<span className="play-phone-row__go" aria-hidden="true">›</span></button>
         {props.opponents && <div className="play-phone-row play-phone-opponents"><label className="play-phone-label" htmlFor={opponentsLabel}>Opponents</label><select id={opponentsLabel} value={props.opponents.value} onChange={(event) => props.opponents?.onChange(Number(event.target.value))}>{[2, 3, 4, 5].map((count) => <option key={count} value={count}>{count} computer opponents</option>)}</select><small className="play-phone-row__extra">{props.opponents.value + 1} fighters including you</small></div>}
         <CollectionRow />
       </div>
