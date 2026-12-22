@@ -29,85 +29,8 @@ export function handCardWidth(layout: HandLayout, width: number, count: number):
   return count >= 8 ? 112 : 124;
 }
 
-/** What each layout's fan adds below and above a card's 5:7 face (app/mat/phone-mat.css, `.pm-fan` heights). */
-const FAN_EXTRA: Record<HandLayout, number> = { spotlight: 20, wide: 44, fan: 30, rail: 38 };
-const SMALLEST_FIT = 72;
 /** A card face is 5:7. */
-const CARD_ASPECT = 1.4;
-
-/** The idle spotlight upright: the steps between its cards behind never close below this, so each keeps at least 24px
- *  uncovered after its scale and tilt (axe's target-size minimum; 23px measured 21.3), and its cards are never narrower
- *  than NARROWEST_UPRIGHT (the narrowest a seven-card hand needs at 360). */
-const MIN_UPRIGHT_STEP = 26;
-const NARROWEST_UPRIGHT = 100;
-
-/**
- * A card that fits the hand, sized while nothing stands (`idle`: the fan's width, the hand size and, upright, the room
- * kept for Hand list). Sideways (`room`, W2-01) the hand's height is fixed by the screen: its cards fit that height,
- * and in the spotlight the narrow column's width too. Upright (`room` null) the hand grows to fit its cards, and in the
- * spotlight they shrink only as far as every upright position needs to keep its steps and its corners on screen. One
- * rule both ways (docs/decisions/landscape-idle-hand.md, LIH-11); a card standing keeps the width it has today.
- */
-export function fitCardWidth(layout: HandLayout, cardWidth: number, room: number | null, idle?: { width: number; count: number; leftReserve?: number }): number {
-  const spotlight = layout === "spotlight" && idle;
-  if (room === null) return spotlight ? widestFit(cardWidth, NARROWEST_UPRIGHT, (width) => uprightSpotlightFits(idle.count, idle.width, width, idle.leftReserve ?? 0)) : cardWidth;
-  const tall = Math.max(SMALLEST_FIT, Math.min(cardWidth, Math.floor((room - FAN_EXTRA[layout]) / CARD_ASPECT)));
-  return spotlight ? widestFit(tall, SMALLEST_FIT, (width) => sidewaysSpotlightFits(idle.count, idle.width, width)) : tall;
-}
-
-/** The widest whole width from `widest` down to `narrowest` that `fits`; `narrowest` when none does. */
-function widestFit(widest: number, narrowest: number, fits: (width: number) => boolean): number {
-  for (let width = widest; width > narrowest; width -= 1) if (fits(width)) return width;
-  return Math.min(widest, narrowest);
-}
-
-/**
- * Whether an upright idle spotlight of `count` cards this wide fits a fan this wide wherever its upright card stands:
- * every step between two cards behind at least MIN_UPRIGHT_STEP, and every card's top corner, tilted, on the screen.
- */
-export function uprightSpotlightFits(count: number, width: number, cardWidth: number, leftReserve: number): boolean {
-  const behind = cardWidth * BEHIND_SCALE;
-  for (let at = 0; at < count; at += 1) {
-    const slots = spotlightSlots(count, at, width, cardWidth, { leftReserve });
-    for (let index = 0; index < count; index += 1) {
-      if (index === at) continue;
-      const side = Math.sign(index - at), inner = index - side, turn = Math.abs(slots[index].rotate) * Math.PI / 180;
-      const corner = side * slots[index].x + behind / 2 * Math.cos(turn) + behind * CARD_ASPECT * Math.sin(turn);
-      if (corner > width / 2 + FAN_INSET + 0.01) return false;
-      if (inner !== at && Math.abs(slots[index].x - slots[inner].x) < MIN_UPRIGHT_STEP) return false;
-    }
-  }
-  return true;
-}
-
-/** The area a finger needs on each card (a 44px square). */
-const MIN_TAP_AREA = 44 * 44;
-/** Width a strip keeps to spare: the mat's checks count tap areas on a 2px grid, and a touch near an edge can miss. */
-const SPARE = 2;
-
-/**
- * Whether a sideways spotlight of `count` cards this wide fits a fan this wide wherever its upright card stands (the
- * width never changes while the player browses). Every card stays inside the fan, and every card behind keeps
- * uncovered at least MIN_TAP_AREA (its strip down the card, and the band along its foot that sits a step below the card
- * in front) and a point a quarter of the way in from its outer edge, which is what a tour lights a card by
- * (app/learn/tour/spotlight-overlay.tsx).
- */
-export function sidewaysSpotlightFits(count: number, width: number, cardWidth: number): boolean {
-  const behind = cardWidth * BEHIND_SCALE, tall = behind * CARD_ASPECT;
-  for (let at = 0; at < count; at += 1) {
-    const slots = spotlightSlots(count, at, width, cardWidth, { sideways: true });
-    for (let index = 0; index < count; index += 1) {
-      if (index === at) continue;
-      const side = Math.sign(index - at), inner = index - side;
-      const outerEdge = (one: number) => side * slots[one].x + (one === at ? cardWidth : behind) / 2;
-      const strip = outerEdge(index) - outerEdge(inner);
-      // The band under the next card in runs from the upright card's edge (it covers the rest) to that card's edge.
-      const band = inner === at ? 0 : (slots[index].drop - slots[inner].drop) * (outerEdge(inner) - Math.max(outerEdge(index) - behind, outerEdge(at)));
-      if (outerEdge(index) > width / 2 || strip < behind / 4 + SPARE || (strip - SPARE) * tall + band < MIN_TAP_AREA) return false;
-    }
-  }
-  return true;
-}
+export const CARD_ASPECT = 1.4;
 
 /** The overlapping fan: more overlap as the hand grows, on a shallow arc. */
 export function fanSlots(count: number, width: number, cardWidth: number): HandSlot[] {
@@ -135,7 +58,7 @@ export const BEHIND_SCALE = .7;
 const UPRIGHT_DROP = -10;
 const SIDEWAYS_STEP = 10;
 /** The fan stops this far short of the screen's edges (app/mat/phone-mat.css, `.pm-fan`). */
-const FAN_INSET = 4;
+export const FAN_INSET = 4;
 
 /**
  * The spotlight: the card at `at` stands upright; the others keep hand order, those before it fanned to its left and
@@ -144,14 +67,15 @@ const FAN_INSET = 4;
  * upright place takes: the card's width, or less while that card stands above the hand and its place is an empty slot,
  * so the cards behind spread wider (mat-clunky PR 1). `leftReserve` keeps the upright card's left edge that far from
  * the fan's, clear of the hand's Hand list button, so its chip is never under it. Idle, the outermost card's tilt counts
- * too, so its far corner stays on the screen (it used to leave it on upright phones).
+ * too, so its far corner stays on the screen (it used to leave it on upright phones), unless `keepCorners` is false: a
+ * loose hand (fitHand) keeps the placement it had before.
  *
  * `sideways` (a phone held sideways, nothing standing): the hand is a narrow column beside the action column, so the
  * upright card sits where both sides get the same strip each, as the empty slot does, and the cards behind stand
  * untilted, each one further out a step lower, the outermost on the upright card's foot: nothing drops off the screen,
  * and each card shows a band along its foot as well as its strip (docs/decisions/landscape-idle-hand.md).
  */
-export function spotlightSlots(count: number, at: number, width: number, cardWidth: number, { uprightWidth = cardWidth, leftReserve = 0, sideways = false }: { uprightWidth?: number; leftReserve?: number; sideways?: boolean } = {}): HandSlot[] {
+export function spotlightSlots(count: number, at: number, width: number, cardWidth: number, { uprightWidth = cardWidth, leftReserve = 0, sideways = false, keepCorners = true }: { uprightWidth?: number; leftReserve?: number; sideways?: boolean; keepCorners?: boolean } = {}): HandSlot[] {
   if (count < 1) return [];
   const before = at, after = count - 1 - at;
   const reach = Math.max(0, width / 2 - uprightWidth / 2 - 6);
@@ -172,7 +96,7 @@ export function spotlightSlots(count: number, at: number, width: number, cardWid
     // The outermost card turns about its foot, so its top corner swings out past its half width: it may reach the
     // screen's edge, FAN_INSET beyond the fan's, and no further.
     const turn = tilt(many) * Math.PI / 180;
-    const swung = idle ? Math.min(room, edge + FAN_INSET - behind / 2 * Math.cos(turn) - behind * CARD_ASPECT * Math.sin(turn) - uprightWidth * .5) : room;
+    const swung = idle && keepCorners ? Math.min(room, edge + FAN_INSET - behind / 2 * Math.cos(turn) - behind * CARD_ASPECT * Math.sin(turn) - uprightWidth * .5) : room;
     return Math.max(8, Math.min(cardWidth * .42, swung / (many - 1)));
   };
   const steps = { [-1]: stepFor(-1, before), [1]: stepFor(1, after) } as Record<number, number>;

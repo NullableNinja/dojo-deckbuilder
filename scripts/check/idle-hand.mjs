@@ -3,7 +3,8 @@
 //   node scripts/check/idle-hand.mjs --base http://localhost:5173/dojo-deckbuilder/
 //   node scripts/check/idle-hand.mjs --base … --raise-floors   (after an improvement: raises the floors, never lowers)
 // Seeded duels on the phone mat, the hand at 7, 6 and 5 cards (cards played in Yell), every card brought upright in
-// turn. On every phone no card's edge leaves the screen. Held sideways:
+// turn. On every phone no card's edge leaves the screen, except in a loose hand (data-fit="loose": too crowded for any
+// readable width, it keeps main's layout until the rail, LIH-B1). Held sideways:
 //   - one of the three points a tour lights a card by is the card's own (app/learn/tour/spotlight-overlay.tsx);
 //   - no card reaches under the action column, and the upright card is as wide as the hand's --pm-card-w says.
 // Tap area is counted every 2px, as mat-stand.mjs does: at 844x390 and 915x412 every card keeps at least 1936px² (a
@@ -52,7 +53,9 @@ async function clickIfShown(page, selector, timeout) {
 function measureFan() {
   const dock = document.querySelector(".phone-mat .pm-dock")?.getBoundingClientRect();
   const sideways = innerWidth > innerHeight;
-  const cardWidth = parseFloat(getComputedStyle(document.querySelector(".phone-mat .pm-hand")).getPropertyValue("--pm-card-w"));
+  const hand = document.querySelector(".phone-mat .pm-hand");
+  const cardWidth = parseFloat(getComputedStyle(hand).getPropertyValue("--pm-card-w"));
+  const loose = hand.dataset.fit === "loose";
   return [...document.querySelectorAll(".phone-mat .pm-fan .pm-slot")].map((slot) => {
     const button = slot.querySelector(".pm-card"), box = button.getBoundingClientRect();
     let hits = 0;
@@ -64,7 +67,7 @@ function measureFan() {
       return Boolean(hit && button.contains(hit));
     });
     const upright = !slot.classList.contains("is-behind");
-    return { name: (button.getAttribute("aria-label") ?? "").split(".")[0].slice(0, 24), left: box.left, right: box.right, tap: hits * 4, tour, upright,
+    return { name: (button.getAttribute("aria-label") ?? "").split(".")[0].slice(0, 24), left: box.left, right: box.right, tap: hits * 4, tour, upright, loose,
       underDock: sideways && dock ? Math.max(0, box.right - dock.left) : 0, widthGap: upright ? Math.abs(box.width - cardWidth) : 0 };
   });
 }
@@ -73,7 +76,9 @@ function measureFan() {
 function fanProblems(cards, { sideways, barred, screenWidth }) {
   const problems = [];
   for (const card of cards) {
-    if (card.left < -0.5 || card.right > screenWidth + 0.5) problems.push(`"${card.name}" leaves the screen (${Math.round(card.left)}..${Math.round(card.right)})`);
+    // A loose hand found no readable width that keeps its corners on screen and keeps main's layout (LIH-B1): its floor
+    // still holds it.
+    if (!card.loose && (card.left < -0.5 || card.right > screenWidth + 0.5)) problems.push(`"${card.name}" leaves the screen (${Math.round(card.left)}..${Math.round(card.right)})`);
     if (barred && card.tap < MIN_TAP_AREA) problems.push(`"${card.name}" keeps only ${card.tap}px² to tap (needs ${MIN_TAP_AREA})`);
     if (!sideways) continue;
     if (!card.tour) problems.push(`"${card.name}" has none of the tour's three points uncovered`);

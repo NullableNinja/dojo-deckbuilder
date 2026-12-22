@@ -7,7 +7,8 @@ import { type PreviewLine } from "./mat-view.ts";
 import { carePackageCardWords } from "../play/care-package";
 import { CarePackageMark } from "../play/care-package-parts";
 import { RefinedMark, refinedCardWords } from "../cards/refined-mark";
-import { fanSlots, fitCardWidth, handCardWidth, pressMoved, spotlightSlots, uprightIndex, wideSlots } from "./hand-layouts";
+import { fanSlots, handCardWidth, pressMoved, spotlightSlots, uprightIndex, wideSlots } from "./hand-layouts";
+import { fitHand } from "./hand-fit";
 import { markHandSwipeSeen, useHandLayout } from "./hand-layout-setting";
 import { liftedWhy, PhoneHandCard, playStateOf, useBadgedFace, useHandCardSpeech } from "./phone-hand-card";
 import { isPlayLock, whyChip, type HandWhy, type WhyReason } from "./why-chip.ts";
@@ -107,7 +108,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const idle = !selected;
   const sideways = room !== null && idle;
   // The fit tries each width against every upright position: worked out again only when its inputs change.
-  const cardWidth = useMemo(() => fitCardWidth(layout, handCardWidth(layout, width, cards.length), room, idle ? { width, count: cards.length, leftReserve: HAND_LIST_ROOM } : undefined), [layout, width, room, cards.length, idle]);
+  const { cardWidth, loose } = useMemo(() => fitHand(layout, handCardWidth(layout, width, cards.length), room, idle ? { width, count: cards.length, leftReserve: HAND_LIST_ROOM } : undefined), [layout, width, room, cards.length, idle]);
   // The fan answers a tap in its own frame (the pick, its aria-pressed, the focus); the standing card, a whole card
   // face, is built in the next, deferred pass, and only ever for the card picked now (docs/decisions/speed-battle.md, B22).
   const standingId = useDeferredValue(selected?.instanceId ?? null);
@@ -115,7 +116,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   // The spotlight's upright card: the picked one, Auto's next play, the one last brought up, else the first playable.
   const [peekId, setPeekId] = useState<string | null>(null);
   const peekIndex = layout !== "spotlight" ? -1 : uprightIndex(cards.map((card) => ({ id: card.instanceId!, playable: enabled(card), junk: card.subtype === "Junk", action: hand.action(card) })), { picked: selectedId, autoPick: auto?.pickId ?? null, peek: peekId });
-  const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth, selected ? { uprightWidth: EMPTY_SLOT_W } : sideways ? { sideways } : { leftReserve: HAND_LIST_ROOM }) : fanSlots(cards.length, width, cardWidth);
+  const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth, selected ? { uprightWidth: EMPTY_SLOT_W } : sideways ? { sideways } : { leftReserve: HAND_LIST_ROOM, keepCorners: !loose }) : fanSlots(cards.length, width, cardWidth);
   const pickAt = (index: number) => {
     if (auto) return;
     const card = cards[Math.max(0, Math.min(cards.length - 1, index))];
@@ -142,7 +143,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
     window.requestAnimationFrame(() => fanRef.current?.querySelectorAll<HTMLButtonElement>(".pm-card")[Math.max(0, Math.min(cards.length - 1, to))]?.focus());
   };
 
-  return <section className="pm-hand" data-hand={layout} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
+  return <section className="pm-hand" data-hand={layout} data-fit={loose ? "loose" : undefined} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
     {!auto && !hand.answering && <LockTab reasons={cards.map((card) => why(card.instanceId))} onList={onList} />}
     <p className="pm-piles"><span>Deck {deck}{riffle}</span><span>Discard {discard}</span></p>
     <button type="button" className="pm-hand-list-trigger" aria-haspopup="dialog" onClick={onList}>Hand list</button>
