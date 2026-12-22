@@ -91,3 +91,16 @@ test("the Manual's Petty Cash entry names Per Diem as the Ladder's own money, an
   assert.match(petty.meaning, /Per Diem is separate: a Corporate Ladder run's own money\./);
   assert.ok(petty.alias.includes("per diem"));
 });
+
+test("every Term link names a Field Manual entry or rule that exists, so a folded term never leaves a dead link", async () => {
+  const { manualEntry } = await import("../../app/learn/field-manual.ts");
+  const ids = new Set();
+  for (const file of filesIn("app").filter((path) => /\.tsx?$/.test(path))) {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    for (const [, id] of source.matchAll(/<Term id="([^"]+)"/g)) ids.add(`${file} ${id}`);
+    const lineTerms = /LINE_TERMS[^=]*=\s*\{([^}]*)\}/.exec(source)?.[1] ?? "";
+    for (const [, id] of lineTerms.matchAll(/:\s*"([^"]+)"/g)) ids.add(`${file} ${id}`);
+  }
+  assert.ok(ids.size >= 5, "found the links");
+  for (const each of ids) assert.ok(manualEntry(each.split(" ")[1]), `${each}: no such entry`);
+});

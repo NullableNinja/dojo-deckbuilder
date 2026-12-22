@@ -1,6 +1,7 @@
 // Scene reveal (presentation only): when the Location changes, the new card takes the stage, the
 // player dismisses it, and it flies down into the Current Location slot on the mat. Game state is not
-// touched; the parent decides when to show this and removes it via onDone.
+// touched; the parent decides when to show this and removes it via onDone. The reveal covers the mat's
+// AUTO button, so when Auto may take the seat it offers "Let Auto play" itself (`onAuto`).
 
 import { useEffect, useRef, useState } from "react";
 import { useShellHold } from "../shell/shell-busy-hooks";
@@ -18,6 +19,8 @@ type SceneRevealProps = {
   targetSelector: string;
   reducedMotion: boolean;
   onDone: () => void;
+  /** Hand the seat to Auto from here (the parent closes the reveal); absent when Auto may not take the seat. */
+  onAuto?: () => void;
 };
 
 type FocusNode = { isConnected: boolean; focus?: (options?: FocusOptions) => void };
@@ -39,12 +42,13 @@ export function sceneFocusTarget<T extends FocusNode>(
   return landing?.isConnected ? landing : null;
 }
 
-export function SceneReveal({ card, art, previousName, round, opening, targetSelector, reducedMotion, onDone }: SceneRevealProps) {
+export function SceneReveal({ card, art, previousName, round, opening, targetSelector, reducedMotion, onDone, onAuto }: SceneRevealProps) {
   useShellHold("reveal");
   const dialogRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const autoRef = useRef<HTMLButtonElement>(null);
   // Who had focus before the reveal: read while rendering, because the top layer (a modal <dialog>) opens before any
   // effect here runs and moves focus inside the reveal.
   const restoreRef = useRef<HTMLElement | null | undefined>(undefined);
@@ -94,14 +98,15 @@ export function SceneReveal({ card, art, previousName, round, opening, targetSel
   };
 
   useEffect(() => {
-    // Focus without a page jump, then bring the one control into the overlay's view (short screens scroll the overlay).
+    // Focus without a page jump, then bring the first control into the overlay's view (short screens scroll the overlay).
     window.requestAnimationFrame(() => { buttonRef.current?.focus({ preventScroll: true }); buttonRef.current?.scrollIntoView({ block: "nearest" }); });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") { event.preventDefault(); dismiss(); return; }
       if (event.key === "Tab") {
-        // Only one control: keep focus on it.
+        // One or two controls: Tab moves between them and never leaves the reveal.
         event.preventDefault();
-        buttonRef.current?.focus({ preventScroll: true });
+        const other = document.activeElement === buttonRef.current ? autoRef.current : buttonRef.current;
+        (other ?? buttonRef.current)?.focus({ preventScroll: true });
       }
     };
     window.addEventListener("keydown", onKey);
@@ -124,7 +129,10 @@ export function SceneReveal({ card, art, previousName, round, opening, targetSel
         {card.flavorText && <p className="scene-reveal-flavor">{card.flavorText}</p>}
         {/* aria-disabled, not disabled: dismiss() already ignores a second press, and a disabled button would drop focus to
             the page mid-flight and leave the scrolling overlay with nothing tabbable (axe scrollable-region-focusable). */}
-        <button type="button" ref={buttonRef} className="scene-reveal-dismiss" onClick={dismiss} aria-disabled={leaving || undefined}>Got it. Back to the mat <span aria-hidden="true">→</span></button>
+        <span className="scene-reveal-actions">
+          <button type="button" ref={buttonRef} className="scene-reveal-dismiss" onClick={dismiss} aria-disabled={leaving || undefined}>Got it. Back to the mat <span aria-hidden="true">→</span></button>
+          {onAuto && <button type="button" ref={autoRef} className="scene-reveal-auto" onClick={() => { if (!leavingRef.current) onAuto(); }}>Let Auto play</button>}
+        </span>
         <small className="scene-reveal-hint" aria-hidden="true">The card files itself under Current Location. Tap it there any time to reread.</small>
       </div>
     </div>
