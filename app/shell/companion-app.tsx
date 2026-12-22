@@ -38,7 +38,7 @@ import { useEntitlements } from "../career/use-entitlements";
 import "../collection/cosmetics.css";
 import { launchOrientation, needsOrientation, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
 import { CareerBand, useCareerSummary } from "../career/career-ui";
-import { navigate, readRoute, replaceRoute, subscribeToRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
+import { navigate, readRoute, replaceRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
 import { backRoute, COLOPHON, isTabRoot, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
 import { TaskDotsContext, useShellOpenTasks } from "../today/use-open-tasks";
 import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
@@ -76,7 +76,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 import { onPageScroll, pageScroll, scrollPageTo } from "../ui/page-scroll";
-import { routeMove, showRoute } from "./route-motion";
+import { useRouteMoves } from "./route-motion";
 import { useEdgeSwipeBack } from "./edge-swipe";
 // An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
 // lazyWithRetry and offer recovery when their files cannot be loaded.
@@ -504,27 +504,7 @@ export default function CompanionApp() {
   const toggleDesk = (event: ReactMouseEvent<HTMLButtonElement>) => { if (deskOpen) closeDesk(); else openDesk(event.currentTarget, false); };
   const openDeskSearch = (event: ReactMouseEvent<HTMLElement>) => openDesk(event.currentTarget, true);
 
-  // Each move after the first slides the page in its direction (app/shell/route-motion.ts); the first page just appears.
-  const lastShown = useRef<SiteRoute | null>(null);
-  useEffect(() => {
-    // A move can wait a moment for its page's file; meanwhile the newest route is what it will show, and a change
-    // within that page (an address tidied, a tab) joins the move instead of cancelling it.
-    let pending = 0;
-    const show = (next: SiteRoute) => {
-      const shown = publicRoute(next);
-      if (shown !== next) replaceRoute(shown);
-      const from = lastShown.current;
-      lastShown.current = shown;
-      if (!from) { setRoute(shown); return; }
-      const move = routeMove(from, shown);
-      if (pending > 0 && move === "none") return;
-      const page = routeOf(shown.page)?.page as { preload?: () => Promise<unknown> } | null | undefined;
-      pending += 1;
-      void showRoute(move, () => setRoute(lastShown.current ?? shown), page?.preload).finally(() => { pending -= 1; });
-    };
-    show(readRoute());
-    return subscribeToRoute(show);
-  }, []);
+  useRouteMoves(setRoute, (next) => { const shown = publicRoute(next); if (shown !== next) replaceRoute(shown); return shown; });
   // A new page starts at its top, whichever way it was reached (menu, a button on another page, a link, Back).
   // Changes within a page (a card, a rules section, a search term) keep their place; those pages scroll themselves.
   const shownPage = useRef(samePage(route.page));
@@ -623,7 +603,6 @@ export default function CompanionApp() {
     scrollPageTo(0, paperScrollBehavior());
   };
   const goTo = (next: ViewId) => goRoute(topLevelRoute(next));
-  // A swipe from the left edge in the installed iOS app goes where the header's back arrow goes (app/shell/edge-swipe.ts).
   useEdgeSwipeBack(isTabRoot(route) ? null : () => goRoute(backRoute(route)));
 
   /** Only a choice the player makes is written down; until then the device decides. */

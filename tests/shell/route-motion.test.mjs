@@ -24,11 +24,14 @@ test("motion only where welcome: never under reduced motion, in a dialog, or fro
   assert.match(motion, /if \(!mayAnimate\(move\)\) \{ swap\(\); return; \}/, "otherwise the swap is exactly as before");
   assert.match(motion, /document\.startViewTransition\(async \(\) => \{ flushSync\(swap\); await pageShown\(120\); \}\)/, "the swap flushed in the update; the snapshot waits for the page, not its loading note");
   assert.match(motion, /if \(current !== transition\) return;/, "a quick second move keeps its slide");
-  assert.match(motion, /transition\.ready\.catch\(\(\) => \{\}\);/, "a skipped move is not an uncaught error");
+  assert.match(motion, /transition\.ready\.catch\(skippedIsExpected\);/, "a skipped move is not an uncaught error");
+  assert.match(motion, /if \(error instanceof DOMException && error\.name === "AbortError"\) return;\n\s*console\.error/, "only a skip is let go; anything else is reported");
   assert.match(motion, /if \(mine !== latest\) return;/, "a move overtaken while its page loaded steps aside");
   const app = read("app/shell/companion-app.tsx");
-  assert.match(app, /void showRoute\(move, \(\) => setRoute\(lastShown\.current \?\? shown\), page\?\.preload\)/, "the page's file is fetched before the slide, and the newest route is the one shown");
-  assert.match(app, /if \(pending > 0 && move === "none"\) return;/, "a change within the page joins a pending move");
+  assert.match(app, /useRouteMoves\(setRoute, \(next\) => \{ const shown = publicRoute\(next\); if \(shown !== next\) replaceRoute\(shown\); return shown; \}\);/, "the shell hands its route swaps to the route mover");
+  assert.match(motion, /const move = routeMover\(setRoute, \(route\) => \(routeOf\(route\.page\)\?\.page as Preloadable \| null \| undefined\)\?\.preload\);/);
+  assert.match(motion, /void showRoute\(move, \(\) => show\(last \?\? route\), preloadOf\(route\)\)/, "the page's file is fetched before the slide, and the newest route is the one shown");
+  assert.match(motion, /if \(pending > 0 && move === "none"\) return;/, "a change within the page joins a pending move");
   assert.match(app, /return focusNewPage\(stageRef\.current\);/, "focus still lands from the shell's effect");
   const css = read("app/shell/route-motion.css");
   assert.match(css, /:root\[data-route-move\] \.view-stage \{ view-transition-name: pf-stage; background: var\(--pf-canvas\); \}/, "only the page moves, opaque");

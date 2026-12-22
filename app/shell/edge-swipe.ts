@@ -24,7 +24,7 @@ function insideSidewaysScroller(target: Element | null): boolean {
 }
 
 /**
- * Calls `back` after a swipe from the left edge, while `back` is given (null on a Thumb Tab's own page). Touch events,
+ * Calls `back` (the shell passes where the header's back arrow goes) after a swipe from the left edge, while `back` is given (null on a Thumb Tab's own page). Touch events,
  * not pointer events: a real finger's drag becomes the browser's pan, which cancels the pointer stream
  * (pointercancel), while touch events keep coming. Listeners are passive, so a vertical scroll from the edge still
  * scrolls; a cancelled touch (touchcancel) gives up.
