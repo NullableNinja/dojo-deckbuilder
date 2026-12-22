@@ -29,6 +29,7 @@ test("the folded slip is one chip in the dock: who sparred and File, each a 44px
   assert.match(css, /\.away-chip \{ display: none; \}/, "nowhere else");
   assert.match(css, /\.away-slot\[data-folded\] \.away-slip > :not\(\.away-chip, \.sr-only\) \{ display: none; \}/);
   assert.match(css, /\.away-slot\[data-folded\] \.away-chip \{ display: flex;/);
+  assert.match(css, /\.away-slot\[data-folded\] \.away-slip \{[^}]*clip-path: none;/, "the card's clipped corner would cut File's corner off");
   assert.match(css, /\.away-chip button \{\s*min-block-size: 44px;/);
   assert.match(read("app/career/away-lane.tsx"), /<button type="button" className="away-chip__open" onClick=\{onOpen\}>\{fighterShortName\(slip\.fighterId\)\} sparred \{summary\.wins \+ summary\.losses\}<\/button>\s*<button type="button" className="away-chip__file" onClick=\{onCollect\}>File<\/button>/);
 });
