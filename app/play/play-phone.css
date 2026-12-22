@@ -153,13 +153,13 @@
   .play-phone-slot__moves button[aria-disabled="true"] { opacity: .54; cursor: default; }
 
   /* On a phone the ticket replaces the desk's sticky ready bar, and the Top button steps aside. */
-  body:has(.play-phone) .back-to-top { display: none; }
+  body[data-shows-play-phone] .back-to-top { display: none; }
 
   @media (min-width: 400px) { .play-ticket-phone { grid-template-columns: 128px minmax(0, 1fr); } .play-face-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 }
 
 @layer components {
-  :root:has(.play-phone-launch) { --pf-pinned-dock-height: 88px; } /* focus lands clear of it (A11Y-K1) */
+  :root[data-shows-play-phone-launch] { --pf-pinned-dock-height: 88px; } /* focus lands clear of it (A11Y-K1) */
   .play-phone-launch { position: sticky; z-index: 3; bottom: var(--pf-pinned-bottom); background: var(--pf-canvas); box-shadow: 0 0 0 var(--pf-pinned-collar) var(--pf-canvas); }
   /* Its painted collar takes taps too, so none reach what it hides (A11Y-K1). Not padding: the setup column shares its
      height out among its rows, so a padded collar would move them. */
