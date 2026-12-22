@@ -2,26 +2,38 @@
 // every route that is a fixed screen on a phone held upright, the page itself does not scroll, and the screen's action
 // row is whole on screen above the thumb bar with nothing over it (a tap at its centre lands on it). A screen too short
 // to fit falls back to the page flow (data-fit="flow"): the page may scroll then, but the pinned action must still be whole
-// (a row the page leaves unpinned because it has nothing to do yet is exempt). Eight
-// upright sizes (below), light and dark, with a Level 30 save so every screen is open.
+// (a row the page leaves unpinned because it has nothing to do yet is exempt). A screen with no action row (the
+// Personnel Files' drawer) is checked for its scroll alone. Eight upright sizes (below), light and dark, with a Level 30
+// save so every screen is open.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
-export const SCREEN_PAGES = ["#cases", "#collection", "#ladder", "#forge/fighter"];
+export const SCREEN_PAGES = ["#cases", "#collection", "#ladder", "#forge/fighter", "#personnel"];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
 export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [320, 700], [360, 800], [390, 844], [412, 915]];
 
-/** Runs in the page: the screen's fit, or null when the route shows no screen. */
+/**
+ * Runs in the page: the screen's fit, or null when the route shows no screen. A screen with no action row (the
+ * Personnel Files' drawer: a folder is the action) is checked for its scroll alone: the page stays still and the body
+ * scrolls to its end.
+ */
 function measure() {
   const screen = document.querySelector(".pf-screen"), action = screen?.querySelector(".pf-screen-action");
-  if (!screen || !action) return null;
+  if (!screen) return null;
   const flow = screen.dataset.fit === "flow";
+  const root = document.scrollingElement ?? document.documentElement;
+  if (!action) {
+    const body = screen.querySelector(":scope > .pf-screen-body");
+    body.scrollTop = body.scrollHeight;
+    const last = body.lastElementChild?.getBoundingClientRect(), end = body.getBoundingClientRect().bottom;
+    const scrolls = flow || /(auto|scroll)/.test(getComputedStyle(body).overflowY);
+    return { flow, noAction: true, pageScroll: Math.round(root.scrollHeight - innerHeight), reachesEnd: scrolls && (!last || last.bottom <= end + 1) };
+  }
   const box = action.getBoundingClientRect(), bar = document.querySelector(".shell-bar")?.getBoundingClientRect().top ?? innerHeight;
   // The whole row, not just its middle: its four corners (2px in) and its centre must each land on the row (a floating
   // Top button once covered its right end on short phones).
   const points = [[box.left + 2, box.top + 2], [box.right - 2, box.top + 2], [box.left + 2, box.bottom - 2], [box.right - 2, box.bottom - 2], [box.left + box.width / 2, box.top + box.height / 2]];
   const covered = points.filter(([x, y]) => { const hit = document.elementFromPoint(x, y); return !hit || !action.contains(hit); }).map(([x, y]) => `${Math.round(x)},${Math.round(y)}`);
-  const root = document.scrollingElement ?? document.documentElement;
   // A fallback may leave a row that has nothing to do yet in the page (the Ladder's greyed Clock in before a pick).
   const waiting = flow && getComputedStyle(action).position !== "sticky";
   return { flow, waiting, pageScroll: Math.round(root.scrollHeight - innerHeight), top: Math.round(box.top), bottom: Math.round(box.bottom), bar: Math.round(bar), covered };
@@ -72,6 +84,7 @@ export async function checkPhoneScreens(browser, base, failures) {
       if (!fit) { failures.push(`${where}: no phone screen`); continue; }
       checked += 1;
       if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
+      if (fit.noAction) { if (!fit.reachesEnd) failures.push(`${where}: the screen's body does not scroll to its end`); continue; }
       if (fit.waiting) continue;
       if (fit.top < 0 || fit.bottom > fit.bar + 1) failures.push(`${where}: the action row is not whole above the thumb bar (${JSON.stringify(fit)})`);
       if (fit.covered.length) failures.push(`${where}: something covers the action row at ${fit.covered.join(" ")}`);
