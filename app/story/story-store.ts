@@ -197,6 +197,8 @@ export function withActions(saga: Saga, actions: RunAction[], state: RunState): 
 export const holdsLog = (saga: Saga | null, actions: RunAction[]) => Boolean(saga?.run) && saga!.run!.actions.length === actions.length && continuesLog(saga!.run!, actions);
 
 /** A bout's key: the run (chapter and seed) and the action it waits on, so a result is filed into exactly one bout. */
+/** The scope Story names its bout reels in, in the shared reel position (app/mat/reel-position.ts). */
+export const STORY_REELS = "story";
 export const boutKey = (run: Pick<SagaRun, "chapterId" | "seed" | "actions">) => `${run.chapterId}:${run.seed}:${run.actions.length}`;
 
 export const atRunStep = (saga: Saga, key: string) => Boolean(saga.run && boutKey(saga.run) === key);
