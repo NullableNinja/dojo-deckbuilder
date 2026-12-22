@@ -9,6 +9,15 @@ const WATCHED = (packsJson.earnRules as unknown as { clearance?: { weights?: Wei
 
 const share = (value: number) => (value === 0.5 ? "half the turns" : `${Math.round(value * 100)}% of the turns`);
 
+type Styles = { default: string; styles: { id: string; name: string }[] };
+
+/** The Daily Bout's note (lead, Dec 22; docs/decisions/daily-auto-goal.md): Auto aims for the day's challenge, and the
+ *  default style, measured best at it, is named from content/auto-styles.json. */
+export function dailyAutoNote(styles: Styles) {
+  const best = styles.styles.find((style) => style.id === styles.default)?.name ?? "the default style";
+  return `Auto aims for today's challenge. ${best} is best at it.`;
+}
+
 /** "80% Merit, no Booster Ticket unless you play half the turns. Watch it for full level credit." */
 export function autoPayWords(rules: AutoRules = RULES, watched = WATCHED) {
   const credit = watched >= 1 ? "full level credit" : `${Math.round(watched * 100)}% level credit`;
