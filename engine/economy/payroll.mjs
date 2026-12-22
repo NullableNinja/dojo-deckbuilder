@@ -8,6 +8,7 @@ import { firstWinBonusDay, streakStamp, streakWithWinDays } from "./career-schem
 import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { autoMeritShare, autoPaysAsHand, effortAttendance, effortParts } from "./effort.mjs";
 import { watchedSourceWeight } from "./watched-source.mjs";
+import { chapterReplayShare, countSlotPay, replayShare } from "./story-replay.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, bookReceipt, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
 /** `total` split over `weights` in proportion, in whole numbers that add up to it (largest remainder, ties to the earlier). */
@@ -204,6 +205,8 @@ export function countLines(e, lines, before, parts, shares, source, sourceWeight
     const attended = Math.max(0, line.merit - unattendedPaid);
     line.counted = Math.min(line.merit, wholeMerit(attended * attendedWeight + unattendedPaid * unattendedWeight));
   });
+  // A watched reel counted by its time on screen (watched-source.mjs) says so, so the payroll can give the reason.
+  if (sourceWeight !== null && sourceWeight < clearanceWeight(source)) lines.push({ id: "watched-time", merit: 0, tickets: 0, stubs: 0, counted: 0, source, share: Math.round((100 * sourceWeight) / clearanceWeight(source)) / 100 });
 }
 
 /** The split a receipt keeps: turns, Auto turns, and the unwatched and fast-watched ones when there were any. */
@@ -256,27 +259,6 @@ export function paidTimeOffLine(e, state, lines, autoShare) {
 export function unattendedSource(e, receipt) {
   const { tableEntry } = e;
   return receipt.timesheet?.source ?? tableEntry(receipt.table).timesheet ?? null;
-}
-
-/**
- * The Merit share of a story chapter's bout (earnRules.storyReplay): `meritShares[finishes so far]`, the last share
- * beyond the list. `key` is the chapter (the receipt's `chapter`, under its event kind); null for any other match.
- */
-export function replayShare(e, state, receipt) {
-  const { earn } = e;
-  const rules = earn.storyReplay;
-  if (!rules?.events?.includes(receipt.event) || typeof receipt.chapter !== "string" || !receipt.chapter) return { key: null, finishes: 0, share: 1 };
-  const key = `${receipt.event}:${receipt.chapter}`;
-  // A chapter won before the career counted finishes is known to its mode: the receipt says so (`finishedBefore`).
-  const finishes = Math.max(0, Math.floor(Number(state.storyFinishes?.[key]) || 0), Math.floor(Number(receipt.finishedBefore) || 0));
-  const shares = rules.meritShares ?? [1];
-  return { key, finishes, share: shares[Math.min(finishes, shares.length - 1)] ?? 1 };
-}
-
-/** What a story chapter's bouts pay now, as a share of their Merit (1 for a chapter never finished). */
-export function chapterReplayShare(e, state, event, chapter, finishedBefore = 0) {
-  const { replayShare } = e;
-  return replayShare(state, { event, chapter, finishedBefore }).share;
 }
 
 /**
@@ -340,12 +322,12 @@ export function applyMatchResult(e, state, receipt) {
   if (meritOnly) for (const line of lines) { line.tickets = 0; line.stubs = 0; }
   const share = tableShare(receipt.table) * autoShare.rate;
   if (share < 1) for (const line of lines) line.merit = wholeMerit(line.merit * share);
-  // A story chapter replayed (earnRules.storyReplay): Merit at the share its finishes so far allow, the first finish
-  // in full, the first replay at half, later replays at nothing. A line notes it, so the payroll can say why.
+  // A story chapter's bout replayed (earnRules.storyReplay, engine/economy/story-replay.mjs): Merit at the share its
+  // chapter's finishes and the fight's own pays so far allow. A line notes it, so the payroll can say why.
   const replay = replayShare(state, receipt);
   if (replay.share < 1) {
-    for (const line of lines) line.merit = wholeMerit(line.merit * replay.share);
-    lines.push({ id: "story-replay", merit: 0, tickets: 0, stubs: 0, finishes: replay.finishes, share: replay.share });
+    for (const line of lines) Object.assign(line, { merit: wholeMerit(line.merit * replay.share) }, replay.slotShare < 1 ? { tickets: 0, stubs: 0 } : {});
+    lines.push({ id: "story-replay", merit: 0, tickets: 0, stubs: 0, finishes: replay.finishes, share: replay.share, ...(replay.slotShare < 1 ? { slotPays: replay.slotPays } : {}) });
   }
   // The Timesheet: a match played wholly without its player (a Ladder auto-battle, auto-continue, a sparring report)
   // charges all of its Merit to its source; a match on the mat charges the share earned by Auto turns finished
@@ -359,7 +341,7 @@ export function applyMatchResult(e, state, receipt) {
   // what was earned without the player still counts toward the level at its source's weight (countLines).
   const exempt = timesheetExempt(timesheetRules, receipt.event);
   const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid: Boolean(unattended && receipt.timesheet?.unpaid) });
-  countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelBeats));
+  countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelSeconds));
   // Paid Time Off (engine/economy/paid-time-off.mjs): a match played by hand draws its bonus from the bank, scaled by the
   // share of turns played by hand. A match played wholly without its player never touches it.
   const pto = unattended ? null : paidTimeOffLine(state, lines, autoShare);
@@ -383,7 +365,7 @@ export function applyMatchResult(e, state, receipt) {
     receipts: [...state.receipts, { matchId: receipt.matchId, mode: receipt.mode, result: receipt.result, merit, counted: totals.counted, tickets, stubs, at: receipt.at ?? null, ...(receipt.event ? { event: receipt.event } : {}), ...(autoShare.line ? { control: receiptControl(autoShare.line) } : {}), ...(charged.line ? { source: charged.line.source } : {}), ...(quota ? { day: receipt.day ?? null, quotaPaid: quota.times } : {}) }].slice(-100),
     ...charged.fields,
     ...(pto ? { pto: pto.pto } : {}),
-    ...(replay.key && won && receipt.finishes ? { storyFinishes: { ...(state.storyFinishes ?? {}), [replay.key]: replay.finishes + 1 } } : {}),
+    ...(replay.key && won && receipt.finishes ? { storyFinishes: { ...(state.storyFinishes ?? {}), [replay.key]: replay.finishes + 1 } } : {}), ...(replay.slotKey ? { storySlots: countSlotPay(state.storySlots, replay.slotKey) } : {}),
   };
   // Card stamps (stamps.mjs): a match that pays stamps the cards its player played; a Gold Seal files a foil.
   const stamped = stampPlays(state, { played: receipt.played, won, unattended });
@@ -403,7 +385,7 @@ export function applyMatchResult(e, state, receipt) {
  * bonus for passing, and a first-pass bonus the first time a fighter passes (the caller knows the fighter's record).
  * Paid once per run id, like a match. The bouts themselves are paid as matches.
  */
-export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firstPassWithFighter = false, foughtShare = 1, watchedShare = 0, day = null, at = null, timesheetSource = "ladder-auto", unpaid = false }) {
+export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firstPassWithFighter = false, foughtShare = 1, watchedShare = 0, watchedPace = 1, day = null, at = null, timesheetSource = "ladder-auto", unpaid = false }) {
   const { chargeLines, countLines, earn, levelOf, settle, tableShare, unlockEverything, unlockedRoster } = e;
   const rules = earn.fieldTestRun;
   const level = levelOf(state);
@@ -412,8 +394,9 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
   const matchId = `field-run:${runId}`;
   if (!rules || alreadyPaid(state, matchId)) return none("already-paid");
   // The commendation scales with the bouts you fought yourself. The auto-battled share pays at the auto-battle
-  // table's rate: the part whose reels were watched to the end (`watchedShare`) like a watched reel (never charged,
-  // counted in full), the rest charged to the Timesheet, so auto-played runs cannot farm Merit past it.
+  // table's rate: the part whose reels were watched to the end (`watchedShare`) like a watched reel (never charged, and
+  // counted by the share of their 1x length they played, `watchedPace`, as each reel is: watched-source.mjs), the rest
+  // charged to the Timesheet, so auto-played runs cannot farm Merit past it.
   const fought = Math.min(1, Math.max(0, Number(foughtShare) || 0));
   const watched = Math.min(1 - fought, Math.max(0, Number(watchedShare) || 0));
   const autoRate = (1 - fought - watched) * tableShare("auto-battle");
@@ -435,7 +418,9 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
   if (!lines.length) return none("too-short");
   const paidBefore = lines.map((line) => line.merit);
   const charged = chargeLines(state, lines, autoParts, { day, source: timesheetSource, unpaid });
-  countLines(lines, paidBefore, autoParts, { hand: 1, watched: 0, unwatched: 0 }, timesheetSource);
+  const watchedSource = timesheetSource === "auto-continue" ? "auto-continue-watched" : "ladder-watched";
+  const watchedWeight = watchedSourceWeight(e, watchedSource, 1, Math.min(1, Math.max(0, Number(watchedPace) || 0)), 1) ?? 1;
+  countLines(lines, paidBefore, autoParts, { hand: fought, watched: watched * tableShare("auto-battle"), unwatched: 0, watchedWeight }, timesheetSource);
   if (charged.line) lines.push(charged.line);
   const totals = tally(lines);
   const { merit, tickets, stubs } = totals;

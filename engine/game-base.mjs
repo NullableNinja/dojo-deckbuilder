@@ -1998,6 +1998,20 @@ export class Game {
   // through the Reversal window: it is played outside its owner's turn, so it generates no
   // Focus, draws no Flow card and stays out of that player's turn sequence. `openWindows` is set
   // by the choice pipeline so a Block can open the Reversal window afterwards.
+  /**
+   * An Attack card leaves the hand for the played pile. A card play (not a repeated strike) counts as a play, and one
+   * that is not a Reversal also pays its printed Focus and counts toward the turn's Attacks, zones, plays (rules:
+   * Four-Card Mastery) and Kicks.
+   */
+  countAttackPlay(attacker, card, zone, { reversal, cardPlay }) {
+    remove(attacker.hand, card); attacker.played.push(card); if (cardPlay) attacker.plays += 1;
+    if (reversal || !cardPlay) return;
+    attacker.focus += focus(card); this.telemetry.focusGenerated += focus(card);
+    attacker.attackCount += 1; attacker.turnStats.attacked = true; attacker.turnStats.zones.add(zone ?? "Mid");
+    attacker.turnStats.playsThisTurn = (attacker.turnStats.playsThisTurn ?? 0) + 1;
+    if ((card.tags ?? []).includes("Kick")) attacker.turnStats.kickCount = (attacker.turnStats.kickCount ?? 0) + 1;
+  }
+
   resolveAttack(attacker, defender, card, { useTempo = true, defenseCard, zone, reactionPrevention = 0, reactionAttackModifier = 0, reactionDefense = 0, reversal = false, declared = false, openWindows = false, strike = {} } = {}) {
     if (!card || !attacker.hand.includes(card)) return null;
     this.declaredAttack = null;
@@ -2011,15 +2025,8 @@ export class Game {
     // A repeated strike (a ruleset's bounded repeat of this Attack) is not another card play: no play count, printed
     // Focus, Attack count, attacker XP, Flow draw or "card played" event of its own.
     const cardPlay = !strike.repeated;
-    remove(attacker.hand, card); attacker.played.push(card); if (cardPlay) attacker.plays += 1;
     const firstAttackInZoneThisTurn = !reversal && !attacker.turnStats.zones.has(zone ?? "Mid");
-    if (!reversal && cardPlay) {
-      attacker.focus += focus(card); this.telemetry.focusGenerated += focus(card);
-      attacker.attackCount += 1; attacker.turnStats.attacked = true; attacker.turnStats.zones.add(zone ?? "Mid");
-      // Attacks are cards played this turn (rules: Four-Card Mastery counts them).
-      attacker.turnStats.playsThisTurn = (attacker.turnStats.playsThisTurn ?? 0) + 1;
-      if ((card.tags ?? []).includes("Kick")) attacker.turnStats.kickCount = (attacker.turnStats.kickCount ?? 0) + 1;
-    }
+    this.countAttackPlay(attacker, card, zone, { reversal, cardPlay });
     if (!declared) defender.turnStats.incomingAttackCount = (defender.turnStats.incomingAttackCount ?? 0) + 1;
     const strikeMatch = { card, zone, targetId: defender.id };
     const grantedFlow = !reversal && this.takeStatuses(attacker, "grantFlow", "nextAttack", strikeMatch).length > 0;

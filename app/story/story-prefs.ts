@@ -10,8 +10,8 @@ type BoutSpeeds = Record<"fight" | "elite" | "boss" | "carbon", 0 | 1 | 2 | 4>;
 /** How Auto-continue shows a bout it fights: the Ringside reel (Watch) or only the result (Brief). */
 export type FightView = "watch" | "brief";
 export type SagaPrefs = { autoRoll: boolean; autoSteer: boolean; autoFight: boolean; fightView: FightView; fast: boolean; speeds: BoutSpeeds };
-/** Routine bouts play at 2×; elites and the boss at 1×, so the big moments can be read. */
-export const DEFAULT_SPEEDS: BoutSpeeds = Object.freeze({ fight: 2, elite: 1, boss: 1, carbon: 2 });
+/** Every bout opens at 1× (lead, Dec 22: at 2× a beat read as a flash); 2× and 4× stay one tap away and are remembered. */
+export const DEFAULT_SPEEDS: BoutSpeeds = Object.freeze({ fight: 1, elite: 1, boss: 1, carbon: 1 });
 export const SAGA_PREFS_KEY = saveKey("paper-fu-story-play-v1");
 export const DEFAULT_SAGA_PREFS: SagaPrefs = Object.freeze({ autoRoll: false, autoSteer: false, autoFight: false, fightView: "watch", fast: false, speeds: DEFAULT_SPEEDS });
 const RATES = [0, 1, 2, 4];
@@ -24,7 +24,16 @@ function prefsFrom(stored: any): SagaPrefs | null {
   return { autoRoll: stored.autoRoll === true, autoSteer: stored.autoSteer === true, autoFight: stored.autoFight === true, fightView: stored.fightView === "brief" ? "brief" : "watch", fast: stored.fast === true, speeds };
 }
 
-const prefsRecord = defineRecord<SagaPrefs>({ label: "Story Mode setting", key: SAGA_PREFS_KEY, version: 1, parse: prefsFrom, empty: () => ({ ...DEFAULT_SAGA_PREFS }) });
+/** Version 2 (Dec 22): every bout opens at 1×, so a record from before forgets its remembered speeds once. */
+const PREFS_VERSION = 2;
+const speedsKept = (stored: unknown) => {
+  const record = stored && typeof stored === "object" ? stored as Record<string, unknown> : null;
+  return record && record.version !== PREFS_VERSION ? { ...record, speeds: undefined } : stored;
+};
+const prefsRecord = defineRecord<SagaPrefs>({
+  label: "Story Mode setting", key: SAGA_PREFS_KEY, version: PREFS_VERSION, parse: prefsFrom, empty: () => ({ ...DEFAULT_SAGA_PREFS }),
+  migrate: speedsKept, serialize: (prefs) => JSON.stringify({ ...prefs, version: PREFS_VERSION }),
+});
 
 /** The stored preferences; anything unreadable is the defaults. */
 export const readSagaPrefs = (): SagaPrefs => prefsRecord.read();
