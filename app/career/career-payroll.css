@@ -52,7 +52,7 @@
   .payroll-pips i.is-held, .payroll-pips i.is-new { border-style: solid; border-color: var(--pf-brass); background: color-mix(in srgb, var(--pf-brass) 55%, var(--pf-surface-raised)); }
   /* A stub is a small ticket: a notch on each side keeps the shape without relying on colour. */
   .payroll-pips i.is-held::before, .payroll-pips i.is-new::before { content: ""; position: absolute; top: 3px; left: -4px; width: 6px; height: 6px; border-radius: 50%; background: var(--pf-surface-raised); box-shadow: 18px 0 0 var(--pf-surface-raised); }
-  .payroll-wallet small { font: 700 12px/1 var(--pf-mono); color: var(--pf-ink-soft); }
+  .payroll-wallet small { font: 700 var(--pf-text-floor)/1 var(--pf-mono); color: var(--pf-ink-soft); }
   .payroll-meter i { transition: width 1.05s cubic-bezier(.22, .8, .25, 1); }
   .payroll-meter i.is-reset { transition: none; }
 
