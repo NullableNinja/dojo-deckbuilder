@@ -2,12 +2,15 @@
    are both designed; brass certifies (the seal, the Gold Star, the bar), never green. Every motion is dropped when the beat
    is done, with reduced motion and with the reel's .is-still. */
 .reel-payoff { display: grid; gap: 6px; margin: 10px 18px 0; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); font: 600 13px/1.35 var(--pf-sans); }
+/* Laid out from the reel's finish beat and shown when its stamp lands (reel-payoff.tsx `waiting`). */
+.reel-payoff[data-waiting] { visibility: hidden; }
 .reel-payoff p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; }
 .reel-payoff__mark { color: var(--pf-brass-text); font-size: 15px; }
 .reel-payoff__earned, .reel-payoff__stamp { display: inline-grid; place-items: center; color: var(--pf-ink); background: var(--pf-brass-soft); border: 1.5px solid var(--pf-brass); border-radius: 3px; font: 800 12px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
 .reel-payoff__earned { padding: 3px 7px; }
 .reel-payoff__stamp { width: 22px; height: 22px; font-size: 14px; }
 .reel-payoff__star { color: var(--pf-brass-text); font-weight: 800; }
+.reel-payoff__needs { color: var(--pf-ink-soft); font-size: 12px; font-weight: 700; }
 .reel-payoff__level { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
 .reel-payoff__label { font: 800 12px/1.2 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .reel-payoff__bar { height: 8px; overflow: hidden; background: var(--pf-surface-dim); border: 1px solid var(--pf-line); border-radius: 4px; }

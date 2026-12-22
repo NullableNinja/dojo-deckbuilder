@@ -195,7 +195,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       {(called || beat?.folded) && <span className="sr-only">{beat?.folded?.map((rider) => ` ${captionFor(rider, fighters, cardName)}`).join("")}{called?.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}</p>
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
     <p className="sr-only" aria-live="polite">{paidOff ? payoffSentence(paidOff) : ""}</p>
-    {paidOff && <ReelPayoff payoff={paidOff} />}
+    {finished && !onBreak && payoff && <ReelPayoff payoff={payoff} waiting={!stamped} />}
     {ticker && <div className="bout-reel__ticker">{ticker}</div>}
     <ReelControls finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} onClose={onClose}
       speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
@@ -258,7 +258,7 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, onCl
     {bigMoment && <p className="bout-reel__nudge">{bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`}</p>}
     {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{skipLabel}</button>}
     {onBreak && between}
-    {finished && !onBreak && <button type="button" ref={finishRef} className="button primary" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
+    {finished && !onBreak && <button type="button" ref={finishRef} className="button primary bout-reel__finish" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
   </footer>;
 }
 

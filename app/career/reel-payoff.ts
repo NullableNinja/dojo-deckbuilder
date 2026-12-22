@@ -17,6 +17,9 @@ const SEAL_COUNTS: Record<Seal["id"], { unit: SealTick["unit"]; of: number; coun
   gold: { unit: "wins", of: 12, count: (record) => record.wins },
 };
 
+/** The Gold Seal's other half (app/career/personnel.ts sealsFor: one of the wins inside 6 rounds), once its wins are in. */
+const GOLD_FAST_WIN = "a win inside 6 rounds";
+
 /** The first seal the fighter had still to earn, when this match moved its count; null when it moved none. */
 export function sealTick(step: SealStep): SealTick | null {
   const next = sealsFor(step.before).find((seal) => !seal.earned);
@@ -27,7 +30,8 @@ export function sealTick(step: SealStep): SealTick | null {
   const earned = sealsFor(step.after).find((seal) => seal.id === next.id)?.earned ?? false;
   // The Gold Seal can be earned with its count already full: the twelfth win came earlier, this one was inside 6 rounds.
   if (to === from && !earned) return null;
-  return { name: next.name, from, to, of: counts.of, unit: counts.unit, earned };
+  const needs = !earned && next.id === "gold" && to === counts.of ? { needs: GOLD_FAST_WIN } : {};
+  return { name: next.name, from, to, of: counts.of, unit: counts.unit, earned, ...needs };
 }
 
 /** Gold Stars among the rewards of the levels and quarters this payroll crossed. */

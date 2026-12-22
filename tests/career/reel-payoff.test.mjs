@@ -34,6 +34,11 @@ test("the seal line moves the first seal still to earn, and says when it is earn
   // Twelve wins already, none inside 6 rounds: the first fast win earns the Gold Seal with its count unchanged.
   assert.deepEqual(sealTick(step(record(20, 14, 8), record(21, 15, 5))), { name: "Gold Seal", from: 12, to: 12, of: 12, unit: "wins", earned: true });
   assert.equal(sealTick(step(record(20, 14, 8), record(21, 15, 7))), null, "a slow win with the count full moves nothing");
+  const full = sealTick(step(record(14, 11, 8), record(15, 12, 9)));
+  assert.deepEqual(full, { name: "Gold Seal", from: 11, to: 12, of: 12, unit: "wins", earned: false, needs: "a win inside 6 rounds" }, "the twelfth win, but slow: says what is missing");
+  assert.equal(payoffSentence({ fighter: "Parry", seal: full, stars: 0, level: null }), "Parry: Gold Seal, 12 of 12 wins; it still needs a win inside 6 rounds.");
+  assert.equal(sealTick(step(record(14, 11, 8), record(15, 12, 9))).needs, "a win inside 6 rounds");
+  assert.equal(sealTick(step(record(14, 11, 4), record(15, 12, 4))).earned, true, "the twelfth win with a fast win already earns it");
   assert.equal(sealWords({ name: "Gold Seal", from: 12, to: 12, of: 12, unit: "wins" }), "Gold Seal · 12 of 12 wins");
   // A loss once Bronze is held moves no win: nothing to draw.
   assert.equal(sealTick(step(record(6, 3), record(7, 3))), null);
@@ -102,7 +107,8 @@ test("the payoff plays inside the end beat: it is done before an Auto reel close
   assert.match(source, /cardMotionDisabled\(\) \? "done"/);
   const markup = renderToStaticMarkup(React.createElement(ReelPayoff, { payoff: { fighter: "Parry", seal: { name: "Bronze Seal", from: 2, to: 3, of: 3, unit: "matches", earned: true }, stars: 1, level: { from: { level: 3, pct: 80 }, to: { level: 4, pct: 10 } } } }));
   assert.match(markup, /aria-hidden="true"/, "the drawing is hidden; the host says the sentence");
-  assert.match(markup, /Bronze Seal · 2 of 3 matches/, "it starts from where the seal was");
+  assert.match(markup, /Bronze Seal · 2 → 3 of 3 matches/, "its first layout is the finished one, so its height is held before the beat plays");
+  assert.match(markup, /Earned/);
   assert.match(markup, /\+1 Gold Star/);
   const css = read("app/mat/reel-payoff.css");
   assert.match(css, /prefers-reduced-motion: reduce/);
