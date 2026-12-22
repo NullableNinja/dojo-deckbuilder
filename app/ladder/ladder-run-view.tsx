@@ -190,7 +190,9 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {halted && <HandBackCard run={run} chain={chain} compact={compact} save={save} />}
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
-      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onWatched={reelPlayed} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} payoff={reelPayoff} />}
+      {/* The stage speaks its stop; the reel inside it says its bout once through its own line, never every HP tick
+          and damage pop the stage's region would otherwise read (A11Y-D26). */}
+      {reel && <div aria-live="off"><BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onWatched={reelPlayed} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} payoff={reelPayoff} /></div>}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
       {/* A finished run shows its awards under Run details (ladder-reports.tsx), beside the Merit they count in. */}
       {!reel && !chain.running && run.status === "active" && <LadderObjectiveAwards run={run} />}

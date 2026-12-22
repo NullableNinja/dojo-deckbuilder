@@ -68,10 +68,11 @@ function campaignsRoute(parts: string[]): StoryRoute {
   return nonEmpty(parts[0]) ? { view: "board" } : {};
 }
 
-/** A Field Manual address: a tab and, when the old or new link named one, an entry (by its id or its name). */
-function manualRoute(tab: ManualTabId, entry: string | undefined): SiteRoute {
+/** A Field Manual address: a tab and, when the old or new link named one, an entry (by its id or its name), and a part of it. */
+function manualRoute(tab: ManualTabId, entry: string | undefined, part?: string): SiteRoute {
   const id = entry ? slugOf(entry) : "";
-  return id ? { page: "manual", tab, entry: id } : { page: "manual", tab };
+  const partId = part ? slugOf(part) : "";
+  return id ? { page: "manual", tab, entry: id, ...(partId ? { part: partId } : {}) } : { page: "manual", tab };
 }
 
 const storyPath = (story: StoryRoute) => {
@@ -106,8 +107,9 @@ export type SiteRoute =
   /** The Card Library. `edition` picks the printing tab; without it the Library opens on its main printing, and a bare
    * card ID (every existing #cards/<id> link, the mat's card inspector) opens that card in the First Printing. */
   | { page: "cards"; cardId?: string; edition?: Edition; view?: "binder" }
-  /** The Field Manual: a tab (#manual/rewards) and an entry in it (#manual/rewards/merit), opened as a sheet. */
-  | { page: "manual"; tab?: ManualTabId; entry?: string }
+  /** The Field Manual: a tab (#manual/rewards) and an entry in it (#manual/rewards/merit), opened as a sheet, at a part
+   *  of it when one is named (#manual/rewards/merit/timesheet). */
+  | { page: "manual"; tab?: ManualTabId; entry?: string; part?: string }
   | { page: "lab" }
   /** Settings. `tab` names the open tab (#settings/look); the page checks it against its tabs. */
   | { page: "settings"; tab?: string; setting?: PlaySetting }
@@ -300,7 +302,7 @@ export function parseRoute(location: string): SiteRoute {
     }
     case "manual": {
       const tab = nonEmpty(parts[0])?.toLocaleLowerCase();
-      return MANUAL_TAB_IDS.includes(tab ?? "") ? manualRoute(tab as ManualTabId, parts[1]) : { page: "manual" };
+      return MANUAL_TAB_IDS.includes(tab ?? "") ? manualRoute(tab as ManualTabId, parts[1], parts[2]) : { page: "manual" };
     }
     case "lab": return { page: "lab" };
     case "settings": {
@@ -371,7 +373,7 @@ export function serializeRoute(route: SiteRoute): string {
     case "story": return "#story";
     case "rules": return `#rules${route.chapterId ? `/${encodePart(route.chapterId)}` : ""}${route.chapterId && route.sectionId ? `/${encodePart(route.sectionId)}` : ""}`;
     case "cards": return `#cards${cardsPath(route)}`;
-    case "manual": return `#manual${route.tab ? `/${route.tab}${route.entry ? `/${encodePart(route.entry)}` : ""}` : ""}`;
+    case "manual": return `#manual${route.tab ? `/${route.tab}${route.entry ? `/${encodePart(route.entry)}${route.part ? `/${encodePart(route.part)}` : ""}` : ""}` : ""}`;
     case "lab": return "#lab";
     case "settings": return `#settings${route.tab ? `/${encodePart(route.tab)}${route.tab === "play" && route.setting ? `/${route.setting}` : ""}` : ""}`;
     case "collection": return `#collection${route.tab ? `/${encodePart(route.tab)}` : ""}${route.tab === "packs" && route.seriesId ? `/${encodePart(route.seriesId)}` : ""}`;
@@ -453,14 +455,12 @@ export function subscribeToRoute(listener: (route: SiteRoute) => void) {
 /** The history-state key an open sheet marks its own entry with (app/shell/overlay-history.ts); a new page never inherits it. */
 export const OVERLAY_STATE_KEY = "paperFuOverlay";
 
-/** History-state keys that belong to one entry (a screen's or the Story map's scroll): a new page never inherits them. */
-export const ENTRY_STATE_PREFIX = "entry:";
-
-const routeState = (transient = false) => {
-  const { [OVERLAY_STATE_KEY]: _overlay, ...rest } = (typeof window !== "undefined" ? window.history.state ?? {} : {}) as Record<string, unknown>;
-  const kept = Object.fromEntries(Object.entries(rest).filter(([key]) => !key.startsWith(ENTRY_STATE_PREFIX)));
-  return { ...kept, ...(transient ? { ddbTransientRoute: true } : { ddbRoute: true }) };
-};
+/**
+ * The state a new page's history entry starts with: its routing marker only. Everything else in history.state belongs to
+ * the entry that wrote it (an open sheet's mark, a screen's or the Story map's scroll, the "entry:" keys), so a new page
+ * never inherits it and Back finds each entry's own.
+ */
+const routeState = (transient = false) => (transient ? { ddbTransientRoute: true } : { ddbRoute: true });
 
 /**
  * Change only the browser address for a routed overlay without notifying the
