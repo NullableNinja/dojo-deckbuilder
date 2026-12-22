@@ -4,8 +4,8 @@
 .boss-run-brief li { display: grid; gap: 2px; min-width: 0; padding: 4px; border-inline-start: 2px solid var(--pf-line-strong); background: var(--pf-surface); }
 .boss-run-brief li.is-current { border-color: var(--pf-action); }
 .boss-run-brief li.is-cleared { border-color: var(--pf-blue); }
-.boss-run-brief li span { font: 800 11px/1.1 var(--pf-label); }
-.boss-run-brief li small, .boss-run-brief p { color: var(--pf-ink-soft); font: 600 11px/1.25 var(--pf-sans); overflow-wrap: anywhere; }
+.boss-run-brief li span { font: 800 var(--pf-text-floor)/1.1 var(--pf-label); }
+.boss-run-brief li small, .boss-run-brief p { color: var(--pf-ink-soft); font: 600 var(--pf-text-floor)/1.25 var(--pf-sans); overflow-wrap: anywhere; }
 .boss-run-brief p { margin: 0; }
 .phone-mat .boss-run-brief { margin-inline: var(--pm-gutter); }
 /* On the phone mat the brief is the three-step ladder only (Mobile-29): the run's title and its filing line stay for screen
