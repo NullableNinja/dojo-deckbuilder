@@ -1,7 +1,11 @@
 {
-  "$comment": "Bosses V3 (docs/bosses-v3.md \u00a75): the nine Boss Blitz Bosses, one stage each, and the revision 3 summary the mat and dossier show (the Profile card's printed text stays the original while Story deals it on the original rules). rotation: random Boss Blitz ladders may draw it. live: whether a new Your ladder or Case deals these rules (app/play/boss-rules.ts); off until the whole V3 stack is reviewed, while the Preview tab deals them regardless.",
+  "$comment": "Bosses V3 (docs/bosses-v3.md \u00a75): the nine Boss Blitz Bosses, one stage each, and the revision 3 summary the mat and dossier show (the Profile card's printed text stays the original while Story deals it on the original rules). rotation: random Boss Blitz ladders may draw it. betweenStages.heal: what every living fighter heals between Boss Blitz stages. live: whether a new Your ladder or Case deals these rules (app/play/boss-rules.ts); off until the whole V3 stack is reviewed, while the Preview tab deals them regardless.",
   "revision": 3,
   "live": false,
+  "betweenStages": {
+    "$comment": "Boss Blitz ladders and Cases (owner decision Dec 21): when a Boss falls before the last stage, every living fighter heals this much (engine/bosses/boss-v3-game.mjs healAfterStage), in place of the printed Stage heal. The mat shows it as a between-stage beat and a fight-log line.",
+    "heal": 25
+  },
   "roster": [
     {
       "profile": "DDB-BPR-CORE-002",

@@ -4,7 +4,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fitCardWidth, HAND_LAYOUTS } from "../../app/mat/hand-layouts.ts";
+import { HAND_LAYOUTS } from "../../app/mat/hand-layouts.ts";
+import { fitCardWidth } from "../../app/mat/hand-fit.ts";
 
 const css = readFileSync(new URL("../../app/mat/phone-mat.css", import.meta.url), "utf8");
 const tsx = readFileSync(new URL("../../app/mat/phone-mat.tsx", import.meta.url), "utf8");

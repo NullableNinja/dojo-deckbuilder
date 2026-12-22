@@ -384,3 +384,22 @@ test("a phase may start on any of 2-3 triggers (anyOf); a lone, nested or decora
     assert.ok(validateEncounterV3(spec, { statusRules }).some((error) => error.includes(reason)), reason);
   }
 });
+
+test("between Boss Blitz stages every living fighter heals the stage's stageHeal, the bench and the active one alike; without it the printed heal stands (owner decision Dec 21)", () => {
+  const healing = [RIVAL, PLATED].map((encounter) => ({ ...structuredClone(encounter), stageHeal: 5 }));
+  const game = createSecondPrintingModeGame(data, { seed: 7, mode: "dojo-drama", bossRevision: 3, bossEncounters: healing });
+  const seat = game.players[0];
+  seat.hp = 10; seat.roster.forEach((fighter, index) => { if (index !== seat.activeIndex) fighter.hp = 23; });
+  game.boss.hp = 1; game.v3.lastHp = 1;
+  const from = game.events.length;
+  stepUntil(game, () => game.events.slice(from).some((event) => event.type === "boss-stage-heal"));
+  const beat = game.events.slice(from).find((event) => event.type === "boss-stage-heal");
+  assert.ok(beat, "the first Boss falls and the team heals");
+  assert.equal(beat.amount, 5);
+  assert.equal(beat.healed.length, seat.roster.length, "every living fighter, bench included");
+  assert.ok(beat.healed.every((entry) => entry.after === Math.min(25, entry.before + 5)), "up to max HP");
+  const printed = createSecondPrintingModeGame(data, { seed: 7, mode: "dojo-drama", bossRevision: 3, bossEncounters: [RIVAL, PLATED] });
+  printed.boss.hp = 1; printed.v3.lastHp = 1;
+  stepUntil(printed, () => printed.stageIndex > 0);
+  assert.ok(!printed.events.some((event) => event.type === "boss-stage-heal"), "no stageHeal: the printed Stage heal, no beat");
+});
