@@ -41,6 +41,10 @@ reason. Saves used were disposable local profiles only (a fresh guest and the Le
 ## Fixed elsewhere
 
 - `#case-files` opened Home instead of Boss Blitz's Cases tab: fixed on main by #79.
+- Home's Orientation band offered "First day at the Department?" to a Level 30 save with no Orientation record:
+  fixed on main by d8e3d68d (W1-06). `needsOrientation` also asks whether the career has filed any Merit or receipt,
+  and Merit only grows, so a Level 30 career never qualifies. Checked on main at 390 and 1440 with a veteran save and no
+  Orientation record: no band.
 
 ## Not fixed
 
@@ -49,7 +53,6 @@ reason. Saves used were disposable local profiles only (a fresh guest and the Le
 | Home, Card of the Day | The stride shows only 87 distinct cards (and lets Boss pieces in). | The Daily Bout lane owns that file (lane brief). |
 | Field Manual › Terms, 360px | 2.63 screens against a 2.5 budget (visible only now that bug 2 lets `#manual` be measured). | Mobile layout lane; sent to the lead. |
 | Kata mat, phones | The problem banner's "Problems" button is clipped at the right edge at 390px, and the "You go first" card covers the commentary line ("The mat is re…"). | Mobile layout lane; sent to the lead. |
-| Home, Orientation band | A Level 30 save with no Orientation record (a synthetic save, or a career-only transfer code on a new device) is still offered "First day at the Department?". | Low impact: it can be dismissed with "I know the drill", and saves may break during the push. |
 
 ## Economy: nothing may mint (the lead's Petty Cash investigation)
 
@@ -85,7 +88,43 @@ Second follow-up (the lead's independent review of #123):
 ### Follow-up, not fixed here (older than #123, the lead's call)
 | Where | What | Why not here |
 |---|---|---|
-| Ticket Stub exchange on merge | Two devices that each merge the other's copy exchange the same Ticket Stubs twice (the exchange is booked to each device's own source). Reproduced by the lead; also on main before #123. | Logged as a follow-up by the lead's ruling; it needs its own design (the exchange is a device action, not a milestone). |
+| Ticket Stub exchange on merge | Two devices that each merge the other's copy exchange the same Ticket Stubs twice (the exchange is booked to each device's own source). Reproduced by the lead; also on main before #123. | Logged as a follow-up by the lead's ruling; it needs its own design (the exchange is a device action, not a milestone). The design question is below. |
+
+#### Design question: the Ticket Stub exchange on a merge (for the lead)
+
+**The problem, still on main.** `settle` (engine/economy/career-schema.mjs) swaps every full set of Ticket Stubs for a
+Booster Ticket and books the swap (stubs spent, a ticket earned) to the device's own ledger source. A merge takes the
+larger total per source and adds the sources. So when two copies each complete a set from stubs they share, both
+swaps count: in SP-2's case four stubs end as two tickets and no stubs, where one ticket and one stub is right.
+This **mints a ticket**; it doesn't only lose one. It needs two offline copies that each complete a set before they meet,
+which is rare, but the economy rule is that nothing may mint. The case runs as `todo` SP-2 in
+tests/career/spend-idempotency.test.mjs. A neighbour, not part of this question: the completed-collection
+ticket-to-Merit conversion in the same loop is also booked per device. The wallet-ledger design covers it as K.
+
+**What the fix must keep.**
+- Stubs each copy earned on its own still exchange in full after the merge (6 stubs, 2 exchanges).
+- One copy's own exchanges each count.
+- A copy merged with itself adds nothing.
+- The one reward door: the exchange stays inside `settle`.
+- No branching on ids; the rate stays in canonical JSON (`earnRules.currencies[].exchangeRate`).
+
+**The options.**
+
+| | Option | What it takes | Strengths | Costs |
+|---|---|---|---|---|
+| A | **Numbered exchange sources** (#158 as written, branch `fix/stub-double-exchange`) | Each swap is booked to `stub-exchange:<n>`, n counted from the ledger. Copies that made the same nth swap merge it once (larger total per source). Stubs a merge leaves over are swapped on the next settle. Two engine files and one test file; no new save field. | Small. Already written and tested against all three guards; needs a merge of main. Same pattern as the per-milestone sources from #123. Wallet ledger v5 freezes every pre-v5 source as it stands, so v5 absorbs these keys with one line added to its list (D). | Correct only because swaps are fungible, so "the nth swap" is the same act on both copies. It keeps the swap a booked event, which v5 drops. One more source family in the ledger. |
+| B | **Derived exchange, now** (wallet ledger v5 section 5 on its own) | The swap is never booked. The wallet's tickets are `booked tickets + floor(net stubs / rate)` and its stubs are `net stubs mod rate`, computed at read (`walletOfLedger`). `settle` stops writing the swap. | Right for any number of copies and any merge order; nothing to merge. It is v5's own rule, so nothing is thrown away. | It changes the wallet read that every spend, payroll report (`stubsExchanged`) and wallet view uses. Swaps already booked under device sources have to stay as they are (no mint: their stubs are already spent). The rate must stay fixed (v5's C6). Without v5's receipts it is half of v5's build, with its own review. |
+| C | **Wait for wallet ledger v5** | Nothing now. SP-2 stays `todo`. | No interim code. | The mint stays open until v5 is built, and v5 (design branch `design/wallet-ledger`, v5.1, last changed Dec 18) has no build date. |
+| D | A player-pressed exchange with a receipt id | A new button and copy, and a receipt per swap. | A swap filed once like any other receipt. | Changes play and needs owner copy. The automatic swap is a rules choice already made. Not recommended. |
+
+**Recommendation: A now, B as part of v5.** A closes the mint this week with code that is already written and
+tested against the guards, at the cost of one source family that v5 freezes like the others. B is the right end
+state, but on its own it reworks the wallet read before v5's receipts exist, which is the larger half of the risk
+for a rare case. If you choose A, the PR is:
+- #158's two engine changes and its test, merged with main;
+- SP-2's `todo` dropped, so the case must pass;
+- `stub-exchange:` added to the frozen-source list in docs/design/wallet-ledger.md (D);
+- equivalence digests re-recorded only where the ledger keys move, each payroll compared seed by seed.
 
 
 ## Reward-door sweep: the same grant must not land twice (tests only, findings not fixed)
