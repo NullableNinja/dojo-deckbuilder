@@ -734,6 +734,20 @@
 .saga-screen.is-fast .saga-beat { animation-duration: .09s; }
 
 /* Phone landscape: the docked "Play chapter" bar stays in reach but slim (mobile audit story-5). */
+/* Phones held sideways (mobile re-score #6): the arc picker is two columns. The act and its covers stand on the left;
+   the arc, its chapters and the first-visit card on the right, so the chapter to open is on the first screen. Row gaps
+   become margins, so the covers' tall cell leaves no empty rows under the chapters. */
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .saga-arcs { max-width: 860px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 16px; row-gap: 0; align-items: start; }
+  .saga-arcs > * { grid-column: 2; margin-top: 0; margin-bottom: 12px; }
+  .saga-arcs > .saga-arcs-head { grid-column: 1; grid-row: 1 / span 12; margin-bottom: 0; }
+  .saga-covers { flex-wrap: wrap; overflow-x: visible; }
+  .saga-cover { width: 78px; padding: 4px; }
+  .saga-cover img, .saga-cover .saga-silhouette { width: 48px; height: 48px; }
+  .saga-lead { grid-template-columns: 72px minmax(0, 1fr); gap: 10px; padding: 8px 10px; }
+  .saga-lead img, .saga-lead .saga-silhouette { width: 72px; height: 96px; }
+  .saga-lead h1 { font-size: 20px; }
+}
 @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .saga-sheet-actions.is-docked { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); border-top-width: 2px; }
   .saga-sheet-actions.is-docked .saga-primary { min-height: 44px; }
