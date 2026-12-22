@@ -2,7 +2,7 @@
 // ladders with chosen Bosses, a briefing, a twist and a suggested task force of three. Cases open in order; the finale is
 // the cabinet from the Backstory. One case per page (app/ui/page-tabs.tsx): the tabs say which cases are closed, open or
 // sealed; swipe, the trackpad or the arrow keys move between them. Play's setup lazy-loads this panel.
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import cardsJson from "../data/cards.json";
 import secondPrinting from "../../content/editions/second-printing/runtime.json";
 import { artistUrl, fighterIllustrationUrl, type ArtCard } from "../cards/card-art";
@@ -16,6 +16,7 @@ import { BossRunBrief } from "./boss-run-brief";
 import { caseBossRule, caseBossRules, caseBriefing, caseLineup } from "./boss-rules";
 import "./cases.css";
 import { useMediaQuery } from "../ui/use-media-query";
+import { usePinClearOfHero } from "../ui/use-pin-clear-of-hero";
 import { careerStore } from "../career/career";
 import { useModeAccess } from "./mode-gate";
 import { PhoneSheet } from "./play-phone";
@@ -106,11 +107,16 @@ function CaseTeamPicker({ team, onPick }: { team: string[]; onPick: (slot: numbe
   </>;
 }
 
+/** The Boss art and its name plate: the pinned Start button waits for them to pass before it pins (mobile re-score #3). */
+const CASE_HERO = ".case-preview-art, .case-preview-label";
+
 function Briefing({ file, record, compact }: { file: CaseFile; record: CaseRecord; compact: boolean }) {
   const [team, setTeam] = useState<string[]>(file.team);
   const changeFighter = (slot: number, id: string) => setTeam((current) => current.includes(id) && current[slot] !== id ? current : current.map((entry, index) => index === slot ? id : entry));
   const rival = secondBosses.get(caseLineup(file)[0]);
   const picker = <CaseTeamPicker team={team} onPick={changeFighter} />;
+  const fight = useRef<HTMLButtonElement>(null);
+  const overHero = usePinClearOfHero(fight, CASE_HERO);
   return <section className={`case-briefing${record?.closed ? " is-closed" : ""}`} aria-labelledby="case-briefing-title">
     <span className="case-stamp" aria-hidden="true">{record?.closed ? "CLOSED" : `CASE ${file.number}`}</span>
     <span className="eyebrow">Case {file.number} · {caseStatus(true, record)}</span>
@@ -122,7 +128,7 @@ function Briefing({ file, record, compact }: { file: CaseFile; record: CaseRecor
     {compact ? <details className="case-disclosure"><summary>Change task force<span className="case-team-summary">{team.map((id, index) => `${index === 0 ? "Starter: " : ""}${shortName(FIGHTERS_BY_ID.get(id)?.name)}`).join(" · ")}</span></summary>{picker}</details> : picker}
     <p className="case-twist"><b>Table rules</b> {file.twist}</p>
     {rival && <p className="case-opening-rival" id="case-opening-rival">First rival: {shortName(rival.name)}</p>}
-    <button type="button" className="bout-fight pf-pinned-cta" aria-describedby={rival ? "case-opening-rival" : undefined} onClick={() => openCase(file, team)}>{record?.closed ? "Replay stage 1" : "Start stage 1"} <span aria-hidden="true">→</span></button>
+    <button type="button" ref={fight} className={`bout-fight pf-pinned-cta${overHero ? " is-over-hero" : ""}`} aria-describedby={rival ? "case-opening-rival" : undefined} onClick={() => openCase(file, team)}>{record?.closed ? "Replay stage 1" : "Start stage 1"} <span aria-hidden="true">→</span></button>
   </section>;
 }
 

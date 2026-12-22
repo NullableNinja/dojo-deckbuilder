@@ -130,6 +130,9 @@
     text-align: center;
     transform: none;
   }
+  /* While the Boss art is in the band the button pins into, the button keeps its place at the briefing's foot and pins
+     once the art has scrolled past (app/ui/use-pin-clear-of-hero.ts, mobile re-score #3). */
+  .case-briefing .bout-fight.is-over-hero { position: static; }
   .cases-panel :is(button, summary, select):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 }
 

@@ -120,6 +120,9 @@
   @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
     .pack-counter-hero { overflow: clip; }
     .pack-counter-open { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 3; }
+    /* Never on the bag: while the bag is in the band the button pins into, it keeps its place under the bag and pins
+       once the bag has scrolled past (app/ui/use-pin-clear-of-hero.ts, mobile re-score #3). */
+    .pack-counter-open.is-over-hero { position: static; }
   }
   @media (max-width: 600px) {
     .series-binder { padding: 12px; }

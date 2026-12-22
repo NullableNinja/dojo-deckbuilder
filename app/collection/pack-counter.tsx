@@ -23,6 +23,7 @@ import { BLOCKER_TEXT, buyItem, cashLabel, shop } from "./shop";
 import { saveKey } from "../platform/save-manifest.ts";
 import { defineRecord } from "../platform/save-record.ts";
 import { FileSheet } from "../ui/file-sheet";
+import { usePinClearOfHero } from "../ui/use-pin-clear-of-hero";
 import "./pack-counter.css";
 
 const SERIES_KEY = saveKey("paper-fu-pack-counter-series");
@@ -134,6 +135,8 @@ function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: 
   const name = collectionSeriesName(chosen.name), unlock = nextUnlock(chosen), goal = completionGoal(chosen);
   const packSize = Math.min(chosen.cardsPerPack, chosen.total - chosen.owned);
   const swipe = useBagSwipe(steps);
+  const openButton = useRef<HTMLButtonElement>(null);
+  const overBag = usePinClearOfHero(openButton, ".pack-counter-bag");
   return <div className="pack-counter-hero">
     <div className="pack-counter-copy">
       <span className="eyebrow">Pack Counter</span>
@@ -147,7 +150,7 @@ function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: 
     </div>
     <div className="pack-counter-bag" data-pager-ignore="" {...swipe}><PaperBag key={chosen.id} name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card collected"} look={chosen.look} /></div>
     <SeriesStepper {...steps} />
-    <button type="button" className={`button primary pack-counter-open pf-pinned-cta${action.kind === "open" ? " is-one-line" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-describedby={action.kind === "open" ? "pack-counter-ticket-balance" : undefined}>
+    <button type="button" ref={openButton} className={`button primary pack-counter-open pf-pinned-cta${action.kind === "open" ? " is-one-line" : ""}${overBag ? " is-over-hero" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-describedby={action.kind === "open" ? "pack-counter-ticket-balance" : undefined}>
       <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
       {action.kind !== "open" && <small>{action.note}</small>}
     </button>
