@@ -160,6 +160,8 @@
     --pf-shadow-ink-color: rgba(5, 15, 28, .28);
     --pf-radius: 7px;
     --pf-radius-small: 3px;
+    /* The smallest readable text off the game mat (mobile re-score #8; collection-12 set it first for the Collection). */
+    --pf-text-floor: 12px;
     --pf-display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
     --pf-impact: "Dela Gothic One", "Lilita One", "Arial Black", Impact, sans-serif;
     --pf-label: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
@@ -230,6 +232,16 @@
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; scrollbar-color: var(--pf-action) var(--pf-canvas-deep); scrollbar-width: thin; }
   body { margin: 0; min-width: 320px; }
+  /* App feel (mobile app-feel audit #2, #7): no pull-to-refresh or rubber-band past the bars, and no double-tap zoom. */
+  html, body { overscroll-behavior-y: none; }
+  html { touch-action: manipulation; }
+  /* App feel #6: a long press on a control is a press, not a text selection or the iOS callout ("Save image" on art).
+     Prose, rules text and card faces inside controls stay selectable. */
+  :is(.shell-top, .shell-bar, button, [role="tab"], a.button, .button) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  :is(button, [role="tab"], a) img { -webkit-touch-callout: none; }
+  :is(button, [role="tab"], a.button, .button) .pf-face { -webkit-user-select: text; user-select: text; }
+  /* App feel #5: no grey or blue tap flash; controls answer with the shared pressed state (utilities layer) instead. */
+  html { -webkit-tap-highlight-color: transparent; }
   button, input, select, textarea { font: inherit; }
   button { color: inherit; }
   img { display: block; max-width: 100%; }
@@ -264,15 +276,15 @@
   .eyebrow{ display: block; margin: 0 0 9px; color: var(--pf-action-text); font-size: 12px; font-weight: 900; letter-spacing: .12em; line-height: 1.35; text-transform: uppercase; }
   .eyebrow::before { content: "// "; color: var(--pf-brass); }
   .button { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 1px solid var(--pf-ink); border-radius: var(--pf-radius-small); padding: 0 18px; color: var(--pf-ink); background: transparent; font-size: 12px; font-weight: 850; letter-spacing: .02em; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, background .16s ease, color .16s ease; }
-  .button:hover { transform: translate(-2px, -2px); box-shadow: 4px 5px 0 rgba(23, 38, 58, .2); }
+  @media (hover: hover) { .button:hover { transform: translate(-2px, -2px); box-shadow: 4px 5px 0 rgba(23, 38, 58, .2); } }
   .button:active { transform: translate(0, 0); box-shadow: none; }
   .button.primary { border-color: var(--pf-action); color: var(--pf-on-action); background: var(--pf-action); box-shadow: 4px 5px 0 var(--pf-action-deep); }
-  .button.primary:hover { background: var(--pf-action-deep); }
+  @media (hover: hover) { .button.primary:hover { background: var(--pf-action-deep); } }
   /* Where the action fill is light and its text is ink (night, and the Brass accent by day), hover lifts the fill
      instead of darkening it, so the ink keeps its contrast. */
-  :root:is([data-theme="dark"], [data-accent="brass"]) .button.primary:hover { background: color-mix(in srgb, var(--pf-action) 82%, #fff); }
+  @media (hover: hover) { :root:is([data-theme="dark"], [data-accent="brass"]) .button.primary:hover { background: color-mix(in srgb, var(--pf-action) 82%, #fff); } }
   .button.ghost { border-color: var(--pf-line-strong); background: var(--pf-surface-raised); }
-  .button.ghost:hover { background: var(--pf-surface); }
+  @media (hover: hover) { .button.ghost:hover { background: var(--pf-surface); } }
   /* 44px tall hit area; the underline still hugs the words. */
   .text-link { min-height: 44px; display: inline-flex; align-items: center; border: 0; border-bottom: 1px solid currentColor; padding: 10px 0 4px; color: var(--pf-blue); background: none; font-size: 12px; font-weight: 850; cursor: pointer; }
   .text-link.light { color: var(--pf-brass-on-ink); }
@@ -280,8 +292,10 @@
   /* Back sheets are drawn as offset hard shadows (see --pf-stack-sheets). Pseudo-element sheets cannot sit behind an
      isolated card: they painted over its own background. ::before/::after stay free for component decoration. */
   .interactive-paper { transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s ease, border-color .2s ease; }
-  .interactive-paper:hover, .interactive-paper:focus-visible { transform: translate(-3px, -5px) rotate(-.2deg); border-color: var(--pf-blue); box-shadow: var(--pf-shadow-lifted); }
-  .paper-stack.interactive-paper:hover, .paper-stack.interactive-paper:focus-visible { box-shadow: var(--pf-stack-sheets-lifted), var(--pf-shadow-lifted); }
+  .interactive-paper:focus-visible { transform: translate(-3px, -5px) rotate(-.2deg); border-color: var(--pf-blue); box-shadow: var(--pf-shadow-lifted); }
+  @media (hover: hover) { .interactive-paper:hover { transform: translate(-3px, -5px) rotate(-.2deg); border-color: var(--pf-blue); box-shadow: var(--pf-shadow-lifted); } }
+  .paper-stack.interactive-paper:focus-visible { box-shadow: var(--pf-stack-sheets-lifted), var(--pf-shadow-lifted); }
+  @media (hover: hover) { .paper-stack.interactive-paper:hover { box-shadow: var(--pf-stack-sheets-lifted), var(--pf-shadow-lifted); } }
   .interactive-paper:active { transform: translate(0, 0); box-shadow: var(--pf-shadow-paper); }
   .paper-stack.interactive-paper:active { box-shadow: var(--pf-stack-sheets), var(--pf-shadow-paper); }
   .fastener { position: absolute; z-index: 6; pointer-events: none; }
@@ -325,6 +339,8 @@
   }
   @media (max-width: 760px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
     :root:has(.pf-pinned-cta) { --pf-pinned-dock-height: 96px; } /* the tallest: a two-line button on its paper bar */
+    /* A pinned row's painted collar (app/shell/shell.css) takes taps too, so none reach a control it hides (A11Y-K1). */
+    div.pf-pinned-cta::after { content: ""; position: absolute; inset: calc(-1 * var(--pf-pinned-collar, 0px)); z-index: -1; }
     body:has(.pf-pinned-cta) .back-to-top { display: none; }
   }
   /* The Ladder pins its bout bar up to 860px, and the Job Board's contracts end in a button at the right edge: the Top
@@ -339,11 +355,11 @@
   }
   /* A ghost paper tab, like .button.ghost: ink border, hard offset shadow, readable mono label. */
   .back-to-top { position: fixed; right: 22px; bottom: calc(22px + var(--pf-dock-space)); z-index: 40; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 14px 0 12px; border: 1.5px solid var(--pf-ink); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 4px 5px 0 var(--pf-line-strong); font-family: var(--pf-mono); cursor: pointer; transition: transform .14s ease, box-shadow .14s ease, background .14s ease; }
-  .back-to-top:hover { transform: translate(-2px, -2px); box-shadow: 6px 7px 0 var(--pf-line-strong); background: var(--pf-surface); }
+  @media (hover: hover) { .back-to-top:hover { transform: translate(-2px, -2px); box-shadow: 6px 7px 0 var(--pf-line-strong); background: var(--pf-surface); } }
   .back-to-top:active { transform: translate(0, 0); box-shadow: none; }
   .back-to-top span { color: var(--pf-action-text); font-size: 16px; font-weight: 900; line-height: 1; }
   .back-to-top b { font-size: 12px; font-weight: 850; letter-spacing: .1em; line-height: 1; text-transform: uppercase; }
-  @media (prefers-reduced-motion: reduce) { .back-to-top, .back-to-top:hover { transition: none; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .back-to-top { transition: none; transform: none; } @media (hover: hover) { .back-to-top:hover { transition: none; transform: none; } } }
 
     .quick-section h2, .combat-primer h2, .quick-footer-card h2 { margin: 0; color: var(--pf-ink); font-family: var(--pf-display); font-size: clamp(34px, 4vw, 56px); line-height: .93; letter-spacing: 0; text-transform: uppercase; }
 
@@ -397,7 +413,8 @@
   .starter-lesson-heading > strong b { display: block; color: var(--pf-brass); font-family: var(--pf-display); font-size: 33px; line-height: .85; }
   .starter-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 28px; }
   .starter-tabs button { min-height: 72px; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(247,240,223,.2); padding: 11px; color: #c6d0dc; background: rgba(255,255,255,.035); text-align: left; cursor: pointer; }
-  .starter-tabs button:hover, .starter-tabs button.active { border-color: var(--pf-brass); color: #fffaf0; background: rgba(199,150,46,.16); }
+  .starter-tabs button.active { border-color: var(--pf-brass); color: #fffaf0; background: rgba(199,150,46,.16); }
+  @media (hover: hover) { .starter-tabs button:hover { border-color: var(--pf-brass); color: #fffaf0; background: rgba(199,150,46,.16); } }
   .starter-tabs button > span { width: 35px; height: 35px; display: grid; flex: 0 0 auto; place-items: center; color: var(--pf-blue-deep); background: var(--pf-brass); font-family: var(--pf-display); font-size: 17px; }
   .starter-tabs small { display: block; color: inherit; opacity: .8; font-size: 12px; text-transform: uppercase; }
   .starter-tabs b { display: block; margin-top: 2px; font-family: var(--pf-display); font-size: 17px; }
@@ -416,14 +433,18 @@
   .quick-phases { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--pf-line); background: var(--pf-surface); }
   .quick-phases button { min-height: 190px; display: grid; align-content: start; gap: 22px; border: 0; border-right: 1px solid var(--pf-line); padding: 18px; color: var(--pf-ink); background: transparent; text-align: left; cursor: pointer; }
   .quick-phases button:last-child { border-right: 0; }
-  .quick-phases button:hover, .quick-phases button.active { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
+  .quick-phases button.active { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
+  @media (hover: hover) { .quick-phases button:hover { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); } }
   .quick-phases button > span { width: 41px; height: 41px; display: grid; place-items: center; border: 2px solid var(--pf-action); color: var(--pf-action); font-family: var(--pf-display); font-size: 22px; }
-  .quick-phases button:hover > span, .quick-phases button.active > span { border-color: var(--pf-brass); color: var(--pf-brass); }
+  .quick-phases button.active > span { border-color: var(--pf-brass); color: var(--pf-brass); }
+  @media (hover: hover) { .quick-phases button:hover > span { border-color: var(--pf-brass); color: var(--pf-brass); } }
   .quick-phases small { color: var(--pf-muted); font-family: var(--pf-mono); font-size: 8px; text-transform: uppercase; }
-  .quick-phases button:hover small, .quick-phases button.active small { color: var(--pf-brass-on-ink); }
+  .quick-phases button.active small { color: var(--pf-brass-on-ink); }
+  @media (hover: hover) { .quick-phases button:hover small { color: var(--pf-brass-on-ink); } }
   .quick-phases h3 { margin: 4px 0 7px; font-family: var(--pf-display); font-size: 21px; text-transform: uppercase; }
   .quick-phases p { margin: 0; color: var(--pf-muted); font-size: 11px; line-height: 1.5; }
-  .quick-phases button:hover p, .quick-phases button.active p { color: #d7e0e7; }
+  .quick-phases button.active p { color: #d7e0e7; }
+  @media (hover: hover) { .quick-phases button:hover p { color: #d7e0e7; } }
   .phase-explainer { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 13px; padding: 25px; }
   .phase-explainer > div { display: flex; gap: 15px; }
   .phase-explainer-letter { width: 54px; height: 54px; display: grid; flex: 0 0 auto; place-items: center; color: var(--pf-on-action); background: var(--pf-action); font-family: var(--pf-display); font-size: 27px; }
@@ -456,7 +477,8 @@
   .chapter-nav { position: sticky; top: 110px; max-height: calc(100vh - 128px); overflow: auto; border: 1px solid var(--pf-line); background: var(--pf-surface-raised); }
   .chapter-nav > span { display: block; padding: 14px; border-bottom: 1px solid var(--pf-line); color: var(--pf-action); font-family: var(--pf-mono); font-size: 8px; letter-spacing: .12em; text-transform: uppercase; }
   .chapter-nav button { width: 100%; display: grid; grid-template-columns: 26px 1fr; gap: 8px; border: 0; border-bottom: 1px solid var(--pf-line); padding: 11px 12px; color: var(--pf-ink); background: transparent; text-align: left; cursor: pointer; }
-  .chapter-nav button:hover, .chapter-nav button.active { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
+  .chapter-nav button.active { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
+  @media (hover: hover) { .chapter-nav button:hover { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); } }
   .chapter-nav button b { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 8px; }
   .chapter-nav button span { font-size: 10px; line-height: 1.25; }
   .rule-article { max-width: 900px; padding: clamp(25px, 5vw, 56px); }
@@ -476,13 +498,13 @@
   .rule-table tbody tr:nth-child(even) td { background: var(--pf-surface); }
   .rule-section-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 30px; }
   .rule-section-nav button { border: 1px solid var(--pf-line); padding: 8px 10px; color: var(--pf-blue); background: var(--pf-surface); font-family: var(--pf-mono); font-size: 8px; cursor: pointer; }
-  .rule-section-nav button:hover { border-color: var(--pf-action); color: var(--pf-action); }
+  @media (hover: hover) { .rule-section-nav button:hover { border-color: var(--pf-action); color: var(--pf-action); } }
   .chapter-footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 44px; border-top: 1px solid var(--pf-line); padding-top: 17px; }
   .chapter-footer button { border: 0; color: var(--pf-blue); background: transparent; font-weight: 800; cursor: pointer; }
   .rule-search-results { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
   .rule-search-results > h2 { grid-column: 1 / -1; margin: 0; font-family: var(--pf-display); text-transform: uppercase; }
   .rule-search-results > button { border: 1px solid var(--pf-line); padding: 16px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: left; cursor: pointer; }
-  .rule-search-results > button:hover { border-color: var(--pf-blue); transform: translateY(-2px); }
+  @media (hover: hover) { .rule-search-results > button:hover { border-color: var(--pf-blue); transform: translateY(-2px); } }
   .rule-search-results span { color: var(--pf-action); font-family: var(--pf-mono); font-size: 8px; }
   .rule-search-results h3 { margin: 8px 0 4px; font-family: var(--pf-display); text-transform: uppercase; }
   .rule-search-results p { margin: 0; color: var(--pf-muted); font-size: 11px; }
@@ -494,7 +516,7 @@
   .modal-burst { position: absolute; right: 36px; top: 32px; width: 54px; height: 54px; border: 2px solid var(--pf-action); transform: rotate(20deg); }
   .modal-burst::after { content: "!"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--pf-action); font-family: var(--pf-display); font-size: 33px; transform: rotate(-20deg); }
   .modal-close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--pf-line); color: var(--pf-ink); background: var(--pf-surface); font-size: 23px; cursor: pointer; }
-  .modal-close:hover { color: var(--pf-on-action); background: var(--pf-action); }
+  @media (hover: hover) { .modal-close:hover { color: var(--pf-on-action); background: var(--pf-action); } }
   .detail-modal > h2 { max-width: 620px; margin: 4px 50px 20px 0; color: var(--pf-ink); font-family: var(--pf-display); font-size: clamp(34px, 6vw, 56px); line-height: .88; text-transform: uppercase; }
   /* The title and eyebrow sit above the modal's decorative stamp, so the stamp never covers their words. */
   .detail-modal > :is(h2, .eyebrow) { position: relative; z-index: 1; }
@@ -526,7 +548,7 @@
   .paper-toast-copy strong { color: var(--pf-ink); font-family: var(--pf-display); font-size: 16px; text-transform: uppercase; }
   .paper-toast-copy p { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
   .paper-toast-action { justify-self: start; min-height: 44px; margin-top: 4px; padding: 0 14px; border: 1.5px solid var(--pf-line-strong); color: var(--pf-ink); background: var(--pf-surface); font: 800 13px/1 var(--pf-sans); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
-  .paper-toast-action:hover { border-color: var(--pf-action); }
+  @media (hover: hover) { .paper-toast-action:hover { border-color: var(--pf-action); } }
   .paper-toast-action:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   /* 44px hit area, small visual: the negative margin keeps the toast compact. */
   .paper-toast-close { width: 44px; height: 44px; margin: -10px -8px -10px 0; border: 0; color: var(--pf-muted); background: transparent; font-size: 18px; cursor: pointer; }
@@ -575,7 +597,8 @@
   .settings-profile-badge strong { overflow: hidden; color: var(--pf-ink); font-family: var(--pf-display); font-size: 19px; line-height: .9; text-overflow: ellipsis; text-transform: uppercase; }
   .settings-avatar-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; margin-top: 20px; max-height: 405px; overflow: auto; padding: 3px 4px 8px 2px; }
   .settings-avatar-choice { position: relative; min-height: 141px; display: grid; align-content: end; overflow: hidden; border: 1px solid var(--pf-line); padding: 0; color: var(--pf-ink); background: var(--pf-surface); text-align: left; cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
-  .settings-avatar-choice:hover, .settings-avatar-choice:focus-visible { border-color: var(--pf-action); transform: translateY(-2px); }
+  .settings-avatar-choice:focus-visible { border-color: var(--pf-action); transform: translateY(-2px); }
+  @media (hover: hover) { .settings-avatar-choice:hover { border-color: var(--pf-action); transform: translateY(-2px); } }
   .settings-avatar-choice.is-selected { border: 2px solid var(--pf-action); box-shadow: 4px 5px 0 var(--pf-action); }
   .settings-avatar-choice img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; padding: 5px 5px 52px; background: var(--pf-canvas-deep); }
   .settings-avatar-choice span { position: relative; z-index: 1; display: grid; gap: 3px; min-height: 52px; padding: 25px 7px 7px; color: #fffaf0; background: linear-gradient(transparent, rgba(5,15,28,.94)); }
@@ -587,7 +610,8 @@
   .settings-token-row > p { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.45; }
   .accent-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 28px; }
   .accent-choice { position: relative; min-height: 150px; display: grid; align-content: start; gap: 13px; border: 1px solid var(--pf-line); padding: 15px; color: var(--pf-ink); background: var(--pf-surface); text-align: left; cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
-  .accent-choice:hover, .accent-choice:focus-visible { transform: translate(-2px, -3px); border-color: var(--pf-action); box-shadow: 4px 5px 0 var(--pf-action); }
+  .accent-choice:focus-visible { transform: translate(-2px, -3px); border-color: var(--pf-action); box-shadow: 4px 5px 0 var(--pf-action); }
+  @media (hover: hover) { .accent-choice:hover { transform: translate(-2px, -3px); border-color: var(--pf-action); box-shadow: 4px 5px 0 var(--pf-action); } }
   .accent-choice.is-selected { border: 2px solid var(--pf-action); background: var(--pf-surface-raised); box-shadow: 6px 7px 0 var(--pf-action); }
   .accent-choice-swatch { width: 100%; height: 25px; display: block; border: 1px solid var(--pf-line-strong); background: var(--accent-swatch); box-shadow: 4px 4px 0 var(--accent-shadow); }
   .accent-choice--ember { --accent-swatch: #c84c35; --accent-shadow: #8e2f24; }
@@ -615,7 +639,7 @@
   .page-tabs { display: flex; gap: 2px; min-width: 0; margin: 0 0 12px; overflow-x: auto; scrollbar-width: none; border-bottom: 1.5px solid var(--pf-line-strong); }
   .page-tabs::-webkit-scrollbar { display: none; }
   .page-tabs button { position: relative; flex: 0 0 auto; min-width: 44px; min-height: 48px; display: grid; align-content: center; gap: 1px; padding: 6px 12px 7px; color: var(--pf-ink-soft); background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 0; text-align: left; cursor: pointer; }
-  .page-tabs button:hover { color: var(--pf-ink); }
+  @media (hover: hover) { .page-tabs button:hover { color: var(--pf-ink); } }
   .page-tabs button b { font: 700 15px/1.05 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
   .page-tabs button small { color: var(--pf-muted); font: 600 12px/1.2 var(--pf-sans); letter-spacing: 0; text-transform: none; white-space: nowrap; }
   .page-tabs button.is-on { color: var(--pf-ink); border-bottom-color: var(--pf-blue-line); }
@@ -632,7 +656,7 @@
   .page-tabs-bar:has(> .page-tabs-pager) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 14px; }
   .page-tabs-bar > .page-tabs-pager { padding-bottom: 6px; }
   .page-tabs-step { min-width: 44px; min-height: 44px; display: grid; place-items: center; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line-strong); border-radius: 8px; font: 400 26px/1 var(--pf-display); cursor: pointer; }
-  .page-tabs-step:not(:disabled):hover { border-color: var(--pf-action); color: var(--pf-action-text); }
+  @media (hover: hover) { .page-tabs-step:not(:disabled):hover { border-color: var(--pf-action); color: var(--pf-action-text); } }
   .page-tabs-step:disabled { opacity: .4; cursor: default; }
   .page-tabs-step:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .page-tabs-count { min-width: 56px; color: var(--pf-ink-soft); font: 700 11px/1 var(--pf-mono); letter-spacing: .08em; text-align: center; text-transform: uppercase; }
@@ -674,7 +698,8 @@
   /* Three lighting choices (device, daylight, after hours): one row on wide screens, stacked on narrow phones. */
   .settings-choice-grid--theme { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
   .settings-choice { position: relative; min-height: 78px; display: grid; align-content: center; gap: 5px; border: 1px solid var(--pf-line); padding: 13px 35px 13px 14px; color: var(--pf-ink); background: var(--pf-surface); text-align: left; cursor: pointer; }
-  .settings-choice:hover, .settings-choice.is-selected { border-color: var(--pf-action); background: var(--pf-surface-raised); }
+  .settings-choice.is-selected { border-color: var(--pf-action); background: var(--pf-surface-raised); }
+  @media (hover: hover) { .settings-choice:hover { border-color: var(--pf-action); background: var(--pf-surface-raised); } }
   .settings-choice.is-selected { box-shadow: 4px 5px 0 var(--pf-action); }
   .settings-choice strong { font-family: var(--pf-display); font-size: 19px; line-height: .95; text-transform: uppercase; }
   .settings-choice span { color: var(--pf-muted); font-size: 10px; }
@@ -720,6 +745,17 @@
 }
 
 @layer utilities {
+  /* App feel #5: one pressed state for every control off the mat. While the finger is down the paper's shadow goes
+     flat and, where motion is welcome, the paper presses in 1-2px over 80ms; under reduced motion only the shadow
+     changes. Left out: controls with their own press or a transform of their own (Fight, PLAY, the agent card's quick
+     buttons, the fighter chip), paper whose shadow is its stack of sheets or its selected ring (.interactive-paper,
+     .paper-stack, .pf-mode-card), and the mat (Play's setup screens are not the mat). Links fade a little. Keyboard
+     focus rings are untouched. */
+  :is(button, a.button, .button, [role="tab"], [role="option"], summary):not(:disabled, [aria-disabled="true"], .bout-fight, .shell-tab--play, .agent-card-quick button, .fighter-pick-chip, .interactive-paper, .paper-stack, .pf-mode-card, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { box-shadow: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) :is(button, a.button, .button, [role="tab"], [role="option"], summary):not(:disabled, [aria-disabled="true"], .bout-fight, .shell-tab--play, .agent-card-quick button, .fighter-pick-chip, .interactive-paper, .paper-stack, .pf-mode-card, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { translate: 1px 2px; transition: translate 80ms ease-out, box-shadow 80ms ease-out; }
+  }
+  a:not(.button, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { opacity: .72; }
   /* A disabled action reads "not yet": dashed paper in muted ink, the same in both themes (an opacity wash turned ember
      pink on paper and brown at night). The one rule for every .button and .bout-fight; utilities come after components,
      so it wins without specificity games. */
@@ -893,10 +929,12 @@
   .chapter-subsection-nav { border-top: 2px solid var(--pf-line-strong); padding: 10px 0 4px; }
   .chapter-subsection-nav > span { display: block; padding: 5px 12px 8px; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
   .chapter-subsection-nav button { width: 100%; min-height: 44px; border: 0; border-left: 3px solid transparent; padding: 8px 12px 8px 15px; color: var(--pf-ink-soft); background: transparent; text-align: left; font-size: 11px; line-height: 1.35; cursor: pointer; }
-  .chapter-subsection-nav button:hover, .chapter-subsection-nav button.active { border-left-color: var(--pf-action); color: var(--pf-ink); background: var(--pf-surface); }
+  .chapter-subsection-nav button.active { border-left-color: var(--pf-action); color: var(--pf-ink); background: var(--pf-surface); }
+  @media (hover: hover) { .chapter-subsection-nav button:hover { border-left-color: var(--pf-action); color: var(--pf-ink); background: var(--pf-surface); } }
   .chapter-subsection-nav button.active { font-weight: 850; }
   .rule-section-picker .rule-section-nav button { min-height: 44px; border: 0; border-left: 3px solid transparent; padding: 9px 12px; color: var(--pf-ink-soft); background: transparent; text-align: left; cursor: pointer; }
-  .rule-section-picker .rule-section-nav button:hover, .rule-section-picker .rule-section-nav button.active { border-left-color: var(--pf-action); color: var(--pf-ink); background: var(--pf-surface-raised); }
+  .rule-section-picker .rule-section-nav button.active { border-left-color: var(--pf-action); color: var(--pf-ink); background: var(--pf-surface-raised); }
+  @media (hover: hover) { .rule-section-picker .rule-section-nav button:hover { border-left-color: var(--pf-action); color: var(--pf-ink); background: var(--pf-surface-raised); } }
 
   @media (max-width: 600px) {
     .chapter-subsection-nav { display: none; }
@@ -937,7 +975,7 @@
 
 @layer components {
   .button.ghost { box-shadow: 4px 5px 0 var(--pf-line-strong); }
-  .button.ghost:hover { box-shadow: 6px 7px 0 var(--pf-line-strong); }
+  @media (hover: hover) { .button.ghost:hover { box-shadow: 6px 7px 0 var(--pf-line-strong); } }
   .button.ghost:active { box-shadow: none; }
   .rule-section-picker { margin: 0 0 28px; border: 1px solid var(--pf-line); background: var(--pf-surface); }
   .rule-section-picker summary { min-height: 48px; padding: 14px; color: var(--pf-ink); font-weight: 700; cursor: pointer; }
@@ -975,7 +1013,8 @@
   .quickstart-v2 .quickstart-section-intro h2 { max-width: 650px; margin: 0; color: var(--pf-ink); font-family: var(--pf-display); font-size: clamp(38px, 5vw, 62px); line-height: .88; letter-spacing: 0; text-transform: uppercase; }
   .quickstart-v2 .quickstart-section-intro p { max-width: 360px; margin: 0 0 4px; color: var(--pf-muted); font-size: 13px; line-height: 1.6; }
   .quickstart-v2 .quick-mode-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
-  .quickstart-v2 .interactive-paper:hover, .quickstart-v2 .interactive-paper:focus-visible { border-color: var(--qs-violet); }
+  .quickstart-v2 .interactive-paper:focus-visible { border-color: var(--qs-violet); }
+  @media (hover: hover) { .quickstart-v2 .interactive-paper:hover { border-color: var(--qs-violet); } }
   .quickstart-v2 .quick-golden { margin-block: 0 56px; border-left-width: 7px; border-left-color: var(--qs-gold); }
   .quickstart-v2 .quick-golden .eyebrow { color: var(--qs-coral); }
   .quickstart-v2 .golden-stamp { border-color: var(--qs-coral); color: var(--qs-coral); }
@@ -993,15 +1032,18 @@
   .quickstart-v2 .quick-section.interactive-round .quickstart-step-heading { margin-bottom: 29px; }
   .quickstart-v2 .quick-phases { border-color: var(--pf-line-strong); background: var(--pf-surface-raised); }
   .quickstart-v2 .quick-phases button { min-height: 202px; border-color: var(--pf-line); }
-  .quickstart-v2 .quick-phases button:hover, .quickstart-v2 .quick-phases button.active { color: #fffaf0; background: var(--pf-blue-deep); }
+  .quickstart-v2 .quick-phases button.active { color: #fffaf0; background: var(--pf-blue-deep); }
+  @media (hover: hover) { .quickstart-v2 .quick-phases button:hover { color: #fffaf0; background: var(--pf-blue-deep); } }
   .quickstart-v2 .quick-phases button > span { border-color: var(--mode-accent, var(--qs-coral)); color: var(--mode-accent, var(--qs-coral)); }
   .quickstart-v2 .quick-phases button:nth-child(1) { --mode-accent: var(--qs-gold); }
   .quickstart-v2 .quick-phases button:nth-child(2) { --mode-accent: var(--qs-teal); }
   .quickstart-v2 .quick-phases button:nth-child(3) { --mode-accent: var(--qs-coral); }
   .quickstart-v2 .quick-phases button:nth-child(4) { --mode-accent: var(--qs-violet); }
   .quickstart-v2 .quick-phases button:nth-child(5) { --mode-accent: var(--qs-pink); }
-  .quickstart-v2 .quick-phases button:hover > span, .quickstart-v2 .quick-phases button.active > span { border-color: var(--mode-accent); color: var(--mode-accent); }
-  .quickstart-v2 .quick-phases button:hover p, .quickstart-v2 .quick-phases button.active p { color: #d6dedc; }
+  .quickstart-v2 .quick-phases button.active > span { border-color: var(--mode-accent); color: var(--mode-accent); }
+  @media (hover: hover) { .quickstart-v2 .quick-phases button:hover > span { border-color: var(--mode-accent); color: var(--mode-accent); } }
+  .quickstart-v2 .quick-phases button.active p { color: #d6dedc; }
+  @media (hover: hover) { .quickstart-v2 .quick-phases button:hover p { color: #d6dedc; } }
   .quickstart-v2 .phase-explainer { margin-top: 14px; border-color: var(--pf-line-strong); }
   .quickstart-v2 .phase-explainer-letter { background: var(--qs-coral); }
   .quickstart-v2 .phase-explainer blockquote { color: var(--pf-ink); background: color-mix(in srgb, var(--qs-gold) 20%, var(--pf-surface-raised)); }
@@ -1048,7 +1090,8 @@
   .rules-layout { gap: 24px; }
   .chapter-nav button { min-height: 44px; }
   .chapter-nav button span { font-size: 14px; }
-  .chapter-nav button:hover, .chapter-nav button.active { color: var(--pf-ink); background: var(--pf-surface-dim); box-shadow: inset 3px 0 0 var(--pf-action); }
+  .chapter-nav button.active { color: var(--pf-ink); background: var(--pf-surface-dim); box-shadow: inset 3px 0 0 var(--pf-action); }
+  @media (hover: hover) { .chapter-nav button:hover { color: var(--pf-ink); background: var(--pf-surface-dim); box-shadow: inset 3px 0 0 var(--pf-action); } }
   .chapter-nav button.active b { color: var(--pf-action-text); }
   .rule-article { max-width: none; }
   .rule-article p, .rule-bullets { font-size: 16px; line-height: 1.7; }
@@ -1142,6 +1185,8 @@
      it restyled and repainted the whole viewport every frame of a bout (docs/perf/battle-baseline-2026-12.md), behind a
      mat that covers it. */
   .site-frame--match::before { animation: none; }
+  /* Behind an overlay (a reel, a sheet, the Desk) the drift pauses where it is (app/shell/still-behind-overlay.ts). */
+  .site-frame--covered::before { animation-play-state: paused; }
 
   .accent-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rule-article .rule-article-title { line-height: 1; letter-spacing: 0; }
@@ -1240,12 +1285,12 @@
   .bout-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; }
   .bout-fight { min-height: 56px; display: inline-flex; align-items: center; gap: 12px; border: 3px solid var(--pf-stage-edge); border-radius: 8px 4px 8px 5px; padding: 0 28px; color: var(--pf-on-action); background: var(--pf-action); box-shadow: 5px 6px 0 var(--pf-stage-edge); font-family: var(--pf-display); font-size: 24px; text-decoration: none; text-transform: uppercase; cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s ease, translate .15s ease, box-shadow .15s ease; }
   /* Lift and press use the translate property, so they compose with each page's own tilt (design study W1-19). */
-  .bout-fight:hover { translate: -2px -3px; box-shadow: 8px 10px 0 var(--pf-stage-edge); }
+  @media (hover: hover) { .bout-fight:hover { translate: -2px -3px; box-shadow: 8px 10px 0 var(--pf-stage-edge); } }
   .bout-fight:active { translate: 3px 4px; box-shadow: 1px 1px 0 var(--pf-stage-edge); transition-duration: 60ms; }
   /* On touch a hover lift sticks after the tap: there the button only presses. */
   @media (hover: none), (pointer: coarse) { .bout-fight:hover:not(:active) { translate: none; box-shadow: 5px 6px 0 var(--pf-stage-edge); } }
   /* Reduced motion: the press still shows, by its shadow, without moving. */
-  @media (prefers-reduced-motion: reduce) { .bout-fight:hover, .bout-fight:active { translate: none; } }
+  @media (prefers-reduced-motion: reduce) { .bout-fight:active { translate: none; } @media (hover: hover) { .bout-fight:hover { translate: none; } } }
   .bout-note { flex-basis: 100%; margin: 4px 0 0; color: #17263a; font-family: var(--pf-mono); font-size: 11px; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
   /* Home: the Field Test, with the run in progress when there is one. */
   /* Desk pages (Replays, Friends, Kata Problems): the shared paper hero with an ink spine. */
@@ -1284,7 +1329,7 @@
   .cotd-card { position: relative; justify-self: center; width: 100%; max-width: 340px; transform: rotate(-4deg); }
   .cotd-print { display: block; width: 100%; aspect-ratio: 11 / 15; border: 0; border-radius: 10px; padding: 0; background: var(--pf-surface); box-shadow: 10px 12px 0 var(--pf-line-strong), 0 24px 40px rgba(5, 12, 22, .25); cursor: pointer; transition: transform .2s ease; }
   .cotd-print img { width: 100%; height: 100%; border-radius: 10px; object-fit: contain; }
-  .cotd-print:hover { transform: translateY(-6px) rotate(2deg); }
+  @media (hover: hover) { .cotd-print:hover { transform: translateY(-6px) rotate(2deg); } }
   /* A Second Printing card of the day is a digital card (app/cards/card-face.tsx), not a scan; the pending frame holds its place. */
   .cotd-print--face { aspect-ratio: auto; background: transparent; box-shadow: none; }
   /* Card of the Day before the file arrives: a paper skeleton of a card (title strip, art window, two text lines). */
@@ -1317,7 +1362,7 @@
   .home-final-inner > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
   .home-final .button.ghost { border-color: #f0dca9; color: #f0dca9; background: transparent; }
   .home-final .bout-fight { color: var(--pf-on-action-on-stage); background: var(--pf-action-on-stage); }
-  .home-final .button.ghost:hover { color: var(--pf-stage); background: #f0dca9; }
+  @media (hover: hover) { .home-final .button.ghost:hover { color: var(--pf-stage); background: #f0dca9; } }
 
   @keyframes pf-burst-spin { to { rotate: 360deg; } }
   @keyframes pf-standee-left { from { opacity: 0; transform: translateX(-60vw) rotate(-14deg); } to { opacity: 1; transform: none; } }
@@ -1425,8 +1470,8 @@
   }
 
   /* Interactive paper hits back. */
-  .interactive-paper:hover,
   .interactive-paper:focus-visible { border-color: var(--pf-action); }
+  @media (hover: hover) { .interactive-paper:hover { border-color: var(--pf-action); } }
 
   /* Footer: the final bell. */
   .site-footer {
@@ -1584,7 +1629,7 @@
   .search-dashboard-filters > button b { display: block; font: 400 16px/1.05 var(--pf-display); }
   .search-dashboard-filters > button small { display: block; color: var(--pf-muted); font-size: 12px; }
   .search-dashboard-filters > button.active { opacity: 1; border-color: var(--chip); box-shadow: 4px 4px 0 var(--chip); }
-  .search-dashboard-filters > button:hover { transform: translateY(-2px); opacity: 1; }
+  @media (hover: hover) { .search-dashboard-filters > button:hover { transform: translateY(-2px); opacity: 1; } }
   .search-page .card { --chip: var(--search-card); }
   .search-page .rule { --chip: var(--search-rule); }
   /* The Field Manual group (type "manual": terms, rulings and house rules in one index) takes the brass glossary chip. */
@@ -1622,7 +1667,7 @@
   .search-result-card h4 { margin: 0 0 6px; color: var(--pf-ink); font: 400 20px/1.1 var(--pf-display); }
   .search-result-card p { margin: 0; color: var(--pf-muted); font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .search-result-open { justify-self: end; color: var(--chip); font: 400 22px/1 var(--pf-impact); transition: translate 150ms ease; }
-  .search-result-card:hover .search-result-open { translate: 4px 0; }
+  @media (hover: hover) { .search-result-card:hover .search-result-open { translate: 4px 0; } }
   .search-page-empty { margin-top: 0; padding: 28px; }
   .search-page-empty h2 { margin: 6px 0; color: var(--pf-ink); font: 400 30px/1.05 var(--pf-display); }
   .search-page-empty p { margin: 0; color: var(--pf-muted); }
@@ -1655,6 +1700,9 @@
   .bulletin-notice:nth-child(4) { transform: rotate(1.6deg); background: #f3e3d3; }
   .bulletin-pin { position: absolute; top: -6px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a6e, #b8321c); box-shadow: 1px 2px 0 rgba(0, 0, 0, .35); }
   .bulletin-kicker { color: #a0391f; font: 700 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+  /* A notice is the same cream paper in both themes, so its ⓘ keeps paper and ink, ember once open (app/ui/term.css). */
+  .bulletin-notice .term-info { color: #17263a; background: #fffaf0; }
+  .bulletin-notice .term-info[aria-expanded="true"] { color: #fffaf0; background: #a8392a; border-color: #a8392a; }
   .bulletin-notice h3 { margin: 0; font: 400 22px/1.02 var(--pf-display); text-transform: uppercase; }
   .bulletin-notice p { margin: 0; font-size: 14px; line-height: 1.45; color: #2d3a4a; }
   .bulletin-notice img { width: 100%; max-height: 130px; object-fit: contain; }
@@ -1672,8 +1720,6 @@
   .bulletin-field-rules summary::-webkit-details-marker { display: none; }
   .bulletin-field-rules summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .bulletin-field-rules ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
-  .bulletin-field-rules .term-word { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-inline: 6px; }
-  .bulletin-notice .term-word { border-bottom-color: #a8392a; }
   @media (max-width: 980px) { .bulletin-cork { grid-template-columns: 1fr 1fr; } }
   /* Phones: the notices sit side by side on the cork and swipe sideways, one at a time, instead of a long stack. */
   @media (max-width: 620px) {
@@ -1698,7 +1744,7 @@
   @media (max-width: 600px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
     /* W2-02: the shell bar already titles the page, so a hero's own title is for screen readers only (the page keeps its
        h1). Each hero's phone rules set only its title's type, never these. */
-    :is(.page-hero, .section-header, .manual-head, .settings-hero, .search-page-heading, .library-heading, .learn-heading, .collection-heading, .forge-hero, .today-page:not(.today-activity-detail) > .today-head) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    :is(.page-hero, .section-header, .manual-head, .settings-hero, .search-page-heading, .library-heading, .learn-heading, .collection-heading, .forge-hero, .bulletin-head, .today-page:not(.today-activity-detail) > .today-head) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     /* An intro with no "How it works" toggle stays whole (it is short), so nothing is cut that the player cannot open. */
     .page-hero-intro:not(.is-open):has(+ .page-hero-more) { display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
     .page-hero-intro { font-size: 14.5px; }
@@ -1710,4 +1756,30 @@
   @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
     :is(.daily-hero-heading, .qr-header) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
+}
+
+/* App feel #3 (mobile app-feel audit): a control is never an underlined web link. Buttons drawn on an anchor never
+   underline, at any width. On phones the stand-alone text links (a page's "more", "read the brief", "reward history")
+   become ghost chips, 44px paper tabs like .button.ghost, and disclosure summaries drop the underline (their ▸ says
+   they open). Links inside running prose keep their underline; the term slips are the Screens lane's. */
+@layer utilities {
+  :is(a.button, .button, a.bout-fight) { text-decoration: none; }
+}
+/* Unlayered, like the Learn, Job Board and Story sheets it must reach on a phone (their rules are unlayered too). */
+@media (max-width: 760px) {
+  /* Home and Play (with its result) are the Screens lane's. A text link inside a sentence or a heading (a paragraph,
+     a definition, a title) is prose and keeps its underline; only the stand-alone ones become chips. */
+  :root:not([data-app-route="home"], [data-app-route="playtest"]) :is(.text-link, .page-hero-more, .job-more, .today-rewards-link, .today-memo-builder, .saga-link):not(:is(p, dd, dt, h1, h2, h3, h4, h5, h6) .text-link, .play-roster__mystery-note .text-link) {
+    align-items: center; gap: 6px; min-height: 44px; margin-block: 2px; padding: 0 12px;
+    border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink);
+    background: var(--pf-surface-raised); box-shadow: 2px 3px 0 var(--pf-line-strong); font-weight: 800; text-decoration: none;
+  }
+  /* Inline links need a box for their 44px; .text-link is one already, and every link keeps its own show/hide rules. */
+  :root:not([data-app-route="home"], [data-app-route="playtest"]) :is(.job-more, .today-rewards-link, .today-memo-builder, .saga-link) { display: inline-flex; }
+  /* Pressed, a chip answers like every control (#406's press, which sits in a layer these unlayered chips outrank). */
+  :root:not([data-app-route="home"], [data-app-route="playtest"]) :is(.text-link, .page-hero-more, .job-more, .today-rewards-link, .today-memo-builder, .saga-link):not(:is(p, dd, dt, h1, h2, h3, h4, h5, h6) .text-link, .play-roster__mystery-note .text-link):active { box-shadow: none; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-app-route="home"], [data-app-route="playtest"], [data-motion="reduced"]) :is(.text-link, .page-hero-more, .job-more, .today-rewards-link, .today-memo-builder, .saga-link):not(:is(p, dd, dt, h1, h2, h3, h4, h5, h6) .text-link, .play-roster__mystery-note .text-link):active { translate: 1px 2px; transition: translate 80ms ease-out, box-shadow 80ms ease-out; }
+  }
+  :root :is(.learn-step, .exhibit-objectives) summary { text-decoration: none; }
 }

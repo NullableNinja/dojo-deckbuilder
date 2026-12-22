@@ -15,8 +15,10 @@ import { currentStop, fieldRunIsCurrent, recordBout, type FieldRun } from "./lad
 import { shortName, TABLE } from "./ladder-fighters";
 import type { Report } from "./ladder-reports";
 import { reelWatch } from "./ladder-reel-watch";
+import { reelPlannedSeconds } from "../mat/reel-timing";
 import { softFailure } from "../platform/soft-failure.ts";
-import { ladderFiling, reelMeritStamp, type ReelSeen } from "./ladder-merit-stamp";
+import { ladderFiling, reelMeritStamp, watchPace, type ReelSeen } from "./ladder-merit-stamp";
+import { readLadderReelSpeed } from "./ladder-reel-speed";
 
 const NOT_WATCHED: ReelSeen = { watched: false, speed: 1 };
 
@@ -34,7 +36,7 @@ export function settleAutoBout(run: FieldRun, bout: AutoBout, seen: ReelSeen, sa
   const { source, ...filing } = ladderFiling(seen);
   // A grudge match is off the clock: no Merit, never charged to the Timesheet, and no Forge ledger line.
   const rival = currentStop(run)?.kind === "rival";
-  const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true, watched });
+  const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true, watched, pace: watchPace(seen) });
   if (next === run) return null;
   const finished = bout.session.save();
   const game = bout.session.game;
@@ -77,8 +79,8 @@ function useReelWatch(reel: Reel | null) {
   }, [reel]);
   /** The reel showed beat `index`: its last beat makes the verdict final (hiding the page after it changes nothing). */
   const beat = (index: number) => { if (reel && index >= reel.beats.length - 1) seen.current.finish(); };
-  const verdict = (): ReelSeen => ({ watched: seen.current.watched(), speed: seen.current.speed(), seconds: seen.current.seconds(), beats: reel?.beats.length });
-  return { seen, verdict, skip: () => seen.current.skip(), pace: (speed: number) => seen.current.pace(speed), beat };
+  const verdict = (): ReelSeen => ({ watched: seen.current.watched(), speed: seen.current.speed(), seconds: seen.current.seconds(), ...(reel ? { planned: reelPlannedSeconds(reel.beats, reel.maxHp), beats: reel.beats.length } : {}) });
+  return { seen, verdict, skip: () => seen.current.skip(), pace: (speed: number) => seen.current.pace(speed), played: (seconds: number) => seen.current.played(seconds), beat };
 }
 
 /**
@@ -114,7 +116,7 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
   useEffect(() => () => window.clearTimeout(timer.current), []);
   /** The bout in the reel, filed when the reel closes, or never if the player takes over from it. */
   const inReel = useRef<{ bout: AutoBout; rival: boolean; file: (seen: ReelSeen, promised: number | null) => void } | null>(null);
-  const { seen: reelSeen, verdict, skip: reelSkip, pace: reelPace, beat: watchBeat } = useReelWatch(reel);
+  const { seen: reelSeen, verdict, skip: reelSkip, pace: reelPace, played: reelPlayed, beat: watchBeat } = useReelWatch(reel);
   const { stamp: reelStamp, beat: reelBeat } = useReelStamp(reel, () => inReel.current, verdict, watchBeat);
   const handBackSoon = useHandBackAfterFiling(after, run);
   const stop = currentStop(run);
@@ -132,7 +134,7 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
         const watched = watch || stop.kind === "rival";
         setReelPlace(placeLine(run));
         // A watched bout is filed when its reel closes: until then the player may take it over (docs/auto-play.md §4).
-        if (watched) { reelSeen.current.start(pageIsHidden()); inReel.current = { bout, rival: stop.kind === "rival", file: (seen, promised) => fileBout(bout, seen, promised) }; setReel(bout.reel); } else fileBout(bout, NOT_WATCHED);
+        if (watched) { reelSeen.current.start(pageIsHidden()); reelSeen.current.pace(readLadderReelSpeed()); inReel.current = { bout, rival: stop.kind === "rival", file: (seen, promised) => fileBout(bout, seen, promised) }; setReel(bout.reel); } else fileBout(bout, NOT_WATCHED);
         setAutoError(false);
       } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
       finally { setBattling(false); }
@@ -160,5 +162,5 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
     if (!pending || !fieldRunIsCurrent(run)) return;
     takeOverOnMat(run, takeOverSave(pending.bout, eventIndex), TABLE(run), () => { inReel.current = null; });
   };
-  return { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelBeat, reelStamp, takeOver };
+  return { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelPlayed, reelBeat, reelStamp, takeOver };
 }

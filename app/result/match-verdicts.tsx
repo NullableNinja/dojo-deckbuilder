@@ -14,7 +14,7 @@ import { FieldTestVerdict } from "../ladder/ladder-verdict";
 import { knockoutHp } from "../career/spare-uniform";
 import { JobVerdict } from "../today/job-verdict";
 import { OrientationDiploma } from "../learn/orientation-diploma";
-import { QuarterlyVerdict } from "../today/quarterly-review-panel";
+import { QuarterlyVerdict } from "../today/quarterly-verdict";
 import { ClassicChapterVerdict } from "../story/classic-chapter-verdict";
 
 /**

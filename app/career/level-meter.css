@@ -13,7 +13,6 @@
   .level-meter-mark::before { content: ""; position: absolute; top: -8px; left: 50%; width: 8px; height: 8px; translate: -50% 0; rotate: 45deg; border: 1.5px solid var(--pf-ink-soft); background: var(--pf-surface-raised); }
   .level-meter-mark.is-paid { background: var(--pf-brass-text); }
   .level-meter-mark.is-paid::before { border-color: var(--pf-brass-text); background: var(--pf-brass); }
-  .level-meter-help .term-word { display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; }
   .level-meter-only { margin: 0; color: var(--pf-ink-soft); font: 700 12px/1.35 var(--pf-mono); }
   .level-meter-next { margin: 0; color: var(--pf-ink); font-size: 14px; line-height: 1.4; }
   .level-meter-next .eyebrow { display: block; color: var(--pf-brass-text); }

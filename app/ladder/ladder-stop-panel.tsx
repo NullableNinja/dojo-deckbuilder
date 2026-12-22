@@ -8,11 +8,12 @@ import { opponentHpWords } from "../career/spare-uniform";
 import { useFaceOffBanter } from "../mat/banter-runtime";
 import { FormerEmployeeTag } from "./former-employees.tsx";
 import type { AutoContinue } from "../mat/use-auto-continue";
-import { bossTitle, boutSetup, directLadderChoice, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, eliteDrops, flavorFor, FLOORS, forkFor, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, passStop, pettyCash, placeWords, rerollOffers, rerollsLeft, resolverOf, rivalFor, shopFor, takeOffer, twistFor, type FieldRun, type Stop } from "./ladder-run";
+import { bossTitle, boutSetup, directLadderChoice, buyOffer, chooseIncident, chooseInfirmary, chooseLane, eliteDrops, flavorFor, FLOORS, forkFor, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, passStop, pettyCash, placeWords, resolverOf, rivalFor, shopFor, twistFor, type FieldRun, type Stop } from "./ladder-run";
 import { DECK_LABEL, stopLabel } from "./ladder-map";
 import { BossDossier, FloorRules } from "./ladder-floor-ui";
 import { ChoicePanel, GrudgeSheet, MerchantPanel, NoticeSlip, RouteCards, TwistChip } from "./ladder-stops-ui";
-import { IncidentChoices, OfferCard } from "./run-offers";
+import { IncidentChoices } from "./run-offers";
+import { FieldOffers, isOfferKind, offersHandedBack } from "./field-offers";
 import { handFloorNote } from "./ladder-orders-ui";
 import type { useChainAfter } from "./ladder-chain-after";
 import { LadderObjectivePreview, LadderObjectiveProgress, PayChip, useLadderPayPreview } from "./ladder-objective-preview";
@@ -75,31 +76,6 @@ function StopHeader({ run, stop, compact }: { run: FieldRun; stop: Stop; compact
   return <span className="eyebrow">{half ? `${half.name}, Floor ${half.number}` : `${FLOORS[stop.floor].name}, Floor ${stop.floor + 1}`}</span>;
 }
 
-function FieldOffers({ run, kind, compact, onSave }: { run: FieldRun; kind: "boon" | "supply" | "vending"; compact: boolean; onSave: (next: FieldRun) => void }) {
-  const [selection, setSelection] = useState<number | null>(null);
-  const offers = offersFor(run);
-  const selected = selection === null ? undefined : offers[selection];
-  const selectedCost = selected?.cost ?? 0;
-  const take = (offer: Parameters<typeof takeOffer>[1]) => onSave(directLadderChoice(run, takeOffer(run, offer)));
-  const takeSelected = () => { if (selected && canAfford(run, selected)) take(selected); };
-  const reroll = () => { setSelection(null); onSave(rerollOffers(run)); };
-  const rerolls = rerollsLeft(run);
-  return <>
-    <h2>{kind === "supply" ? "Take one card for your deck" : kind === "vending" ? "Buy one card with HP" : "Pick one reward"}</h2>
-    <ul className="field-offers">{offers.map((offer, index) => <OfferCard key={`${offer.boon}-${index}`} offer={offer} disabled={!canAfford(run, offer)} selected={compact ? selection === index : undefined} onTake={() => compact ? setSelection(index) : take(offer)} />)}</ul>
-    <div className="field-actions">
-      <button type="button" className="button ghost field-reroll" onClick={reroll} disabled={rerolls < 1} aria-describedby="field-reroll-how"><span aria-hidden="true">↻</span> {rerolls ? `Reroll all three (${rerolls} left)` : "No rerolls left"}</button>
-      <button type="button" className="button ghost field-skip" onClick={() => onSave(passStop(run))}>Leave it</button>
-    </div>
-    <p className="field-briefing-preview" id="field-reroll-how">One reroll per run replaces all three offers. Save it for any offer stop.</p>
-    {/* The audit's phone overlap: the button pins to the thumb only once an offer is picked, so before that it sits under
-        the three offers instead of over the third one's text. */}
-    {compact && <button type="button" className={`button primary field-reward-accept${selected ? " pf-pinned-cta" : ""}`} onClick={takeSelected} disabled={!selected || !canAfford(run, selected)}>{selected
-      ? `${kind === "vending" ? "Buy" : "Take"} ${selected.label}${selectedCost ? ` · ${run.hp - selectedCost} HP left` : ""}`
-      : kind === "vending" ? "Pick a card" : "Pick a reward"} <span aria-hidden="true">→</span></button>}
-  </>;
-}
-
 /** What an elite drops, in the bout's line: its Locker Key(s), or none when its twist keeps it. */
 const dropWords = (keys: string[]) => keys.length ? `Drops ${keys.length > 1 ? `${keys.length} Locker Keys` : "a Locker Key"}: ${keys.join(", ")}` : "No Locker Key on this one";
 
@@ -116,7 +92,7 @@ export type BoutControls = {
 function BoutNotes({ run, rival, handFloor }: { run: FieldRun; rival: boolean; handFloor: number }) {
   return <>
     <p className="field-chain-note" id="field-chain-note">Auto-continue plays stop after stop on your Standing Orders and hands the run back when one of your stops comes up. {handFloorNote(shortName(run.fighterId), handFloor)}</p>
-    <small className="field-pay-note">{rival ? `A grudge match pays Petty Cash and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself pays full Merit and stamps the cards you play. An auto-battle is quick, so it pays {Math.round(AUTO_SHARE * 100)}% of the Merit, with no bonuses or tickets.{WATCHED_FREE ? " Watch its reel to the end and all of it counts toward your level, with no Timesheet. Skipped or unwatched, it" : " It"} draws on the Ladder's Timesheet: {LADDER_ROOM} Merit a day, shared with auto-continue. Both count as a match for {shortName(run.fighterId)}.</>}</small>
+    <small className="field-pay-note">{rival ? `A grudge match pays Petty Cash and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself pays full Merit and stamps the cards you play. An auto-battle is quick, so it pays {Math.round(AUTO_SHARE * 100)}% of the Merit, with no bonuses or tickets.{WATCHED_FREE ? " Watch its reel and level progress follows your time, with no Timesheet. Skipped or unwatched, it" : " It"} draws on the Ladder's Timesheet: {LADDER_ROOM} Merit a day, shared with auto-continue. Both count as a match for {shortName(run.fighterId)}.</>}</small>
   </>;
 }
 
@@ -170,26 +146,27 @@ function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: Fiel
         <button type="button" className="button ghost field-chain-start" onClick={battling ? after.toggle : chain.press} aria-pressed={battling ? after.on : undefined} disabled={chain.handFloor < stop.floor + 1} aria-describedby="field-chain-note">{battling && after.on ? "Starts after this bout" : <>Auto-continue <span aria-hidden="true">⇥</span></>}</button>
       </>}
     </div>
-    {!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} showMeter={compact} />}
+    {!onResume && payEstimate && !compact && <LadderObjectivePreview preview={payEstimate} showMeter={false} />}
   </>;
   return <div className={`field-bout${rival ? " field-bout--grudge" : ""}`}>
     {lead && <div className="field-bout-lead">{lead}</div>}
-    <FieldVersus run={run} setup={setup} />
     {rival && <span className="eyebrow">Grudge match · Off the clock</span>}
+    {/* LD2: who you face reads first, then the two of you, then the choice. */}
     <h2 ref={boutHeading} tabIndex={-1}>{title}</h2>
+    <FieldVersus run={run} setup={setup} />
     {compact && actions}
     {briefing}
     <FormerEmployeeTag staffedBy={setup.staffedBy} />{stop.kind === "boss" && <BossDossier floorIndex={stop.floor} />}
     {twist && <TwistChip name={twist.name} text={twist.text} kind={twist.kind} />}
     {run.buildingNotice && <p className="field-bout-notice"><span className="field-bout-notice__stamp">Building Notice</span> {run.buildingNotice.line}</p>}
     {rival && <p>{rival.text}</p>}
-    {stillHurt && <p>{opponentHpWords(them)}.</p>}
+    {stillHurt && !compact && <p>{opponentHpWords(them)}.</p>}
     {stop.kind === "elite" && <p className="field-elite-drops">{dropWords(eliteDrops(run, run.stop))}.</p>}
     {rival && <p className="lstop-stakes">{rival.stakes}</p>}
     <BoutTalk matchId={setup.event.id} left={run.fighterId} right={setup.opponentId} compact={compact} />
     {!compact && actions}
     <div className="field-actions">
-      {compact ? <details className="field-notes-fold"><summary>How auto-continue and pay work</summary>{notes}</details> : notes}
+      {compact ? <details className="field-notes-fold"><summary>Pay &amp; rules</summary>{!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} showMeter />}{notes}</details> : notes}
       {!onResume && <button type="button" className="button ghost field-orders-link" onClick={chain.editOrders} aria-haspopup="dialog">Standing Orders</button>}
       {!onResume && !rival && <label className="field-watch"><input type="checkbox" checked={watch} onChange={(event) => onWatch(event.target.checked)} /> Watch auto-battles play out</label>}
       {autoError && <p className="field-auto-error" role="alert">That auto-battle could not finish. Nothing was filed: try again, or fight it yourself.</p>}
@@ -261,7 +238,8 @@ export function StopPanel({ run, stop, compact, save, controls }: { run: FieldRu
     {!leads && briefing}
     {fight && <BoutPanel run={run} stop={stop} compact={compact} controls={controls} lead={leads ? <>{stopLine}{flavor}</> : undefined} briefing={compact ? briefing : undefined} />}
     {stop.kind === "event" && <EventPanel run={run} stop={stop} save={save} />}
-    {(stop.kind === "boon" || stop.kind === "supply" || stop.kind === "vending") && <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} onSave={save} />}
+    {/* Handed back by "Ask me on boons", the offers are in the stop card (app/ladder/ladder-run-view.tsx), not here. */}
+    {isOfferKind(stop.kind) && !offersHandedBack(controls.chain.stop, stop.kind) && <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} onSave={save} />}
     {stop.kind === "infirmary" && <InfirmaryPanel run={run} save={save} />}
     {resolverOf(stop.kind) === "keep-one" && <CorridorPanel run={run} autopilot={controls.chain.running} save={save} />}
     {stop.kind === "fork" && fork && <section className="field-fork" aria-labelledby="field-fork-title">

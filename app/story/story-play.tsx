@@ -22,6 +22,8 @@ import { GambleWheel, type WheelDraw } from "./story-wheel";
 import { quickFileBout, useOddsList } from "./story-odds";
 import { oddsChange } from "../../engine/story/odds.mjs";
 import { sagaTable } from "./story-launch";
+import { AutoContinueBar, runMerit, useStoryAutoContinue } from "./story-auto-continue";
+import type { PopUpHold } from "./story-bout-return";
 import { meritNote, payStoryAuto } from "./story-pay";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
 import { wholeOpponentHp } from "./story-store";
@@ -35,6 +37,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { keepStoredAside } from "../platform/unreadable-saves.ts";
 import { SAGA_KEY } from "../../engine/story/saga.mjs";
 import { chapterLabel } from "./story-chapter-label";
+import { scrollPageTo } from "../ui/page-scroll";
 
 const SagaStage = lazyWithRetry(() => import("./story-stage"));
 
@@ -57,7 +60,8 @@ type SagaPlayProps = {
   onSceneCheckpoint?: (checkpoint: SceneCheckpoint) => void;
   /** A bout to fight or watch as the protagonist; call `file` with the result when it is over. */
   /** `handback`: the bout taken over and left on the mat goes back to Ringside to finish (SM2-134). */
-  onBout: (bout: any, how: "hand" | "restart" | "watched" | "handback", file: (result: BoutResult) => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** `failed`: the bout could not be launched (Auto-continue's Brief view): its sheet comes back. */
+  onBout: (bout: any, how: BoutWay, file: (result: BoutResult) => void, failed?: () => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   onExit: () => void;
   /** Where the receipt's main button goes (the next chapter, or the chapter list). */
   onNext?: () => void;
@@ -73,7 +77,12 @@ type SagaPlayProps = {
   /** The bout waiting now is still on the mat, mid-fight: the bout card offers to go back to it. */
   boutOnMat?: boolean;
   onResumeBout?: () => void;
+  /** The live bout pop-up holds a Story bout (playing it, or its result until Done): the board's sheets wait for it. */
+  popUpHold?: PopUpHold;
 };
+
+/** How a bout is played: by hand (or restarted, or taken back), watched in Ringside, or by Auto-continue (onward, brief). */
+export type BoutWay = "hand" | "restart" | "watched" | "handback" | "onward" | "brief";
 
 type Anim = { from: string; path: string[]; at: number; tumbling: boolean } | null;
 /** How long auto-play leaves the board still between its moves, so the player can read it and press Stop. */
@@ -81,6 +90,12 @@ const AUTO_PAUSE_MS = 600;
 const WAIT_FOR_DECISION: Partial<Record<Decision["kind"], string>> = {
   keep: "Choose a die to keep.", branch: "Choose the next route.", scene: "Finish the scene to continue.",
   bout: "Choose how to play the bout.", choice: "Make the event choice.", levelUp: "Choose your level-up perk.",
+};
+
+/** What the dock says while the live bout pop-up holds the run's bout. */
+const POP_UP_WORDS: Record<NonNullable<PopUpHold>, string> = {
+  playing: "Playing in the pop-up. The board carries on when Auto finishes the bout.",
+  result: "Bout filed. Press Done in the pop-up to carry on.",
 };
 
 function useBoardClipping(active: boolean) {
@@ -118,7 +133,7 @@ function replayedRun(env: SagaPlayProps["env"], start: RunState, savedActions: R
   }
 }
 
-export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedActions = [], carry, still, onChange, canFileBout, sceneCheckpoint, onSceneCheckpoint, onBout, onExit, onNext, nextLabel, granted = null, shardFiled = null, receiptExtra, stamp = null, boutOnMat = false, onResumeBout }: SagaPlayProps) {
+export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedActions = [], carry, still, onChange, canFileBout, sceneCheckpoint, onSceneCheckpoint, onBout, onExit, onNext, nextLabel, granted = null, shardFiled = null, receiptExtra, stamp = null, boutOnMat = false, onResumeBout, popUpHold = null }: SagaPlayProps) {
   const start = useMemo(() => createChapterRun(env, { arcId, chapterId, seed, carry }), [env, arcId, chapterId, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const [run, setRun] = useState<{ state: RunState; actions: RunAction[] }>(() => replayedRun(env, start, savedActions));
   const [prefs, setPrefs] = useState<SagaPrefs>(readSagaPrefs);
@@ -144,7 +159,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const [quickBusy, setQuickBusy] = useState(false);
   const savePrefs = (next: SagaPrefs) => { window.clearTimeout(autoTimer.current); setPrefs(writeSagaPrefs(next)); };
   // A chapter opens at the top of the page, never at the scroll the last receipt or arc screen left behind.
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => { scrollPageTo(0); }, []);
 
   const described = useMemo(() => describe(env, run.state), [env, run.state]);
   const decision = useMemo(() => decisionOf(env, run.state), [env, run.state]);
@@ -205,7 +220,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
       .catch((error) => { softFailure("saga-quick-file", error); return setNotes(["Quick-file could not run here: fight it or watch it"]); })
       .finally(() => setQuickBusy(false));
   };
-  const sheetsOpen = !busy && !menu && !wheel;
+  const sheetsOpen = !busy && !menu && !wheel && !popUpHold;
   // Auto-play (framework §7): the engine says what it may do; anything it returns null for waits for the player.
   const autoNext = prefs.autoRoll && sheetsOpen && !peek && !autoHeld && !mapExpanded && (decision.kind === "roll" || decision.kind === "keep") ? autoPlayStep(env, run.state, { steer: prefs.autoSteer }) : null;
   useEffect(() => {
@@ -223,6 +238,8 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     document.addEventListener("visibilitychange", schedule);
     return () => { document.removeEventListener("visibilitychange", schedule); window.clearTimeout(autoTimer.current); };
   }); // eslint-disable-line react-hooks/exhaustive-deps
+  const chain = useStoryAutoContinue({ on: prefs.autoFight, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat, step: run.actions.length,
+    fight: (bout, view, failed) => onBout(bout, view === "brief" ? "brief" : "onward", (result) => fileAuto(result, "watched"), failed), onStop: () => savePrefs({ ...prefs, autoFight: false }) });
   // After every hook (the auto-play effect above): returning earlier changes the hook count when a watched or
   // quick-filed bout ends the run, and React blanks the whole app (mobile audit story-1).
   if (!onBoard) {
@@ -247,17 +264,19 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     </div>{/* Pinned Stop bar while Autopilot runs (saga-stopbar.tsx). */}<StopAutopilot on={prefs.autoRoll} busy={busy} onStop={() => savePrefs({ ...prefs, autoRoll: false, autoSteer: false })} />
     <footer className="saga-dock">
       {/* Always mounted while the run is on the board: rolls, hops and sheets never take it away (owner, Dec 12). */}
-      <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer })} running={Boolean(autoNext) || (prefs.autoRoll && busy)} waitsFor={WAIT_FOR_DECISION[decision.kind]}
+      <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer, fight: prefs.autoFight })} running={Boolean(autoNext) || (prefs.autoRoll && busy) || chain.takesBout} waitsFor={popUpHold ? POP_UP_WORDS[popUpHold] : WAIT_FOR_DECISION[decision.kind]}
         onHold={(held) => { if (held) window.clearTimeout(autoTimer.current); setAutoHeld(held); }}
-        onChange={(mode) => { const next = autopilotPrefs(mode); savePrefs({ ...prefs, autoRoll: next.roll, autoSteer: next.steer }); }} />
-      {(decision.kind === "roll" || decision.kind === "keep") ? <SagaDice decision={decision} pocket={described.strip.pocket} pocketNames={run.state.pocket.map((entry: { die: string }) => dieName(entry.die))} dieName={dieName} trayName={trayName} trayText={trayText} space={spaceOf} tumbling={Boolean(anim?.tumbling)} busy={busy && !anim?.tumbling} onAct={act} onFocusKeep={setFocusKeep}
+        onChange={(mode) => { const next = autopilotPrefs(mode); savePrefs({ ...prefs, autoRoll: next.roll, autoSteer: next.steer, autoFight: next.fight }); }} />
+      {prefs.autoFight && <AutoContinueBar view={prefs.fightView} onView={(fightView) => savePrefs({ ...prefs, fightView })} merit={runMerit(run.actions)} />}
+      {popUpHold ? <p className="saga-dock-wait" role="status">{POP_UP_WORDS[popUpHold]}</p>
+        : (decision.kind === "roll" || decision.kind === "keep") ? <SagaDice decision={decision} pocket={described.strip.pocket} pocketNames={run.state.pocket.map((entry: { die: string }) => dieName(entry.die))} dieName={dieName} trayName={trayName} trayText={trayText} space={spaceOf} tumbling={Boolean(anim?.tumbling)} busy={busy && !anim?.tumbling} onAct={act} onFocusKeep={setFocusKeep}
           auto={{ steer: prefs.autoSteer, running: Boolean(autoNext) }} />
-        : <p className="saga-dock-wait">{busy ? "Moving…" : decision.kind === "bout" ? "A bout is waiting." : "Your decision is open."}</p>}
+        : <p className="saga-dock-wait">{busy ? "Moving…" : chain.takesBout ? "Auto is fighting this bout." : decision.kind === "bout" ? "A bout is waiting." : "Your decision is open."}</p>}
     </footer>
     {sheetsOpen && decision.kind === "choice" && <ChoiceSheet key={run.actions.length} decision={decision} env={env} onChoose={(option) => act({ type: "choose", option })} />}
     {sheetsOpen && decision.kind === "levelUp" && <LevelUpWithOdds key={run.actions.length} env={env} state={run.state} decision={decision} onChoose={(option) => act({ type: "choose", option })} />}
     {sheetsOpen && decision.kind === "branch" && <BranchSheet key={run.actions.length} decision={decision} space={spaceOf} onPick={(to) => act({ type: "branch", to })} />}
-    {sheetsOpen && decision.kind === "bout" && <BoutSheet key={run.actions.length} decision={decision} scene={boutScene(env, chapterId, decision.bout?.scene)}
+    {sheetsOpen && decision.kind === "bout" && !chain.takesBout && <BoutSheet key={run.actions.length} decision={decision} scene={boutScene(env, chapterId, decision.bout?.scene)}
       pay={boutPay(decision.bout, goldStarsOf(chapter))} prizes={namedPrizes(env, decision.bout?.named, sagaNames)} quickBusy={quickBusy} onQuick={quickFile}
       onResume={boutOnMat ? onResumeBout : undefined}
       onFight={(restart) => onBout(decision.bout, restart ? "restart" : "hand", (result) => act({ type: "boutResult", how: "hand", ...result }))}

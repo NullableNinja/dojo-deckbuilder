@@ -11,11 +11,13 @@ import { samePlayState, type PlayState } from "./why-chip.ts";
 import { faceModel } from "../cards/card-face-model.ts";
 import "./mat-momentum.css";
 import type { EngineCard } from "./clash-engine.ts";
+import { programEndsAttacks } from "../../engine/combos/program-ops.mjs";
 import { cardKind, isAttackCard, isDefenseCard, num } from "./card-kind.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { legalGuards } from "./guard-choice.ts";
 import { dockSignature } from "./dock-settle.ts";
 import { useDockSettle } from "./dock-settle-hook.ts";
+import { pressThenRun } from "./press-then-run.ts";
 import { primaryAction } from "./hand-action.ts";
 export { primaryAction } from "./hand-action.ts";
 import { comboChip, goesFirst, isOwnChoice, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
@@ -58,14 +60,14 @@ export function bossTitle(game: EngineGame) {
 export function actionHint(action: EngineAction | null) {
   if (!action) return undefined;
   if (action.replaceCardIds?.length) return "Swap Weapon";
-  return ({ "play-attack": "Attack", "play-card": "Play", practice: "Practice", "bad-habit-focus": "+1 Focus" } as Record<string, string>)[action.type];
+  return ({ "play-attack": "Attack", "play-card": "Play", practice: "Practice", "bad-habit-focus": "Discard for +1 Focus" } as Record<string, string>)[action.type];
 }
 
 export function answerHint(choice: EnginePending) {
-  return choice.kind === "defense" ? "Block" : choice.kind === "reversal" ? "Counter" : "React";
+  return choice.kind === "defense" ? "Block" : choice.kind === "reversal" ? "Reversal" : "React";
 }
 
-const ANSWER_VERB: Record<string, string> = { defense: "Block with", reversal: "Counter with", reaction: "React with" };
+const ANSWER_VERB: Record<string, string> = { defense: "Block with", reversal: "Strike back with", reaction: "React with" };
 const titleCase = (word: string) => `${word.slice(0, 1)}${word.slice(1).toLowerCase()}`;
 
 /**
@@ -83,13 +85,14 @@ function playLabel(card: EngineCard, handChoice: EnginePending | null, action: E
   }
   if (handChoice) return `${answerHint(handChoice)} · ${card.name}`;
   if (action?.type === "play-attack") return "Declare Attack →";
+  if (action?.type === "bad-habit-focus") return actionHint(action)!;
   return `${actionHint(action) ?? "Play"} · ${card.name}`;
 }
 
 export { healthTier, healthTierWord, hpValueText } from "../ui/hp-words.ts";
 
 export function dockLabel(game: EngineGame, phase: MatPhase, selected: EngineCard | null, handChoice: EnginePending | null, HUMAN: number) {
-  if (handChoice) return handChoice.kind === "defense" ? `Defend ${handChoice.zone ?? ""} or take it` : handChoice.kind === "reversal" ? "Counter or decline" : "React or pass";
+  if (handChoice) return handChoice.kind === "defense" ? `Defend ${handChoice.zone ?? ""} or take it` : handChoice.kind === "reversal" ? "Reversal or decline" : "React or pass";
   if (game.pendingChoice?.playerId === HUMAN) return "Make your decision";
   if (phase === "player-initiate") return "Equipment first";
   if (phase === "player-yell") return selected ? `${selected.name} selected` : `${game.players[HUMAN].attackCount ?? 0} attack${game.players[HUMAN].attackCount === 1 ? "" : "s"} played`;
@@ -111,7 +114,7 @@ export function handHeading(game: EngineGame, phase: MatPhase, handChoice: Engin
 export function coachLine(game: EngineGame, phase: MatPhase, legal: EngineAction[], selected: EngineCard | null, handChoice: EnginePending | null, waiting: string) {
   if (game.winner !== null) return "The field test is over. A rematch is one click away.";
   if (handChoice?.kind === "defense") return handChoice.options.length > 1 ? `A ${handChoice.zone} Attack is incoming. Glowing cards cover that zone; play one or take the hit.` : "No Defense in hand covers that zone. Base DEF still applies.";
-  if (handChoice?.kind === "reversal") return "You blocked with a Defense. Choose an Attack for a counter, or decline.";
+  if (handChoice?.kind === "reversal") return "You blocked with a Defense. Choose an Attack for a Reversal, or decline.";
   if (phase === "player-initiate") return legal.some((action) => action.type === "play-card") ? "Equip any Equipment you want before Yell. Each Equip generates its printed Focus." : "Nothing to equip · Start attacking →";
   if (phase === "player-yell") return selected ? `Declare ${selected.name}, or pick another card.` : legal.some((action) => action.type === "play-attack") ? "Pick an Attack, practice a Defense for Focus, or play a Kata or Consumable." : "No legal Attacks. Play support cards, or Done · Upgrade →";
   if (phase === "player-ascend") return "Buy from the Market and promote if your Belt is ready. Then End turn.";
@@ -194,7 +197,8 @@ export function StatGlyph({ stat }: { stat: "HP" | "FP" | "ATK" | "DEF" | "SPD" 
 /** One button in the action dock. `tone` sets its weight; `preview` shows what pressing it costs (Take the hit). */
 export type MatButton = { id: string; label: string; tone: "primary" | "secondary" | "cancel"; className?: string; preview?: PreviewLine | null; ariaLabel?: string; title?: string; run: () => void };
 /** An Equipment use or an Equipment answer that sits beside the dock. */
-type MatExtra = { id: string; kicker: string; label: string; title?: string; run: () => void };
+/** `warning`: a visible second line for what pressing it costs you ("Ends your Attacks this Yell"); touch has no tooltip. */
+type MatExtra = { id: string; kicker: string; label: string; title?: string; warning?: string; run: () => void };
 
 type DockState = {
   game: EngineGame; phase: MatPhase; human: EngineSeat; legal: EngineAction[];
@@ -241,12 +245,15 @@ export function dockButtons(state: DockState): MatButton[] {
   return buttons;
 }
 
-export type MatExtras = { answers: MatExtra[]; exhausts: MatExtra[]; scene: MatExtra[]; combos: MatExtra[]; offers: MatExtra[] };
+export type MatExtras = { answers: MatExtra[]; exhausts: MatExtra[]; scene: MatExtra[]; habits: MatExtra[]; combos: MatExtra[]; offers: MatExtra[] };
+
+/** A Combo's warning line when its program ends your Attacks (mat-clunky PR 3). */
+const ENDS_ATTACKS = "Ends your Attacks this Yell";
 
 /** What can act now besides your hand: an Equipment answer to the open window, an Exhaust on your own turn, the
  * current Location's action, a known Learned Combo the meter can pay for, or a quiet Breakthrough offer waiting to be
  * opened (Second Printing). */
-export function dockExtras({ game, legal, handChoice, act, choose, findCard, openOffer }: Pick<DockState, "game" | "legal" | "handChoice" | "act" | "choose" | "findCard" | "openOffer">): MatExtras {
+export function dockExtras({ game, legal, handChoice, act, choose, findCard, openOffer, selected = null }: Pick<DockState, "game" | "legal" | "handChoice" | "act" | "choose" | "findCard" | "openOffer"> & { selected?: EngineCard | null }): MatExtras {
   // An Equipment's activation, or a Learned Combo that makes the Reversal: answers the hand cannot show.
   const answers = windowAnswers(game, handChoice).map((answer) => ({ ...answer, run: () => choose(answer.id) }));
   const exhausts = legal.filter((action) => action.type === "activate-equipment").map((action) => { const item = findCard(action.cardId!); return { id: action.cardId!, kicker: "Exhaust", label: item?.name ?? "Equipment", title: item?.rulesText ?? undefined, run: () => act(action) }; });
@@ -255,11 +262,25 @@ export function dockExtras({ game, legal, handChoice, act, choose, findCard, ope
   const combos = legal.filter((action) => action.type === "activate-combo").map((action) => {
     const combo = game.comboCard?.(action.cardId!) ?? findCard(action.cardId!);
     const cost = num((combo as MatCard | null)?.stats?.Momentum);
-    return { id: action.cardId!, kicker: `Use Combo · ${cost} Momentum`, label: combo?.name ?? "Learned Combo", title: combo?.rulesText ?? undefined, run: () => act(action) };
+    const warning = combo && programEndsAttacks(game.program?.(combo) ?? []) ? ENDS_ATTACKS : undefined;
+    return { id: action.cardId!, kicker: `Use Combo · ${cost} Momentum`, label: combo?.name ?? "Learned Combo", title: combo?.rulesText ?? undefined, warning, run: () => act(action) };
   });
   const offer = openOffer ? standingOfferSheet(game, legal)?.offers[0] : undefined;
   const offers = offer && openOffer ? [{ id: offer.instanceId!, kicker: "Breakthrough!", label: offer.name, title: offer.rulesText ?? undefined, run: openOffer }] : [];
-  return { answers, exhausts, scene, combos, offers };
+  // Any Bad Habit copy cashes for Focus: one chip, one press, no stand (the standing copy when one stands). Never
+  // automatic: keeping Junk in hand can matter (a Junk-bottoming Guard). Its numbers are the rule's.
+  const cashes = handChoice ? [] : legal.filter((action) => action.type === "bad-habit-focus");
+  const habit = cashes.find((action) => action.cardId === selected?.instanceId) ?? cashes[0];
+  const rule = (game.definition as { economy?: { badHabitFocus?: { focusGain?: number; usesPerTurn?: number } } } | undefined)?.economy?.badHabitFocus;
+  const gain = Number(rule?.focusGain) || 0, uses = Number(rule?.usesPerTurn) || 0;
+  const habitName = habit ? findCard(habit.cardId!)?.name ?? "card" : "";
+  const habits = habit ? [{ id: "bad-habit", kicker: `Discard a ${habitName}`, label: `+${gain} Focus`, title: `Discard any one ${habitName} for ${gain} Focus, ${uses === 1 ? "once" : `${uses} times`} a turn.`, run: () => act(habit) }] : [];
+  return { answers, exhausts, scene, habits, combos, offers };
+}
+
+/** The Bad Habit chip: discard any one copy for Focus in one press (brass, a side action beside the ember lead). */
+export function HabitChip({ chip }: { chip: MatExtra }) {
+  return <button type="button" className="is-habit" data-tour="dock-bad-habit" onClick={chip.run} title={chip.title} aria-label={`${chip.kicker} for ${chip.label}`}><span>{chip.kicker}</span><b>{chip.label}</b></button>;
 }
 
 /** A quiet Breakthrough offer: opens its sheet (learn it, decline it, or leave it for later). */
@@ -307,7 +328,7 @@ export const tourCard = (role: string, card: EngineCard) => ({ "data-tour": role
 /** A dock button; `prefix` names its classes (`qd-pill-primary` on the table, `pm-dock-primary` on the phone). */
 export function DockButton({ button, prefix }: { button: MatButton; prefix: string }) {
   const { preview } = button;
-  return <button type="button" className={`${prefix}-${button.tone}${button.className ? ` ${button.className}` : ""}`} data-tour={`dock-${button.id}`} onClick={button.run} aria-label={button.ariaLabel} title={button.title}>
+  return <button type="button" className={`${prefix}-${button.tone}${button.className ? ` ${button.className}` : ""}`} data-tour={`dock-${button.id}`} onClick={(event) => pressThenRun(event.currentTarget, button.run)} aria-label={button.ariaLabel} title={button.title}>
     {button.label}
     {preview && <small className={previewClass(preview)}><i aria-hidden="true">{PREVIEW_ICON[preview.tone]}</i>{preview.headline}{preview.hpAfter !== null ? ` → HP ${preview.hpAfter}` : ""}</small>}
   </button>;

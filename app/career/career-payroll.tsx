@@ -55,6 +55,8 @@ function lineLabel(line: PayrollLine) {
   // Slips filed before the Timesheet carried the old per-table cap.
   if (line.id === "daily-cap") return `Daily auto-battle limit reached (${line.cap ?? 0} Merit)`;
   if (line.id === "auto-share") return payrollSplitWords([line]) ?? "Auto played none of your turns";
+  if (line.id === "story-replay") return storyReplayWords(line);
+  if (line.id === "watched-time") return "Watched reel: level progress follows your time";
   if (line.id === "field-floors") return `Floors cleared ×${line.times ?? 1}`;
   if (line.id === "field-pass") return "Corporate Ladder climbed";
   if (line.id === "field-first-pass") return "First pass with this fighter";
@@ -65,6 +67,9 @@ function lineLabel(line: PayrollLine) {
   const when = economy.packs.earnRules.bonuses.find((bonus) => bonus.id === line.id)?.when ?? "";
   return BONUS_LABELS[when]?.(line.times ?? 1) ?? titleCase(line.id);
 }
+
+/** A Story bout paid less because it was played before (earnRules.storyReplay): the fight, or its whole chapter. */
+const storyReplayWords = ({ share = 1, slotPays }: PayrollLine) => `${slotPays !== undefined ? "Replayed fight" : "Replayed chapter"}: ${share <= 0 ? "no Merit" : share === 0.5 ? "half pay" : `${Math.round(share * 100)}% pay`}`;
 
 /** Escalate to HR's line (engine/economy/payroll.mjs stakeLine): won at a raised stake, or lost there and the Merit forfeited. */
 const stakeWords = ({ stake = 2, forfeited }: { stake?: number; forfeited?: number }) => (forfeited !== undefined ? `Escalated to HR · lost at ×${stake}, ${forfeited} Merit forfeited` : `Escalated to HR · won at ×${stake}`);
@@ -171,7 +176,10 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
   const meterMerit = useTally(shown.merit, still, 900);
   useSlipFoley(beats, done, still, levelled);
 
-  const meterNext = shown.meter.level === input.before.level ? economy.levelProgress(input.meritAfter - levelMeritOf(payroll)).next : economy.levelProgress(meritAfter).next;
+  // The level the meter shows, read as the other meters read it: Merit into this level of the level's span (app/career/level-meter.tsx).
+  const meterLevel = shown.meter.level === input.before.level ? economy.levelProgress(input.meritAfter - levelMeritOf(payroll)) : economy.levelProgress(meritAfter);
+  const meterNext = meterLevel.next === null ? null : meterLevel.next - meterLevel.floor;
+  const meterInto = Math.max(0, meterMerit - meterLevel.floor);
   const headline = `+${payroll.merit} Merit${payroll.tickets ? ` · +${plural(payroll.tickets, "Booster Ticket")}` : ""}${payroll.stubs ? ` · +${plural(payroll.stubs, "Ticket Stub")}` : ""}`;
   const skipNow = () => { skip(); headingRef.current?.focus(); };
   // New fighters and Bosses are unmasked on their own stage once the slip has filed.
@@ -198,7 +206,7 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
     {levelled && <SlipLevelUp level={payroll.levelAfter} levelUps={levelUps} state={shown.levelUpShown ? (finished ? " is-filed" : " is-burst") : " is-pending"} />}
     {quarters.length > 0 && <SlipMilestones quarters={quarters} />}
     {(payroll.stamps?.length ?? 0) > 0 && <SlipCardStamps stamps={payroll.stamps!} />}
-    <SlipWallet payroll={payroll} wallet={wallet} shown={shown} finished={finished} meterMerit={meterMerit} meterNext={meterNext} marks={marks} />
+    <SlipWallet payroll={payroll} wallet={wallet} shown={shown} finished={finished} meterMerit={meterInto} meterNext={meterNext} marks={marks} />
     {!finished && <button type="button" className="button ghost payroll-skip" onClick={(event) => { event.stopPropagation(); skipNow(); }}>Skip</button>}
     {ceremony && finished && levelled && !ceremonyDone && <LevelUpCeremony level={payroll.levelAfter} rewards={levelRewards} motion={motion} onDone={() => { setCeremonyDone(true); if (!unlocks.length) headingRef.current?.focus(); }} />}
     {ceremony && finished && (ceremonyDone || !levelled) && unlocks.length > 0 && !revealDone && <UnlockReveal unlocks={unlocks} level={payroll.levelAfter} motion={motion} onDone={() => { setRevealDone(true); headingRef.current?.focus(); }} />}

@@ -157,7 +157,16 @@ function stamp(ctx: AudioContext, at: number, size = 1) {
   noiseBurst(ctx, { at: at + 0.004, filter: "bandpass", freq: 2400, q: 2, peak: 0.25, decay: 0.025 });
 }
 
-const SOUNDS: Record<FoleySound, (ctx: AudioContext, at: number, intensity: number) => void> = {
+/** A short paper slap (a hit landing): a flat palm thump under a crisp crack, pitched by take (0 crisp … 2 a thud). */
+function slap(ctx: AudioContext, at: number, intensity: number, take: number) {
+  const pitch = [1.25, 1, 0.72][take] ?? 1;
+  noiseBurst(ctx, { at, filter: "bandpass", freq: 2600 * pitch, q: 1.8, peak: 0.6 * intensity, attack: 0.001, decay: 0.045 });
+  noiseBurst(ctx, { at, filter: "lowpass", freq: 700 * pitch, peak: 0.55 * intensity, attack: 0.002, decay: 0.09 });
+  tone(ctx, { at, type: "sine", freq: 140 * pitch, freqEnd: 60, peak: 0.6 * intensity, decay: 0.1 });
+}
+
+const SOUNDS: Record<FoleySound, (ctx: AudioContext, at: number, intensity: number, variant: number) => void> = {
+  slap: (ctx, at, intensity, variant) => slap(ctx, at, intensity, variant),
   stamp: (ctx, at, intensity) => stamp(ctx, at, intensity),
   tear: (ctx, at, intensity) => {
     noiseBurst(ctx, { at, filter: "bandpass", freq: 1600, freqEnd: 4200, q: 1.4, peak: 0.55 * intensity, attack: 0.01, decay: 0.12 + 0.12 * intensity, flutter: 70 });
@@ -246,12 +255,12 @@ const SOUNDS: Record<FoleySound, (ctx: AudioContext, at: number, intensity: numb
 };
 
 /** Plays one sound now. Silent when sound is off, the page is hidden, or too many voices are already ringing. */
-export function playFoley(sound: FoleySound, intensity = 1, delay = 0) {
+export function playFoley(sound: FoleySound, intensity = 1, delay = 0, variant = 0) {
   const ctx = audio();
   if (!ctx || !master || !noise || document.hidden || voices > MAX_VOICES) return;
-  SOUNDS[sound](ctx, ctx.currentTime + 0.01 + delay / 1000, intensity);
+  SOUNDS[sound](ctx, ctx.currentTime + 0.01 + delay / 1000, intensity, variant);
 }
 
 export function playFoleyCues(cues: FoleyCue[]) {
-  for (const cue of cues) playFoley(cue.sound, cue.intensity, cue.delay);
+  for (const cue of cues) playFoley(cue.sound, cue.intensity, cue.delay, cue.variant);
 }

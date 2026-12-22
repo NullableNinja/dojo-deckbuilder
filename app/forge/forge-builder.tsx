@@ -14,6 +14,7 @@ import { PriceSlip } from "./forge-slip";
 import { stepCopy } from "./forge-steps";
 import { landFocus } from "../ui/focus-landing";
 import { useShellHold } from "../shell/shell-busy-hooks";
+import { scrollPageTo } from "../ui/page-scroll";
 
 /** What the last step's button does: its words, why it cannot yet (or null), and the save itself. */
 export type SaveAction = { label: string; blocked: string | null; onSave: () => void };
@@ -215,7 +216,7 @@ export function ForgeBuilder(props: BuilderProps) {
     if (first.current) { first.current = false; landFocus(heading.current); return; }
     // "instant", not "auto": the page's smooth scroll-behavior would still be easing up when the how-to scrolls the
     // step's lit control into view, and land it under the fixed Back/Next dock (mobile audit collection-1).
-    window.scrollTo({ top: 0, behavior: "instant" });
+    scrollPageTo(0, "instant");
     heading.current?.focus({ preventScroll: true });
   }, [step, onePage]);
   useStepKeys(props);

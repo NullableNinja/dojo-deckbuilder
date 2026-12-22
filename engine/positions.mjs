@@ -4,7 +4,7 @@
 // It never changes a rule and never names a card in code: cards come from the position's own Catalog IDs.
 
 /**
- * @typedef {{ hp?: number, maxHp?: number, hpBonus?: number, focus?: number, xp?: number, hand?: string[], addHand?: string[], equipment?: string[], deckTop?: string[], discard?: string[], deck?: string[], remove?: string[], redeal?: boolean, combos?: string[] }} SeatPosition
+ * @typedef {{ hp?: number, maxHp?: number, hpBonus?: number, focus?: number, xp?: number, hand?: string[], addHand?: string[], equipment?: string[], deckTop?: string[], discard?: string[], deck?: string[], remove?: string[], redeal?: boolean, combos?: string[], momentum?: number }} SeatPosition
  * @typedef {{ round?: number, scene?: string[], seats?: SeatPosition[] }} Position
  */
 
@@ -46,7 +46,8 @@ export function applyPosition(game, position = {}) {
     // deckTop lists the next draws in order: the first is drawn first, so it goes last.
     if (seat.deckTop) player.deck.push(...instances(game, seat.deckTop, `seat ${index} deck`).reverse());
     if (seat.discard) player.discard.push(...instances(game, seat.discard, `seat ${index} discard`));
-    if (seat.equipment) player.equipment.push(...instances(game, seat.equipment, `seat ${index} equipment`));
+    // equipment: in play as an equipped card is (game-base.mjs equip), in the seat's played cards and its Equipment.
+    if (seat.equipment) { const equipped = instances(game, seat.equipment, `seat ${index} equipment`); player.played.push(...equipped); player.equipment.push(...equipped); }
     // addHand: cards added to the dealt hand (a challenge's card), which is otherwise kept as dealt.
     if (seat.addHand) player.hand.push(...instances(game, seat.addHand, `seat ${index} hand`));
     // combos: Learned Combos the seat starts with in its Combo slot (a printing without Combos ignores them).
@@ -55,6 +56,8 @@ export function applyPosition(game, position = {}) {
       if (!card) throw new Error(`Position seat ${index} combos: unknown card ${catalogId}`);
       game.slotLearnedCombo?.(index, card);
     }
+    // momentum: the Combo meter's starting fill, within its cap (a printing without Combos ignores it).
+    if (Number.isFinite(seat.momentum) && seat.momentum > 0) game.gainMomentum?.(player, seat.momentum, "position");
   });
   return game;
 }

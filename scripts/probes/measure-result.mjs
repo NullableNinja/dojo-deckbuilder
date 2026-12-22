@@ -44,13 +44,16 @@ const SCENARIOS = {
   ffa: { want: "any", start: { mode: "standard-clash", opponents: ["DDB-CHR-CORE-031", "DDB-CHR-CORE-007"] } },
 };
 
+/** Starts Vite in its own process group and returns a stop() that ends the whole group: npx's Vite child included, on a
+ * failed start as well, so no run leaves a dev server holding its port. */
 async function serve() {
-  const child = spawn("npx", ["vite", "--port", String(PORT), "--strictPort"], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn("npx", ["vite", "--port", String(PORT), "--strictPort"], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"], detached: true });
+  const stop = () => { try { process.kill(-child.pid, "SIGTERM"); } catch { /* the group already exited: nothing to stop */ } };
   await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("vite did not start")), 60000);
+    const timer = setTimeout(() => { stop(); reject(new Error("vite did not start")); }, 60000);
     child.stdout.on("data", (data) => { if (String(data).includes("Local")) { clearTimeout(timer); resolve(); } });
   });
-  return child;
+  return { stop };
 }
 
 /** Plays a seeded match in the page and queues its finished save, then opens the mat on it. `trim` leaves the last
@@ -64,20 +67,29 @@ async function openResult(page, scenario, { trim = 0 } = {}) {
       import(`${base}mat/mat-session.ts`), import(`${base}play/launch-queue.ts`), import(`${base}mat/auto-battle-controls.ts`), import(`${base}data/game-definition.json`), import(`${base}learn/orientation.ts`),
     ]);
     const rulesVersion = (def.default ?? def).rulesRevision;
+    const playSeatByHand = (session, seat) => {
+      const policy = session.policyOf({ kind: "auto", style: "balanced" });
+      for (let guard = 0; guard < 3000 && !session.over; guard += 1) {
+        controls.skipToResult(session);
+        if (session.over || session.waitingOn() !== seat || !session.botMove(seat, policy)) break;
+      }
+    };
     for (let seed = 11; seed < 400; seed += 1) {
       const start = scenario.orientation
         ? { mode: "quick-duel", fighterId: orientation.ORIENTATION.fighterId, opponentId: orientation.ORIENTATION.opponentId, seed: orientation.ORIENTATION.seed, table: orientation.ORIENTATION.table, difficulty: orientation.ORIENTATION.difficulty, event: { kind: "orientation" }, ...orientation.orientationSetup() }
         : { mode: "quick-duel", fighterId: "DDB-CHR-CORE-014", opponentId: "DDB-CHR-CORE-031", seed, table: {}, difficulty: "certified", ...(scenario.event ? { event: scenario.event } : {}), ...(scenario.start ?? {}) };
       const session = newMatSession(start, { rulesVersion, table: {}, difficulty: "certified", player: "" });
       // The engine's bot plays the player's seat too: Auto for an Auto scenario, else handed back once the match is over
-      // so the result still reads as the player's own.
-      controls.handToAuto(session, 0, "balanced");
-      controls.skipToResult(session);
+      // so the result still reads as the player's own. A match that allows no Auto (Orientation Day) gets the same
+      // balanced policy move by move, as the player's own decisions.
+      if (controls.handToAuto(session, 0, "balanced")) controls.skipToResult(session);
+      else playSeatByHand(session, 0);
       if (!scenario.auto) session.setController?.(0, { kind: "person" });
       if (!session.over || (session.game.round < 3 && !scenario.orientation)) continue;
       const won = session.game.winner === 0;
       if (scenario.want === "win" && !won) continue;
       if (scenario.want === "loss" && won) continue;
+      if (scenario.knockout && !session.game.players.some((seat) => seat.hp <= 0)) continue; // a points finish has no K.O. beat
       const saved = session.save();
       if (trim) {
         // The last blow must be the computer's, so the mat plays it by itself.
@@ -106,7 +118,7 @@ async function measure(page) {
     for (const el of root.querySelectorAll("button, a, summary, [role=button]")) {
       const box = el.getBoundingClientRect();
       if (!box.width || el.closest(".pf-face")) continue;
-      const term = el.classList.contains("term-word");
+      const term = el.classList.contains("term-info"); // a 24px ring with a 44px pad (app/ui/term.css)
       if (!term && (box.height < 44 || box.width < 44)) targets.push(`${(el.textContent || "").trim().slice(0, 30)} ${Math.round(box.width)}x${Math.round(box.height)}`);
     }
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -195,12 +207,11 @@ try {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: "block" });
     const page = await context.newPage();
     try {
-      // Open the match a few decisions short of its end, then hand the seat to Auto and play it out on the mat.
-      await openResult(page, { want: "loss" }, { trim: 4 });
+      // Open a knockout a few decisions short of its end. The save keeps the seat on Auto, so the mat plays the last
+      // decisions on screen and the beat follows. Finishing it from here (runToEnd) would end it off screen, which
+      // arrives as "Auto finished" and skips the beat.
+      await openResult(page, { want: "any", knockout: true }, { trim: 4 });
       await page.waitForFunction(() => window.__ddbSession, null, { timeout: 30000 });
-      await page.evaluate(() => { const s = window.__ddbSession; s.setController(0, { kind: "auto", style: "balanced" }); s.runToEnd(); });
-      await page.getByRole("button", { name: /Fight log/ }).first().click({ timeout: 3000 }).catch(() => {});
-      await page.keyboard.press("Escape").catch(() => {});
       await page.waitForSelector(".ko-beat", { timeout: 30000 });
       await page.waitForTimeout(700);
       await page.screenshot({ path: join(OUT, `beat-${width}-${theme}.png`) });
@@ -213,7 +224,7 @@ try {
   }
 } finally {
   await browser.close();
-  server.kill();
+  server.stop();
 }
 writeFileSync(join(OUT, "measure.json"), JSON.stringify({ report, failures }, null, 2));
 console.log(failures.length ? `FAIL\n${failures.join("\n")}` : `OK: ${Object.keys(report).length} states`);

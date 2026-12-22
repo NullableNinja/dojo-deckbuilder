@@ -3,10 +3,10 @@
 // bout reel, stopping every few rounds for your call (app/today/quarterly-coaching.ts), and is filed once the reel has
 // shown its end. Take over (plan §2.4) plays on from the beat on screen on the #play mat: the week's score then counts
 // as played by hand, coaching ends at the cut, and the mat files it when it ends (app/today/quarterly-filing.ts);
-// QuarterlyVerdict shows that filing.
-import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+// QuarterlyVerdict (quarterly-verdict.tsx) shows that filing.
+import { Suspense, useMemo, useRef, useState, type RefObject } from "react";
 import cardsJson from "../data/cards.json";
-import runtime from "../data/second-printing-play.json"; // the mat's play copy of the runtime: this panel opens with the mat
+import runtime from "../data/second-printing-play.json"; // the mat's play copy of the runtime, one copy shared with the mat
 import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index";
 import { characterStats } from "../cards/character-card-model.ts";
 import { FighterPickerChip } from "../ui/fighter-picker-chip";
@@ -16,25 +16,23 @@ import { artistUrl, facingProps, fighterIllustrationUrl, type ArtCard } from "..
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import type { ReelBeat } from "../mat/bout-reel";
 import { matchReceipt } from "../career/career-match";
-import { COACHING, PLANS, coach, currentPlan, planById, playStretch, reviewDamage, reviewDone, startReview, takeOverReview, type CoachedReview } from "./quarterly-coaching";
+import { COACHING, coach, planById, playStretch, reviewDamage, reviewDone, startReview, takeOverReview, type CoachedReview } from "./quarterly-coaching";
 import { careerStore, economy, type Payroll } from "../career/career";
 import { PayrollReceipt, refusalWords } from "../career/career-payroll";
 import { RewardAmounts } from "../career/reward-amounts";
+import { levelMeritOf } from "../result/payroll-reveal";
 import { readCollection } from "../collection/collection";
 import { fighterShortName, pickerFighter } from "../play/fighter-roster";
 import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf, type Edition } from "../play/editions";
 import type { SavedSession, TableOptions } from "../mat/engine-session";
 import { ENGINE_DUEL_STORAGE_KEY, savedDuelEvent } from "../play/launch-queue";
-import { fileWeeklyResult, savedReport, weeklyFiling, type WeeklyFiled } from "./quarterly-filing";
-import type { FiledMatch } from "../result/match-filing";
 import { attemptsLeft, closeCoachedAttempt, equipmentRule, nextPayWords, readReview, REVIEW, rewardLabel, reviewFor, reviewMilestones, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave } from "./quarterly-review";
-import { navigate } from "../shell/routing";
+import { nextMilestone, reached, RewardGap, type Milestone } from "./quarterly-verdict";
+import { fileWeeklyResult, savedReport, type WeeklyFiled } from "./quarterly-filing";
 import { attemptMilestones, attemptSetup, handoffLaunch } from "./quarterly-raid";
+import { CoachCall, MilestoneMeter } from "./quarterly-coaching-fan";
 import "./quarterly-review.css";
-import { FoldPay, LeadOn } from "../result/result-primary";
-import { levelMeritOf } from "../result/payroll-reveal";
-import { VerdictPanel } from "../ui/verdict-panel";
 import { softFailure } from "../platform/soft-failure";
 import { openActivityBout } from "./event-handoff";
 import { activityHandoff } from "../result/match-events.ts";
@@ -47,7 +45,6 @@ const BY_ID = new Map(CARDS.map((card) => [card.catalogId, card]));
 const portrait = (id: string) => { const card = BY_ID.get(id); return card ? fighterIllustrationUrl(card) ?? artistUrl(card) : undefined; };
 const shortName = fighterShortName;
 const cardName = (id: string) => BY_ID.get(id)?.name ?? "a card";
-const paidMilestone = (week: string, damage: number) => Boolean(careerStore.get().state?.receipts.some((entry) => entry.matchId === `weekly:${week}:${damage}`));
 // The review is dealt in the printing the edition policy names for it (content/edition-policy.json): the same table for
 // everyone. Its Equipment is drawn from the printing the table deals (app/today/quarterly-review.ts).
 const REVIEW_TABLE: TableOptions = { tempo: true, locations: false, balancedMarket: true, houseRules: [] };
@@ -55,10 +52,6 @@ const TABLE = (edition?: Edition) => matchTable("weekly", REVIEW_TABLE, undefine
 
 const PackCardDossier = lazyWithRetry(() => import("../collection/pack-card-dossier"));
 const weekDates = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-const reached = (week: string, best: number, damage: number) => best >= damage || paidMilestone(week, damage);
-type Milestone = ReturnType<typeof reviewMilestones>[number];
-/** The next milestone in `milestones`: the table of the Boss rules the attempt is dealt on (reviewMilestones). */
-const nextMilestone = (week: string, best: number, milestones: readonly Milestone[]) => milestones.find((milestone) => !reached(week, best, milestone.damage));
 
 function dateRange(week: string) {
   const [year, number] = week.split("-W").map(Number);
@@ -76,12 +69,8 @@ function nextReset() {
 }
 
 function Milestones({ week, best, milestones }: { week: string; best: number; milestones: readonly Milestone[] }) {
-  const next = nextMilestone(week, best, milestones);
   return <>
-    {next ? <label className="qr-next-reward">
-      <span>Progress to {next.damage} damage</span>
-      <progress max={next.damage} value={Math.min(best, next.damage)} />
-    </label> : <p>All weekly milestones reached.</p>}
+    <MilestoneMeter damage={best} milestones={milestones} isReached={(damage) => reached(week, best, damage)} label="Your best this week" />
     <details className="qr-details">
       <summary>All damage milestones</summary>
       <ul className="qr-rewards">{milestones.map((milestone) => <li key={milestone.damage}>
@@ -103,11 +92,6 @@ function EquipmentChip({ card, buttonRef, onOpen }: { card: { catalogId: string;
 
 /** A fighter's HP and Defense as their card prints them, for the picker's note (the review is a damage race). */
 const statsNote = (card: IndexedFighter) => characterStats(card).filter(({ word }) => word === "HP" || word === "DEF").map(({ word, value }) => `${word} ${value}`).join(" · ") || undefined;
-
-function RewardGap({ week, best, paid, milestones }: { week: string; best: number; paid: boolean; milestones: readonly Milestone[] }) {
-  const next = nextMilestone(week, best, milestones);
-  return <p className="qr-reward-gap">{!paid && "No milestone reached this time. "}{next ? `Next milestone: ${next.damage - best} more damage for ${rewardLabel(next)}.` : "All weekly milestones reached."}</p>;
-}
 
 /** This attempt's setup (today's Quick Duel or the V3 raid) and the two fighters backing your lead in a raid. */
 function weeklyAttempt(week: string, lead: string | undefined, roster: IndexedFighter[], active: CoachedAttemptSave | undefined, edition: Edition) {
@@ -192,7 +176,7 @@ export function QuarterlyReview() {
       stamp={reviewDone(attempt.review) ? `${reviewDamage(attempt.review)} dmg` : undefined}
       onTakeOver={(eventIndex) => takeOver(eventIndex)}
       initialBeat={attempt.initialBeat} onBeat={saveBeat} onDismiss={pause} dismissLabel="Pause and save review"
-      between={<CoachCall review={attempt.review} beats={attempt.beats} names={[shortName(attempt.fighterId), shortName(attempt.bossId)]} onCall={call} onTakeOver={() => takeOver(null)} />} />}
+      between={<CoachCall review={attempt.review} beats={attempt.beats} names={[shortName(attempt.fighterId), shortName(attempt.bossId)]} milestones={attemptMilestones(edition, record.active)} onCall={call} onTakeOver={() => takeOver(null)} />} />}
   </section>;
 }
 
@@ -329,27 +313,6 @@ function fileAttempt(week: string, attempt: Attempt): Report {
   return report;
 }
 
-/** The corner's call at a break: where the bout stands, the three game plans, and Take over. */
-function CoachCall({ review, beats, names, onCall, onTakeOver }: { review: CoachedReview; beats: ReelBeat[]; names: [string, string]; onCall: (planId: string) => void; onTakeOver: () => void }) {
-  const currentRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { currentRef.current?.focus(); }, []);
-  const last = beats.at(-1);
-  const hp = last?.hp[0] ?? 0;
-  const current = currentPlan(review);
-  // The round and both HP values head the call (UX-10): on a short landscape screen the stage above has scrolled away.
-  return <div className="qr-call" role="group" aria-labelledby="qr-call-title">
-    <dl className="qr-call-score" aria-label="Where the bout stands"><div><dt>Round</dt><dd>{last?.round ?? 1}</dd></div><div><dt>{names[0]}</dt><dd>{hp} HP</dd></div><div><dt>{names[1]}</dt><dd>{last?.hp[1] ?? 0} HP</dd></div></dl>
-    <p id="qr-call-title"><b>Call {Math.min(review.calls.length, COACHING.calls)} of {COACHING.calls}.</b> {reviewDamage(review)} damage dealt. Current plan: {planById(current).name}.</p>
-    <div className="qr-call-plans">
-      <button type="button" ref={currentRef} className="qr-plan is-current" onClick={() => onCall(current)}><b>Keep current plan</b><span>{planById(current).call}</span></button>
-      {PLANS.filter((plan) => plan.id !== current).map((plan) => <button key={plan.id} type="button" className="qr-plan" onClick={() => onCall(plan.id)}>
-        <b>{plan.name}</b><span>{plan.call}</span>
-      </button>)}
-    </div>
-    <p className="qr-call-takeover"><button type="button" className="button ghost" onClick={onTakeOver}>Take over</button> <span>Fight the rest yourself on the mat. Your score then counts as played by hand, and the coaching stops.</span></p>
-  </div>;
-}
-
 /** Under the panel after an attempt: the score, the week's best, the calls and what it paid. */
 function ReviewReport({ report, week }: { report: Report; week: string }) {
   return <section className="qr-verdict" aria-label="Review report">
@@ -369,20 +332,4 @@ function ReviewPay({ label, pay }: { label: string; pay: Payroll | null }) {
       <details className="qr-details" onToggle={(event) => setDetailsOpen(event.currentTarget.open)}><summary>How it adds up</summary>{detailsOpen && <PayrollReceipt payroll={pay} startDelay={0} />}</details></>
       : <p>{pay ? refusalWords(pay.reason).text : "No match pay was filed."}</p>}
   </div>;
-}
-
-/**
- * Under a finished attempt's result: the damage, the week's best, and any milestones it reached. The bout was filed when
- * it ended (`filed`, app/today/quarterly-filing.ts); a match filed before that filing existed is filed here, once.
- */
-export function QuarterlyVerdict({ week, damage, fighterId, resultId, attemptId, rounds, matchPayroll, bossRevision, filed }: { week: string; damage: number; fighterId: string; resultId: string; attemptId?: string; rounds: number; matchPayroll: Payroll | null; bossRevision?: number | null; filed?: FiledMatch | null }) {
-  const { improved, previous, best, payroll } = weeklyFiling(filed, { week, damage, fighterId, resultId, bossRevision });
-  useEffect(() => {
-    if (attemptId && !careerStore.get().unsaved) closeCoachedAttempt(week, attemptId, savedReport(attemptId, damage, rounds, matchPayroll, payroll));
-  }, [week, attemptId, damage, rounds, matchPayroll, payroll]);
-  return <VerdictPanel label={REVIEW.title} eyebrow={REVIEW.title} onward={<LeadOn label="Back to the review" onPress={() => navigate({ page: "review" })} />}>
-    <p><b>{damage} damage</b> to the {REVIEW.bossTitle}. {improved ? (previous ? `A new best this week (up from ${previous}).` : "Your first score this week.") : `Your best this week is still ${best}.`}</p>
-    <RewardGap week={week} best={best} paid={Boolean(payroll?.eligible)} milestones={reviewMilestones(bossRevision ?? null)} />
-    <FoldPay id="quarterly-milestone" label="Quarterly Review milestone" payroll={payroll}>{payroll?.eligible ? <PayrollReceipt payroll={payroll} startDelay={200} /> : null}</FoldPay>
-  </VerdictPanel>;
 }

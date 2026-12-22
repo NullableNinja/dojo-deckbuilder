@@ -59,8 +59,9 @@ test("key testimony opens in order without requiring side arcs", () => {
 });
 
 test("a previously started testimony can still be resumed or replayed", () => {
-  const actTwo = STORY.campaigns.filter((campaign) => campaign.act === "II" && campaign.path === "key");
-  const arc = arcOf(actTwo.at(-1).id);
+  // The last key testimony that still has Classic chapters (Act II's key line is all one-chapter cases now).
+  const classicKeyArcs = STORY.campaigns.filter((campaign) => campaign.path === "key").map((campaign) => arcOf(campaign.id));
+  const arc = classicKeyArcs.filter((entry) => entry?.chapters.length > 1).at(-1);
   const chapterId = arc.chapters[0];
   const empty = emptySaga(PKG);
   const open = (saga) => sagaSpine(PKG, saga).find((entry) => entry.id === arc.id);

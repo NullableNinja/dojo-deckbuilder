@@ -173,7 +173,7 @@ export function statusLabels(seat: EngineSeat, game?: EngineGame, limit = 6): st
     return duration ? `${label} · ${duration}` : label;
   });
   // Status effects read as ordinary status chips: Second Printing statuses arrive by the ids of the retired v1.7
-  // draft, with their own names (Crumpled, Laminate) and no round counter.
+  // draft, with their own names (Crumpled, Laminate) and no round count.
   for (const entry of seat.arena?.effects ?? []) {
     const rule = ARENA_EFFECTS.find((effect) => effect.id === entry.id);
     labels.push(`${entry.name ?? rule?.name ?? entry.id}${entry.stacks > 1 ? ` ×${entry.stacks}` : ""}${entry.turns !== null ? ` · ${entry.turns} ${rule?.durationUnit === "ownTurns" ? "turn" : "rd"}` : ""}`);
@@ -240,7 +240,7 @@ export function incomingAttack(game: EngineGame, human: number): EngineCard | nu
 
 const CHOICE_TITLE: Record<string, string> = {
   escalation: "Escalated to HR", defense: "Defend or take the hit", reaction: "Play a Reaction?", "denied-attack": "DENIED: pay or cancel", "status-reward": "Choose your payout", "card-boxed": "Card returned to the box", reversal: "Reversal window", "attack-zone": "Declare the zone",
-  "card-movement": "Choose a card", "cycle-discard-draw": "Discard to draw?", "deck-look": "Choose from the revealed cards",
+  "card-movement": "Choose a card", "cycle-discard-draw": "Discard to draw?", "field-prep": "Field Prep: redraw a card?", "deck-look": "Choose from the revealed cards",
   "discard-or-destroy": "Discard or destroy", "equipment-toggle": "Choose Equipment", "hit-choice": "Choose the hit effect",
   "incoming-attack-choice": "Answer the incoming Attack", "zone-choice": "Choose a zone", structured: "Resolve the printed effect",
   "sp-declare-use": "Use an item as you attack?", "combo-window": "Use a Combo?", "sp-costed-purchase": "Pay for the purchase",
@@ -278,7 +278,7 @@ export function choicePrompt(game: EngineGame, pending: EnginePending, human: nu
   if (pending.kind === "defense") return `${attacker ?? "Your opponent"} attacks ${pending.zone ? `${pending.zone} ` : ""}with ${incoming?.name ?? "an Attack"}. Play a Defense that covers that zone, or take the hit.`;
   if (pending.kind === "reaction" && pending.window === "after-block") return "You blocked it. You may play a Reaction that works after a Block, or pass.";
   if (pending.kind === "reaction") return `${attacker ?? "Your opponent"} declared ${incoming?.name ?? "an Attack"}. You may play a Reaction before choosing a Defense.`;
-  if (pending.kind === "reversal") return "You blocked it. Counter with a Reversal Attack, or let the moment pass.";
+  if (pending.kind === "reversal") return "You blocked it. Strike back with a Reversal Attack, or let the moment pass.";
   if (pending.kind === "attack-zone") return "This Attack can go High, Mid or Low. Choose where it lands.";
   if (pending.kind === "zone-choice") return "Choose a zone for this effect.";
   if (typeof pending.prompt === "string") return pending.prompt;
@@ -425,11 +425,13 @@ type MatPreviews = {
 type Part = { label: string; value: number };
 const partsText = (parts: Part[] = []) => parts.map((part) => `${part.label} ${part.value > 0 ? "+" : ""}${part.value}`).join(" · ");
 
-function breakdownText(strike: { attackParts?: Part[]; blockParts?: Part[]; prevented?: number }) {
+function breakdownText(strike: { attackParts?: Part[]; blockParts?: Part[]; prevented?: number; lastStand?: number }) {
   const attack = partsText(strike.attackParts);
   const block = partsText(strike.blockParts);
   const prevented = strike.prevented ? ` · prevents ${strike.prevented}` : "";
-  return `${attack || "no Attack"} vs ${block || "no Defense"}${prevented}`;
+  // Last Stand's saved damage is its own line, never counted as damage the Defense prevented.
+  const lastStand = strike.lastStand ? ` · Last Stand saves ${strike.lastStand}` : "";
+  return `${attack || "no Attack"} vs ${block || "no Defense"}${prevented}${lastStand}`;
 }
 
 function attackLine(preview: any): PreviewLine {

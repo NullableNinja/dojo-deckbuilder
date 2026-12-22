@@ -9,7 +9,7 @@ import { autoStyles } from "../mat/auto-styles";
 import { careerStore } from "../career/career";
 import { useModalDialog } from "../ui/modal-dialog";
 import { CampaignControlStatus } from "../ui/campaign-control-status.tsx";
-import { AUTO_CONTINUE, logStopLabel, nextOrderCheckpoint, STOP_WORDS, type OrderLogEntry, type OrdersView, type StandingOrders, type StopReason } from "./ladder-orders";
+import { askStopKind, AUTO_CONTINUE, logStopLabel, nextOrderCheckpoint, STOP_WORDS, type OrderLogEntry, type OrdersView, type StandingOrders, type StopReason } from "./ladder-orders";
 import { chainTally } from "../mat/auto-continue";
 import { FLOORS, type FieldRun } from "./ladder-run";
 import { TimesheetGauge } from "../career/timesheet-meter";
@@ -66,10 +66,7 @@ export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, o
       <fieldset className="orders-row">
         <legend>Stop and hand it back when</legend>
         <ul className="orders-always">{AUTO_CONTINUE.fixedStops.map((line) => <li key={line}>{line} <small>(always)</small></li>)}</ul>
-        <div className="orders-options">{AUTO_CONTINUE.stops.map((row) => <label key={row.id} className="orders-option">
-          <input type="checkbox" checked={Boolean(draft.stops[row.id])} onChange={(event) => toggle(row.id, event.target.checked)} />
-          <span>{row.label}{row.id === "hp-line" ? ` (${Math.round(AUTO_CONTINUE.hpLine * 100)}%)` : ""}</span>
-        </label>)}</div>
+        <div className="orders-options">{AUTO_CONTINUE.stops.map((row) => <StopToggle key={row.id} row={row} on={Boolean(draft.stops[row.id])} onToggle={(on) => toggle(row.id, on)} />)}</div>
       </fieldset>
       <fieldset className="orders-row">
         <legend>While it plays</legend>
@@ -94,6 +91,19 @@ export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, o
   </dialog>;
 }
 
+/**
+ * One optional handoff in the sheet: a checkbox, or for a "Your call" stop (a row with `askAt`, "Ask me on boons") a
+ * switch, drawn as a track whose knob shows On or Off, so a player who wants pure Auto sees at a glance that it is off.
+ */
+function StopToggle({ row, on, onToggle }: { row: (typeof AUTO_CONTINUE.stops)[number]; on: boolean; onToggle: (on: boolean) => void }) {
+  const isSwitch = row.askAt !== undefined;
+  return <label className={`orders-option${isSwitch ? " orders-option--switch" : ""}`}>
+    <input type="checkbox" role={isSwitch ? "switch" : undefined} checked={on} onChange={(event) => onToggle(event.target.checked)} />
+    <span>{row.label}{row.id === "hp-line" ? ` (${Math.round(AUTO_CONTINUE.hpLine * 100)}%)` : ""}</span>
+    {isSwitch && <><span className="sr-only">{on ? "On" : "Off"}</span><span className="orders-switch-track" aria-hidden="true"><i /></span></>}
+  </label>;
+}
+
 /** One line of the log: the stop number, what was done, and a bout's Merit. */
 function LogLine({ entry }: { entry: OrderLogEntry }) {
   const pay = entry.kind !== "fight" ? null : entry.unpaid ? "unpaid" : entry.merit === null || entry.merit === undefined ? null : `+${entry.merit} Merit`;
@@ -111,23 +121,31 @@ export function OrdersLog({ entries, limit = 8, label = "Auto-continue log" }: {
 /** What is said to a screen reader as each step lands (polite: it never interrupts). */
 export const liveLine = (entry: OrderLogEntry | undefined) => entry ? `${logStopLabel(entry)}: ${entry.text}${entry.kind === "fight" && entry.unpaid ? " Unpaid." : entry.kind === "fight" && typeof entry.merit === "number" ? ` ${entry.merit} Merit.` : ""}` : "";
 
-/** Stop reasons that wait for a choice made by hand (auto-continue picks up again once it is made): no Auto-continue button. */
+/**
+ * Stop reasons that wait for a choice made by hand (auto-continue picks up again once it is made): no Auto-continue
+ * button. A "Your call" stop is one: pressing Auto-continue never passes it (engine/ladder/orders.mjs decide).
+ */
 const ASKS: ReadonlySet<StopReason> = new Set<StopReason>(["run-over", "new-ground", "timesheet-full", "ask", "fork"]);
+const waitsForHand = (reason: StopReason) => ASKS.has(reason) || askStopKind(reason) !== null;
 
 /**
  * Why the chain stopped, with what to do next. Its heading takes focus when it appears (Stop moves focus here).
- * `children`: the choice itself, when the card can hold it (the route cards at a fork).
+ * `children`: the choice itself, when the card can hold it (the route cards at a fork, a boon's offers at "Ask me on
+ * boons").
  */
 export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, children }: {
   reason: StopReason; headingRef: RefObject<HTMLHeadingElement | null>; onResume: () => void; onUnpaid: () => void; onDismiss: () => void; children?: ReactNode;
 }) {
   const words = STOP_WORDS[reason] ?? STOP_WORDS.you;
-  const canResume = !ASKS.has(reason);
+  const canResume = !waitsForHand(reason);
+  const yourCall = askStopKind(reason) !== null;
   return <section className={`chain-stop is-${reason}`} aria-labelledby="chain-stop-title">
     <span className="chain-stop__stamp" aria-hidden="true">Handed back</span>
     <h2 id="chain-stop-title" ref={headingRef} tabIndex={-1}>{words.title}</h2>
+    {/* A "Your call" stop's pick sits right under the heading that takes focus, in thumb reach; other choices follow the words. */}
+    {children && yourCall && <div className="chain-stop__choice chain-stop__choice--first">{children}</div>}
     <CampaignControlStatus owner="player" next={words.text} />
-    {children && <div className="chain-stop__choice">{children}</div>}
+    {children && !yourCall && <div className="chain-stop__choice">{children}</div>}
     <div className="chain-stop__actions">
       {reason === "timesheet-full" && <button type="button" className="button primary" onClick={onUnpaid}>Keep going unpaid</button>}
       {canResume && <button type="button" className="button primary" onClick={onResume}>Auto-continue</button>}
@@ -140,10 +158,10 @@ export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, ch
 export function runMeritLine(run: FieldRun) {
   const tally = chainTally(run);
   const autoBouts = run.bouts.filter((bout) => bout.auto);
-  // A reel watched to its end counts all its Merit toward the level; a bout on Brief counts a share (the Timesheet's rate).
+  // A reel watched to its end counts toward the level by its time on screen; a bout on Brief by the Timesheet's rate.
   const allWatched = autoBouts.length > 0 && autoBouts.every((bout) => bout.watched);
   const unpaid = tally.unpaid ? ` ${tally.unpaid} bout${tally.unpaid === 1 ? "" : "s"} played unpaid.` : "";
-  return `+${tally.merit.toLocaleString("en-US")} Merit this run${allWatched ? ", all toward your level" : ""}.${unpaid}`;
+  return `+${tally.merit.toLocaleString("en-US")} Merit this run.${allWatched ? " Level progress follows your time." : ""}${unpaid}`;
 }
 
 /** The orders' part of the Run Report: what auto-continue played, the run's Merit as one total, and every line. */

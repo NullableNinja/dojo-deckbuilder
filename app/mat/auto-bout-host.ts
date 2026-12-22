@@ -12,7 +12,9 @@ import type { FiledMatch } from "../result/match-filing.ts";
 /** The one ledger shape (engine/bout/control.mjs controlSummary): who played the owner's seat, and how it was watched. */
 export type ControlSummary = { turns: number; autoTurns: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number> };
 /** How a precomputed tape was watched in a reel: its fastest speed and the share of beats skipped past. */
-export type WatchRecord = { speed?: number; skippedShare?: number };
+/** How a reel was watched: `speedRuns`, [speed, beats] in the order watched (or one `speed`), the share skipped, and the
+ * seconds the reel played on screen (kept for measurement; Story's level credit goes by speed, earnRules.autoPlay). */
+export type WatchRecord = { speed?: number; speedRuns?: [number, number][]; skippedShare?: number; watchedSeconds?: number };
 /** A recorded bout (engine/bout/tape.mjs): where it started and one record per decision. */
 export type Tape = { start: { events: number; hp: number[]; decisions: number }; records: { seat: number; auto: boolean; eventsAfter: number; hp: number[] }[] };
 

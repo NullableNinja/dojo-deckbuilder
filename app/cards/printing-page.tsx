@@ -14,13 +14,14 @@ import { CatalogFilters, STARTER_FILTER, activeFilters, clearFilters } from "./l
 import { OwnershipMark, ownershipClass, ownershipLabel } from "../collection/ownership-mark";
 import { CARD_PRINTS, pickCardPrint, printOf, useCardLook, type CardPrint } from "./card-style";
 import { navigate, replaceRoute } from "../shell/routing";
+import { ModeButton } from "../play/mode-link";
 import { PriceExplainer, WearGlyph } from "../mat/durability-parts";
 import { dossierEntry, usePrograms, type ProofCard } from "./card-dossier";
 import { PROGRAM_REVISION, PROGRAM_SOURCE, programEntry } from "./program-entry";
 import { useRefinedCards, goldStarStatus, type RefinedCards } from "./use-refined-cards";
 import { useWorkshop } from "../forge/workshop-store";
 import "./printing-page.css";
-import { Term } from "../ui/term";
+import { TermChips } from "../ui/term";
 import { CatalogLayoutChoices, CatalogListRow, useCatalogLayout, type Layout } from "./catalog-list";
 
 /** The Dojo Binder, shared with the First Printing tab; Second Printing cards are saved under `SP:<id>`. */
@@ -107,7 +108,7 @@ function GoldStarLine({ card, owned, refined }: { card: ProofCard; owned: boolea
   const { option, stat } = status.entry;
   if (status.kind === "refined") return <div className="dossier-gold-star" role="note"><span aria-hidden="true">★</span><p><b>Improved with a Gold Star.</b> Your copies play at {option.stat} {stat + option.amount} (printed {stat}) in your own matches against the computer.</p></div>;
   return <div className="dossier-gold-star"><span aria-hidden="true">★</span><p><b>You can improve this card.</b> One Gold Star makes your copies {option.stat} {stat} → {stat + option.amount}, for good.</p>
-    <button type="button" className="button" onClick={() => navigate({ page: "forge", screen: "improve", cardId: card.catalogId })}>Improve in the Forge<span className="sr-only">: {card.name}</span></button></div>;
+    <ModeButton route={{ page: "forge", screen: "improve", cardId: card.catalogId }} className="button">Improve in the Forge<span className="sr-only">: {card.name}</span></ModeButton></div>;
 }
 /** Where these cards play today. */
 const WHERE_IT_PLAYS = "Matches deal every card that runs; collecting them earns stamps, styles and foils.";
@@ -127,7 +128,8 @@ function CatalogHead({ cards, running, collected, embedded }: CatalogHeadProps) 
       {collected !== null && <p>Starter-deck cards count as collected. A series page counts only the cards you collect from its packs.</p>}
       <p><b>Power</b> is attack strength. <b>Focus</b> is the resource a card provides when spent. <b>Cost</b> is the Focus needed to buy it. <b>Zone</b> is where the attack lands or the defense blocks.</p>
       <p>{running && `${cards.filter((card) => running.has(card.catalogId)).length} are playable. `}{finished} have finished illustrations. Preview cards are marked separately. {WHERE_IT_PLAYS}</p>
-      <p><WearGlyph />Weapons and Armor print two prices: the coin is the normal price, for an item that lasts the whole match; the small <b>Wear</b> tag is the cheaper price it costs with the <Term id="durability">Durability</Term> house rule, when it can break. Open a card to see both explained.</p>
+      <p><WearGlyph />Weapons and Armor print two prices: the coin is the normal price, for an item that lasts the whole match; the small <b>Wear</b> tag is the cheaper price it costs with the Durability house rule, when it can break. Open a card to see both explained.</p>
+      <TermChips ids={["durability"]} />
     </details>}
   </header>;
 }

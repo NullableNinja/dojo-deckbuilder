@@ -2,7 +2,7 @@
 // the run's kit and the stage, where the stop's choice, a bout's reel and report, auto-continue and the Run Report
 // take turns. While auto-continue runs the board stays live on screen and the stage becomes its split pane and control
 // bar (ladder-chain-split.tsx). What an auto-battle files is app/ladder/ladder-auto-battle.ts.
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { careerStore, type Payroll } from "../career/career";
 import type { AutoContinue } from "../mat/use-auto-continue";
 import { saveKey } from "../platform/save-manifest.ts";
@@ -21,6 +21,7 @@ import { FloorMap } from "./ladder-floor-map";
 import type { Report } from "./ladder-reports";
 import { LadderObjectiveAwards } from "./ladder-objective-preview";
 import { StopPanel, type BoutControls } from "./ladder-stop-panel";
+import { FieldOffers, isOfferKind, offersHandedBack } from "./field-offers";
 import { BoutReel } from "./ladder-reel-slot";
 import { ChainSplit } from "./ladder-chain-split";
 import { floorCopy } from "./ladder-floor-copy";
@@ -94,6 +95,41 @@ function useStageFocus(run: FieldRun, chainRunning: boolean, report: Report | nu
   return stageRef;
 }
 
+/**
+ * A "Your call" stop's offers sit in the stop card under its heading; when the card opens, it scrolls to the top of the
+ * screen (clear of the shell's bar: the root's scroll-padding), so the whole pick is in view without a scroll. Instant,
+ * never smooth, so reduced motion has nothing to remove.
+ */
+function useYourCallInView(open: boolean, heading: RefObject<HTMLHeadingElement | null>, at: string) {
+  useEffect(() => {
+    if (!open) return;
+    // After the frame that lays the card out (the chain's split pane gives way to it in this same commit). The heading
+    // takes its focus here, unscrolled, so the stop card's own focus a moment later finds it focused and moves nothing.
+    const frame = window.requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.closest(".chain-stop")?.scrollIntoView({ block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [open, at]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/**
+ * The card auto-continue hands the run back with, holding the choice itself when it can: the route cards at a fork, or
+ * the offers at a "Your call" stop (right under its heading, in view as it opens).
+ */
+function HandBackCard({ run, chain, compact, save }: { run: FieldRun; chain: AutoContinue; compact: boolean; save: (next: FieldRun) => void }) {
+  const stop = currentStop(run);
+  const fork = chain.stop === "fork" && stop?.kind === "fork" ? forkFor(run) : null;
+  const offersAsked = offersHandedBack(chain.stop, stop?.kind);
+  useYourCallInView(offersAsked, chain.stopHeading, `${run.id}:${run.stop}`);
+  return <StopCard reason={chain.stop!} headingRef={chain.stopHeading} onResume={chain.resume} onUnpaid={chain.keepGoingUnpaid} onDismiss={chain.dismiss}>
+    {fork ? <RouteCards lanes={fork.lanes} label="Pick the route yourself"
+      resources={{ hp: run.hp, maxHp: run.maxHp, pettyCash: pettyCash(run) }}
+      onChoose={(lane) => save(directLadderChoice(run, chooseLane(run, lane as "a" | "b")))} />
+      : offersAsked && isOfferKind(stop?.kind) ? <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} fanned={compact} titled={false} onSave={save} /> : null}
+  </StopCard>;
+}
+
 /** A finished run files its commendation once, whether it ended here or on the mat. */
 function useCommendation(run: FieldRun, best: FieldBest, save: (next: FieldRun | null) => void) {
   const [commendation, setCommendation] = useState<Payroll | null>(null);
@@ -106,7 +142,10 @@ function useCommendation(run: FieldRun, best: FieldBest, save: (next: FieldRun |
     const firstPassWithFighter = passed && best.byFighter[run.fighterId]?.passed === 1;
     const share = (count: (bout: FieldRun["bouts"][number]) => boolean) => (run.bouts.length ? run.bouts.filter(count).length / run.bouts.length : 0);
     const [foughtShare, watchedShare] = [share((bout) => !bout.auto), share((bout) => Boolean(bout.auto && bout.watched))];
-    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun({ runId: run.id, floorsCleared: floorsCleared(run), passed, firstPassWithFighter, foughtShare, watchedShare, timesheetSource: run.orders ? "auto-continue" : "ladder-auto" }) : null);
+    // The watched bouts' share of their reels' 1x length, on average: the commendation counts their part by it.
+    const watched = run.bouts.filter((bout) => bout.auto && bout.watched);
+    const watchedPace = watched.length ? watched.reduce((sum, bout) => sum + (bout.pace ?? 1), 0) / watched.length : 1;
+    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun({ runId: run.id, floorsCleared: floorsCleared(run), passed, firstPassWithFighter, foughtShare, watchedShare, watchedPace, timesheetSource: run.orders ? "auto-continue" : "ladder-auto" }) : null);
     save({ ...run, commended: true });
   }, [run.id, run.status]); // eslint-disable-line react-hooks/exhaustive-deps
   return [commendation, setCommendation] as const;
@@ -131,14 +170,13 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     ? () => { setCommendation(null); chain.runItBack(freshRun(run.fighterId)); }
     : null;
   const fightYourself = () => fightBoutByHand(run, TABLE(run));
-  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelBeat, reelStamp, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
+  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelPlayed, reelBeat, reelStamp, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
   // The result UI can load while the player is already watching the bout.
   const watchingBout = reel !== null;
   useEffect(() => {
     if (watchingBout) loadReports().catch((error) => softFailure("ladder-report-preload", error));
   }, [watchingBout]);
 
-  const fork = stop?.kind === "fork" ? forkFor(run) : null;
   const grudgeKey = `${run.id}:${run.stop}`;
   const controls: BoutControls = {
     chain, after, battling, autoError, watch, boutHeading,
@@ -156,14 +194,10 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {chain.running && <ChainSplit run={run} chain={chain} />}
       {/* While a Watch reel plays its bout, the bout's line waits for the reel to finish (no spoiler). */}
       <p className="sr-only" aria-live="polite">{chain.running && !chain.reel ? liveLine(run.orderLog?.at(-1)) : ""}</p>
-      {halted && <StopCard reason={chain.stop!} headingRef={chain.stopHeading} onResume={chain.resume} onUnpaid={chain.keepGoingUnpaid} onDismiss={chain.dismiss}>
-        {chain.stop === "fork" && fork ? <RouteCards lanes={fork.lanes} label="Pick the route yourself"
-          resources={{ hp: run.hp, maxHp: run.maxHp, pettyCash: pettyCash(run) }}
-          onChoose={(lane) => save(directLadderChoice(run, chooseLane(run, lane as "a" | "b")))} /> : null}
-      </StopCard>}
+      {halted && <HandBackCard run={run} chain={chain} compact={compact} save={save} />}
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
-      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} />}
+      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onWatched={reelPlayed} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} />}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
       {!reel && !chain.running && <LadderObjectiveAwards run={run} />}
       <Suspense fallback={<p className="mat-loading paper-stack" role="status">Opening the report…</p>}>

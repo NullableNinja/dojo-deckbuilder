@@ -23,7 +23,7 @@ test("a page's one action is pinned on sideways phones as well as upright ones, 
   assert.match(read("app/learn/fundamentals.css"), new RegExp(`@media \\(max-width: 760px\\), ${sideways} \\{\\s*\\.exhibit-action\\.pf-pinned-cta \\{ padding`));
   const daily = read("app/today/daily-bout.css");
   const bar = daily.slice(daily.indexOf(`@media ${SIDEWAYS} {\n    .daily-hero-fight`));
-  assert.match(bar, /\.daily-hero-fight\.pf-pinned-cta \{[^}]*background: var\(--pf-surface\);/);
+  assert.match(bar, /\.daily-hero-fight\.pf-pinned-cta \{[^}]*--pf-pinned-bar: var\(--pf-surface\);/, "its paper bar, named in the shell's token so the shell layer does not paint over it");
   assert.match(bar, /\.daily-hero-fight :is\(\.daily-bout-status, \.daily-stake\) \{ position: absolute;/);
   assert.match(bar, /\.daily-hero-fight \.bout-fight \{ min-height: 44px; font-size: 18px; white-space: nowrap; \}/);
 });

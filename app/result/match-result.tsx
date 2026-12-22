@@ -38,10 +38,11 @@ import { CardPicture } from "../mat/mat-parts";
 import { sessionCard, type CardNameSource } from "../mat/session-card-name.ts";
 import { caseNumber, resultView, withClaimedPrimary, type ResultStamp, type ResultTile } from "./result-view-model.ts";
 import { navigate } from "../shell/routing";
+import { ModeButton } from "../play/mode-link";
 import { senseiReview } from "../learn/sensei-review.ts";
 import { SenseiReviewPanel } from "../learn/sensei-review-ui";
 import { fighterIllustrationUrl } from "../cards/card-art";
-import { Term, TermScope } from "../ui/term";
+import { Term, TermChips, TermScope } from "../ui/term";
 import { LAYER, TopLayer } from "../shell/top-layer";
 import { receiptLines, type ReceiptLine } from "./receipt-lines.ts";
 import { isPractice } from "./redo.ts";
@@ -182,7 +183,6 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
     else if (id === "setup") onExit();
     else if (id === "first-pack") firstPack.open();
     else if (id === "fundamentals") navigate({ page: "fundamentals" });
-    else if (id === "cards") navigate({ page: "cards" });
     else if (id === "return" && view.primary.id === "return") window.location.hash = returnTo ? returnTo.hash : view.primary.hash;
   };
   const tile = (which: ResultTile, from: HTMLElement) => {
@@ -261,7 +261,9 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
           <footer className="mr-dock">
             {practiceReplay
               ? <button type="button" className="mr-btn mr-btn-secondary" onClick={() => navigate({ page: "replay", code: practiceReplay.code })}>Back to move {practiceReplay.move}</button>
-              : actions.secondary && <button type="button" className="mr-btn mr-btn-secondary" onClick={() => press(actions.secondary!.id)}>{actionLabel(actions.secondary)}</button>}
+              : actions.secondary?.id === "cards"
+                ? <ModeButton route={{ page: "cards" }} className="mr-btn mr-btn-secondary" lockedClassName="mr-locked">{actionLabel(actions.secondary)}</ModeButton>
+                : actions.secondary && <button type="button" className="mr-btn mr-btn-secondary" onClick={() => press(actions.secondary!.id)}>{actionLabel(actions.secondary)}</button>}
             <button type="button" className="mr-btn mr-btn-primary" onClick={() => press(actions.primary.id)}>{actionLabel(actions.primary)}{actions.primary.id !== "rematch" && <span aria-hidden="true"> →</span>}</button>
           </footer>
         </TermScope>
@@ -271,7 +273,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
     {firstPack.ceremony}
     {sheet === "pay" && <ResultSheet kind="pay" eyebrow="Department payroll · Form PF-1" title={view.receipt === "orientation" ? "Certificate of Orientation" : "How it adds up"} onClose={close}>
       {view.receipt === "orientation" ? <>
-        <p className="mr-sheet-lede">Orientation Day pays a one-time welcome bonus. From your first real match on, every match pays <Term id="merit">Merit</Term> and tickets.</p>
+        <p className="mr-sheet-lede">Orientation Day pays a one-time welcome bonus. From your first real match on, every match pays Merit and tickets.</p><TermChips ids={["merit"]} />
         <PayrollReceipt payroll={payroll(filed, kind)} motion={motion} startDelay={still ? 0 : 200} ceremony={false} />
       </> : <PayrollSlip session={session} filed={filed} motion={motion} startDelay={still ? 0 : 200} ceremony={false} />}
       {extras.map((extra) => <section key={extra.id} className="mr-sheet-extra" aria-label={extra.label}><h3>{extra.label}</h3><PayrollReceipt payroll={extra.payroll} motion={motion} startDelay={0} ceremony={false} /></section>)}
@@ -357,9 +359,9 @@ function Receipt({ kind, payroll: pay, includes = [], onOpen }: { kind: string; 
     <ClearanceEarned className="mr-receipt-note" points={levelMeritOf(pay)} />
     {chips.length > 0 && <p className="mr-receipt-chips">{chips.map((chip) => <span key={chip}>{chip}</span>)}</p>}
     <LevelLine pay={pay} />
-    {(pay.meritOnly ?? 0) > 0 && <p className="mr-receipt-note">{pay.meritOnly} of it is <Term id="merit-only">Merit only</Term>.</p>}
+    {(pay.meritOnly ?? 0) > 0 && <p className="mr-receipt-note"><Term id="merit-only">{pay.meritOnly} of it is Merit only.</Term></p>}
     {includes.length > 0 && <p className="mr-receipt-note">Includes the {includes.join(" and the ")}.</p>}
-    {timesheet && <p className="mr-receipt-note"><Term id="timesheet">Timesheet</Term>: {timesheetUsageWords(timesheet.used ?? 0, timesheet.allowance ?? 0)}{timesheet.carried ? ` · ${timesheet.carried} banked` : ""}.</p>}
+    {timesheet && <p className="mr-receipt-note"><Term id="timesheet">Timesheet: {timesheetUsageWords(timesheet.used ?? 0, timesheet.allowance ?? 0)}{timesheet.carried ? ` · ${timesheet.carried} banked` : ""}.</Term></p>}
     {more("How it adds up")}
   </section>;
 }
@@ -389,7 +391,7 @@ function RedoIcon() {
 function LevelLine({ pay }: { pay: Payroll }) {
   const state = careerStore.get().state;
   if (!state) return null;
-  if (pay.levelAfter > pay.levelBefore) return <p className="mr-promoted"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" /></svg>Promoted: <Term id="clearance-level">Clearance Level</Term> {pay.levelAfter}</p>;
+  if (pay.levelAfter > pay.levelBefore) return <p className="mr-promoted"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" /></svg>Promoted: <Term id="clearance-level">Clearance Level {pay.levelAfter}</Term></p>;
   const progress = economy.progressOf(state);
   if (progress.next === null || !progress.span) return null;
   const gained = levelMeritOf(pay);
@@ -400,8 +402,8 @@ function LevelLine({ pay }: { pay: Payroll }) {
   const milestone = progress.maxed ? undefined : progress.quarters.find((mark) => !mark.claimed);
   const next = milestone ? { at: milestone.quarter, words: milestone.rewards.map(rewardLabel).join(", ") } : { at: 100, words: clearanceGoalLabel(progress) };
   return <div className="mr-meter">
-    <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level</Term> {progress.level}</b><span>{now.toLocaleString()} / {progress.next.toLocaleString()}</span></p>
-    <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} points to {clearanceGoalLabel(progress)}.</p>
+    <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level {progress.level}</Term></b><span>{(now - progress.floor).toLocaleString()} / {progress.span.toLocaleString()}</span></p>
+    <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} Merit to {clearanceGoalLabel(progress)}.</p>
     <span className="mr-meter-track">
       {gained > 0 && <span className="mr-meter-gain-tag" style={{ left: `${Math.min(Math.max(after, 8), 92)}%` }} aria-hidden="true">+{gained.toLocaleString()}</span>}
       <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}${gained > 0 ? `, ${gained.toLocaleString()} points from this match` : ""}`}>

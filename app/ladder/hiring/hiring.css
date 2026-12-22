@@ -15,7 +15,7 @@
 .temp-offer > li { display: grid; grid-template-rows: 1fr auto; }
 .temp-offer li > button { height: auto; justify-items: start; text-align: left; border-top: 4px solid var(--pf-ink-soft); }
 .temp-resumes li > button > .pf-face { width: 100%; }
-.temp-resumes li > button:hover, .temp-offer li > button:hover { transform: translateY(-3px); }
+@media (hover: hover) { .temp-resumes li > button:hover, .temp-offer li > button:hover { transform: translateY(-3px); } }
 .temp-resumes li > button.is-chosen, .temp-offer li > button.is-chosen { border: 2px solid var(--pf-action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-action) 22%, transparent), var(--pf-shadow-paper); transform: translateY(-3px); }
 .temp-resumes li > button:focus-visible, .temp-offer li > button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .temp-resume-name { font: 800 13px/1.3 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
@@ -76,7 +76,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .temp-resumes li > button, .temp-offer li > button { transition: none; }
-  .temp-resumes li > button:hover, .temp-offer li > button:hover, .temp-resumes li > button.is-chosen, .temp-offer li > button.is-chosen { transform: none; }
+  .temp-resumes li > button.is-chosen, .temp-offer li > button.is-chosen { transform: none; }
+  @media (hover: hover) { .temp-resumes li > button:hover, .temp-offer li > button:hover { transform: none; } }
   .temp-stamp { transform: none; }
   .temp-deck summary::before { transition: none; }
   .temp-resumes { scroll-snap-type: none; }

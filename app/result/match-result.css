@@ -94,7 +94,9 @@
   .mr-receipt-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-right: 64px; }
   /* A row with a term (Orientation's "+100 Merit") sits over the Clearance Level term: each term's tap area is 44px
      tall, so the row keeps 24px clear below it and the two areas never overlap (new-player pass, row 15). */
-  .mr-receipt-row:has(.term-word) { margin-block-end: 24px; }
+  .mr-receipt-row:has(.term-info) { margin-block-end: 24px; }
+  /* A note's ⓘ (24px on a shorter line) keeps its 44px pad off the control under the note. */
+  .mr-receipt-note:has(.term-info) { margin-block-end: 14px; }
   .mr-receipt-label { font: 700 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-ink-soft); }
   .mr-receipt-merit { font: 400 28px/1 var(--pf-display); font-variant-numeric: tabular-nums; color: var(--pf-ink); }
   .mr-receipt-merit small { margin-left: 3px; font-size: 16px; color: var(--pf-brass-text); }
@@ -150,6 +152,8 @@
     clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); box-shadow: inset 0 -4px 0 var(--pf-action-deep); }
   .mr-paper .mr-btn-primary:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--pf-on-action), inset 0 0 0 6px var(--pf-focus); }
   .mr-btn-secondary { flex: 1; background: transparent; color: var(--pf-ink); border: 1.5px solid var(--pf-line-strong); font: 700 15px/1.1 var(--pf-label); letter-spacing: .07em; text-transform: uppercase; }
+  /* Browse the cards before the Library opens: the line says when, and is not a button (app/play/mode-link.tsx). */
+  .mr-locked { flex: 1; min-height: 56px; place-content: center; text-align: center; }
 
   /* Sheets: a bottom sheet on a phone, a right-hand drawer on a wide screen. */
   .mr-sheet-scrim { position: fixed; inset: 0; background: var(--pf-scrim); }
@@ -240,7 +244,7 @@
     .mr-sentence { font-size: 17px; }
     .mr-dock { position: static; margin: 18px 36px 28px calc(36px + 300px + 44px); padding: 16px 0 0; background: transparent; border-top: 0; }
     .mr-btn-primary { flex: 0 1 300px; }
-    .mr-btn-secondary { flex: 0 1 200px; }
+    :is(.mr-btn-secondary, .mr-locked) { flex: 0 1 200px; }
     .mr-sheet { inset: 0 0 0 auto; width: 540px; border-top: 0; border-left: 3px solid var(--pf-brass); }
   }
   @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {

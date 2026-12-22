@@ -4,7 +4,7 @@
 // See docs/paper-fu-card-motion-plan.md. Errors are swallowed: motion must never break play.
 
 import { useLayoutEffect, useRef, type RefObject } from "react";
-import { CARD_MOTION_DURATION, cardMotionDisabled, diffCardZones, sameZones, type CardMotion, type ZoneSnapshot } from "./card-motion";
+import { CARD_MOTION_DURATION, CARD_MOTION_TAIL_MS, cardMotionDisabled, diffCardZones, sameZones, type CardMotion, type ZoneSnapshot } from "./card-motion";
 import { softFailure } from "../platform/soft-failure.ts";
 
 type LastSeen = { left: number; top: number; width: number; height: number; src: string | null };
@@ -78,7 +78,7 @@ function play(container: HTMLElement, motions: CardMotion[], lastSeen: Map<strin
   const elements = cardElements(container);
   let enterIndex = 0;
   for (const motion of motions) {
-    const duration = CARD_MOTION_DURATION[motion.motion] + 80;
+    const duration = CARD_MOTION_DURATION[motion.motion] + CARD_MOTION_TAIL_MS;
     if (ENTERING.has(motion.motion) && motion.to && VISIBLE_ZONES.has(motion.to)) {
       // The newest copy of this id is the one that just arrived.
       const list = elements.get(motion.cardId) ?? [];
