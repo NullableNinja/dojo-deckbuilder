@@ -84,7 +84,7 @@
     .quickstart-v2 .quickstart-hero-lede { margin: 8px 0 12px; }
     .quickstart-v2 .quickstart-hero-actions { align-items: center; gap: 4px 14px; }
     .quickstart-v2 .quickstart-hero-actions .button.primary { width: auto; flex: 1 1 auto; }
-    .quickstart-v2 .quickstart-hero .quickstart-briefing-link { width: auto; min-height: 44px; padding-inline: 4px; border: 0; background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
+    .quickstart-v2 .quickstart-hero .quickstart-briefing-link { width: auto; min-height: 44px; padding-inline: 12px; border: 1.5px solid currentColor; color: var(--pf-on-ink); background: transparent; box-shadow: none; text-decoration: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .quickstart-v2 .quickstart-hero { animation: none; }

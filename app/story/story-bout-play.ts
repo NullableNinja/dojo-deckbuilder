@@ -6,7 +6,7 @@
 import { computerController } from "../../engine/seat-control.mjs";
 import { AUTO_STYLES, autoStyleById, watcherSpec } from "../mat/auto-styles.ts";
 import { recordTape } from "../../engine/bout/tape.mjs";
-import { controlSummary } from "../../engine/bout/control.mjs";
+import { controlSummary, decisionSpeeds, watchedSpeedsFor } from "../../engine/bout/control.mjs";
 import { handBackSaved, takeOverAt, type ControlSummary, type Tape, type WatchRecord } from "../mat/auto-bout-host.ts";
 import { autoBoutReceipt } from "../mat/auto-bout-filing.ts";
 import { EngineSession, type Controller, type EngineGame, type SavedSession, type TableOptions } from "../mat/engine-session.ts";
@@ -59,8 +59,8 @@ const SAGA_EVENT = "saga";
 export type AutoReceipt = Omit<MatchReceipt, "day" | "at">;
 
 /**
- * How a watched bout was watched (SM2-135 meets decision 268): the fastest Ringside speed it ran at, and the share of
- * its beats skipped past. Step and 1x count as 1x.
+ * How a watched bout was watched (SM2-135 meets decision 268): the beats watched at each Ringside speed, in order, and
+ * the share of its beats skipped past. Step and 1x count as 1x.
  */
 export type { WatchRecord };
 
@@ -97,13 +97,12 @@ function handedBackTurns(session: EngineSession): number {
 }
 
 /** The ledger's split with `handTurns` turns the player's, the rest Auto's and watched as `watch` says. */
-function keepingHandTurns(split: ControlSummary, handTurns: number, { speed = 1, skippedShare = 0 }: WatchRecord): ControlSummary {
+function keepingHandTurns(split: ControlSummary, handTurns: number, watch: WatchRecord): ControlSummary {
   const turns = Math.max(split.turns, handTurns + 1);
   const autoTurns = turns - handTurns;
-  const unwatchedTurns = Math.min(autoTurns, Math.round(split.turns * Math.max(0, skippedShare)));
-  const rate = Math.floor(speed);
-  const watched = autoTurns - unwatchedTurns;
-  return { turns, autoTurns, ...(unwatchedTurns ? { unwatchedTurns } : {}), ...(rate > 1 && watched ? { watchedSpeeds: { [rate]: watched } } : {}) };
+  const unwatchedTurns = Math.min(autoTurns, Math.round(split.turns * Math.max(0, watch.skippedShare ?? 0)));
+  const watchedSpeeds = watchedSpeedsFor(autoTurns - unwatchedTurns, watch);
+  return { turns, autoTurns, ...(unwatchedTurns ? { unwatchedTurns } : {}), ...(watchedSpeeds ? { watchedSpeeds } : {}) };
 }
 
 /**
@@ -136,21 +135,21 @@ export function quickFileSagaBout(bout: BoutToPlay, table: TableOptions): BoutOu
  * proportion to the share played by hand (SM2-138). `event` is what the mat files the result under. Null once the
  * bout is over at the cut.
  */
-export function takeOverAtBeat(session: EngineSession, tape: Tape, eventIndex: number, { speed = 1, event }: { speed?: number; event?: SavedSession["setup"]["event"] } = {}): SavedSession | null {
+export function takeOverAtBeat(session: EngineSession, tape: Tape, eventIndex: number, { speed = 1, speedRuns, event }: WatchRecord & { event?: SavedSession["setup"]["event"] } = {}): SavedSession | null {
   const taken = takeOverAt(session, { tape, eventIndex, seat: 0, event });
-  const watched = watchedAtSpeed(taken.watched, tape.start.decisions, taken.decisions.length, speed);
+  const watched = watchedAtSpeed(taken.watched, tape.start.decisions, taken.decisions.length, { speed, speedRuns });
   const { watched: _cutWatch, ...rest } = taken;
   const save: SavedSession = { ...rest, ...(watched ? { watched } : {}) };
   const check = EngineSession.restore(save);
   return check && check.game.winner === null ? save : null;
 }
 
-/** The save's watch record: kept before `from`; the decisions from `from` to `cut` watched at the reel's speed. */
-function watchedAtSpeed(watched: SavedSession["watched"], from: number, cut: number, speed: number): SavedSession["watched"] {
-  const rate = Math.floor(speed);
+/** The save's watch record: kept before `from`; each decision from `from` to `cut` at the speed it was shown at. */
+function watchedAtSpeed(watched: SavedSession["watched"], from: number, cut: number, watch: WatchRecord): SavedSession["watched"] {
+  const shown = (decisionSpeeds(cut - from, watch) as number[]).map((rate, index) => [String(from + index), rate] as const).filter(([, rate]) => rate > 1);
   const speeds = {
     ...Object.fromEntries(Object.entries(watched?.speeds ?? {}).filter(([index]) => Number(index) < from)),
-    ...(rate > 1 ? Object.fromEntries(Array.from({ length: Math.max(0, cut - from) }, (_, index) => [String(from + index), rate])) : {}),
+    ...Object.fromEntries(shown),
   };
   const unwatched = (watched?.unwatched ?? []).filter((index) => index < from);
   const kept = { ...(Object.keys(speeds).length ? { speeds } : {}), ...(unwatched.length ? { unwatched } : {}) };

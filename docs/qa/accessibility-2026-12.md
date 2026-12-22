@@ -184,7 +184,7 @@ and dark. Scripted keyboard pass, plus axe with the sheet closed and open.
   - Enter picks and closes, and the chip shows the new name with focus back on it. No target is under 44px.
 - **Found on the way (not #239's):**
   - The Fundamentals folder tabs' hint was `--pf-muted` on manila at widths over 600px: 3.9:1 in light, 1.4:1 in dark. Fixed (A11Y-D19).
-  - At 390×844, the Duel's "Player 2" name field rests under the sticky Start dock, which axe counts as an obscured target. Focused by keyboard it is fully visible at 360, 390 and 412, so Focus Not Obscured passes. It does not show at 360 or 1440.
+  - Fixed (A11Y-K1): at 390×844 the Duel's "Player 2" name field rested under the sticky Start dock, which axe counted as an obscured target. The cause was a painted collar that let taps through to it; the dock now pads its collar, and every pinned dock's collar takes taps (scripts/check/pinned-docks.mjs).
 
 
 ## Sweep 10: more played states (Story mid-board, Ladder run end)
