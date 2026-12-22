@@ -1,0 +1,9 @@
+✗ result-auto-new-phone-landscape-915-dark.png: 1038453 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ result-auto-new-phone-landscape-915-light.png: 1031490 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ result-auto-veteran-phone-landscape-915-dark.png: 1088790 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ result-auto-veteran-phone-landscape-915-light.png: 1083069 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ result-loss-new-phone-landscape-915-dark.png: 1038453 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ result-loss-new-phone-landscape-915-light.png: 1031490 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ result-loss-veteran-phone-landscape-915-dark.png: 1088790 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ result-loss-veteran-phone-landscape-915-light.png: 1083069 of 1507920 pixels differ, in 1830x824 at 0,0
+56 identical, 8 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/rsl/shots/after-result-diff
