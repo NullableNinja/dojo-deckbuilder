@@ -1,0 +1,11 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/before shots/after
+
+✗ personnel-veteran-phone-360-dark.png: size 720x1740 -> 720x1600
+✗ personnel-veteran-phone-360-light.png: size 720x1740 -> 720x1600
+✗ personnel-veteran-phone-390-dark.png: size 780x1828 -> 780x1688
+✗ personnel-veteran-phone-390-light.png: size 780x1828 -> 780x1688
+✗ personnel-veteran-phone-412-dark.png: size 824x1970 -> 824x1830
+✗ personnel-veteran-phone-412-light.png: size 824x1970 -> 824x1830
+18 identical, 6 different; diff images in /home/user/w18a/shots/after-diff
