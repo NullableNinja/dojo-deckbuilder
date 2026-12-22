@@ -1,0 +1,44 @@
+// The Home items owed from the app-feel review (lead, Dec 22): Story's medallion says a word or two, not a clipped
+// title; a face shows once on Home; and on an upright phone Home is one screen whose standing stays put.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { demoEnv } from "../helpers/story-fixtures.mjs";
+import { emptySaga } from "../../engine/story/saga.mjs";
+import { docketFor } from "../../app/story/story-docket-words.ts";
+import { distinctFaces } from "../../app/home/home-faces.ts";
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const PKG = demoEnv().pkg;
+
+test("Story's medallion shows the docket's short state; the whole line is still read out", () => {
+  const fresh = docketFor(PKG, null);
+  assert.equal(fresh.state, "Next case");
+  assert.match(fresh.line, /^Next on the docket: /, "the line itself is unchanged");
+  const running = docketFor(PKG, JSON.stringify({ ...emptySaga(PKG), run: { arcId: "arc-006", chapterId: "ch-006-1", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3, peg: "t04" }, bout: null } }));
+  assert.equal(running.state, "In progress");
+  for (const docket of [fresh, running]) assert.ok(docket.state.length <= 14, `"${docket.state}" fits two caption lines`);
+  const work = read("app/home/home-work.tsx");
+  assert.match(work, /state=\{docket\?\.state \?\? storyCaption\(\)\} said=\{docket\?\.line\}/);
+  assert.match(work, /<small aria-hidden="true">\{state\}<\/small><span className="sr-only">\{said\}<\/span>/);
+});
+
+test("a face shows once: a slot takes its first face not yet up, and repeats only when it has nothing else", () => {
+  assert.deepEqual(distinctFaces([["gramma", "dino"], ["gramma", "crane"], ["gramma"]], ["parry"]), ["gramma", "crane", "gramma"]);
+  assert.deepEqual(distinctFaces([["parry", "dino"]], ["parry"]), ["dino"], "the lead's face is already up");
+  assert.deepEqual(distinctFaces([[], [undefined, "dino"]]), [undefined, "dino"], "a slot with no art stays empty; a missing face is skipped");
+});
+
+test("Home's order decides who keeps a face: the lead card, then Today's work, then the tiles", () => {
+  const home = read("app/home/mobile-dojo-home.tsx");
+  assert.match(home, /<TodaysWork [^>]*taken=\{leadFaces\} onFaces=\{setWorkFaces\} \/>/);
+  assert.match(home, /<MoreWaysToPlay taken=\{\[\.\.\.leadFaces, \.\.\.workFaces\]\}/);
+  assert.match(home, /distinctFaces\(tiles\.map\(\(tile\) => \[deskFace\(tile\.placeId\), \.\.\.DESK_FACES\]\), taken\)/, "a tile falls back to another place's Desk portrait");
+});
+
+test("on an upright phone Home is one screen: the standing is its head, the lobby and folder scroll in its body", () => {
+  const home = read("app/home/mobile-dojo-home.tsx");
+  assert.match(home, /<PfScreen head=\{<><HomeStrip \/><NextGoal \/><\/>\}>/);
+  assert.match(home, /\{children\}\n  <\/PfScreen><\/section>;/, "the lower folder and the coffee slip end the body");
+  assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-home \.pf-screen \{ --pf-screen-gap: clamp\(12px, 3\.4vw, 28px\); \}/, "the lobby's own spacing");
+});

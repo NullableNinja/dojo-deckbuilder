@@ -20,7 +20,8 @@ import { economy } from "../career/career";
 import { useCareerSummary } from "../career/career-ui";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { softFailure } from "../platform/soft-failure.ts";
-import { FighterArt } from "./home-fighter-art";
+import { CutoutArt, deskFace, fighterArtUrl } from "./home-fighter-art";
+import { distinctFaces } from "./home-faces";
 import { dailyState, jobsState, reviewState } from "./home-lobby-words";
 import "./home-work.css";
 
@@ -44,11 +45,12 @@ function storyCaption(): string {
   return active ? sagaRunLine(active) : "Follow a fighter’s chapters";
 }
 
-function Medallion({ href, label, state, done = false, art, dot }: { href: string; label: string; state: string; done?: boolean; art: ReactNode; dot?: ReactNode }) {
+/** One stop of the day. `said`: the state in full for screen readers, where `state` is cut to fit the caption. */
+function Medallion({ href, label, state, said, done = false, art, dot }: { href: string; label: string; state: string; said?: string; done?: boolean; art: ReactNode; dot?: ReactNode }) {
   return <li className="home-medallion" data-done={done || undefined}>
     <a href={href}>
       <span className="home-medallion-disc" aria-hidden="true">{art}{done && <i className="home-medallion-check">✓</i>}</span>
-      <strong>{label}</strong><small>{state}</small>
+      <strong>{label}</strong>{said ? <><small aria-hidden="true">{state}</small><span className="sr-only">{said}</span></> : <small>{state}</small>}
       {dot}
     </a>
   </li>;
@@ -66,7 +68,12 @@ function OpensAtStamp() {
   return <small className="mobile-dojo-opens">Daily Bout at L{opensAt}{meritLeft !== null && <span>{meritLeft.toLocaleString()} Merit to go</span>}</small>;
 }
 
-export function TodaysWork({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId: string }) {
+/**
+ * Today's work, one medallion per mode. `taken`: the faces above it (the lead card's), so a medallion whose fighter is
+ * already up shows its mode's Desk portrait instead (app/home/home-faces.ts); `onFaces` reports the faces it shows, for
+ * the tiles below.
+ */
+export function TodaysWork({ storyUrl, storyFighterId, taken = [], onFaces }: { storyUrl: string; storyFighterId: string; taken?: readonly string[]; onFaces?: (faces: string[]) => void }) {
   const docket = useSagaDocket();
   const today = localDayNumber();
   const bout = useDailyChallenge(today);
@@ -82,18 +89,26 @@ export function TodaysWork({ storyUrl, storyFighterId }: { storyUrl: string; sto
   const work = useOpenTasks(reachable);
   const dot = (...places: string[]) => <TaskDot tasks={work.tasks.filter((task) => places.includes(task.place))} />;
   const client = (open[0] ?? board[0])?.client;
+  const [dailyFace, jobsFace, reviewFace, storyFace] = distinctFaces([
+    shown("daily") && bout ? [fighterArtUrl(bout.fighterId), deskFace("today")] : [],
+    shown("jobs") && client ? [fighterArtUrl(client)] : [],
+    shown("review") ? [fighterArtUrl(reviewFor(review.week).bossId)] : [],
+    [fighterArtUrl(docket?.fighterId ?? storyFighterId), deskFace("campaigns")],
+  ], taken);
+  const faces = [dailyFace, jobsFace, reviewFace, storyFace].filter((face): face is string => Boolean(face)).join(" ");
+  useEffect(() => { onFaces?.(faces ? faces.split(" ") : []); }, [faces, onFaces]);
 
   return <section className="home-work" aria-labelledby="home-work-title">
     <h2 id="home-work-title"><ModeLink route={{ page: "today" }} className="home-work-link" arrow saysWhen={false}>Today’s work</ModeLink><OpensAtStamp /></h2>
     <ol className="home-work-chain">
       {shown("daily") && <Medallion href={serializeRoute({ page: "daily" })} label="Daily Bout" state={dailyState(today, filed)} done={filed}
-        art={bout && <FighterArt fighterId={bout.fighterId} />} dot={dot("daily", "today")} />}
+        art={bout && <CutoutArt image={dailyFace} />} dot={dot("daily", "today")} />}
       {shown("jobs") && <Medallion href={serializeRoute({ page: "jobs" })} label="Job Board" state={jobsState(open.length)} done={!open.length}
-        art={client && <FighterArt fighterId={client} />} />}
+        art={client && <CutoutArt image={jobsFace} />} />}
       {shown("review") && <Medallion href={serializeRoute({ page: "review" })} label={REVIEW.title} state={reviewState(left)} done={!left}
-        art={<FighterArt fighterId={reviewFor(review.week).bossId} />} />}
-      <Medallion href={docket ? serializeRoute(docket.route) : storyUrl} label="Story Mode" state={docket?.line ?? storyCaption()}
-        art={<FighterArt fighterId={docket?.fighterId ?? storyFighterId} />} dot={dot("campaigns")} />
+        art={<CutoutArt image={reviewFace} />} />}
+      <Medallion href={docket ? serializeRoute(docket.route) : storyUrl} label="Story Mode" state={docket?.state ?? storyCaption()} said={docket?.line}
+        art={<CutoutArt image={storyFace} />} dot={dot("campaigns")} />
     </ol>
   </section>;
 }

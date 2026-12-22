@@ -324,7 +324,8 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
   return <main className="home-v3">
     {/* 1. The player's own game: two paper standees (or one) on a cut-paper stage, and one action. */}
     {!compact && <div className="shell"><NextGoal /></div>}
-    {compact ? <MobileDojoHome hero={hero} lead={lead} /> : <section className="bout" aria-labelledby="bout-title">
+    {/* Phones: the lobby (W2-03) as one screen, its lower folder (pages-plan M9) and the coffee slip in the screen's body. */}
+    {compact ? <MobileDojoHome hero={hero} lead={lead}><HomeLowerFolder oriented={oriented} /><CoffeeSlip /></MobileDojoHome> : <section className="bout" aria-labelledby="bout-title">
       {lead.intro && <ShellHold reason="intro" />}
       <div className="bout-stage" aria-hidden="true"><span className="bout-burst" /><span className="bout-curtain bout-curtain--left" /><span className="bout-curtain bout-curtain--right" /><span className="bout-floor" /></div>
       <div className="bout-copy shell">
@@ -338,10 +339,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
       <div className="bout-actions shell"><LeadActions lead={lead} actionClass="bout-fight" secondaryClass="button ghost" /></div>
     </section>}
 
-    {/* Phones: the standing is the lobby's strip above the lead (W2-03), then one small folder (docs/design/pages/pages-plan.md, M9). */}
-    {compact ? <>
-      <HomeLowerFolder oriented={oriented} />
-    </> : <>
+    {!compact && <>
       <TodayChecklist />
 
       {careerSummary && <CareerBand summary={careerSummary} onGo={(page) => goTo(page)} />}
@@ -354,7 +352,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
     </>}
 
     {/* "Coffee break?": Home only, never the first visit, after a few matches, at most once a fortnight (app/platform/support.ts). */}
-    <CoffeeSlip />
+    {!compact && <CoffeeSlip />}
 
     {/* Send them to the mat (wide screens: on a phone the hero, Today and the Thumb Tabs already do). */}
     {!compact && <section className="home-final" aria-labelledby="final-title">

@@ -1,4 +1,8 @@
 @layer components {
+  /* Home is one screen on an upright phone (app/ui/pf-screen.tsx): the strip stays, the lobby scrolls, with the lobby's own gap. */
+  .mobile-dojo-home .pf-screen { --pf-screen-gap: clamp(12px, 3.4vw, 28px); }
+  /* The folder sits in the lobby's column, which already has the page's gutter. */
+  .mobile-dojo-home .home-folder { width: 100%; margin-block: 0; }
   .mobile-dojo-home {
     display: grid;
     gap: clamp(12px, 3.4vw, 28px);
