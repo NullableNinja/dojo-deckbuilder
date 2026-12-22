@@ -115,7 +115,7 @@ export function routeOf(entry) {
  * Seeds the page's randomness before any app code runs: Math.random and crypto.getRandomValues / randomUUID draw from
  * one seeded generator (mulberry32), so agent names, run seeds and the day's random picks are the same every run.
  */
-const SEEDED_RANDOM = (seed) => {
+export const SEEDED_RANDOM = (seed) => {
   let state = seed >>> 0;
   const next = () => {
     state = (state + 0x6d2b79f5) >>> 0;

@@ -38,8 +38,8 @@ import { useEntitlements } from "../career/use-entitlements";
 import "../collection/cosmetics.css";
 import { launchOrientation, needsOrientation, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
 import { CareerBand, useCareerSummary } from "../career/career-ui";
-import { navigate, readRoute, replaceRoute, subscribeToRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
-import { COLOPHON, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
+import { navigate, readRoute, replaceRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
+import { backRoute, COLOPHON, isTabRoot, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
 import { TaskDotsContext, useShellOpenTasks } from "../today/use-open-tasks";
 import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
 import type { DeskLive } from "./desk";
@@ -55,6 +55,7 @@ import { AUTO_FINISHED_EVENT, LIVE_BOUT_EVENT } from "../mat/auto-finished.ts";
 import { startCloud } from "../platform/cloud-runtime.ts";
 import { promptInstall, useInstallOffer } from "./install-app.ts";
 import { KEPT_ASIDE_NOTE, keepNewestToasts, ShellHold, toastWaits, useShellCosmeticHeld, useShellHold, useShellMatch, useShellOverlay } from "./shell-busy-hooks";
+import { StillBehindOverlay } from "./still-behind-overlay.ts";
 import { focusNewPage } from "./route-focus";
 import { ShellBar } from "./shell-bar";
 import { ShellTop } from "./shell-top";
@@ -75,6 +76,9 @@ import { prefetchMatchTables } from "../result/match-tables";
 import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { onPageScroll, pageScroll, scrollPageTo } from "../ui/page-scroll";
+import { useRouteMoves } from "./route-motion";
+import { useEdgeSwipeBack } from "./edge-swipe";
 // An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
 // lazyWithRetry and offer recovery when their files cannot be loaded.
 function lazyOptional<Props>(label: string, load: () => Promise<ComponentType<Props>>) {
@@ -501,15 +505,7 @@ export default function CompanionApp() {
   const toggleDesk = (event: ReactMouseEvent<HTMLButtonElement>) => { if (deskOpen) closeDesk(); else openDesk(event.currentTarget, false); };
   const openDeskSearch = (event: ReactMouseEvent<HTMLElement>) => openDesk(event.currentTarget, true);
 
-  useEffect(() => {
-    const show = (next: SiteRoute) => {
-      const shown = publicRoute(next);
-      if (shown !== next) replaceRoute(shown);
-      setRoute(shown);
-    };
-    show(readRoute());
-    return subscribeToRoute(show);
-  }, []);
+  useRouteMoves(setRoute, (next) => { const shown = publicRoute(next); if (shown !== next) replaceRoute(shown); return shown; });
   // A new page starts at its top, whichever way it was reached (menu, a button on another page, a link, Back).
   // Changes within a page (a card, a rules section, a search term) keep their place; those pages scroll themselves.
   const shownPage = useRef(samePage(route.page));
@@ -517,7 +513,7 @@ export default function CompanionApp() {
     if (shownPage.current === samePage(route.page)) return;
     shownPage.current = samePage(route.page);
     if (route.page === "rules" && route.sectionId) return;
-    window.scrollTo({ top: 0, behavior: "auto" });
+    scrollPageTo(0);
   }, [route]);
   // A move made from the page (not Back or a typed address) hands focus to the new page if it went with the old one.
   const movedByPage = useRef(false);
@@ -576,14 +572,14 @@ export default function CompanionApp() {
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const available = document.documentElement.scrollHeight - window.innerHeight;
-        setScrollProgress(available > 0 ? Math.min(1, Math.max(0, window.scrollY / available)) : 0);
+        const { top, range } = pageScroll();
+        setScrollProgress(range > 0 ? Math.min(1, Math.max(0, top / range)) : 0);
       });
     };
     update();
-    window.addEventListener("scroll", update, { passive: true });
+    const stopListening = onPageScroll(update);
     window.addEventListener("resize", update);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+    return () => { cancelAnimationFrame(frame); stopListening(); window.removeEventListener("resize", update); };
   }, [view]);
 
   // "/" and Ctrl/Cmd+K open the Desk with its search focused (never while typing, and never over a dialog).
@@ -605,9 +601,10 @@ export default function CompanionApp() {
     closeDesk(false);
     closeUserMenu();
     navigate(next);
-    window.scrollTo({ top: 0, behavior: paperScrollBehavior() });
+    scrollPageTo(0, paperScrollBehavior());
   };
   const goTo = (next: ViewId) => goRoute(topLevelRoute(next));
+  useEdgeSwipeBack(isTabRoot(route) ? null : () => goRoute(backRoute(route)));
 
   /** Only a choice the player makes is written down; until then the device decides. */
   const chooseTheme = (choice: ThemeChoice) => {
@@ -658,7 +655,7 @@ export default function CompanionApp() {
   const settings: RouteShell["settings"] = { theme, themeChoice, onThemeChoice: chooseTheme, accent, agent, onRename: renameAgent, onRollName: rollAgentName, avatar, picture, pictureSrc, signInPhoto: cloud.photo, presentationPreferences, onPresentationPreferencesChange: changePresentationPreferences, onToast: pushToast, ...settingsFiling(pushToast) };
   const pageShell: RouteShell = { goTo, theme, toggleTheme, onToast: pushToast, settings };
 
-  return <ToastContext.Provider value={pushToast}><div className={`site-frame${shellMatch ? " site-frame--match" : ""}`}>
+  return <ToastContext.Provider value={pushToast}><div className={`site-frame${shellMatch ? " site-frame--match" : ""}`}><StillBehindOverlay />
     <ShellTop route={route} match={shellMatch} deskOpen={deskOpen} brand={<BrandMark />} onNavigate={goRoute} onDesk={toggleDesk} onSearch={openDeskSearch} sealed={(page) => hidden(modeAccessNow.forPage(page))}
       badge={<div className="agent-badge-wrap"><AgentBadge ref={userMenuButtonRef} name={agent.displayName} avatarSrc={AVATAR_IMAGES[avatar]} pictureSrc={pictureSrc} level={careerSummary?.level ?? null} ticketsWaiting={ticketsWaiting} open={userMenuOpen} controls="agent-card" onToggle={() => (userMenuOpen ? closeCard() : openCard("front"))} />
         <AgentCard open={userMenuOpen} variant={CARD_VARIANT} title={wornTitle} founderTitle={wornNow.title === "title:founder"} founderFrame={wornNow.matFrame === "mat-frame:founder"} onWardrobe={hidden(modeAccessNow.forMode("collection")) ? undefined : () => goRoute({ page: "collection", tab: "wardrobe" })} agent={agent} avatarSrc={AVATAR_IMAGES[avatar]} pictureSrc={pictureSrc} summary={careerSummary} career={careerNow.state ?? null} packsOpen={packsLockedAt() === null}
@@ -687,7 +684,7 @@ export default function CompanionApp() {
     <TaskDotsContext.Provider value={openWork.at}><div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div></TaskDotsContext.Provider>
     {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} dots={openWork.at} packs={{ tab: placeById("collection")?.owner ?? "", count: ticketsWaiting }} onNavigate={goRoute} onDesk={toggleDesk} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
     {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
-    {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
+    {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => scrollPageTo(0, paperScrollBehavior())} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
     <PaperToastStack toasts={toasts} home={view === "home"} onDismiss={dismissToast} />
     <SeriesCelebrationHost />
   </div></ToastContext.Provider>;
