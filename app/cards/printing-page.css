@@ -33,7 +33,7 @@
   .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px; }
   .sp-detail-face { max-width: 320px; margin: 0 auto; }
 }
-@media (prefers-reduced-motion: reduce) { .sp-tile { transition: none; } .sp-tile:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sp-tile { transition: none; } @media (hover: hover) { .sp-tile:hover { transform: none; } } }
 .sp-style-pick { margin: 0 0 18px; padding: 12px 14px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
 .sp-style-pick-title { display: block; margin-bottom: 8px; color: var(--pf-muted); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .sp-style-pick [role="radiogroup"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
