@@ -160,7 +160,7 @@ function TermInfo({ entry, variant }: { entry: Entry; variant: "icon" | "chip" }
   };
   const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const tab = MANUAL_TABS.find((candidate) => candidate.id === entry.tab)?.label ?? "";
-  const openManual = () => { setOpen(false); navigate({ page: "manual", tab: entry.tab, entry: entry.id }); };
+  const openManual = () => { setOpen(false); navigate({ page: "manual", tab: entry.tab, entry: entry.id, ...(entry.part ? { part: entry.part } : {}) }); };
   return <span className={`term term--${variant}`} onPointerEnter={() => {
     if (!canHover() || open) return;
     hoverTimer.current = window.setTimeout(() => show(true), HOVER_DELAY);

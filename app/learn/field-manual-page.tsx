@@ -26,7 +26,7 @@ const TABS: PageTab<ManualTab>[] = MANUAL_TABS.map((tab) => ({ id: tab.id, label
 const tabLabel = (tab: ManualTab) => MANUAL_TABS.find((entry) => entry.id === tab)?.label ?? "";
 const SEARCH_PAGE_SIZE = 30;
 
-export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { tab?: string; entry?: string }) {
+export default function FieldManualPage({ tab: routeTab, entry: routeEntry, part }: { tab?: string; entry?: string; part?: string }) {
   const named = manualEntry(routeEntry);
   const tab: ManualTab = named?.tab ?? (isManualTab(routeTab) ? routeTab : "terms");
   const compact = useMediaQuery("(max-width: 600px)");
@@ -38,7 +38,10 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
   const open = (entry: ManualEntry) => { pushed.current = true; navigate({ page: "manual", tab: entry.tab, entry: entry.id }); };
   const close = () => {
     if (pushed.current) { pushed.current = false; window.history.back(); return; }
+    // Opened by a link: nothing to go back to, so the list shows the entry's row and focus lands on it.
+    const id = named?.id;
     replaceRoute({ page: "manual", tab });
+    if (id) requestAnimationFrame(() => returnToRow(id));
   };
   useEffect(() => { if (!routeEntry) pushed.current = false; }, [routeEntry]);
 
@@ -60,7 +63,7 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
       <p>Dojo Deckbuilder is free to play, with no tracking. If it made your day, you can buy the dojo a coffee.</p>
       <CoffeeLink variant="manual" />
     </aside>}
-    <EntrySheet entry={named} onOpen={(entry) => replaceRoute({ page: "manual", tab: entry.tab, entry: entry.id })} onClose={close} />
+    <EntrySheet entry={named} part={part} onOpen={(entry) => replaceRoute({ page: "manual", tab: entry.tab, entry: entry.id })} onClose={close} />
   </main>;
 }
 
@@ -111,8 +114,17 @@ function SearchResults({ query, results, onOpen }: Opens & { query: string; resu
 }
 
 /** An entry as a row: its name, the line that says what it is, and its tab when it comes from a search. */
+/** After a linked entry's sheet closes: its row (or chip) in the list, scrolled into view and focused. */
+function returnToRow(id: string) {
+  const row = document.querySelector<HTMLElement>(`.manual-page [data-manual-entry="${CSS.escape(id)}"]`);
+  if (!row) return;
+  row.closest("details")?.setAttribute("open", "");
+  row.scrollIntoView({ block: "center", behavior: "auto" });
+  row.focus({ preventScroll: true });
+}
+
 function EntryRow({ entry, where = false, line, onOpen }: Opens & { entry: ManualEntry; where?: boolean; line?: string }) {
-  return <button type="button" className="manual-row" onClick={() => onOpen(entry)} aria-haspopup="dialog">
+  return <button type="button" className="manual-row" onClick={() => onOpen(entry)} aria-haspopup="dialog" data-manual-entry={entry.id}>
     <span><b>{entry.term}</b><small>{where && `${tabLabel(entry.tab)} · `}{line ?? entry.gist}</small></span>
     <i aria-hidden="true">›</i>
   </button>;
@@ -124,7 +136,7 @@ function ChipIndex({ tab, onOpen, definitions = false, fold = false }: Opens & {
   return <>{tabTopics(tab).map((group, index) => {
     const label = <h2 className="manual-section-label">{group.topic} <small>{group.entries.length}</small></h2>;
     const entries = definitions ? <div className="manual-rows">{group.entries.map((entry) => <EntryRow key={entry.id} entry={entry} onOpen={onOpen} />)}</div>
-      : <div className="manual-chips">{group.entries.map((entry) => <button key={entry.id} type="button" className="manual-chip" onClick={() => onOpen(entry)} aria-haspopup="dialog">{entry.term}</button>)}</div>;
+      : <div className="manual-chips">{group.entries.map((entry) => <button key={entry.id} type="button" className="manual-chip" onClick={() => onOpen(entry)} aria-haspopup="dialog" data-manual-entry={entry.id}>{entry.term}</button>)}</div>;
     return fold ? <details key={group.topic} className="manual-topic is-fold" open={index === 0}><summary>{label}</summary>{entries}</details>
       : <section key={group.topic} className="manual-topic" aria-label={group.topic}>{label}{entries}</section>;
   })}</>;
@@ -210,7 +222,16 @@ function ModesTab({ onOpen }: Opens) {
 }
 
 /** One entry, in a sheet: the meaning, its notes, where it shows up, what to read next, and a link to copy. */
-function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | null; onClose: () => void }) {
+/** The part a link named (#manual/rewards/merit/timesheet): its paragraph, marked and scrolled to the sheet's top. */
+function useOpenPart(entry: ManualEntry | null, part: string | undefined) {
+  const named = entry?.parts?.find((each) => each.id === part) ?? null;
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (named) requestAnimationFrame(() => ref.current?.scrollIntoView({ block: "start", behavior: "auto" })); }, [named]);
+  return { named, ref };
+}
+
+function EntrySheet({ entry, part, onOpen, onClose }: Opens & { entry: ManualEntry | null; part?: string; onClose: () => void }) {
+  const opened = useOpenPart(entry, part);
   const toast = usePaperToast();
   const related = (entry?.related ?? []).map((id) => manualEntry(id)).filter((item): item is ManualEntry => Boolean(item));
   const seen = (entry?.seen ?? []).map((id) => placeById(id)).filter((place): place is NonNullable<ReturnType<typeof placeById>> => Boolean(place));
@@ -224,7 +245,10 @@ function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | n
   return <FileSheet open={Boolean(entry)} onClose={onClose} backCloses={false} eyebrow={entry ? `Field Manual · ${tabLabel(entry.tab)} · ${entry.topic}` : ""} title={entry?.term ?? ""}
     foot={<>{modePlace && <button type="button" className="button primary" onClick={() => navigate(placeRoute(modePlace))}>Go to {modePlace.label}</button>}<button type="button" className="button ghost" onClick={() => void copy()}>Copy link</button></>}>
     {entry && <TermScope>
-      {paragraphsOf(entry.meaning).map((paragraph) => <p key={paragraph} className="manual-meaning">{paragraph}</p>)}
+      {paragraphsOf(entry.meaning).map((paragraph) => {
+        const isPart = opened.named !== null && paragraph.startsWith(opened.named.starts);
+        return <p key={paragraph} ref={isPart ? opened.ref : undefined} className={`manual-meaning${isPart ? " is-part" : ""}`}>{isPart && <b className="manual-part-name">{opened.named?.term}</b>}{paragraph}</p>;
+      })}
       {entry.source === "mode" && entry.note && <p className="manual-note"><b>Pays</b> {entry.note}</p>}
       {entry.source !== "mode" && entry.note && <p className="manual-note">{entry.note}</p>}
       {entry.source === "house" && <p className="manual-note">A house rule: off unless picked in Play, step 3.</p>}
