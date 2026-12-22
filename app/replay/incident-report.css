@@ -102,101 +102,14 @@
     .hp-chart-label { display: none; }
   }
 
-  /* Instant Replay page */
-  /* align-content: start: on a tall screen the rows keep their own height instead of stretching to the page (W1-24). */
-  .replay-page { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
+  /* The Instant Replay page's own styles are app/replay/replay-page.css; these three lines are shared with the result. */
   .replay-error, .replay-quiet, .replay-empty { margin: 0; color: var(--pf-ink-soft); }
   .replay-error { border-left: 4px solid var(--pf-danger); padding: 8px 12px; background: var(--pf-surface-raised); color: var(--pf-ink); }
 
-  .replay-viewer { display: grid; gap: 14px; }
-  .replay-viewer:focus-within { outline: none; }
-  .replay-workspace { display: grid; gap: 12px; min-width: 0; }
-  .replay-match { margin: 0; font: 400 24px/1.1 var(--pf-display); }
-  .replay-match small { display: block; margin-top: 4px; font: 600 13px/1.3 var(--pf-label); }
-  .replay-bookmarks { display: flex; gap: 6px; min-width: 0; overflow-x: auto; padding: 4px; scrollbar-width: thin; }
-  .replay-bookmarks .button { flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
-  .replay-bookmarks [aria-current] { color: var(--pf-on-action); border-color: var(--pf-stage-edge); background: var(--pf-action); }
-  .replay-stage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); align-items: center; gap: 14px; padding: 18px; border: 3px solid var(--pf-stage-edge); border-radius: 6px; color: #fffaf0; background: radial-gradient(circle at 50% 45%, var(--pf-stage-glow), transparent 65%), var(--pf-stage); box-shadow: 6px 7px 0 var(--pf-action); }
-  .replay-seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); gap: 10px; }
-  .replay-seat--left { order: -1; }
-  /* The stage takes focus for its playback keys (UX-21): a visible ring on stage paper in both themes. */
-  .replay-stage:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
-  .replay-seat { display: grid; justify-items: center; gap: 8px; text-align: center; opacity: .82; }
-  .replay-seat.is-active { opacity: 1; }
-  .replay-portrait { width: min(150px, 100%); aspect-ratio: 3 / 4; display: grid; place-items: end center; }
-  .replay-portrait img { width: 100%; height: 100%; object-fit: contain; filter: var(--pf-cutout) drop-shadow(4px 5px 0 rgba(0, 0, 0, .4)); }
-  .replay-seat--right .replay-portrait img { transform: scaleX(-1); }
-  .replay-seat > div { display: grid; gap: 4px; width: 100%; }
-  .replay-seat b { font: 400 20px/1 var(--pf-display); text-transform: uppercase; }
-  .replay-seat small { color: rgba(255, 250, 240, .78); font: 600 12px/1.3 var(--pf-mono); }
-  .replay-seat.is-active b::after { content: " ◆"; color: var(--pf-brass); }
-  .replay-hp { display: block; height: 10px; overflow: hidden; border: 1.5px solid #fffaf0; border-radius: 999px; background: rgba(0, 0, 0, .35); }
-  .replay-hp i { display: block; height: 100%; background: linear-gradient(90deg, #ffd23f, #f0a81c); transition: width .35s ease; }
-  .replay-center { display: grid; justify-items: center; gap: 10px; text-align: center; }
-  .replay-round { padding: 4px 10px; border: 2px solid #fffaf0; color: #fffaf0; font: 700 12px/1 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
-  .replay-exchange { position: relative; display: grid; justify-items: center; gap: 6px; margin: 0; }
-  .replay-exchange img { width: 132px; aspect-ratio: 5 / 7; object-fit: cover; border: 3px solid #fffaf0; border-radius: 6px; box-shadow: 4px 5px 0 rgba(0, 0, 0, .4); }
-  .replay-exchange figcaption { display: grid; gap: 2px; }
-  .replay-exchange figcaption b { font: 400 18px/1 var(--pf-display); text-transform: uppercase; }
-  .replay-exchange figcaption span { color: rgba(255, 250, 240, .8); font: 600 12px/1.2 var(--pf-mono); }
-  .replay-stamp { position: absolute; top: 34%; right: -16px; padding: 4px 8px; border: 3px solid currentColor; font: 400 24px/1 var(--pf-display); font-style: normal; transform: rotate(-12deg); background: color-mix(in srgb, var(--pf-stage) 70%, transparent); }
-  .replay-exchange.is-hit .replay-stamp { color: #ff8a6e; }
-  .replay-exchange.is-block .replay-stamp { color: #9fc3ff; }
-  .replay-final { color: var(--pf-brass-on-ink); font: 400 28px/1 var(--pf-display); text-transform: uppercase; }
-  .replay-stage .replay-quiet { color: rgba(255, 250, 240, .8); }
-  .replay-desk { display: grid; gap: 4px; padding: 10px 14px; border-left: 6px solid var(--pf-brass); background: var(--pf-surface-raised); }
-  .replay-desk:empty { display: none; }
-  .replay-desk p { margin: 0; line-height: 1.4; }
-  .replay-desk p.is-color { color: var(--pf-ink-soft); font-style: italic; }
-  .replay-desk b { margin-right: 6px; color: var(--pf-brass-text); font: 700 12px/1.2 var(--pf-mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
-  :root[data-theme="dark"] .replay-desk b { color: var(--pf-brass); }
-  .replay-transport, .replay-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .replay-actions .button, .replay-hero-actions .button { min-width: 44px; min-height: 44px; }
-  .replay-transport button:disabled { cursor: not-allowed; opacity: .55; }
-  .replay-practice-note { font-size: 14px; color: var(--pf-ink-soft); }
-  :is(.replay-transport, .replay-speed) button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 2px solid var(--pf-line-strong); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 14px/1 var(--pf-label); cursor: pointer; }
-  .replay-transport button.is-play { color: var(--pf-on-action); border-color: var(--pf-stage-edge); background: var(--pf-action); }
-  :is(.replay-bookmarks, .replay-transport, .replay-speed, .replay-archive) button:focus-visible, #replay-review:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-  .replay-scrub { flex: 1 1 200px; display: flex; }
-  .replay-scrub input { width: 100%; min-height: 44px; accent-color: var(--pf-action); }
-  .replay-count { color: var(--pf-ink-soft); font: 600 12px/1 var(--pf-mono); font-variant-numeric: tabular-nums; }
-  .replay-speed { display: inline-flex; align-items: center; gap: 6px; color: var(--pf-ink-soft); }
-  .replay-speed [aria-checked="true"] { color: var(--pf-on-action); border-color: var(--pf-stage-edge); background: var(--pf-action); }
-
-  .replay-archive { display: grid; gap: 10px; }
-  .replay-archive h2 { margin: 0; font: 400 28px/1 var(--pf-display); text-transform: uppercase; }
-  .replay-archive > p { margin: 0; color: var(--pf-ink-soft); }
-  .replay-archive ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .replay-archive li > button { width: 100%; min-height: 72px; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 2px 12px; align-items: center; padding: 10px 14px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: left; cursor: pointer; }
-  .replay-archive li > button:hover { border-color: var(--pf-action); }
-  .replay-result { grid-row: 1 / span 2; padding: 6px 8px; border: 2.5px solid currentColor; font: 400 16px/1 var(--pf-display); transform: rotate(-6deg); }
-  .replay-result.is-won { color: var(--pf-action); }
-  .replay-result.is-lost { color: var(--pf-ink-soft); }
-  .replay-archive small { color: var(--pf-ink-soft); text-transform: capitalize; }
-
   @media (max-width: 760px) {
     .incident-facts { grid-template-columns: 1fr; }
-    .replay-page { gap: 14px; padding-block-start: 14px; }
-    .replay-page:has(.replay-workspace) .page-hero { margin-bottom: 0; }
-    .replay-stage { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 8px; box-shadow: 3px 4px 0 var(--pf-action); }
-    .replay-center { grid-row: 1; gap: 4px; }
-    .replay-seats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .replay-exchange { display: flex; align-items: center; gap: 8px; }
-    .replay-exchange img { width: 44px; border-width: 2px; }
-    .replay-stamp { display: none; }
-    .replay-round { padding: 4px 6px; }
-    .replay-seat b { font-size: 16px; overflow-wrap: anywhere; }
-    .replay-seat { gap: 4px; }
-    .replay-portrait { width: min(45px, 100%); }
-    :root:has(.replay-transport) { --pf-pinned-dock-height: 64px; } /* focus lands clear of it (A11Y-K1) */
-    .replay-transport { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 3; column-gap: 4px; row-gap: 0; padding: 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
-    .replay-transport .is-play, .replay-transport button:nth-of-type(4) { flex: 1; }
-    .replay-scrub { flex: 1 0 75%; }
-    .replay-count { padding-inline-end: 4px; }
-    .replay-actions > * { scroll-margin-bottom: 100px; }
-    .replay-archive ol { grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr)); }
   }
-  @media (prefers-reduced-motion: reduce) { .replay-hp i { transition: none; } .replay-stamp, .replay-result { transform: none; } }
+
 }
 
 @layer components {
@@ -233,15 +146,4 @@
   /* The HP chart drawn at phone width: its labels print at their real size. */
   .hp-chart.is-compact .hp-chart-grid text, .hp-chart.is-compact .hp-chart-x, .hp-chart.is-compact .hp-chart-turn text { font-size: 12px; }
   .hp-chart.is-compact .hp-chart-label { display: inline; font-size: 13px; }
-}
-
-@layer components {
-  /* The Instant Replay's header actions: the way back to the result it was opened from, and All replays. */
-  .replay-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-}
-
-/* W2-13: the empty archive, its plain line and one orange way to make the first replay. */
-@layer components {
-  .replay-empty-state { display: grid; justify-items: start; gap: 12px; padding: 14px 16px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); }
-  .replay-empty-state .button { min-height: 44px; }
 }
