@@ -1,0 +1,34 @@
+// Home's goal when Gold Stars are waiting to be spent (Gold Stars' owner-path pass, lead, Dec 22): a far series at 0%
+// is no goal when a fighter can file a level today. Reads only what the workshop (app/forge/workshop.ts) already
+// decides: the next level's price, the seal it asks for, and the Gold Stars a fighter can draw on. Pure, for tests; the
+// goal line loads it after Home has painted (app/home/home-goal-filing.tsx), so Home's own bundle carries no workshop.
+import { availableFor, nextTrackLevel, type StampWallet, type Workshop } from "../forge/workshop.ts";
+import type { HomeGoal } from "./next-goal.ts";
+
+/** A fighter the player has on file, with the Mastery seals they have earned (app/career/personnel.ts sealsFor). */
+export type FilingFighter = { id: string; name: string; seals: ReadonlySet<string> };
+
+/** "1 Gold Star" or "11 Gold Stars". */
+export const goldStarCount = (count: number) => `${count.toLocaleString("en-US")} Gold ${count === 1 ? "Star" : "Stars"}`;
+
+/** The first fighter, in the order given, whose next track level is ready to file: the seal it asks for, and the stars. */
+export function fileableLevel(workshop: Workshop, wallet: StampWallet, fighters: readonly FilingFighter[]) {
+  for (const fighter of fighters) {
+    const next = nextTrackLevel(workshop, fighter.id);
+    if (next && (!next.needs || fighter.seals.has(next.needs)) && availableFor(wallet, fighter.id) >= next.price) return { fighter, level: next.level };
+  }
+  return null;
+}
+
+/** The goal line for a level ready to file ("11 Gold Stars to spend · File Auntie Parry's level 3"), or null. */
+export function filingGoal(workshop: Workshop, wallet: StampWallet, fighters: readonly FilingFighter[]): HomeGoal | null {
+  const ready = fileableLevel(workshop, wallet, fighters);
+  if (!ready) return null;
+  return {
+    id: `file:${ready.fighter.id}`,
+    label: `${goldStarCount(wallet.balance)} to spend`,
+    detail: `File ${ready.fighter.name}'s level ${ready.level}`,
+    fraction: 1,
+    route: { page: "personnel", fighterId: ready.fighter.id },
+  };
+}
