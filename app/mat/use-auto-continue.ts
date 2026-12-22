@@ -53,6 +53,16 @@ const watchOf = (seen: ReelWatch, reel: Reel | null): ReelSeen => ({
 });
 
 /**
+ * What filing a bout on orders would do for the fighter now, built exactly as fileStep files it: unpaid only while not
+ * watched to its end, through the same chainFiling. Null for a grudge match, which files nothing.
+ */
+export function chainReelPayoff(prepared: PreparedBout, seen: ReelSeen, name: string) {
+  const filing = chainFiling(prepared.played, prepared.unpaid && !seen.watched, new Date().toISOString(), seen);
+  const forecast = filing?.receipt ? careerStore.forecastResult(filing.receipt, filing.source, filing.options) : null;
+  return filing && forecastPayoff(name, forecast, filing.personnel && previewSealStep(filing.personnel));
+}
+
+/**
  * The Watch reel's payoff beat: at its last beat, what filing its bout would do for the fighter, from the same filing's
  * forecast (it files when the reel closes, so Take over stays open). Never written; a preview that fails shows none.
  */
@@ -61,12 +71,7 @@ function useChainPayoff(reel: Reel | null, bout: () => PreparedBout | null, verd
   const beat = (index: number) => {
     const prepared = bout();
     if (!reel || !prepared || index < reel.beats.length - 1 || worked?.reel === reel) return;
-    try {
-      const seen = verdict();
-      const filing = chainFiling(prepared.played, prepared.unpaid && !seen.watched, new Date().toISOString(), seen);
-      const forecast = filing?.receipt ? careerStore.forecastResult(filing.receipt, filing.source, filing.options) : null;
-      setWorked({ reel, payoff: filing && forecastPayoff(names(reel.ids[0]), forecast, filing.personnel && previewSealStep(filing.personnel)) });
-    } catch (error) { softFailure("ladder-chain-payoff", error); }
+    try { setWorked({ reel, payoff: chainReelPayoff(prepared, verdict(), names(reel.ids[0])) }); } catch (error) { softFailure("ladder-chain-payoff", error); }
   };
   return { beat, shown: worked?.reel === reel ? worked.payoff : null };
 }
