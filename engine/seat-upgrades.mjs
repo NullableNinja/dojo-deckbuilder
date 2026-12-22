@@ -40,11 +40,18 @@ function knownEffect(effects, effect) {
 }
 
 /**
- * Each track level, as the perks it may give: its effect, or any one of its choices, or one of its `retired` doses (what
- * an earlier release dealt there, so a match in progress or a replay recorded under it rebuilds exactly). A level gives
- * one perk at most.
+ * Each track level, as the perks it may give, each with the stat it is picked for: its effect, or any one of its
+ * choices, or one of its `retired` doses (what an earlier release dealt there, so a match in progress or a replay
+ * recorded under it rebuilds exactly). A level gives one perk at most.
  */
-const trackSlots = (rules) => (rules?.fighterTrack?.levels ?? []).map((level) => [level.effect, ...(level.choices ?? []).map((choice) => choice.effect), ...(level.retired ?? []).map((entry) => entry.effect)].filter(Boolean)).filter((slot) => slot.length);
+const trackSlots = (rules) => (rules?.fighterTrack?.levels ?? []).map((level) => [
+  ...(level.effect ? [{ effect: level.effect, stat: null }] : []),
+  ...(level.choices ?? []).map((choice) => ({ effect: choice.effect, stat: choice.stat ?? null })),
+  ...(level.retired ?? []).map((entry) => ({ effect: entry.effect, stat: entry.stat ?? null })),
+]).filter((slot) => slot.length);
+
+/** The entry of a slot that prints this effect, or null. */
+const slotEntry = (slot, effect) => slot.find((entry) => knownEffect([entry.effect], effect)) ?? null;
 
 function normaliseTrack(rules, requested) {
   if (requested === undefined) return [];
@@ -59,12 +66,18 @@ function normaliseTrack(rules, requested) {
     if (!Array.isArray(entry?.effects) || entry.effects.length > MAX_TRACK_EFFECTS) throw new Error(`Table option seatUpgrades track effects must be an array of up to ${MAX_TRACK_EFFECTS}`);
     // Every perk takes a level of its own, so a track carries no more of a perk than the levels that print it (two
     // Conditionings, one Specialty pick): a repeated or extra perk would bypass the measured size limits.
+    // With `fighterTrack.distinctChoiceStats`, two levels with choices never play picks of the same stat (GS-29).
     const used = new Set();
+    const picked = new Set();
+    const distinct = rules?.fighterTrack?.distinctChoiceStats === true;
+    const open = (candidate) => candidate && !(distinct && candidate.stat !== null && picked.has(candidate.stat));
     const effects = entry.effects.map((requestedEffect) => {
-      const index = slots.findIndex((slot, at) => !used.has(at) && knownEffect(slot, requestedEffect));
-      if (index < 0) throw new Error(`Table option seatUpgrades track effect is not one the upgrade rules offer, or one too many: ${canonical(requestedEffect)}`);
+      const index = slots.findIndex((slot, at) => !used.has(at) && open(slotEntry(slot, requestedEffect)));
+      if (index < 0) throw new Error(`Table option seatUpgrades track effect is not one the upgrade rules offer, one too many, or a second pick of one stat: ${canonical(requestedEffect)}`);
       used.add(index);
-      return knownEffect(slots[index], requestedEffect);
+      const match = slotEntry(slots[index], requestedEffect);
+      if (match.stat !== null) picked.add(match.stat);
+      return structuredClone(match.effect);
     });
     return { character, effects };
   }).filter((entry) => entry.effects.length);
