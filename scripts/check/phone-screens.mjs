@@ -21,6 +21,7 @@ export const SCREEN_PAGES = [
   { hash: "#forge/fighter" },
   { hash: "#play" },
   { hash: "#cards" },
+  { hash: "#today/review" },
   { hash: "#today", clock: "2026-12-22T10:00:00" },
   { hash: "#today", clock: "2026-12-26T10:00:00", screen: false },
 ];

@@ -426,7 +426,7 @@ test("UX-05: the phone Play ticket shows a two-line power with a labelled 44px c
 
 test("UX-10: the Quarterly Review sums up its rules above Start, keeps the score in the coaching call, names the skip", () => {
   const panel = read("app/today/quarterly-review-panel.tsx");
-  assert.match(panel, /<p className="qr-rules">Coach every \{COACHING\.every\} rounds · score = damage<\/p>\n\s*\{record\.active && [^\n]+Resuming uses no extra attempt\.<\/p>\}\n\s*\{\(record\.active \|\| left > 0\) && <button[^\n]+onClick=\{start\}[^\n]+Resume on the mat/);
+  assert.match(panel, /<p className="qr-rules">Coach every \{COACHING\.every\} rounds · score = damage<\/p>\n\s*\{record\.active && [^\n]+Resuming uses no extra attempt\.<\/p>\}\n\s*<HostPortal host=\{actionRow\}>\n\s*\{\(record\.active \|\| left > 0\) && <button[^\n]+onClick=\{start\}[^\n]+Resume on the mat/);
   assert.match(panel, /\{record\.active && <button[^\n]+onClick=\{abandon\}/);
   assert.match(read("app/today/quarterly-coaching-fan.tsx"), /<dl className="qr-call-score"[^>]*><div><dt>Round<\/dt>.*<dt>\{names\[0\]\}<\/dt>.*<dt>\{names\[1\]\}<\/dt>/);
   assert.match(read("app/mat/bout-reel-dialog.tsx"), /"Skip to coaching break"\s*:\s*"Skip to the end"/);
