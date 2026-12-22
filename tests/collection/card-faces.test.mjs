@@ -12,6 +12,10 @@ import { WHY_NOT_KINDS } from "../../engine/why-not.mjs";
 import { CARD_FACES, CARD_PRINTS, faceIdOf, faceRequirement, faceUnlocked, migrateFaceRecord, parseFaceRecord, printOf, wornFace } from "../../app/cards/card-style-rules.ts";
 import { recordSpec } from "../../app/platform/save-manifest.ts";
 import { narrowFaceSoftBreak, softBreak } from "../../app/cards/card-name-breaks.ts";
+import ts from "typescript";
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { importTranspiled } from "../helpers/import-transpiled.mjs";
 import { tableMatSource, phoneMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -325,7 +329,29 @@ test("an eight-letter word's break shows only on faces under 90 px, where balanc
   const css = read("app/cards/card-face.css");
   assert.match(css, /\.pf-name-narrow \{ display: none; \}/);
   assert.match(css, /@container \(width < 90px\) \{\s*\.pf-name-wide \{ display: none; \}\s*\.pf-name-narrow \{ display: inline; \}\s*\}/);
-  for (const face of ["card-face-standard.tsx", "card-face-two-faces.tsx", "character-card.tsx"]) assert.match(read(`app/cards/${face}`), /<CardNameText name=/, `${face} prints names through CardNameText`);
+  for (const face of ["card-face-standard.tsx", "card-face-two-faces.tsx", "character-card.tsx"]) assert.match(read(`app/cards/${face}`), /<CardNameHeading name=/, `${face} prints its name through CardNameHeading`);
+});
+
+/** CardNameHeading as plain JS (JSX compiled), its card-name-breaks import pointed at the source file. */
+async function loadNameHeading() {
+  const source = read("app/cards/card-name-heading.tsx").replace('"./card-name-breaks.ts"', JSON.stringify(new URL("../../app/cards/card-name-breaks.ts", import.meta.url).href));
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+  return importTranspiled("card-name-heading-test", "card-name-heading", outputText);
+}
+
+test("a face's name heading is read once, as the plain name: no soft hyphen, the second copy display: none", async () => {
+  const { CardNameHeading } = await loadNameHeading();
+  const heading = (name) => renderToStaticMarkup(h(CardNameHeading, { name, className: "sf-name", long: false }));
+  for (const name of ["Footwork Drill", "Boardroom Paper Katana", "Side Kick"]) {
+    assert.match(heading(name), new RegExp(`^<h3 class="sf-name" aria-label="${name}">`), `${name}: named by the plain name, not by text with soft hyphens`);
+  }
+  assert.equal(heading("Footwork Drill"), `<h3 class="sf-name" aria-label="Footwork Drill"><span class="pf-name-wide">Footwork Drill</span><span class="pf-name-narrow">Foot\u00adwork Drill</span></h3>`);
+  assert.equal(heading("Side Kick"), `<h3 class="sf-name" aria-label="Side Kick">Side Kick</h3>`, "a name with no eight-letter word is printed once");
+  // display: none takes the copy out of the accessibility tree; a visually hidden copy (clipped, 1 px) would still be read.
+  const rules = read("app/cards/card-face.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const copy of ["pf-name-wide", "pf-name-narrow"]) {
+    for (const rule of rules.match(new RegExp(`[^{}]*\\.${copy}[^{]*\\{[^}]*\\}`, "g")) ?? []) assert.match(rule, /\{ display: (none|inline); \}/, `${copy} is shown or display: none, nothing else: ${rule.trim()}`);
+  }
 });
 
 test("a Library tile's notes sit under the card, never over its effect line", () => {

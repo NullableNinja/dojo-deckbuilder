@@ -10,7 +10,7 @@ import { useState, type CSSProperties } from "react";
 import { artistUrl, fighterIllustrationUrl } from "./card-art";
 import { badgeMask, iconMask } from "./card-frame.ts";
 import { characterModel, characterSpeech, type CharacterCardData } from "./character-card-model.ts";
-import { CardNameText } from "./card-name-text";
+import { CardNameHeading } from "./card-name-heading";
 import { useCardFace, type CardFaceStyle } from "./card-style";
 import "./card-face.css";
 import "./character-card.css";
@@ -56,7 +56,7 @@ export function CharacterCard({ fighter, stamps = [], art, face: faceProp, lazy 
         <span className="cf-spine" aria-hidden="true"><span>{model.typeWord}</span></span>
         <header className="cf-head">
           <span className="cf-series">{model.series}</span>
-          <h3 className="cf-name" data-long={fighter.name.length > 18 || undefined}><CardNameText name={fighter.name} /></h3>
+          <CardNameHeading name={fighter.name} className="cf-name" long={fighter.name.length > 18} />
           {model.tagline && <p className="cf-tagline">{model.tagline}</p>}
         </header>
         <div className="cf-art">

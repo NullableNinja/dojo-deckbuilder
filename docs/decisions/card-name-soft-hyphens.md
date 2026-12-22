@@ -2,7 +2,7 @@
 
 Presentation only. Card names in canonical JSON are unchanged. When a face renders a name, it adds an invisible soft
 hyphen (U+00AD) to the name's long words (`softBreak` and `narrowFaceSoftBreak` in app/cards/card-name-breaks.ts,
-rendered by `CardNameText` in app/cards/card-name-text.tsx). The browser shows the hyphen only if the line breaks there.
+rendered by `CardNameHeading` in app/cards/card-name-heading.tsx). The browser shows the hyphen only if the line breaks there.
 
 ## The rule
 
@@ -11,7 +11,7 @@ rendered by `CardNameText` in app/cards/card-name-text.tsx). The browser shows t
   "rk". Words of seven letters or fewer are never touched. In a hyphenated name ("Kick-Jam Doorstop"), each part is
   its own word.
 - An eight-letter word's break counts only on faces under 90 px wide. A name with an eight-letter word is printed twice
-  (`CardNameText`, app/cards/card-name-text.tsx): `.pf-name-wide` with main's breaks, and `.pf-name-narrow` with the
+  (`CardNameHeading`, app/cards/card-name-heading.tsx): `.pf-name-wide` with main's breaks, and `.pf-name-narrow` with the
   eight-letter breaks too. app/cards/card-face.css shows the narrow copy only under 90 px. Nine-letter-and-up words keep
   their break on every face, as before. The reason is in the next section.
 - The break is chosen from the positions nearest the middle that leave at least three letters on each side (unchanged).
@@ -69,6 +69,22 @@ of a pixel apart. The hidden copy is `display: none`, so screen readers and the 
 Nine-letter-and-up words carry their soft hyphen on every face on main, so balance can misuse those breaks too on a
 face where the word fits. Giving them the same kind of width limit, or dropping `text-wrap: balance` from card names,
 is a separate decision.
+
+## Accessible name
+
+A screen reader hears each name once, as the plain card name:
+- The copy that is not shown is `display: none`, never visually hidden (clipped, 1 px). That takes it out of the
+  accessibility tree, so browse mode does not read the name twice.
+- The heading carries `aria-label` with the plain name (`CardNameHeading`). Chromium keeps soft hyphens in a name
+  computed from text: on main, the Library already read "Redun\u00addancy Axe Kick" with a U+00AD inside. The label
+  covers every name, nine-letter words included, and changes no pixel.
+- A face that is decorative inside a named control (a fighter pick on #play) stays `aria-hidden`, and the control's own
+  label names it.
+
+`npm run cards:name-check` (scripts/check/card-name-a11y-check.mjs) checks this in Chromium's accessibility tree on the
+built site, for the standard and two-faces faces in the Library and the character card on #play, each at its own width
+and at 82 px. The CI accessibility job runs it. It fails if the hidden copy is visually hidden instead (the heading then
+holds the name twice), or if the label is dropped (the name then reads with U+00AD).
 
 ## Why not CSS `hyphens: auto`
 

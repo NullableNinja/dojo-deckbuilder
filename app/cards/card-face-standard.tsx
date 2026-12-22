@@ -8,7 +8,7 @@ import { priceTag, QUALITY_LABEL, qualityHint } from "../mat/durability";
 import { useWearTable } from "../mat/durability-parts";
 import { badgeMask, iconMask } from "./card-frame.ts";
 import { Art, ArtMarks, RulesText } from "./card-face-parts";
-import { CardNameText } from "./card-name-text";
+import { CardNameHeading } from "./card-name-heading";
 import type { FaceCard, FaceModel } from "./card-face-model.ts";
 import { whyChip, type PlayState } from "../mat/why-chip.ts";
 import type { CardLook, CardPrint } from "./card-style";
@@ -78,7 +78,7 @@ export function StandardFace({ card, model, finish, print, look, label, state, p
         <span className="sf-spine" aria-hidden="true"><span>{model.typeWord}</span></span>
         <header className="sf-head">
           <span className="sf-series">{model.series}{finish === "foil" && " · Foil"}</span>
-          <h3 className="sf-name" data-long={card.name.length > 24 || undefined}><CardNameText name={card.name} /></h3>
+          <CardNameHeading name={card.name} className="sf-name" long={card.name.length > 24} />
         </header>
         <div className="sf-art"><Art card={card} /><ArtMarks card={card} look={look} foil={finish === "foil"} /></div>
         <Rail card={card} />

@@ -28,6 +28,7 @@ test("CI builds the site and runs the accessibility check", () => {
   assert.match(steps, /playwright install --with-deps chromium/);
   assert.match(steps, /run: npx --no-install vite build/);
   assert.match(steps, /run: npm run a11y:check/);
+  assert.match(steps, /run: npm run cards:name-check/, "card names are read once, as the plain name (scripts/check/card-name-a11y-check.mjs)");
   assert.doesNotMatch(steps, /continue-on-error/, "a finding fails the job");
 });
 

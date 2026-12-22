@@ -166,6 +166,9 @@ jobs:
       - name: Run the accessibility check
         run: npm run a11y:check
 
+      - name: Check that card names are read once, as the plain name
+        run: npm run cards:name-check
+
   # The app shell in a real browser (scripts/check/shell-check.mjs): aria-current on the bar, 44px controls, no sideways
   # scroll, the Desk and the Field Agent card's focus and Escape, PLAY never covered, at 320/390/820/1440 in light and
   # dark. Its own job, beside verify. In deploy's needs since it had three green runs on main (the lead's call, Dec 18),
