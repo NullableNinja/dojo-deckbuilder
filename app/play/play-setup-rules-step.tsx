@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 import gameDefinitionJson from "../data/game-definition.json";
 import { navigate } from "../shell/routing";
-import { Term } from "../ui/term";
+import { TermChips } from "../ui/term";
 import { setupMeritPreview, SetupPayroll, useCareerSummary } from "../career/career-ui";
 import { ForgeFiveRow } from "../forge/forge-five-row";
 import { UpgradesRow } from "../forge/workshop-row";
@@ -97,7 +97,8 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
         { id: "table", label: "Table", content: <TableRulesPanel settings={settings} onSettings={onSettings} edition={edition} sessionMode={sessionMode} fighterId={fighterId} basicOn={basicOn} /> },
         { id: "house", label: "House rules", badge: activeHouseRuleIds.length, content: <>
           <h3 className="play-panel-title">Optional house rules</h3>
-          <p className="play-field-hint">Only variants the engine can enforce for every fighter appear here. Each one in full, in the Field Manual: <Term id="durability">Durability</Term>, <Term id="care-package">Care Package</Term> or <button type="button" className="text-link" onClick={() => navigate({ page: "manual", tab: "house" })}>every house rule</button>.</p>
+          <p className="play-field-hint">Only variants the engine can enforce for every fighter appear here. Each one is in full in the Field Manual, with <button type="button" className="text-link" onClick={() => navigate({ page: "manual", tab: "house" })}>every house rule</button>.</p>
+          <TermChips ids={["durability", "care-package"]} />
           <div className="play-switch-list">{QUICK_DUEL_HOUSE_RULES.map((rule) => { const fits = houseRuleFitsEdition(rule, edition); const summary = rule.summary || rule.rule; return <Switch key={rule.id} label={rule.name} badge={rule.assist ? "Assist" : undefined} description={fits ? summary : `${summary} ${onlyIn(rule)}`} checked={fits && settings.houseRuleIds.includes(rule.id)} disabled={!fits} onChange={() => toggleHouseRule(rule.id)} />; })}</div>
         </> },
         { id: "about", label: "About", content: <>

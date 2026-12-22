@@ -1,7 +1,8 @@
 // Each special match's own filing, run once by app/result/match-filing.ts the moment the match ends (docs/auto-battle-plan.md
 // §3.7), so a bout Auto finished while its player was away is already in its mode: the Corporate Ladder run has its
 // result, the Case File its attempt, the Job Board contract its fee. The verdict under the result certificate
-// (app/result/match-verdicts.tsx) then shows what was filed instead of filing on mount. Every result here is plain data, kept
+// (app/result/match-verdicts.tsx) then shows what was filed instead of filing on mount. A Quarterly Review bout files the
+// week's damage and milestones here (app/today/quarterly-filing.ts), so one closed with the pop-up's Done is filed too. Every result here is plain data, kept
 // with the filing in storage. The Daily Bout files in match-filing itself; Story Mode's board files its noted bouts on
 // its next visit (app/result/finished-bouts.ts), so it needs nothing here.
 import { fileCaseResult } from "../play/case-files.ts";
@@ -10,6 +11,7 @@ import { boardDay } from "../today/job-board.ts";
 import { parseContractEvent } from "../today/job-bout.ts";
 import { recordContractLoss, settleContract, unsettled, type BoutRecord, type Settled } from "../today/job-settle.ts";
 import { careerStore, type MatchReceipt, type Payroll } from "../career/career.ts";
+import { fileWeeklyBout } from "../today/quarterly-filing.ts";
 type TurnControl = NonNullable<MatchReceipt["control"]>;
 import packsJson from "../../content/packs.json" with { type: "json" };
 import { reportAudit } from "../platform/internal-audit.ts";
@@ -25,6 +27,13 @@ export type FinishedEvent = {
   control?: TurnControl;
   /** The finished bout as the engine reports it, for a scoring clause (engine/scoring.mjs); absent from older filings. */
   record?: BoutRecord;
+  /** The damage dealt to the opponent's seat (its max HP less its HP at the end), as a score. */
+  damageDealt?: number;
+  /** The launch's attempt (a coached Quarterly Review taken over onto the mat) and the Boss rules it was dealt. */
+  attemptId?: string;
+  bossRevision?: number | null;
+  /** What the match itself paid through the reward door, filed just before this event (null: nothing). */
+  payroll?: Payroll | null;
 };
 
 /** The Ladder bout's outcome for its verdict: won, lost the run, cleared the top floor, saved by a Spare Uniform, or not this run's. */
@@ -95,6 +104,7 @@ export const KIND_FILERS: Record<string, (event: FinishedEvent) => unknown> = {
   case: fileCaseBout,
   contract: fileContractBout,
   orientation: () => fileOrientation(),
+  weekly: fileWeeklyBout,
 };
 /** Kinds filed without an event id (there is only one of them). */
 export const FILED_WITHOUT_ID: ReadonlySet<string> = new Set(["orientation"]);

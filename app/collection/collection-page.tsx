@@ -73,7 +73,7 @@ function CollectorScore({ score }: { score: number }) {
 function CollectionHeading({ level, score, onShowEarning }: { level: number; score: number; onShowEarning: () => void }) {
   return <header className="collection-heading">
     <h1 id="collection-title">Collection</h1>
-    <span><Term id="clearance-level">Clearance Level</Term> {level} · <CollectorScore score={score} /></span>
+    <span><span className="collection-level"><Term id="clearance-level">Clearance Level {level}</Term></span><CollectorScore score={score} /></span>
     <button type="button" className="text-link collection-earn-link" onClick={onShowEarning}><span className="collection-earn-long">How </span>Merit<span className="collection-earn-long"> is earned</span> <span aria-hidden="true">›</span></button>
   </header>;
 }
@@ -82,11 +82,12 @@ function CollectionHeading({ level, score, onShowEarning }: { level: number; sco
 function PacksTab({ series, state, readOnly, phone, faces, seriesId }: { series: SeriesEntry[]; state: CareerState; readOnly: boolean; phone: boolean; faces: CollectionFaces; seriesId?: string }) {
   return <>
     {state.openDojo && <aside className="collection-note" role="note"><p><b>Open Dojo is on.</b> The full catalog is on loan and matches pay nothing. Your record is safe.</p><button type="button" className="button ghost" onClick={() => careerStore.setOpenDojo(false)}>Back to My Collection</button></aside>}
-    <PackCounter series={series} state={state} readOnly={readOnly} seriesId={seriesId} />
-    {phone
-      ? <details className="collection-more"><summary>More <small>Recently collected</small></summary><RecentCards opened={state.opened} faces={faces} /></details>
-      : <RecentCards opened={state.opened} faces={faces} />}
-    <button type="button" className="button ghost collection-browse" onClick={() => navigate({ page: "cards" })}>Browse all cards <span aria-hidden="true">→</span></button>
+    <PackCounter series={series} state={state} readOnly={readOnly} seriesId={seriesId} after={<>
+      {phone
+        ? <details className="collection-more"><summary>More <small>Recently collected</small></summary><RecentCards opened={state.opened} faces={faces} /></details>
+        : <RecentCards opened={state.opened} faces={faces} />}
+      <button type="button" className="button ghost collection-browse" onClick={() => navigate({ page: "cards" })}>Browse all cards <span aria-hidden="true">→</span></button>
+    </>} />
   </>;
 }
 
