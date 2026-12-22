@@ -1,6 +1,6 @@
 // The Daily Bout page (#daily), the receipt on the mat's result, and the launch hand-off. Every number comes
 // from app/today/daily-bout.ts and the engine's event log; nothing here decides a rule.
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { dailyNumber, dailyResultOf, dayLabel, shareText, streakHeading, streaks, streakWords, type DailyMark, type DailyRecord, type DailyResult } from "./daily-bout.ts";
 import { localDayNumber, untilLocalMidnight } from "./local-day.ts";
@@ -20,12 +20,6 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { DIFFICULTIES } from "../play/play-setup-settings";
 import { useDailyClock } from "./use-daily-clock";
 import { isNightShiftDay } from "./today-day";
-import { lazyWithRetry } from "../shell/lazy-with-retry";
-import { weekPageOn } from "./daily-week-page.ts";
-
-// The weekly page loads with the desk only, and only while it is switched on: this module also draws the mat's Daily
-// receipt, and the mat's CSS only shrinks.
-const DailyWeekPage = lazyWithRetry(() => import("./daily-week-page-ui").then((module) => ({ default: module.DailyWeekPage })));
 
 export { dailyResultOf, streakHeading, streakWords };
 
@@ -184,7 +178,9 @@ export function AttendanceRecord({ record, today }: { record: DailyRecord; today
   </>;
 }
 
-export default function DailyBoutPage() {
+/** The Daily Bout desk. `weekPage`: the weekly binder page, mounted by the desk route (app/today/daily-desk.tsx) so
+ *  the mat, which loads this module for the Daily receipt, never carries it. */
+export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNode }) {
   const now = useDailyClock();
   const today = localDayNumber(now);
   const bout = todaysBout(today);
@@ -236,7 +232,7 @@ export default function DailyBoutPage() {
         <h2 id="daily-streak-title">{streakHeading(streak)}</h2>
         <AttendanceRecord record={record} today={today} />
       </section>
-      {weekPageOn() && <Suspense fallback={null}><DailyWeekPage today={today} /></Suspense>}
+      {weekPage}
     </div>
     {result && <WeeklyReviewLink />}
   </main>;

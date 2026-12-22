@@ -2,12 +2,12 @@
 // day's card, or a foil of it when owned, through the one reward door (careerStore.fileIdeaPay, the "daily-bout" earn
 // rule), once per day as `daily-bout:<day>`. Only on the day itself, by the filed clock (app/today/local-day.ts), so a
 // clock set back or yesterday's bout finished after midnight grants nothing. The verdict is the engine's
-// (engine/daily/challenge.mjs). A filed card may also certify the week's page (app/today/daily-week-page.ts). Framework-free,
+// (engine/daily/challenge.mjs). A filed card may also certify the week's page (app/today/daily-week-certify.ts). Framework-free,
 // so Node tests hand in a career.
 import { challengeVerdict } from "../../engine/daily/challenge.mjs";
 import type { Payroll } from "../career/career.ts";
 import { collectionKey, DAILY_RULE, dailyChallenge, dailyReceiptId } from "./daily-challenge.ts";
-import { certifyWeekPage } from "./daily-week-page.ts";
+import { certifyWeekPage } from "./daily-week-certify.ts";
 
 
 /** What a win gives: the card joins the collection, turns foil, or is already foil; "late" is a bout finished after its day. */

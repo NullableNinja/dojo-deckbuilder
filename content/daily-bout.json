@@ -3,8 +3,8 @@
   "schemaVersion": 1,
   "rotation": { "cycles": 2, "attemptsPerType": 6, "difficulty": "certified", "sceneCopies": 3 },
   "weekPage": {
-    "$comment": "The week's binder page (docs/decisions/daily-bout-week-page.md): each Daily Bout card a player earns slots into the pocket for its day, Monday to Sunday. Filing certifyAt of the pockets certifies the page once a week through the earn rule named here (content/packs.json earnRules.ideas), whose `enabled` is also the page's switch: off, the page is not shown and nothing is paid.",
-    "pockets": 7, "certifyAt": 5, "earnRule": "daily-bout-week"
+    "$comment": "The week's binder page (docs/decisions/daily-bout-week-page.md): each Daily Bout card a player earns slots into the pocket for its day, Monday to Sunday. Filing certifyAt of the week's seven cards certifies the page once a week through the earn rule named here (content/packs.json earnRules.ideas), whose `enabled` is also the page's switch: off, the page is not shown and nothing is paid.",
+    "certifyAt": 5, "earnRule": "daily-bout-week"
   },
   "types": [
     {

@@ -1,36 +1,26 @@
-// The Daily Bout's weekly binder page (case study proposal 11; docs/decisions/daily-bout-week-page.md). Each card a
-// player earns from the Daily Bout (the `daily-bout:<day>` receipt, app/today/daily-reward.ts) fills the pocket for its
-// day, Monday to Sunday. Filing `certifyAt` of the `pockets` certifies the page once a week through the one reward door
-// (careerStore.fileIdeaPay, the earn rule content/daily-bout.json weekPage names). That rule's `enabled` is the page's
-// switch: off, nothing is shown and nothing is paid. Framework-free, so Node tests hand in what was paid.
-import config from "../../content/daily-bout.json" with { type: "json" };
+// The Daily Bout's weekly binder page (case study proposal 11; docs/decisions/daily-bout-week-page.md): this week's
+// pockets, Monday to Sunday, each filled when the career was paid that day's Daily card (the `daily-bout:<day>`
+// receipt), and what a certified page pays. Certifying itself is app/today/daily-week-certify.ts. The earn rule's
+// `enabled` is the page's switch: off, the desk mounts nothing. Loaded with the desk only. Framework-free.
 import packs from "../../content/packs.json" with { type: "json" };
 import { ideaPay, ideaRule } from "../../engine/economy/earn-rules.mjs";
-import type { Payroll } from "../career/career.ts";
 import { DAY_MS } from "./daily-bout.ts";
 import { dailyChallenge, dailyReceiptId, rotationSpan } from "./daily-challenge.ts";
+import { filedDays, WEEK_PAGE, weekDays, weekReceiptId, weekStart, type Paid } from "./daily-week-certify.ts";
 
-const PAGE = config.weekPage;
 const EARN = packs.earnRules as Record<string, unknown>;
 
 /** Whether the weekly page is switched on (its earn rule is enabled). */
-export const weekPageOn = (earnRules: Record<string, unknown> = EARN) => ideaRule(earnRules, PAGE.earnRule) !== null;
+export const weekPageOn = (earnRules: Record<string, unknown> = EARN) => ideaRule(earnRules, WEEK_PAGE.earnRule) !== null;
 /** What a certified page pays, as packs.json writes it; empty while the rule is off. */
-export const weekPageReward = (earnRules: Record<string, unknown> = EARN) => ideaPay(earnRules, PAGE.earnRule) as Record<string, number>;
+export const weekPageReward = (earnRules: Record<string, unknown> = EARN) => ideaPay(earnRules, WEEK_PAGE.earnRule) as Record<string, number>;
 
-/** The Monday that starts a day's week (day 0, 1 January 1970, was a Thursday). */
-export const weekStart = (day: number) => day - ((day + 3) % 7);
-/** The receipt a week's page is certified under: once per week, for good. */
-export const weekReceiptId = (start: number) => `${PAGE.earnRule}:${start}`;
-/** "Mon", "Tue", ...: a pocket's day, in the player's own calendar day (Daily days are UTC-dated calendar days). */
+/** "Mon", "Tue", ...: a pocket's day (Daily days are UTC-dated calendar days). */
 export const weekdayLabel = (day: number) => new Date(day * DAY_MS).toLocaleDateString(undefined, { weekday: "short", timeZone: "UTC" });
 
 export type PocketState = "filed" | "missed" | "today" | "ahead";
 export type Pocket = { day: number; state: PocketState; card: string | null };
 export type WeekPage = { start: number; pockets: Pocket[]; filed: number; certifyAt: number; certified: boolean };
-
-/** Whether a receipt id was paid on this career. */
-type Paid = (receiptId: string) => boolean;
 
 /**
  * The page for the week holding `today`. A pocket names its card once the day has come (a day ahead stays blank, so
@@ -38,26 +28,11 @@ type Paid = (receiptId: string) => boolean;
  */
 export function readWeekPage(paid: Paid, today: number): WeekPage {
   const start = weekStart(today);
-  const pockets = Array.from({ length: PAGE.pockets }, (_, index): Pocket => {
-    const day = start + index;
+  const pockets = weekDays(start).map((day): Pocket => {
     const state: PocketState = paid(dailyReceiptId(day)) ? "filed" : day < today ? "missed" : day === today ? "today" : "ahead";
     return { day, state, card: state === "ahead" ? null : dailyChallenge(day).card.name };
   });
-  const filed = pockets.filter((pocket) => pocket.state === "filed").length;
-  return { start, pockets, filed, certifyAt: PAGE.certifyAt, certified: paid(weekReceiptId(start)) };
-}
-
-/** The career the page files to: what it has been paid, and the one reward door. */
-export type WeekPageCareer = { wasPaid: Paid; fileIdeaPay: (ruleId: string, receiptId: string, usage: { card?: string }) => Payroll };
-
-/**
- * Certify the week holding `day` once its page reaches `certifyAt`: paid once per week through the reward door, which
- * pays nothing while the rule is off. Null when the page is not full enough or was already certified.
- */
-export function certifyWeekPage(career: WeekPageCareer, day: number): Payroll | null {
-  const page = readWeekPage(career.wasPaid, day);
-  if (page.certified || page.filed < page.certifyAt) return null;
-  return career.fileIdeaPay(PAGE.earnRule, weekReceiptId(page.start), {});
+  return { start, pockets, filed: filedDays(paid, start), certifyAt: WEEK_PAGE.certifyAt, certified: paid(weekReceiptId(start)) };
 }
 
 /** The day a card next comes round in the rotation (every card returns within one full turn of it). */
@@ -68,10 +43,18 @@ export function nextTurn(day: number) {
   return day + days;
 }
 
-/** "about 2.3 years": how far off a day is, in plain words for a missed card's return. */
-export function yearsAway(from: number, to: number) {
-  const years = Math.round(((to - from) / 365.25) * 10) / 10;
-  return years >= 1 ? `about ${years} ${years === 1 ? "year" : "years"}` : `${to - from} days`;
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+/**
+ * How long until a missed card is back, in plain words worked out from the real wait: "12 days", "5 months",
+ * "1.5 years". A card can come back within weeks or after nearly three years, so no fixed phrase is right.
+ */
+export function returnWords(from: number, to: number) {
+  const days = to - from;
+  if (days < 60) return plural(days, "day");
+  if (days < 365) return plural(Math.round(days / 30.44), "month");
+  const years = Math.round((days / 365.25) * 2) / 2;
+  return `${years} ${years === 1 ? "year" : "years"}`;
 }
 
 /** The whole rotation's length in days: every card's turn comes round within it. */

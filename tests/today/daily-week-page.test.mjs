@@ -2,13 +2,15 @@
 // from the day cards a career was paid, certified once at five of seven through the one reward door, and dark (no page,
 // no pay) until the owner switches its earn rule on.
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import config from "../../content/daily-bout.json" with { type: "json" };
 import packs from "../../content/packs.json" with { type: "json" };
 import { createCareerStore } from "../../app/career/career.ts";
 import { DAY_MS } from "../../app/today/daily-bout.ts";
 import { dailyChallenge, dailyReceiptId, collectionKey, rotationSpan } from "../../app/today/daily-challenge.ts";
-import { certifyWeekPage, nextTurn, readWeekPage, rotationDays, weekPageOn, weekPageReward, weekReceiptId, weekStart, yearsAway } from "../../app/today/daily-week-page.ts";
+import { nextTurn, readWeekPage, returnWords, rotationDays, weekPageOn, weekPageReward } from "../../app/today/daily-week-page.ts";
+import { certifyWeekPage, WEEK_DAYS, weekReceiptId, weekStart } from "../../app/today/daily-week-certify.ts";
 import { alreadyPaid } from "../../engine/economy/wallet.mjs";
 
 const RULE = config.weekPage.earnRule;
@@ -17,7 +19,8 @@ const withRule = (enabled) => ({ ...packs.earnRules, ideas: { ...packs.earnRules
 const paidSet = (days, extra = []) => { const ids = new Set([...days.map(dailyReceiptId), ...extra]); return (id) => ids.has(id); };
 
 test("the page is dark until the owner switches it on: no page, no pay", () => {
-  assert.deepEqual([config.weekPage.pockets, config.weekPage.certifyAt], [7, 5]);
+  assert.deepEqual([WEEK_DAYS, config.weekPage.certifyAt], [7, 5], "a calendar week; five certify it");
+  assert.equal(config.weekPage.pockets, undefined, "the week's length is not a content knob");
   assert.equal(weekPageOn(), false, "content ships the rule off");
   assert.deepEqual(weekPageReward(), {});
   assert.equal(weekPageOn(withRule(true)), true);
@@ -79,12 +82,20 @@ test("switched off (as shipped), a full page pays nothing and stays uncertified"
   assert.equal(readWeekPage(career.wasPaid, MONDAY + 4).certified, false);
 });
 
-test("a missed card's next turn is a real later day with the same card, years away", () => {
+test("a missed card's next turn is a real later day with the same card", () => {
   assert.equal(rotationDays(), rotationSpan().days);
   for (const day of [MONDAY, MONDAY + 3]) {
     const next = nextTurn(day);
     assert.ok(next > day && next - day <= rotationDays());
     assert.equal(dailyChallenge(next).card.catalogId, dailyChallenge(day).card.catalogId);
-    assert.match(yearsAway(day, next), /^about \d+(\.\d)? years?$/);
   }
+});
+
+test("a card's wait is said as it really is: days, months or years, never a fixed 'years away'", () => {
+  assert.deepEqual([returnWords(0, 1), returnWords(0, 20), returnWords(0, 150), returnWords(0, 365), returnWords(0, 548), returnWords(0, 1002)], ["1 day", "20 days", "5 months", "1 year", "1.5 years", "2.5 years"]);
+  // Across the whole rotation some cards come back within weeks, so the page cannot promise "years".
+  const waits = Array.from({ length: rotationDays() }, (_, index) => nextTurn(MONDAY + index) - (MONDAY + index));
+  assert.ok(Math.min(...waits) < 60, `the shortest wait is ${Math.min(...waits)} days`);
+  assert.ok(waits.some((wait) => wait < 365) && waits.some((wait) => wait >= 365));
+  assert.doesNotMatch(readFileSync(new URL("../../app/today/daily-week-page-ui.tsx", import.meta.url), "utf8"), /years away/);
 });
