@@ -351,6 +351,8 @@ export declare function boutSetup(run: FieldRun): {
     event: {
         kind: string;
         id: string;
+        /** The run the bout belongs to: its receipt carries it. */
+        runId: string;
     };
     /** Set only when floor staffing seated someone else at the stop (a former employee or a Temp Agency temp). */
     staffedBy?: {

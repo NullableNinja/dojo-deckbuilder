@@ -1,5 +1,5 @@
 // The Corporate Ladder's corridor (engine/ladder/corridor.mjs, content/ladder-dice.json): two seeded dice between floors,
-// keep one; 1-2 heals 3 HP, 3-4 draws a corridor event (a gamble stop), 5-6 pays 4 Petty Cash. Every die comes from the
+// keep one; 1-2 heals 3 HP, 3-4 draws a corridor event (a gamble stop), 5-6 pays 4 Per Diem. Every die comes from the
 // run's seed; gambles pay inside the run only; Auto keeps through the same calls a person's taps make.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +12,7 @@ import { applyRunEffects } from "../../engine/run/effects.mjs";
 
 const dice = JSON.parse(readFileSync(new URL("../../content/ladder-dice.json", import.meta.url), "utf8"));
 const fighter = FIGHTERS[0];
-/** A fresh run standing on its first corridor, with HP and Petty Cash set. */
+/** A fresh run standing on its first corridor, with HP and Per Diem set. */
 function atCorridor(seed, { hp = 20, cash = 10, nth = 0 } = {}) {
   const run = newRun(fighter, seed, "2026-12-18T10:00:00.000Z");
   const stop = stopsFor(run).map((entry, index) => ({ entry, index })).filter(({ entry }) => entry.kind === "corridor")[nth].index;
@@ -92,7 +92,7 @@ test("keeping 1-2 heals 3 HP (never past Max HP) and moves on with a notice nami
   assert.equal(chooseCorridor({ ...run, hp: run.maxHp - 1 }, index).hp, run.maxHp);
 });
 
-test("keeping 5-6 pays 4 Petty Cash, and only Petty Cash", () => {
+test("keeping 5-6 pays 4 Per Diem, and only Per Diem", () => {
   const { run, index } = corridorWith("cash", { cash: 2 });
   const after = chooseCorridor(run, index);
   assert.equal(after.cash, 6);
@@ -189,7 +189,7 @@ test("Auto keeps through the same calls a person's taps make, and its pick is th
   const { run } = corridorWith("cash", { hp: 24, cash: 0 });
   const healOrCash = corridorFor(run).choices;
   const step = decide(run, orders, { handFloor: 9 });
-  if (healOrCash.every((choice) => choice.outcome !== "event")) assert.equal(healOrCash[step.index].outcome, "cash", "at full health, Petty Cash beats a heal");
+  if (healOrCash.every((choice) => choice.outcome !== "event")) assert.equal(healOrCash[step.index].outcome, "cash", "at full health, Per Diem beats a heal");
 });
 
 test("the corridor is only open on a corridor, and passing it is not a way round it", () => {

@@ -4,6 +4,7 @@
   "measuredOn": "2026-12-12",
   "files": [
     { "file": "tests/engine/card-trials.test.mjs", "seconds": 433 },
+    { "file": "tests/story/story-auto-floor.test.mjs", "seconds": 355 },
     { "file": "tests/engine/boss-v3-balance.test.mjs", "seconds": 190 },
     { "file": "tests/career/receipt-archive.test.mjs", "seconds": 13 },
     { "file": "tests/today/daily-proof.test.mjs", "seconds": 12 },

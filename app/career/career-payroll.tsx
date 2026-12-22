@@ -18,7 +18,7 @@ import type { FiledMatch } from "../result/match-filing";
 import { navigate } from "../shell/routing";
 import { payrollSplitWords } from "../result/merit-split";
 import { paidTimeOffLineWords, timesheetExemptWords, timesheetLineWords } from "./timesheet-words";
-import { Term } from "../ui/term";
+import { Term } from "../ui/term-lazy";
 import { plural, rewardLabel, surpriseLabels, ticketActionLabel, titleCase } from "./career-labels";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { REFUSALS } from "./payroll-refusals.ts";
@@ -27,7 +27,8 @@ import { levelMeritOf, revealBeats, revealState, type RevealInput } from "../res
 import { clearanceSplitWords } from "./clearance-words";
 import { playFoley } from "../ui/paper-foley";
 import "./career-payroll.css";
-import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { FIGHTER_CARDS } from "../cards/card-index.ts";
+import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
 
 // Labels for the earn rules' `when` vocabulary (content/packs.json earnRules.bonuses).
 const BONUS_LABELS: Record<string, (times: number) => string> = {
@@ -41,8 +42,9 @@ const BONUS_LABELS: Record<string, (times: number) => string> = {
 const MODE_NAMES: Record<string, string> = { "tag-team": "Tag Team", "dojo-drama": "Boss Fight", "standard-clash": "Free-for-All" };
 const effortName = (key: string) => MODE_NAMES[key] ?? eventLabel(key) ?? titleCase(key);
 
-/** The payroll lines a Field Manual entry explains: their value ends in its ⓘ (A11Y-D24, a row ends in its chip). */
-const LINE_TERMS: Record<string, string> = { timesheet: "timesheet", "timesheet-exempt": "timesheet" };
+/** The payroll lines a Field Manual entry explains: their value ends in its ⓘ (A11Y-D24, a row ends in its chip). The
+ *  Timesheet is explained in the Merit entry (NM-10 folded it there). */
+const LINE_TERMS: Record<string, string> = { timesheet: "merit", "timesheet-exempt": "merit" };
 const lineCell = (line: PayrollLine) => { const value = lineValue(line) || "—", term = LINE_TERMS[line.id]; return term ? <Term id={term}>{value}</Term> : value; };
 
 function lineLabel(line: PayrollLine) {

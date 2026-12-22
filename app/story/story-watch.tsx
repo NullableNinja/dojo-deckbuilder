@@ -3,7 +3,7 @@
 // the bout reel the Corporate Ladder uses (app/story/story-bout-play.ts plays it). The result is the engine's, so watching the
 // same bout again gives the same result. Loaded only when Watch is pressed,
 // so the board never carries the match runtime.
-import { Suspense, useCallback, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { reelBeats, type HpSnapshot, type ReelStatus } from "../mat/bout-reel";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import type { SavedSession } from "../mat/engine-session";
@@ -112,12 +112,14 @@ export function briefBout(bout: SagaBout, key: string, place: string) {
  * payroll slip the mat shows), and closing that goes back to the board. `onward`: Auto-continue's reel, which closes
  * itself and shows its pay in the run's total instead.
  */
-export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTakeOver, from = null, onward = false }: {
+export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onOutcome, onTakeOver, from = null, onward = false }: {
   bout: SagaBout; boutKey: string; place: string;
   /** Files the result: once, when the reel reaches its end (or on a close before it), so leaving on the result keeps it. */
   onFile: (result: { won: boolean; hpAfter: number; opponentHpAfter?: number; receipt?: AutoReceipt | null; filing?: PersonnelFiling | null }) => Payroll | null | void;
   /** The reel closes ("See the report", "Carry on"); the result is already filed. */
   onClose: () => void;
+  /** The bout's result, told once when the reel opens (the bout is played whole first), for work done ahead. Never shown. */
+  onOutcome?: (outcome: { won: boolean; hpAfter: number; opponentHpAfter?: number }) => void;
   /** Take over (SM2-133): the bout as a save the mat resumes at the beat on screen, with the player in the seat. */
   onTakeOver?: (save: SavedSession) => void;
   /** Hand back (SM2-134): the mat's save of a bout the player took over; Ringside plays on from it. */
@@ -125,6 +127,8 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTak
   onward?: boolean;
 }) {
   const watched = useMemo(() => watchBout(bout, boutKey, from), [bout, boutKey, from]);
+  const [foresee] = useState(() => onOutcome);
+  useEffect(() => { foresee?.(watched.outcome); }, [watched, foresee]);
   // The rate this kind of bout was last watched at (fights 2×, elites and the boss 1× until changed).
   const speed = readSagaPrefs().speeds[bout.kind as keyof ReturnType<typeof readSagaPrefs>["speeds"]] ?? 1;
   // How it was watched, for the receipt (level credit by the time watched at each speed) and the share skipped.
