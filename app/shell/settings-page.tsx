@@ -36,6 +36,7 @@ import { CareerRecord } from "../career/career-record";
 import { readPersonalRecord } from "../career/personal-record";
 import { RULE_CHAPTERS } from "../learn/rule-chapters";
 import { navigate, replaceRoute, type PlaySetting, type SiteRoute } from "./routing";
+import { LockedEntry, useOpensAt } from "../play/mode-link";
 import { useCareer } from "../career/use-career";
 import { useCareerSummary } from "../career/career-ui";
 import { WardrobeRow } from "../collection/wardrobe";
@@ -142,6 +143,8 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
   const sound = useFoleySettings();
   const career = useCareer();
   const position = useCareerSummary()?.position ?? 1;
+  // The record's two ways into the Card Library say when it opens, until it does (app/play/mode-link.tsx).
+  const libraryOpensAt = useOpensAt({ page: "cards" });
   return <main className="page-shell shell settings-page" aria-labelledby="settings-title">
     <header className="settings-hero paper-stack">
       <div className="settings-hero-copy"><span className="eyebrow">Personal filing</span><h1 id="settings-title">Settings</h1><p>Manage your Field Agent, appearance, play preferences, and save data.</p><span className="settings-saved" role="status"><i aria-hidden="true" />{savedNotice}</span></div>
@@ -171,9 +174,11 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
           <p>{cloudEnabled ? "Saved in this browser. Sign in to keep it on every device." : "Your record stays in this browser. No account. No backend. No committee minutes."}</p>
           <div className="settings-profile-stats settings-record">
         <button type="button" onClick={() => navigate({ page: "rules" })}><strong>{record.certifiedChapters}<small> / {RULE_CHAPTERS.length}</small></strong><span>rule chapters certified</span><i aria-hidden="true">→</i></button>
-        <button type="button" onClick={() => navigate({ page: "cards", view: "binder" })}><strong>{record.binderCards}</strong><span>{record.binderCards === 1 ? "card" : "cards"} in the Dojo Binder</span><i aria-hidden="true">→</i></button>
+        {libraryOpensAt === null ? <button type="button" onClick={() => navigate({ page: "cards", view: "binder" })}><strong>{record.binderCards}</strong><span>{record.binderCards === 1 ? "card" : "cards"} in the Dojo Binder</span><i aria-hidden="true">→</i></button>
+          : <LockedEntry level={libraryOpensAt}><strong>{record.binderCards}</strong><span>{record.binderCards === 1 ? "card" : "cards"} in the Dojo Binder</span></LockedEntry>}
         <button type="button" onClick={() => navigate({ page: "search" })}><strong>{record.recentSearches}</strong><span>searches on file</span><i aria-hidden="true">→</i></button>
-        {career.state && career.status !== "unavailable" ? <button type="button" onClick={() => navigate({ page: "cards" })}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {career.state.merit.toLocaleString()} Merit</span><i aria-hidden="true">→</i></button> : <div><strong>OPEN</strong><span>Dojo: the full catalog is on loan</span></div>}
+        {career.state && career.status !== "unavailable" ? (libraryOpensAt === null ? <button type="button" onClick={() => navigate({ page: "cards" })}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {career.state.merit.toLocaleString()} Merit</span><i aria-hidden="true">→</i></button>
+          : <LockedEntry level={libraryOpensAt}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {career.state.merit.toLocaleString()} Merit</span></LockedEntry>) : <div><strong>OPEN</strong><span>Dojo: the full catalog is on loan</span></div>}
       </div>
         </SettingRow>
       </SettingsRows>

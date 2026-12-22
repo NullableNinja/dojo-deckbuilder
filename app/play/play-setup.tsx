@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { MODE_META, type ModeMeta } from "./mode-card";
 import { ModeBoard, ReadyBar, SetupStep, plainModeName, type FormatCard } from "./play-stepper";
-import { navigate, parseRoute, replaceRoute, subscribeToRoute, type SiteRoute } from "../shell/routing";
+import { parseRoute, replaceRoute, subscribeToRoute, type SiteRoute } from "../shell/routing";
 import { saveStorage } from "../platform/save-store.ts";
 const QuickDuelMat = lazyWithRetry(() => import("../mat/match-table.tsx"));
 const FriendMat = lazyWithRetry(() => import("./friend-table.tsx"));
@@ -241,7 +241,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
       fighterById={(id) => cardFor(id) as never} query={query} onQuery={setQuery} savedTeams={savedTeams} notes={null}
       matchBrief={bossMode ? <BossRunBrief style="random" /> : undefined}
       rulesChanged={changed} difficulty={bossMode ? null : basicTableDifficulty(settings, basicOn)}
-      opponents={opponentCount} settingsPanel={settingsPanel} startLabel={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} motion={settings.motion} />;
+      opponents={opponentCount} settingsPanel={settingsPanel} startLabel={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} motion={settings.motion} />;
     return <><FirstMatchOffer /><SavedMatchRow />{bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab} phone>{ticket}</BossSeriesTabs> : ticket}</>;
   }
   return <main className="playtest-shell playtest-shell--setup shell play-desk play-desk--steps">
@@ -261,7 +261,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
       <p className="play-step-settings__lede">Optional. Everything is set to the standard rules; change only what you want.</p>
       {settingsPanel}
     </SetupStep>}
-    {!bossSeries && <ReadyBar summary={readySummary} label={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} />}
+    {!bossSeries && <ReadyBar summary={readySummary} label={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} />}
     <footer className="play-desk__foot"><span>Progress saves on this device.</span><button type="button" className="text-link" onClick={() => goTo("rules")}>Check the rules →</button></footer>
   </main>;
 }
