@@ -1,6 +1,6 @@
 // The reel's rhythm (app/mat/reel-timing.ts, app/mat/impact.ts; lead, Dec 22): a strike holds at least today's attack
 // beat and longer as it lands harder, a landed hit adds its freeze on contact, the knockout blow plays slower, and no beat
-// is ever shorter than a strike was, so a watched reel still earns its full credit at 1x (0.96 s a beat).
+// is ever shorter than a strike was (decision 153's spirit).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BEAT_MS } from "../../app/mat/bout-reel.ts";
@@ -25,7 +25,6 @@ test("no beat is shorter than today's strike; harder hits hold longer; a landed 
   assert.ok(reelBeatMs(strike(6), undefined, maxHp) > reelBeatMs(strike(2), undefined, maxHp));
   const tick = { kind: "status", round: 1, player: 0, moment: { index: 0, player: 0, kind: "tick", amount: 1 }, hp: [19, 20], at: 2 };
   assert.equal(reelBeatMs(tick, undefined, maxHp), BEAT_MS.attack, "an HP tick holds as long as a strike");
-  for (const beat of [strike(0), strike(2), tick]) assert.ok(reelBeatMs(beat, undefined, maxHp) / 1000 >= 0.96, "a watched reel's credit (0.96 s a beat) holds");
 });
 
 test("the knockout blow plays slower and lands later", () => {

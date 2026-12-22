@@ -1,7 +1,8 @@
 // How long each reel beat holds at 1x, and when its strike lands (lead, Dec 22: rhythm, not uniform beats). A strike holds
 // today's attack beat at the least and longer as it lands harder (app/mat/impact.ts), with the freeze on contact added; the
 // finishing strike of a knockout plays slower; a status beat that moves HP holds as long as a strike. No beat is ever
-// shorter than today's attack (decision 153's spirit, and a watched reel's credit counts 0.96 s a beat). Pure.
+// shorter than today's attack (decision 153's spirit). A watched reel's level credit counts the seconds it played
+// (scripts/measure/reel-seconds.mjs measures them), not its beats. Pure.
 import { BEAT_MS, type ReelBeat } from "./bout-reel.ts";
 import { HIT_STOP_MS, KO_SLOW, impactOf } from "./impact.ts";
 
