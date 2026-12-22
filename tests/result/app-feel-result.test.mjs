@@ -1,6 +1,6 @@
 // App feel on the Result (owner, Dec 21: "it feels like a webpage"): the receipt is a summary card, not a statement (R1);
-// no document header, the case number in the stamp and the winner's line in a speech bubble (R3); one-line tiles on a
-// phone (R4).
+// no document header, the case number beside the Merit and the winner's line in a speech bubble (R3); one-line tiles on
+// a phone (R4).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -25,17 +25,12 @@ test("R1: the level bar does not repeat its own numbers in a sentence", () => {
   assert.match(level, /className="mr-meter-label"/);
 });
 
-test("R3: no document header; the case number is inked into the stamp", () => {
+test("R3: no document header; the case number is one line by the Merit, and the loss stamp no longer prints it", () => {
   assert.doesNotMatch(page, /className="mr-case"/);
-  assert.doesNotMatch(css, /\.mr-case/);
-  assert.match(page, /<span>\{stamp\.top\}<\/span><b>\{stamp\.mid\}<\/b><span>\{stamp\.bottom\}<\/span><small>#\{caseNo\}<\/small>/);
-  assert.match(page, /<Stamp stamp=\{view\.stamp\} caseNo=\{caseNumber\(matchId\)\} \/>/);
-  assert.match(css, /\.mr-stamp small \{ font: 700 12px\/1 var\(--pf-mono\);/, "no text under the 12px floor");
-});
-
-test("R3: the winner's line is a speech bubble with a tail, in tokens", () => {
-  assert.match(css, /\.mr-quote:not\(\.is-tip\) \{[^}]*border-radius: 14px; background: var\(--pf-surface-raised\);/);
-  assert.match(css, /\.mr-quote:not\(\.is-tip\)::after \{[^}]*rotate: 45deg;/);
+  assert.match(page, /const filedAs = <span className="mr-receipt-case">Case #\{caseNo\}<\/span>;/, "words a screen reader reads");
+  assert.doesNotMatch(read("app/result/result-view-model.ts"), /File \$\{/, "the stamp is decoration: no number in it");
+  // Where it sits, that it shows once, the stamp's words inside its ring and the bubble on its speaker's side are
+  // geometry: scripts/probes/measure-result.mjs checks them in every result mode, both themes.
 });
 
 test("R4: on a phone the tiles are named by their titles alone", () => {

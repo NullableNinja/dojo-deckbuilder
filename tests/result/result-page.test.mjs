@@ -11,7 +11,7 @@ import { decidedItWords, tapeRows, turningPoint, turningPointRows } from "../../
 import { tableMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const base = { won: true, round: 7, opponent: "Blurred Monk", caseNo: "0413", comic: true, sensei: true, replay: true };
+const base = { won: true, round: 7, opponent: "Blurred Monk", comic: true, sensei: true, replay: true };
 const KINDS = [undefined, "daily", "orientation", "case", "story", "story-mode", "saga", "field-test", "weekly", "exam", "contract"];
 
 test("every mode has exactly one primary, and at most one secondary", () => {

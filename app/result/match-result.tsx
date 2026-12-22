@@ -97,10 +97,12 @@ function TileIcon({ tile }: { tile: ResultTile }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>;
 }
 
-/** The verdict stamp, which also carries the case number: the page has no document header (app-feel R3). */
-function Stamp({ stamp, caseNo }: { stamp: ResultStamp; caseNo: string }) {
-  return <span className="mr-stamp" data-shape={stamp.shape} data-tone={stamp.tone} data-long={stamp.mid.length > 7 || undefined} aria-hidden="true">
-    <span>{stamp.top}</span><b>{stamp.mid}</b><span>{stamp.bottom}</span><small>#{caseNo}</small>
+/** The stamp's middle word steps down a size past three letters: the impact face is wide, and "OPEN" spilled its ring. */
+const longStampWord = (word: string) => word.replace(/[^A-Za-z]/g, "").length > 3;
+
+function Stamp({ stamp }: { stamp: ResultStamp }) {
+  return <span className="mr-stamp" data-shape={stamp.shape} data-tone={stamp.tone} data-long={longStampWord(stamp.mid) || undefined} aria-hidden="true">
+    <span>{stamp.top}</span><b>{stamp.mid}</b>{stamp.bottom && <span>{stamp.bottom}</span>}
   </span>;
 }
 
@@ -154,7 +156,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const view = resultView({
     kind, eventName: label, returnTo, won, friendly, allAuto, firstPack: firstPack.offered,
     // The K.O. Poster draws the knockout's two fighters at any seat count (app/replay/ko-poster-model.ts posterSeats).
-    comic: Boolean(story), sensei: hasReview, replay: Boolean(onWatch || code), round: game.round, opponent: them.character.name, caseNo: caseNumber(matchId),
+    comic: Boolean(story), sensei: hasReview, replay: Boolean(onWatch || code), round: game.round, opponent: them.character.name,
   });
   const [claimed, setClaimed] = useState<ClaimedPrimary | null>(null);
   const [folded, fold] = useFoldedPays();
@@ -204,6 +206,9 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   useEffect(() => { const timer = window.setTimeout(() => setAnnounce(live), 250); return () => window.clearTimeout(timer); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const themArt = characterArt(them.character as unknown as CharacterCardData);
+  // Who says the winner's line: their portrait starts the bubble, and its tail points at them (app-feel R3).
+  const speaker = game.players[game.winner ?? 0];
+  const speakerArt = characterArt(speaker.character as unknown as CharacterCardData);
   return <TopLayer rank={LAYER.page}>
     <div className={`mr${still ? " is-still" : ""}`}>
       <span className="mr-mat" aria-hidden="true" />
@@ -226,7 +231,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
               <div className="mr-card">
                 <CharacterCard fighter={me.character as unknown as CharacterCardData} lazy={false} />
                 {allAuto && <span className="mr-tape-clip" aria-hidden="true"><span className="mr-auto-tape">Auto played</span></span>}
-                <Stamp stamp={view.stamp} caseNo={caseNumber(matchId)} />
+                <Stamp stamp={view.stamp} />
               </div>
               <div className="mr-facts">
                 <ResultHp hp={me.hp} maxHp={me.maxHp} won={won} />
@@ -241,9 +246,10 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
                 {SENSEI_ART && <img src={SENSEI_ART} alt="" />}
                 <div><blockquote>{tip}</blockquote><figcaption>Sensei Ducktape</figcaption></div>
               </figure> : winnerLine && <figure className="mr-quote">
-                <div><blockquote>“{winnerLine}”</blockquote><figcaption>{game.players[game.winner ?? 0].character.name}</figcaption></div>
+                {speakerArt && <img src={speakerArt} alt="" />}
+                <div><blockquote>“{winnerLine}”</blockquote><figcaption>{speaker.character.name}</figcaption></div>
               </figure>}
-              <Receipt kind={view.receipt} payroll={total} onOpen={(from) => open("pay", from)} />
+              <Receipt kind={view.receipt} payroll={total} caseNo={caseNumber(matchId)} onOpen={(from) => open("pay", from)} />
               <ReceiptNotes lines={notesOnReceipt} />
               {(verdict || notes) && <ResultPrimaryScope onClaim={setClaimed} onFold={fold}><div className="mr-verdict">{verdict}{notes}</div></ResultPrimaryScope>}
               {(view.tiles.length > 0 || redoable) && <nav className="mr-tiles" aria-label="More from this match">
@@ -322,19 +328,19 @@ function payrollSpoken(pay: Payroll | null, kind: string) {
   return `Paid ${pay.merit} Merit.${promoted}`;
 }
 
-/** The payroll as a stapled receipt: Merit once, the tickets and stubs as chips, the level meter or a Promoted line. */
 /**
- * The pay at a glance, as a phone app's summary card: the Merit, the level bar and what else was paid, one line each
- * (app-feel R1). Everything else (the Clearance split, Merit only, the Timesheet, a folded verdict's pay) is in the
- * "How it adds up" sheet, PayrollSlip, so the receipt is not a statement.
+ * The pay at a glance, as a phone app's summary card: the Merit with the case it was filed under, the level bar and what
+ * else was paid, one line each (app-feel R1, R3). Everything else (the Clearance split, Merit only, the Timesheet, a folded
+ * verdict's pay) is in the "How it adds up" sheet, PayrollSlip, so the receipt is not a statement.
  */
-function Receipt({ kind, payroll: pay, onOpen }: { kind: string; payroll: Payroll | null; onOpen: (from: HTMLElement) => void }) {
+function Receipt({ kind, payroll: pay, caseNo, onOpen }: { kind: string; payroll: Payroll | null; caseNo: string; onOpen: (from: HTMLElement) => void }) {
+  const filedAs = <span className="mr-receipt-case">Case #{caseNo}</span>;
   const more = (label: string) => <button type="button" className="mr-receipt-more" onClick={(event) => onOpen(event.currentTarget)}><span>{label}</span><span className="mr-row-chevron" aria-hidden="true">›</span></button>;
   if (kind === "orientation") return <section className="mr-receipt" aria-label="Filed">
     <p className="mr-receipt-row"><span className="mr-receipt-label">Filed</span><span className="mr-receipt-paid" aria-hidden="true">Filed</span></p>
     <p className="mr-receipt-title">Certificate of Orientation</p>
     {pay?.eligible ? <>
-      <p className="mr-receipt-row"><span className="mr-receipt-merit">+{pay.merit}<small> <Term id="merit">Merit</Term></small></span><span className="mr-receipt-note">welcome bonus</span></p>
+      <p className="mr-receipt-row"><span className="mr-receipt-merit">+{pay.merit}<small> <Term id="merit">Merit</Term></small></span><span className="mr-receipt-note">welcome bonus</span>{filedAs}</p>
       <LevelLine pay={pay} />
     </> : <p className="mr-receipt-note">{pay?.reason === "already-paid" ? "Your welcome bonus was paid on your first Orientation Day." : "Payroll starts with your first real match."}</p>}
     {more("Details")}
@@ -356,6 +362,7 @@ function Receipt({ kind, payroll: pay, onOpen }: { kind: string; payroll: Payrol
     <p className="mr-receipt-row">
       <span className="mr-receipt-label">Payroll</span>
       <span className="mr-receipt-merit">+{pay.merit}<small> <Term id="merit">Merit</Term></small></span>
+      {filedAs}
       <span className="mr-receipt-paid" aria-hidden="true">Paid</span>
     </p>
     <LevelLine pay={pay} />

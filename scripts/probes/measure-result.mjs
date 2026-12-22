@@ -9,8 +9,9 @@
 //   node scripts/probes/measure-result.mjs [--out DIR] [--only win,loss] [--sizes 390,1440] [--tall 1]
 //
 // Checks per shot: exactly one primary (ember) button, the primary inside the viewport, no horizontal scroll, no
-// target under 44 px, no text under 12 px outside the card face, the stamp clear of the result's text, and the Incident
-// Report's folder tab clear of the line above it.
+// target under 44 px, no text under 12 px outside the card face, the stamp clear of the result's text and the card's
+// numbers, a round stamp's words inside its ring (360 to 412), the case number shown once, the winner's bubble starting
+// with its speaker's portrait on the tail's side, and the Incident Report's folder tab clear of the line above it.
 // Nothing here changes the game: the seeds and bots are the engine's, and the page is the real app.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -131,9 +132,47 @@ async function measure(page) {
     }
     const stamp = document.querySelector(".mr-stamp")?.getBoundingClientRect();
     const overlaps = [];
-    if (stamp) for (const el of root.querySelectorAll(".mr-hp dd, .mr-hp dt, .mr-vs, .mr-headline h1, .mr-sentence")) {
+    // A rect stamp clears the card's own numbers (ATK, DEF, SPEED) too: one sat over SPEED (the #426 review). A round
+    // stamp is drawn over the card's corner on purpose and may touch the SPEED box's edge.
+    const rect = document.querySelector('.mr-stamp[data-shape="rect"]');
+    if (stamp) for (const el of root.querySelectorAll(`.mr-hp dd, .mr-hp dt, .mr-vs, .mr-headline h1, .mr-sentence${rect ? ", .mr-card .cf-stats > div" : ""}`)) {
       const box = el.getBoundingClientRect();
       if (box.right > stamp.left + 6 && box.left < stamp.right - 6 && box.bottom > stamp.top + 6 && box.top < stamp.bottom - 6) overlaps.push((el.textContent || "").trim().slice(0, 24));
+    }
+    // A round stamp's words stay inside its ring (1px of give for anti-aliasing). Turning about its centre moves no word
+    // nearer or farther from it, so the stamp is measured upright for a moment.
+    const stampSpill = [];
+    const ring = document.querySelector('.mr-stamp[data-shape="round"]');
+    if (ring) {
+      const turned = ring.style.rotate;
+      ring.style.rotate = "0deg";
+      const box = ring.getBoundingClientRect(), cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+      const radius = ring.offsetWidth / 2 - parseFloat(getComputedStyle(ring).borderTopWidth) + 1;
+      for (const line of ring.children) {
+        const range = document.createRange(); range.selectNodeContents(line); const text = range.getBoundingClientRect();
+        const corners = [[text.left, text.top], [text.right, text.top], [text.left, text.bottom], [text.right, text.bottom]];
+        const out = Math.max(...corners.map(([x, y]) => Math.hypot(x - cx, y - cy) - radius));
+        if (out > 0) stampSpill.push(`${line.textContent.trim()} by ${Math.round(out)}px`);
+      }
+      ring.style.rotate = turned;
+    }
+    // The case number shows once, as words a screen reader reads too (never in the stamp, which is decoration).
+    const caseLine = root.querySelector(".mr-receipt-case")?.textContent ?? "";
+    const caseNo = /\d{4}/.exec(caseLine)?.[0];
+    const caseCount = caseNo ? (root.querySelector(".mr-paper").innerText.match(new RegExp(caseNo, "g")) ?? []).length : 0;
+    // The winner's bubble starts with its speaker's portrait, on the tail's side: the card's fighter, or the opponent's
+    // portrait in the vs row when the line is theirs.
+    let speakerProblem = null;
+    const quote = root.querySelector(".mr-quote:not(.is-tip)");
+    if (quote && quote.getClientRects().length) {
+      const img = quote.querySelector(":scope > img"), bubble = quote.querySelector(":scope > div");
+      const theirs = quote.querySelector("figcaption")?.textContent?.trim() === root.querySelector(".mr-vs b")?.textContent?.trim();
+      const vsArt = root.querySelector(".mr-vs img")?.getAttribute("src");
+      const tail = getComputedStyle(bubble, "::before");
+      if (!img) speakerProblem = "no portrait";
+      else if (img.getBoundingClientRect().right > bubble.getBoundingClientRect().left) speakerProblem = "portrait not before the bubble";
+      else if (tail.content === "none" || parseFloat(tail.left) >= 0) speakerProblem = "tail not on the portrait's side";
+      else if (theirs !== (img.getAttribute("src") === vsArt)) speakerProblem = `portrait is not the speaker's (${theirs ? "theirs" : "yours"})`;
     }
     // A folder's tab rides above its box: it must clear whatever sits above the folder (the #227 review's overlap).
     const tabOverlaps = [];
@@ -147,7 +186,7 @@ async function measure(page) {
       tabOverlaps,
       primaries: primaries.length, primaryLabel: primaries[0]?.textContent?.trim(), primaryBottom: primary ? Math.round(primary.bottom) : null, primaryInView: primary ? primary.bottom <= vh && primary.top >= 0 : false,
       hScroll: root.scrollWidth > vw + 1, height: root.scrollHeight, screens: +(root.scrollHeight / vh).toFixed(2),
-      smallTargets: targets, smallText: [...new Set(small)].slice(0, 8), stampOverlaps: overlaps,
+      smallTargets: targets, smallText: [...new Set(small)].slice(0, 8), stampOverlaps: overlaps, stampSpill, caseNo, caseCount, speakerProblem,
       h1: document.querySelector(".mr h1")?.textContent, focus: document.activeElement?.id || document.activeElement?.className,
     };
   });
@@ -181,6 +220,9 @@ try {
         if (facts.smallTargets.length) failures.push(`${key}: small targets ${facts.smallTargets.join("; ")}`);
         if (facts.smallText.length) failures.push(`${key}: small text ${facts.smallText.join("; ")}`);
         if (facts.stampOverlaps.length) failures.push(`${key}: stamp covers ${facts.stampOverlaps.join("; ")}`);
+        if ([360, 390, 412].includes(width) && facts.stampSpill.length) failures.push(`${key}: stamp words outside the ring: ${facts.stampSpill.join("; ")}`);
+        if (facts.caseNo && facts.caseCount !== 1) failures.push(`${key}: case ${facts.caseNo} shown ${facts.caseCount} times`);
+        if (facts.speakerProblem) failures.push(`${key}: winner's bubble: ${facts.speakerProblem}`);
         if (facts.tabOverlaps.length) failures.push(`${key}: folder tab covers ${facts.tabOverlaps.join("; ")}`);
         if (errors.length) failures.push(`${key}: page errors ${errors.join("; ")}`);
         // The sheets, at 390 only: each opens, takes focus, and Escape returns to the result.

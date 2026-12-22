@@ -19,12 +19,24 @@ the sheet that row opens (`PayrollSlip`), as they already were, so nothing is lo
 numbers in a sentence. `ClearanceEarned` and `timesheetUsageWords` lose their exports, since nothing outside their
 modules uses them now.
 
-## SN-138: no document header; the case number is in the stamp; the quote is a speech bubble (R3)
+## SN-138: no document header; the case number by the Merit; the quote as a speech bubble (R3)
 
-- "CASE 2729" sat at the top right like a document's reference number. The number is now inked into the verdict stamp
-  as a fourth line (#2729, 12px mono). The Incident Report sheet keeps "Case 2729" in its eyebrow.
-- The winner's line was a pull quote with a brass bar, as on a blog. It is now a speech bubble with a tail below it, in the
-  paper tokens, with the speaker's name under the line.
+- "CASE 2729" sat at the top right like a document's reference number. The header line is gone. The first draft inked
+  the number into the verdict stamp, but the review (Dec 22) found it crowded the stamp: the round stamp spilled its
+  ring at 360, and the rect stamp covered SPEED and the vs row. The stamps are back to their size before this PR. The
+  case is now one small line at the end of the Merit row, "Case #2729", which screen readers read too. The loss stamp
+  drops its "File 2729", so the number shows once. The Incident Report sheet keeps "Case 2729" in its eyebrow.
+- The winner's line was a pull quote with a brass bar, as on a blog. It is now a speech bubble that starts with its
+  speaker's portrait (yours when you won, the opponent's when they did), with the bubble's tail pointing at it. That
+  works the same on a phone, where the card is above, and on a desktop, where it is to the left.
+- The new ring check found an older spill: the loss stamp's "OPEN" ran 7px past its ring at every phone width, because
+  the impact face is wide and the "long word" step-down only started past seven characters. It now starts past three
+  letters (K.O. keeps its size), and in the 72px ring at 360 a long word is 15px and the outer lines' tracking is
+  tighter. A round stamp sits over the card's corner by design and may touch the SPEED box's edge; the card's numbers
+  stay readable.
+- `scripts/probes/measure-result.mjs` checks the geometry in every result mode and both themes: a round stamp's words
+  inside its ring from 360 to 412, the stamp clear of the card's numbers and the vs row, the case shown once, and the
+  bubble's portrait being the speaker's, on the tail's side.
 
 ## SN-139: one-line tiles on a phone (R4)
 
