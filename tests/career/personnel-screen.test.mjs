@@ -28,6 +28,8 @@ test("the hero steps aside only on the Files screen, and its title stays in the 
   assert.match(page, /const filesScreen = usePfScreen\(\) && tab === "files";/);
   assert.match(css, /\.personnel-page\.is-files-screen > \.page-hero \{ position: absolute; width: 1px; height: 1px;[^}]*clip-path: inset\(50%\);/);
   assert.doesNotMatch(css, /\.page-hero \{[^}]*display: none/);
+  // A clipped hero must hold nothing focusable: its "How it works" toggle would be an invisible tab stop (#481 review).
+  assert.match(page, /\{!filesScreen && <HeroIntro>/, "no intro toggle while the hero is clipped");
 });
 
 test("in the screen the drawer is a two-column grid the body scrolls, not a sideways strip", () => {
