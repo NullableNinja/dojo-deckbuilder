@@ -15,6 +15,8 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
+import { inPool } from "./check-pool.mjs";
+import { matAtRest } from "./check-waits.mjs";
 import { BAR_SIZES, HAND_SIZES, MIN_TAP_AREA, RATCHET_SIZES, caseName, floorProblems, raisedFloors, readFloors, writeFloors } from "./idle-hand-floors.mjs";
 
 const require = createRequire(import.meta.url);
@@ -98,6 +100,7 @@ async function everyUpright(page, onHand) {
     for (let step = 0; step < at; step += 1) await page.keyboard.press("ArrowRight");
     await page.evaluate(() => document.activeElement?.blur());
     await page.waitForTimeout(250);
+    await matAtRest(page);
     await onHand(at, await page.evaluate(measureFan));
   }
 }
@@ -128,30 +131,44 @@ async function playOne(page) {
   await page.waitForTimeout(1200);
 }
 
-/** The veteran duels at every size, the hand at 7, 6 and 5 cards. Returns how many hands were measured and each
- *  case's smallest tap area. */
-async function checkDuels(browser, base, failures) {
+/** One duel at one size and seed: plays the hand down to 7, 6 and 5 cards and measures every upright card; returns how
+ *  many hands it measured, and lowers `minimums` (each case's smallest tap area) as it goes. */
+async function duelCase(browser, base, failures, minimums, { width, height, seed, barred }) {
   let measured = 0;
+  const shape = { sideways: width > height, barred, screenWidth: width };
+  const { context, page } = await phonePage(browser, { width, height }, seed, veteranSave());
+  await openDuelInYell(page, base);
+  for (const size of HAND_SIZES) {
+    // Bounded: a hand that will not play down (no playable card yet, on a busy CPU) is reported below, never waited on
+    // for ever.
+    for (let tries = 0; tries < PLAY_TRIES && await page.locator(".phone-mat .pm-fan .pm-slot").count() > size; tries += 1) await playOne(page);
+    const count = await page.locator(".phone-mat .pm-fan .pm-slot").count();
+    if (count !== size) { failures.push(`${width}x${height} seed ${seed}: the hand reached ${count} cards, not ${size}`); continue; }
+    const name = caseName(width, height, size);
+    await everyUpright(page, (at, cards) => {
+      measured += 1;
+      minimums[name] = Math.min(minimums[name] ?? Infinity, ...cards.map((card) => card.tap));
+      for (const problem of fanProblems(cards, shape)) failures.push(`${width}x${height} seed ${seed}, ${size} cards, upright ${at + 1}: ${problem}`);
+    });
+  }
+  await context.close();
+  return measured;
+}
+
+/** How many plays a duel may try to bring its hand down to the next size (two per card it sheds). */
+const PLAY_TRIES = 2 * (Math.max(...HAND_SIZES) - Math.min(...HAND_SIZES) + 2);
+
+/** How many duels run at once (scripts/check/check-pool.mjs): each mostly waits on its mat. */
+const DUEL_WORKERS = 2;
+
+/** The veteran duels at every size, the hand at 7, 6 and 5 cards. Returns how many hands were measured and each
+ *  case's smallest tap area (a minimum, so the duels' order does not matter). */
+async function checkDuels(browser, base, failures) {
   const minimums = {};
   const barred = new Set(BAR_SIZES.map(([width, height]) => `${width}x${height}`));
-  for (const [width, height] of [...BAR_SIZES, ...RATCHET_SIZES]) for (const seed of SEEDS) {
-    const shape = { sideways: width > height, barred: barred.has(`${width}x${height}`), screenWidth: width };
-    const { context, page } = await phonePage(browser, { width, height }, seed, veteranSave());
-    await openDuelInYell(page, base);
-    for (const size of HAND_SIZES) {
-      while (await page.locator(".phone-mat .pm-fan .pm-slot").count() > size) await playOne(page);
-      const count = await page.locator(".phone-mat .pm-fan .pm-slot").count();
-      if (count !== size) { failures.push(`${width}x${height} seed ${seed}: the hand reached ${count} cards, not ${size}`); continue; }
-      const name = caseName(width, height, size);
-      await everyUpright(page, (at, cards) => {
-        measured += 1;
-        minimums[name] = Math.min(minimums[name] ?? Infinity, ...cards.map((card) => card.tap));
-        for (const problem of fanProblems(cards, shape)) failures.push(`${width}x${height} seed ${seed}, ${size} cards, upright ${at + 1}: ${problem}`);
-      });
-    }
-    await context.close();
-  }
-  return { measured, minimums };
+  const duels = [...BAR_SIZES, ...RATCHET_SIZES].flatMap(([width, height]) => SEEDS.map((seed) => ({ width, height, seed, barred: barred.has(`${width}x${height}`) })));
+  const counts = await inPool(duels, DUEL_WORKERS, (duel) => duelCase(browser, base, failures, minimums, duel));
+  return { measured: counts.reduce((sum, count) => sum + count, 0), minimums };
 }
 
 /** The card the Orientation step names, from the tour file and the card list (never a name written here). */

@@ -19,7 +19,7 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { inPool } from "./check-pool.mjs";
-import { present, until } from "./check-waits.mjs";
+import { matAtRest, present, until } from "./check-waits.mjs";
 
 const require = createRequire(import.meta.url);
 export const STAND_SIZES = [[360, 800], [390, 844], [412, 915], [844, 390]];
@@ -122,6 +122,7 @@ async function standACard(page, base, problems) {
   for (const words of await page.evaluate(wordsUnderTwelve)) problems.push(`Yell: the mat's own words go under 12px: ${words}`);
   // Before any touch, upright, no card of the hand is buried: each keeps at least a 44x10 strip to tap. The idle fan's
   // outer cards still fall short of a 44px square; L15's idle-hand fix raises this to MIN_TAP_AREA, and sideways.
+  await matAtRest(page);
   const idle = await page.evaluate(measureStand);
   if (idle.upright) for (const card of idle.cards) if (card.tappable < IDLE_MIN_TAP_AREA) problems.push(`Yell, before any touch: "${card.name}" keeps only ${card.tappable}px² to tap (needs ${IDLE_MIN_TAP_AREA})`);
   const picked = await page.evaluate(() => { const card = document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card"); card?.click(); return Boolean(card); });
@@ -184,7 +185,7 @@ async function gestureProblems(page) {
     await page.evaluate(() => document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card")?.click());
     await page.waitForTimeout(700);
     // With full motion the card is still rising: the swipe starts on its box once it stands still.
-    await page.evaluate(() => Promise.all((document.querySelector(".phone-mat")?.getAnimations({ subtree: true }) ?? []).filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished.catch(() => null))));
+    await matAtRest(page);
     const card = await page.locator(".phone-mat .pm-stand-card").first().boundingBox();
     if (!card) return;
     // A real touch (a mouse drag would start the picture's native drag instead).
@@ -283,6 +284,7 @@ async function standCase(browser, base, save, { width, height, theme, motion, se
         for (let step = 0; step < steps; step += 1) await page.evaluate(() => document.querySelector('.phone-mat .pm-stand-tools [aria-label="Next card"]')?.click());
         await page.waitForTimeout(700);
       }
+      await matAtRest(page);
       measured += 1;
       const wordsStanding = (await page.evaluate(wordsUnderTwelve)).map((words) => `the mat's own words go under 12px: ${words}`);
       for (const problem of [...standProblems(await page.evaluate(measureStand)), ...await page.evaluate(chipsUnderControls), ...wordsStanding]) failures.push(`${where} ${which} card: ${problem}`);
