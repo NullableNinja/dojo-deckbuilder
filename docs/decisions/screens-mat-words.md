@@ -16,3 +16,12 @@ Conservative default for each: nothing is renamed until the call is made.
 1. **Alice is both the guide and an exam opponent** (the Fundamentals' second examiner). Proposal: keep Alice as the guide, and give the examiner seat to another fighter, so the guide is never the one you fight. Alternative: keep her as an examiner, but have a different trainer voice the Fundamentals guide.
 2. **Two Crash Test Dummies, plus "The Dummy".** Orientation's opponent and the first exam are both the Crash Test Dummy, and the exam is listed as "The Dummy". Proposal: the Orientation sparring partner stays "Crash Test Dummy"; the exam becomes "Dummy Exam" in the training path (copy, not a fighter rename).
 3. **"You · Thrifty Underdog" reads like a name.** The mat header and the result card put your rank title right after "You". Proposal: say it as a rank, "You · Rank: Thrifty Underdog", or move the title to the Stats sheet only, where it is already labelled "Rank".
+
+## Decided (row 14, the lead's calls for the owner, Dec 22)
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| SN-123 | Alice stays both guide and examiner (the lineup is owner decision 158). The double role is said on purpose: her exam card reads "Examiner: Alice (your guide)", and the line before her exam says "Alice runs this exam herself. No favours." Data in content/fundamentals.json (`examinerNote`, `guideLine`), drawn for any examiner that has them. | A guide you then fight read like a reused name. |
+| SN-124 | Orientation's partner stays the Crash Test Dummy; the first exam reads "Dummy Exam" in the training path (`pathTitle`). No fighter is renamed. | Two Crash Test Dummies plus "The Dummy". |
+| SN-125 | On the mat your side is just "You" (phone strip) and "YOU" (desktop header): no handle or worn title after it, which also saves width on phones. The rank stays labelled "Rank" in the Stats sheet. The result card has no rank line of its own: the "You · Thrifty Underdog" seen there was the mat's strip behind it. | "You · Thrifty Underdog" read like a name. |
+
