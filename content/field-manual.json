@@ -686,7 +686,7 @@
       "tab": "mat",
       "topic": "Auto battle",
       "gist": "The bot plays your fighter",
-      "meaning": "Hand your seat to Auto for some turns or the whole match, in a style you pick. With Auto you watch, every Merit line pays between {{allAutoShare}} (all Auto) and in full (all yours).\n\nAuto turns you skip also lose their part of any effort bonus, and they draw on the Timesheet. Tickets and stubs need at least {{ticketsNeedSelf}} of the turns played yourself.\n\nThe Corporate Ladder's one-tap auto battle is quick, so it pays {{ladderAutoShare}} of the Merit. Watch its reel to the end at normal speed, and all of it counts toward your level. Skip it, and it draws on the Timesheet.\n\nIn Story Mode, Auto pays the same as playing yourself at any speed, watched or skipped. Watching at normal speed counts in full. Speeding up or skipping counts the time you watched.",
+      "meaning": "Hand your seat to Auto for some turns or the whole match, in a style you pick. With Auto you watch, every Merit line pays between {{allAutoShare}} (all Auto) and in full (all yours).\n\nAuto turns you skip also lose their part of any effort bonus, and they draw on the Timesheet. Tickets and stubs need at least {{ticketsNeedSelf}} of the turns played yourself.\n\nThe Corporate Ladder's one-tap auto battle is quick, so it pays {{ladderAutoShare}} of the Merit. Watch its reel, and level progress follows your time. Skip it, and it draws on the Timesheet.\n\nIn Story Mode, Auto pays the same as playing yourself at any speed, watched or skipped. Watching at normal speed counts in full. Speeding up or skipping counts the time you watched.",
       "alias": [
         "auto",
         "autoplay",

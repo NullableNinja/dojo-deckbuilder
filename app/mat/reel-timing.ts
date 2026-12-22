@@ -36,3 +36,16 @@ export function reelBeatMs(beat: ReelBeat, next: ReelBeat | undefined, maxHp: Ma
 export function reelLandsAtMs(beat: ReelBeat, next: ReelBeat | undefined): number {
   return Math.round(BEAT_MS.attack * LANDS_AT * (finishingBlow(beat, next) ? KO_SLOW : 1));
 }
+
+/** The reel's face-off before its first beat, at 1x. */
+export const REEL_OPENING_MS = 700;
+
+/**
+ * How long a reel plays on screen at 1x: its face-off and every beat's hold, as the dialog's watched clock adds them
+ * (app/mat/bout-reel-dialog.tsx). A watched Ladder reel's level credit is its watched seconds over this
+ * (engine/economy/watched-source.mjs).
+ */
+export function reelPlannedSeconds(beats: readonly ReelBeat[], maxHp: MaxHp): number {
+  const ms = REEL_OPENING_MS + beats.reduce((sum, beat, index) => sum + reelBeatMs(beat, beats[index + 1], maxHp), 0);
+  return Math.round(ms) / 1000;
+}

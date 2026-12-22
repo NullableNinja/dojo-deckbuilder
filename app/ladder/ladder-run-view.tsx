@@ -142,7 +142,10 @@ function useCommendation(run: FieldRun, best: FieldBest, save: (next: FieldRun |
     const firstPassWithFighter = passed && best.byFighter[run.fighterId]?.passed === 1;
     const share = (count: (bout: FieldRun["bouts"][number]) => boolean) => (run.bouts.length ? run.bouts.filter(count).length / run.bouts.length : 0);
     const [foughtShare, watchedShare] = [share((bout) => !bout.auto), share((bout) => Boolean(bout.auto && bout.watched))];
-    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun({ runId: run.id, floorsCleared: floorsCleared(run), passed, firstPassWithFighter, foughtShare, watchedShare, timesheetSource: run.orders ? "auto-continue" : "ladder-auto" }) : null);
+    // The watched bouts' share of their reels' 1x length, on average: the commendation counts their part by it.
+    const watched = run.bouts.filter((bout) => bout.auto && bout.watched);
+    const watchedPace = watched.length ? watched.reduce((sum, bout) => sum + (bout.pace ?? 1), 0) / watched.length : 1;
+    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun({ runId: run.id, floorsCleared: floorsCleared(run), passed, firstPassWithFighter, foughtShare, watchedShare, watchedPace, timesheetSource: run.orders ? "auto-continue" : "ladder-auto" }) : null);
     save({ ...run, commended: true });
   }, [run.id, run.status]); // eslint-disable-line react-hooks/exhaustive-deps
   return [commendation, setCommendation] as const;

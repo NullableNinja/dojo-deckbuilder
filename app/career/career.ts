@@ -116,7 +116,7 @@ export type Purchase = { id: string; item: string; kind: string; price: number; 
 /** Who played a match: its turns, those Auto played, and those Auto finished while nobody watched (Skip, away). */
 type TurnControl = { turns: number; autoTurns: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number> };
 /** Where unattended Merit came from (content/packs.json earnRules.timesheet.sources). */
-export type TimesheetSource = "ladder-auto" | "ladder-watched" | "quarterly-review" | "auto-continue" | "offline" | "unwatched";
+export type TimesheetSource = "ladder-auto" | "ladder-watched" | "auto-continue-watched" | "quarterly-review" | "auto-continue" | "offline" | "unwatched";
 /** Who earned a result: its player by hand, or (earned without them) the Timesheet source it is charged to. */
 export type ResultSource = "hand" | TimesheetSource;
 type TimesheetLedger = { day: string | null; used: number; carried: number; bySource: Partial<Record<TimesheetSource, number>> };
@@ -136,7 +136,7 @@ type QuarterMark = { quarter: number; merit: number; claimed: boolean; rewards: 
  * "timesheet" line, what was charged to the Timesheet, what did not fit, and the meter after it. `bank`: the
  * "paid-time-off" line, what Paid Time Off is left after this match drew its bonus.
  */
-export type PayrollLine = { id: string; merit: number; counted?: number; tickets: number; stubs: number; times?: number; cap?: number; tier?: string; dispatched?: boolean; multiplier?: { kind: "difficulty" | "stage" | "effort"; key: string; value: number } | null; turns?: number; autoTurns?: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number>; rate?: number; asHand?: boolean; source?: TimesheetSource; charged?: number; asked?: number; short?: number; unpaid?: boolean; used?: number; allowance?: number; carried?: number; bank?: number; wins?: number };
+export type PayrollLine = { id: string; merit: number; counted?: number; tickets: number; stubs: number; times?: number; cap?: number; tier?: string; dispatched?: boolean; multiplier?: { kind: "difficulty" | "stage" | "effort"; key: string; value: number } | null; turns?: number; autoTurns?: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number>; rate?: number; asHand?: boolean; share?: number; source?: TimesheetSource; charged?: number; asked?: number; short?: number; unpaid?: boolean; used?: number; allowance?: number; carried?: number; bank?: number; wins?: number };
 type StampEarned = { key: string; stamp: string; unlocks: string };
 export type StampRung = { id: string; name: string; plays: number; wins: number; unlocks: string };
 export type Payroll = {
@@ -162,8 +162,8 @@ export type Payroll = {
  * going unpaid") files it for no Merit at all. A table with its own source (the Ladder's auto-battle) needs neither.
  */
 /** How a match was played, as the reward door files it: unpaid, a watched reel's speed, seconds on screen and beats. */
-export type FilingOptions = { unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number };
-export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number } };
+export type FilingOptions = { unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number; reelSeconds?: number };
+export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number; reelSeconds?: number } };
 /** `retired`: a First Printing booster no longer opened (migration data), listed for the careers that completed it before the switch. */
 export type SeriesStatus = { id: string; name: string; edition: string; retired?: boolean; /** A retired booster's: the series it became. */ successor?: string; unlockLevel: number | null; unlocked: boolean; owned: number; total: number; complete: boolean; rewards: Reward[]; completionReward: Reward | null; foils: number; gilded: boolean; cardsPerPack: number; look: SeriesLook | null };
 /** A series' bag colours (content/editions/second-printing/series.json `look`): a printed object, the same in both themes. */
@@ -270,7 +270,7 @@ type Economy = {
 };
 
 /** A finished Corporate Ladder run's commendation. `timesheetSource`: who played its auto bouts (default the one-tap auto-battle); `unpaid`: Keep going unpaid. */
-type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; firstPassWithFighter?: boolean; foughtShare?: number; watchedShare?: number; timesheetSource?: TimesheetSource; unpaid?: boolean };
+type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; firstPassWithFighter?: boolean; foughtShare?: number; watchedShare?: number; watchedPace?: number; timesheetSource?: TimesheetSource; unpaid?: boolean };
 
 // The economy reads no First Printing card but the shared fighters: the collectible cards are the Second Printing's
 // ("SP:" keys), its Boss Profiles come from the cards the browser deals, and the series, the migration's lists and the
@@ -706,8 +706,8 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * Timesheet source, and `unpaid`, "Keep going unpaid", files it for no Merit; one played by hand may draw Paid Time
      * Off) and the Merit split (what counts toward the Clearance Level and what is Merit only, credited by the economy).
      */
-    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false, speed = 1, watchedSeconds, reelBeats }: FilingOptions = {}): Payroll {
-      return fileReceipt(timesheetReceipt(receipt, source, { unpaid, speed, watchedSeconds, reelBeats }));
+    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", options: FilingOptions = {}): Payroll {
+      return fileReceipt(timesheetReceipt(receipt, source, options));
     },
     /** What fileResult would pay now, through the same gates (career, off the clock, already paid, filing day), writing nothing. */
     forecastResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", options: FilingOptions = {}): Payroll {

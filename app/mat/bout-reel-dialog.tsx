@@ -16,7 +16,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEv
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
 import { blockedRun, type ReelBeat, type ReelStatus } from "./bout-reel";
-import { reelBeatMs, reelLandsAtMs } from "./reel-timing";
+import { REEL_OPENING_MS, reelBeatMs, reelLandsAtMs } from "./reel-timing";
 import { KO_HOLD_MS, KO_WORD } from "./impact";
 import { BoutReel, captionFor, posesFor, type ReelFighter } from "./bout-reel-stage";
 import { ANNOUNCERS, type CommentaryLine } from "./commentary";
@@ -25,9 +25,8 @@ import type { AvatarKey } from "../platform/user-preferences";
 import { radioArrowKeys } from "../ui/radio-keys";
 import "./bout-reel-dialog.css";
 
-const OPENING_MS = 700;
 /** With lines to read before the bell, the opening holds long enough to read them; a beat with a call holds longer. */
-const TALKING_OPENING_MS = 3600;
+const TALKING_REEL_OPENING_MS = 3600;
 const CALL_MS = 1100;
 
 /** Each side's line, left then right; null when that fighter says nothing. */
@@ -202,7 +201,7 @@ const playbackScale = (speeds: boolean, rate: ReelSpeed, fast: boolean) => speed
 
 /** How long beat `index` holds at 1x (-1: the opening face-off), with an announcer's call read on top. */
 function holdMs(beats: ReelBeat[], index: number, fighters: [Fighter, Fighter], talking: boolean, called: boolean) {
-  if (index < 0) return talking ? TALKING_OPENING_MS : OPENING_MS;
+  if (index < 0) return talking ? TALKING_REEL_OPENING_MS : REEL_OPENING_MS;
   return reelBeatMs(beats[index], beats[index + 1], [fighters[0].maxHp, fighters[1].maxHp]) + (called ? CALL_MS : 0);
 }
 

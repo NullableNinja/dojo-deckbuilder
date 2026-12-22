@@ -15,8 +15,9 @@ import { currentStop, fieldRunIsCurrent, recordBout, type FieldRun } from "./lad
 import { shortName, TABLE } from "./ladder-fighters";
 import type { Report } from "./ladder-reports";
 import { reelWatch } from "./ladder-reel-watch";
+import { reelPlannedSeconds } from "../mat/reel-timing";
 import { softFailure } from "../platform/soft-failure.ts";
-import { ladderFiling, reelMeritStamp, type ReelSeen } from "./ladder-merit-stamp";
+import { ladderFiling, reelMeritStamp, watchPace, type ReelSeen } from "./ladder-merit-stamp";
 import { readLadderReelSpeed } from "./ladder-reel-speed";
 
 const NOT_WATCHED: ReelSeen = { watched: false, speed: 1 };
@@ -35,7 +36,7 @@ export function settleAutoBout(run: FieldRun, bout: AutoBout, seen: ReelSeen, sa
   const { source, ...filing } = ladderFiling(seen);
   // A grudge match is off the clock: no Merit, never charged to the Timesheet, and no Forge ledger line.
   const rival = currentStop(run)?.kind === "rival";
-  const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true, watched });
+  const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true, watched, pace: watchPace(seen) });
   if (next === run) return null;
   const finished = bout.session.save();
   const game = bout.session.game;
@@ -78,7 +79,7 @@ function useReelWatch(reel: Reel | null) {
   }, [reel]);
   /** The reel showed beat `index`: its last beat makes the verdict final (hiding the page after it changes nothing). */
   const beat = (index: number) => { if (reel && index >= reel.beats.length - 1) seen.current.finish(); };
-  const verdict = (): ReelSeen => ({ watched: seen.current.watched(), speed: seen.current.speed(), seconds: seen.current.seconds(), beats: reel?.beats.length });
+  const verdict = (): ReelSeen => ({ watched: seen.current.watched(), speed: seen.current.speed(), seconds: seen.current.seconds(), ...(reel ? { planned: reelPlannedSeconds(reel.beats, reel.maxHp), beats: reel.beats.length } : {}) });
   return { seen, verdict, skip: () => seen.current.skip(), pace: (speed: number) => seen.current.pace(speed), played: (seconds: number) => seen.current.played(seconds), beat };
 }
 

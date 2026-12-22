@@ -1,7 +1,8 @@
 // How long an auto-battle reel plays at 1x, per mode (the Ladder's first stop, Story fights), as the reel itself times it:
 // the 700 ms face-off, each beat's hold (app/mat/reel-timing.ts) and the K.O. hold when the bout ends by knockout. "Before"
 // is the same bouts told the old way, every status and promotion its own beat at the old flat lengths. Seeded and pure;
-// the Ladder's watched level credit is calibrated against the "after" mean (earnRules.clearance.referenceBoutSeconds).
+// the Ladder's watched level credit is calibrated over a seeded sample of these reels (scripts/measure/ladder-reels.mjs,
+// earnRules.clearance.watchedReelShare).
 //
 //   node scripts/measure/reel-seconds.mjs
 import { autoBattle } from "../../app/ladder/ladder-bout.ts";

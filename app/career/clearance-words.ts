@@ -52,6 +52,8 @@ export function meritOnlyReasons(lines: PayrollLine[]): string[] {
     // Its Merit is paid in full (earnRules.autoPlay.handRateEvents), so say so rather than name a cut.
     if (line.id === "timesheet-exempt" && (line.asked ?? 0) > 0 && line.source && countsPercent(line.source) < 100) reasons.push(STORY_PACE);
     if (line.id === "paid-time-off") add("the Paid Time Off bonus", "paid-time-off");
+    // A watched reel counts by its time on screen (engine/economy/watched-source.mjs).
+    if (line.id === "watched-time") reasons.push(`a watched reel: level progress follows your time (${Math.round(100 * (line.share ?? 1))}%)`);
   }
   return [...new Set(reasons)];
 }

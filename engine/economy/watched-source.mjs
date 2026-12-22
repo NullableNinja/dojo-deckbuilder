@@ -1,22 +1,21 @@
 // The Clearance weight of a watched Ladder reel (lead, Dec 22: "an hour watched levels you as fast as an hour played",
-// whatever the reel's length). A free Timesheet source counts by the seconds its reel was on screen against
-// earnRules.clearance.referenceBoutSeconds[source]: the seconds of watching that earn what the same time playing the
-// Ladder by hand counts toward the level (tuned by scripts/measure/auto-pacing-measure.mjs, which keeps the two within 5%
-// an hour). A reel watched in full at 1x counts its share of that; a shorter reel, or one watched faster, counts less;
-// never more than in full. A receipt without its seconds keeps the speed rule (watchedBySpeed). Pure; part of the
-// payroll (engine/economy/payroll.mjs).
+// whatever the reel's length). A free Timesheet source counts each reel by the share of its 1x length it played on
+// screen, times the source's factor: weight x min(1, earnRules.clearance.watchedReelShare[source] x watchedSeconds /
+// reelSeconds). The factor is tuned per way of watching (the stop's reel, the auto-continue chain), over seeded reels and
+// each way's real time between reels, so an hour of either at 1x counts within 5% under an hour of the Ladder by hand
+// (scripts/measure/auto-pacing-measure.mjs watchedReelShareFor). Watching faster plays fewer seconds, so it counts less.
+// A receipt without both seconds keeps the speed rule (watchedBySpeed). Pure; part of the payroll (payroll.mjs).
 
 /**
- * The weight of a free (watched) Timesheet source: its own weight times min(1, `watchedSeconds` / its reference
- * seconds) when the receipt says how long the reel was on screen. Without the seconds, a reel watched faster than 1x is
- * scaled by watchedBySpeed. Null for any other source: its own weight applies.
+ * The weight of a free (watched) Timesheet source, or null for any other source (its own weight applies) and for a 1x
+ * reel filed without its seconds.
  */
-export function watchedSourceWeight(e, source, speed, watchedSeconds) {
+export function watchedSourceWeight(e, source, speed, watchedSeconds, reelSeconds) {
   const { clearanceWeight, earn, timesheetRules, watchedWeightAt } = e;
   if (!source || !timesheetRules?.sources?.[source]?.free) return null;
-  const reference = Number(earn.clearance?.referenceBoutSeconds?.[source]);
-  const seconds = Number(watchedSeconds);
-  if (watchedSeconds !== undefined && Number.isFinite(seconds) && seconds >= 0 && reference > 0) return clearanceWeight(source) * Math.min(1, seconds / reference);
+  const share = Number(earn.clearance?.watchedReelShare?.[source]);
+  const [seconds, planned] = [Number(watchedSeconds), Number(reelSeconds)];
+  if (share > 0 && Number.isFinite(seconds) && seconds >= 0 && planned > 0) return clearanceWeight(source) * Math.min(1, (share * seconds) / planned);
   const fast = Number(speed) || 1;
   return fast <= 1 ? null : clearanceWeight(source) * (watchedWeightAt(fast) / watchedWeightAt(1));
 }
