@@ -83,6 +83,13 @@ export function median(values) {
  */
 export const medianShift = (base, head) => median(base.flatMap((was) => head.map((now) => now - was)));
 
+/**
+ * The tap check's evidence bar: one-sided p below this, on top of a median shift over the tolerance. 0.01 let real
+ * slowdowns through on 48 taps a side (an injected +20% read p 0.02, +2 frames p 0.04); the 15% shift it must also
+ * show keeps the same build from failing (decision B31).
+ */
+export const TAP_ALPHA = 0.05;
+
 /** The tap check's least taps a side: fewer, and the test cannot tell a slower build from a noisy run. */
 export const MIN_TAPS_A_SIDE = 30;
 
@@ -91,7 +98,7 @@ export const MIN_TAPS_A_SIDE = 30;
  * median shift over the base's median), the one-sided p-value, and `worse` when the head is more than `tolerance`
  * slower AND p < `alpha`. Too few taps on a side is reported, never failed.
  */
-export function tapVerdict(base, head, { tolerance = 0.15, alpha = 0.01, minTaps = MIN_TAPS_A_SIDE } = {}) {
+export function tapVerdict(base, head, { tolerance = 0.15, alpha = TAP_ALPHA, minTaps = MIN_TAPS_A_SIDE } = {}) {
   const was = round(median(base)), now = round(median(head));
   const enough = base.length >= minTaps && head.length >= minTaps;
   if (was == null || now == null) return { key: "tap p50", was, now, change: null, p: null, taps: [base.length, head.length], enough, worse: false };

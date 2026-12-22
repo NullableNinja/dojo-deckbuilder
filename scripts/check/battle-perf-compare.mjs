@@ -7,7 +7,7 @@
 // With --taps (the probe's --ab file: base and head tapped in alternating sessions on this runner), the tap's p50 to
 // the next frame, and to the paint that answers it (Event Timing), are judged on those taps instead of each run's few:
 // each fails only when the head is more than 15% slower (the median shift over the base's median) AND slower beyond
-// this job's own noise (one-sided Mann-Whitney p < 0.01; scripts/lib/battle-perf-stats.mjs). Without enough
+// this job's own noise (one-sided Mann-Whitney p < 0.05; scripts/lib/battle-perf-stats.mjs). Without enough
 // interleaved answers, the single runs' response p50 counts only when it rose by more than a frame and its p95 rose too.
 //
 //   node scripts/check/battle-perf-compare.mjs base.json head.json [--taps ab.json] [--profile phone] [--tolerance 0.15]

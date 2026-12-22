@@ -1,6 +1,6 @@
 // The battle-perf tap check (scripts/lib/battle-perf-stats.mjs tapVerdict, scripts/measure/battle-perf.mjs --ab): the
 // tap's p50 to the next frame fails only when the head's median is more than 15% slower AND slower beyond the job's own
-// noise (one-sided Mann-Whitney, p < 0.01), on 30+ taps a side. The old check (the median of 5 taps from one run each)
+// noise (one-sided Mann-Whitney, p < 0.05), on 30+ taps a side. The old check (the median of 5 taps from one run each)
 // failed innocent PRs: main alone swings a third from run to run.
 import assert from "node:assert/strict";
 import test from "node:test";
