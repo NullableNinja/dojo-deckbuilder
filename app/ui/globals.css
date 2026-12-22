@@ -160,6 +160,8 @@
     --pf-shadow-ink-color: rgba(5, 15, 28, .28);
     --pf-radius: 7px;
     --pf-radius-small: 3px;
+    /* The smallest readable text off the game mat (mobile re-score #8; collection-12 set it first for the Collection). */
+    --pf-text-floor: 12px;
     --pf-display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
     --pf-impact: "Dela Gothic One", "Lilita One", "Arial Black", Impact, sans-serif;
     --pf-label: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
