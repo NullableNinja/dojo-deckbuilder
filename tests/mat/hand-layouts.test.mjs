@@ -88,8 +88,9 @@ test("every layout keeps the hand's keys, touch rules and reduced motion", () =>
   assert.match(css, /\.phone-mat \.pm-hand \{ grid-area: hand; min-width: 0; \}/);
   // Reduced motion: the mat's still mode drops every transition, in every layout.
   assert.match(css, /\.phone-mat\.is-still \*, \.phone-mat\.is-still \*::before, \.phone-mat\.is-still \*::after \{ animation: none !important; transition: none !important; \}/);
-  // Spotlight: the cards behind carry their name down their outer edge, out of the accessible name (the card says it).
-  assert.match(source("app/mat/phone-hand-card.tsx"), /slot\.behind && <span className=\{`pm-card-name is-\$\{slot\.behind < 0 \? "left" : "right"\}`\} aria-hidden="true">\{card\.name\}<\/span>/);
+  // Spotlight: the cards behind carry their name down their outer edge, after their playable mark (▲ action or ✕ NOT
+  // NOW), out of the accessible name (the card says both).
+  assert.match(source("app/mat/phone-hand-card.tsx"), /slot\.behind && <span className=\{`pm-card-name is-\$\{slot\.behind < 0 \? "left" : "right"\}`\} aria-hidden="true"><EdgeMark playable=\{playable\} action=\{action\} why=\{why\} auto=\{Boolean\(auto\)\} \/>\{card\.name\}<\/span>/);
 });
 
 test("the chosen hand layout survives page changes: the app keeps no copy of the profile and writes none back", () => {
@@ -113,4 +114,36 @@ test("the standing card's long press is a drag once the finger moves in any dire
   assert.match(mat, /if \(pressMoved\(event\.clientX - from\.x, event\.clientY - from\.y\)\)/);
   assert.match(mat, /const onCancel = \(\) => \{ window\.clearTimeout\(press\.current\);/, "a cancelled pointer drops the long-press timer");
   assert.match(mat, /onPointerCancel=\{onCancel\}/);
+});
+
+test("the card that stands by default ranks by its action: an Attack or a card before cashing a Bad Habit (mat-clunky PR 1)", () => {
+  const habit = { id: "habit", playable: true, junk: true, action: "bad-habit-focus" };
+  const practice = { id: "practice", playable: true, junk: false, action: "practice" };
+  const attack = { id: "attack", playable: true, junk: false, action: "play-attack" };
+  const equip = { id: "equip", playable: true, junk: false, action: "play-card" };
+  const stuck = { id: "stuck", playable: false, junk: false, action: null };
+  assert.equal(uprightIndex([habit, practice, attack]), 2, "the Attack, not the Bad Habit dealt first");
+  assert.equal(uprightIndex([habit, equip, attack]), 2, "play-attack outranks play-card");
+  assert.equal(uprightIndex([habit, equip]), 1);
+  assert.equal(uprightIndex([habit, practice]), 1, "practice outranks cashing a Bad Habit");
+  assert.equal(uprightIndex([stuck, habit]), 1, "a Bad Habit stands only when nothing else is playable");
+  assert.equal(uprightIndex([attack, { ...attack, id: "attack-2" }]), 0, "ties go to the leftmost");
+  assert.equal(uprightIndex([habit, attack], { peek: "habit" }), 0, "a card brought up by hand still wins");
+});
+
+test("the upright card keeps clear of the Hand list button at the fan's left edge (no chip under it)", () => {
+  const free = spotlightSlots(7, 0, 390, 140);
+  const kept = spotlightSlots(7, 0, 390, 140, { leftReserve: 64 });
+  assert.ok(390 / 2 + free[0].x - 70 < 64, "unbounded, the first card leans under the button");
+  assert.ok(390 / 2 + kept[0].x - 70 >= 64 - 0.01, "bounded, its left edge stays right of it");
+  assert.deepEqual(spotlightSlots(7, 3, 390, 140, { leftReserve: 64 }), spotlightSlots(7, 3, 390, 140), "a centred upright card is untouched");
+});
+
+test("while a card stands, its empty slot sits where the cards on both sides get the same strip each", () => {
+  const card = 92, slot = 64, slots = spotlightSlots(7, 2, 250, card, { uprightWidth: slot });
+  const steps = (side) => slots.filter((one) => one.behind === side).map((one) => Math.abs(one.x - slots[2].x)).sort((a, b) => a - b);
+  const left = steps(-1), right = steps(1);
+  const gap = (list) => list.length > 1 ? list[1] - list[0] : null;
+  assert.ok(Math.abs(gap(left) - gap(right)) < 0.01, `left ${gap(left)} vs right ${gap(right)}`);
+  assert.deepEqual(spotlightSlots(7, 2, 250, card), spotlightSlots(7, 2, 250, card, { uprightWidth: card }), "the idle spotlight is unchanged");
 });
