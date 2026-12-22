@@ -9,8 +9,8 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 const screen = read("app/shell/settings-screen.tsx");
 const page = read("app/shell/settings-page.tsx");
 
-test("the open tab is a screen only where screens are, and each tab starts at its top", () => {
-  assert.match(screen, /if \(!usePfScreen\(\)\) return <>\{children\}<\/>;/);
+test("the open tab is a screen where screens are, in one tree with the wider layout, and each tab starts at its top", () => {
+  assert.doesNotMatch(screen, /usePfScreen\(\)\) return/, "one tree in both layouts: turning the phone never remounts the rows or an open sheet (#511 review)");
   assert.match(screen, /return <PfScreen key=\{tab\} className="settings-screen">\{children\}<\/PfScreen>;/, "no head and no action row; a new tab is a new screen");
 });
 
