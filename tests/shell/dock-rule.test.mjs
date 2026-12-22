@@ -15,6 +15,7 @@ test("PLAY's rise is one token, and the pinned bottom is derived from it", () =>
   assert.match(shell, /--pf-fab-overhang: calc\(var\(--pf-fab-rise\) \+ 8px\);/, "PLAY's reach over the bar: its rise and its current-page marker");
   assert.match(shell, /--pf-pinned-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\);/);
   assert.match(shell, /\.site-frame \{ padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\); \}/, "a page's foot clears the stamp (mobile re-score #2)");
+  assert.match(shell, /:root:has\(\.site-frame--match\) \{[^}]*--pf-fab-overhang: 0px;/, "a live match has no bar and no stamp to clear");
   assert.match(shell, /scroll-padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+/, "focus lands clear of the stamp");
   assert.match(shell, /:root:has\(\.site-frame--match\) \{[^}]*--pf-fab-rise: 0px;/, "no rise when the bar is gone");
   assert.match(shell, /--pf-shell-bar: 48px; --pf-fab-rise: 4px;/, "short landscape phones raise PLAY 4px");
