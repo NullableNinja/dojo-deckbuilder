@@ -3784,6 +3784,10 @@ body[data-shows-match-result] > .playtest-vfx-layer--runtime { display: none; }
   .scene-reveal-actions { position: sticky; bottom: 0; z-index: 1; display: grid; gap: 10px; margin-inline: -12px; padding: 18px 12px max(10px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, transparent, var(--pf-stage-edge) 22px); }
   .scene-reveal-flavor { display: none; }
 }
+/* Short phones (360x800): a smaller card leaves the whole scene rule above the pinned buttons. */
+@media (max-width: 700px) and (max-height: 860px) {
+  .scene-reveal-card { height: min(30dvh, 330px); }
+}
 
 /* Reduced motion: the reveal still stops play so the change is noticed, but nothing flies or spins. */
 @media (prefers-reduced-motion: reduce) {

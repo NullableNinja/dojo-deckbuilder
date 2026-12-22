@@ -72,5 +72,5 @@ test("under 600px tall the buttons follow the figures; a landscape phone shows t
 
 test("no report text under the 12px floor: the orders' pay and the wallet's stubs line", () => {
   assert.match(read("app/ladder/ladder-orders.css"), /\.orders-log__pay \{[^}]*font-size: max\(var\(--pf-text-floor\), 1em\);/);
-  assert.match(read("app/career/career-payroll.css"), /\.payroll-wallet small \{ font: 700 var\(--pf-text-floor\)\/1 var\(--pf-mono\);/);
+  assert.match(read("app/career/career-payroll.css"), /\.payroll-wallet small \{ font: 700 12px\/1 var\(--pf-mono\);/);
 });

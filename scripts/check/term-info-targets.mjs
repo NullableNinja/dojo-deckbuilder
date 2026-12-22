@@ -1,5 +1,5 @@
 // Term chips are real 44px targets that cover nothing (A11Y-D24), run by scripts/check/shell-check.mjs. On pages that
-// carry a term (the Collection's heading and Record, a filed Daily Bout's result, the phone mat's Stats sheet), every ⓘ must take a tap anywhere in the 44 x 44px
+// carry a term (the Collection's heading and Record, a filed Daily Bout's result and its pay sheet, the phone mat's Stats sheet), every ⓘ must take a tap anywhere in the 44 x 44px
 // square centred on it, and no other control may sit in that square, where the pad would steal its taps. Then the first
 // ⓘ is opened: on a touch phone it opens the sheet above the thumb bar with focus inside, on a desktop the slip beside
 // it with focus left on the ⓘ; Escape closes either and focus is back on the ⓘ. Phones at 360 and 390 and a 1440
@@ -15,15 +15,24 @@ const PAGES = [
   // The Card Library's "About these cards": running text with a chip row under it (Durability).
   { key: "card-library-about", hash: "#cards", ready: ".sp-about summary", act: (page) => page.locator(".sp-about summary").first().click() },
   { ...PLAYED_STATES.find((state) => state.key === "daily-result") },
+  // Its "How it adds up" sheet (the shared PayrollSlip): the Timesheet and Merit-only lines end in their ⓘ. Only the
+  // sheet's own ⓘ are checked; the receipt's sit under it.
+  { ...PLAYED_STATES.find((state) => state.key === "daily-result"), key: "daily-result-pay", scope: ".payroll-slip", act: openPaySheet },
   // The phone mat's Stats sheet: its "Words on the mat" and status lines each end in an ⓘ, inside clipped items.
   { key: "stats-sheet", hash: "#play", ready: "button", phoneOnly: true, act: openStatsSheet },
 ];
+async function openPaySheet(page) {
+  await page.waitForSelector(".mr .term-info", { timeout: 15_000 }); // the receipt has filed: its way to the sheet is still
+  await page.getByRole("button", { name: /How it adds up/ }).first().click({ timeout: 10_000 });
+  await page.waitForSelector(".payroll-slip .term-info", { timeout: 10_000 });
+}
+
 const SIZES = [{ width: 360, height: 800, phone: true }, { width: 390, height: 844, phone: true }, { width: 1440, height: 900, phone: false }];
 const CONTROLS = "a[href], button, input, select, textarea, summary, [role=button], [tabindex='0']";
 
 /** Runs in the page: every visible ⓘ, with what a tap at each edge of its 44px square lands on and what else is there. */
-function measureChips(controls) {
-  return [...document.querySelectorAll(".term-info")].filter((chip) => chip.getBoundingClientRect().width > 0).map((chip) => {
+function measureChips([controls, scope]) {
+  return [...(document.querySelector(scope) ?? document).querySelectorAll(".term-info")].filter((chip) => chip.getBoundingClientRect().width > 0).map((chip) => {
     chip.scrollIntoView({ block: "center" });
     const box = chip.getBoundingClientRect();
     const x = box.left + box.width / 2, y = box.top + box.height / 2;
@@ -64,8 +73,8 @@ async function openAndClose(page, chip, phone) {
 }
 
 /** Opens every visible ⓘ and chip on a phone (the sheet must clear each line), the first one on a desktop. */
-async function checkNotes(page, phone, where, failures) {
-  const chips = page.locator(".term-info:visible, .term-chip:visible");
+async function checkNotes(page, phone, where, failures, scope = "body") {
+  const chips = page.locator(scope).locator(".term-info:visible, .term-chip:visible");
   const count = phone ? await chips.count() : Math.min(1, await chips.count());
   for (let index = 0; index < count; index += 1) {
     const opened = await openAndClose(page, chips.nth(index), phone);
@@ -97,12 +106,12 @@ export async function checkTermInfoTargets(browser, base, failures) {
       await page.waitForSelector(target.ready, { timeout: 20000 });
       if (target.act) await target.act(page);
       await page.waitForSelector(".term-info, .term-chip", { timeout: 8000 });
-      for (const chip of await page.evaluate(measureChips, CONTROLS)) {
+      for (const chip of await page.evaluate(measureChips, [CONTROLS, target.scope ?? "body"])) {
         chips += 1;
         if (chip.misses) failures.push(`${where}: "${chip.name}" misses ${chip.misses} of 4 taps at the edge of its 44px square`);
         if (chip.crowding.length) failures.push(`${where}: "${chip.name}"'s 44px square covers ${chip.crowding.join(", ")}`);
       }
-      await checkNotes(page, size.phone, where, failures);
+      await checkNotes(page, size.phone, where, failures, target.scope);
     } catch (error) {
       failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
     } finally {
