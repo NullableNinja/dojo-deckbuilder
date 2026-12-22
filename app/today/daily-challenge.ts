@@ -5,7 +5,8 @@
 import config from "../../content/daily-bout.json" with { type: "json" };
 import rotationFile from "../../content/daily-bout-rotation.json" with { type: "json" };
 import { challengeFighters, challengeHouseRules, challengePosition, challengeSeed, placementOf, rotationEntry } from "../../engine/daily/challenge.mjs";
-import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { FIGHTER_CARDS } from "../cards/card-index.ts";
+import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
 import { DAILY_TABLE, dailyNumber } from "./daily-bout.ts";
 import type { SeatedPosition } from "../mat/engine-session.ts";
 
