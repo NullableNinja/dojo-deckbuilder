@@ -2,8 +2,8 @@
 
 The owner, Dec 21: "The interface FEELS like a webpage, it doesn't feel like a mobile app yet." The lead merged the Screens
 audit with Mobile-2's into one app-feel plan. This is the Home share: H2 to H6. H1 (the floating Top button) shipped
-with R2 in #408. All of it is the phone and small-tablet Home (`MobileDojoHome` and its lower folder); the stacked
-wide-screen Home is unchanged.
+with R2 in #408. All of it is the phone and small-tablet Home (`MobileDojoHome` and its lower folder). The stacked
+wide-screen Home is unchanged, except for the app bar title (SN-130), which is one rule at every width.
 
 ## SN-129: Card of the Day is one card with one action (H2)
 
@@ -38,7 +38,7 @@ No new art: each tile reuses the Desk's art for its place.
   the chosen one filled ink-blue (`--pf-blue-fill`, W1-16).
 - A new player has only Card of the day. One segment would read as a button, so a lone view gets the same small section
   label as Today's work instead.
-- H6, the page's length: the veteran Home at 390 is now about 1.5 screens (1,233px for an 844px window), down from
-  1,383px. No content was cut beyond the duplicates above.
+- H6, the page's length: the veteran Home at 390 is now 1,243px for an 844px window (about 1.5 screens), down from
+  1,449px. A new player's is 1,161px, down from 1,281px. No content was cut beyond the duplicates above.
 
 Light and dark share every token used here.
