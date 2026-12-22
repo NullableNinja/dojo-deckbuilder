@@ -142,7 +142,8 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTak
     filing.beat(index, last);
   }, [speeds, filing, last, onward]);
   const payLine = storyAutoPayLine();
-  // "See the report" opens what the bout paid; Auto's reel (onward) and a bout that paid nothing go straight back.
+  // "See the report" opens the bout's payroll (a too-short bout's reads "No payroll this time", as on the mat). Auto's
+  // reel (onward), and a bout with no payroll here (filed already, elsewhere), go straight back.
   const close = () => {
     const paid = filing.close();
     if (!onward && paid) setReport(paid);
