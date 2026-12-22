@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Term info proposal</title>
+<link rel="stylesheet" href="file:///home/user/dojo-deckbuilder/dist/assets/main-CttGAXgD.css">
+<style>
+  body { margin: 0; background: var(--pf-canvas); color: var(--pf-ink); font: 400 16px/1.5 var(--pf-sans); }
+  .wrap { display: grid; gap: 14px; padding: 12px 16px 24px; }
+  .tag { margin: 0; color: var(--pf-ink-soft); font: 800 11px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .panel { padding: 14px; background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: 3px; box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); }
+  .panel h3 { margin: 0 0 6px; font: 400 20px/1.1 var(--pf-display); text-transform: uppercase; }
+  .panel p { margin: 0; }
+  /* The proposal: one ⓘ chip, the term itself plain. Visual 24px, hit area 44x44 centred, never mid-line. */
+  .term-info { position: relative; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 6px; padding: 0; color: var(--pf-action-text); background: var(--pf-surface); border: 1.5px solid currentColor; border-radius: 50%; font: 800 14px/1 var(--pf-display); vertical-align: middle; cursor: pointer; }
+  .term-info::after { content: ""; position: absolute; inset: -10px; }
+  .term-info[aria-expanded="true"] { color: var(--pf-on-action, #fff); background: var(--pf-action); border-color: var(--pf-action); }
+  .row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px dashed var(--pf-line); }
+  .row:last-child { border-bottom: 0; }
+  .row b { font: 700 16px/1.2 var(--pf-label); letter-spacing: .04em; }
+  .row .val { display: flex; align-items: center; font: 800 18px/1 var(--pf-mono); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--pf-line); }
+  .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: 999px; font: 700 14px/1 var(--pf-label); letter-spacing: .04em; cursor: pointer; }
+  .chip i { display: inline-grid; place-items: center; width: 22px; height: 22px; color: var(--pf-action-text); border: 1.5px solid currentColor; border-radius: 50%; font: 800 13px/1 var(--pf-display); font-style: normal; }
+  .sheet { margin: 0 -16px; padding: 18px 16px 16px; background: var(--pf-surface-raised); border-top: 2px solid var(--pf-ink); border-radius: 12px 12px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.18); display: grid; gap: 8px; }
+  .sheet .grab { justify-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--pf-line-strong); }
+  .sheet .where { color: var(--pf-action-text); font: 800 11px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .sheet b { font: 400 24px/1.05 var(--pf-display); text-transform: uppercase; }
+  .sheet .acts { display: flex; gap: 10px; margin-top: 4px; }
+  .sheet .acts button { flex: 1; min-height: 48px; }
+  .note { margin: 0; color: var(--pf-ink-soft); font: 400 13px/1.4 var(--pf-sans); }
+</style></head><body><div class="wrap">
+  <p class="tag">1 · Result receipt: ⓘ trails the value</p>
+  <div class="panel">
+    <div class="row"><b>Pay</b><span class="val">+120 Merit<button class="term-info" type="button" aria-label="About Merit" aria-expanded="false">i</button></span></div>
+    <div class="row"><b>Tickets</b><span class="val">+2</span></div>
+    <div class="row"><b>Timesheet</b><span class="val">2 of 3<button class="term-info" type="button" aria-label="About Timesheet" aria-expanded="false">i</button></span></div>
+  </div>
+  <p class="tag">2 · Stats sheet: ⓘ ends the row</p>
+  <div class="panel">
+    <div class="row"><b>ATK</b><span class="val">4</span></div>
+    <div class="row"><b>Durability</b><span class="val">2 / 3<button class="term-info" type="button" aria-label="About Durability" aria-expanded="true">i</button></span></div>
+    <div class="row"><b>Clearance Level</b><span class="val">7<button class="term-info" type="button" aria-label="About Clearance Level" aria-expanded="false">i</button></span></div>
+  </div>
+  <p class="tag">3 · Running text: words stay plain; chips under it</p>
+  <div class="panel">
+    <h3>House rules</h3>
+    <p>Only variants the engine can enforce for every fighter appear here. Durability lets Weapons and Armor break; a Care Package drops in one card a round.</p>
+    <div class="chips"><button class="chip" type="button" aria-expanded="false"><i aria-hidden="true">i</i>Durability</button><button class="chip" type="button" aria-expanded="false"><i aria-hidden="true">i</i>Care Package</button></div>
+  </div>
+  <p class="tag">4 · Opened on a phone: a bottom sheet, not a floating slip</p>
+  <div class="sheet" role="dialog" aria-label="Durability: Field Manual">
+    <span class="grab" aria-hidden="true"></span>
+    <span class="where">Field Manual · House rules</span>
+    <b>Durability</b>
+    <p class="note" style="font-size:15px;color:var(--pf-ink-soft)">Weapons and Armor wear down each time they are used, and break at zero. Cheaper to buy (the small Wear price).</p>
+    <div class="acts"><button class="button ghost" type="button">Close</button><button class="button primary" type="button">Open in the Manual ›</button></div>
+  </div>
+</div></body></html>
