@@ -28,6 +28,8 @@
        pinned button clear it, so nothing ends under the stamp (mobile re-score #2). */
     --pf-fab-overhang: calc(var(--pf-fab-rise) + 8px);
     --pf-pinned-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-overhang) + var(--pf-dock-space, 0px));
+    /* The canvas collar around a pinned row (A11Y-K1): a docked row that pads itself sits this much lower, so its button rides at the one bottom. */
+    --pf-pinned-collar: 8px;
     --pf-mobile-header-space: calc(var(--pf-shell-top) + env(safe-area-inset-top, 0px));
     scroll-padding-top: calc(var(--pf-mobile-header-space) + 8px);
     /* Focus and scrollIntoView land clear of the bar, and of a pinned dock when the page has one (A11Y-K1): each dock
@@ -45,8 +47,10 @@
   .site-frame { padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-overhang) + var(--pf-dock-space, 0px)); }
   .back-to-top { bottom: calc(var(--pf-thumb-bar-space) + 16px + var(--pf-dock-space, 0px)); }
   .pf-pinned-cta, .play-ready { bottom: var(--pf-pinned-bottom); }
-  /* A pinned row (not a lone button) carries a canvas backing, so the page never shows through behind it. */
-  div.pf-pinned-cta { background: var(--pf-canvas); box-shadow: 0 0 0 8px var(--pf-canvas); }
+  /* A pinned row (not a lone button) carries a canvas backing, so the page never shows through behind it. Its collar
+     is a painted shadow, which a tap passes through, so app/ui/globals.css gives a pinned row a hit area as wide
+     (A11Y-K1). A row that draws its own bar instead sets --pf-pinned-collar to 0px. */
+  div.pf-pinned-cta { background: var(--pf-canvas); box-shadow: 0 0 0 var(--pf-pinned-collar) var(--pf-canvas); }
 
   /* ---------- Top bar: brand or back · title · search · badge ---------- */
   .shell-top {

@@ -335,6 +335,8 @@
   }
   @media (max-width: 760px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
     :root:has(.pf-pinned-cta) { --pf-pinned-dock-height: 96px; } /* the tallest: a two-line button on its paper bar */
+    /* A pinned row's painted collar (app/shell/shell.css) takes taps too, so none reach a control it hides (A11Y-K1). */
+    div.pf-pinned-cta::after { content: ""; position: absolute; inset: calc(-1 * var(--pf-pinned-collar, 0px)); z-index: -1; }
     body:has(.pf-pinned-cta) .back-to-top { display: none; }
   }
   /* The Ladder pins its bout bar up to 860px, and the Job Board's contracts end in a button at the right edge: the Top
@@ -1708,7 +1710,7 @@
   @media (max-width: 600px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
     /* W2-02: the shell bar already titles the page, so a hero's own title is for screen readers only (the page keeps its
        h1). Each hero's phone rules set only its title's type, never these. */
-    :is(.page-hero, .section-header, .manual-head, .settings-hero, .search-page-heading, .library-heading, .learn-heading, .collection-heading, .forge-hero, .today-page:not(.today-activity-detail) > .today-head) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    :is(.page-hero, .section-header, .manual-head, .settings-hero, .search-page-heading, .library-heading, .learn-heading, .collection-heading, .forge-hero, .bulletin-head, .today-page:not(.today-activity-detail) > .today-head) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     /* An intro with no "How it works" toggle stays whole (it is short), so nothing is cut that the player cannot open. */
     .page-hero-intro:not(.is-open):has(+ .page-hero-more) { display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
     .page-hero-intro { font-size: 14.5px; }
@@ -1720,4 +1722,30 @@
   @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
     :is(.daily-hero-heading, .qr-header) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
+}
+
+/* App feel #3 (mobile app-feel audit): a control is never an underlined web link. Buttons drawn on an anchor never
+   underline, at any width. On phones the stand-alone text links (a page's "more", "read the brief", "reward history")
+   become ghost chips, 44px paper tabs like .button.ghost, and disclosure summaries drop the underline (their ▸ says
+   they open). Links inside running prose keep their underline; the term slips are the Screens lane's. */
+@layer utilities {
+  :is(a.button, .button, a.bout-fight) { text-decoration: none; }
+}
+/* Unlayered, like the Learn, Job Board and Story sheets it must reach on a phone (their rules are unlayered too). */
+@media (max-width: 760px) {
+  /* Home and Play (with its result) are the Screens lane's. A text link inside a sentence or a heading (a paragraph,
+     a definition, a title) is prose and keeps its underline; only the stand-alone ones become chips. */
+  :root:not([data-app-route="home"], [data-app-route="playtest"]) :is(.text-link, .page-hero-more, .job-more, .today-rewards-link, .today-memo-builder, .saga-link):not(:is(p, dd, dt, h1, h2, h3, h4, h5, h6) .text-link, .play-roster__mystery-note .text-link) {
+    align-items: center; gap: 6px; min-height: 44px; margin-block: 2px; padding: 0 12px;
+    border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink);
+    background: var(--pf-surface-raised); box-shadow: 2px 3px 0 var(--pf-line-strong); font-weight: 800; text-decoration: none;
+  }
+  /* Inline links need a box for their 44px; .text-link is one already, and every link keeps its own show/hide rules. */
+  :root:not([data-app-route="home"], [data-app-route="playtest"]) :is(.job-more, .today-rewards-link, .today-memo-builder, .saga-link) { display: inline-flex; }
+  /* Pressed, a chip answers like every control (#406's press, which sits in a layer these unlayered chips outrank). */
+  :root:not([data-app-route="home"], [data-app-route="playtest"]) :is(.text-link, .page-hero-more, .job-more, .today-rewards-link, .today-memo-builder, .saga-link):not(:is(p, dd, dt, h1, h2, h3, h4, h5, h6) .text-link, .play-roster__mystery-note .text-link):active { box-shadow: none; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-app-route="home"], [data-app-route="playtest"], [data-motion="reduced"]) :is(.text-link, .page-hero-more, .job-more, .today-rewards-link, .today-memo-builder, .saga-link):not(:is(p, dd, dt, h1, h2, h3, h4, h5, h6) .text-link, .play-roster__mystery-note .text-link):active { translate: 1px 2px; transition: translate 80ms ease-out, box-shadow 80ms ease-out; }
+  }
+  :root :is(.learn-step, .exhibit-objectives) summary { text-decoration: none; }
 }

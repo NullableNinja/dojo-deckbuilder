@@ -891,6 +891,12 @@
         "default": false
       },
       {
+        "id": "ask-boon",
+        "label": "Ask me on boons",
+        "default": false,
+        "askAt": "boon"
+      },
+      {
         "id": "before-rival",
         "label": "Before a grudge match",
         "default": false
