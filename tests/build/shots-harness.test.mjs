@@ -130,3 +130,11 @@ test("the capture waits for fonts, is time-limited, and the layout check counts 
   assert.match(source, /await withLimit\(captureWholePage\(page, \{ animations \}\), CAPTURE_LIMIT_MS,/);
   assert.match(source, /let hash = document\.fonts\.status === "loaded" \? 1 : 0;/);
 });
+
+test("a live mat's intro is played through before the shot, unless --keep-intro", () => {
+  assert.equal(parseArgs(["--routes", "play"]).keepIntro, false);
+  assert.equal(parseArgs(["--routes", "play", "--keep-intro"]).keepIntro, true);
+  const source = readFileSync(new URL("../../scripts/probes/shots.mjs", import.meta.url), "utf8");
+  assert.match(source, /if \(!opts\.keepIntro && await passMatchIntro\(page\)\) shot\.passedIntro = true;\n  shot\.step = "closing passing notes";/, "the intro is passed before the notes close and the page is scrolled in");
+  assert.match(source, /tapThrough\(page, "\.face-off \.face-off-go", "\.face-off"\)[\s\S]*tapThrough\(page, "\.scene-reveal-dismiss", "\.scene-reveal-dismiss"\)/, "Fight!, then the opening scene's Got it");
+});
