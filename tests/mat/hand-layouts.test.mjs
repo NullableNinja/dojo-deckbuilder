@@ -138,3 +138,12 @@ test("the upright card keeps clear of the Hand list button at the fan's left edg
   assert.ok(390 / 2 + kept[0].x - 70 >= 64 - 0.01, "bounded, its left edge stays right of it");
   assert.deepEqual(spotlightSlots(7, 3, 390, 140, { leftReserve: 64 }), spotlightSlots(7, 3, 390, 140), "a centred upright card is untouched");
 });
+
+test("while a card stands, its empty slot sits where the cards on both sides get the same strip each", () => {
+  const card = 92, slot = 64, slots = spotlightSlots(7, 2, 250, card, { uprightWidth: slot });
+  const steps = (side) => slots.filter((one) => one.behind === side).map((one) => Math.abs(one.x - slots[2].x)).sort((a, b) => a - b);
+  const left = steps(-1), right = steps(1);
+  const gap = (list) => list.length > 1 ? list[1] - list[0] : null;
+  assert.ok(Math.abs(gap(left) - gap(right)) < 0.01, `left ${gap(left)} vs right ${gap(right)}`);
+  assert.deepEqual(spotlightSlots(7, 2, 250, card), spotlightSlots(7, 2, 250, card, { uprightWidth: card }), "the idle spotlight is unchanged");
+});

@@ -74,11 +74,14 @@ export function spotlightSlots(count: number, at: number, width: number, cardWid
   if (count < 1) return [];
   const before = at, after = count - 1 - at;
   const reach = Math.max(0, width / 2 - uprightWidth / 2 - 6);
-  // An empty slot (uprightWidth < cardWidth) leans further toward the emptier side: the cards behind need the room.
-  const leanShare = uprightWidth < cardWidth ? .4 : .22;
-  const leftmost = Math.max(-reach, Math.min(reach, leftReserve + uprightWidth / 2 - width / 2));
-  const lean = count > 1 ? Math.max(leftmost, Math.min(reach, ((before - after) / (count - 1)) * width * leanShare)) : 0;
   const behind = cardWidth * BEHIND_SCALE;
+  const leftmost = Math.max(-reach, Math.min(reach, leftReserve + uprightWidth / 2 - width / 2));
+  const clampLean = (lean: number) => Math.max(leftmost, Math.min(reach, lean));
+  // An empty slot (uprightWidth < cardWidth, a card standing above the hand) sits where both sides' cards get the same
+  // strip each: side room A ± lean shared over its cards, so lean = A (before − after) / (before + after − 2).
+  const side = width / 2 - behind / 2 - 4 - uprightWidth / 2;
+  const evenLean = before + after > 2 ? side * (before - after) / (before + after - 2) : 0;
+  const lean = count < 2 ? 0 : clampLean(uprightWidth < cardWidth ? evenLean : ((before - after) / (count - 1)) * width * .22);
   const stepFor = (side: -1 | 1, many: number) => {
     if (many < 2) return 0;
     const edge = width / 2 - side * lean;
