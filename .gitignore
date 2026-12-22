@@ -56,3 +56,6 @@ next-env.d.ts
 __pycache__/
 .story-audit/
 shots/
+
+# A probe whose output folder was never set writes to undefined/ (c62d3adb committed one); never keep it.
+/undefined/
