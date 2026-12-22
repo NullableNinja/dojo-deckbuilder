@@ -1,6 +1,7 @@
 // Story's phone screens keep their place (mobile app-feel #1): the scroller's position is kept in the page's own history
-// entry, so Back or Forward to it finds the list where it was, and a new visit starts at the top. Used by the case
-// picker (story-arc.tsx) and the receipt; the scroller is the element `scroller` returns (on a phone, the screen's page).
+// entry under an "entry:" key (app/shell/routing.ts), which a new page never inherits, so Back or Forward finds the list
+// where it was and a new visit starts at the top. Used by the case picker (story-arc.tsx); the scroller is the element
+// `scroller` returns (on a phone, the picker's page).
 import { useEffect, type RefObject } from "react";
 
 /**

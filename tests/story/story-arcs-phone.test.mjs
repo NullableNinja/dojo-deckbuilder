@@ -21,7 +21,8 @@ test("the Play row is pinned at the picker's foot, in the layout, even when the 
 
 test("coming back to the picker finds it where it was", () => {
   const arc = read("app/story/story-arc.tsx");
-  assert.match(arc, /useStoryScrollMemory\(pickerRef, pageScroller, "sagaArcsScroll"\);/);
+  assert.match(arc, /useStoryScrollMemory\(pickerRef, pageScroller, "entry:sagaArcsScroll"\);/);
+  assert.match(read("app/shell/routing.ts"), /const kept = Object\.fromEntries\(Object\.entries\(rest\)\.filter\(\(\[key\]\) => !key\.startsWith\(ENTRY_STATE_PREFIX\)\)\);/, "a new visit never inherits the scroll");
   assert.match(read("app/story/story-scroll-memory.ts"), /window\.history\.replaceState\(\{ \.\.\.\(window\.history\.state \?\? \{\}\), \[key\]: Math\.round\(frame\.scrollTop\) \}/);
 });
 

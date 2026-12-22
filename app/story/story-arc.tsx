@@ -82,7 +82,7 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc, fresh 
   const listId = useId();
   const [firstVisit, dismissIntro] = useFirstVisit("story-hero");
   const pickerRef = useRef<HTMLElement>(null);
-  useStoryScrollMemory(pickerRef, pageScroller, "sagaArcsScroll");
+  useStoryScrollMemory(pickerRef, pageScroller, "entry:sagaArcsScroll");
   if (!arc) return <section className="saga-arcs"><p>No story package is installed.</p></section>;
   const locked = !spineArc?.open;
   // Coming soon (engine availability.mjs): a calm card, title and tease, with no chapters to tap into.
