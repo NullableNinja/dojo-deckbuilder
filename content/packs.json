@@ -590,6 +590,14 @@
           "eventCard": true
         },
         {
+          "id": "daily-bout-week",
+          "enabled": false,
+          "summary": "Daily Bout weekly page (case study proposal 11; docs/decisions/daily-bout-week-page.md): filing the Daily Bout card on 5 of a week's 7 days (content/daily-bout.json weekPage) certifies the page once per week as daily-bout-week:<monday day>. Off until the owner approves the reward; off also hides the page.",
+          "grants": {
+            "foil-sheet": 1
+          }
+        },
+        {
           "id": "job-board-bonus-clause",
           "enabled": true,
           "summary": "Job Board Phase 3: a contract's bonus clause (content/job-board.json, judged by engine/scoring.mjs) met on the bout that paid the fee pays this once per contract per posted day. A Ticket Stub, no Merit, so the Job Board stays at or below the Ladder's Merit an hour (scripts/measure/job-board-measure.mjs). byHandOnly: only a bout fought by hand earns it; owner, Dec 17 (\"STOP PENALIZING AUTO\"): off.",
