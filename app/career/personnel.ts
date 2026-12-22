@@ -51,7 +51,7 @@ export function filePayGrade(personnel: Personnel, fighterId: string, grade: num
   return { ...personnel, fighters: { ...personnel.fighters, [fighterId]: { ...blank(), ...record, payGrade: cleared } } };
 }
 
-type MatchInput = { id: string; saved: SavedSession; events: EngineEvent[]; winner: number | null; rounds: number; seat: number; at: string; continues?: true };
+export type MatchInput = { id: string; saved: SavedSession; events: EngineEvent[]; winner: number | null; rounds: number; seat: number; at: string; continues?: true };
 /** A fighter's record either side of one filed match (`before` absent for their first): what a reel's payoff reads. */
 export type SealStep = { fighter: string; before: FighterRecord | undefined; after: FighterRecord };
 
@@ -145,12 +145,6 @@ export function recordPersonnel(input: MatchInput): SealStep | null {
   const after = fileMatch(before, input);
   writePersonnel(before, after);
   return sealStepOf(before, after, input);
-}
-
-/** The step filing this match would make now, with nothing written: a payoff shown before the match files (the Ladder). */
-export function previewSealStep(input: MatchInput): SealStep | null {
-  const before = readPersonnel();
-  return sealStepOf(before, fileMatch(before, input), input);
 }
 
 /** Files a match built by personnelFiling (a Story bout Auto played: Watch, Brief, Quick-file); nothing for null. */

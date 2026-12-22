@@ -4,8 +4,8 @@
 // §4): taking over files nothing here, and the mat files the bout into the run when it ends.
 import { useEffect, useRef, useState } from "react";
 import { careerStore, matchIdFor } from "../career/career";
-import { previewSealStep, recordPersonnel } from "../career/personnel";
-import { forecastPayoff } from "../career/reel-payoff";
+import { recordPersonnel } from "../career/personnel";
+import { forecastPayoff, previewSealStep } from "../career/reel-payoff";
 import type { Payoff } from "../career/reel-payoff-model";
 import { recordForgeMatch, type ForgeMatchRecord } from "../forge/forge-ledger-record";
 import { readAutoStyle } from "../mat/auto-battle-controls";

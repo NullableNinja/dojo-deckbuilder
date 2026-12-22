@@ -23,6 +23,8 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { keepAside } from "../platform/unreadable-saves.ts";
 import { fileOnceAtEnd } from "./watch-filing.ts";
 import type { Payroll } from "../career/career.ts";
+import type { BoutFiled } from "./story-play";
+import { filedPayoff } from "../career/reel-payoff.ts";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
 
@@ -113,7 +115,7 @@ export function briefBout(bout: SagaBout, key: string, place: string) {
 export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTakeOver, from = null, onward = false }: {
   bout: SagaBout; boutKey: string; place: string;
   /** Files the result: once, when the reel reaches its end (or on a close before it), so leaving on the result keeps it. */
-  onFile: (result: { won: boolean; hpAfter: number; opponentHpAfter?: number; receipt?: AutoReceipt | null; filing?: PersonnelFiling | null }) => Payroll | null | void;
+  onFile: (result: { won: boolean; hpAfter: number; opponentHpAfter?: number; receipt?: AutoReceipt | null; filing?: PersonnelFiling | null }) => BoutFiled | null | void;
   /** The reel closes ("See the report", "Carry on"); the result is already filed. */
   onClose: () => void;
   /** Take over (SM2-133): the bout as a save the mat resumes at the beat on screen, with the player in the seat. */
@@ -136,23 +138,28 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTak
     return onFile({ ...watched.outcome, receipt: watched.receipt(reelWatchRecord(speeds.runs(), skipped.current, watchedSeconds.current)), filing: personnelFiling(watched.session) }) ?? null;
   }));
   const last = watched.beats.length - 1;
+  // What the filing at the last beat did, for the reel's payoff beat (docs/decisions/gold-stars/reel-payoff.md).
+  const [filed, setFiled] = useState<BoutFiled | null>(null);
   const onBeat = useCallback((index: number) => {
     speeds.beat(index);
     if (index >= last && !onward) void RingsideReport.preload();
-    filing.beat(index, last);
+    const done = filing.beat(index, last);
+    if (done) setFiled(done);
   }, [speeds, filing, last, onward]);
+  const fighters = [reelFighter(bout.protagonistId, watched.maxHp[0]), reelFighter(bout.opponentId, watched.maxHp[1])] as const;
+  const payoff = useMemo(() => (filed ? filedPayoff(fighters[0].name, filed.payroll, filed.seal) : null), [filed]); // eslint-disable-line react-hooks/exhaustive-deps
   const payLine = storyAutoPayLine();
   // "See the report" opens the bout's payroll (a too-short bout's reads "No payroll this time", as on the mat). Auto's
   // reel (onward), and a bout with no payroll here (filed already, elsewhere), go straight back.
   const close = () => {
-    const paid = filing.close();
+    const paid = filing.close()?.payroll;
     if (!onward && paid) setReport(paid);
     else onClose();
   };
   if (report) return <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the report…</p>}><RingsideReport payroll={report} onClose={onClose} /></Suspense>;
   // Seconds the reel played on screen, kept on the watch record for measurement (Story credit goes by speed).
   return <BoutReelDialog beats={watched.beats} start={watched.start} place={place} cardName={sagaNames.card} eyebrow={watched.handedBack ? `Story Mode · handed back, round ${watched.handedBack.round} · ${place}` : `Story Mode · watching · ${place}`}
-    fighters={[reelFighter(bout.protagonistId, watched.maxHp[0]), reelFighter(bout.opponentId, watched.maxHp[1])]}
+    fighters={[fighters[0], fighters[1]]} payoff={payoff}
     startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} speed={speed} onSpeed={(next) => { speeds.speed(next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }} onBeat={onBeat}
     {...(onward ? { finishLabel: "Carry on", closeAfterMs: 1400 } : {})}
     onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = seconds; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <p className="saga-note">{payLine}</p> : null}</> : undefined}

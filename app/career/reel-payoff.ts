@@ -2,7 +2,7 @@
 // filing (or the same filing's forecast): the Payroll the reward door returned and the fighter's Personnel record before
 // and after. Nothing here files, pays or counts; payoffOf is pure. Its shape and words: app/career/reel-payoff-model.ts.
 import { careerStore, economy, type Payroll } from "./career.ts";
-import { sealsFor, type FighterRecord, type Seal, type SealStep } from "./personnel.ts";
+import { fileMatch, readPersonnel, sealsFor, sealStepOf, type FighterRecord, type MatchInput, type Seal, type SealStep } from "./personnel.ts";
 import { levelMeritOf } from "../result/payroll-reveal.ts";
 import { GOLD_STAR_KIND } from "../forge/gold-star-kind.ts";
 import type { LevelRun, Payoff, SealTick } from "./reel-payoff-model.ts";
@@ -69,3 +69,9 @@ export const filedPayoff = (name: string, payroll: Payroll | null, step: SealSte
 /** The payoff of a bout about to be filed (the Ladder files when its reel closes): the career's Merit plus the forecast's. */
 export const forecastPayoff = (name: string, forecast: Payroll | null, step: SealStep | null) =>
   payoffOf({ name, payroll: forecast, step, meritAfter: meritNow() + (forecast?.eligible ? levelMeritOf(forecast) : 0), progressOf: economy.levelProgress });
+
+/** The step filing this match would make now, with nothing written: the payoff of a bout shown before it files (the Ladder). */
+export function previewSealStep(input: MatchInput): SealStep | null {
+  const before = readPersonnel();
+  return sealStepOf(before, fileMatch(before, input), input);
+}

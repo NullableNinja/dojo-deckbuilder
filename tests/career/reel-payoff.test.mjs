@@ -10,10 +10,10 @@ const { setSaveBackend } = await import("../../app/platform/save-store.ts");
 const memory = () => { const data = new Map(); return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key), key: (index) => [...data.keys()][index] ?? null, get length() { return data.size; } }; };
 setSaveBackend("local", memory);
 
-const { sealTick, payrollStars, levelRun, payoffOf } = await import("../../app/career/reel-payoff.ts");
+const { sealTick, payrollStars, levelRun, payoffOf, previewSealStep } = await import("../../app/career/reel-payoff.ts");
 const { payoffSentence, sealWords, levelWords } = await import("../../app/career/reel-payoff-model.ts");
 const { GOLD_STAR_KIND } = await import("../../app/forge/gold-star-kind.ts");
-const { previewSealStep, readPersonnel, recordPersonnel, sealStepOf, emptyPersonnel, fileMatch } = await import("../../app/career/personnel.ts");
+const { readPersonnel, recordPersonnel, sealStepOf, emptyPersonnel, fileMatch } = await import("../../app/career/personnel.ts");
 const { chainFiling } = await import("../../app/mat/auto-continue.ts");
 const React = await import("react");
 const { renderToStaticMarkup } = await import("react-dom/server");
@@ -114,5 +114,9 @@ test("wiring: one component on every reel, fed by the filing or its forecast, ne
   assert.match(chain, /chainFiling\(prepared\.played/, "the chain's forecast is built as its filing is");
   assert.match(chain, /const watch = watchOf\(seen\.current, reel\);/, "and with the same watch verdict");
   assert.match(read("app/ladder/ladder-reel-slot.tsx"), /payoff=\{chain\.payoff\}/);
+  const story = read("app/story/story-watch.tsx");
+  assert.match(story, /filedPayoff\(fighters\[0\]\.name, filed\.payroll, filed\.seal\)/, "Ringside reads what its last-beat filing returned");
+  assert.match(story, /payoff=\{payoff\}/);
+  assert.match(read("app/story/story-play.tsx"), /const seal = recordFiling\(result\.filing \?\? null\);[\s\S]*?return \{ payroll, seal \};/, "fileAuto hands back the step it filed");
   for (const path of ["app/career/reel-payoff.ts", "app/mat/reel-payoff.tsx", "app/career/reel-payoff-model.ts"]) assert.doesNotMatch(read(path), /fileResult\(|recordPersonnel\(|recordFiling\(|fileIdeaPay\(/, `${path} files nothing`);
 });

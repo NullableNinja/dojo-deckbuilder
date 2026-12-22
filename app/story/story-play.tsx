@@ -26,7 +26,7 @@ import { AutoContinueBar, runMerit, useStoryAutoContinue } from "./story-auto-co
 import type { PopUpHold } from "./story-bout-return";
 import { meritNote, payStoryAuto } from "./story-pay";
 import type { Payroll } from "../career/career.ts";
-import { recordFiling } from "../career/personnel";
+import { recordFiling, type SealStep } from "../career/personnel";
 import type { PersonnelFiling } from "../career/personnel-filing";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
 import { wholeOpponentHp } from "./story-store";
@@ -45,8 +45,10 @@ import { scrollPageTo } from "../ui/page-scroll";
 const SagaStage = lazyWithRetry(() => import("./story-stage"));
 
 export type BoutResult = { won: boolean; hpAfter: number; opponentHpAfter?: number; how?: "hand" | "watched" | "quick" | "sim" };
-/** Files a bout's result into the run; a bout the computer played returns what it paid (null when nothing was filed). */
-export type BoutFile = (result: BoutResult) => Payroll | null | void;
+/** What filing a bout the computer played did: what it paid, and the step it made in the fighter's Personnel record. */
+export type BoutFiled = { payroll: Payroll | null; seal: SealStep | null };
+/** Files a bout's result into the run; a bout the computer played returns what that did (null when nothing was filed). */
+export type BoutFile = (result: BoutResult) => BoutFiled | null | void;
 type SagaPlayProps = {
   env: RunEnv;
   arcId: string;
@@ -245,15 +247,16 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const curseLabels = described.strip.curses.map((id: string) => env.pkg.curses?.[id]?.label ?? id);
 
   /** Files a bout the computer played (Watch, Quick-file) into the run; its receipt pays Merit in the career (Story Mode
-   *  always pays, never charged to the Timesheet). Returns that payroll, which Ringside's report shows. */
-  const fileAuto = (result: BoutResult & { receipt?: AutoReceipt | null; filing?: PersonnelFiling | null }, how: "watched" | "quick", extra: { odds?: number } = {}): Payroll | null => {
+   *  always pays, never charged to the Timesheet). Returns that payroll, which Ringside's report shows, and the seal step,
+   *  which with it makes the reel's payoff beat. */
+  const fileAuto = (result: BoutResult & { receipt?: AutoReceipt | null; filing?: PersonnelFiling | null }, how: "watched" | "quick", extra: { odds?: number } = {}): BoutFiled | null => {
     if (decision.kind !== "bout" || busy || !mounted.current || latestRun.current !== run || canFileBout?.(run.actions.length) === false) return null;
     // Past the guards, so a bout this run already filed (another tab, a second path) pays and files nowhere twice.
-    recordFiling(result.filing ?? null);
+    const seal = recordFiling(result.filing ?? null);
     const payroll = payStoryAuto(result.receipt);
     const pay = boutMerit(payroll);
     act({ type: "boutResult", how, won: result.won, hpAfter: Math.max(0, Math.min(run.state.maxHp, Math.round(result.hpAfter))), ...wholeOpponentHp(result.opponentHpAfter), ...extra, ...(pay ? { pay } : {}) });
-    return payroll;
+    return { payroll, seal };
   };
   const sceneTitle = decision.kind === "scene" ? (decision.outcome ? "After the bout" : decision.intro ? stamp ?? "A new lead" : decision.vs ? "Before the bell" : decision.halt ? "Story stop" : "Scene") : "";
   const quickFile = (odds: { win: number }) => {
