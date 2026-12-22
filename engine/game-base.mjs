@@ -2117,9 +2117,10 @@ export class Game {
     const unreduced = Math.max(this.definition.combat.damageFloor, attack - block - prevention);
     // Character damage reduction ("when you would take 4 or more damage", "the first time each round you are Hit").
     const nativeDamage = unreduced > 0 ? Math.max(this.definition.combat.damageFloor, this.characterEvent(defender, "damageIncoming", { attacker, card, damage: unreduced }).damage) : unreduced;
-    const damage = this.lastStand(defender, this.trainingDamage?.(attacker, defender, card, nativeDamage) ?? nativeDamage);
+    const beforeLastStand = this.trainingDamage?.(attacker, defender, card, nativeDamage) ?? nativeDamage;
+    const damage = this.lastStand(defender, beforeLastStand);
     defender.hp = Math.max(0, defender.hp - damage); if (damage > 0) { defender.lastDamagedBy = attacker.id; defender.lastTurnWasHit = true; if (!reversal) attacker.turnStats.dealtCombatDamageThisTurn = true; if (defender.hp === 0) defender.knockedOutBy = { player: attacker.id, card: card.catalogId }; }
-    const breakdown = { attackParts: attackParts.list(), blockParts: blockParts.list(), prevented: Math.max(0, Math.min(prevention, attack - block)) + (unreduced - damage), piercing: piercedArmor };
+    const breakdown = { attackParts: attackParts.list(), blockParts: blockParts.list(), prevented: Math.max(0, Math.min(prevention, attack - block)) + (unreduced - beforeLastStand), piercing: piercedArmor, ...(beforeLastStand > damage ? { lastStand: beforeLastStand - damage } : {}) };
     // A ruleset may follow this strike with another of the same Attack: its "after it resolves" effects wait for the last.
     const lastStrike = !this.anotherStrikeFollows?.(attacker, defender, card);
 

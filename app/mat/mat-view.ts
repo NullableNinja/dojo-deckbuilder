@@ -425,11 +425,13 @@ type MatPreviews = {
 type Part = { label: string; value: number };
 const partsText = (parts: Part[] = []) => parts.map((part) => `${part.label} ${part.value > 0 ? "+" : ""}${part.value}`).join(" · ");
 
-function breakdownText(strike: { attackParts?: Part[]; blockParts?: Part[]; prevented?: number }) {
+function breakdownText(strike: { attackParts?: Part[]; blockParts?: Part[]; prevented?: number; lastStand?: number }) {
   const attack = partsText(strike.attackParts);
   const block = partsText(strike.blockParts);
   const prevented = strike.prevented ? ` · prevents ${strike.prevented}` : "";
-  return `${attack || "no Attack"} vs ${block || "no Defense"}${prevented}`;
+  // Last Stand's saved damage is its own line, never counted as damage the Defense prevented.
+  const lastStand = strike.lastStand ? ` · Last Stand saves ${strike.lastStand}` : "";
+  return `${attack || "no Attack"} vs ${block || "no Defense"}${prevented}${lastStand}`;
 }
 
 function attackLine(preview: any): PreviewLine {

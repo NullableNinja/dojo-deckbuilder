@@ -24,13 +24,13 @@ const perkStatuses = (player, action) => player.statuses.filter((status) => stat
 
 test("Conditioning perks add their max HP to the fighter on its seat only, and add up", () => {
   const g = game(upgraded(FIGHTERS[0], [perkOf("conditioning")]));
-  assert.deepEqual([g.players[0].hp, g.players[0].maxHp, g.players[1].hp], [30, 30, 25]);
+  assert.deepEqual([g.players[0].hp, g.players[0].maxHp, g.players[1].hp], [25 + perkOf("conditioning").amount, 25 + perkOf("conditioning").amount, 25]);
   assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning")]), [FIGHTERS[2], FIGHTERS[0]]).players[1].maxHp, 25, "the computer's seat never carries the player's track, even playing the same fighter");
   assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning")]), [FIGHTERS[2], FIGHTERS[1]]).players[0].maxHp, 25, "another fighter on the seat plays printed");
-  assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning"), perkOf("conditioning-ii")])).players[0].maxHp, 32, "both Conditioning levels");
+  assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning"), perkOf("conditioning-ii")])).players[0].maxHp, 25 + perkOf("conditioning").amount + perkOf("conditioning-ii").amount, "both Conditioning levels");
 });
 
-test("a Specialty pick is an opening edge: +1 on the first Attack, or a Guard on the first Defense, of the first turn, or +1 Speed in the first round", () => {
+test("a Specialty pick is an opening edge: +1 on the first Attack, or a Guard on the first Defense of the opponent's first turn, or +1 Speed in the first round", () => {
   const g = game(upgraded(FIGHTERS[0], [perkOf("attack-training")]));
   const player = g.players[0];
   for (const turn of [1]) { g.startTurn(player); assert.equal(player.nextAttackPower, 1, `turn ${turn}`); g.hide(player); }
@@ -38,8 +38,11 @@ test("a Specialty pick is an opening edge: +1 on the first Attack, or a Guard on
   assert.equal(player.nextAttackPower, 0, "once a match");
   const guard = game(upgraded(FIGHTERS[0], [perkOf("defense-training")]));
   const defender = guard.players[0];
-  guard.startTurn(guard.players[1]);
-  assert.deepEqual(perkStatuses(defender, "modifyGuard").map((status) => [status.amount, status.duration, status.expires]), [[1, "nextDefense", "endOfTurn"]], "a Guard for this turn's first Defense");
+  // Acting first, the fighter's own turn passes without it: it waits for the opponent's first turn, when they defend.
+  guard.activePlayer = 0; guard.startTurn(defender);
+  assert.equal(perkStatuses(defender, "modifyGuard").length, 0, "not on their own turn");
+  guard.activePlayer = 1; guard.startTurn(guard.players[1]);
+  assert.deepEqual(perkStatuses(defender, "modifyGuard").map((status) => [status.amount, status.duration, status.expires]), [[1, "nextDefense", "endOfTurn"]], "a Guard for the opponent's first turn");
   guard.expireStatuses(defender, "endOfTurn");
   assert.equal(perkStatuses(defender, "modifyGuard").length, 0, "unused, it ends with the turn");
   guard.startTurn(guard.players[1]);
@@ -111,18 +114,21 @@ test("a level redesigned in place keeps what was bought: old ids read as the new
   assert.equal(trackLevel(cleanWorkshop({ ...emptyWorkshop(), grants: [{ source: "test", count: 20, at }], spends: spends.slice(0, 5) }), fighter), 5, "old level 5 is new level 5");
 });
 
-test("Field Prep: at the start of the first turn the fighter may send one card under the deck for a fresh draw", () => {
+test("Field Prep: at the start of the first turn the fighter may send up to its amount of cards under the deck for fresh draws", () => {
   const g = game(upgraded(FIGHTERS[0], [perkOf("field-prep")]));
   const player = g.players[0];
   const size = player.hand.length;
+  const amount = perkOf("field-prep").amount;
   g.runPerks(player, "startOfTurn");
-  assert.equal(g.pendingChoice?.kind, "field-prep");
-  assert.equal(g.pendingChoice.options[0].id, "done", "keeping the hand is the first option");
-  const first = player.hand[0];
-  assert.ok(g.resolveChoice({ optionId: first.instanceId }));
-  assert.equal(player.deck[0], first, "the card goes under the deck");
-  assert.equal(player.hand.length, size, "and a fresh card replaces it");
-  assert.equal(g.pendingChoice, null, "one card a match");
+  for (let card = 1; card <= amount; card += 1) {
+    assert.equal(g.pendingChoice?.kind, "field-prep", `card ${card} is offered`);
+    assert.equal(g.pendingChoice.options[0].id, "done", "keeping the hand is the first option");
+    const first = player.hand[0];
+    assert.ok(g.resolveChoice({ optionId: first.instanceId }));
+    assert.equal(player.deck[0], first, "the card goes under the deck");
+    assert.equal(player.hand.length, size, "and a fresh card replaces it");
+  }
+  assert.equal(g.pendingChoice, null, `${amount} cards a match at most`);
   g.runPerks(player, "startOfTurn");
   assert.equal(g.pendingChoice, null, "once a match");
 });

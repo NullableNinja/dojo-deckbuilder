@@ -13,12 +13,13 @@
     "matchRounds": [5.0, 6.0],
     "refinementWinRatePoints": 3.5,
     "probe": "scripts/probes/fighter-track-levels.mjs",
-    "note": "Owner, Dec 18, 2026: \"I don't want them OP, but it should change the curve a bit and make it more fun.\" Every playing level is felt, level 5 lands near 75% against the same Certified computer, the top stays at or under 87% (the lead's hard ceiling; PR B aims for 85%), and matches stay near 5.5 rounds. The +12.5-point cap (GS-3, GS-10) is revoked (docs/decisions/gold-stars/personnel-track-v2.md).",
+    "note": "Owner, Dec 18, 2026: \"I don't want them OP, but it should change the curve a bit and make it more fun.\" Every playing level is felt, level 5 lands near 75% against the same Certified computer, the top stays at or under 85% (hard ceiling 87%) on two seed ranges, and matches stay near 5.5 rounds. The +12.5-point cap (GS-3, GS-10) is revoked (docs/decisions/gold-stars/personnel-track-v2.md).",
     "trackTargetWinRate": 0.85
   },
   "fighterTrack": {
     "name": "Personnel Track",
     "summary": "Each fighter's own ladder of permanent upgrades, bought with Gold Stars one level at a time and filed on their Personnel File (docs/design/gold-stars-fighter-track.md). A level needs the one before it, its price in Gold Stars and, where it names one, a Mastery seal the fighter has earned (app/career/personnel.ts sealsFor). Levels are grouped two by two into `ranks` (`level.rank`, docs/design/fighter-ranks-study.md): a fighter holds a rank once every level of it is filed, and before any is filed holds `unranked`; each rank asks for at most one seal. Levels with an `effect` play in the player's own matches against the computer (the same rule as refinements); levels with a `cosmetic` change how the fighter looks and play no differently. A level with `choices` is filed once and its choice can be changed for free between matches; `upgrades` names the earlier level whose choice it doubles.",
+    "retiredNote": "A level's `retired` effects are doses an earlier release dealt at that level. The engine still accepts them in a table's seat upgrades, one per level as before, so a match in progress or a replay recorded under them rebuilds exactly; the app never deals them (app/forge/workshop.ts trackPerks).",
     "unranked": { "title": "New Hire", "line": "No level filed yet." },
     "ranks": [
       { "id": "temp", "title": "Temp", "line": "On the books: Conditioning and a Specialty." },
@@ -28,18 +29,32 @@
       { "id": "partner", "title": "Partner", "line": "The top of the track: Read the Room, Last Stand and the Black Folder." }
     ],
     "levels": [
-      { "level": 1, "rank": "temp", "id": "conditioning", "label": "Conditioning", "price": 1, "line": "+5 max HP: they start every match five HP stronger.", "effect": {"kind": "maxHp", "amount": 5} },
+      { "level": 1, "rank": "temp", "id": "conditioning", "label": "Conditioning", "price": 1, "line": "+4 max HP: they start every match four HP stronger.", "effect": {"kind": "maxHp", "amount": 4}, "retired": [
+        { "effect": {"kind": "maxHp", "amount": 5} }
+      ] },
       { "level": 2, "rank": "temp", "id": "specialty", "label": "Specialty", "price": 1, "line": "Pick an opening edge in Attack, Defense or Speed, and change it for free between matches.", "choices": [
         { "id": "attack-training", "label": "Attack Training", "stat": "Attack", "line": "Their first Attack of their first turn gets +1 Attack Power.", "effect": {"kind": "ability", "trigger": "startOfTurn", "condition": "always", "action": "thisTurnAttackPower", "amount": 1, "limit": {"per": "game", "count": 1}} },
-        { "id": "defense-training", "label": "Defense Training", "stat": "Defense", "line": "Their first Defense of the first turn gets +1 Guard (it ends with the turn).", "effect": {"kind": "ability", "trigger": "startOfAnyTurn", "condition": "nextDefenseUnguarded", "action": "thisTurnGuard", "amount": 1, "limit": {"per": "game", "count": 1}} },
+        { "id": "defense-training", "label": "Defense Training", "stat": "Defense", "line": "+1 Guard on their first Defense of the opponent's first turn (it ends with the turn).", "effect": {"kind": "ability", "trigger": "startOfAnyTurn", "condition": "opponentToActUnguarded", "action": "thisTurnGuard", "amount": 1, "limit": {"per": "game", "count": 1}} },
         { "id": "speed-training", "label": "Speed Training", "stat": "Speed", "line": "+1 Speed in the first round, so they are likelier to go first and take Tempo.", "effect": {"kind": "openingSpeed", "amount": 1, "rounds": 1} }
+      ], "retired": [
+        { "stat": "Attack", "effect": {"kind": "ability", "trigger": "startOfTurn", "condition": "always", "action": "thisTurnAttackPower", "amount": 1, "limit": {"per": "game", "count": 2}} },
+        { "stat": "Defense", "effect": {"kind": "ability", "trigger": "startOfAnyTurn", "condition": "nextDefenseUnguarded", "action": "thisTurnGuard", "amount": 1, "limit": {"per": "game", "count": 2}} },
+        { "stat": "Speed", "effect": {"kind": "openingSpeed", "amount": 1, "rounds": 2} }
       ] },
       { "level": 3, "rank": "associate", "id": "promotion", "label": "Signature Move", "price": 1, "needs": "bronze", "line": "The first time they earn a Belt promotion in a match, their next Attack is their Signature Move: +2 Attack Power, with its own banner and sound.", "effect": {"kind": "ability", "trigger": "promotion", "condition": "nextAttackUnboosted", "action": "signatureMove", "amount": 2, "limit": {"per": "game", "count": 1}} },
-      { "level": 4, "rank": "associate", "id": "second-wind", "label": "Second Wind", "price": 1, "needs": "bronze", "line": "Once a match, the first time a hit leaves them at a third of their HP or less, they heal 2.", "effect": {"kind": "ability", "trigger": "afterDamage", "condition": "hpAtOrBelowThirdMax", "action": "heal", "amount": 2, "limit": {"per": "game", "count": 1}} },
-      { "level": 5, "rank": "specialist", "id": "mastery", "label": "Mastery", "price": 2, "needs": "silver", "line": "Mastery: +1 Focus at the start of their first turn. Plus the title Legend, stamped on their Personnel File.", "effect": {"kind": "ability", "trigger": "startOfTurn", "condition": "always", "action": "gainFocus", "amount": 1, "limit": {"per": "game", "count": 1}}, "cosmetic": {"slot": "title", "id": "legend", "label": "Legend", "stamp": true} },
-      { "level": 6, "rank": "specialist", "id": "field-prep", "label": "Field Prep", "price": 1, "needs": "silver", "line": "Once a match, at the start of their first turn, one card of their hand may go under the deck for a fresh draw: they choose which.", "effect": {"kind": "ability", "trigger": "startOfTurn", "condition": "always", "action": "openingRedraw", "amount": 1, "limit": {"per": "game", "count": 1}} },
-      { "level": 7, "rank": "manager", "id": "conditioning-ii", "label": "Conditioning II", "price": 1, "needs": "silver", "line": "+2 more max HP: seven in all.", "effect": {"kind": "maxHp", "amount": 2} },
-      { "level": 8, "rank": "manager", "id": "signature-finisher", "label": "Signature Finisher", "price": 2, "needs": "silver", "upgrades": "promotion", "line": "Their Signature Move grows to +3 Attack Power, and it cannot be blocked while the opponent is at a third of their HP or less.", "effect": {"kind": "ability", "trigger": "promotion", "condition": "nextAttackUnboosted", "action": "signatureFinisher", "amount": 3, "limit": {"per": "game", "count": 1}} },
+      { "level": 4, "rank": "associate", "id": "second-wind", "label": "Second Wind", "price": 1, "needs": "bronze", "line": "Once a match, the first time a hit leaves them at a third of their HP or less, they heal 2.", "effect": {"kind": "ability", "trigger": "afterDamage", "condition": "hpAtOrBelowThirdMax", "action": "heal", "amount": 2, "limit": {"per": "game", "count": 1}}, "retired": [
+        { "effect": {"kind": "ability", "trigger": "afterDamage", "condition": "hpAtOrBelowThirdMax", "action": "heal", "amount": 3, "limit": {"per": "game", "count": 1}} }
+      ] },
+      { "level": 5, "rank": "specialist", "id": "mastery", "label": "Mastery", "price": 2, "needs": "silver", "line": "Mastery: +1 Focus at the start of their first turn. Plus the title Legend, stamped on their Personnel File.", "effect": {"kind": "ability", "trigger": "startOfTurn", "condition": "always", "action": "gainFocus", "amount": 1, "limit": {"per": "game", "count": 1}}, "cosmetic": {"slot": "title", "id": "legend", "label": "Legend", "stamp": true}, "retired": [
+        { "effect": {"kind": "ability", "trigger": "startOfTurn", "condition": "always", "action": "gainFocus", "amount": 1, "limit": {"per": "game", "count": 2}} }
+      ] },
+      { "level": 6, "rank": "specialist", "id": "field-prep", "label": "Field Prep", "price": 1, "needs": "silver", "line": "Once a match, at the start of their first turn, up to two cards of their hand may go under the deck for fresh draws: they choose which.", "effect": {"kind": "ability", "trigger": "startOfTurn", "condition": "always", "action": "openingRedraw", "amount": 2, "limit": {"per": "game", "count": 1}}, "retired": [
+        { "effect": {"kind": "maxHp", "amount": 5} }
+      ] },
+      { "level": 7, "rank": "manager", "id": "conditioning-ii", "label": "Conditioning II", "price": 1, "needs": "silver", "line": "+1 more max HP: five in all.", "effect": {"kind": "maxHp", "amount": 1} },
+      { "level": 8, "rank": "manager", "id": "signature-finisher", "label": "Signature Finisher", "price": 2, "needs": "silver", "upgrades": "promotion", "line": "Their Signature Move grows to +3 Attack Power, and it cannot be blocked while the opponent is at a third of their HP or less.", "effect": {"kind": "ability", "trigger": "promotion", "condition": "nextAttackUnboosted", "action": "signatureFinisher", "amount": 3, "limit": {"per": "game", "count": 1}}, "retired": [
+        { "effect": {"kind": "ability", "trigger": "promotion", "condition": "nextAttackUnboosted", "action": "signatureMove", "amount": 3, "limit": {"per": "game", "count": 1}} }
+      ] },
       { "level": 9, "rank": "partner", "id": "read-the-room", "label": "Read the Room", "price": 1, "needs": "gold", "line": "At the start of each of the opponent's turns, see the Attack they are likeliest to open with, and its zone. Plus the Partner's gold nameplate.", "effect": {"kind": "ability", "trigger": "startOfAnyTurn", "condition": "opponentToAct", "action": "readTheRoom", "amount": 0}, "cosmetic": {"slot": "nameplate", "id": "gold", "label": "Gold Nameplate", "stamp": false}, "informationOnly": true },
       { "level": 10, "rank": "partner", "id": "last-stand", "label": "Last Stand", "price": 2, "needs": "gold", "line": "Once a match, a hit that would knock them out leaves them at 1 HP instead. Plus the Black Folder stamp on their Personnel File.", "effect": {"kind": "ability", "trigger": "wouldBeKnockedOut", "condition": "always", "action": "surviveAtOne", "amount": 1, "limit": {"per": "game", "count": 1}}, "cosmetic": {"slot": "file", "id": "black-folder", "label": "Black Folder", "stamp": true} }
     ],
@@ -69,22 +84,36 @@
     { "kind": "story-mode", "note": "granted by Story Mode v2 data when a chapter or an arc is completed (app/forge/workshop.ts grantStamps)" }
   ],
   "measured": {
-    "method": "Certified bot in both seats, the upgraded seat alternating by seed, every seed played with no level filed and at each level, the Specialty pick rotating by seed; change and 95% margin in win-rate points, Second Printing. Track: scripts/probes/fighter-track-levels.mjs 600 (Dec 18). Refinements: scripts/probes/forge-upgrade-probe.mjs, placed once in the opening Market row as the game deals them.",
+    "method": "Certified bot in both seats; every seed's pairing played both ways (the upgraded seat on seat 0, then on seat 1), so with no level filed the upgraded seat wins exactly half; every seed played with no level filed and at each level, the Specialty pick rotating by seed; change and 95% margin in win-rate points, Second Printing. Track: scripts/probes/fighter-track-levels.mjs 600 1 and 600 5001 (Dec 22), one entry per seed range in `levels`. Refinements: scripts/probes/forge-upgrade-probe.mjs, placed once in the opening Market row as the game deals them.",
     "options": {
       "power": {"first": {"seeds": 6000, "change": 2.1, "margin": 1.3}, "second": {"seeds": 6000, "change": 2.0, "margin": 1.3}},
       "guard": {"first": {"seeds": 6000, "change": 1.8, "margin": 1.4}, "second": {"seeds": 6000, "change": 1.0, "margin": 1.3}}
     },
     "levels": {
-      "1": {"seeds": 600, "winRate": 0.578, "change": 12.0, "margin": 2.7, "rounds": 5.8, "signatureLanded": 0.0, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
-      "2": {"seeds": 600, "winRate": 0.61, "change": 15.2, "margin": 3.4, "rounds": 5.7, "signatureLanded": 0.0, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
-      "3": {"seeds": 600, "winRate": 0.688, "change": 23.0, "margin": 3.9, "rounds": 5.5, "signatureLanded": 0.992, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
-      "4": {"seeds": 600, "winRate": 0.73, "change": 27.2, "margin": 3.9, "rounds": 5.6, "signatureLanded": 0.997, "secondWindFired": 0.548, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
-      "5": {"seeds": 600, "winRate": 0.767, "change": 30.8, "margin": 4.2, "rounds": 5.5, "signatureLanded": 0.998, "secondWindFired": 0.5, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
-      "6": {"seeds": 600, "winRate": 0.78, "change": 32.2, "margin": 4.4, "rounds": 5.5, "signatureLanded": 0.995, "secondWindFired": 0.477, "fieldPrepUsed": 0.97, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
-      "7": {"seeds": 600, "winRate": 0.805, "change": 34.7, "margin": 4.3, "rounds": 5.5, "signatureLanded": 0.997, "secondWindFired": 0.413, "fieldPrepUsed": 0.97, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
-      "8": {"seeds": 600, "winRate": 0.827, "change": 36.8, "margin": 4.2, "rounds": 5.4, "signatureLanded": 0.997, "secondWindFired": 0.383, "fieldPrepUsed": 0.97, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
-      "9": {"seeds": 600, "winRate": 0.827, "change": 36.8, "margin": 4.2, "rounds": 5.4, "signatureLanded": 0.997, "secondWindFired": 0.383, "fieldPrepUsed": 0.97, "lastStandSaved": 0.0, "readTheRoomShown": 1.0},
-      "10": {"seeds": 600, "winRate": 0.845, "change": 38.7, "margin": 4.2, "rounds": 5.4, "signatureLanded": 1.0, "secondWindFired": 0.383, "fieldPrepUsed": 0.97, "lastStandSaved": 0.163, "readTheRoomShown": 1.0}
+      "seeds 1-600": {
+        "1": {"seeds": 600, "matches": 1200, "winRate": 0.59, "change": 9.0, "margin": 1.7, "rounds": 5.7, "signatureLanded": 0.0, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "2": {"seeds": 600, "matches": 1200, "winRate": 0.621, "change": 12.1, "margin": 2.3, "rounds": 5.7, "signatureLanded": 0.0, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "3": {"seeds": 600, "matches": 1200, "winRate": 0.694, "change": 19.4, "margin": 2.6, "rounds": 5.5, "signatureLanded": 0.995, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "4": {"seeds": 600, "matches": 1200, "winRate": 0.736, "change": 23.6, "margin": 2.7, "rounds": 5.5, "signatureLanded": 0.996, "secondWindFired": 0.516, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "5": {"seeds": 600, "matches": 1200, "winRate": 0.754, "change": 25.4, "margin": 3.0, "rounds": 5.5, "signatureLanded": 0.998, "secondWindFired": 0.483, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "6": {"seeds": 600, "matches": 1200, "winRate": 0.796, "change": 29.6, "margin": 3.1, "rounds": 5.3, "signatureLanded": 0.993, "secondWindFired": 0.434, "fieldPrepUsed": 0.974, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "7": {"seeds": 600, "matches": 1200, "winRate": 0.81, "change": 31.0, "margin": 3.1, "rounds": 5.4, "signatureLanded": 0.995, "secondWindFired": 0.434, "fieldPrepUsed": 0.974, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "8": {"seeds": 600, "matches": 1200, "winRate": 0.826, "change": 32.6, "margin": 3.1, "rounds": 5.3, "signatureLanded": 0.995, "secondWindFired": 0.404, "fieldPrepUsed": 0.974, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "9": {"seeds": 600, "matches": 1200, "winRate": 0.826, "change": 32.6, "margin": 3.1, "rounds": 5.3, "signatureLanded": 0.995, "secondWindFired": 0.404, "fieldPrepUsed": 0.974, "lastStandSaved": 0.0, "readTheRoomShown": 1.0},
+        "10": {"seeds": 600, "matches": 1200, "winRate": 0.85, "change": 35.0, "margin": 3.1, "rounds": 5.3, "signatureLanded": 0.998, "secondWindFired": 0.404, "fieldPrepUsed": 0.974, "lastStandSaved": 0.162, "readTheRoomShown": 1.0}
+      },
+      "seeds 5001-5600": {
+        "1": {"seeds": 600, "matches": 1200, "winRate": 0.62, "change": 12.0, "margin": 1.9, "rounds": 5.8, "signatureLanded": 0.0, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "2": {"seeds": 600, "matches": 1200, "winRate": 0.63, "change": 13.0, "margin": 2.4, "rounds": 5.8, "signatureLanded": 0.0, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "3": {"seeds": 600, "matches": 1200, "winRate": 0.698, "change": 19.8, "margin": 2.6, "rounds": 5.5, "signatureLanded": 0.998, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "4": {"seeds": 600, "matches": 1200, "winRate": 0.738, "change": 23.8, "margin": 2.7, "rounds": 5.6, "signatureLanded": 0.998, "secondWindFired": 0.535, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "5": {"seeds": 600, "matches": 1200, "winRate": 0.753, "change": 25.3, "margin": 3.0, "rounds": 5.6, "signatureLanded": 0.999, "secondWindFired": 0.505, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "6": {"seeds": 600, "matches": 1200, "winRate": 0.797, "change": 29.7, "margin": 3.1, "rounds": 5.4, "signatureLanded": 0.996, "secondWindFired": 0.442, "fieldPrepUsed": 0.975, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "7": {"seeds": 600, "matches": 1200, "winRate": 0.817, "change": 31.7, "margin": 3.1, "rounds": 5.4, "signatureLanded": 0.997, "secondWindFired": 0.443, "fieldPrepUsed": 0.975, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "8": {"seeds": 600, "matches": 1200, "winRate": 0.828, "change": 32.8, "margin": 3.1, "rounds": 5.3, "signatureLanded": 0.997, "secondWindFired": 0.426, "fieldPrepUsed": 0.975, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+        "9": {"seeds": 600, "matches": 1200, "winRate": 0.828, "change": 32.8, "margin": 3.1, "rounds": 5.3, "signatureLanded": 0.997, "secondWindFired": 0.426, "fieldPrepUsed": 0.975, "lastStandSaved": 0.0, "readTheRoomShown": 1.0},
+        "10": {"seeds": 600, "matches": 1200, "winRate": 0.85, "change": 35.0, "margin": 3.1, "rounds": 5.4, "signatureLanded": 0.997, "secondWindFired": 0.426, "fieldPrepUsed": 0.975, "lastStandSaved": 0.161, "readTheRoomShown": 1.0}
+      }
     }
   }
 }

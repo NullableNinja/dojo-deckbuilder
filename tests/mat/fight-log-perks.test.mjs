@@ -23,6 +23,14 @@ test("a Personnel Track perk firing reads as the seat that owns it", () => {
   ]);
 });
 
+test("from level 8 the Signature Finisher readies in the log too, and lands as a Signature Move", () => {
+  const events = [{ type: "perk", player: 0, action: "signatureFinisher", amount: 3 }, { type: "perk-landed", player: 0, action: "signatureMove", amount: 3 }];
+  assert.deepEqual(fightLog(game(events), 0).reverse(), [
+    "Personnel Track: Your Signature Finisher is ready. Their next Attack gets +3 Attack Power, unblockable while the opponent is at a third of their HP or less.",
+    "Signature Move! Your Attack lands with +3 Attack Power.",
+  ]);
+});
+
 test("an unknown perk action and an unknown event type stay out of the log", () => {
   assert.deepEqual(fightLog(game([{ type: "perk", player: 0, action: "mystery", amount: 1 }, { type: "toString", player: 0 }]), 0), []);
 });
