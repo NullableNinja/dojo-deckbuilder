@@ -216,6 +216,10 @@
         {
           "id": "DDB-CHR-CORE-007",
           "side": "left"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
         }
       ],
       "beats": [
@@ -246,10 +250,24 @@
           "id": "w4"
         },
         {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "At the end of the desk, Sensei sat with his toolbox on his knees again. He didn't open it.",
+          "id": "dt1",
+          "onstage": [
+            "DDB-CHR-CORE-036",
+            "DDB-CHR-CORE-030"
+          ]
+        },
+        {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-036",
           "text": "Everyone on the update's list is registered to testify for the Board. There's a progress bar for removing witnesses. I've paused it.",
-          "id": "w5"
+          "id": "w5",
+          "onstage": [
+            "DDB-CHR-CORE-036",
+            "DDB-CHR-CORE-007"
+          ]
         },
         {
           "kind": "caption",

@@ -49,7 +49,7 @@
    The Play the Game route is a mode desk first and a Quick Duel setup second.
    This section is the authoritative setup cascade; it uses the Paper-Fu token
    system instead of the old green Quick Duel prototype palette. */
-.site-frame:has(.playtest-shell--setup) { background: var(--pf-canvas); }
+.site-frame[data-shows-mat-setup] { background: var(--pf-canvas); }
 .playtest-shell--setup {
   --setup-accent: var(--pf-action);
   --setup-blue: var(--pf-blue);
@@ -69,7 +69,7 @@
 @keyframes pf-dossier-in { from { opacity: .45; transform: translateY(8px) rotate(-1deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
 
 /* Immersive tabletop shell. */
-.site-frame:has(.playtest-shell--live) {
+.site-frame[data-shows-live-mat] {
   min-height: 100dvh;
   overflow: auto;
   background:
@@ -1008,7 +1008,7 @@
   .playtest-shell--live .match-result { padding: 8px; place-items: start center; }
 }
 /* Dark mode preserves the paper hierarchy without turning the mat neon. */
-:root[data-theme="dark"] .site-frame:has(.playtest-shell--live) {
+:root[data-theme="dark"] .site-frame[data-shows-live-mat] {
   background:
     linear-gradient(rgba(8, 13, 10, .38), rgba(8, 13, 10, .38)),
     repeating-linear-gradient(91deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 86px),
@@ -1667,7 +1667,7 @@
   padding: 8px 0 18px;
 }
 
-.site-frame:has(.playtest-shell--live) { min-height: 100dvh; overflow-x: clip; overflow-y: auto; }
+.site-frame[data-shows-live-mat] { min-height: 100dvh; overflow-x: clip; overflow-y: auto; }
 
 .playtest-shell--live > .playtest-topbar {
   grid-area: status;
@@ -1806,9 +1806,9 @@
 .playtest-shell--live .contextual-coach-slip { display: none; }
 .playtest-shell--live .hand-counters { display: none; }
 
-body:has(.playtest-shell--live .ascend-desk-backdrop),
-body:has(.playtest-shell--live .playtest-inspector-backdrop),
-body:has(.playtest-shell--live .match-result) { overflow: hidden; }
+body[data-shows-ascend-desk],
+body[data-shows-mat-inspector],
+body[data-shows-match-result] { overflow: hidden; }
 .playtest-shell--live > .ascend-desk-backdrop,
 .playtest-shell--live .ascend-desk-backdrop,
 .playtest-shell--live > .playtest-inspector-backdrop,
@@ -2066,7 +2066,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
   --location-line: #405bb0;
 }
 
-.site-frame:has(.playtest-shell--live) {
+.site-frame[data-shows-live-mat] {
   background:
     linear-gradient(rgba(31, 37, 44, .08), rgba(31, 37, 44, .08)),
     repeating-linear-gradient(91deg, rgba(255,255,255,.035) 0 2px, transparent 2px 86px),
@@ -2154,7 +2154,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 .playtest-shell--live .contextual-coach-slip > span { color: var(--mat-green); }
 .playtest-shell--live .live-mat-play--stage .mat-lane { border-color: rgba(64,91,176,.36); background: rgba(255,253,247,.55); }
 
-:root[data-theme="dark"] .site-frame:has(.playtest-shell--live) {
+:root[data-theme="dark"] .site-frame[data-shows-live-mat] {
   background:
     linear-gradient(rgba(8, 11, 19, .28), rgba(8, 11, 19, .28)),
     repeating-linear-gradient(91deg, rgba(255,255,255,.025) 0 2px, transparent 2px 86px),
@@ -2246,7 +2246,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
   color: var(--pf-ink);
 }
 
-.site-frame:has(.playtest-shell--live) { background: var(--pf-canvas); }
+.site-frame[data-shows-live-mat] { background: var(--pf-canvas); }
 .playtest-shell--live::before { opacity: .26; background-image: radial-gradient(circle at 20% 18%, color-mix(in srgb, var(--pf-brass) 11%, transparent) 0 1px, transparent 1.5px), radial-gradient(circle at 78% 72%, color-mix(in srgb, var(--pf-ink) 9%, transparent) 0 1px, transparent 1.5px); }
 .playtest-shell--live .playtest-topbar.battle-versus-hud,
 .playtest-shell--live .battle-hud-fighter,
@@ -2690,7 +2690,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
   --mat-shadow: 0 5px 0 rgba(0, 0, 0, .38), 0 20px 38px rgba(0, 0, 0, .32);
 }
 
-.site-frame:has(.playtest-shell--live) { background: var(--pf-board-canvas) !important; }
+.site-frame[data-shows-live-mat] { background: var(--pf-board-canvas) !important; }
 
 .playtest-shell--live .playtest-topbar.battle-versus-hud,
 .playtest-shell--live .battle-hud-fighter,
@@ -3038,7 +3038,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 
 /* Let the browser own the page scroll so both sticky navigation layers can
    reference the viewport instead of an unscrolled overflow wrapper. */
-.site-frame:has(.playtest-shell--live) { overflow: visible !important; }
+.site-frame[data-shows-live-mat] { overflow: visible !important; }
 
 
 .playtest-shell--live .mat-lane-cards > p { color: var(--mat-ink-soft) !important; }
@@ -3558,8 +3558,8 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 
 /* Phones: pin the next legal action to the bottom edge. */
 @media (max-width: 760px) {
-  .site-frame:has(.playtest-shell--live) { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
-  .site-frame:has(.playtest-shell--live) .paper-toast-stack { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .site-frame[data-shows-live-mat] { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .site-frame[data-shows-live-mat] .paper-toast-stack { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .playtest-shell--live .live-mat-play--stage .mat-lane-cards > p { font-size: 12px; line-height: 1.35; }
 }
 
@@ -3654,7 +3654,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 .playtest-shell--live:has(.match-result) { z-index: var(--layer-critical, 100); }
 /* Once the result screen owns the moment, the last exchange's combat cues stand down (no double K.O.). */
 .playtest-shell--live:has(.match-result) > .playtest-vfx-layer,
-body:has(.playtest-shell--live .match-result) > .playtest-vfx-layer--runtime { display: none; }
+body[data-shows-match-result] > .playtest-vfx-layer--runtime { display: none; }
 
 /* ========================================================================
    CARD MOTION PRIMITIVES (inert until wired; see docs/paper-fu-card-motion-plan.md)
@@ -3785,8 +3785,8 @@ body:has(.playtest-shell--live .match-result) > .playtest-vfx-layer--runtime { d
 .scene-reveal.is-still *, .scene-reveal.is-still .scene-reveal-backdrop { animation: none !important; }
 :root[data-motion="reduced"] .playtest-shell--live .combat-stage-heading > button[data-scene-landed] { animation: none !important; outline: 3px solid var(--pf-action); }
 /* While a scene reveal is up, combat cues from the mat underneath stand down. */
-body:has(> .scene-reveal) > .playtest-vfx-layer--runtime,
-body:has(> .scene-reveal) .playtest-shell--live > .playtest-vfx-layer { display: none; }
+body[data-shows-scene-reveal] > .playtest-vfx-layer--runtime,
+body[data-shows-scene-reveal] .playtest-shell--live > .playtest-vfx-layer { display: none; }
 
 /* ========================================================================
    MAT v3: FIGHT NIGHT
@@ -4674,9 +4674,9 @@ body:has(> .scene-reveal) .playtest-shell--live > .playtest-vfx-layer { display:
 /* The live mat is the whole screen (outside UX review, point 1). The site footer never shows under a match, and on wide
    screens the mat fits the window below the 12px gameplay header strip, so a match never scrolls the page. A window
    too short for the mat's own minimums still scrolls rather than clipping the hand. */
-.site-frame:has(.playtest-shell--live) .site-footer { display: none; }
+.site-frame[data-shows-live-mat] .site-footer { display: none; }
 @media (min-width: 761px) {
-  .site-frame:has(.playtest-shell--live) .playtest-shell.playtest-shell--live:not(.phone-shell) {
+  .site-frame[data-shows-live-mat] .playtest-shell.playtest-shell--live:not(.phone-shell) {
     min-height: calc(100dvh - 12px);
     padding-bottom: 6px;
     /* The tucked hand peeks up from below the mat's edge; what hangs past the edge must not grow the page. */
