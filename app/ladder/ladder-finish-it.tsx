@@ -122,7 +122,12 @@ export function useFinishPrompt(reel: Reel | null, { finish, onBeat, inChain, re
   return { beats, between, onBeat: quietOnPause, initialBeat: resumedPast ? resumeAt + 1 : resumeAt };
 }
 
-/** The brass prompt: two equal choices and no countdown. It takes focus only from inside the reel or from nowhere. */
+/** Focus the player did not put on a control beside the reel: nowhere, inside the reel, or a spot the page parked it
+ *  on (`tabindex="-1"`: the chain's controls bar, a heading). A control the player chose keeps it (A11Y-D29). */
+const focusIsParked = (active: Element | null, reel: Element | null) => !active || active === document.body || Boolean(reel?.contains(active)) || active.getAttribute("tabindex") === "-1";
+
+/** The brass prompt: two equal choices and no countdown. It takes focus only from inside the reel, from nowhere, or
+ *  from where the page parked it. */
 function FinishPrompt({ onFinish, onLetItPlay }: { onFinish: () => void; onLetItPlay: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
   // The reel's caption is not announced at speed and focus is only taken from inside the reel, so the offer has its
@@ -130,8 +135,7 @@ function FinishPrompt({ onFinish, onLetItPlay }: { onFinish: () => void; onLetIt
   const [announced, setAnnounced] = useState("");
   useEffect(() => {
     setAnnounced("Knockout on the table. Finish it?");
-    const at = document.activeElement;
-    if (!at || at === document.body || first.current?.closest(".bout-reel")?.contains(at)) first.current?.focus({ preventScroll: true });
+    if (focusIsParked(document.activeElement, first.current?.closest(".bout-reel") ?? null)) first.current?.focus({ preventScroll: true });
   }, []);
   return <div className="finish-it" role="group" aria-labelledby="finish-it-title">
     <p className="sr-only" role="status" aria-live="polite">{announced}</p>
