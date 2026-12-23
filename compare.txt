@@ -1,0 +1,33 @@
+✗ play-boss-blitz-cases-veteran-desktop-dark.png: size 2880x3698 -> 2880x3722
+✗ play-boss-blitz-cases-veteran-desktop-light.png: size 2880x3698 -> 2880x3722
+✗ play-boss-blitz-cases-veteran-phone-360-dark.png: 439237 of 1152000 pixels differ, in 720x1128 at 0,138
+✗ play-boss-blitz-cases-veteran-phone-360-light.png: 431010 of 1152000 pixels differ, in 720x1128 at 0,138
+✗ play-boss-blitz-cases-veteran-phone-390-dark.png: 518361 of 1316640 pixels differ, in 780x1216 at 0,138
+✗ play-boss-blitz-cases-veteran-phone-390-light.png: 508313 of 1316640 pixels differ, in 780x1216 at 0,138
+✗ play-boss-blitz-cases-veteran-phone-412-dark.png: 613250 of 1507920 pixels differ, in 824x1358 at 0,138
+✗ play-boss-blitz-cases-veteran-phone-412-light.png: 602365 of 1507920 pixels differ, in 824x1358 at 0,138
+✗ play-boss-blitz-cases-veteran-phone-landscape-dark.png: size 1688x1664 -> 1688x1702
+✗ play-boss-blitz-cases-veteran-phone-landscape-light.png: size 1688x1664 -> 1688x1702
+✗ play-boss-blitz-cases-veteran-tablet-dark.png: size 1640x3600 -> 1640x3638
+✗ play-boss-blitz-cases-veteran-tablet-light.png: size 1640x3600 -> 1640x3638
+✗ play-boss-blitz-preview-veteran-desktop-dark.png: size 2880x3310 -> 2880x2272
+✗ play-boss-blitz-preview-veteran-desktop-light.png: size 2880x3310 -> 2880x2272
+✗ play-boss-blitz-preview-veteran-phone-360-dark.png: size 720x3228 -> 720x1600
+✗ play-boss-blitz-preview-veteran-phone-360-light.png: size 720x3228 -> 720x1600
+✗ play-boss-blitz-preview-veteran-phone-390-dark.png: size 780x3180 -> 780x1688
+✗ play-boss-blitz-preview-veteran-phone-390-light.png: size 780x3180 -> 780x1688
+✗ play-boss-blitz-preview-veteran-phone-412-dark.png: size 824x3032 -> 824x1830
+✗ play-boss-blitz-preview-veteran-phone-412-light.png: size 824x3032 -> 824x1830
+✗ play-boss-blitz-preview-veteran-phone-landscape-dark.png: size 1688x1988 -> 1688x1956
+✗ play-boss-blitz-preview-veteran-phone-landscape-light.png: size 1688x1988 -> 1688x1956
+✗ play-boss-blitz-preview-veteran-tablet-dark.png: size 1640x3114 -> 1640x2576
+✗ play-boss-blitz-preview-veteran-tablet-light.png: size 1640x3114 -> 1640x2576
+✗ play-boss-blitz-veteran-phone-360-dark.png: 328627 of 1152000 pixels differ, in 664x1117 at 28,138
+✗ play-boss-blitz-veteran-phone-360-light.png: 323467 of 1152000 pixels differ, in 664x1117 at 28,138
+✗ play-boss-blitz-veteran-phone-390-dark.png: 351309 of 1316640 pixels differ, in 724x1083 at 28,138
+✗ play-boss-blitz-veteran-phone-390-light.png: 346025 of 1316640 pixels differ, in 724x1083 at 28,138
+✗ play-boss-blitz-veteran-phone-412-dark.png: 383491 of 1507920 pixels differ, in 768x1360 at 28,138
+✗ play-boss-blitz-veteran-phone-412-light.png: 377616 of 1507920 pixels differ, in 768x1360 at 28,138
+✗ play-boss-blitz-veteran-phone-landscape-dark.png: 39533 of 3301728 pixels differ, in 1245x631 at 117,122
+✗ play-boss-blitz-veteran-phone-landscape-light.png: 39608 of 3301728 pixels differ, in 1245x631 at 117,122
+40 identical, 32 different; diff images in /tmp/claude-0/s/319316224177/scratchpad/shots/after-diff
