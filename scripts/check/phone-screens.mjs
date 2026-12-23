@@ -17,9 +17,10 @@ export const SCREEN_PAGES = [
   { hash: "#home" },
   // On its side Boss Blitz keeps its two-column briefing: the screen has no room there.
   { hash: "#cases", sideways: false },
-  { hash: "#collection" },
+  // A one-line head on its side gives these the room to stay fixed screens there (no flow fallback).
+  { hash: "#collection", fitsSideways: true },
   { hash: "#collection/cards" },
-  { hash: "#ladder" },
+  { hash: "#ladder", fitsSideways: true },
   { hash: "#forge/fighter" },
   { hash: "#play" },
   { hash: "#cards" },
@@ -284,7 +285,7 @@ export async function checkPhoneScreens(browser, base, failures) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
     const page = await context.newPage();
-    for (const { hash, clock, screen: screenAnyWay = true, sideways = true } of SCREEN_PAGES) {
+    for (const { hash, clock, screen: screenAnyWay = true, sideways = true, fitsSideways = false } of SCREEN_PAGES) {
       const screen = screenAnyWay && (sideways || height > width);
       await page.clock.setFixedTime(clock ? new Date(clock) : new Date());
       // A fresh document for each entry: the same address twice is a hash change, which would keep the last day's page.
@@ -300,6 +301,7 @@ export async function checkPhoneScreens(browser, base, failures) {
       if (!screen) { if (fit) failures.push(`${where}: a phone screen where the page should flow`); continue; }
       if (!fit) { failures.push(`${where}: no phone screen`); continue; }
       checked += 1;
+      if (fitsSideways && width > height && fit.flow) failures.push(`${where}: fell back to the page flow on its side (its one-line head should leave the screen room)`);
       if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
       // Upright and on its side are compared apart: a phone on its side has its own page margins.
       if (!fit.flow) roomBelow.record(`${theme} ${hash}${clock ? ` at ${clock}` : ""} ${width > height ? "on its side" : "upright"}`, `${width}x${height}`, fit.below);
