@@ -15,7 +15,7 @@
 .bout-reel__round { padding: 4px 10px; color: #fffaf0; background: var(--pf-ink-panel); border-radius: 3px; font: 800 11px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 
 /* The stage: an ink-blue spotlight over a paper floor. The fighters stand on the floor line. */
-.bout-reel__stage { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-height: clamp(250px, 46vw, 340px); padding: 12px 18px 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, var(--pf-stage-glow), var(--pf-stage) 62%, var(--pf-stage-deep)); isolation: isolate; }
+.bout-reel__stage { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-height: clamp(250px, min(46vw, 40dvh), 340px); padding: 12px 18px 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, var(--pf-stage-glow), var(--pf-stage) 62%, var(--pf-stage-deep)); isolation: isolate; }
 .bout-reel__stage::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 22%; background: var(--pf-surface-dim); border-top: 3px solid var(--pf-line-strong); }
 .reel-fighter { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-width: 0; }
 .reel-hp { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 10px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
@@ -47,7 +47,7 @@
 @media (prefers-reduced-motion: reduce) { .reel-hp-chip { display: none; } }
 
 .reel-standee { position: relative; display: grid; align-items: end; justify-items: center; min-height: 0; transition: transform .22s cubic-bezier(.3, .7, .3, 1.3); }
-.reel-standee img { width: min(100%, 260px); height: clamp(170px, 32vw, 250px); object-fit: contain; object-position: bottom; filter: var(--pf-cutout) drop-shadow(4px 5px 0 rgba(0, 0, 0, .28)); will-change: transform; user-select: none; }
+.reel-standee img { width: min(100%, 260px); height: clamp(170px, min(32vw, 28dvh), 250px); object-fit: contain; object-position: bottom; filter: var(--pf-cutout) drop-shadow(4px 5px 0 rgba(0, 0, 0, .28)); will-change: transform; user-select: none; }
 .reel-standee img.is-portrait { border-radius: 50% 50% 6px 6px; }
 .reel-fighter--right .reel-standee img { transform: scaleX(-1); }
 /* What rode in on a beat (a status, a Belt; app/mat/reel-fold.ts): small paper chips on the floor under the fighter. */
@@ -210,33 +210,72 @@
   .bout-reel__controls { gap: 6px; padding: 8px 12px 10px; }
 }
 
-/* A short screen (Mobile-2, Dec 23): the heading, both fighters whole, the status strip and the pinned controls all fit in
-   the reel at once, nothing over anything. The strip's facts flow in a row, each label beside its value; on the shortest
-   phones the eyebrow steps aside (the page above names the chapter, the plates name the fighters); the standees scale
-   down only as far as the height asks. */
-@media (orientation: portrait) and (max-height: 720px), (orientation: landscape) and (max-height: 420px) {
+/* A short screen (Mobile-2, Dec 23): the pop-up reel shows its heading, both fighters whole, the status strip, the caption
+   and the controls at once, nothing over anything and nothing pinned. The strip's facts flow in a row, each label
+   beside its value; on the shortest phones the eyebrow steps aside (the page above names the chapter, the plates name
+   the fighters). What follows the controls (Stay, the ticker, Story's stop bar) scrolls. */
+@media (orientation: portrait) and (max-height: 720px), (orientation: portrait) and (max-width: 600px), (orientation: landscape) and (max-height: 420px) {
   .reel-status { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 6px 12px; }
   .reel-status > div { display: flex; flex: 0 1 auto; align-items: baseline; gap: 6px; }
   .bout-reel__head { padding: 8px 12px 6px; }
   .bout-reel__head .eyebrow { margin-bottom: 2px; }
   .bout-reel__head h2 { font-size: 17px; }
-  .bout-reel__controls { gap: 6px; padding: 8px 12px; }
+  .bout-reel__caption { min-height: 2.9em; padding: 6px 12px 4px; font-size: 15px; }
+  /* Two rows in every mode: the speeds with Next beat (Step) or Take over beside them, then the rest. */
+  .bout-reel:not(.bout-reel--inline) .bout-reel__controls { position: static; gap: 6px; padding: 8px 12px; }
+  .bout-reel__controls .bout-reel__speeds { flex: 0 0 auto; }
+  .bout-reel__controls .bout-reel__speeds + .button.primary { flex: 1 1 0; min-width: 0; }
+  .bout-reel__controls :is(.bout-reel__takeover, .bout-reel__skip) { flex: 1 1 40%; }
+  /* Each standee fills its stage box and never more, at every pose. */
+  .bout-reel[open] :is(.bout-reel__stage, .reel-standee) { grid-template-rows: minmax(0, 1fr); }
+  .bout-reel[open] .reel-standee img { height: 100%; max-height: 100%; }
 }
-@media (orientation: portrait) and (max-height: 720px) {
-  .bout-reel__stage { min-height: 0; }
-  .reel-standee img { height: clamp(64px, calc(100dvh - 518px), 170px); }
+/* Upright: one column the height of the screen; the stage takes what the rest leaves (useStageRoom). */
+@media (orientation: portrait) and (max-height: 720px), (orientation: portrait) and (max-width: 600px) {
+  .bout-reel[open] { display: flex; flex-direction: column; height: 100dvh; }
+  .bout-reel[open] > * { flex: none; }
+  .bout-reel[open] > .bout-reel__stage { height: var(--reel-stage-room, auto); min-height: 0; }
+  .bout-reel[open] > :is(.bout-reel__stay, .bout-reel__ticker, .saga-stopbar) { order: 1; }
 }
-@media (orientation: portrait) and (max-height: 600px), (orientation: landscape) and (max-height: 420px) {
+@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {
   .bout-reel__head .eyebrow { display: none; }
 }
-@media (orientation: portrait) and (max-height: 600px) {
-  .reel-standee img { height: clamp(56px, calc(100dvh - 500px), 170px); }
-  /* A standee this small would vanish under its effect art and the beat's notes: the effect's tab, the caption and the
-     spoken line still name them. */
-  .reel-standee-status .card-fx, .reel-notes { display: none; }
+/* The shortest phones: the strip is one line that scrolls sideways on its own (never the page), the facts that matter
+   most first (Round, HP, Momentum) and a fade on the side that has more; the heading keeps to one line, the plates sit
+   tighter and the caption a size smaller, so the fighters keep room to stand. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .bout-reel__head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .reel-status { flex-wrap: nowrap; gap: 0 12px; padding: 5px 12px; overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; }
+  .reel-status::-webkit-scrollbar { display: none; }
+  .reel-status:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: -3px; }
+  .reel-status > div { flex: none; white-space: nowrap; }
+  .reel-status dd { overflow-wrap: normal; }
+  .reel-status > [data-fact="momentum"] { order: 1; }
+  .reel-status > [data-fact="belt"] { order: 2; }
+  .reel-status > [data-fact="hand"] { order: 3; }
+  .reel-status > [data-fact="location"] { order: 4; }
+  .reel-status.has-more-after { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+  .reel-status.has-more-before { mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+  .reel-status.has-more-before.has-more-after { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+  .bout-reel[open] .reel-hp { padding: 4px 8px 14px; }
+  .bout-reel__caption { font-size: 14px; }
+  /* The big moment's nudge leads the controls, so Take over and Skip still share a row; the K.O. lands on the fighters, not the plates. */
+  .bout-reel__controls .bout-reel__nudge { order: -1; font-size: 13px; line-height: 1.25; }
+  .bout-reel[open] .bout-reel__ko { top: 64%; font-size: 40px; }
 }
 @media (orientation: portrait) and (max-height: 720px) and (max-width: 340px) {
   .reel-status { gap: 2px 10px; padding: 6px 10px; }
   .reel-status dt { letter-spacing: .04em; }
   .reel-status dd { font-size: 12px; }
+}
+/* Sideways: the stage beside the heading, caption and controls, the strip across both under them. */
+@media (orientation: landscape) and (max-height: 420px) {
+  .bout-reel[open] { grid-template-rows: none; grid-template-areas: "stage head" "stage caption" "stage progress" "stage controls" "strip strip"; }
+  .bout-reel[open] > .bout-reel__stage { grid-area: stage; position: relative; height: auto; min-height: 0; contain: size; align-self: stretch; }
+  .bout-reel[open] > .bout-reel__head { grid-area: head; }
+  .bout-reel[open] > .bout-reel__caption { grid-area: caption; }
+  .bout-reel[open] > .bout-reel__progress { grid-area: progress; align-self: end; }
+  .bout-reel[open] > .bout-reel__controls { grid-area: controls; padding-block: 5px; }
+  .bout-reel[open] > .reel-status { grid-area: strip; }
+  .bout-reel[open] > :is(.bout-reel__stay, .bout-reel__ticker, .saga-stopbar) { grid-column: 1 / -1; }
 }

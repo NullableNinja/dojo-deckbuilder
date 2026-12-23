@@ -14,24 +14,48 @@ test("the pop-up reel's controls (not an inline reel's) are its pinned footer, o
   assert.match(css, /\.bout-reel \{[^}]*max-height: calc\(100dvh - 24px\); padding: 0; overflow: auto;/, "the dialog is the box that scrolls, so its footer pins to it");
 });
 
-// Mobile-2 (Dec 23): on a short phone the status strip sat under the pinned controls. On a short screen the heading, both
-// fighters, the strip and the controls now fit at once: the strip's facts flow in a row, the standees scale with the
-// height, and the browser check fails if any of them covers another or the page scrolls behind the reel.
-test("a short screen fits the heading, both fighters, the status strip and the controls at once", () => {
+// Mobile-2 (Dec 23): on a short phone the status strip sat under the pinned controls. On an upright phone or a short
+// screen nothing is pinned: the heading, both fighters, the strip, the caption and the controls fit at once, the stage
+// taking what the rest leaves, and the browser check fails if any covers another, at any beat, playing or in Step mode.
+test("an upright phone or short screen fits the heading, both fighters, the status strip, the caption and the controls at once", () => {
   const css = read("app/mat/bout-reel-dialog.css");
-  const short = css.slice(css.indexOf("@media (orientation: portrait) and (max-height: 720px), (orientation: landscape) and (max-height: 420px) {"));
+  const upright = "(orientation: portrait) and (max-height: 720px), (orientation: portrait) and (max-width: 600px)";
+  const short = css.slice(css.indexOf(`@media ${upright}, (orientation: landscape) and (max-height: 420px) {`));
+  assert.ok(css.includes(`@media ${upright} {`), "the upright one-column layout has the same reach");
+  assert.ok(read("app/mat/bout-reel-dialog.tsx").includes(`const SHORT_UPRIGHT = "${upright}";`), "and so does the hook that sizes its stage");
+  assert.match(short, /\.bout-reel:not\(\.bout-reel--inline\) \.bout-reel__controls \{ position: static;/, "nothing is pinned");
   assert.match(short, /\.reel-status \{ display: flex; flex-wrap: wrap;/, "the strip's facts flow in a row");
   assert.match(short, /\.reel-status > div \{ display: flex; flex: 0 1 auto; align-items: baseline;/, "each label beside its value");
-  assert.match(short, /\.reel-standee img \{ height: clamp\(64px, calc\(100dvh - 518px\), 170px\); \}/, "the standees scale with the height, never cut");
+  assert.match(short, /\.bout-reel\[open\] :is\(\.bout-reel__stage, \.reel-standee\) \{ grid-template-rows: minmax\(0, 1fr\); \}\n  \.bout-reel\[open\] \.reel-standee img \{ height: 100%; max-height: 100%; \}/, "each standee fills its stage and never more");
+  assert.match(short, /\.bout-reel\[open\] > \.bout-reel__stage \{ height: var\(--reel-stage-room, auto\); min-height: 0; \}/, "the stage takes the room the rest leave");
+  assert.match(short, /\.bout-reel\[open\] > \.bout-reel__stage \{ grid-area: stage; position: relative;/, "sideways, the stage keeps its floor and stamps inside it");
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ""), /\.reel-status dt \{[^}]*font-size: (?:[0-9]|1[01])px/, "no strip label under 12px is added here");
   const check = read("scripts/check/reel-finish-check.mjs");
   assert.match(check, /function watchedParts\(\)/);
-  assert.match(check, /covers the \$\{parts\[first\]\[0\]\}/, "the check fails on any overlap between heading, plates, fighters, strip and controls");
+  assert.match(check, /covers the \$\{parts\[first\]\[0\]\}/, "the check fails on any overlap between the parts");
+  assert.match(check, /is drawn over by/, "and on paint that spills over a part");
+  assert.match(check, /spills out of the stage/, "each fighter stands inside its stage");
+  assert.match(check, /in Step mode at beat \$\{beats \+ 1\}/, "measured at every beat in Step mode as well as playing");
   assert.match(check, /the page scrolls \$\{playing\.pageScroll\}px behind the reel/);
-  assert.match(check, /\["heading", [^\]]+\], \["HP plate 1", plates\[0\]\], \["HP plate 2", plates\[1\]\], \["fighter 1", fighters\[0\]\], \["fighter 2", fighters\[1\]\],/, "all seven parts are expected by name");
+  assert.match(check, /\["heading", [^\]]+\], \["HP plate 1", plates\[0\]\], \["HP plate 2", plates\[1\]\], \["fighter 1", fighters\[0\]\], \["fighter 2", fighters\[1\]\],\n    \["status strip", [^\]]+\], \["caption", [^\]]+\], \["controls", [^\]]+\]\]/, "all eight parts are expected by name");
   assert.match(check, /the \$\{name\} is missing or has no box/, "a missing part fails the size, never passes as clear");
   assert.match(check, /image\.complete && image\.naturalHeight > 0/, "the fighters are measured once their images are decoded");
   assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.short).map((size) => size.name), ["320x568", "360x640", "844x390"], "page scroll is 0 at the three short sizes");
+});
+
+// The shortest phones (the lead, Dec 23): the strip is one line that scrolls on its own, the facts that matter most
+// first, a fade on the side with more, a tab stop while there is more, and every fact still read out.
+test("on the shortest phones the strip is one sideways line, most important facts first", () => {
+  const css = read("app/mat/bout-reel-dialog.css");
+  const shortest = css.slice(css.indexOf("@media (orientation: portrait) and (max-height: 700px) {\n  .bout-reel__head h2"));
+  assert.match(shortest, /\.reel-status \{ flex-wrap: nowrap;[^}]*overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x;/, "the strip scrolls, never the page");
+  for (const [fact, order] of [["momentum", 1], ["belt", 2], ["hand", 3], ["location", 4]]) assert.ok(shortest.includes(`.reel-status > [data-fact="${fact}"] { order: ${order}; }`), `${fact} comes at ${order}`);
+  assert.match(shortest, /\.reel-status\.has-more-after \{ mask-image:/);
+  assert.match(shortest, /\.reel-status\.has-more-before \{ mask-image:/);
+  assert.match(shortest, /\.reel-status:focus-visible \{ outline: 3px solid var\(--pf-focus-on-stage\);/);
+  const strip = read("app/mat/bout-reel-dialog.tsx");
+  assert.match(strip, /role="group" aria-label="Bout status" tabIndex=\{edges\.start \|\| edges\.end \? 0 : undefined\}/, "a keyboard reaches it while there is more to scroll");
+  assert.match(strip, /\["round", "Round",[\s\S]*\["hp", "HP",[\s\S]*\["belt", "Belt",[\s\S]*\["momentum", "Momentum",[\s\S]*\["location", "Location",[\s\S]*\["hand", /, "every fact stays in the strip, in reading order");
 });
 
 test("the shell check measures the finish row at the six house sizes, 1180x820 and the two shortest phones", () => {

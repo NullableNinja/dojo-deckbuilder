@@ -39,21 +39,32 @@ const inView = (box, height) => box.top >= 0 && box.bottom <= height;
 
 /**
  * In the page, while the reel plays: what the player watches it by (the heading, which takes focus, both HP plates, both
- * fighters, the status strip and the pinned controls). Each must be whole inside the reel's box and none may cover
+ * fighters, the status strip, the caption and the controls). Each must be whole inside the reel's box and none may cover
  * another (Mobile-2, Dec 23: on a short phone the strip sat under the controls). Also how far the page itself scrolls.
  */
 function watchedParts() {
   const reel = document.querySelector("dialog.bout-reel[open]");
   const box = (element) => { const rect = element.getBoundingClientRect(); return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }; };
-  // Every one of the seven must be there with a box: a part that is missing (renamed, not rendered) fails the size by
+  // Every one of the eight must be there with a box: a part that is missing (renamed, not rendered) fails the size by
   // name rather than leaving fewer parts to overlap.
+  const stage = reel.querySelector(".bout-reel__stage");
+  // A fighter's box where the layout puts it: the lunge and the K.O. fall are motion the clipped stage plays, and a
+  // tilted picture's corners are empty paper, so the fit is judged on the untransformed box.
+  const placed = (element) => {
+    const fighter = element.closest(".reel-fighter");
+    let top = 0, left = 0;
+    for (let at = element; at && at !== fighter; at = at.offsetParent) { top += at.offsetTop; left += at.offsetLeft; }
+    const corner = fighter.getBoundingClientRect();
+    top += corner.top + fighter.clientTop; left += corner.left + fighter.clientLeft;
+    return { top, bottom: top + element.offsetHeight, left, right: left + element.offsetWidth };
+  };
   const plates = reel.querySelectorAll(".reel-hp"), fighters = reel.querySelectorAll(".reel-standee img");
   const expected = [["heading", reel.querySelector(".bout-reel__head h2")], ["HP plate 1", plates[0]], ["HP plate 2", plates[1]], ["fighter 1", fighters[0]], ["fighter 2", fighters[1]],
-    ["status strip", reel.querySelector(".reel-status")], ["controls", reel.querySelector(".bout-reel__controls")]];
+    ["status strip", reel.querySelector(".reel-status")], ["caption", reel.querySelector(".bout-reel__caption")], ["controls", reel.querySelector(".bout-reel__controls")]];
   const problems = [];
   const parts = [];
   for (const [name, element] of expected) {
-    const part = element ? box(element) : null;
+    const part = !element ? null : name.startsWith("fighter") ? placed(element) : box(element);
     if (!part || part.bottom - part.top < 1 || part.right - part.left < 1) problems.push(`the ${name} is missing or has no box`);
     else parts.push([name, part]);
   }
@@ -64,7 +75,55 @@ function watchedParts() {
     const overlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     if (overlap > 1 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1) problems.push(`the ${parts[second][0]} covers the ${parts[first][0]} by ${Math.round(overlap)}px`);
   }
-  return { problems, pageScroll: Math.max(0, document.scrollingElement.scrollHeight - innerHeight) };
+  // Boxes can sit apart while paint still spills (a stage's floor once drew over the strip): what is on top at the middle
+  // of each part but the fighters (a pop or a stamp may stand on them by design) is that part.
+  for (const [name, element] of expected.filter(([partName, element]) => element && !partName.startsWith("fighter"))) {
+    const part = box(element);
+    const onTop = document.elementFromPoint((part.left + part.right) / 2, (part.top + part.bottom) / 2);
+    if (onTop && !element.contains(onTop)) problems.push(`the ${name} is drawn over by .${String(onTop.className).split(" ")[0] || onTop.tagName.toLowerCase()}`);
+  }
+  // Each fighter stands inside its stage at every pose (a big pose once outgrew a short stage and was cut).
+  if (stage) for (const [name, part] of parts.filter(([partName]) => partName.startsWith("fighter"))) {
+    const room = box(stage);
+    if (part.top < room.top - 1 || part.bottom > room.bottom + 1) problems.push(`the ${name} (${Math.round(part.top)}-${Math.round(part.bottom)}) spills out of the stage (${Math.round(room.top)}-${Math.round(room.bottom)})`);
+  }
+  const fighterHeights = parts.filter(([name]) => name.startsWith("fighter")).map(([, part]) => part.bottom - part.top);
+  return { problems, pageScroll: Math.max(0, document.scrollingElement.scrollHeight - innerHeight), shortestFighter: Math.round(Math.min(...fighterHeights)) };
+}
+
+/** The reel's progress bar width: it moves on with every beat. */
+const progressNow = () => document.querySelector("dialog.bout-reel[open] .bout-reel__progress i")?.style.width ?? "";
+
+/** Two frames on, so a resize the beat set off (the stage's room follows the caption and controls) has been drawn. */
+const drawn = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
+/**
+ * The watched parts while the reel plays, then in Step mode at every beat to its end (Step adds a row of controls, and
+ * a big pose may come late in the bout). Each problem is reported once, with the first beat that shows it.
+ */
+async function checkWhileWatching(page, where, size, failures) {
+  const decoded = await page.waitForFunction(() => [...document.querySelectorAll("dialog.bout-reel[open] .reel-standee img")].every((image) => image.complete && image.naturalHeight > 0), null, { timeout: 10_000 }).then(() => true, () => false);
+  if (!decoded) failures.push(`${where}: the fighters' images did not load within 10 s`);
+  const playing = await page.evaluate(watchedParts);
+  for (const problem of playing.problems) failures.push(`${where}: while it plays, ${problem}`);
+  if (size.short && playing.pageScroll > 0) failures.push(`${where}: the page scrolls ${playing.pageScroll}px behind the reel`);
+  const step = page.locator("dialog.bout-reel[open] .bout-reel__speeds [role=radio]", { hasText: "Step" });
+  if (!(await step.count())) { failures.push(`${where}: the reel has no Step control to measure`); return { playing, beats: 0, shortestFighter: playing.shortestFighter }; }
+  await step.click();
+  const seenProblems = new Set();
+  let beats = 0, shortestFighter = playing.shortestFighter;
+  for (; beats < 300; beats += 1) {
+    await drawn(page);
+    const stepped = await page.evaluate(watchedParts);
+    shortestFighter = Math.min(shortestFighter, stepped.shortestFighter);
+    for (const problem of stepped.problems) if (!seenProblems.has(problem)) { seenProblems.add(problem); failures.push(`${where}: in Step mode at beat ${beats + 1}, ${problem}`); }
+    const next = page.locator("dialog.bout-reel[open] .bout-reel__controls button", { hasText: "Next beat" });
+    if (!(await next.count())) break;
+    const before = await page.evaluate(progressNow);
+    await next.click();
+    await page.waitForFunction((width) => (document.querySelector("dialog.bout-reel[open] .bout-reel__progress i")?.style.width ?? "") !== width || !document.querySelector("dialog.bout-reel[open] .bout-reel__controls .button.primary:not(.bout-reel__finish)"), before, { timeout: 5_000 }).catch((error) => failures.push(`${where}: Next beat did not move the reel on at beat ${beats + 1} (${error.message.split("\n")[0]})`));
+  }
+  return { playing, beats, shortestFighter };
 }
 
 /**
@@ -114,16 +173,13 @@ export async function checkReelFinish(browser, base, failures) {
       await page.goto(`${base}#campaigns/story/board`);
       await page.waitForSelector("dialog.bout-reel[open] .bout-reel__skip", { timeout: 30000 });
       await page.keyboard.press("Shift");
-      // The standees' images must be decoded before they are measured: a 0px image could hide an overlap.
-      const decoded = await page.waitForFunction(() => [...document.querySelectorAll("dialog.bout-reel[open] .reel-standee img")].every((image) => image.complete && image.naturalHeight > 0), null, { timeout: 10_000 }).then(() => true, () => false);
-      if (!decoded) failures.push(`${where}: the fighters' images did not load within 10 s`);
-      const playing = await page.evaluate(watchedParts);
-      for (const problem of playing.problems) failures.push(`${where}: while it plays, ${problem}`);
-      if (size.short && playing.pageScroll > 0) failures.push(`${where}: the page scrolls ${playing.pageScroll}px behind the reel`);
+      const { playing, beats, shortestFighter } = await checkWhileWatching(page, where, size, failures);
+      // Stepped to its end, the reel has finished; the finish row and focus are read as after a Skip.
       const result = page.evaluate(measureFinish);
-      await page.locator("dialog.bout-reel[open] .bout-reel__skip").click();
+      const skip = page.locator("dialog.bout-reel[open] .bout-reel__skip");
+      if (await skip.count()) await skip.click();
       const seen = await result;
-      measured.push({ where, ...seen, playing });
+      measured.push({ where, ...seen, playing, beats, shortestFighter });
       if (!inView(seen.row, seen.height)) failures.push(`${where}: the reel's finish row is at ${seen.row.top}-${seen.row.bottom} on a ${seen.height}px screen`);
       for (const button of seen.buttons) if (!inView(button, seen.height)) failures.push(`${where}: a finish button is at ${button.top}-${button.bottom} on a ${seen.height}px screen`);
       if (seen.focus && !inView(seen.focus, seen.height)) failures.push(`${where}: focus landed on "${seen.focus.name}" at ${seen.focus.top}-${seen.focus.bottom}, off a ${seen.height}px screen`);
@@ -151,7 +207,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const browser = await chromium.launch();
   const failures = [];
   const measured = await checkReelFinish(browser, base, failures);
-  for (const row of measured) console.log(`${row.where.padEnd(16)} row ${row.row.top}-${row.row.bottom} of ${row.height}, ${row.playing.problems.length ? "parts overlap" : "parts clear"}${row.focus ? `, focus "${row.focus.name}" ${row.focus.top}-${row.focus.bottom}` : ""}${row.clashes?.length ? `, overlaps: ${row.clashes.join("; ")}` : ", rows clear"}`);
+  for (const row of measured) console.log(`${row.where.padEnd(16)} row ${row.row.top}-${row.row.bottom} of ${row.height}, ${row.beats} beats stepped, fighters ${row.shortestFighter}px or taller${row.focus ? `, focus "${row.focus.name}" ${row.focus.top}-${row.focus.bottom}` : ""}${row.clashes?.length ? `, overlaps: ${row.clashes.join("; ")}` : ", rows clear"}`);
   await browser.close();
   console.log(failures.length ? `\n${failures.join("\n")}` : "\nThe finish row and its focus are in view at every size.");
   process.exitCode = failures.length ? 1 : 0;

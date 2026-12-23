@@ -103,6 +103,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   useShellHold("reel");
   const dialogRef = useRef<HTMLElement>(null);
   const inline = host === "inline";
+  useStageRoom(dialogRef, !inline);
   const inlineTitleId = useId();
   const titleId = inline ? inlineTitleId : "bout-reel-title";
   const [still] = useState(() => cardMotionDisabled());
@@ -238,6 +239,36 @@ function holdMs(beats: ReelBeat[], index: number, fighters: [Fighter, Fighter], 
   return reelBeatMs(beats[index], beats[index + 1], [fighters[0].maxHp, fighters[1].maxHp]) + (called ? CALL_MS : 0);
 }
 
+/** Upright phones and short upright screens, where the pop-up reel is one column that fits the screen (bout-reel-dialog.css). */
+const SHORT_UPRIGHT = "(orientation: portrait) and (max-height: 720px), (orientation: portrait) and (max-width: 600px)";
+
+/**
+ * On an upright phone or short screen the pop-up reel shows its heading, stage, status strip, caption and controls at once, the
+ * stage taking whatever the others leave of the reel's height; this keeps `--reel-stage-room` at that, as the caption,
+ * the controls (Step adds a row) or the screen change. What follows the controls (Stay, the ticker) scrolls.
+ */
+function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) {
+  useEffect(() => {
+    const reel = reelRef.current;
+    if (!reel || !popUp || typeof ResizeObserver === "undefined" || typeof matchMedia === "undefined") return;
+    const short = matchMedia(SHORT_UPRIGHT);
+    const measure = () => {
+      const stage = reel.querySelector<HTMLElement>(".bout-reel__stage");
+      const controls = reel.querySelector<HTMLElement>(".bout-reel__controls");
+      if (!short.matches || !stage || !controls) { reel.style.removeProperty("--reel-stage-room"); return; }
+      const spare = reel.clientHeight - (controls.offsetTop + controls.offsetHeight);
+      reel.style.setProperty("--reel-stage-room", `${Math.max(0, stage.offsetHeight + spare)}px`);
+    };
+    const resized = new ResizeObserver(measure);
+    const watch = () => { resized.disconnect(); resized.observe(reel); for (const row of reel.children) if (!row.classList.contains("bout-reel__stage")) resized.observe(row); };
+    const rows = new MutationObserver(() => { watch(); measure(); });
+    watch();
+    rows.observe(reel, { childList: true });
+    short.addEventListener("change", measure);
+    return () => { resized.disconnect(); rows.disconnect(); short.removeEventListener("change", measure); };
+  }, [popUp]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 /** The reel's clock of time played on screen: `played(ms)` adds a beat that played out and reports the total in seconds. */
 function useWatchedClock(onWatched?: (seconds: number) => void) {
   const total = useRef(0);
@@ -296,13 +327,40 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
  */
 function ReelStatusStrip({ status, round, hp, fighters }: { status: ReelStatus; round: number; hp: [number, number]; fighters: [Fighter, Fighter] }) {
   const pips = (count: number) => (count > 0 ? ` ${"●".repeat(Math.min(count, 5))}` : "");
-  const facts: [string, string][] = [
-    ["Round", String(round)],
-    ["HP", `${hp[0]} · ${hp[1]}`],
-    ["Belt", `${status.belts[0]}${pips(status.stripes[0])} · ${status.belts[1]}${pips(status.stripes[1])}`],
-    ...(status.momentum ? [["Momentum", `${status.momentum[0]} · ${status.momentum[1]}${status.momentumCap ? ` / ${status.momentumCap}` : ""}`] as [string, string]] : []),
-    ["Location", status.location ?? "None in play"],
-    [`${fighters[1].name.split(",")[0]}'s hand`, `${status.hands[1]} card${status.hands[1] === 1 ? "" : "s"}`],
+  const facts: [fact: string, label: string, value: string][] = [
+    ["round", "Round", String(round)],
+    ["hp", "HP", `${hp[0]} · ${hp[1]}`],
+    ["belt", "Belt", `${status.belts[0]}${pips(status.stripes[0])} · ${status.belts[1]}${pips(status.stripes[1])}`],
+    ...(status.momentum ? [["momentum", "Momentum", `${status.momentum[0]} · ${status.momentum[1]}${status.momentumCap ? ` / ${status.momentumCap}` : ""}`] as [string, string, string]] : []),
+    ["location", "Location", status.location ?? "None in play"],
+    ["hand", `${fighters[1].name.split(",")[0]}'s hand`, `${status.hands[1]} card${status.hands[1] === 1 ? "" : "s"}`],
   ];
-  return <dl className="reel-status" aria-label="Bout status">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+  const strip = useRef<HTMLDListElement>(null);
+  const edges = useScrollEdges(strip);
+  return <dl ref={strip} className={`reel-status${edges.start ? " has-more-before" : ""}${edges.end ? " has-more-after" : ""}`} role="group" aria-label="Bout status" tabIndex={edges.start || edges.end ? 0 : undefined}>
+    {facts.map(([fact, label, value]) => <div key={fact} data-fact={fact}><dt>{label}</dt><dd>{value}</dd></div>)}
+  </dl>;
+}
+
+/**
+ * Whether a row that scrolls sideways has more to show before or after what is in view (the strip's one line on the
+ * shortest phones): its edges fade on that side, and it takes a tab stop only while there is more, so a keyboard can scroll it.
+ */
+function useScrollEdges(rowRef: { current: HTMLElement | null }) {
+  const [edges, setEdges] = useState({ start: false, end: false });
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const start = row.scrollLeft > 1, end = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+      setEdges((was) => (was.start === start && was.end === end ? was : { start, end }));
+    };
+    const resized = new ResizeObserver(measure);
+    resized.observe(row);
+    for (const fact of row.children) resized.observe(fact);
+    row.addEventListener("scroll", measure, { passive: true });
+    measure();
+    return () => { resized.disconnect(); row.removeEventListener("scroll", measure); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return edges;
 }
