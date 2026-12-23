@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../helpers/tsx-hooks.mjs";
 import { hostHook } from "../helpers/hook-host.mjs";
+import { autoContinueSource } from "../helpers/mat-source.mjs";
 
 const { setSaveBackend } = await import("../../app/platform/save-store.ts");
 const memory = () => { const data = new Map(); return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key), key: (index) => [...data.keys()][index] ?? null, get length() { return data.size; } }; };
@@ -170,7 +171,7 @@ test("the hosts wire it: both Ladder reels pause, the chain searches only in Wat
   assert.match(slot, /useFinishPrompt\(reel, \{ finish: chain\.takeOver, onBeat: chain\.reelBeat, inChain: true, resumeAt: chain\.reelStart \}\)/);
   assert.match(slot, /initialBeat=\{prompt\.initialBeat\}/, "the chain reel reopens at its kept beat, counted in the beats shown");
   assert.match(slot, /useFinishPrompt\(reel, \{ finish: onTakeOver, onBeat, inChain: false \}\)/);
-  const chain = read("app/mat/use-auto-continue.ts");
+  const chain = autoContinueSource();
   assert.match(chain, /finishChance: finishChanceDue\(battleRun, view === "watch"\)/, "Brief has no reel to pause");
   assert.match(chain, /noteChainStarted\(`\$\{current\.id\}:\$\{current\.stop\}`\);/);
   const css = read("app/ladder/ladder-finish-it.css");
