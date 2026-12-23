@@ -45,11 +45,20 @@ const inView = (box, height) => box.top >= 0 && box.bottom <= height;
 function watchedParts() {
   const reel = document.querySelector("dialog.bout-reel[open]");
   const box = (element) => { const rect = element.getBoundingClientRect(); return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }; };
-  const parts = [["heading", reel.querySelector(".bout-reel__head h2")], ...[...reel.querySelectorAll(".reel-hp")].map((plate, at) => [`HP plate ${at + 1}`, plate]),
-    ...[...reel.querySelectorAll(".reel-standee img")].map((fighter, at) => [`fighter ${at + 1}`, fighter]), ["status strip", reel.querySelector(".reel-status")], ["controls", reel.querySelector(".bout-reel__controls")]]
-    .filter(([, element]) => element).map(([name, element]) => [name, box(element)]);
+  // Every one of the seven must be there with a box: a part that is missing (renamed, not rendered) fails the size by
+  // name rather than leaving fewer parts to overlap.
+  const plates = reel.querySelectorAll(".reel-hp"), fighters = reel.querySelectorAll(".reel-standee img");
+  const expected = [["heading", reel.querySelector(".bout-reel__head h2")], ["HP plate 1", plates[0]], ["HP plate 2", plates[1]], ["fighter 1", fighters[0]], ["fighter 2", fighters[1]],
+    ["status strip", reel.querySelector(".reel-status")], ["controls", reel.querySelector(".bout-reel__controls")]];
+  const problems = [];
+  const parts = [];
+  for (const [name, element] of expected) {
+    const part = element ? box(element) : null;
+    if (!part || part.bottom - part.top < 1 || part.right - part.left < 1) problems.push(`the ${name} is missing or has no box`);
+    else parts.push([name, part]);
+  }
   const frame = box(reel);
-  const problems = parts.filter(([, part]) => part.top < frame.top - 1 || part.bottom > frame.bottom + 1).map(([name, part]) => `the ${name} (${Math.round(part.top)}-${Math.round(part.bottom)}) is cut off by the reel (${Math.round(frame.top)}-${Math.round(frame.bottom)})`);
+  problems.push(...parts.filter(([, part]) => part.top < frame.top - 1 || part.bottom > frame.bottom + 1).map(([name, part]) => `the ${name} (${Math.round(part.top)}-${Math.round(part.bottom)}) is cut off by the reel (${Math.round(frame.top)}-${Math.round(frame.bottom)})`));
   for (let first = 0; first < parts.length; first += 1) for (let second = first + 1; second < parts.length; second += 1) {
     const [a, b] = [parts[first][1], parts[second][1]];
     const overlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -105,6 +114,9 @@ export async function checkReelFinish(browser, base, failures) {
       await page.goto(`${base}#campaigns/story/board`);
       await page.waitForSelector("dialog.bout-reel[open] .bout-reel__skip", { timeout: 30000 });
       await page.keyboard.press("Shift");
+      // The standees' images must be decoded before they are measured: a 0px image could hide an overlap.
+      const decoded = await page.waitForFunction(() => [...document.querySelectorAll("dialog.bout-reel[open] .reel-standee img")].every((image) => image.complete && image.naturalHeight > 0), null, { timeout: 10_000 }).then(() => true, () => false);
+      if (!decoded) failures.push(`${where}: the fighters' images did not load within 10 s`);
       const playing = await page.evaluate(watchedParts);
       for (const problem of playing.problems) failures.push(`${where}: while it plays, ${problem}`);
       if (size.short && playing.pageScroll > 0) failures.push(`${where}: the page scrolls ${playing.pageScroll}px behind the reel`);

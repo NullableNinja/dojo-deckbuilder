@@ -28,6 +28,9 @@ test("a short screen fits the heading, both fighters, the status strip and the c
   assert.match(check, /function watchedParts\(\)/);
   assert.match(check, /covers the \$\{parts\[first\]\[0\]\}/, "the check fails on any overlap between heading, plates, fighters, strip and controls");
   assert.match(check, /the page scrolls \$\{playing\.pageScroll\}px behind the reel/);
+  assert.match(check, /\["heading", [^\]]+\], \["HP plate 1", plates\[0\]\], \["HP plate 2", plates\[1\]\], \["fighter 1", fighters\[0\]\], \["fighter 2", fighters\[1\]\],/, "all seven parts are expected by name");
+  assert.match(check, /the \$\{name\} is missing or has no box/, "a missing part fails the size, never passes as clear");
+  assert.match(check, /image\.complete && image\.naturalHeight > 0/, "the fighters are measured once their images are decoded");
   assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.short).map((size) => size.name), ["320x568", "360x640", "844x390"], "page scroll is 0 at the three short sizes");
 });
 
