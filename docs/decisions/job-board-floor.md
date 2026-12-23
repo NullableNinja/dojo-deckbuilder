@@ -6,7 +6,7 @@ The lead adopted these floors on Dec 22, after the Daily lane's audit, so that a
 |---|---|---|
 | JBF-1 | **The floors are board data.** Auto at Balanced, on a base fighter at the board's table, must win at least **85%** of Routine contracts, **70%** of Standard and **40%** of Hazardous. Hazardous is hard by design, but never a coin-flip trap. The floors sit beside the tiers, not inside them, so Home's posting slice (`app/data/job-board-postings.json`) stays as it was. | `autoFloors` in `content/job-board.json` |
 | JBF-2 | **The measure is the board's own bout.** Every contract players receive (the board file's plus the drop-ins in `content/additions/job-board/`, merged as `app/today/job-board.ts` merges them) is set up by `app/today/job-bout.ts contractSetup`: its opponent, the tier's difficulty, its twist and its house rules. It is played on the board's table (tempo, no Locations, a balanced Market, the policy's printing) by the mat's own Auto at Balanced (`controllerPolicies`) against the tier's bot. Four base fighters spread over the roster (a fifth stands in when one is the contract's opponent) each play it on **64 fixed days**, 256 bouts, with no upgrades, no Forge Five and no card pool. Days, not fighters: a day deals every fighter the contract's same seed, so the first measure's 8 fighters on 4 days were really 4 samples (see *The measure, revised*). | `scripts/today/job-floor.mjs`, `job-floor-bout.mjs` |
-| JBF-3 | **A ratchet, on a 95% rule.** A contract fails only when its whole 95% interval, clustered by day (the spread of its 64 day means), is under its floor. One whose rate is under the floor but whose interval still reaches it is printed as *near the floor* and passes: 64 days can't tell it from noise. Contracts allowed to fail are listed in `content/job-board-floor-known.json`, and that list may only shrink. The check fails on a contract under its floor that isn't on the list, which means a new contract or one that got harder. It also fails on a listed contract that now passes, and `--shrink` removes it. Nothing is ever added to the list: retune the contract instead. | `npm run jobs:floor`; `tests/today/job-board-floor.test.mjs`; `tests/today/job-board-floor-rules.test.mjs` |
+| JBF-3 | **A ratchet, on a 95% rule.** A contract fails only when its whole 95% interval, clustered by day (the spread of its 64 day means), is under its floor. One whose rate is under the floor but whose interval still reaches it is printed as *near the floor* and passes: 64 days can't tell it from noise. That notice is for later drift only: at this change every contract's measured rate is at or above its floor (the lead, Dec 22: the floor is a promise about the real rate). A contract that played no bouts fails, since nothing shows it meets its floor. Contracts allowed to fail are listed in `content/job-board-floor-known.json`, and that list may only shrink. The check fails on a contract under its floor that isn't on the list, which means a new contract or one that got harder. It also fails on a listed contract that now passes, and `--shrink` removes it. Nothing is ever added to the list: retune the contract instead. | `npm run jobs:floor`; `tests/today/job-board-floor.test.mjs`; `tests/today/job-board-floor-rules.test.mjs` |
 | JBF-4 | **The cost.** 15,616 bouts (61 contracts) take **17.6 minutes** on 3 worker threads, so CI plays the board in two halves side by side: the `job-floor (1 of 2)` and `job-floor (2 of 2)` checks, each every second contract (`JOB_FLOOR_SHARD=1/2`, or `npm run jobs:floor -- --shard 1/2`). A shard clears only the listed contracts it played. The job has the same path filter as `auto-floors` (which now runs the Story floor alone) and shares its workers (`scripts/lib/worker-jobs.mjs`). | `.github/workflows/deploy-pages.yml` `job-floor` |
 | JBF-5 | **The retune is each contract's own twist,** as data. Opponents, briefs, fees and clauses are unchanged. The least change that reaches floor + 5 points was found contract by contract, in this order: the opponent's HP lowered in steps (the card says "Opponent has N HP"); then the opponent's equipment dropped; then your HP penalty removed; then 1–3 starting Focus. 51 contracts changed (45 on the board and 6 of the 7 drop-ins in `content/additions/job-board/`), and 10 already met their floor. | `contracts[].twist` in `content/job-board.json` |
 
@@ -26,7 +26,23 @@ At 64 days, on the blind look-ahead that weighs two deals (`docs/decisions/auto-
 | job-34 | routine | 85% | 68% (61–75) | opp 22 HP | opp 12 HP | 94% (90–97) |
 | job-46 | routine | 85% | 73% (68–78) | – | opp 18 HP | 93% (90–96) |
 
-**Near the floor** (rate under it, interval reaching it; reported, not failed): job-14, job-21, job-22, job-24, job-38, job-47, job-53, job-54, job-v03-belt-return, job-v03-crew-record and job-v03-roof-repaired. The per-contract table below is the first retune's, at 32 bouts.
+**Near the floor, retuned too.** Eleven more contracts had a measured rate under their floor but an interval that reached it. The rule would pass them, but the floor is a promise about the real rate (the lead, Dec 22), so each was retuned the same way until its 64-day rate is at or above its floor. No +5 points were added: they were never clearly under it.
+
+| Contract | Tier | Floor | Before | Twist before → after | After |
+|---|---|---|---|---|---|
+| job-14 | standard | 70% | 64% | opp 20 → 18 HP (+2 Focus kept) | 72% |
+| job-21 | routine | 85% | 80% | opp 12 → 10 HP | 87% |
+| job-22 | standard | 70% | 66% | opp 18 → 16 HP | 72% |
+| job-24 | standard | 70% | 70% (69.5) | – → opp 24 HP | 71% |
+| job-38 | hazardous | 40% | 36% | opp 30 → 26 HP (gear kept) | 41% |
+| job-47 | hazardous | 40% | 35% | opp 28 → 26 HP (your 21 HP kept) | 40% |
+| job-53 | standard | 70% | 68% | – → opp 24 HP | 70% |
+| job-54 | hazardous | 40% | 38% | – → opp 22 HP | 43% |
+| job-v03-belt-return (drop-in) | standard | 70% | 66% | opp 18 → 14 HP | 75% |
+| job-v03-crew-record (drop-in) | standard | 70% | 67% | opp 14 → 12 HP | 72% |
+| job-v03-roof-repaired (drop-in) | standard | 70% | 68% | – → opp 22 HP | 76% |
+
+The per-contract table below is the first retune's, at 32 bouts.
 
 **Before and after** (the first retune), as average win rate by tier:
 

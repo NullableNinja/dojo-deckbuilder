@@ -199,7 +199,7 @@
       "opponent": "DDB-CHR-CORE-005",
       "brief": "Coach Karen has scheduled a 6 a.m. punctuality seminar and made me the example. I'd like to skip it by winning. Arrive early. I'll lend you the head start.",
       "twist": {
-        "opponentHp": 20,
+        "opponentHp": 18,
         "yourFocus": 2
       }
     },
@@ -283,7 +283,7 @@
       "opponent": "DDB-CHR-CORE-007",
       "brief": "[hopeful wobbling] [points at the Crash Test Dummy] [mimes a very big punch] [the sound of a handshake]",
       "twist": {
-        "opponentHp": 12
+        "opponentHp": 10
       }
     },
     {
@@ -294,7 +294,7 @@
       "opponent": "DDB-CHR-CORE-017",
       "brief": "Joe has locked the breakroom bins with a padlock and a lecture. The bins hold my retirement fund (half a sandwich). Honourable work only: nothing is garbage until the bout says so.",
       "twist": {
-        "opponentHp": 18
+        "opponentHp": 16
       }
     },
     {
@@ -314,7 +314,10 @@
       "tier": "standard",
       "client": "DDB-CHR-CORE-041",
       "opponent": "DDB-CHR-CORE-027",
-      "brief": "The kite festival is tomorrow and Paper Crane insists the kite category is for paper only. I would like to enter. I am, technically, wind. Make the case."
+      "brief": "The kite festival is tomorrow and Paper Crane insists the kite category is for paper only. I would like to enter. I am, technically, wind. Make the case.",
+      "twist": {
+        "opponentHp": 24
+      }
     },
     {
       "id": "job-25",
@@ -474,10 +477,8 @@
       "opponent": "DDB-CHR-CORE-037",
       "brief": "Three squirrels in one gi have taken the snack table and declared it sovereign territory. They have a constitution. Negotiations failed at the acorn clause.",
       "twist": {
-        "opponentHp": 30,
-        "opponentEquipment": [
-          "DDB-DEQ-CORE-027"
-        ]
+        "opponentHp": 26,
+        "opponentEquipment": ["DDB-DEQ-CORE-027"]
       }
     },
     {
@@ -578,7 +579,7 @@
       "opponent": "DDB-CHR-CORE-013",
       "brief": "Glitter. In eyes. In gi. In soul. Help. Fast.",
       "twist": {
-        "opponentHp": 28,
+        "opponentHp": 26,
         "yourHp": 21
       }
     },
@@ -653,7 +654,10 @@
       "client": "DDB-CHR-CORE-017",
       "opponent": "DDB-CHR-CORE-009",
       "brief": "Management raised the targets again. Dan says targets are a state of mind. Prove him wrong one quarter at a time, and pick up a Perk at every review.",
-      "bonus": null
+      "bonus": null,
+      "twist": {
+        "opponentHp": 24
+      }
     },
     {
       "id": "job-54",
@@ -663,7 +667,10 @@
       "client": "DDB-CHR-CORE-023",
       "opponent": "DDB-CHR-CORE-004",
       "brief": "The auditor arrives at dawn and counts everything twice. Meet your numbers every quarter while the opposition contests each line. A master files on time.",
-      "bonus": null
+      "bonus": null,
+      "twist": {
+        "opponentHp": 22
+      }
     }
   ]
 }

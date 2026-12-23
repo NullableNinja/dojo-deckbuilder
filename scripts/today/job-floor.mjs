@@ -51,8 +51,11 @@ export function contractRates(results, contracts) {
 
 const withFloor = (rates, floors) => rates.filter((rate) => floors[rate.tier] !== undefined).map((rate) => ({ ...rate, floor: floors[rate.tier] }));
 
-/** The contracts truly under their tier's floor (`autoFloors.<tier>`): the whole 95% interval is below it. A tier with no floor is not checked. */
-export const floorFailures = (rates, floors) => withFloor(rates, floors).filter((rate) => rate.high < rate.floor);
+/**
+ * The contracts clearly under their tier's floor (`autoFloors.<tier>`): the whole 95% interval is below it, or the
+ * contract played no bouts at all, so nothing shows it meets the floor. A tier with no floor is not checked.
+ */
+export const floorFailures = (rates, floors) => withFloor(rates, floors).filter((rate) => rate.bouts === 0 || rate.high < rate.floor);
 
 /** Contracts whose rate is under the floor but whose interval still reaches it: reported, never failed (the days can't tell). */
 export const nearFloor = (rates, floors) => withFloor(rates, floors).filter((rate) => rate.win < rate.floor && rate.high >= rate.floor);
