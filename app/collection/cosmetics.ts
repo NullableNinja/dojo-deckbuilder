@@ -1,8 +1,9 @@
 // Cosmetics: card backs, mat frames, board tokens and titles earned on the Clearance Level track or the Kata Problems ladder
 // (content/cosmetics.json), what is equipped on this device, and the attributes that let CSS dress the site.
-// Presentation only.
+// Presentation only. Home's first paint reads this module, so it reads the catalog without the blurbs (a generated
+// slice, scripts/lib/shell-slices.mjs); app/collection/cosmetic-blurbs.ts reads those from the full file.
 import { useSyncExternalStore } from "react";
-import catalog from "../../content/cosmetics.json" with { type: "json" };
+import catalog from "../data/cosmetics-catalog.json" with { type: "json" };
 import { kataTally, type KataTally } from "../learn/kata-progress.ts";
 import { jobTally, type JobTally } from "../today/job-progress.ts";
 import { examsPassed } from "../learn/fundamentals-progress.ts";
@@ -17,7 +18,7 @@ import { saveKey } from "../platform/save-manifest.ts";
  * completed, a completed booster series (`series`), or every series of a printing (`printing`). A `retired` item can no
  * longer be earned (its series are no longer offered): careers that hold it keep it, nobody else sees it.
  */
-export type Cosmetic = { id: string; name: string; level?: number; kata?: number; clean?: number; contracts?: number; exams?: number; series?: string; printing?: string; entitlement?: string; grant?: string; blurb?: string; retired?: boolean };
+export type Cosmetic = { id: string; name: string; level?: number; kata?: number; clean?: number; contracts?: number; exams?: number; series?: string; printing?: string; entitlement?: string; grant?: string; retired?: boolean };
 export type Slot = "cardBack" | "matFrame" | "boardToken" | "title";
 export type Equipped = Record<Slot, string>;
 /** Every cosmetic by slot, in the Wardrobe's order. A board token is the piece that hops along the roguelike boards. */
