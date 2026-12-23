@@ -30,7 +30,7 @@ import {
   chapterInPlay, playChapter, startHandoff, withActions, withBoutOut, type Saga, type SagaRun, type WorldBulletin as WorldBulletinRecord,
 } from "./story-store";
 import type { RunAction, RunEnv, RunState } from "./story-view.ts";
-import { replayMeritLine } from "../replay/replay-merit";
+import { chapterReplayLine } from "../replay/replay-merit";
 import { sagaHaptic } from "./story-foley";
 import type { SavedSession } from "../mat/engine-session";
 import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
@@ -138,8 +138,9 @@ function shelfOf(env: RunEnv, saga: Saga): SagaShelf {
     keepsake: (arcId) => ({ deskItem: arcs[arcId]?.keepsake ?? null, card: arcs[arcId]?.card ?? null }),
     stamp: (chapterId) => chapterStamp(saga, chapterId),
     world: ((saga as { world?: { bulletins?: Bulletin[] } }).world?.bulletins ?? []),
-    // A won chapter's bouts pay a replay's share of Merit (earnRules.storyReplay); the card says so.
-    replay: (chapterId) => replayMeritLine("saga", chapterId, 1),
+    // A won chapter's bouts pay a replay's share of Merit (earnRules.storyReplay), at its act's scale
+    // (earnRules.storyActs), as the payroll pays them; the card says so.
+    replay: (chapterId) => chapterReplayLine("saga", chapterId, env.pkg.arcs.get(env.pkg.arcOfChapter.get(chapterId))?.act ?? undefined),
   };
 }
 

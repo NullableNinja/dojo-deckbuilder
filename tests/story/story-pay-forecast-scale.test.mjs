@@ -1,16 +1,23 @@
 // Story's act pay scale reaches every forecast (code desk, Dec 23, on #657): earnRules.storyActs scales a Story bout's
 // Merit inside the payroll (applyMatchResult), so a forecast that priced a bout any other way would silently disagree
 // once an act's scale moves off 1. Every Story pay forecast reads the receipt the filing files (setupReceipt, or the
-// Watch and Quick-file receipt built from it) through the reward door's read-only forecast. With a fixture act at a
-// scale of 0.5 (changed in this process only), each forecast here equals what the door then files, and is half pay.
+// Watch and Quick-file receipt built from it) through the reward door's read-only forecast, and the chapter card words
+// the economy's storyBoutShare (replay share times act scale), as the bout card does. With a fixture act at a scale of
+// 0.5 (changed in this process only), each forecast here equals what the door then files, and is half pay.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createCareerStore, economy } from "../../app/career/career.ts";
-import { setupReceipt } from "../../app/career/career-match.ts";
-import { storyBoutEvent } from "../../app/story/story-chapter.ts";
-import { sagaTable } from "../../app/story/story-table.ts";
-import { forecastWinPay } from "../../app/result/win-pay.ts";
-import { replayWords } from "../../app/replay/replay-merit.ts";
+import "../helpers/tsx-hooks.mjs";
+
+// The chapter card reads the device's own career (careerStore): it is kept in memory here.
+const { setSaveBackend } = await import("../../app/platform/save-store.ts");
+const memory = () => { const data = new Map(); return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key), key: (index) => [...data.keys()][index] ?? null, get length() { return data.size; } }; };
+setSaveBackend("local", memory);
+const { careerStore, createCareerStore, economy } = await import("../../app/career/career.ts");
+const { setupReceipt } = await import("../../app/career/career-match.ts");
+const { storyBoutEvent } = await import("../../app/story/story-chapter.ts");
+const { sagaTable } = await import("../../app/story/story-table.ts");
+const { forecastWinPay } = await import("../../app/result/win-pay.ts");
+const { chapterReplayLine, replayWords } = await import("../../app/replay/replay-merit.ts");
 
 const NOW = new Date("2027-03-02T15:00:00Z");
 const ACT = "I";
@@ -68,19 +75,21 @@ test("at an act scale of 0.5, every Story pay forecast equals what the door file
   });
 });
 
-test("at an act scale of 0.5, a replay's forecast still equals its filing, and the card's words match its share", () => {
+test("at an act scale of 0.5, a replay's forecast equals its filing, and the chapter card words the share it pays", () => {
+  const boss = bout({ kind: "boss", slot: "boss" });
+  const won = careerStore.fileResult(receiptOf(boss, "k-first"));
+  assert.ok(won.merit > 0, "the chapter's first finish pays");
   atScale(SCALE, () => {
-    const store = storeOn();
-    const boss = bout({ kind: "boss", slot: "boss" });
-    store.fileResult(receiptOf(boss, "k-first"));
+    const forecast = economy.storyBoutShare(careerStore.get().state, "saga", boss.chapterId, 1, undefined, ACT);
+    assert.ok(forecast.replay < 1 && forecast.act === SCALE, `a replay in a scaled act: ${JSON.stringify(forecast)}`);
+    // The chapter card (app/story/story-home.tsx) for the won chapter, in its act: the replay share times the act's scale.
+    assert.equal(chapterReplayLine("saga", boss.chapterId, ACT), replayWords(forecast.share));
+    assert.notEqual(chapterReplayLine("saga", boss.chapterId, ACT), replayWords(forecast.replay), "the card no longer words the replay share alone");
     // Each Story bout is dealt its own seed, which names its match: a replay is a new bout, never the one already paid.
     const replay = receiptOf({ ...boss, chapterWon: true, seed: boss.seed + 1 }, "k-replay");
-    const share = economy.chapterReplayShare(store.get().state, "saga", boss.chapterId, 1, boss.slot);
-    const [forecast, filed] = forecastThenFile(store, replay, "hand");
-    assert.deepEqual(forecast, filed, "the replay");
+    const [ahead, filed] = forecastThenFile(careerStore, replay, "hand");
+    assert.deepEqual(ahead, filed, "the replay");
     const line = filed.lines.find((entry) => entry.id === "story-replay");
-    assert.ok(share < 1, "a finished chapter's boss replays below full pay");
-    assert.equal(line?.share, share, "the share the chapter card words is the share the payroll files");
-    assert.equal(replayWords(share), replayWords(line.share));
+    assert.equal(line?.share, forecast.replay, "the replay share the card multiplies is the one the payroll files");
   });
 });
