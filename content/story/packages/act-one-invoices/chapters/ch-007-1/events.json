@@ -173,7 +173,7 @@
   },
   {
     "id": "ch-007-1-c05-lab-coat",
-    "title": "A Lab Coat, Unattended",
+    "title": "A Clipboard, Unattended",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -183,12 +183,12 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "“Whose coat is this?” “The sponsor's.” “Why is it hanging on the dummy?” “It's the only thing in here that stands still.”"
+        "text": "“Whose clipboard is this?” “The sponsor's.” “Why is it on the heat-trial bench?” “It's the only flat surface nobody's on fire near.”"
       }
     ],
     "options": [
       {
-        "label": "Move the coat to a hook",
+        "label": "Hand the clipboard in at the desk",
         "effects": [
           {
             "kind": "hp",
@@ -197,7 +197,7 @@
         ]
       },
       {
-        "label": "Check its pockets for the order",
+        "label": "Check its pages for the order",
         "effects": [
           {
             "kind": "receipts",
