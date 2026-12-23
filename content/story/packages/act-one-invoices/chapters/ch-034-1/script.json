@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-034-1.open": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "concrete-stairwell-between-departments",
       "legacyIds": [
         "034-chapter-1:preMatch"
       ],
@@ -9,74 +9,87 @@
         {
           "id": "DDB-CHR-CORE-034",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-015",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "caption",
-          "text": "I signed nothing for the trolley. The man who brought it said the Collector had given him an account.",
-          "delivery": "night_book"
+          "text": "Entry. A crate of revoked belts came up the back stairs tonight, marked first shipment, for a collector. Some still had knots in.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "Recoverable Assets. “All revoked belts. Each subject to availability.” I filed the letter outside the crate.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "The return address was a box number. The Buyer line had room for a whole name.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b4",
           "kind": "action",
-          "text": "You count a real belt for every ticket the trolley carries for a belt still tied around somebody’s waist."
+          "text": "The Belt Collector, who wears every belt he has ever bought as armour, unpacks the crate on the landing, one belt at a time.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-034"
+          ]
         },
         {
-          "id": "b5",
           "kind": "line",
-          "text": "They said it was a collection. What does the person at the other end have left when a lot is sold?",
-          "speaker": "DDB-CHR-CORE-034"
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "Mint condition, every one. The front office says there are more where these came from. Agent, why are they still warm?",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-034"
+          ]
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "I spent twenty-seven payments getting Gold With Extra Gold. I remember the envelope the charge came in better than I remember the class.",
-          "speaker": "DDB-CHR-CORE-034"
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "Each has a lot number on a tag. And under each tag, sewn in, somebody's name.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-034"
+          ]
         },
         {
-          "id": "b7",
-          "kind": "line",
-          "text": "The academy closed. I found its belts behind a bin. I wore them so the next student would know something was still here.",
-          "speaker": "DDB-CHR-CORE-034"
-        },
-        {
-          "id": "b8",
-          "kind": "line",
-          "text": "Now somebody else’s name is in a crate on my account. They wrote “mint” on it.",
-          "speaker": "DDB-CHR-CORE-034"
-        },
-        {
-          "id": "b9",
-          "kind": "action",
-          "text": "Panda puts a belt in your hand, folded so the outside shows the lot ticket."
-        },
-        {
-          "id": "b10",
-          "kind": "action",
-          "text": "You turn it halfway. The inside shows its owner."
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the crate?",
+          "options": [
+            {
+              "label": "Read the names sewn inside",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.bc-names-read"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.bc-names-read"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Seal it for the Board",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.bc-crate-sealed"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.bc-crate-sealed"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-034-1.mid": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "concrete-stairwell-between-departments",
       "legacyIds": [],
       "cast": [
         {
@@ -90,15 +103,44 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "That’s a fine lot ticket, sir. It has no corner I could lift to find somebody’s name.",
-          "speaker": "DDB-CHR-CORE-015"
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "I copied a register out by hand once. It took all night. Yours has names in it. That's quicker.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.panda-register-copied"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "I took a register down for the Board once. Nobody wanted it back. Yours has names in it. They'll want those.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.panda-register-taken"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "One belt in my own armour has a stain I refuse to identify, and a name under it I won't read out. That one I bought fairly.",
+          "id": "m2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "Then start with the ones you didn't. I gave back a whistle. It was the hardest thing I've lifted all year.",
+          "id": "m3"
+        },
+        {
+          "kind": "action",
+          "text": "Owning a thing and earning it look the same from the outside. The belts know the difference. So do the names.",
+          "id": "m4"
         }
       ]
     },
     "ch-034-1.pre-boss": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "concrete-stairwell-between-departments",
       "legacyIds": [],
       "cast": [
         {
@@ -112,15 +154,27 @@
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "A round for who carries it back, then. I’ve spent years wearing other people’s losses. I’d like to try carrying one the other way.",
-          "speaker": "DDB-CHR-CORE-034"
+          "kind": "action",
+          "text": "Four letterheads hang on the Corkboard from four earlier cases. Four typefaces. Four names nobody here has said aloud.",
+          "id": "p1"
         },
         {
-          "id": "b2",
-          "kind": "action",
-          "text": "You set a clean towel by the mat. With his belt still on his waist, the Collector lays the disputed one on it."
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "Every belt in that crate was bought from somebody. The invoice in its lid has one of those four at the top.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "Then we find out which. One bout first. I'm a finder. Let me find out how much you mean it.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: four sellers' letterheads, as pinned, and a crate of belts with names sewn in.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
@@ -139,15 +193,15 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Agreed. Winner carries. The person named in the stitching keeps their belt.",
-          "speaker": "DDB-CHR-CORE-015"
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "Agent, you're in the Collector's place tonight. Everything in that crate belongs to somebody. Fight like you know whose.",
+          "id": "v1"
         }
       ]
     },
     "ch-034-1.won": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "034-chapter-1:victory"
       ],
@@ -163,63 +217,59 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Bring them that towel too. I’d like to give them something I didn’t price.",
-          "speaker": "DDB-CHR-CORE-034"
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "Agent, the crate's paperwork. Lay it over the Corkboard. I want to see who sold me other people's ranks.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "What about the one under your elbow, sir? The one that smells of a picnic that regrets something?",
-          "speaker": "DDB-CHR-CORE-015"
-        },
-        {
-          "id": "b3",
           "kind": "action",
-          "text": "You turn one corner up at his request. UPPERCUT, stitched in navy under a mustard stain.",
+          "text": "The sale register slides over the four letterheads. Four names, one line under all of them: account -0606, registered at Room 6.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b4",
-          "kind": "action",
-          "text": "The attached tag reads “Safe Falls for Families. 20:00. Wellness Exhibition.”"
+          "kind": "caption",
+          "text": "Seller of record: Foldwell Shared Services. Administrator: D. Clipwell.",
+          "id": "w3",
+          "delivery": "memo"
         },
         {
-          "id": "b5",
           "kind": "caption",
-          "text": "The provenance card starts with the class that night.",
+          "text": "I read it against the Rebooter's log, line by line. Every sale matches, so the register is real. I work for these people.",
+          "id": "w4",
+          "delivery": "night_book"
+        },
+        {
+          "kind": "caption",
+          "text": "The Board takes the Rebooter's log into its own custody, as an exhibit. Lot 22 is withdrawn: owner before finder.",
+          "id": "w5",
           "delivery": "minutes"
         },
         {
-          "id": "b6",
-          "kind": "caption",
-          "text": "The instructor gave her belt to a student who needed it. The student took it and moved on.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b7",
-          "kind": "caption",
-          "text": "The next entries came after the academy closed. “Dumpster.” Then his own name.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b8",
-          "kind": "action",
-          "text": "Gramma stops at the edge of the dock. The Collector has begun to undo the belt for her. She puts up a palm, then goes past."
-        },
-        {
-          "id": "b9",
           "kind": "line",
-          "text": "I can put it aside. I don’t need you to claim it in front of everyone.",
-          "speaker": "DDB-CHR-CORE-034"
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "Return them, all of them. I'll keep my own. They were worth nothing, and they're mine.",
+          "id": "w6"
+        },
+        {
+          "kind": "caption",
+          "text": "Offer from upstairs, by morning: a renewed agency contract, a retention bonus and a confidentiality clause.",
+          "id": "w7",
+          "delivery": "memo"
+        },
+        {
+          "kind": "caption",
+          "text": "I declined it. Both copies of this book are evidence now. I told the Board so, and wrote it down here, in my own hand.",
+          "id": "w8",
+          "delivery": "night_book"
         }
       ]
     },
     "ch-034-1.lost": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "concrete-stairwell-between-departments",
       "legacyIds": [
         "034-chapter-1:defeat"
       ],
@@ -235,16 +285,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "We can leave the walk until later. Put the belt somewhere its owner can see their name.",
-          "speaker": "DDB-CHR-CORE-034"
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "Dented, not damaged. I'll call it patina.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "We’ll leave a towel for it, too.",
-          "speaker": "DDB-CHR-CORE-015"
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "Again. The names are still in the crate.",
+          "id": "l2"
         }
       ]
     }

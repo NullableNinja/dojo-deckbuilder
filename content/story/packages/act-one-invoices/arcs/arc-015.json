@@ -6,8 +6,8 @@
     "quest"
   ],
   "act": "IV",
-  "cover": "covers/act-iv",
-  "tease": "Lost property is full of belts.",
+  "cover": "covers/arc-015",
+  "tease": "A raccoon who rescues what gets thrown away has found a salvage register. Most of it is still in people's pockets.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,14 +25,16 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-015-1",
-    "ch-015-2",
-    "ch-015-3",
-    "ch-015-4"
+    "ch-015-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-034",
+      "tease": "A collector has been sent a crate of revoked belts. Each one has a name sewn under its tag."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -46,5 +48,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }
