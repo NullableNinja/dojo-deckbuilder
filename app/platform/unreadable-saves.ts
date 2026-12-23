@@ -3,10 +3,10 @@
 // stash, `paper-fu-unreadable-v1.<record>`: the latest unreadable text only, on this device only (never synced, never
 // in a save file, code, bundle or account stash), within a size cap for one record and for the whole stash family. A
 // stash that would stop the real write is undone. Progress records tell the player once per record and text per visit
-// (again when the outcome changes) in the words below; settings and the device's own chores are kept quietly. Not a migration: nothing
-// reads a kept copy back.
+// (again when the outcome changes) in the words below, and a notice not yet dismissed survives a reload of the tab;
+// settings and the device's own chores are kept quietly. Not a migration: nothing reads a kept copy back.
 import { recordName, recordSpec, saveKey } from "./save-manifest.ts";
-import { onBeforeReplace, saveStorage, type StorageBackend } from "./save-store.ts";
+import { onBeforeReplace, saveStorage, visitStorage, type StorageBackend } from "./save-store.ts";
 import { softFailure } from "./soft-failure.ts";
 import { RECORD_MAX_CHARS } from "./record-limits.ts";
 
@@ -19,10 +19,12 @@ export const stashKeyFor = (key: string) => saveKey(`${UNREADABLE_PREFIX}${recor
 
 type Store = Pick<StorageBackend, "getItem" | "setItem"> & Partial<Pick<StorageBackend, "removeItem" | "key" | "length">>;
 /** How keeping went: kept, too large for one record, or no room left in the stash family. */
-export type KeptResult = "kept" | "too-large" | "no-room";
+const KEPT_RESULTS = ["kept", "too-large", "no-room"] as const;
+export type KeptResult = typeof KEPT_RESULTS[number];
 /** What the record does next: starts fresh, was restored from its own backup (the career), was replaced by a copy
  *  arriving from a save file or the cloud, or keeps this device's copy while the arriving one is kept aside (`kept-here`). */
-export type KeptOutcome = "fresh" | "restored" | "replaced" | "kept-here";
+const KEPT_OUTCOMES = ["fresh", "restored", "replaced", "kept-here"] as const;
+export type KeptOutcome = typeof KEPT_OUTCOMES[number];
 /** What the notice tells the player about one record. */
 export type KeptAside = { key: string; label: string; result: KeptResult; outcome: KeptOutcome };
 
@@ -45,10 +47,31 @@ export function keptAsideWords({ label, result, outcome }: KeptAside): { title: 
 /** Stored texts that hold no progress, so there is nothing to keep (and a slot holding one is empty). */
 export const isEmptyText = (text: string | null | undefined) => !text || ["", "null", "{}", "[]", "\"\""].includes(text.trim());
 
-let fresh: KeptAside[] = [];
+// The notices not yet dismissed are also kept in this tab's visit storage, so a reload (a loaded save reloads the page,
+// and so does an account switch after a sync) never drops one the player has not seen. Read back once as the module loads.
+const CARRIED_KEY = saveKey("paper-fu-kept-aside-v1");
+const isKeptAside = (value: unknown): value is KeptAside => {
+  const entry = value as KeptAside | null;
+  return entry !== null && typeof entry === "object" && typeof entry.key === "string" && typeof entry.label === "string"
+    && (KEPT_RESULTS as readonly unknown[]).includes(entry.result) && (KEPT_OUTCOMES as readonly unknown[]).includes(entry.outcome);
+};
+function carriedNotices(): KeptAside[] {
+  try {
+    const carried: unknown = JSON.parse(visitStorage.getItem(CARRIED_KEY) ?? "[]");
+    return Array.isArray(carried) ? carried.filter(isKeptAside) : [];
+  } catch (error) { softFailure("unreadable-saves-carried-read", error); return []; }
+}
+function carryNotices(entries: KeptAside[]) {
+  try {
+    if (entries.length) visitStorage.setItem(CARRIED_KEY, JSON.stringify(entries));
+    else visitStorage.removeItem(CARRIED_KEY);
+  } catch (error) { softFailure("unreadable-saves-carried-write", error); }
+}
+
+let fresh: KeptAside[] = carriedNotices();
 const told = new Map<string, string>();
 const listeners = new Set<() => void>();
-const notify = () => listeners.forEach((listener) => listener());
+const notify = () => { carryNotices(fresh); listeners.forEach((listener) => listener()); };
 /** A short fingerprint of a text, so a different unreadable text is told as news and the same one is not. */
 function fingerprint(text: string) {
   let hash = 5381;

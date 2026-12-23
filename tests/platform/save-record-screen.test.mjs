@@ -3,7 +3,7 @@
 // setting, a device record in a save file, the account's own record in the cloud) a record its own reader can't read is
 // kept aside through the kept-aside path and never merged or loaded, while the rest of the save goes on; a save whose
 // records all read comes through exactly as before; and a save whose records are not text, or too large, is refused whole.
-import { memory, reset } from "../helpers/unreadable-world.mjs";
+import { memory, reset, visit } from "../helpers/unreadable-world.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 const { applyRecords, listRecords, readStamps, saveStorage, setSaveClock } = await import("../../app/platform/save-store.ts");
@@ -162,4 +162,18 @@ test("the note for a copy kept aside on arrival says the device's own copy staye
     title: "A saved Wardrobe record couldn't be read; it's been kept aside",
     message: "The copy on this device stays as it was. The copy that couldn't be read stays on this device.",
   });
+});
+
+test("load: the note for a record kept aside survives the reload a loaded save makes, and is shown once after it", async () => {
+  const { key, good, bad } = KINDS.progress;
+  deviceHolds({ [key]: good() });
+  await loadBundle(bundle({ [nameOf(key)]: bad, "paper-fu-kata-v1": "{}" }), memory);
+  assert.deepEqual(told(), [[key, "kept", "kept-here"]]);
+  // The reload: a fresh copy of the module, reading the same tab's visit storage.
+  const reloaded = await import("../../app/platform/unreadable-saves.ts?after-reload");
+  assert.deepEqual(reloaded.keptThisVisit().map((entry) => [entry.key, entry.label, entry.result, entry.outcome]), [[key, "Wardrobe record", "kept", "kept-here"]]);
+  reloaded.dismissKept(key);
+  const again = await import("../../app/platform/unreadable-saves.ts?second-reload");
+  assert.deepEqual(again.keptThisVisit(), [], "once dismissed, it is not shown again");
+  assert.equal(visit.getItem(saveKey("paper-fu-kept-aside-v1")), null);
 });
