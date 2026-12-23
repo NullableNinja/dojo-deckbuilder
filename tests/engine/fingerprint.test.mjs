@@ -14,10 +14,11 @@ import { baseRosterData } from "../fixtures/base-roster.mjs";
 // those two lines switched off the Dec 12 digests come back byte-identical, so no move or outcome changed. The
 // report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does. Re-recorded Dec 23 (CARDS W4):
 // Paper Trail chooses its target, Two Sticks may return no Defense and the Rooftop's Speed stays with its fighter, and
-// the Free-for-All games play those cards (docs/decisions/cards-printed-text-wins.md CARDS-W4); the other modes are unchanged.
+// the Free-for-All games play those cards (docs/decisions/cards-printed-text-wins.md CARDS-W4). Re-recorded again (CARDS R3):
+// Breathe In and Three Breaths give their next Attack its Focus and Momentum, and the Quick Duel and Tag Team games play them.
 const GOLDEN = {
-  "quick-duel": "ed22a37f5253e3defeef5074",
-  "tag-team": "cea32d6605203cf0c6dcaa74",
+  "quick-duel": "05c4d4fc63dc03396bb28786",
+  "tag-team": "015540783f0292cbe00c714f",
   "standard-clash": "1af8ca29fe6b22064f2c9034",
   "dojo-drama": "ff32023e9481b3c25148718a",
 };
