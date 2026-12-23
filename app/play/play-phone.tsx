@@ -4,7 +4,8 @@
 // drawn (decision 287): with one game open, Game is a plain row. Presentation only: SetupView (playtest.tsx) owns the
 // choices and starts the match; wider screens keep the three-step desk (app/play/play-stepper.tsx).
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { setupMeritPreview, useCareerSummary } from "../career/career-ui";
+import { useCareerSummary } from "../career/career-ui";
+import { setupMeritPreview } from "../career/setup-payroll";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { useModalDialog } from "../ui/modal-dialog";

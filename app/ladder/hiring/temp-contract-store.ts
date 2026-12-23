@@ -1,7 +1,7 @@
 // The Temp contract, app side: the save, the launch onto the real shared mat, filing a bout the mat finished, and the
 // hire pay. Every rule (the draft, opponents and their drafts, the bout setup, the record, the pay arithmetic) lives in
 // engine/ladder/temp-contract.mjs; this file adds only what needs the browser (storage, the career, the #play route).
-import packsJson from "../../../content/packs.json" with { type: "json" };
+import packsJson from "../../data/packs-rules.json" with { type: "json" };
 import { careerStore, type Payroll } from "../../career/career.ts";
 import { boutWinFiled } from "../../career/filed-match.ts";
 import { EngineSession } from "../../mat/engine-session.ts";

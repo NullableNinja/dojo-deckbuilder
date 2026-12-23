@@ -14,7 +14,8 @@
 // Student number at 96 seeds moved with an SD of 3.3 points (ranges up to 12). So the Student checks read more seeds,
 // and the recorder measures every check's noise: it plays the whole measurement again with its rolls dealt anew
 // (ROLL_KEYS, a policy's rollKey) and keeps each check's mean miss and its spread. A check that records any spread may
-// move NOISE_CAP points from its recorded miss; one whose rolls change nothing records none and stays exact. The cap
+// move NOISE_CAP points from its recorded miss; one whose rolls change nothing records none and stays exact, and so
+// does one that holds in the plain run, however a re-dealt run lands (it is recorded as holding and must hold). The cap
 // is flat, not a multiple of the spread: re-dealt runs move the Student checks together (one run moved six of eight
 // down at once), so a per-check multiple still tripped one fresh run in three, while 4.5 points held all six and
 // still fails a 5-point regression.
@@ -201,11 +202,12 @@ export function bandRegressions(report, { misses, noise = {} }) {
   }).map((check) => `${check.text}: misses by ${check.miss}, recorded ${misses[check.key] ?? 0}${noise[check.key] ? ` (allowed ${allowance(noise[check.key])})` : ""}`);
 }
 
-/** The baseline to record from the plain report and its re-dealt runs: each check's mean miss over them all (only the
- * checks that miss in some run), and the spread of that miss where it is not 0 (sample SD, to 0.1 point). */
+/** The baseline to record from the plain report and its re-dealt runs: for each check that misses in the plain run,
+ * its mean miss over them all and the spread of that miss where it is not 0 (sample SD, to 0.1 point). A check that
+ * holds in the plain run is left out, so it stays exact (must hold) even when a re-dealt run misses. */
 export function bandBaseline(report, redealt = []) {
   const runs = [report, ...redealt].map((each) => Object.fromEntries(bandChecks(each).map((check) => [check.key, check.miss])));
-  const keys = Object.keys(runs[0]).filter((key) => runs.some((run) => run[key] !== 0));
+  const keys = Object.keys(runs[0]).filter((key) => runs[0][key] !== 0);
   const tenth = (value) => Math.round(value * 10) / 10;
   const misses = {}, noise = {};
   for (const key of keys) {

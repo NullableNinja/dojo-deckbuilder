@@ -9,6 +9,12 @@ export function zonesCapabilities(game) {
 }
 
 /** The card a program runs from, discards, bottom-decks, Junk, looks at the deck and reserved cards. */
+/** The cards in the controller's order, the first named first (deepest when put under the deck); unnamed ones after, as seen. */
+function inChosenOrder(cards, order = []) {
+  const named = order.map((instanceId) => cards.find((card) => card.instanceId === instanceId)).filter(Boolean);
+  return [...named, ...cards.filter((card) => !named.includes(card))];
+}
+
 function sourceAndPiles(game) {
   const seat = (id) => game.players[id];
   return {
@@ -58,7 +64,7 @@ function sourceAndPiles(game) {
         player.deck.unshift(...rest.filter((card) => !top.includes(card)));
         // Pushed in reverse so the cards go back in the order they were seen: the first one seen is on top again.
         player.deck.push(...top.reverse());
-      } else if (remainder === "deckBottom") player.deck.unshift(...rest);
+      } else if (remainder === "deckBottom" || remainder?.destination === "deckBottom") player.deck.unshift(...inChosenOrder(rest, remainder.order));
       else if (remainder === "discard") player.discard.push(...rest);
       // By default the unchosen cards go back on top, in the order they were seen.
       else player.deck.push(...rest.reverse());

@@ -80,7 +80,11 @@ function strikeModifiers(game) {
     modifyAttackPower: (run, op, amount, scope) => {
       const ctx = strike(run);
       const player = seat(run.actorId);
-      // "Your next Attack this turn": turnBound lets the Hide take back a bonus no Attack used.
+      // "Your next Attack this turn", granted as an Attack is declared: the Attack being declared has already taken its
+      // riders and is not its own next Attack, so the bonus waits as a rider for the next declaration (riders end at Hide).
+      // No source is named, so a later play of this same card can take it.
+      if (scope === "nextAttackThisTurn" && run.trigger === "onAttackDeclared") { game.sp().riders.push({ player: player.id, sourceId: null, power: amount }); return; }
+      // Otherwise turnBound lets the Hide take back a bonus no Attack used.
       if (scope === "nextAttackThisTurn") { player.nextAttackPower += amount; game.sp().turnBound[player.id] = (game.sp().turnBound[player.id] ?? 0) + amount; return; }
       // A Location's bonus for the event's Attack: held in that Attack's record until its strike.
       if (scope === "eventAttack") { const record = game.sceneAttack(ctx.attackCard?.instanceId ?? ctx.attackCardId); if (record && game.isCurrentScene(run)) record.power += amount; return; }

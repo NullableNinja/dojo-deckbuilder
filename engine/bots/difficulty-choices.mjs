@@ -215,6 +215,9 @@ function programChoice(game, pending) {
   if (!cards.length) return null;
   const mine = (entry) => typeof game.ownZoneOf !== "function" || Boolean(game.ownZoneOf(player, entry.id));
   const worth = (entry) => (mine(entry) ? handWorth(game, player, entry.card) : -cardWorth(game, entry.card));
+  // Ordering the bottom of the deck, deepest first: the bots keep the order the cards were seen in, as every bot did
+  // before the choice was asked (choosing by worth would be a change to how bots play, measured on its own).
+  if (request?.deepestFirst) return cards[0].id;
   if (!givesUpCards(step)) return maxBy(cards, worth).id;
   const least = minBy(cards, worth);
   const optional = pending.options.some((option) => option.id === "done");

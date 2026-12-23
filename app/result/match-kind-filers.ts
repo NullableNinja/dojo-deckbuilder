@@ -13,7 +13,7 @@ import { recordContractLoss, settleContract, unsettled, type BoutRecord, type Se
 import { careerStore, type MatchReceipt, type Payroll } from "../career/career.ts";
 import { fileWeeklyBout } from "../today/quarterly-filing.ts";
 type TurnControl = NonNullable<MatchReceipt["control"]>;
-import packsJson from "../../content/packs.json" with { type: "json" };
+import packsJson from "../data/packs-rules.json" with { type: "json" };
 import { reportAudit } from "../platform/internal-audit.ts";
 
 /** What a kind's filer reads of a finished match. */

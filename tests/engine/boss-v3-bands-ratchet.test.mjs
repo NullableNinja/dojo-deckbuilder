@@ -34,3 +34,11 @@ test("a check whose miss spreads over re-dealt runs records its mean and noise, 
   const exact = bandBaseline(report(20));
   assert.match(bandRegressions(report(19), exact).join(), /case one: Auto 19%/, "with no recorded noise, one point is a regression");
 });
+
+test("a check that holds in the plain run stays exact, even when a re-dealt run misses", () => {
+  const baseline = bandBaseline(report(35), [report(26), report(36), report(31)]);
+  assert.equal(baseline.misses["case one"], undefined, "recorded as holding");
+  assert.equal(baseline.noise["case one"], undefined, "with no noise, so no 4.5-point allowance");
+  assert.match(bandRegressions(report(28), baseline).join(), /case one: Auto 28%.*misses by -2, recorded 0/, "any miss is a regression");
+  assert.deepEqual(bandRegressions(report(35), baseline), [], "holding is clear");
+});
