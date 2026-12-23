@@ -122,9 +122,10 @@ Each of these reads the First Printing catalog (`app/data/cards.json`) and keeps
 
 ## 13. Cards that wait for content, not the engine
 
-Two Second Printing cards can't be played on any card the edition prints, so they stay unwired (not dealt) until content gives them one (lead, Dec 23; CARDS lane audit):
+Three Second Printing cards stay unwired (not dealt) until content or the owner gives them what they print (lead, Dec 23; CARDS lane audit):
 
 - DDB-CMB-CORE-004 Blitzed Expectations: "Play a bounded multi-strike Attack from hand." No Attack in the edition prints more than one strike (`printedStrikeFacts`), so it would enter the Market as a Combo that can never be used. Its engine pieces are small: a `printedStrikeCountAtLeast` filter, and a fixed Power rider over several strike ordinals, which the runtime already applies.
 - DDB-LOC-CORE-041 Mail-Canal Sorting Dock: it answers the first Hit of a Push Attack, and no Attack of the edition prints Push.
+- DDB-LOC-CORE-039 Policy Reference Library: its Ongoing consults "the Combo Deck's top 2 cards" before "their normal Combo attempt", and decision 226 replaced the Combo Deck with the Belt draft. It needs a Belt-draft-era text redesign: the owner's call, after Phase 1 approval. Wiring only its On Reveal half would deal a card that does not play as printed.
 
-**Done looks like:** a printed multi-strike Attack and a printed Push Attack exist, and these two are wired and trialled.
+**Done looks like:** a printed multi-strike Attack and a printed Push Attack exist, Policy Reference Library's text is redesigned for the Belt draft, and all three are wired and trialled.
