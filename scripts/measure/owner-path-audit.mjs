@@ -58,6 +58,12 @@ function storyReceipt(serial, setup, won, way) {
 /** The Gold Stars a chapter's first clear pays (its forgeMaterial rewards). */
 const firstClearStars = (chapter) => (chapter.rewards?.firstClear ?? []).filter((reward) => reward.kind === "forgeMaterial").reduce((sum, reward) => sum + (reward.amount ?? 0), 0);
 
+/** A payroll's Merit, level progress and Tickets before its Hands-on bonus: what the bout itself paid. */
+function boutPay(payroll) {
+  const bonus = payroll.lines.find((line) => line.id === "hands-on");
+  return bonus ? { merit: payroll.merit - bonus.merit, counted: payroll.counted - bonus.counted, tickets: payroll.tickets } : payroll;
+}
+
 /** One Story session played `way`: Merit, level progress, Tickets, Gold Stars, bouts and the minutes they took. */
 export function storySession(economy, wayId, { minutes = SESSION_MINUTES } = {}) {
   const way = STORY_WAYS[wayId];
@@ -82,9 +88,10 @@ export function storySession(economy, wayId, { minutes = SESSION_MINUTES } = {})
       used += boutMinutes(seconds);
       run = step(env, run, { type: "boutResult", won, hpAfter, opponentHpAfter, how: way.speed === null ? "hand" : "watched" }).state;
       const filed = economy.applyMatchResult(state, storyReceipt(totals.bouts, setup, won, way));
-      const byHand = economy.applyMatchResult(state, storyReceipt(totals.bouts, setup, won, STORY_WAYS.hand)).payroll;
-      totals.payGap = Math.max(totals.payGap, Math.abs(filed.payroll.merit - byHand.merit), Math.abs(filed.payroll.tickets - byHand.tickets));
-      totals.levelGap = Math.max(totals.levelGap, Math.abs(filed.payroll.counted - byHand.counted));
+      // The bout's own pay on both sides: the Hands-on bonus (earnRules.handsOn) is paid on top for the turns by hand.
+      const [own, byHand] = [filed.payroll, economy.applyMatchResult(state, storyReceipt(totals.bouts, setup, won, STORY_WAYS.hand)).payroll].map(boutPay);
+      totals.payGap = Math.max(totals.payGap, Math.abs(own.merit - byHand.merit), Math.abs(own.tickets - byHand.tickets));
+      totals.levelGap = Math.max(totals.levelGap, Math.abs(own.counted - byHand.counted));
       state = filed.state;
       totals.bouts += 1;
       totals.wins += won ? 1 : 0;

@@ -19,6 +19,7 @@ import {
 import { careerStore, economy } from "../../career/career";
 import { radioArrowKeys } from "../../ui/radio-keys";
 import "./hiring.css";
+import { formatAmount } from "../../ui/amount";
 
 type DraftCard = { catalogId: string; name: string; cardType?: string; subtype?: string; fpCost?: number; rarity?: string; rulesText?: string; edition?: string };
 const RESUMES = 3;
@@ -73,7 +74,7 @@ function payWords(saved: TempContractSave) {
   const full = signsAtFullPay(TEMP_PAY, signedOn(saved, localDayNumber()));
   const merit = Math.floor(TEMP_PAY.perHireMerit * (full ? 1 : TEMP_PAY.overCapShare));
   const left = Math.max(0, TEMP_PAY.fullPayContractsPerDay - signedOn(saved, localDayNumber()));
-  return `Each bout pays like any match, and each hire adds ${merit} Merit${full ? ` (${left} full-pay contract${left === 1 ? "" : "s"} left today)` : " (today's full-pay contracts are used up)"}.`;
+  return `Each bout pays like any match, and each hire adds ${formatAmount(merit)} Merit${full ? ` (${left} full-pay contract${left === 1 ? "" : "s"} left today)` : " (today's full-pay contracts are used up)"}.`;
 }
 
 function SignContract({ saved, onSign }: { saved: TempContractSave; onSign: (fighterId: string) => void }) {

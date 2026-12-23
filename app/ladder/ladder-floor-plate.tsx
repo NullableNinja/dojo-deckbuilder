@@ -8,6 +8,7 @@ import { useCareer } from "../career/use-career";
 import { currentStop, stopsFor, type FieldRun } from "./ladder-run";
 import { runMeritFiled } from "./ladder-run-merit";
 import "./ladder-floor-plate.css";
+import { formatAmount } from "../ui/amount";
 
 /** How long the plate stays (lead, Dec 22). */
 export const PLATE_MS = 1500;
@@ -15,7 +16,7 @@ export const PLATE_MS = 1500;
 export type Plate = { floor: number; merit: number | null };
 
 /** The plate's line: the floor cleared (as the player counts them, from 1) and, when known, the Merit filed on it. */
-export const plateWords = ({ floor, merit }: Plate) => `Floor ${floor} cleared${merit !== null ? ` · +${merit.toLocaleString("en-US")} Merit` : ""}`;
+export const plateWords = ({ floor, merit }: Plate) => `Floor ${floor} cleared${merit !== null ? ` · +${formatAmount(merit)} Merit` : ""}`;
 
 /**
  * The plate to show for this run, or null: set when the run moves on to a higher floor while this view watches, cleared
@@ -53,6 +54,6 @@ export function FloorPlate({ run }: { run: FieldRun }) {
   const filed = career.status === "career" ? runMeritFiled(run, career.state?.receipts) : null;
   const plate = useFloorPlate(run, filed);
   return <div className="ladder-floor-plate-slot" role="status" aria-live="polite">
-    {plate && <p className="ladder-floor-plate"><b>{plateWords({ ...plate, merit: null })}</b>{plate.merit !== null && <span> · +{plate.merit.toLocaleString("en-US")} Merit</span>}</p>}
+    {plate && <p className="ladder-floor-plate"><b>{plateWords({ ...plate, merit: null })}</b>{plate.merit !== null && <span> · +{formatAmount(plate.merit)} Merit</span>}</p>}
   </div>;
 }

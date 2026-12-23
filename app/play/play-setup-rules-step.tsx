@@ -13,6 +13,7 @@ import { ChoiceCards, Segmented, SettingsTabs, Switch } from "./play-setup-parts
 import { DIFFICULTIES, type Difficulty, type HouseSettings, type MotionMode } from "./play-setup-settings";
 import type { Edition } from "./editions";
 import { basicTableApplies, basicTableSettings, newcomerProgress, newcomerQualifies, pickDifficulty } from "./basic-table";
+import { formatAmount } from "../ui/amount";
 
 const tableOptions = (gameDefinitionJson as unknown as { tableOptions?: { id: string; description: string }[] }).tableOptions ?? [];
 const tableDescription = (id: string) => tableOptions.find((option) => option.id === id)?.description.replace(/ Off:.*$/, "") ?? "";
@@ -79,7 +80,7 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
   const shown = basicTableSettings(settings, basicOn);
   const difficultyOptions = (Object.entries(DIFFICULTIES) as [Difficulty, (typeof DIFFICULTIES)[Difficulty]][]).map(([id, option]) => {
     const { winMerit, lossMerit } = setupMeritPreview(mode, id);
-    const estimate = summary?.openDojo ? "No Merit in Open Dojo" : `${lossMerit} Merit on a loss · ${winMerit} on a win`;
+    const estimate = summary?.openDojo ? "No Merit in Open Dojo" : `${formatAmount(lossMerit)} Merit on a loss · ${winMerit} on a win`;
     return { id, title: option.label, eyebrow: option.eyebrow, detail: option.detail, estimate, badge: id === "certified" ? "Default" : undefined };
   });
   // A house rule of another printing stays chosen on this device but does not apply to this table, so it is not counted.

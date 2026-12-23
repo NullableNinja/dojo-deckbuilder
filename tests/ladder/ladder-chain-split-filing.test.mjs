@@ -133,12 +133,12 @@ test("a reel left before it closes files nothing; the remounted loop plays the i
   assert.equal(fights(again.run).length, 1);
 });
 
-test("the run's Merit reads as one total; 'Level progress follows your time' only when every bout on Auto was watched", async () => {
+test("the run's Merit reads as one total, watched or not: Auto you watch counts in full (earnRules.fullPay)", async () => {
   const { runMeritLine } = await import("../../app/ladder/ladder-orders-ui.tsx");
   const log = [{ kind: "fight", merit: 150 }, { kind: "fight", merit: 250 }];
   const run = (watched) => ({ orderLog: log, bouts: [{ auto: true, watched: true }, { auto: true, ...(watched ? { watched: true } : {}) }] });
-  assert.equal(runMeritLine(run(true)), "+400 Merit this run. Level progress follows your time.");
-  assert.equal(runMeritLine(run(false)), "+400 Merit this run.", "a bout on Brief counts a share: the line says only the total");
+  assert.equal(runMeritLine(run(true)), "+400 Merit this run.");
+  assert.equal(runMeritLine(run(false)), "+400 Merit this run.");
 });
 
 test("Watch: the reel's seconds are measured on the hook's clock, exactly, at 1x and at 2x", () => {

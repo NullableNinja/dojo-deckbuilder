@@ -2,6 +2,7 @@ import { economy, forecastMatchPay, matchIdFor, type CareerState, type MatchRece
 import { isTestBench } from "../career/career-match.ts";
 import type { TableOptions } from "../mat/engine-session.ts";
 import { boutSetup } from "./ladder-run.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 type BoutSetup = ReturnType<typeof boutSetup>;
 type OutcomePay = { merit: number; clearance: number };
@@ -9,7 +10,7 @@ type OutcomePay = { merit: number; clearance: number };
 /** A bout's Merit from a loss to a win, for the pay chip under each bout button (W2-12): "18–45 Merit", or "0 Merit". */
 export function meritRange({ loss, win }: { loss: OutcomePay; win: OutcomePay }) {
   const low = Math.min(loss.merit, win.merit), high = Math.max(loss.merit, win.merit);
-  return `${low === high ? low : `${low}–${high}`} Merit`;
+  return `${low === high ? formatAmount(low) : `${formatAmount(low)}–${formatAmount(high)}`} Merit`;
 }
 
 function forecast(state: CareerState, input: MatchReceipt): OutcomePay {
