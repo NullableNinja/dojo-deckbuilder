@@ -1,0 +1,9 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/before shots/after
+
+✗ play-new-tablet-landscape-dark.png: size 2360x1646 -> 2360x1640
+✗ play-new-tablet-landscape-light.png: size 2360x1646 -> 2360x1640
+✗ play-veteran-tablet-landscape-dark.png: size 2360x1700 -> 2360x1640
+✗ play-veteran-tablet-landscape-light.png: size 2360x1700 -> 2360x1640
+24 identical, 4 different; diff images in /home/user/dojo-deckbuilder/shots/after-diff
