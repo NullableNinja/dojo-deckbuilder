@@ -19,7 +19,7 @@ import { docketFor } from "../../app/story/story-docket-words.ts";
 
 const ENV = demoEnv();
 const PKG = ENV.pkg;
-const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031", "arc-037", "arc-012", "arc-019", "arc-018", "arc-002", "arc-028", "arc-039", "arc-025", "arc-009", "arc-041"];
+const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031", "arc-037", "arc-012", "arc-019", "arc-018", "arc-002", "arc-028", "arc-039", "arc-025", "arc-009", "arc-041", "arc-013"];
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const FALLBACKS = JSON.parse(read("content/story/asset-fallbacks.json")).fallbacks;
 
@@ -74,7 +74,7 @@ test("a coming-soon case can't be launched: the store refuses it, the spine neve
 
 test("nothing points into a coming-soon case: the docket, hand-offs, the ledger, search and Personnel", () => {
   let saga = emptySaga(PKG);
-  for (let guard = 0; guard < 20; guard += 1) {
+  for (let guard = 0; guard <= LIVE.length; guard += 1) {
     const next = nextOnDocket(PKG, saga);
     if (next.kind === "caught-up") { assert.equal(next.comingSoon, "III"); break; }
     assert.ok(arcLive(PKG, next.arcId), `the docket points at ${next.arcId}`);

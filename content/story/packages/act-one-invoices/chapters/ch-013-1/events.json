@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-013-1-c01-sample-case",
+    "title": "The Sample Case",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "DELIVERY: ONE SAMPLE CASE, SPARKLING. CONTENTS: JARS (12). JARS AFTER OPENING: ALSO 12."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count the jars again",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Sign for it with gloves on",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c02-the-stamp",
+    "title": "The Stamp",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "There is glitter in my date stamp. Every page I stamped today has a small star where the day should be."
+      }
+    ],
+    "options": [
+      {
+        "label": "Clean the stamp",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep the stars",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c03-brooms",
+    "title": "Brooms",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Taped to the hall door: “BROOMS ARE IN THE CUPBOARD. SO ARE WE. COME AND SAY HELLO. —THE CREW”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Say hello",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Borrow a broom",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c04-sweeper-wanted",
+    "title": "Sweeper Wanted",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: sweepers required for Saturday. Pay: see sponsor. Sponsor: see events desk. Events desk: closed."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait for the desk to open",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar a sweeper for the broom",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c05-how-much",
+    "title": "How Much Glitter",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“How much glitter was there?” “Enough.” “How much is enough?” “Ask the crew.” “The crew are still sweeping it.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Help them sweep",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Weigh a jar",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c06-loud-show",
+    "title": "The Loudest Show",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My shows are loud on purpose. If a room is going to remember something, it might as well be that people were there.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Turn it up",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Write down who was there",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c07-a-star",
+    "title": "A Star",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Glitterpunch stuck a gold star on my Night Book. It was there when I opened it this morning. And the morning after."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it on",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Move it to the tally page",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c08-auditor-glitter",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! The sponsor paid for a hall, lights and cleanup. The hall is here. The lights are here. I'm looking for the cleanup.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Point the Auditor at the brooms",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-saw-brooms"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a jar",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c09-cancelled",
+    "title": "Cancelled",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "SATURDAY'S SHOW: CANCELLED. SATURDAY'S CREW: PLEASE CONTINUE. (THE OFFICE.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Write the crew's names under it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by lost property",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c10-hours-counted",
+    "title": "Hours, Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Crew hours worked on a cancelled show: forty-one. Crew hours on record as paid: none. Recorded as found."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to read the hours out",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.hours-read-out"
+          }
+        ]
+      },
+      {
+        "label": "Read them out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c11-glitter-bout",
+    "title": "Glitter Bout",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“You want to see what the sponsor's selling? Spar me. You'll be finding it on yourself until spring.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar and sparkle",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Sweep a path to the stage",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c12-late-sweep",
+    "title": "After Hours",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At one in the morning the hall was swept and empty. I turned the light off. Something on the floor kept glinting anyway."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it glinting",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the glint",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-013-1-c13-first-show",
+    "title": "The First Show",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My first show was in a car park with one lamp. The crew was my cousin and a bin bag. I paid her in sandwiches.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "“She says I still owe her one.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Let her tell it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.glitter-first-show"
+          }
+        ]
+      },
+      {
+        "label": "Ask about the lamp",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-013-1-c14-spare-sandwich",
+    "title": "A Spare Sandwich",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "In the crew's cupboard, wrapped in foil: “FOR THE NIGHT DESK. NO GLITTER INSIDE. PROBABLY. —P.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Eat it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Save it for the crew",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-013-1-c15-crew-names",
+    "title": "The Crew's Names",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I copied the crew's names into my tally in my best handwriting. Glitterpunch went over each one again in gold."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count them twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Put a star by each",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-013-1-c16-sheets-filed",
+    "title": "Sheets, Filed",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: CREW TIME SHEETS SURRENDERED TO THE BOARD. CONDITION: SPARKLING. FILED AS FOUND."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the annex",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-013-1-c17-confetti-cannon",
+    "title": "The Confetti Cannon",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a confetti cannon has been booked for Saturday. Cleanup has been booked too. Nobody has been booked to do it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew boss for the cannon",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Unload it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-013-1-c18-refilling-jar",
+    "title": "The Refilling Jar",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-013-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The jar in the evidence drawer was full again this morning. I didn't open it. I wrote down that I didn't open it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the drawer shut",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.drawer-left-shut"
+          }
+        ]
+      },
+      {
+        "label": "File the jar again",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

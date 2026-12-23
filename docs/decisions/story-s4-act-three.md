@@ -245,3 +245,44 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 **Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 20 chapters and 461 slots: first play 9,180 (22%), ceiling 156,882.
 
 **Art.** None new: Wynn, Karen and the Rebooter have portraits. The board keeps its landmarks (the Friday lighting rig, the ribboned policy envelope and the retaped landing square).
+
+## S4-8. Glitterpunch's case, "Sparkle Is a Hazard Classification" (ch-013-1)
+
+**Live with the key line,** as S4-6 set out. Clip's case now opens Act III on four live arcs, and Glitterpunch's case hands off to nothing. It follows Wynn's in the Saga order. The tests stopped using this arc as their Classic fixture in S4-5. The Classic chapters 2–4 are archived in `docs/story/archive/act-three/`, and their copy overlays, board designs and boards are removed.
+
+**Canon order.** The case leans on Act I and Act II's key line only.
+- **Doodle Bopper (Act V) is cut** from the Classic chapter.
+- **Glitterpunch's first appearance:** she is introduced by what she does ("who puts on the loudest, brightest shows in the building").
+- **Parry** was met in her own case and is not introduced again.
+- **No new proper noun.**
+- **The trading name is never spoken** (BIBLE:281). Ida's one allowed aside is the typeface, set against C-07's salvage order, which Act II's key line pinned up "on a stranger's letterhead".
+- **Story Mode shows the invoice and what it proves**, never Glitterpunch's private reason for keeping it (§6.6). Nobody says the sponsors never paid.
+
+**The story.**
+- **The opener.** Glitter in the front desk drawer and on Ida's stamp, from a sample case for Glitterpunch. Each jar refills as its lid comes off: "SPARKLE. Single use. Licensed to the sponsor." Glitterpunch: "So who's paying the people who sweep it up?"
+  - The choice: seal every jar for the Board, or let her keep one open. Each sets a world flag (`world.glitter-jars-sealed`, `world.glitter-jar-open`).
+- **The mid stop.** Saturday's crew are still sweeping a stage for a show the office cancelled. Each has a time sheet and no pay slip. Parry brings sandwiches.
+  - One Act I echo, behind Parry's `world.parry-asked-steve-first` (AT3-5): "I asked the crew before I fed them."
+- **The set piece.** A crew sweeping a stage nobody used, and a heap of glitter that slowly grows.
+- **The bout.** Parry: "Agent, you're in Glitterpunch's place tonight. Fall well. Get up sparkling."
+- **The reveal at the fight.** The sponsor's booking invoice has a line for Saturday's cleanup, paid in full to the events desk. The crew's sheets show the hours and no pay. "The cleanup was paid for. The cleaners weren't."
+  - Ida: the letterhead is in "the same typeface as C-07's salvage order, under a different name. I noted the typeface and nothing else."
+  - The Board takes the invoice and the sheets for the act's annex.
+
+**The goal: `collect` 3.** "Collect 3 of the Saturday crew's time sheets for the Board." Four spaces hold one (t03, t14, t20 and a3), so a run can finish without the wing. The goal is done 53% of the time on the simulator (1,000 runs).
+
+**The fights (Act III's floors and the ceilings).** The cast follows the outline: Carl and Steve, C-07 (Act II key) and Parry. Only the numbers were tuned.
+- **The fights and Carbons** are Carl and Steve at 8 HP.
+- **The elite, C-07,** is at 16 HP.
+- **The boss, Parry,** is at 13 HP. At 16 her worst bout read 75%; at 11 nothing changed.
+- **On the Auto floor check:** boss 96% (worst bout 88%), elite 88%, fights 100%, Carbons 98–100%, 14 of 14 won. No new cell joins the known list.
+- **On 80 runs:** the elite reads **85%** (30 bouts), inside 70–95%. The boss reads **96%**, and all 80 runs were won.
+  - **Named miss:** 4 of the 80 boss bouts read 75% (six wins in eight, seeds 24, 39, 51 and 68). Each of those runs reaches Parry with 19–33 HP to spare. It is the same dice tail as S4-3, S4-6 and S4-7.
+
+**Events.** 18 of the case's own: 12 first-run and 6 replay-only. No first-run event says the reveal.
+
+**Tests.** The "nothing points into a coming-soon case" walk now runs one step per live case, rather than a fixed 20. The Night Shift's 13 December pin is re-recorded because the live rota grew.
+
+**Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 21 chapters and 482 slots: first play 9,639 (23.1%), ceiling 164,109.
+
+**Art.** None new: Glitterpunch, Parry and C-07 have portraits. The board keeps its landmarks (the craft table, the refilling sample jars and the rejected poster sketches).

@@ -7,7 +7,7 @@
   ],
   "act": "III",
   "cover": "covers/arc-013",
-  "tease": "Glitterpunch says the cleaners were never paid. I checked. They weren't.",
+  "tease": "Somebody is selling Glitterpunch's sparkle by the jar. She would like to know who sweeps it up afterwards.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,12 +25,9 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-013-1",
-    "ch-013-2",
-    "ch-013-3",
-    "ch-013-4"
+    "ch-013-1"
   ],
   "next": [],
   "keepsake": {
@@ -41,10 +38,11 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 4,
+        "amount": 6,
         "for": "protagonist"
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }
