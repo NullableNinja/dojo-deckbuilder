@@ -1,8 +1,10 @@
 // The Bosses V3 balance bands (stack review P6, docs/decisions/bosses-v3-p6.md): what the slow balance gate
 // (tests/engine/boss-v3-balance.test.mjs) and the tuning report (scripts/measure/boss-v3-sim.mjs --bands) measure.
-//   Certified Auto   per fixed team, SEEDS seeds each; a fight's number is the median over the teams
+//   Balanced Auto    the agent the mat plays a Boss Blitz bout with (the owner plays on Auto); per fixed team, SEEDS seeds
+//                    each; a fight's number is the median over the teams
 //   memo off, Student  SEEDS seeds in all, the teams taking turns (seed s plays team s mod 4)
-//   random ladder    also on seeded random teams drawn from every fighter a player can own
+//   random ladder    also on 32 seeded random teams drawn from every fighter a player can own (24 seeds each), read
+//                    as their 10th percentile and median
 //   Regional Manager every ISO week of 2027 for every team, dealt as the review deals it (week seed, Equipment)
 // Fights run on worker threads (scripts/measure/boss-v3-band-worker.mjs), so the gate costs minutes, not an hour.
 // Deterministic: fixed seeds and teams give the same numbers on every machine and every worker count.
@@ -20,16 +22,24 @@ export const TEAMS = Object.freeze([
   ["DDB-CHR-CORE-004", "DDB-CHR-CORE-005", "DDB-CHR-CORE-016"],
   ["DDB-CHR-CORE-009", "DDB-CHR-CORE-013", "DDB-CHR-CORE-023"],
 ]);
-/** [low, high] for Certified Auto and the Student floor, per tier (stack review P6). */
+/** [low, high] for Balanced Auto and the Student floor, per tier (stack review P6); the ladder also has a floor for every
+ * fixed team, so no team reads as "this team can't win". */
 export const BANDS = Object.freeze({
   rival: { auto: [85, 92], student: 70 },
   "mini-boss": { auto: [68, 78], student: 45 },
   "final-boss": { auto: [52, 62], student: 30 },
-  ladder: { auto: [35, 45], randomTeams: 20, student: 15 },
+  // Lead decision (i), revised Dec 22: what players field is measured on random teams from every ownable fighter. Their
+  // 10th percentile and median are spread about 26 points apart whatever the content does, so the median band is 50-60
+  // with the 10th percentile at 20+. The fixed teams include an all-DEF-2 stress team, which must only "win sometimes".
+  ladder: { auto: [35, 45], teamFloor: 5, playerTeams: { p10: 20, median: [50, 60] }, student: 15 },
+  // An Auto watcher never meets a Final Boss it clears less than 40% of the time (lead revision, Dec 22).
+  finalFloor: 40,
   case: { auto: [30, 40], spread: 10 },
   memo: { gain: 5, bosses: 6, memoOffFloor: 25 },
   raid: { median: [60, 90], over120: [10, 25], fullKill: 2 },
 });
+/** Random player-like teams for the ladder: how many, and the seeds each plays. */
+export const PLAYER_TEAMS = { count: 32, seeds: 24 };
 export const RAID_WEEKS = Array.from({ length: 52 }, (_, at) => `2027-W${String(at + 1).padStart(2, "0")}`);
 
 const percent = (runs) => Math.round((100 * runs.filter((run) => run.won).length) / Math.max(1, runs.length));
@@ -58,7 +68,10 @@ function jobsFor(seeds, fighters) {
   const ladder = (seed) => drawLadderV3(new Rng(seed));
   perTeam("ladder", ladder);
   pooled("ladder", ladder, "student");
-  seedsOf(seeds).forEach((seed) => add("ladder", "randomTeams", { kind: "fight", encounters: ladder(seed), team: randomTeam(fighters, seed), seed, judgement: "auto" }));
+  for (let index = 0; index < PLAYER_TEAMS.count; index += 1) {
+    const team = randomTeam(fighters, 1000 + index);
+    seedsOf(PLAYER_TEAMS.seeds).forEach((seed) => add("ladder", `player:${index}`, { kind: "fight", encounters: ladder(seed), team, seed, judgement: "auto" }));
+  }
   for (const entry of V3_CASES) pooled(`case ${entry.id}`, () => caseEncountersV3(entry.id), "auto");
   for (const week of RAID_WEEKS) TEAMS.forEach((team) => add("raid", "auto", { kind: "raid", week, team, judgement: "auto" }));
   return jobs;
@@ -100,7 +113,9 @@ function summarise(rows, seeds) {
     return { id: encounter.id, stage: encounter.stage, auto: median(byTeam), byTeam, memoOff: percent(columns.memoOff), student: percent(columns.student) };
   });
   const ladderTeams = autoByTeam(rows.ladder);
-  const ladder = { auto: median(ladderTeams), byTeam: ladderTeams, randomTeams: percent(rows.ladder.randomTeams), student: percent(rows.ladder.student) };
+  const players = Array.from({ length: PLAYER_TEAMS.count }, (_, index) => percent(rows.ladder[`player:${index}`])).sort((left, right) => left - right);
+  const playerTeams = { p10: players[Math.floor(players.length / 10)], median: median(players), p90: players[Math.ceil(players.length * 0.9) - 1], lowest: players[0] };
+  const ladder = { auto: median(ladderTeams), byTeam: ladderTeams, playerTeams, student: percent(rows.ladder.student) };
   const cases = V3_CASES.map((entry) => ({ id: entry.id, auto: percent(rows[`case ${entry.id}`].auto) }));
   const damage = rows.raid.auto.map((run) => run.damage);
   const raid = { samples: damage.length, median: median(damage), over120: Math.round((100 * damage.filter((value) => value >= 120).length) / damage.length), fullKill: Math.round((1000 * rows.raid.auto.filter((run) => run.won).length) / damage.length) / 10, max: Math.max(...damage) };
@@ -135,6 +150,7 @@ function rosterChecks(report) {
     return [
       { key: `${row.id} auto`, miss: outside(row.auto, band.auto), text: `${row.id}: Auto ${row.auto}% (band ${band.auto.join("-")}; teams ${row.byTeam.join(", ")})` },
       { key: `${row.id} student`, miss: under(row.student, band.student), text: `${row.id}: Student ${row.student}% (floor ${band.student})` },
+      ...(row.stage === "final-boss" ? [{ key: `${row.id} final floor`, miss: under(row.auto, BANDS.finalFloor), text: `${row.id}: Auto ${row.auto}% (a Final never under ${BANDS.finalFloor})` }] : []),
       { key: `${row.id} memo off`, miss: under(row.memoOff, BANDS.memo.memoOffFloor), text: `${row.id}: memo off ${row.memoOff}% (floor ${BANDS.memo.memoOffFloor})` },
     ];
   });
@@ -148,7 +164,9 @@ function runChecks(report) {
   return [
     { key: "memo gain", miss: under(gains, BANDS.memo.bosses), text: `reading the memo gains ${BANDS.memo.gain}+ points on ${gains} of ${report.roster.length} Bosses (need ${BANDS.memo.bosses})` },
     { key: "ladder auto", miss: outside(ladder.auto, BANDS.ladder.auto), text: `random ladder: Auto ${ladder.auto}% (band ${BANDS.ladder.auto.join("-")}; teams ${ladder.byTeam.join(", ")})` },
-    { key: "ladder random teams", miss: under(ladder.randomTeams, BANDS.ladder.randomTeams), text: `random ladder on random teams: ${ladder.randomTeams}% (floor ${BANDS.ladder.randomTeams})` },
+    ...ladder.byTeam.map((rate, index) => ({ key: `ladder team ${index + 1}`, miss: under(rate, BANDS.ladder.teamFloor), text: `random ladder, team ${index + 1} (${TEAMS[index].join(" ")}): Auto ${rate}% (floor ${BANDS.ladder.teamFloor})` })),
+    { key: "ladder player teams p10", miss: under(ladder.playerTeams.p10, BANDS.ladder.playerTeams.p10), text: `random ladder, player-like teams: 10th percentile ${ladder.playerTeams.p10}% (floor ${BANDS.ladder.playerTeams.p10})` },
+    { key: "ladder player teams median", miss: outside(ladder.playerTeams.median, BANDS.ladder.playerTeams.median), text: `random ladder, player-like teams: median ${ladder.playerTeams.median}% (band ${BANDS.ladder.playerTeams.median.join("-")})` },
     { key: "ladder student", miss: under(ladder.student, BANDS.ladder.student), text: `random ladder: Student ${ladder.student}% (floor ${BANDS.ladder.student})` },
     ...cases.map((entry) => ({ key: `case ${entry.id}`, miss: outside(entry.auto, BANDS.case.auto), text: `case ${entry.id}: Auto ${entry.auto}% (band ${BANDS.case.auto.join("-")})` })),
     { key: "case spread", miss: over(spread, BANDS.case.spread), text: `the Cases spread ${spread} points (at most ${BANDS.case.spread})` },
