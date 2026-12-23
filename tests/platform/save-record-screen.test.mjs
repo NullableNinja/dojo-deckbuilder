@@ -6,13 +6,13 @@
 import { memory, reset, visit } from "../helpers/unreadable-world.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-const { applyRecords, listRecords, readStamps, saveStorage, setSaveClock } = await import("../../app/platform/save-store.ts");
+const { applyRecords, listRecords, readStamps, saveStorage, setSaveBackend, setSaveClock } = await import("../../app/platform/save-store.ts");
 const { keptAsideWords, keptThisVisit, stashKeyFor } = await import("../../app/platform/unreadable-saves.ts");
 const { saveKey } = await import("../../app/platform/save-manifest.ts");
 const { RECORD_MAX_CHARS } = await import("../../app/platform/record-limits.ts");
 const { cloudSaveOf, isCloudSave, mergeSaves, syncOnce } = await import("../../app/platform/cloud-sync.ts");
 const { isBundle, loadBundle, previewBundle } = await import("../../app/platform/profile-bundle.ts");
-const { CAREER_KEY, createCareerStore, parseStoredRecord } = await import("../../app/career/career.ts");
+const { CAREER_KEY, careerStore, createCareerStore, parseStoredRecord } = await import("../../app/career/career.ts");
 const { cosmeticsRecord } = await import("../../app/collection/cosmetics.ts");
 const { soundRecord } = await import("../../app/ui/paper-foley.ts");
 const { packSeenRecord } = await import("../../app/collection/pack-seen.ts");
@@ -176,4 +176,50 @@ test("load: the note for a record kept aside survives the reload a loaded save m
   const again = await import("../../app/platform/unreadable-saves.ts?second-reload");
   assert.deepEqual(again.keptThisVisit(), [], "once dismissed, it is not shown again");
   assert.equal(visit.getItem(saveKey("paper-fu-kept-aside-v1")), null);
+});
+
+/** A device store that refuses any write taking it past `room` characters in all (a nearly full browser store). */
+function nearlyFull(room) {
+  const data = new Map(memory.data);
+  const used = () => [...data].reduce((sum, [key, value]) => sum + key.length + value.length, 0);
+  return { data, get length() { return data.size; }, key: (index) => [...data.keys()][index] ?? null, getItem: (key) => data.get(key) ?? null, removeItem: (key) => data.delete(key),
+    setItem(key, value) {
+      const after = used() - (data.has(key) ? key.length + data.get(key).length : 0) + key.length + String(value).length;
+      if (after > room) throw new Error("QuotaExceededError");
+      data.set(key, String(value));
+    } };
+}
+
+test("merge: on a nearly full device, keeping an unreadable cloud copy aside never costs a readable record its write", async () => {
+  const { key, good } = KINDS.progress;
+  deviceHolds({ [key]: good() });
+  const full = nearlyFull(0);
+  const room = [...full.data].reduce((sum, [name, value]) => sum + name.length + value.length, 0) + 3_000;
+  const store = nearlyFull(room);
+  setSaveBackend("local", () => store);
+  try {
+    const kata = JSON.stringify({ version: 1, solved: ["k1"], note: "k".repeat(2_000) });
+    const unread = `["${"u".repeat(2_000)}"]`; // a list where the Wardrobe record keeps an object
+    const backend = cloud({ [nameOf(key)]: unread, "paper-fu-kata-v1": kata }, { [nameOf(key)]: LATE, "paper-fu-kata-v1": LATE });
+    await syncOnce(backend, thisDevice);
+    assert.equal(store.getItem("paper-fu:paper-fu-kata-v1"), kata, "the readable cloud record is written first");
+    assert.equal(store.getItem(stashKeyFor(key)), null, "the stash, which no longer fits, is the write left out");
+    assert.deepEqual(told(), [[key, "no-room", "kept-here"]], "and the player is told it could not be kept aside");
+  } finally { setSaveBackend("local", () => memory); }
+});
+
+test("load: on a nearly full device, keeping an unreadable record aside never costs a readable record its write", async () => {
+  const { key, good } = KINDS.progress;
+  deviceHolds({ [key]: good() });
+  careerStore.get(); // the page's career store has read this device already, as it has before any save is loaded
+  const room = [...memory.data].reduce((sum, [name, value]) => sum + name.length + value.length, 0) + 3_000;
+  const store = nearlyFull(room);
+  setSaveBackend("local", () => store);
+  try {
+    const kata = JSON.stringify({ version: 1, solved: ["k1"], note: "k".repeat(2_000) });
+    await loadBundle(bundle({ [nameOf(key)]: `["${"u".repeat(2_000)}"]`, "paper-fu-kata-v1": kata }), store);
+    assert.equal(store.getItem("paper-fu:paper-fu-kata-v1"), kata, "the readable record is written first");
+    assert.equal(store.getItem(stashKeyFor(key)), null, "the stash, which no longer fits, is the write left out");
+    assert.deepEqual(told(), [[key, "no-room", "kept-here"]]);
+  } finally { setSaveBackend("local", () => memory); }
 });
