@@ -3,6 +3,19 @@
   "entries": [
     {
       "date": "2026-12-23",
+      "title": "Story: Act III's side cases",
+      "body": "Act III's four side cases are open: Disco Dojo Dan, Whirlwind Wynn, Glitterpunch and Master Mimen. Each side case now points you to the next one you haven't filed yet.",
+      "tryIt": "#campaigns",
+      "prs": [618]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Anonymous crash reports",
+      "body": "Signed-in players now send anonymous crash reports so we can fix errors faster.",
+      "prs": [533]
+    },
+    {
+      "date": "2026-12-23",
       "title": "Every main page fits your phone",
       "body": "On a phone, the main pages each fit one screen: Settings, the Wardrobe, Personnel Files, the Daily Bout, the Job Board, the Quarterly Review, Learn and the Rules. The page stays still, only its content scrolls, and the main button sits whole above the thumb bar. Held sideways, they still fit.",
       "tryIt": "#settings",
