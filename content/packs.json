@@ -816,7 +816,7 @@
       },
       {
         "level": 3,
-        "meritTotal": 650,
+        "meritTotal": 550,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -863,7 +863,7 @@
       },
       {
         "level": 4,
-        "meritTotal": 1550,
+        "meritTotal": 1350,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -910,7 +910,7 @@
       },
       {
         "level": 5,
-        "meritTotal": 2600,
+        "meritTotal": 2300,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -957,7 +957,7 @@
       },
       {
         "level": 6,
-        "meritTotal": 3750,
+        "meritTotal": 3350,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -1004,7 +1004,7 @@
       },
       {
         "level": 7,
-        "meritTotal": 5100,
+        "meritTotal": 4550,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -1054,7 +1054,7 @@
       },
       {
         "level": 8,
-        "meritTotal": 6450,
+        "meritTotal": 5850,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -1101,7 +1101,7 @@
       },
       {
         "level": 9,
-        "meritTotal": 8100,
+        "meritTotal": 7400,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1140,7 +1140,7 @@
       },
       {
         "level": 10,
-        "meritTotal": 9950,
+        "meritTotal": 9050,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -1200,7 +1200,7 @@
       },
       {
         "level": 11,
-        "meritTotal": 11800,
+        "meritTotal": 10900,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1243,7 +1243,7 @@
       },
       {
         "level": 12,
-        "meritTotal": 14000,
+        "meritTotal": 12900,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1290,7 +1290,7 @@
       },
       {
         "level": 13,
-        "meritTotal": 16200,
+        "meritTotal": 14900,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1334,7 +1334,7 @@
       },
       {
         "level": 14,
-        "meritTotal": 18600,
+        "meritTotal": 17000,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1373,7 +1373,7 @@
       },
       {
         "level": 15,
-        "meritTotal": 21100,
+        "meritTotal": 19200,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -1415,7 +1415,7 @@
       },
       {
         "level": 16,
-        "meritTotal": 23600,
+        "meritTotal": 21500,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1459,7 +1459,7 @@
       },
       {
         "level": 17,
-        "meritTotal": 26100,
+        "meritTotal": 23800,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1510,7 +1510,7 @@
       },
       {
         "level": 18,
-        "meritTotal": 28600,
+        "meritTotal": 26100,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1549,7 +1549,7 @@
       },
       {
         "level": 19,
-        "meritTotal": 31100,
+        "meritTotal": 28400,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1593,7 +1593,7 @@
       },
       {
         "level": 20,
-        "meritTotal": 33600,
+        "meritTotal": 30700,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1636,7 +1636,7 @@
       },
       {
         "level": 21,
-        "meritTotal": 36100,
+        "meritTotal": 33000,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1675,7 +1675,7 @@
       },
       {
         "level": 22,
-        "meritTotal": 38600,
+        "meritTotal": 35300,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1722,7 +1722,7 @@
       },
       {
         "level": 23,
-        "meritTotal": 41100,
+        "meritTotal": 37600,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1761,7 +1761,7 @@
       },
       {
         "level": 24,
-        "meritTotal": 43600,
+        "meritTotal": 39900,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1809,7 +1809,7 @@
       },
       {
         "level": 25,
-        "meritTotal": 46100,
+        "meritTotal": 42200,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1847,7 +1847,7 @@
       },
       {
         "level": 26,
-        "meritTotal": 48600,
+        "meritTotal": 44500,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1886,7 +1886,7 @@
       },
       {
         "level": 27,
-        "meritTotal": 51100,
+        "meritTotal": 46800,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1933,7 +1933,7 @@
       },
       {
         "level": 28,
-        "meritTotal": 53600,
+        "meritTotal": 49100,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1972,7 +1972,7 @@
       },
       {
         "level": 29,
-        "meritTotal": 56100,
+        "meritTotal": 51400,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -2011,7 +2011,7 @@
       },
       {
         "level": 30,
-        "meritTotal": 58600,
+        "meritTotal": 53700,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -2061,7 +2061,7 @@
       }
     ],
     "afterFinalLevel": {
-      "meritPerReward": 2500,
+      "meritPerReward": 2300,
       "rewards": [
         {
           "kind": "booster-ticket",
@@ -2076,7 +2076,7 @@
     "previousRevisions": [
       {
         "revision": 4,
-        "note": "Dec 18 track (revision 4: every level capped at 1,800 Merit, Level 30 at 41,750). Revision 5 (Dec 22, the lead's call on Auto full pay, earnRules.fullPay) refits the track to the owner's targets with Auto paid as by hand: fitCurve in scripts/measure/progression-measure.mjs, so the typical player (60 minutes a day, part of it on Auto, with time away) reaches each anchor level near its target again. Level 30 is at 58,600, every level from 15 on costs 2,500, and a post-30 bonus comes every 2,500. The same rewards at every level, so a career moves at the same level and share of the way to the next, and never below the level it had.",
+        "note": "Dec 18 track (revision 4: every level capped at 1,800 Merit, Level 30 at 41,750). Revision 5 (Dec 22, the lead's call on Auto full pay, earnRules.fullPay: playing by hand must never be the slow way) refits the track to the owner's targets for the player who plays every turn by hand: fitCurve in scripts/measure/progression-measure.mjs with every turn by hand (--fit --hand), 60 minutes a day with time away. Level 30 is at 53,700, every level from 17 on costs 2,300, and a post-30 bonus comes every 2,300. The same rewards at every level, so a career moves at the same level and share of the way to the next, and never below the level it had.",
         "meritTotals": [0, 150, 450, 900, 1400, 2150, 2900, 3700, 4850, 6000, 7550, 9350, 11150, 12950, 14750, 16550, 18350, 20150, 21950, 23750, 25550, 27350, 29150, 30950, 32750, 34550, 36350, 38150, 39950, 41750],
         "afterFinalMeritPerReward": 1800
       },
