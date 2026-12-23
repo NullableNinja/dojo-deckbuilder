@@ -33,6 +33,13 @@
     display: flex; flex-direction: column; min-height: calc(100dvh - 14px);
   }
 
+  /* A long press on the mat stands a card or reads it; it never starts a text selection (as on the phone mat). Sheets and
+     dialogs on the mat (a card's rules, Auto's sheets) keep their text selectable. */
+  .playtest-shell.mat-v3 { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* A card face in a button reads as text elsewhere (app/ui/globals.css); in the hand it is the button. */
+  .playtest-shell.mat-v3 .pf-face:not(:is(dialog, [role="dialog"], .playtest-inspector-backdrop) .pf-face) { -webkit-user-select: none; user-select: none; }
+  .playtest-shell.mat-v3 :is(dialog, [role="dialog"], .playtest-inspector-backdrop) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
   /* ---------- The board: rail | stage | rail ----------
      The floor (430px) is what a rail needs with its standee at its 120px minimum, so an iPad mini under Safari's bars
      (768 x ~950) holds the HUD, the board, the lane and the action bar on one screen. */
