@@ -21,6 +21,8 @@
 //   - a sheet opened over a bout playing in the live pop-up never shuts the pop-up out (scripts/check/live-bout-over-modal.mjs).
 //   - with nothing standing, every card of the phone hand is on screen and in reach, and Orientation's hand step lights
 //     a card a tap at its centre stands up (scripts/check/idle-hand.mjs).
+//   - held sideways, every card of a hand of 5 or 8 is in reach (idle and with a card standing), Hand list is under the
+//     right thumb, and every sheet's answers are on screen without a scroll (scripts/check/sideways-mat.mjs).
 //   - a watched reel's payoff beat moves nothing on screen when it plays (scripts/check/reel-payoff-still.mjs).
 //   - every term ⓘ is a 44px target that covers no other control, and opens and closes its note with focus kept
 //     (scripts/check/term-info-targets.mjs).
@@ -49,6 +51,7 @@ import { pagesBase } from "../lib/pages-base.mjs";
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
 import { checkIdleHand } from "./idle-hand.mjs";
+import { checkSidewaysMat } from "./sideways-mat.mjs";
 import { checkDeskMarket } from "./desk-market.mjs";
 import { checkPlayDrawsNothing } from "./play-draws-nothing.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
@@ -136,6 +139,7 @@ const browser = await chromium.launch();
 let dockControls = { checked: 0, tooTall: [] };
 let stands = 0;
 let idleHands = 0;
+let sidewaysHands = 0;
 let deskReturns = 0;
 let playViews = 0;
 let phoneScreens = 0;
@@ -348,6 +352,8 @@ try {
   if (runs("mat")) deskReturns = await timed("match desk", () => checkMatchDesk(browser, server.base, failures));
   // With nothing standing, every card of the hand is on screen and in reach: scripts/check/idle-hand.mjs.
   if (runs("mat")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
+  // Held sideways, the hand is in reach and every sheet's answers are on screen: scripts/check/sideways-mat.mjs.
+  if (runs("mat")) sidewaysHands = await timed("sideways mat", () => checkSidewaysMat(browser, server.base, failures));
   // The Acquisition Desk's Market cards read cleanly and their inspect controls are 44px: scripts/check/desk-market.mjs.
   if (runs("mat")) marketCards = await timed("desk market", () => checkDeskMarket(browser, server.base, failures));
   // The Play setup draws no random number on the way to a duel, so a seeded deal stays the same: scripts/check/play-draws-nothing.mjs.
@@ -374,6 +380,6 @@ try {
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls.checked} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${marketCards} Market cards readable with 44px inspect targets, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${playViews} Play setups drawing no random number, ${deskReturns} match Desk closes with focus back on its tab, ${reelWatches} watched Auto chain spoken briefly, ${reelFinishes} reel finish rows in view, ${heroDismissals} first-visit cards set aside with focus kept, ${fileCloses} file closes with focus back, ${srStops} Story Auto stops heard in order, ${handOffs} watched-bout hand-offs with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls.checked} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${marketCards} Market cards readable with 44px inspect targets, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${sidewaysHands} sideways hands in reach with their sheets, ${playViews} Play setups drawing no random number, ${deskReturns} match Desk closes with focus back on its tab, ${reelWatches} watched Auto chain spoken briefly, ${reelFinishes} reel finish rows in view, ${heroDismissals} first-visit cards set aside with focus kept, ${fileCloses} file closes with focus back, ${srStops} Story Auto stops heard in order, ${handOffs} watched-bout hand-offs with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (dockControls.tooTall.length) console.log(`pinned docks: ${dockControls.tooTall.length} focused controls are taller than the room between the top bar and a dock (reported, not failed):\n  ${dockControls.tooTall.join("\n  ")}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
