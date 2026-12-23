@@ -3,8 +3,9 @@
 // each one must land whole between the top bar and the dock: the shell's scroll padding grows by the dock's
 // --pf-pinned-dock-height (app/shell/shell.css). Phones upright at 360, 390 and 412, one held sideways (844x390, a
 // real viewport: never a full-page shot, which is not sideways), a tablet and two wider screens where docks still pin
-// (Case Files and the Ladder to 860px, Play's fixed ready bar), in light and dark, with a Level 30 save so every page is
-// open. A control fully under the dock at rest is fine; one a player has focused must never be, and one Tab never
+// (Case Files and the Ladder to 860px, Play's fixed ready bar), with a Level 30 save so every page is open. Phones run in
+// light and dark; the wider screens in light only, since a dock's geometry is layout, not colour (lead's call: the phase
+// must stay quick in CI). A control fully under the dock at rest is fine; one a player has focused must never be, and one Tab never
 // reaches fails. A control taller than the room between the top bar and a dock can't land whole: it is reported. And a tap on the
 // canvas collar a dock paints around itself lands on the dock, never on the control the collar hides; a dock that draws
 // its own bar (a border, or no collar) shows that bar, not the canvas backing.
@@ -14,8 +15,12 @@ import { seededReplayCode } from "../lib/replay-fixture.mjs";
 
 export const DOCK_PAGES = ["#duel", "#fundamentals", "#today/daily", "#play", "#collection", "#cases", "#forge/improve", "#replay", "#ladder"];
 export const DOCK_SIZES = [[360, 800], [390, 844], [412, 915], [844, 390], [820, 1180], [1024, 640], [1280, 800]];
-/** How long a page may take to draw its pinned dock. */
+/** A phone, upright or sideways, has a short side of 500px or less: it runs in both themes. */
+export const dockThemes = ([width, height]) => Math.min(width, height) <= 500 ? ["light", "dark"] : ["light"];
+/** How long a page may take to load (its network goes quiet). */
 const DOCK_DRAWN_MS = 10_000;
+/** How long a loaded page may still take to draw its dock. */
+const DOCK_GRACE_MS = 1_500;
 const DOCKS = ".pf-pinned-cta, .friend-start-dock, .play-phone-launch, .forge-gold-actions, .replay-transport, .field-end > .field-actions, .play-ready";
 /** A page whose dock appears only once something is picked: the one tap that opens it (a card to improve, a fighter to
  *  clock in as). A page whose opener is missing shows no dock, which fails below. #replay's transport shows only in its
@@ -106,8 +111,11 @@ async function checkPage(page, base, [hash, route], where, result, failures) {
   await page.goto(base + route);
   await page.waitForSelector(".shell-top");
   if (OPEN_DOCK[hash]) await tapIfShown(page, OPEN_DOCK[hash]);
-  // Each page draws its dock once it has loaded, which can take a while on a busy CPU; some sizes have none.
-  await until(page, present(page, DOCKS), DOCK_DRAWN_MS);
+  // Each page draws its dock once its lazy chunks have loaded, which can take a while on a busy CPU. Wait for the network
+  // to go quiet, then a short while for the dock: at a size where the page pins none, it never comes, and waiting the
+  // whole limit there was most of this phase's time.
+  await page.waitForLoadState("networkidle", { timeout: DOCK_DRAWN_MS }).then(() => true, () => false);
+  await until(page, present(page, DOCKS), DOCK_GRACE_MS);
   await page.waitForTimeout(600);
   const collar = await page.evaluate(collarTap, DOCKS);
   if (collar && collar.lands !== "dock") failures.push(`${where}: a tap on the pinned dock's painted ${collar.spread}px collar lands on ${collar.lands} behind it`);
@@ -119,7 +127,8 @@ async function checkPage(page, base, [hash, route], where, result, failures) {
   for (let index = 0; index < controls; index += 1) {
     const label = await page.evaluate(inPage, [DOCKS, "prepare", index]);
     await page.keyboard.press("Tab");
-    await page.waitForTimeout(200);
+    // Reduced motion: Tab's scroll lands at once; two frames let the layout catch up.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     const fit = await page.evaluate(inPage, [DOCKS, "measure"]);
     if (fit.skipped) { failures.push(`${where}: Tab did not reach "${label}" (it landed on "${fit.skipped}")`); continue; }
     result.checked += 1;
@@ -135,7 +144,7 @@ export async function checkPinnedDocks(browser, base, failures) {
   const docked = new Set();
   const replayCode = await seededReplayCode();
   const routes = DOCK_PAGES.map((hash) => [hash, hash === "#replay" ? `#replay/${replayCode}` : hash]);
-  for (const [width, height] of DOCK_SIZES) for (const theme of ["light", "dark"]) {
+  for (const [width, height] of DOCK_SIZES) for (const theme of dockThemes([width, height])) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
     const page = await context.newPage();

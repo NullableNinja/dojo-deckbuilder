@@ -24,7 +24,6 @@ export const PAGE_FLAGS: Readonly<Record<string, string>> = {
   "pinned-fight": ".bout-fight.pf-pinned-cta",
   "field-pinned-cta": ".field-page .pf-pinned-cta",
   "clock-in-pinned": ".field-clock-in.pf-pinned-cta",
-  "daily-fight-pinned": ".daily-hero-fight.pf-pinned-cta",
   "flow-screen": '.pf-screen[data-fit="flow"]',
   "pf-screen": ".pf-screen",
   "sticky-tabs": ".page-tabs-shell.is-sticky",

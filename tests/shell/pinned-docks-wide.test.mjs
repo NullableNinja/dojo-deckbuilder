@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DOCK_PAGES, DOCK_SIZES } from "../../scripts/check/pinned-docks.mjs";
+import { DOCK_PAGES, DOCK_SIZES, dockThemes } from "../../scripts/check/pinned-docks.mjs";
 import { seededReplayCode } from "../../scripts/lib/replay-fixture.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -17,6 +17,8 @@ test("the replay fixture is one finished seeded duel, the same code every run", 
 test("the dock check covers the wider screens and every page that pins a dock", () => {
   for (const size of [[820, 1180], [1024, 640], [1280, 800]]) assert.ok(DOCK_SIZES.some(([width, height]) => width === size[0] && height === size[1]), `${size.join("x")}`);
   for (const page of ["#cases", "#forge/improve", "#replay", "#ladder"]) assert.ok(DOCK_PAGES.includes(page), page);
+  for (const phone of [[360, 800], [390, 844], [412, 915], [844, 390]]) assert.deepEqual(dockThemes(phone), ["light", "dark"], `${phone.join("x")} runs both themes`);
+  for (const wide of [[820, 1180], [1024, 640], [1280, 800]]) assert.deepEqual(dockThemes(wide), ["light"], `${wide.join("x")} runs one theme: geometry is layout`);
   const check = read("scripts/check/pinned-docks.mjs");
   assert.match(check, /token < height - 1/, "a dock taller than its token fails");
   assert.match(check, /Tab did not reach/, "a control Tab skips fails");
@@ -30,5 +32,16 @@ test("docks pinned past 760px set their height through page flags, never :has()"
   assert.match(read("app/play/play-stepper.css"), /:root\[data-shows-play-ready\] \{ --pf-pinned-dock-height: 80px; \}/);
   assert.match(read("app/replay/replay-page.css"), /:root\[data-shows-replay-transport\] \{ --pf-pinned-dock-height: 104px; \}/, "the phone transport's two rows");
   assert.match(read("app/play/friends.css"), /--pf-pinned-dock-height: 88px; \} \/\* its collar too/);
-  assert.match(read("app/today/daily-bout.css"), /:root\[data-shows-daily-fight-pinned\]\[data-shows-daily-fight-pinned\] \{ --pf-pinned-dock-height: 152px; \}/, "Daily's bar with its pay line");
+});
+
+test("Daily's pinned bar is the fight button alone: what a win pays is in the card, read before Fight", () => {
+  const fight = read("app/today/daily-bout-ui.tsx");
+  const bar = fight.slice(fight.indexOf('<div className="daily-hero-fight pf-pinned-cta">'), fight.indexOf("</div>", fight.indexOf('<div className="daily-hero-fight pf-pinned-cta">')));
+  assert.ok(bar.length > 0);
+  assert.doesNotMatch(bar, /daily-win-pay/, "the pay line is not in the pinned bar");
+  assert.match(fight, /\{winLine && <p className="daily-win-pay">\{winLine\}<\/p>\}\n    <div className="daily-hero-fight pf-pinned-cta">/, "it comes just before the bar in the card");
+  const css = read("app/today/daily-bout.css");
+  assert.match(css, /grid-template-areas: "heading" "pay" "ring" "challenge" "fight" "actions";/, "one column: right under the heading, on the first screen");
+  assert.match(css, /\.daily-win-pay \{ grid-area: pay;/);
+  assert.doesNotMatch(css, /daily-fight-pinned/, "the bar fits the shared token again");
 });

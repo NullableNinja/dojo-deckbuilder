@@ -150,18 +150,21 @@ export function StreakChip({ text }: { text: string | null }) {
 
 /**
  * The Daily Bout desk's fight bar: today's result, the one fight button and the streak at stake, pinned above the thumb
- * bar on phones (`.pf-pinned-cta`) so the action is in reach however far the poster scrolls.
+ * bar on phones (`.pf-pinned-cta`) so the action is in reach however far the poster scrolls. What a win pays sits in
+ * the card just above the bar, not in it, so the pinned bar stays one button tall (A11Y-K1 follow-up, lead's call).
  */
 function DailyFight({ bout, result, streak }: { bout: ReturnType<typeof todaysBout>; result: DailyResult | undefined; streak: ReturnType<typeof streaks> }) {
   const { stake } = streakWords(streak, Boolean(result));
   // The official bout pays once; a practice retry pays nothing, so only the official one says what a win pays.
   const winLine = result ? null : winPayLine(dailyLaunchRequest(bout, false, "#today/daily", (_activity, table) => table));
-  return <div className="daily-hero-fight pf-pinned-cta">
-    {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
-    <button type="button" className="bout-fight" onClick={() => launchDailyBout(bout, Boolean(result))}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
+  return <>
     {winLine && <p className="daily-win-pay">{winLine}</p>}
-    {stake && <p className="daily-stake">{stake}</p>}
-  </div>;
+    <div className="daily-hero-fight pf-pinned-cta">
+      {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
+      <button type="button" className="bout-fight" onClick={() => launchDailyBout(bout, Boolean(result))}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
+      {stake && <p className="daily-stake">{stake}</p>}
+    </div>
+  </>;
 }
 
 /** The Daily Bout's attendance record: the streak facts and the last 14 days (the Daily Bout page and Today share it). */
