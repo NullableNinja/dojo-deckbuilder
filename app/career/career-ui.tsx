@@ -12,6 +12,7 @@ import { LevelMeter, milestoneLine } from "./level-meter";
 import { clearanceGoalLabel } from "./clearance-words";
 import { packsLockedAt } from "../play/mode-gate";
 import { setDayFloor } from "../today/local-day";
+import { formatAmount } from "../ui/amount";
 
 // Every daily gate reads "today" no earlier than the latest day this career has filed (app/today/local-day.ts).
 setDayFloor(() => careerStore.get().state?.latestDay);
@@ -52,7 +53,7 @@ export function CareerBand({ summary, onGo }: { summary: CareerSummary; onGo: (p
     ? `${summary.tickets} Booster ${summary.tickets === 1 ? "Ticket is" : "Tickets are"} ${packsAt ? "kept safe for later." : "waiting to be opened."}`
     : summary.level === 1 && summary.merit === 0 ? "Win or finish a match to start your record."
     : progress.next === null ? `Clearance Level ${progress.level} is the top of the track.`
-    : `${(progress.span - progress.into).toLocaleString()} Merit to ${clearanceGoalLabel(progress, true)}.`;
+    : `${formatAmount(progress.span - progress.into)} Merit to ${clearanceGoalLabel(progress, true)}.`;
   return <section className="shell home-block career-band" aria-labelledby="career-band-title">
     <header className="home-block-head"><span className="home-block-tab" aria-hidden="true" /><div><h2 id="career-band-title">Your dojo record.</h2><p>{headline}</p></div></header>
     <div className="career-band-card">
@@ -99,7 +100,7 @@ export function SetupPayroll({ mode, difficulty }: { mode: string; difficulty: s
       <li><span>Match closed</span><b>+{lossMerit} Merit · {plural(loss["ticket-stub"] ?? 0, "Ticket Stub")}</b></li>
     </ul>
     <p>{stages ? "Merit scales with the Boss stage you reach. " : multiplier !== 1 ? `${difficulty[0].toUpperCase()}${difficulty.slice(1)} filings pay ×${multiplier}. ` : ""}{winLevel > summary.level ? <b>A win would take you to Level {winLevel}.</b> : progress.next !== null ? (
-      afterWin >= progress.next ? <b>A win would earn {goal}.</b> : <>A win leaves you {(progress.next - afterWin).toLocaleString()} Merit from {goal}.</>
+      afterWin >= progress.next ? <b>A win would earn {goal}.</b> : <>A win leaves you {formatAmount(progress.next - afterWin)} Merit from {goal}.</>
     ) : null}</p>
   </div>;
 }

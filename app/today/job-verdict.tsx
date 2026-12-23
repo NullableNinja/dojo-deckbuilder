@@ -11,6 +11,8 @@ import { unsettled, type BonusFiling, type Settled } from "./job-settle";
 import { navigate } from "../shell/routing";
 import { FoldPay, LeadOn } from "../result/result-primary";
 import { VerdictPanel } from "../ui/verdict-panel";
+import { winPayOf, winPayWords } from "../result/win-pay";
+import type { Payroll } from "../career/career";
 
 const shortCardName = (id: string) => jobCardName(id).split(",")[0];
 const deadlineLabel = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
@@ -23,7 +25,8 @@ function bonusLine({ label, met, pay, byHand }: BonusFiling) {
   return `Bonus clause met: ${label}. It pays only with the contract's fee, once a day.`;
 }
 /** `filed`: what the mat filed when the match ended (app/result/match-kind-filers.ts); without it, nothing was paid. */
-export function JobVerdict({ eventId, won, filed }: { eventId: string; won: boolean; filed?: Settled }) {
+/** `matchPayroll`: what the bout itself paid; with the fee, the win line in the words the card used before the fight. */
+export function JobVerdict({ eventId, won, filed, matchPayroll = null }: { eventId: string; won: boolean; filed?: Settled; matchPayroll?: Payroll | null }) {
   const parsed = parseContractEvent(eventId);
   const { payroll, punch, fullBoard, clearedBoard, punches, filledCard, trustedNow, bonus, losses = 0 } = filed ?? unsettled();
   if (!parsed) return null;
@@ -38,6 +41,7 @@ export function JobVerdict({ eventId, won, filed }: { eventId: string; won: bool
       : `${client} withholds sign-off.`}</p>
     {!won && deadline && <p>{deadline === today ? "This posting ends tonight at local midnight." : `This posting ${expired ? "closed" : "ends"} at the end of ${deadlineLabel.format(new Date(deadline))}.`}</p>}
     {!won && !expired && losses > 0 && <p>Retries start with a fresh shuffle and +{RETRY_FOCUS} Focus.{losses >= BACKUP_LOSSES ? " You can also send three fighters to clear this job from the board." : ` After ${BACKUP_LOSSES} losses, you can send a team to clear it.`}</p>}
+    {won && payroll?.eligible && <p className="job-win-pay">This win paid {winPayWords(winPayOf(matchPayroll, payroll), false)}.</p>}
     {won && <p className="job-punch-line">{clearedBoard ? "Full board: all three of the day's contracts are done. " : ""}{filledCard ? `Punch card #${filledCard} is full: ${grantWords(PUNCH_PRIZE, "a prize")}!` : `Punch card: ${punches} of ${PUNCHES_PER_CARD}.`}{trustedNow ? ` ${client} trusts you now: a classified record in their Personnel File is open.` : ""}</p>}
     {won && bonus && <p className="job-bonus-line">{bonusLine(bonus)}</p>}
     <FoldPay id="contract-fee" label="Job Board contract fee" payroll={payroll}>{payroll?.eligible ? <PayrollReceipt payroll={payroll} startDelay={200} /> : null}</FoldPay>

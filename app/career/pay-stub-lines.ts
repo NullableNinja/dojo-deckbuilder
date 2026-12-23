@@ -4,6 +4,7 @@
 // in a career.
 import stub from "../../content/pay-stub.json" with { type: "json" };
 import type { CareerState } from "./career.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 export type PayStubLine = { id: string; name: string; gist: string; amount: number | null };
 type Holds = "merit" | "merit-only" | "petty-cash" | "wallet" | null;
@@ -26,4 +27,4 @@ export function payStubLines(state: CareerState | null, holdings: Holdings): Pay
 }
 
 /** An amount as the stub prints it; a balance below nothing is owed, as the Supply Cabinet says it ("You owe 40"). */
-export const amountWords = (amount: number) => (amount < 0 ? `You owe ${(-amount).toLocaleString()}` : amount.toLocaleString());
+export const amountWords = (amount: number) => (amount < 0 ? `You owe ${formatAmount(-amount)}` : formatAmount(amount));
