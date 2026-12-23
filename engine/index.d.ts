@@ -176,13 +176,13 @@ export declare function validateAutoStyles(data: unknown): string[];
  * A difficulty policy following a game plan's habits. `peeksAtHand: false` plays the level blind to the opponent's
  * hidden hand (an Auto style sees only what its player sees).
  */
-export declare function coachedPolicy(level: unknown, habits?: {}, options?: { peeksAtHand?: boolean }): Readonly<{
+export declare function coachedPolicy(level: unknown, habits?: {}, options?: { peeksAtHand?: boolean; rollKey?: string }): Readonly<{
     level: any;
     chooseAction(game: unknown, legalActions: unknown): any;
     chooseChoice(game: unknown, pendingChoice?: unknown): any;
 }>;
 /** A policy for one difficulty level: `{ chooseAction(game, legalActions), chooseChoice(game, pendingChoice) }`. */
-export declare function difficultyPolicy(level: unknown): Readonly<{
+export declare function difficultyPolicy(level: unknown, options?: { rollKey?: string }): Readonly<{
     level: any;
     chooseAction(game: unknown, legalActions: unknown): any;
     chooseChoice(game: unknown, pendingChoice?: unknown): any;
