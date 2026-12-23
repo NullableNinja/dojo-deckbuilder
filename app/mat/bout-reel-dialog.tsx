@@ -304,9 +304,9 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
         fitColumn(reel, stage, after);
       } else if (sideways.matches && controls && strip && head) {
         fitSideways(reel, { controls, strip, head, after });
-      } else if (strip && (besideNow.current || reel.scrollHeight > reel.clientHeight + 1)) {
+      } else if (controls && strip && head && (besideNow.current || reel.scrollHeight > reel.clientHeight + 1)) {
         layBeside(true);
-        reel.style.setProperty("--reel-stage-room", `${Math.max(0, Math.floor(reel.clientHeight - strip.getBoundingClientRect().height))}px`);
+        fitSideways(reel, { controls, strip, head, after });
       } else {
         for (const name of ["--reel-stage-room", "--reel-controls-room", "--reel-after-room"]) reel.style.removeProperty(name);
       }
@@ -337,12 +337,12 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
 }
 
 /**
- * A phone held sideways: the stage the reel's height less the strip; beside it the heading, the line and the controls,
+ * A phone held sideways, or a reel laid out beside its stage: the stage the reel's height less the strip; beside it the heading, the line and the controls,
  * then the trailing row, given what the controls keep (the finish-it offer whole) but never less than its first row
  * (Stop autopilot on a phone).
  */
 function fitSideways(reel: HTMLElement, { controls, strip, head, after }: Record<"controls" | "strip" | "head", HTMLElement> & { after: HTMLElement | null }) {
-  const room = Math.max(0, reel.clientHeight - strip.offsetHeight), above = controls.offsetTop - head.offsetTop;
+  const room = Math.max(0, Math.floor(reel.clientHeight - strip.getBoundingClientRect().height)), above = controls.offsetTop - head.offsetTop;
   const needed = after?.scrollHeight ?? 0;
   const trailing = Math.min(needed, Math.max(firstRow(after), room - above - CONTROLS_KEEP));
   reel.style.setProperty("--reel-stage-room", `${room}px`);

@@ -213,7 +213,7 @@
 .bout-reel[open][data-fit="beside"] > .bout-reel__caption { grid-area: caption; }
 .bout-reel[open][data-fit="beside"] > .bout-reel__progress { grid-area: progress; }
 .bout-reel[open][data-fit="beside"] > .reel-payoff { grid-area: payoff; }
-.bout-reel[open][data-fit="beside"] > .bout-reel__controls { grid-area: controls; position: static; border-top: 0; }
+.bout-reel[open][data-fit="beside"] > .bout-reel__controls { grid-area: controls; position: static; max-height: var(--reel-controls-room, none); border-top: 0; overflow-y: auto; overscroll-behavior-y: contain; }
 .bout-reel[open][data-fit="beside"] > .bout-reel__after { grid-area: after; padding-bottom: 10px; }
 .bout-reel[open][data-fit="beside"] > .reel-status { grid-area: strip; }
 /* Phones held sideways (W1-10), in the pop-up and in the page: two columns at the screen's height, no scrolling inside the reel. The stage (both

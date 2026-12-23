@@ -10,7 +10,7 @@ import { openStoryAuto, openStoryChapter } from "./story-auto-fixture.mjs";
  *  Story's Stop bar). Stay and the ticker take their room from the stage, and scroll on their own below its floor.
  *  `rowWhole`: its trailing row (Stop, Stay, the ticker) never scrolls inside its own box either.
  *  `fighter`: the least its shorter fighter stands while it plays (lead, #671): 200px on an upright phone from 360 wide,
- *  and elsewhere never less than before #671 (main at 734b234e: 87, 146, 250, 230, 250). */
+ *  and elsewhere never less than before #671 (main at 734b234e: 87, 146, 250, 230, 250; at 641e849f, 932x430: 161, 1024x510: 170). */
 export const REEL_FINISH_SIZES = [
   { name: "320x568", width: 320, height: 568, touch: true, short: true, whole: true, fighter: 87 },
   { name: "360x640", width: 360, height: 640, touch: true, short: true, whole: true, fighter: 200 },
@@ -18,6 +18,10 @@ export const REEL_FINISH_SIZES = [
   { name: "390x844", rowWhole: true, width: 390, height: 844, touch: true, whole: true, fighter: 200 },
   { name: "412x915", rowWhole: true, width: 412, height: 915, touch: true, whole: true, fighter: 200 },
   { name: "844x390", width: 844, height: 390, touch: true, short: true, offer: true, whole: true, fighter: 146 },
+  // Phones on their side 861px or wider, phones to Story (coarse pointer): Stop in the reel, whole, never the wide bar's
+  // shape (Codex on #671: at 1024x510 the wide bar's width and centring pushed it out of its row; 932x430 clipped it).
+  { name: "932x430", width: 932, height: 430, touch: true, whole: true, fighter: 161 },
+  { name: "1024x510", width: 1024, height: 510, touch: true, whole: true, fighter: 170 },
   { name: "820x1180", rowWhole: true, width: 820, height: 1180, touch: true, whole: true, fighter: 250 },
   { name: "1180x820", rowWhole: true, width: 1180, height: 820, touch: true, whole: true, fighter: 230 },
   { name: "1440x900", rowWhole: true, width: 1440, height: 900, touch: false, whole: true, fighter: 250 },
@@ -119,6 +123,8 @@ function stopProblems(phone) {
   const [box, room, frame] = [stop.getBoundingClientRect(), row.getBoundingClientRect(), reel.getBoundingClientRect()];
   if (box.height < 44) problems.push(`Stop autopilot is ${Math.round(box.height)}px tall, under 44px`);
   if (box.top < Math.max(room.top, frame.top) - 1 || box.bottom > Math.min(room.bottom, frame.bottom) + 1) problems.push(`Stop autopilot (${Math.round(box.top)}-${Math.round(box.bottom)}) is clipped by its row (${Math.round(room.top)}-${Math.round(room.bottom)}) or the reel (${Math.round(frame.top)}-${Math.round(frame.bottom)})`);
+  // Side to side too: on a phone on its side 861px or wider the wide bar's centring once pushed it out of its row (#671).
+  if (box.left < Math.max(room.left, frame.left) - 1 || box.right > Math.min(room.right, frame.right) + 1) problems.push(`Stop autopilot (x ${Math.round(box.left)}-${Math.round(box.right)}) sticks out of its row (x ${Math.round(room.left)}-${Math.round(room.right)}) or the reel`);
   return problems;
 }
 
