@@ -120,3 +120,13 @@ test("every spotlight tour holds the shell while it is under way, and the Forge 
   assert.match(read("app/forge/forge-how-to.tsx"), /<SpotlightTour /);
   assert.match(tableMatSource(), /<SpotlightTour /);
 });
+
+// A bout playing out, or an Auto-continue chain running, has the player's attention wherever it is shown: the sign-in
+// memo once popped up over a Ladder bout mid-chain, because the inline reel and the chain held nothing (smoke, Dec 23).
+test("a bout reel, inline or in its dialog, and the Ladder's Auto-continue chain hold the shell while they run", () => {
+  const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /useShellHold\("match"\);/, "any reel, any host");
+  assert.match(read("app/ladder/ladder-chain-split.tsx"), /useShellHold\("autopilot"\);/, "mounted only while the chain runs");
+  assert.match(read("app/ladder/ladder-run-view.tsx"), /\{chain\.running && <ChainSplit /);
+  assert.match(read("app/story/story-stopbar.tsx"), /useShellHold\("autopilot", on\);/, "Story's autopilot, as before");
+});

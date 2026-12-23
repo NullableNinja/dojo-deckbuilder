@@ -16,6 +16,7 @@ import { shortName } from "./ladder-fighters";
 import { FieldVersus } from "./ladder-stop-panel";
 import { ChainReel, type ReelRate } from "./ladder-reel-slot";
 import { autoStyleById } from "../mat/auto-styles";
+import { useShellHold } from "../shell/shell-busy-hooks";
 import "./ladder-chain-split.css";
 
 const RATES: ReelRate[] = [0, 1, 2, 4];
@@ -80,6 +81,8 @@ function ChainLine({ run, orders, onEditOrders }: { run: FieldRun; orders: Stand
 }
 
 export function ChainSplit({ run, chain }: { run: FieldRun; chain: AutoContinue }) {
+  // The chain is mounted only while it runs: like Story's autopilot, it holds the shell, so the sign-in memo waits.
+  useShellHold("autopilot");
   const heading = useRef<HTMLHeadingElement>(null);
   const [speed, setSpeed] = useState<ReelRate>(2);
   // The chain starts: focus goes once to the split's heading, and the board (with the pane and bar under or beside it)
