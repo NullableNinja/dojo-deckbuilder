@@ -159,3 +159,13 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 **Events.** 18 of the case's own: 12 first-run and 6 replay-only. No first-run event says the reveal. Miss Direction's vanished pen goes on Ida's tally.
 
 **Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 18 chapters and 419 slots: first play 8,262 (19.8%), ceiling 142,428.
+
+## S4-5. The tests' Classic fixture moves to an Act VI arc
+
+**Why.** Nine Story test files used Glitterpunch's arc (arc-013) as their example of a locked four-chapter Classic arc: chapter-by-chapter pay, consolation shards, retries, the scene shelf, the closed-run notice, the v1 migration. Glitterpunch's arc is an Act III side case, so writing that case would have rewritten those tests in the same PR. This PR moves them first and changes no content.
+
+**What.** The fixture is one constant, `CLASSIC` in `tests/helpers/story-fixtures.mjs` (arc, number, fighter, four chapter IDs). It points at arc-030, an Act VI arc. Cases replace Classic arcs act by act and Act VI goes last, so this arc stays Classic longest. Every test that needs a Classic arc reads `CLASSIC`, and the expected values are built from it: grant keys, shard keys, the protagonist credit. The arc's completion bundle is read from the package: arc-030 pays 6 Gold Stars where arc-013 paid 4.
+
+**Guard.** `tests/story/story-classic-fixture.test.mjs` checks that the fixture is still a coming-soon, four-chapter, non-case arc for its own fighter. When arc-030 becomes a case, that test fails first, and the fix is one line in the helper.
+
+**Not touched.** Engine and card tests that use fighter 013's cards (Boss V3, combos, repeat strikes) are about the fighter, not the Story arc, and stay as they are.

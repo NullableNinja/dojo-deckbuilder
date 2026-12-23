@@ -4,7 +4,7 @@
 // previews behind a level-up, the pay printed on each way into a bout, and the save's reconciling and carry-over.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demoEnv, demoRaw, unstagedEnv } from "../helpers/story-fixtures.mjs";
+import { demoEnv, demoRaw, unstagedEnv, CLASSIC } from "../helpers/story-fixtures.mjs";
 import { bossPreview, createChapterRun, describe, legalActions, replay, step, BRANCH_LOOK } from "../../engine/story/chapter-run.mjs";
 import { boutPrizes, fileBout } from "../../engine/story/bouts.mjs";
 import { settleIous } from "../../engine/story/spaces.mjs";
@@ -276,18 +276,18 @@ test("a won chapter offers a Keepsake and a card to carry, and the arc's next ch
   // An arc of several chapters (Act II is not yet told as cases, and is coming soon): an Act III arc's first two, staging off.
   const ENV = unstagedEnv();
   const store = memoryStorage();
-  let saga = startRun(ENV, readSaga(store), "arc-013", "ch-013-1", 9);
+  let saga = startRun(ENV, readSaga(store), CLASSIC.arcId, CLASSIC.chapters[0], 9);
   const state = playUntil(ENV, runState(ENV, saga.run), () => false, 2000);
-  assert.equal(state.status, "won", "the sim wins ch-013-1 with every bout won");
+  assert.equal(state.status, "won", `the sim wins ${CLASSIC.chapters[0]} with every bout won`);
   const finished = finishRun(ENV, { ...saga, run: { ...saga.run } }, state);
-  const offer = finished.saga.arcs["arc-013"].offer;
+  const offer = finished.saga.arcs[CLASSIC.arcId].offer;
   assert.ok(offer.deskItems.length + offer.cards.length > 0, JSON.stringify(offer));
-  saga = pickKeepsake(finished.saga, "arc-013", { keepsake: offer.deskItems[0] ?? null, card: offer.cards[0] ?? null });
-  const next = startRun(ENV, saga, "arc-013", "ch-013-2", 4);
+  saga = pickKeepsake(finished.saga, CLASSIC.arcId, { keepsake: offer.deskItems[0] ?? null, card: offer.cards[0] ?? null });
+  const next = startRun(ENV, saga, CLASSIC.arcId, CLASSIC.chapters[1], 4);
   const run = runState(ENV, next.run);
   if (offer.deskItems[0]) assert.ok(run.deskItems.includes(offer.deskItems[0]), "the Keepsake is on the desk");
   if (offer.cards[0]) assert.ok(run.deck.added.includes(offer.cards[0]), "the kept card is in the deck");
-  assert.equal(pickKeepsake(finished.saga, "arc-013", { keepsake: "not-offered", card: null }).arcs["arc-013"].keepsake, null, "only what was offered");
+  assert.equal(pickKeepsake(finished.saga, CLASSIC.arcId, { keepsake: "not-offered", card: null }).arcs[CLASSIC.arcId].keepsake, null, "only what was offered");
 });
 
 test("a run the package no longer replays closes as Case reassigned; a v1 save's finds are merged into the archive", () => {

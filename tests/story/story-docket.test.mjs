@@ -2,7 +2,7 @@
 // in progress (linking to its board), else the next open chapter, else caught up.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demoEnv, unstagedEnv } from "../helpers/story-fixtures.mjs";
+import { demoEnv, unstagedEnv, CLASSIC } from "../helpers/story-fixtures.mjs";
 const PKG = demoEnv().pkg;
 import { emptySaga, nextOnDocket, recordChapterResult, sagaSpine } from "../../engine/story/saga.mjs";
 import { docketFor } from "../../app/story/story-docket-words.ts";
@@ -33,7 +33,7 @@ test("Home's line reads the save alone (no scripts or boards) and links the run 
   assert.deepEqual(running.route, { page: "campaigns", story: { view: "board" } });
   assert.ok(running.inProgress);
   assert.equal(running.fighterId, PKG.arcs.get("arc-006").protagonistId);
-  const locked = { ...saga, run: { ...saga.run, arcId: "arc-013", chapterId: "ch-013-2" } };
+  const locked = { ...saga, run: { ...saga.run, arcId: CLASSIC.arcId, chapterId: CLASSIC.chapters[1] } };
   assert.doesNotMatch(docketFrom(JSON.stringify(locked)).line, /^Continue/, "a run left in a case now coming soon is never offered");
 });
 
