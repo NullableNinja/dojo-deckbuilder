@@ -14,12 +14,16 @@
 //   - Writes say which revision they last saw; if another device wrote in between, download, merge and try again.
 //   - Before anything is sent, the save is checked against the database's own rules (app/platform/cloud-save-rules.ts). A
 //     record whose name the database refuses stays on the device instead of blocking the whole save.
+//   - Before the merge, every record is read by its own reader (app/platform/record-screen.ts). A cloud record this build
+//     can't read is kept aside on this device and never merged (the device's copy stays, and the next upload replaces
+//     it); a device record it can't read is never uploaded.
 import { CAREER_KEY, canonicalCareer, careerRecordText, crc32, economy, parseStoredRecord } from "../career/career.ts";
 import { CAREER_SCHEMA } from "../../engine/economy/collection.mjs";
 import { isHeavy, isSynced, recordName, recordSpec } from "./save-manifest.ts";
 import { stampOf, type SaveStamps } from "./save-store.ts";
 import { softFailure } from "./soft-failure.ts";
 import { CLOUD_RECORD_NAME, CLOUD_SAVE_MAX_BYTES, cloudSaveProblem } from "./cloud-save-rules.ts";
+import { isRecordText, keepArrivalsAside, unreadableRecords, withoutRecords } from "./record-screen.ts";
 
 export type CloudSave = { format: "paper-fu-profile"; version: 1; savedAt: string; keys: Record<string, string>; stamps: SaveStamps };
 export type CloudRow = { save: CloudSave; revision: number; updatedAt: string };
@@ -66,7 +70,7 @@ export function isCloudSave(value: unknown): value is CloudSave {
   const save = value as CloudSave;
   if (!save || save.format !== "paper-fu-profile" || save.version !== 1 || typeof save.savedAt !== "string") return false;
   if (!save.keys || typeof save.keys !== "object" || Array.isArray(save.keys)) return false;
-  if (!Object.values(save.keys).every((entry) => typeof entry === "string")) return false;
+  if (!Object.values(save.keys).every(isRecordText)) return false;
   const stamps = save.stamps ?? {};
   return typeof stamps === "object" && !Array.isArray(stamps) && Object.values(stamps).every((entry) => typeof entry === "string");
 }
@@ -163,6 +167,17 @@ function recordsToApply(local: Record<string, string>, merged: CloudSave, ledger
   return Object.fromEntries(Object.entries(merged.keys).filter(([name, value]) => travelsToCloud(name) && !sameRecord(name, local[name], value, ledgerSource)));
 }
 
+/** The records that would travel which their own reader can't read. */
+const unreadableTravellers = (records: Record<string, string>) => unreadableRecords(Object.fromEntries(Object.entries(records).filter(([name]) => travelsToCloud(name))));
+
+/** The cloud's save without the records this build can't read (nor their change times): those are kept aside here. */
+function readableCloudSave(save: CloudSave | null): CloudSave | null {
+  const unreadable = save ? unreadableTravellers(save.keys) : [];
+  if (!save || !unreadable.length) return save;
+  keepArrivalsAside(save.keys, unreadable);
+  return { ...save, keys: withoutRecords(save.keys, unreadable), stamps: withoutRecords(save.stamps ?? {}, unreadable) };
+}
+
 /** A thrown failure in the sync's words: the service saying the player is signed out, or else no connection. */
 const thrownFailure = (error: unknown): StoreFailure => ((error as { kind?: unknown } | null)?.kind === "signed-out" ? "signed-out" : "offline");
 
@@ -196,7 +211,8 @@ export async function syncOnce(backend: CloudBackend, device: SyncDevice, { atte
     const { records, stamps } = device.read();
     if (isNewerCareer(records[CAREER]) || isNewerCareer(remoteSave?.keys[CAREER])) return { status: "outdated", applied: [...applied] };
     const ledgerSource = device.ledgerSource?.();
-    const merged = mergeSaves(cloudSaveOf(records, stamps, now()), remoteSave, now(), ledgerSource);
+    const readable = withoutRecords(records, unreadableTravellers(records));
+    const merged = mergeSaves(cloudSaveOf(readable, stamps, now()), readableCloudSave(remoteSave), now(), ledgerSource);
     const changes = recordsToApply(records, merged, ledgerSource);
     if (Object.keys(changes).length) {
       device.apply(changes, merged.stamps);

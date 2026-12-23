@@ -20,16 +20,24 @@ export const stashKeyFor = (key: string) => saveKey(`${UNREADABLE_PREFIX}${recor
 type Store = Pick<StorageBackend, "getItem" | "setItem"> & Partial<Pick<StorageBackend, "removeItem" | "key" | "length">>;
 /** How keeping went: kept, too large for one record, or no room left in the stash family. */
 export type KeptResult = "kept" | "too-large" | "no-room";
-/** What the record does next: starts fresh, was restored from its own backup (the career), or was replaced by a copy
- *  arriving from a save file or the cloud. */
-export type KeptOutcome = "fresh" | "restored" | "replaced";
+/** What the record does next: starts fresh, was restored from its own backup (the career), was replaced by a copy
+ *  arriving from a save file or the cloud, or keeps this device's copy while the arriving one is kept aside (`kept-here`). */
+export type KeptOutcome = "fresh" | "restored" | "replaced" | "kept-here";
 /** What the notice tells the player about one record. */
 export type KeptAside = { key: string; label: string; result: KeptResult; outcome: KeptOutcome };
 
+/** What the notice says happens next, for each outcome. */
+const NEXT_WORDS: Record<KeptOutcome, string> = {
+  fresh: "This version starts it fresh.",
+  restored: "Your last good copy was restored.",
+  replaced: "Your other saved copy took its place.",
+  "kept-here": "The copy on this device stays as it was.",
+};
 /** The notice's words, in one place: "A saved Story Mode save couldn't be read; it's been kept aside." */
 export function keptAsideWords({ label, result, outcome }: KeptAside): { title: string; message: string } {
-  const next = outcome === "restored" ? "Your last good copy was restored." : outcome === "replaced" ? "Your other saved copy took its place." : "This version starts it fresh.";
-  if (result === "kept") return { title: `A saved ${label} couldn't be read; it's been kept aside`, message: `${next} The old copy stays on this device.` };
+  const next = NEXT_WORDS[outcome];
+  const unread = outcome === "kept-here" ? "The copy that couldn't be read" : "The old copy";
+  if (result === "kept") return { title: `A saved ${label} couldn't be read; it's been kept aside`, message: `${next} ${unread} stays on this device.` };
   const why = result === "too-large" ? "It was too large to keep aside on this device." : "There was no room left on this device to keep it aside.";
   return { title: `A saved ${label} couldn't be read`, message: `${why} ${next}` };
 }
@@ -153,6 +161,8 @@ export function isJsonObject(text: string): boolean {
 const readers = new Map<string, { label: string; readable: (text: string) => boolean }>();
 /** Declare how `key` is read, so a cloud merge or a loaded save replacing it keeps unreadable text aside first. */
 export function registerReadable(key: string, label: string, readable: (text: string) => boolean) { readers.set(key, { label, readable }); }
+/** How `key` is read, when its record has declared it (app/platform/record-screen.ts checks arriving records with it). */
+export const readerFor = (key: string) => readers.get(key);
 /** Before a cloud merge or a loaded save replaces `key`: keep its stored text aside when its record can't read it. */
 export function keepAsideBeforeReplace(store: Store | null, key: string) {
   const reader = readers.get(key);
