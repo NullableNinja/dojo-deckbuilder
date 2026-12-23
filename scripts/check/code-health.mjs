@@ -35,6 +35,8 @@ export const FILE_LINE_LIMIT = 500;
 export const FUNCTION_LINE_LIMIT = 60;
 const FIRST_PRINTING_PATTERN = /first[-_ ]?printing/gi;
 import { meritGrants, playOnLoops } from "./door-rules.mjs";
+import { worseFiles } from "./health-files.mjs";
+import { shellHeadroomLine } from "./shell-headroom.mjs";
 export { meritGrants, playOnLoops };
 const CONTROL_KEYWORDS = new Set(["if", "for", "while", "switch", "catch", "with", "return", "typeof", "await", "yield", "in", "of", "new", "delete", "void"]);
 const METRIC_LABELS = {
@@ -434,29 +436,6 @@ export function regressions(baselineTotals, nowTotals) {
     .map((metric) => ({ metric, baseline: baselineTotals[metric] ?? 0, now: nowTotals[metric] }));
 }
 
-function fileScore(entry = {}) {
-  return {
-    lines: entry.lines ?? 0,
-    longFunctions: entry.longFunctions?.length ?? 0,
-    silentCatches: entry.silentCatches ?? 0,
-    firstPrinting: entry.firstPrinting ?? 0,
-    meritGrants: entry.meritGrants ?? 0,
-    playOnLoops: entry.playOnLoops ?? 0,
-  };
-}
-
-/** Files whose own numbers rose since the baseline, to point at where a regression came from. */
-function worseFiles(baselineFiles, nowFiles) {
-  const worse = [];
-  for (const [path, entry] of Object.entries(nowFiles)) {
-    const before = fileScore(baselineFiles[path]);
-    const now = fileScore(entry);
-    const rose = Object.keys(now).filter((key) => now[key] > before[key]).map((key) => `${key} ${before[key]} -> ${now[key]}`);
-    if (rose.length) worse.push(`${path}: ${rose.join(", ")}`);
-  }
-  return worse;
-}
-
 function serializeBaseline(report) {
   const fileLines = Object.entries(report.files).map(([path, entry]) => `    ${JSON.stringify(path)}: ${JSON.stringify(entry)}`);
   return [
@@ -495,6 +474,7 @@ function main(args) {
   const baseline = JSON.parse(readFileSync(BASELINE_PATH, "utf8"));
   console.log("code health (a ratchet: numbers may fall, never rise)");
   printTotals(baseline.totals, report.totals);
+  console.log(shellHeadroomLine());
   const worse = regressions(baseline.totals, report.totals);
   if (!worse.length) {
     const improved = Object.keys(METRIC_LABELS).some((metric) => report.totals[metric] < baseline.totals[metric]);
