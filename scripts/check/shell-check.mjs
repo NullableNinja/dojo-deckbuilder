@@ -34,8 +34,9 @@
 //     every house size and 1180x820, light and dark (scripts/check/reel-finish-check.mjs).
 //   - "Not now" on a first-visit card leaves focus on the page's heading, and a Personnel file closed by Back or Escape
 //     gives focus back to its folder (scripts/check/route-moves.mjs).
-//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, and each
-//     inspect control is a 44px target in its own card (scripts/check/desk-market.mjs).
+//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, each
+//     inspect control is a 44px target in its own card, no tile keeps a band of bare paper, and Escape in a card's
+//     inspector closes only the inspector (scripts/check/desk-market.mjs).
 //   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //   - Take over, the Ladder's "Finish it?", pausing a Quarterly Review and a Job Board face-off keep focus off <body>
 //     (scripts/check/watched-focus.mjs).
@@ -380,6 +381,6 @@ try {
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls.checked} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${marketCards} Market cards readable with 44px inspect targets, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${sidewaysHands} sideways hands in reach with their sheets, ${playViews} Play setups drawing no random number, ${deskReturns} match Desk closes with focus back on its tab, ${reelWatches} watched Auto chain spoken briefly, ${reelFinishes} reel finish rows in view, ${heroDismissals} first-visit cards set aside with focus kept, ${fileCloses} file closes with focus back, ${srStops} Story Auto stops heard in order, ${handOffs} watched-bout hand-offs with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls.checked} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${marketCards} Market cards readable with 44px inspect targets and Escape closing the inner dialog, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${sidewaysHands} sideways hands in reach with their sheets, ${playViews} Play setups drawing no random number, ${deskReturns} match Desk closes with focus back on its tab, ${reelWatches} watched Auto chain spoken briefly, ${reelFinishes} reel finish rows in view, ${heroDismissals} first-visit cards set aside with focus kept, ${fileCloses} file closes with focus back, ${srStops} Story Auto stops heard in order, ${handOffs} watched-bout hand-offs with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (dockControls.tooTall.length) console.log(`pinned docks: ${dockControls.tooTall.length} focused controls are taller than the room between the top bar and a dock (reported, not failed):\n  ${dockControls.tooTall.join("\n  ")}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
