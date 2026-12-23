@@ -15,7 +15,9 @@ import { newMatSession } from "../../app/mat/mat-session.ts";
 import { handToAuto, skipToResult } from "../../app/mat/auto-battle-controls.ts";
 import { challengeStart, challengeTable, dailyChallenge } from "../../app/today/daily-challenge.ts";
 import { DAILY_DIFFICULTY } from "../../app/today/daily-bout.ts";
-import { localDayNumber } from "../../app/today/local-day.ts";
+import { autoStyles } from "../../app/mat/auto-styles.ts";
+import packs from "../../content/packs.json" with { type: "json" };
+import { keepingDayState, localDayNumber } from "../../app/today/local-day.ts";
 import gameDefinition from "../../app/data/game-definition.json" with { type: "json" };
 
 /** Where #play takes a queued launch from (app/play/launch-queue.ts). */
@@ -61,24 +63,69 @@ function finishedMatchLaunch() {
   throw new Error(`no seed under ${MAX_SEED} wins the probe's Quick Duel`);
 }
 
-/** Today's Daily Bout (app/today/daily-launch.ts), played to its end by the engine's bot, queued to open on its result.
- *  The day is the probe's own, so the page reads it as today's official bout. */
-function finishedDailyLaunch() {
-  const bout = dailyChallenge(localDayNumber());
-  const launch = finishedLaunch({ mode: "quick-duel", fighterId: bout.fighterId, opponentId: bout.opponentId, seed: bout.seed, table: challengeTable(bout), position: challengeStart(bout), difficulty: DAILY_DIFFICULTY, event: { kind: "daily", day: bout.day, from: "#today/daily" } }, { wonOnly: false });
-  if (!launch) throw new Error(`the probe's Daily Bout for day ${bout.day} did not finish`);
-  return launch;
+/** The fewest completed rounds a bout must reach to be paid (content/packs.json): a shorter one files no payroll. */
+const PAID_ROUNDS = packs.earnRules.eligibility.minimumCompletedRounds;
+
+/** How many days on from today the probe looks for a Daily Bout that runs to a paid end (about 1 day in 7 has none). */
+const PAID_DAILY_WITHIN = 30;
+const DAY_MS = 86_400_000;
+/** Noon on a day count, on this machine's clock: the day's Daily is current all that day. */
+const noonOf = (day) => { const date = new Date(day * DAY_MS); return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12).getTime(); };
+
+/**
+ * Runs `build` with this process's clock reading `time`, as the launch guard keeps a Daily only on its own day. The
+ * game's day state (app/today/local-day.ts) is put back after, so the pinned day never becomes this process's today.
+ */
+function atTime(time, build) {
+  const RealDate = globalThis.Date;
+  globalThis.Date = class extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [time])); }
+    static now() { return time; }
+  };
+  try { return keepingDayState(build); } finally { globalThis.Date = RealDate; }
 }
 
-/** `start` played to its end by the engine's bot for the player's seat, as a queued launch that opens on the result; null
- *  when it does not finish, or (with `wonOnly`) when the player's seat lost. */
-function finishedLaunch(start, { wonOnly = true } = {}) {
+/**
+ * The first day from `from` on whose Daily Bout runs to a paid end, played and queued to open on its result, with the
+ * clock (noon that day) a page must read for the bout to be that day's official one. Forward only: the game's clock
+ * never goes back before the latest day already filed.
+ */
+export function paidDailyFrom(from) {
+  for (let day = from; day < from + PAID_DAILY_WITHIN; day += 1) {
+    const clock = noonOf(day);
+    const session = atTime(clock, () => dailyResultLaunch(day));
+    if (session) return { day, clock, session };
+  }
+  throw new Error(`no Daily Bout from day ${from} runs to the paid minimum of ${PAID_ROUNDS} rounds within ${PAID_DAILY_WITHIN} days`);
+}
+let paidDaily = null;
+/** The Daily Bout result the probe opens: the first paid one from today, built once per run. */
+const dailyResult = () => (paidDaily ??= paidDailyFrom(localDayNumber()));
+
+/**
+ * A day's Daily Bout played to a paid end: on the first Auto style (content/auto-styles.json order) whose bout runs to
+ * the paid minimum of rounds; null when none does. The check reads the result's pay terms, and some days' bout ends
+ * sooner (Dec 23 on the default style, in round 2; Dec 25 on every style) with no payroll to read.
+ */
+export function dailyResultLaunch(day) {
+  const bout = dailyChallenge(day);
+  const start = { mode: "quick-duel", fighterId: bout.fighterId, opponentId: bout.opponentId, seed: bout.seed, table: challengeTable(bout), position: challengeStart(bout), difficulty: DAILY_DIFFICULTY, event: { kind: "daily", day: bout.day, from: "#today/daily" } };
+  for (const style of autoStyles()) {
+    const launch = finishedLaunch(start, { wonOnly: false, style: style.id, minRounds: PAID_ROUNDS });
+    if (launch) return launch;
+  }
+  return null;
+}
+
+/** `start` played to its end by the engine's bot (Auto `style`) for the player's seat, as a queued launch that opens on
+ *  the result; null when it does not finish, ends before `minRounds`, or (with `wonOnly`) when the player's seat lost. */
+function finishedLaunch(start, { wonOnly = true, style = "balanced", minRounds = 0 } = {}) {
   const session = newMatSession(start, { rulesVersion: gameDefinition.rulesRevision, table: {}, difficulty: start.difficulty, player: "" });
-  handToAuto(session, 0, "balanced");
+  handToAuto(session, 0, style);
   skipToResult(session);
   // Handed back once over, so the result reads as the player's own match.
   session.setController(0, { kind: "person" });
-  if (!session.over || (wonOnly && session.game.winner !== 0)) return null;
+  if (!session.over || session.game.round < minRounds || (wonOnly && session.game.winner !== 0)) return null;
   return { [LAUNCH_KEY]: JSON.stringify({ ...start, restore: session.save() }) };
 }
 
@@ -134,7 +181,7 @@ export const PLAYED_STATES = [
   { key: "ladder-run-passed", hash: "#ladder", ready: ".field-end.is-won", local: () => ladderSaveEndingIn("won") },
   { key: "ladder-run-out", hash: "#ladder", ready: ".field-end.is-lost", local: () => ladderSaveEndingIn("lost") },
   { key: "match-result", hash: "#play", ready: ".mr", session: finishedMatchLaunch },
-  { key: "daily-result", hash: "#play", ready: ".mr", session: finishedDailyLaunch },
+  { key: "daily-result", hash: "#play", ready: ".mr", session: () => dailyResult().session, clock: () => dailyResult().clock },
   { key: "review-coaching-call", hash: "#review", ready: ".qr-start", act: openCoachingCall },
   { key: "pack-summary", hash: "#collection/packs", ready: ".pack-counter-open", act: openPackToSummary },
 ];
