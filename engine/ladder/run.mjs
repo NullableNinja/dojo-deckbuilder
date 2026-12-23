@@ -22,10 +22,10 @@ import { MEMOS, memoOfTheDay } from "../run/memo.mjs";
 import { pickByWeight } from "../run/seeds.mjs";
 import { gradeDifficultySteps, gradeTwist } from "./pay-grades.mjs";
 import { staffFloor } from "./floor-staffing.mjs";
-import { advance, applyPlain, BOONS, currentStop, resolverOf, dealFor, dealsOffers, effectWords, EVENTS, FLOOR_STOP_COUNT, FLOORS, HALF_FLOORS, isFight, layoutsFor, rngAt, rngFor, sentence, stopsFor } from "./walk.mjs";
+import { advance, applyPlain, BOONS, currentStop, resolverOf, dealFor, dealsOffers, offTheClockStop, effectWords, EVENTS, FLOOR_STOP_COUNT, FLOORS, HALF_FLOORS, isFight, layoutsFor, rngAt, rngFor, sentence, stopsFor } from "./walk.mjs";
 import { chooseInfirmary, incidentFor } from "./stop-choices.mjs";
 export { cardName } from "./kit.mjs";
-export { BOONS, currentStop, effectWords, FLOORS, floorReached, isFight, outcomesOf, pettyCash, resolverOf, spendsCash, STOPS, stopsFor } from "./walk.mjs";
+export { BOONS, currentStop, effectWords, FLOORS, floorReached, isFight, offTheClockStop, outcomesOf, pettyCash, resolverOf, spendsCash, stopDefaultView, STOPS, stopsFor } from "./walk.mjs";
 export { afterBuying, buyOffer, chooseIncident, chooseInfirmary, chooseLane, errandOutcome, forkFor, incidentFor, infirmaryFor, leaveShop, shopFor } from "./stop-choices.mjs";
 export { autoContinueFloor, handFloorOf, handShare, nextBest, readSavedRecord, references, savedForm } from "./career-record.mjs";
 export { chooseCorridor, corridorFor, gambleDie } from "./corridor.mjs";
@@ -140,9 +140,13 @@ export function grantReroll(run) {
 }
 /** Whether the run can pay for an offer (a vending machine never takes your last HP). */
 export const canAfford = (run, offer) => kitCanAfford(run, offer);
-/** Take one of the offers at this stop. */
+/**
+ * Take one of the offers at this stop: only on a live run, at a stop that deals offers. A finished run never moves
+ * again, and a fight is never walked past (as passStop and rerollOffers already refuse).
+ */
 export function takeOffer(run, offer) {
-    if (!canAfford(run, offer))
+    const stop = currentStop(run);
+    if (run.status !== "active" || !stop || !dealsOffers(stop.kind) || !canAfford(run, offer))
         return run;
     return advance(takeOfferInto(run, offer));
 }
@@ -213,7 +217,7 @@ function rivalOpponent(run) {
     }
     return opponentAt(run, stop);
 }
-const stakesFor = (run, variant) => `No Merit: off the clock. Win: ${effectWords(dealFor(run, variant.win, rngFor(run, 17)))}, plus ${PETTY_CASH.perWin.rival ?? 0} Per Diem. Lose: you limp on at ${Math.round(RIVAL.lossHpShare * 100)}% of Max HP, not out of the run.`;
+const stakesFor = (run, variant) => `No Merit: off the clock. Win: ${effectWords(dealFor(run, variant.win, rngFor(run, 17)))}, plus ${PETTY_CASH.perWin.rival ?? 0} Per Diem. Lose: you limp on at no more than ${Math.round(RIVAL.lossHpShare * 100)}% of Max HP (a loss never heals you), not out of the run.`;
 /** The grudge match at this stop: its variant's words, the rival and the stakes. Null elsewhere. */
 export function rivalFor(run) {
     const stop = currentStop(run);
@@ -247,9 +251,10 @@ export function boutSetup(run) {
     const reputation = reputationHp(config, stop.floor, run.maxHp - (run.startMaxHp ?? run.maxHp));
     const baseHp = floor.opponentHp + (boss || variant?.bossHp ? floor.bossHpBonus : 0) + (elite ? config.eliteHpBonus : 0) + reputation;
     const tries = run.bouts.filter((bout) => bout.stop === run.stop);
-    // An elite plays one difficulty above its floor unless its twist says otherwise; a grudge match by its variant.
+    // An elite plays one difficulty above its floor unless its twist says otherwise; a grudge match by its variant, unless
+    // it carries a twist that sets its own step (the twist route's elite twist: The Union Rep plays at the floor's level).
     // A Pay Grade (engine/ladder/pay-grades.mjs) steps every bout up on top.
-    const step = (elite ? named?.difficultyStep ?? 1 : rival ? variant?.difficultyStep ?? 1 : 0) + gradeDifficultySteps(run.payGrade);
+    const step = (elite ? named?.difficultyStep ?? 1 : rival ? named?.difficultyStep ?? variant?.difficultyStep ?? 1 : 0) + gradeDifficultySteps(run.payGrade);
     const equipmentRng = rngFor(run, 20 + tries.length);
     const [you, them] = applyTwist([seatPosition(secondPrintingKit(run)), { maxHp: baseHp, hp: baseHp }], boutTwist(run, stop), { dealEquipment: () => equipmentRng.pick(RUN_EQUIPMENT).catalogId });
     // Floor staffing (engine/ladder/floor-staffing.mjs) may seat someone else at the stop, such as a former employee.
@@ -259,9 +264,12 @@ export function boutSetup(run) {
         opponentId: staffed.opponentId,
         seed: (rngFor(run, 3 + tries.length).next() * 2 ** 31) >>> 0 || 1,
         difficulty: step ? stepUp(floor.difficulty, step) : floor.difficulty,
+        // A step up asked for on a floor already at the top level (Floors 5-7 are master): the bout says so, never "one above".
+        ...(step > 0 && stepUp(floor.difficulty, step) === floor.difficulty ? { topLevel: true } : {}),
         // A Spare Uniform retry is the same fight going on: the opponent keeps the damage from the last try.
         position: { seats: [you, staffSeat({ ...them, ...opponentSeat(them.hp, tries.at(-1)?.opponentHpAfter) }, staffed.seat)] },
-        event: { kind: rival ? GRUDGE_EVENT_KIND : "field-test", id: `${run.id}:${run.stop}:${tries.length}`, runId: run.id },
+        // An off-the-clock stop's bouts (stopKinds offTheClock) carry the grudge event kind, which never pays or charges.
+        event: { kind: offTheClockStop(stop.kind) ? GRUDGE_EVENT_KIND : "field-test", id: `${run.id}:${run.stop}:${tries.length}`, runId: run.id },
         ...(staffed.source ? { staffedBy: { source: staffed.source, handle: staffed.handle ?? "", floor: staffed.floor ?? stop.floor + 1 } } : {}),
     };
 }

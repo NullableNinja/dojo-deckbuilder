@@ -45,7 +45,7 @@ test("closing Act II's key line files its page and sends the player on into Act 
   assert.ok(page.lines.every((line) => !/\bAct [IVX]+\b/.test(line)), "Ida's book never names an act");
 });
 
-test("closing Act III's key line files its page and says Act IV is coming soon; no other Act III key case does", () => {
+test("closing Act III's key line files its page and sends the player on into Act IV; no other Act III key case does", () => {
   let saga = ["parry-1", "bento-1", "ch-006-1", "ch-033-1", "ch-005-1", "ch-040-1", "ch-007-1", "ch-036-1", "ch-026-1"].reduce(win, emptySaga(PKG));
   for (const chapterId of ["ch-002-1", "ch-028-1", "ch-039-1"]) {
     const before = saga;
@@ -55,7 +55,21 @@ test("closing Act III's key line files its page and says Act IV is coming soon; 
   const page = actPageClosedBy(PKG, saga, win(saga, "ch-025-1"));
   assert.equal(page.act, "III");
   assert.equal(page.title, "Act III filed");
-  assert.equal(page.comingSoon, "IV", "Act IV is coming soon, so the page says so instead of sending the player in");
+  assert.equal(page.comingSoon, null, "Act IV is live (Panda's case, S5): the page sends the player on");
+  assert.equal(page.lines.length, 4);
+  assert.ok(page.lines.every((line) => line.length <= 140));
+  assert.ok(page.lines.every((line) => !/\bAct [IVX]+\b/.test(line)), "Ida's book never names an act");
+});
+
+test("closing Act IV's key line files its page and says Act V is coming soon; Panda's case does not", () => {
+  const actThree = ["parry-1", "bento-1", "ch-006-1", "ch-033-1", "ch-005-1", "ch-040-1", "ch-007-1", "ch-036-1", "ch-026-1", "ch-002-1", "ch-028-1", "ch-039-1", "ch-025-1"];
+  const before = actThree.reduce(win, emptySaga(PKG));
+  const pandaFiled = win(before, "ch-015-1");
+  assert.equal(actPageClosedBy(PKG, before, pandaFiled), null, "ch-015-1");
+  const page = actPageClosedBy(PKG, pandaFiled, win(pandaFiled, "ch-034-1"));
+  assert.equal(page.act, "IV");
+  assert.equal(page.title, "Act IV filed");
+  assert.equal(page.comingSoon, "V", "Act V is coming soon, so the page says so instead of sending the player in");
   assert.equal(page.lines.length, 4);
   assert.ok(page.lines.every((line) => line.length <= 140));
   assert.ok(page.lines.every((line) => !/\bAct [IVX]+\b/.test(line)), "Ida's book never names an act");

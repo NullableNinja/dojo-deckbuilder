@@ -119,6 +119,14 @@
   /* The Desk sheet ends at the bar's top edge, but PLAY is raised 12px above it: while the Desk is open the bar
      stacks over the sheet, so PLAY is never clipped or covered by the sheet's edge. */
   :root[data-shows-desk] .shell-bar { z-index: calc(var(--pf-z-desk) + 1); }
+  /* While a phone's on-screen keyboard is up (app/shell/keyboard-open.ts) the bar steps down out of sight and out of the
+     tab order, so the room above the keyboard is the field's. Its space stays reserved, so nothing moves when it comes
+     back. It slides with motion on; with reduced motion it simply goes and returns. */
+  .shell-bar[data-keyboard] { transform: translateY(100%); visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .shell-bar { transition: transform 160ms ease-out, visibility 0s linear 0s; }
+    .shell-bar[data-keyboard] { transition: transform 160ms ease-in, visibility 0s linear 160ms; }
+  }
   .shell-tabs { height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; }
   .shell-tab {
     position: relative; min-width: 44px; height: calc(var(--pf-shell-bar) - 6px); margin: 0 2px 4px;

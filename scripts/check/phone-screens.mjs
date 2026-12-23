@@ -8,7 +8,8 @@
 // Card Library: a card is the action) is checked for its scroll alone. Eight upright sizes (below), light and dark, with
 // a Level 30 save so every screen is open; and Home's lazy folder still loads after the phone is turned.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
-import { present, until } from "./check-waits.mjs";
+import { present, SCREEN_DRAWN_MS, until } from "./check-waits.mjs";
+import { checkScrollKept, checkSearchReturn } from "./phone-screen-returns.mjs";
 
 // Each page to check, with a fixed clock where the screen depends on the day: Today's Daily Bout is a screen on a
 // weekday (Tuesday, Dec 22 2026); on a Saturday its contract is the Night Shift and it is not (for this save, which
@@ -17,13 +18,14 @@ export const SCREEN_PAGES = [
   { hash: "#home" },
   // On its side Boss Blitz keeps its two-column briefing: the screen has no room there.
   { hash: "#cases", sideways: false },
-  { hash: "#collection" },
+  // A one-line head on its side gives these the room to stay fixed screens there (no flow fallback).
+  { hash: "#collection", fitsSideways: true },
   { hash: "#collection/cards" },
   { hash: "#collection/wardrobe" },
   { hash: "#collection/supply" },
   { hash: "#collection/record" },
   { hash: "#collection/unlocks" },
-  { hash: "#ladder" },
+  { hash: "#ladder", fitsSideways: true },
   { hash: "#forge" },
   { hash: "#forge/fighter" },
   { hash: "#forge/improve" },
@@ -47,6 +49,12 @@ export const SCREEN_PAGES = [
   { hash: "#fundamentals/practice" },
   { hash: "#quickstart" },
   { hash: "#rules" },
+  // Personnel Files is one screen on every tab (Files, with its finder and drawer, scrolls in it like the others).
+  { hash: "#personnel/seals" },
+  { hash: "#personnel/archive" },
+  // Search, before a query and with results to scroll.
+  { hash: "#search" },
+  { hash: "#search/merit" },
 ];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
@@ -185,9 +193,8 @@ async function checkPlayRotation(browser, base, failures) {
   await context.close();
 }
 
-/** How long a phone screen may take to draw on a busy CPU, and then its action row; a screen with
- *  none (the Card Library: a card is the action) waits out the shorter limit only. */
-const SCREEN_DRAWN_MS = 10_000;
+/** How long a phone screen's action row may take to draw once the screen has (SCREEN_DRAWN_MS); a screen with none
+ *  (the Card Library: a card is the action) waits out this shorter limit only. */
 const ACTION_DRAWN_MS = 1_500;
 
 /**
@@ -356,38 +363,6 @@ async function checkJobDeepLink(browser, base, failures) {
 }
 
 /**
- * Back to a screen finds its body where it was (app/ui/pf-screen.tsx useScrollMemory): scroll the body, leave for another
- * page, come Back. Some leaves go to a sub-route of the same page (#learn to an examiner's lesson, #rules to a chapter),
- * where the page stays mounted and only a screen keyed per entry starts afresh and restores on the way back. Returns how
- * many it checked.
- */
-const SCROLL_KEPT = [["#learn", "#manual"], ["#learn", "#learn/training-alice"], ["#fundamentals", "#manual"], ["#fundamentals/practice", "#manual"], ["#quickstart", "#manual"], ["#rules", "#manual"], ["#rules", "#rules/2-components-card-types"]];
-
-async function checkScrollKept(browser, base, failures) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
-  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
-  const page = await context.newPage();
-  const bodyScroll = () => page.evaluate(() => document.querySelector(".pf-screen-body")?.scrollTop ?? null);
-  for (const [from, to] of SCROLL_KEPT) {
-    const where = `390x844 ${from} Back from ${to}`;
-    await page.goto("about:blank");
-    await page.goto(base + from);
-    if (!(await until(page, present(page, ".pf-screen-body"), SCREEN_DRAWN_MS))) { failures.push(`${where}: no phone screen`); continue; }
-    await page.waitForTimeout(700);
-    const left = await page.evaluate(() => { const body = document.querySelector(".pf-screen-body"); body.scrollTop = Math.min(300, body.scrollHeight - body.clientHeight); return body.scrollTop; });
-    await page.waitForTimeout(400); // the screen saves its scroll once the body has been still for 150ms
-    if (left < 100) { failures.push(`${where}: the body scrolls only ${left}px, too little to check`); continue; }
-    await page.evaluate((hash) => { window.location.hash = hash; }, to);
-    await page.waitForTimeout(900);
-    await page.goBack();
-    await page.waitForTimeout(1000);
-    const back = await bodyScroll();
-    if (back === null || Math.abs(back - left) > 2) failures.push(`${where}: the body came back at ${back}px, not ${left}px`);
-  }
-  await context.close();
-  return SCROLL_KEPT.length;
-}
-
 /**
  * Today's Jobs tab is a screen too (app/today/today-page.tsx), though it has no address of its own: on a phone held upright
  * (390x844, light and dark), the page stays still and the tab's body scrolls to its end. Returns the views checked.
@@ -575,7 +550,7 @@ export async function checkPhoneScreens(browser, base, failures) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
     const page = await context.newPage();
-    for (const { hash, clock, screen: screenAnyWay = true, sideways = true } of SCREEN_PAGES) {
+    for (const { hash, clock, screen: screenAnyWay = true, sideways = true, fitsSideways = false } of SCREEN_PAGES) {
       const screen = screenAnyWay && (sideways || height > width);
       await page.clock.setFixedTime(clock ? new Date(clock) : new Date());
       // A fresh document for each entry: the same address twice is a hash change, which would keep the last day's page.
@@ -591,6 +566,7 @@ export async function checkPhoneScreens(browser, base, failures) {
       if (!screen) { if (fit) failures.push(`${where}: a phone screen where the page should flow`); continue; }
       if (!fit) { failures.push(`${where}: no phone screen`); continue; }
       checked += 1;
+      if (fitsSideways && width > height && fit.flow) failures.push(`${where}: fell back to the page flow on its side (its one-line head should leave the screen room)`);
       if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
       // Upright and on its side are compared apart: a phone on its side has its own page margins.
       if (!fit.flow) roomBelow.record(`${theme} ${hash}${clock ? ` at ${clock}` : ""} ${width > height ? "on its side" : "upright"}`, `${width}x${height}`, fit.below);
@@ -613,6 +589,7 @@ export async function checkPhoneScreens(browser, base, failures) {
   checked += await checkJobSheet(browser, base, failures);
   checked += await checkJobDeepLink(browser, base, failures);
   checked += await checkScrollKept(browser, base, failures);
+  checked += await checkSearchReturn(browser, base, failures);
   return checked + await checkTurnBeforeLoad(browser, base, save, failures);
 }
 

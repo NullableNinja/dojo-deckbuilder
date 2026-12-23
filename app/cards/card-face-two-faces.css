@@ -55,7 +55,8 @@
 .tf-label, .tf-zone { max-width: 100%; font-family: var(--pf-label); font-size: var(--label); font-weight: 700; letter-spacing: .04em; line-height: 1.05; text-align: center; text-transform: uppercase; overflow-wrap: anywhere; }
 .tf-word { margin-top: auto; font-family: var(--pf-label); font-size: var(--word); font-weight: 700; letter-spacing: .12em; line-height: 1; text-transform: uppercase; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); }
 
-.tf-main { position: relative; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 0; padding: var(--pad); }
+/* The foot keeps a host's foot room (--face-foot-room, app/cards/card-face.css) free of words. */
+.tf-main { position: relative; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 0; padding: var(--pad) var(--pad) calc(var(--pad) + var(--face-foot-room, 0px)); }
 .tf-kind { display: none; margin: 0 0 2px; color: var(--pf-ink-soft); font-family: var(--pf-label); font-size: var(--label); font-weight: 700; letter-spacing: .1em; line-height: 1.1; text-transform: uppercase; }
 .tf-name { margin: 0; font-family: var(--pf-label); font-size: var(--name); font-weight: 700; line-height: 1.04; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; hyphens: manual; }
 .tf-art { position: relative; flex: 1 1 0; min-height: 24px; overflow: hidden; background: color-mix(in srgb, var(--pf-surface-raised) 70%, transparent); border: 1px solid color-mix(in srgb, var(--ty) 40%, var(--pf-line)); border-radius: 2px; }
