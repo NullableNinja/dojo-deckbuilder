@@ -71,9 +71,8 @@ function keepScore(env, state, action) {
 function cardEffectScore(env, effect) {
   const worth = env?.catalog?.worth?.[effect.cardId];
   if (worth === undefined) return 0;
-  // The worth only orders cards among themselves (hundredths), so a card never outranks a heal or a Desk Item it did not before.
-  if (effect.kind === "card.remove") return Math.max(0, 20 - worth) / 100;
-  if (effect.kind === "card.add" || effect.kind === "card.copy") return worth > 0 ? worth / 100 : -2;
+  if (effect.kind === "card.remove") return 1 + Math.max(0, 9 - worth) / 3;
+  if (effect.kind === "card.add" || effect.kind === "card.copy") return worth > 0 ? worth / 3 : -2;
   return 0;
 }
 
