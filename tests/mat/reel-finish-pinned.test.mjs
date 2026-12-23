@@ -14,10 +14,85 @@ test("the pop-up reel's controls (not an inline reel's) are its pinned footer, o
   assert.match(css, /\.bout-reel \{[^}]*max-height: calc\(100dvh - 24px\); padding: 0; overflow: auto;/, "the dialog is the box that scrolls, so its footer pins to it");
 });
 
-test("the shell check measures the finish row at the six house sizes and 1180x820", () => {
-  assert.deepEqual(REEL_FINISH_SIZES.map((size) => size.name), ["360x800", "390x844", "412x915", "844x390", "820x1180", "1180x820", "1440x900"]);
+// Mobile-2 (Dec 23): on a short phone the status strip sat under the pinned controls. On an upright phone or a short
+// screen nothing is pinned: the heading, both fighters, the strip, the caption and the controls fit at once, the stage
+// taking what the rest leaves, and the browser check fails if any covers another, at any beat, playing or in Step mode.
+test("an upright phone or short screen fits the heading, both fighters, the status strip, the caption and the controls at once", () => {
+  const css = read("app/mat/bout-reel-dialog.css");
+  const upright = "(orientation: portrait) and (max-height: 720px), (orientation: portrait) and (max-width: 600px)";
+  const short = css.slice(css.indexOf(`@media ${upright}, (orientation: landscape) and (max-height: 420px) {`));
+  assert.ok(css.includes(`@media ${upright} {`), "the upright one-column layout has the same reach");
+  assert.ok(read("app/mat/bout-reel-dialog.tsx").includes(`const SHORT_UPRIGHT = "${upright}";`), "and so does the hook that sizes its stage");
+  assert.match(short, /\.bout-reel:not\(\.bout-reel--inline\) \.bout-reel__controls \{ position: static;/, "nothing is pinned");
+  assert.match(short, /\.reel-status \{ display: flex; flex-wrap: wrap;/, "the strip's facts flow in a row");
+  assert.match(short, /\.reel-status > div \{ display: flex; flex: 0 1 auto; align-items: baseline;/, "each label beside its value");
+  assert.match(short, /\.bout-reel\[open\] :is\(\.bout-reel__stage, \.reel-standee\) \{ grid-template-rows: minmax\(0, 1fr\); \}\n  \.bout-reel\[open\] \.reel-standee img \{ height: 100%; max-height: 100%; \}/, "each standee fills its stage and never more");
+  assert.match(short, /\.bout-reel\[open\] > \.bout-reel__stage \{ height: var\(--reel-stage-room, auto\); min-height: 0; \}/, "the stage takes the room the rest leave");
+  assert.match(short, /\.bout-reel\[open\] > \.bout-reel__stage \{ grid-area: stage; position: relative;/, "sideways, the stage keeps its floor and stamps inside it");
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ""), /\.reel-status dt \{[^}]*font-size: (?:[0-9]|1[01])px/, "no strip label under 12px is added here");
+  const check = read("scripts/check/reel-finish-check.mjs");
+  assert.match(check, /function watchedParts\(\)/);
+  assert.match(check, /covers the \$\{parts\[first\]\[0\]\}/, "the check fails on any overlap between the parts");
+  assert.match(check, /is drawn over by/, "and on paint that spills over a part");
+  assert.match(check, /spills out of the stage/, "each fighter stands inside its stage");
+  assert.match(check, /in Step mode at beat \$\{beats \+ 1\}/, "measured at every beat in Step mode as well as playing");
+  assert.match(check, /the page scrolls \$\{playing\.pageScroll\}px behind the reel/);
+  assert.match(check, /\["heading", [^\]]+\], \["HP plate 1", plates\[0\]\], \["HP plate 2", plates\[1\]\], \["fighter 1", fighters\[0\]\], \["fighter 2", fighters\[1\]\],\n    \["status strip", [^\]]+\], \["caption", [^\]]+\], \["controls", [^\]]+\]\]/, "all eight parts are expected by name");
+  assert.match(check, /the \$\{name\} is missing or has no box/, "a missing part fails the size, never passes as clear");
+  assert.match(check, /image\.complete && image\.naturalHeight > 0/, "the fighters are measured once their images are decoded");
+  assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.short).map((size) => size.name), ["320x568", "360x640", "844x390"], "page scroll is 0 at the three short sizes");
+});
+
+// The UX desk (Dec 23): sideways, the finish-it offer grew the column beside the stage and the stage with it, so the
+// fighters and the strip went below the fold. The stage keeps the reel's height less the strip; the controls scroll.
+test("sideways, the finish-it offer leaves the stage its height and the controls scroll to reach it", () => {
+  const css = read("app/mat/bout-reel-dialog.css");
+  const rows = css.indexOf(".bout-reel[open] { grid-template-rows: repeat(4, auto) max-content;");
+  assert.ok(rows > 0, "sideways, the strip's row is sized by its content: a scroll box an auto row could squeeze to nothing");
+  const sideways = css.slice(css.lastIndexOf("@media (orientation: landscape) and (max-height: 420px) {", rows));
+  assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__stage \{ grid-area: stage; position: relative; height: var\(--reel-stage-room, auto\);[^}]*align-self: start; \}/);
+  assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__controls \{ grid-area: controls;[^}]*max-height: var\(--reel-controls-room, none\);[^}]*overflow-y: auto;/);
+  const hook = read("app/mat/bout-reel-dialog.tsx");
+  assert.match(hook, /const room = Math\.max\(0, reel\.clientHeight - strip\.offsetHeight\);/, "the stage's height comes from the reel, not the column beside it");
+  const check = read("scripts/check/reel-finish-check.mjs");
+  assert.ok(REEL_FINISH_SIZES.find((size) => size.name === "844x390").offer, "the offer is stepped to at 844x390");
+  assert.match(check, /the stage went from \$\{before\}px to \$\{after\}px/);
+  assert.match(check, /cannot be scrolled into view/);
+  assert.match(check, /is \$\{Math\.round\(box\.height\)\}px tall, under 44px/);
+  assert.match(check, /the reel ended without the finish-it offer/, "a run that never reaches the offer fails, never passes as clear");
+  assert.match(check, /is not in view without scrolling/, "the offer is on screen as it fires");
+  assert.match(check, /before Take over/, "the browser check reads the tab order while the offer is up");
+  assert.match(check, /no finish-it offer within \$\{MAX_BEATS\} beats/);
+  assert.match(check, /the reel was still going after \$\{MAX_BEATS\} beats in Step mode/, "a run that never ends fails, never passes as clear");
+  assert.match(hook, /\{offer \? \[choice, playback\] : \[playback, choice\]\}/, "the offer and its choice come first in the DOM, so Tab reaches them in the order they are seen");
+  assert.doesNotMatch(css, /\.bout-reel__nudge[^{]*\{[^}]*order:/, "no CSS order: what is seen first is what Tab reaches first");
+  assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__controls\.has-more-after \{ mask-image: linear-gradient\(to bottom,/, "a fade marks more below");
+  // Politely and without moving focus: with the round-end line while the reel plays, on its own in Step (reel-offer-spoken.test.mjs).
+  assert.match(hook, /<p className="sr-only" aria-live="polite">\{speeds && rate === 0 \? offer \|\| "" : ""\}<\/p>/, "the offer is announced politely, focus stays put");
+});
+
+// The shortest phones (the lead, Dec 23): the strip is one line that scrolls on its own, the facts that matter most
+// first, a fade on the side with more, a tab stop while there is more, and every fact still read out.
+test("on the shortest phones, upright or held sideways, the strip is one sideways line, most important facts first", () => {
+  const css = read("app/mat/bout-reel-dialog.css");
+  // Sideways too: a second line of facts would take the room the controls beside the stage need (Step's two rows).
+  const head = "@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {\n  .reel-status { flex-wrap: nowrap";
+  assert.ok(css.includes(head), "one block for the shortest upright phones and a phone held sideways");
+  const shortest = css.slice(css.indexOf(head), css.indexOf("\n}\n", css.indexOf(head)));
+  assert.match(shortest, /\.reel-status \{ flex-wrap: nowrap;[^}]*overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x;/, "the strip scrolls, never the page");
+  for (const [fact, order] of [["momentum", 1], ["belt", 2], ["hand", 3], ["location", 4]]) assert.ok(shortest.includes(`.reel-status > [data-fact="${fact}"] { order: ${order}; }`), `${fact} comes at ${order}`);
+  assert.match(shortest, /\.reel-status\.has-more-after \{ mask-image:/);
+  assert.match(shortest, /\.reel-status\.has-more-before \{ mask-image:/);
+  assert.match(shortest, /\.reel-status:focus-visible \{ outline: 3px solid var\(--pf-focus-on-stage\);/);
+  const strip = read("app/mat/bout-reel-dialog.tsx");
+  assert.match(strip, /role="group" aria-label="Bout status" tabIndex=\{edges\.start \|\| edges\.end \? 0 : undefined\}/, "a keyboard reaches it while there is more to scroll");
+  assert.match(strip, /\["round", "Round",[\s\S]*\["hp", "HP",[\s\S]*\["belt", "Belt",[\s\S]*\["momentum", "Momentum",[\s\S]*\["location", "Location",[\s\S]*\["hand", /, "every fact stays in the strip, in reading order");
+});
+
+test("the shell check measures the finish row at the six house sizes, 1180x820 and the two shortest phones", () => {
+  assert.deepEqual(REEL_FINISH_SIZES.map((size) => size.name), ["320x568", "360x640", "360x800", "390x844", "412x915", "844x390", "820x1180", "1180x820", "1440x900"]);
   const shell = read("scripts/check/shell-check.mjs");
-  assert.match(shell, /reelFinishes = \(await timed\("reel finish", \(\) => checkReelFinish\(browser, server\.base, failures\)\)\)\.length;/);
+  assert.match(shell, /reelFinishes = \(await timed\("reel finish", \(\) => checkReelFinish\(browser, server\.base, failures\)\)\)\.filter\(\(row\) => !\("offerBeat" in row\)\)\.length;/);
   const check = read("scripts/check/reel-finish-check.mjs");
   for (const theme of ['"light"', '"dark"']) assert.ok(check.includes(theme), `both themes: ${theme}`);
   assert.match(check, /focus landed on/, "the focused button must be in view too");

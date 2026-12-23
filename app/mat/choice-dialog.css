@@ -13,19 +13,19 @@
   .qd-choice__head { display: flex; align-items: center; gap: 14px; padding-top: 16px; }
   .qd-choice__source { flex: none; width: 64px; height: 64px; overflow: hidden; border: 2px solid var(--pf-ink); border-radius: var(--pf-radius-small); background: var(--pf-surface-dim); transform: rotate(-3deg); }
   .qd-choice__source img { width: 100%; height: 100%; object-fit: cover; }
-  .qd-choice__eyebrow { display: block; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 9px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+  .qd-choice__eyebrow { display: block; color: var(--pf-muted); font-family: var(--pf-mono); font-size: var(--pf-text-floor); font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
   .qd-choice__head h2 { margin: 2px 0 4px; font-family: var(--pf-display); font-size: clamp(24px, 3.4vw, 34px); line-height: 1; text-transform: uppercase; }
   .qd-choice__head p { margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.5; }
 
-  .qd-choice kbd { position: absolute; top: 6px; right: 6px; min-width: 18px; padding: 0 4px; border: 1px solid var(--pf-line-strong); border-radius: 3px; background: var(--pf-surface); color: var(--pf-muted); font-family: var(--pf-mono); font-size: 9px; font-weight: 800; line-height: 16px; text-align: center; }
+  .qd-choice kbd { position: absolute; top: 6px; right: 6px; min-width: 20px; padding: 0 4px; border: 1px solid var(--pf-line-strong); border-radius: 3px; background: var(--pf-surface); color: var(--pf-muted); font-family: var(--pf-mono); font-size: var(--pf-text-floor); font-weight: 800; line-height: 18px; text-align: center; }
 
   /* Zones: three big targets */
   .qd-choice__zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
   .qd-choice__zones button { position: relative; display: grid; justify-items: center; gap: 4px; min-height: 132px; padding: 14px 10px; border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); color: var(--pf-ink); cursor: pointer; }
   .qd-choice__zones b { display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid var(--pf-ink); border-radius: 50%; font-family: var(--pf-display); font-size: 26px; }
   .qd-choice__zones span { font-size: 15px; font-weight: 900; }
-  .qd-choice__zones small { color: var(--pf-ink-soft); font-size: 11px; }
-  .qd-choice__zones em { padding: 1px 8px; border-radius: 999px; background: var(--pf-action); color: var(--pf-canvas); font-size: 9px; font-style: normal; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+  .qd-choice__zones small { color: var(--pf-ink-soft); font-size: var(--pf-text-floor); }
+  .qd-choice__zones em { padding: 1px 6px; max-width: 100%; border-radius: 8px; background: var(--pf-action); color: var(--pf-canvas); font-size: var(--pf-text-floor); font-style: normal; font-weight: 900; letter-spacing: .04em; line-height: 1.25; text-align: center; text-transform: uppercase; }
   .qd-choice__zones button.is-best { border-color: var(--pf-action); box-shadow: 4px 4px 0 var(--pf-action); }
   .qd-choice__zones button.is-best b { border-color: var(--pf-action); background: var(--pf-action); color: var(--pf-canvas); }
 
@@ -37,9 +37,9 @@
   .qd-choice__art { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: var(--pf-surface-dim); }
   .qd-choice__art > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .qd-choice__text { display: grid; gap: 2px; padding-right: 18px; }
-  .qd-choice__kind { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 8px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+  .qd-choice__kind { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: var(--pf-text-floor); font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
   .qd-choice__text b { font-size: 13px; line-height: 1.25; }
-  .qd-choice__text small { display: -webkit-box; overflow: hidden; color: var(--pf-ink-soft); font-size: 10px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  .qd-choice__text small { display: -webkit-box; overflow: hidden; color: var(--pf-ink-soft); font-size: var(--pf-text-floor); line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 
   /* Glyph tiles (W2-16): the amount big, what it does underneath. Gains in ink, costs in stamp red. */
   .qd-choice__options button.is-glyph { justify-items: center; align-content: center; gap: 4px; min-height: 96px; padding: 12px 10px; text-align: center; }
@@ -56,7 +56,7 @@
   .qd-choice__secondary kbd { top: 50%; transform: translateY(-50%); }
   /* "Let Auto play": the sheet covers the AUTO button, so it offers Auto itself, first in the quiet row. */
   .qd-choice__secondary .qd-choice__auto { display: grid; justify-items: start; align-content: center; order: -1; margin-right: auto; padding: 4px 16px; text-align: left; }
-  .qd-choice__auto small { color: var(--pf-ink-soft); font-size: 11px; font-weight: 600; }
+  .qd-choice__auto small { color: var(--pf-ink-soft); font-size: var(--pf-text-floor); font-weight: 600; }
 
   @media (max-width: 560px) {
     .playtest-shell .qd-choice, .qd-choice { place-items: end stretch; padding: 0; }
@@ -74,11 +74,11 @@
   @keyframes qd-choice-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 
 /* The fighter panel's Loadout button (opens app/play/loadout-panel.tsx). In the mat, so unlayered like the mat's own rules. */
-.playtest-shell--live .fighter-loadout { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 6px; padding: 4px 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); color: var(--pf-ink); text-align: left; cursor: pointer; }
+.playtest-shell--live .fighter-loadout { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; width: 100%; min-height: 44px; margin-top: 6px; padding: 4px 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); color: var(--pf-ink); text-align: left; cursor: pointer; }
 .playtest-shell--live .fighter-loadout:hover { border-color: var(--pf-ink); }
 .playtest-shell--live .fighter-loadout:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .playtest-shell--live .fighter-loadout__label { font-family: var(--pf-display); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
 .playtest-shell--live .fighter-loadout__gear { display: flex; gap: 3px; }
-.playtest-shell--live .fighter-loadout__gear i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 3px; background: var(--pf-ink); color: var(--pf-canvas); font-family: var(--pf-mono); font-size: 9px; font-style: normal; font-weight: 900; }
+.playtest-shell--live .fighter-loadout__gear i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 3px; background: var(--pf-ink); color: var(--pf-canvas); font-family: var(--pf-mono); font-size: var(--pf-text-floor); font-style: normal; font-weight: 900; }
 .playtest-shell--live .fighter-loadout__gear i.is-exhausted { background: var(--pf-surface-dim); color: var(--pf-muted); outline: 1px dashed var(--pf-line-strong); }
-.playtest-shell--live .fighter-loadout small { margin-left: auto; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.playtest-shell--live .fighter-loadout small { margin-left: auto; white-space: nowrap; color: var(--pf-muted); font-family: var(--pf-mono); font-size: var(--pf-text-floor); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
