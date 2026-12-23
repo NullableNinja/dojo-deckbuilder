@@ -28,6 +28,7 @@ export const SCREEN_PAGES = [
   { hash: "#play/friend" },
   { hash: "#today/daily", clock: "2026-12-22T10:00:00" },
   { hash: "#cards" },
+  { hash: "#today/review" },
   { hash: "#today/jobs" },
   { hash: "#settings/play" },
   { hash: "#manual" },
