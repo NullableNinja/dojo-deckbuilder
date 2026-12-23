@@ -3,11 +3,12 @@
 // app/platform/whats-new-seen.ts. Only the sheet loads this module, so the entries never reach the shell.
 import file from "../../content/whats-new.json" with { type: "json" };
 
-export type WhatsNewEntry = { date: string; title: string; body: string; tryIt?: string };
+/** `prs`: the merged pull requests the entry describes, so a reader can check it says only what is live. */
+export type WhatsNewEntry = { date: string; title: string; body: string; tryIt?: string; prs: number[] };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ROUTE_HASH = /^#[a-z0-9][a-z0-9/-]*$/;
-const FIELDS = new Set(["date", "title", "body", "tryIt"]);
+const FIELDS = new Set(["date", "title", "body", "tryIt", "prs"]);
 
 /** How many sentences a body holds: each ends in . ! or ? followed by a space or the end. */
 export const sentenceCount = (text: string) => text.trim().split(/(?<=[.!?])\s+/).filter(Boolean).length;
@@ -22,6 +23,8 @@ function entryProblems(entry: unknown, index: number): string[] {
   if (typeof record.title !== "string" || !record.title.trim()) problems.push(`${at} needs a title`);
   if (typeof record.body !== "string" || !record.body.trim()) problems.push(`${at} needs a body`);
   else if (sentenceCount(record.body) > 3) problems.push(`${at}'s body is more than 3 sentences`);
+  const prs = record.prs;
+  if (!Array.isArray(prs) || !prs.length || !prs.every((number) => Number.isInteger(number) && number > 0) || new Set(prs).size !== prs.length) problems.push(`${at} needs prs: the merged pull request numbers it describes`);
   if (record.tryIt !== undefined && (typeof record.tryIt !== "string" || !ROUTE_HASH.test(record.tryIt))) problems.push(`${at}'s tryIt must be a route hash like #cards`);
   return problems;
 }

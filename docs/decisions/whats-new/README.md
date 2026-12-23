@@ -16,6 +16,7 @@ The owner wants to see each day's changes inside the game. This note records how
 | WN-8 | The sheet is the shared `FileSheet`: Paper surface, a bottom sheet on a phone and a centred dialog from 861px, a 44px ✕ and **Got it**, Escape, the Tab trap, and focus returned to the row. Phone Back closes it too. It is drawn *beside* the card's `<dialog>` in React's tree, not inside it. The card stays open underneath, and when the sheet closes, focus goes back to the row. | React sends a portal's events up the component tree. If the sheet were drawn inside the card, the card's Tab trap and its `cancel`/`close` handlers would catch the sheet's events. Escape would then close the card as well. |
 | WN-9 | Entries are grouped under their day ("Tuesday, December 22", in the reader's locale, read at noon UTC so no time zone moves the date). Each entry is an index slip: an ink edge, an offset paper shadow, and an ember **Try it** link at 44px. Every colour is a token, so light and dark use the same rules. No green. | This is the Paper-Fu language, and light and dark are equal. |
 | WN-10 | **Try it** goes to its page and closes the sheet and the card. Focus then goes to the badge, which is how the card already closes. | It works the same way as the card's Reward history link. |
+| WN-11 | **Only what's live, in a player's words** (the UX desk, Dec 23). An entry describes only what is on main now. Each entry lists the merged pull requests it describes in `prs`, and the validator requires that list. `npm run whats-new:check` asks GitHub (through `gh`) that every listed pull request is merged. It is online, so it runs by hand when the file changes, not in the offline test tier. Entries use the words a player uses ("no fighter shown twice", "Auto can now win most Routine jobs"), not engine or review terms. | The first draft listed the Daily Bout as one screen. #429 merged, but the Daily still scrolls on main; the one-screen Daily is #512, still open. A merged title is not always what a player sees. |
 
 ## The first entries (2026-12-22)
 
@@ -31,7 +32,7 @@ The seed is the day's **merged** pull requests, said the way a player sees them.
 - The K.O. moment (#500, #411).
 - The reel's payoff beat (#485).
 - Story on Auto takes the gameplay stops (#496, #502).
-- Phone screens: Story case picker (#499), Card Library (#492), Collection Series (#474), Daily Bout (#429), Ladder sign-up (#443).
+- Phone screens: Story case picker (#499), Card Library (#492), Collection Series (#474), Ladder sign-up (#443).
 - Home as one screen (#446).
 
-Not listed, because they were still open when this was written: Settings (#511), the Wardrobe (#513) and the Personnel Files (#481) as phone screens. Add an entry for each one when it merges.
+Not listed, because they were still open when this was written: Settings (#511), the Wardrobe (#513), the Personnel Files (#481), and the Daily Bout (#512) as phone screens. Add an entry for each one when it merges.

@@ -1,5 +1,6 @@
 // What's new (docs/decisions/whats-new/README.md): content/whats-new.json validates (entries newest first, 1 to 3
-// plain sentences each, a tryIt that is a real route), and the Field Agent card's dot clears once the sheet is opened,
+// plain sentences each, the merged pull requests each describes, a tryIt that is a real route; that the pull requests
+// are merged is `npm run whats-new:check`, online), and the Field Agent card's dot clears once the sheet is opened,
 // per save (on the badge and the row together), coming back only when a newer entry is filed.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -27,13 +28,14 @@ test("every Try it opens a real page, never the fallback", () => {
 });
 
 test("the validator names what is wrong", () => {
-  const good = { date: "2026-12-22", title: "A change", body: "One sentence." };
+  const good = { date: "2026-12-22", title: "A change", body: "One sentence.", prs: [1] };
   assert.deepEqual(whatsNewProblems({ entries: [good] }), []);
   assert.deepEqual(whatsNewProblems({ entries: [] }), ["the file needs a non-empty entries list"]);
   assert.match(whatsNewProblems({ entries: [{ ...good, date: "Dec 22" }] }).join(), /YYYY-MM-DD/);
   assert.match(whatsNewProblems({ entries: [{ ...good, body: "One. Two. Three. Four." }] }).join(), /more than 3 sentences/);
   assert.match(whatsNewProblems({ entries: [{ ...good, tryIt: "https://example.com" }] }).join(), /route hash/);
   assert.match(whatsNewProblems({ entries: [{ ...good, extra: 1 }] }).join(), /unknown field "extra"/);
+  for (const prs of [undefined, [], [0], [1, 1], ["12"]]) assert.match(whatsNewProblems({ entries: [{ ...good, prs }] }).join(), /needs prs/, `prs ${JSON.stringify(prs)}`);
   assert.match(whatsNewProblems({ entries: [good, { ...good, date: "2026-12-23" }] }).join(), /newest first/);
 });
 
