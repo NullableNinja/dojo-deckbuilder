@@ -64,7 +64,7 @@ const args = process.argv.slice(2);
 const flag = (name) => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : null; };
 
 /**
- * Which half runs. CI runs the two on separate runners (.github/workflows/deploy-pages.yml, shell-check-part), split
+ * Which half runs. CI runs the two on separate runners (.github/workflows/ci.yml, shell-check-part), split
  * by measured time: "mat" is the phone mat's standing card and idle hand, "pages" everything else. No --part runs both.
  */
 const PART = flag("--part") ?? "all";

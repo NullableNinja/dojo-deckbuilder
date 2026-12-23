@@ -105,7 +105,10 @@
       "tier": "routine",
       "client": "DDB-CHR-CORE-014",
       "opponent": "DDB-CHR-CORE-041",
-      "brief": "I knitted Wynn a scarf for the cold snap and she says it ruins her silhouette. I'm not taking it back. Make her wear it, dear, and don't let her spin out of it."
+      "brief": "I knitted Wynn a scarf for the cold snap and she says it ruins her silhouette. I'm not taking it back. Make her wear it, dear, and don't let her spin out of it.",
+      "twist": {
+        "opponentHp": 16
+      }
     },
     {
       "id": "job-07",
@@ -196,7 +199,7 @@
       "opponent": "DDB-CHR-CORE-005",
       "brief": "Coach Karen has scheduled a 6 a.m. punctuality seminar and made me the example. I'd like to skip it by winning. Arrive early. I'll lend you the head start.",
       "twist": {
-        "opponentHp": 20,
+        "opponentHp": 18,
         "yourFocus": 2
       }
     },
@@ -233,7 +236,7 @@
       "opponent": "DDB-CHR-CORE-040",
       "brief": "Wavey Davey wobbles out of every strike. I suspect a balance issue. I would like a second opinion, delivered at speed.",
       "twist": {
-        "opponentHp": 18
+        "opponentHp": 12
       }
     },
     {
@@ -280,7 +283,7 @@
       "opponent": "DDB-CHR-CORE-007",
       "brief": "[hopeful wobbling] [points at the Crash Test Dummy] [mimes a very big punch] [the sound of a handshake]",
       "twist": {
-        "opponentHp": 12
+        "opponentHp": 10
       }
     },
     {
@@ -291,7 +294,7 @@
       "opponent": "DDB-CHR-CORE-017",
       "brief": "Joe has locked the breakroom bins with a padlock and a lecture. The bins hold my retirement fund (half a sandwich). Honourable work only: nothing is garbage until the bout says so.",
       "twist": {
-        "opponentHp": 18
+        "opponentHp": 16
       }
     },
     {
@@ -302,7 +305,7 @@
       "opponent": "DDB-CHR-CORE-039",
       "brief": "Val booked the mirrored room for hazard drills during my rehearsal slot. The mirrors are for me. The hazards are for her. Win me the room.",
       "twist": {
-        "opponentHp": 16
+        "opponentHp": 10
       }
     },
     {
@@ -311,7 +314,10 @@
       "tier": "standard",
       "client": "DDB-CHR-CORE-041",
       "opponent": "DDB-CHR-CORE-027",
-      "brief": "The kite festival is tomorrow and Paper Crane insists the kite category is for paper only. I would like to enter. I am, technically, wind. Make the case."
+      "brief": "The kite festival is tomorrow and Paper Crane insists the kite category is for paper only. I would like to enter. I am, technically, wind. Make the case.",
+      "twist": {
+        "opponentHp": 24
+      }
     },
     {
       "id": "job-25",
@@ -367,7 +373,7 @@
       "opponent": "DDB-CHR-CORE-022",
       "brief": "Margo folded the curriculum into a swan to improve its flow. It is now a very elegant swan and a useless curriculum. Unfold the situation.",
       "twist": {
-        "opponentHp": 20
+        "opponentHp": 14
       }
     },
     {
@@ -378,7 +384,7 @@
       "opponent": "DDB-CHR-CORE-004",
       "brief": "The archive's oldest scroll was rewritten overnight, in fresh ink, by someone who is not alive. I want the original back and the ghost on a late fee. Fair warning: you've been haunted all week.",
       "twist": {
-        "opponentHp": 14,
+        "opponentHp": 10,
         "opponentEquipment": [
           "DDB-DEQ-CORE-046"
         ],
@@ -427,7 +433,7 @@
       "opponent": "DDB-CHR-CORE-021",
       "brief": "Lin says I returned a book through the wrong gate and owe a fee. I used the side gate. There are three gates! Win and the fee is waived. Lose and I'm reading in detention.",
       "twist": {
-        "opponentHp": 22
+        "opponentHp": 12
       }
     },
     {
@@ -471,10 +477,8 @@
       "opponent": "DDB-CHR-CORE-037",
       "brief": "Three squirrels in one gi have taken the snack table and declared it sovereign territory. They have a constitution. Negotiations failed at the acorn clause.",
       "twist": {
-        "opponentHp": 30,
-        "opponentEquipment": [
-          "DDB-DEQ-CORE-027"
-        ]
+        "opponentHp": 26,
+        "opponentEquipment": ["DDB-DEQ-CORE-027"]
       }
     },
     {
@@ -562,7 +566,10 @@
       "tier": "routine",
       "client": "DDB-CHR-CORE-002",
       "opponent": "DDB-CHR-CORE-032",
-      "brief": "Sir Kixalot has challenged my landings to a duel of honour. I accept, but I'm busy being upside down until Thursday. Represent the Baron. Stick the landing."
+      "brief": "Sir Kixalot has challenged my landings to a duel of honour. I accept, but I'm busy being upside down until Thursday. Represent the Baron. Stick the landing.",
+      "twist": {
+        "opponentHp": 18
+      }
     },
     {
       "id": "job-47",
@@ -572,7 +579,7 @@
       "opponent": "DDB-CHR-CORE-013",
       "brief": "Glitter. In eyes. In gi. In soul. Help. Fast.",
       "twist": {
-        "opponentHp": 28,
+        "opponentHp": 26,
         "yourHp": 21
       }
     },
@@ -647,7 +654,10 @@
       "client": "DDB-CHR-CORE-017",
       "opponent": "DDB-CHR-CORE-009",
       "brief": "Management raised the targets again. Dan says targets are a state of mind. Prove him wrong one quarter at a time, and pick up a Perk at every review.",
-      "bonus": null
+      "bonus": null,
+      "twist": {
+        "opponentHp": 24
+      }
     },
     {
       "id": "job-54",
@@ -657,7 +667,10 @@
       "client": "DDB-CHR-CORE-023",
       "opponent": "DDB-CHR-CORE-004",
       "brief": "The auditor arrives at dawn and counts everything twice. Meet your numbers every quarter while the opposition contests each line. A master files on time.",
-      "bonus": null
+      "bonus": null,
+      "twist": {
+        "opponentHp": 22
+      }
     }
   ]
 }
