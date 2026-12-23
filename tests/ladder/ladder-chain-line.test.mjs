@@ -38,7 +38,7 @@ test("one total on screen at a time; the line's 44px come from the pane, not the
     assert.match(block, /\.is-chain-split \.field-run-status__tally \{ display: revert; \}/);
   }
   assert.match(css, /^\.chain-split__tape \{ grid-column: 1 \/ -1;/m, "the tape keeps its whole row, so the three controls share the next");
-  assert.match(css, /--chain-pane-h: clamp\(244px, calc\(100dvh - 562px\), 408px\)/, "phones: the line off all three terms");
+  assert.match(css, /--chain-pane-h: clamp\(244px, calc\(100dvh - 517px\), 408px\)/, "phones: the line off all three terms (562px, less the 45px the one-line run header gives back)");
   assert.match(css, /--chain-pane-h: clamp\(368px, calc\(100dvh - 392px\), 548px\)/, "desktop: the line off all three terms");
   for (const rule of css.match(/\.chain-split__(?:line|total|orders|edit|log-orders|log-panel)[^{]*\{[^}]*\}/g)) assert.doesNotMatch(rule, /#[0-9a-f]{3,6}\b|rgb\(|green/i, rule);
 });
@@ -50,20 +50,26 @@ const clampOf = (css, offset) => { const [, floor, cap] = css.match(new RegExp(`
 test("the bar never sits lower than before the line, whichever term of the pane's clamp holds (lead's review)", () => {
   const css = noComments(read("app/ladder/ladder-chain-split.css"));
   const LINE = 52; // the line's 44px and the bar's 8px gap
+  // The one-line run header (tests/ladder/ladder-chain-run-header.test.mjs) gives back 45-52px above the pane on a
+  // portrait phone or tablet (measured: 45 at 360, 47 at 390, 48 at 412, 52 at 820); the pane takes the smallest of them.
+  const HEADER_BACK = 45;
   // Before the line: phones clamp(296px, 100dvh - 510px, 460px), desktop clamp(420px, 100dvh - 340px, 600px).
   const sizes = [
-    { size: "360x800", height: 800, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 562) },
-    { size: "390x844", height: 844, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 562) },
-    { size: "412x915", height: 915, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 562) },
-    { size: "768x1024", height: 1024, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 562) },
-    { size: "820x1180", height: 1180, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 562) },
-    { size: "1024x768", height: 768, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392) },
-    { size: "1280x800", height: 800, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392) },
-    { size: "1366x768", height: 768, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392) },
-    { size: "1440x900", height: 900, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392) },
+    { size: "360x800", height: 800, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 517), header: HEADER_BACK },
+    { size: "390x844", height: 844, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 517), header: HEADER_BACK },
+    { size: "412x915", height: 915, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 517), header: HEADER_BACK },
+    { size: "768x1024", height: 1024, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 517), header: HEADER_BACK },
+    { size: "820x1180", height: 1180, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 517), header: HEADER_BACK },
+    { size: "1024x768", height: 768, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392), header: 0 },
+    { size: "1280x800", height: 800, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392), header: 0 },
+    { size: "1366x768", height: 768, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392), header: 0 },
+    { size: "1440x900", height: 900, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392), header: 0 },
   ];
-  for (const { size, height, before, now } of sizes) {
-    assert.equal(pane(now, height) + LINE, pane(before, height), `${size}: the pane gives up exactly the line, so the bar ends where it did`);
+  for (const { size, height, before, now, header } of sizes) {
+    // Where the bar ends, against where it ended before the line: never lower.
+    const moved = pane(now, height) + LINE - header - pane(before, height);
+    assert.ok(moved <= 0, `${size}: the bar ends ${moved}px lower than before the line`);
+    if (!header) assert.equal(moved, 0, `${size}: the pane gives up exactly the line, so the bar ends where it did`);
   }
 });
 
