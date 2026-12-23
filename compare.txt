@@ -1,0 +1,13 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/fb shots/fa
+
+✗ play-new-tablet-dark.png: 53 of 3870400 pixels differ, in 120x67 at 334,381
+✗ play-new-tablet-landscape-dark.png: 1009942 of 3870400 pixels differ, in 2312x1308 at 24,296
+✗ play-new-tablet-landscape-light.png: 1071948 of 3870400 pixels differ, in 2312x1308 at 24,296
+✗ play-new-tablet-light.png: 2426 of 3870400 pixels differ, in 388x67 at 334,381
+✗ play-veteran-tablet-dark.png: 54 of 3870400 pixels differ, in 120x67 at 334,453
+✗ play-veteran-tablet-landscape-dark.png: 961785 of 3870400 pixels differ, in 2312x1234 at 24,370
+✗ play-veteran-tablet-landscape-light.png: 1018081 of 3870400 pixels differ, in 2312x1234 at 24,370
+✗ play-veteran-tablet-light.png: 48 of 3870400 pixels differ, in 120x67 at 334,453
+20 identical, 8 different; diff images in /home/user/dojo-deckbuilder/shots/fa-diff
