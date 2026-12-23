@@ -10,7 +10,7 @@
 // canvas collar a dock paints around itself lands on the dock, never on the control the collar hides; a dock that draws
 // its own bar (a border, or no collar) shows that bar, not the canvas backing.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
-import { present, until } from "./check-waits.mjs";
+import { present, routeDrawn, until } from "./check-waits.mjs";
 import { seededReplayCode } from "../lib/replay-fixture.mjs";
 
 // Pages that pin a dock at some size, re-measured after the phone screens (#590): Duel, Fundamentals, Daily and Collection
@@ -114,6 +114,7 @@ function tapIfShown(page, selector) {
 async function checkPage(page, base, [hash, route], where, result, failures) {
   await page.goto(base + route);
   await page.waitForSelector(".shell-top");
+  if (!(await routeDrawn(page))) failures.push(`${where}: the page never drew its route`);
   if (OPEN_DOCK[hash]) await tapIfShown(page, OPEN_DOCK[hash]);
   // Each page draws its dock once its lazy chunks have loaded, which can take a while on a busy CPU. Wait for the network
   // to go quiet, then a short while for the dock: at a size where the page pins none, it never comes, and waiting the
