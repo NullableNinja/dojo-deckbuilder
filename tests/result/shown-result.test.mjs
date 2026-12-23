@@ -25,7 +25,8 @@ const { EngineSession } = await import("../../app/mat/engine-session.ts");
 const { clashData } = await import("../../app/mat/clash-engine.ts");
 const { clearLaunch, peekLaunch, takeLaunch } = await import("../../app/play/launch-queue.ts");
 const { finishedResultLaunch, keepShownFor, keepShownResult, reopenShownResult, reopenShownResultSafely } = await import("../../app/result/result-return.ts");
-const { fileFinishedMatch, resultIdOf } = await import("../../app/result/match-filing.ts");
+const { fileFinishedMatch } = await import("../../app/result/match-filing.ts");
+const { resultIdOf } = await import("../../app/result/result-id.ts");
 const { openingSession } = await import("../../app/mat/use-match-session.ts");
 
 EngineSession.cardPoolSource = () => null;
