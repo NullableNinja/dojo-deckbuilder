@@ -41,6 +41,20 @@ const dayCount = (day: string) => { const [year, month, date] = day.split("-").m
 /** Whether `now` sits at least ROLLBACK_DAYS calendar days before the latest day this device's own clock reached. */
 export const clockRolledBack = (now: Date, own: string | null) => Boolean(own) && dayCount(calendarDay(now)) <= dayCount(own!) - ROLLBACK_DAYS;
 
+/**
+ * Runs `build` and then puts back the day state this module keeps (the visit's floor and the device's own latest day),
+ * for a Node probe that builds a later day's bout at a pinned clock (scripts/probes/a11y-states.mjs): the pinned day
+ * must not become the process's own today, or a later build would read a future floor.
+ */
+export function keepingDayState<T>(build: () => T): T {
+  const kept = { sessionFloor, visitFloor, ownDayCache, ownRecord: ownDayRecord.read() };
+  try { return build(); }
+  finally {
+    sessionFloor = kept.sessionFloor; visitFloor = kept.visitFloor; ownDayCache = kept.ownDayCache;
+    if (kept.ownRecord === null) ownDayRecord.clear(); else ownDayRecord.write(kept.ownRecord);
+  }
+}
+
 /** Today as the daily gates read it: the clock, never earlier than the latest day filed. Remembered for this visit. */
 export function filedToday(): Date {
   const now = new Date(), floor = dayFloor();

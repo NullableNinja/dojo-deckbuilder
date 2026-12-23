@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import "../helpers/tsx-hooks.mjs";
+import { autoContinueSource } from "../helpers/mat-source.mjs";
 
 const { setSaveBackend } = await import("../../app/platform/save-store.ts");
 const memory = () => { const data = new Map(); return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key), key: (index) => [...data.keys()][index] ?? null, get length() { return data.size; } }; };
@@ -132,7 +133,7 @@ test("wiring: one component on every reel, fed by the filing or its forecast, ne
   assert.match(ladder, /forecastPayoff\(name, forecast, previewSealStep\(personnelMatch\(bout\)\)\)/, "the stop reel forecasts the Personnel entry it files");
   assert.match(ladder, /setStamp\(stopReelForecast\(pending\.bout, pending\.rival, verdict\(\)/, "the hook runs the exported forecast the forecast test checks");
   assert.match(ladder, /recordPersonnel\(personnelMatch\(bout\)\)/, "the preview and the filing are the same Personnel entry");
-  const chain = read("app/mat/use-auto-continue.ts");
+  const chain = autoContinueSource();
   assert.match(chain, /chainFiling\(prepared\.played/, "the chain's forecast is built as its filing is");
   assert.match(chain, /setWorked\(\{ reel, payoff: chainReelPayoff\(prepared, verdict\(\)/, "and the hook runs the exported forecast the forecast test checks");
   assert.match(chain, /const watch = watchOf\(seen\.current, reel\);/, "and with the same watch verdict");

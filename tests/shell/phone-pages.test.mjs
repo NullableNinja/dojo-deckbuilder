@@ -99,7 +99,7 @@ test("the Collection is one folder with the Pack Counter first, and how Merit is
   const packs = page.slice(page.indexOf("function PacksTab("), page.indexOf("function SeriesTab("));
   assert.ok(packs.indexOf("<PackCounter") > 0 && packs.indexOf("<PackCounter") < packs.indexOf("<RecentCards"), "the Pack Counter leads the tab");
   assert.doesNotMatch(page, /StarterKit|TodaysFiling/, "no Starter Kit requisition and no second Card of the Day (Home has it)");
-  assert.match(page, /\{tab === "supply" && <>\s*\{!summary\.readOnly && <SupplyCabinet state=\{state\} \/>\}\s*<FoilDrawDesk \/>/);
+  assert.match(page, /\{tab === "supply" && <PfScreen className="collection-tab-screen">\s*\{!summary\.readOnly && <SupplyCabinet state=\{state\} \/>\}\s*<FoilDrawDesk \/>/);
   // One tap from the page head: turn to the Dojo Record and unfold the table there.
   assert.match(page, /className="text-link collection-earn-link" onClick=\{onShowEarning\}><span className="collection-earn-long">How <\/span>Merit<span className="collection-earn-long"> is earned<\/span>/);
   assert.match(page, /<CollectionHeading [^>]*onShowEarning=\{showEarning\}/);
