@@ -8,7 +8,7 @@ import { EngineSession } from "../../app/mat/engine-session.ts";
 import { clashData } from "../../app/mat/clash-engine.ts";
 import { matSetup, newMatSession } from "../../app/mat/mat-session.ts";
 import { OFFERS_AUTO, NEEDS_THE_PLAYER } from "../../app/play/launch-queue.ts";
-import { foughtYourself, meritSplitWords, payrollSplitWords, percentWords } from "../../app/result/merit-split.ts";
+import { foughtYourself, meritSplitWords, payrollSplitWords } from "../../app/result/merit-split.ts";
 import { clearFinishedAway, keepFinishedAway, readFinishedAway, unattendedSaveWaiting, DUEL_SAVE_KEY } from "../../app/mat/auto-finished.ts";
 import { finishedFacts, finishedSummary, reelable } from "../../app/mat/auto-finished-facts.ts";
 import { finishSavedDuel, markUnattended } from "../../app/mat/auto-runner.ts";
@@ -75,14 +75,12 @@ test("the launch's setup keeps every mode's own fields (Tag Team rosters, Free-f
   assert.equal(new EngineSession({ ...crowd, seed: 5 }).canAuto(0), true, "Free-for-All against the computer offers Auto");
 });
 
-test("the Merit split reads as whole percentages on the payroll and the card", () => {
-  assert.equal(percentWords(0.8125), "81%");
-  assert.equal(percentWords(0.875), "87.5%");
-  assert.equal(meritSplitWords({ turns: 8, autoTurns: 6, rate: 0.8125 }), "Auto played 6 of 8 turns: 81% of Merit");
-  assert.equal(payrollSplitWords([{ id: "win" }, { id: "auto-share", turns: 1, autoTurns: 1, rate: 0.75 }]), "Auto played 1 of 1 turn: 75% of Merit");
+test("the Merit split reads the same on the payroll and the card: full Merit, or still earning past full pay", () => {
+  assert.equal(meritSplitWords({ turns: 8, autoTurns: 6, rate: 0.8125 }), "Auto played 6 of 8 turns: bonus pay used up for today, still earning Merit");
+  assert.equal(payrollSplitWords([{ id: "win" }, { id: "auto-share", turns: 1, autoTurns: 1, rate: 0.75 }]), "Auto played 1 of 1 turn: bonus pay used up for today, still earning Merit");
   assert.equal(payrollSplitWords([{ id: "win" }]), null, "no line when every turn was the player's");
   const facts = finishedFacts({ winner: 0, round: 7, players: [{ hp: 9, maxHp: 30 }, { hp: 0, maxHp: 30 }] }, 0, { eligible: true, merit: 44, lines: [{ id: "auto-share", turns: 8, autoTurns: 6, rate: 0.8125 }] });
-  assert.deepEqual(facts, { won: true, round: 7, hp: 9, maxHp: 30, merit: 44, split: "Auto played 6 of 8 turns: 81% of Merit" });
+  assert.deepEqual(facts, { won: true, round: 7, hp: 9, maxHp: 30, merit: 44, split: "Auto played 6 of 8 turns: bonus pay used up for today, still earning Merit" });
   assert.equal(finishedSummary(facts), "Won in round 7, 9 of 30 HP left, 44 Merit.");
 });
 
@@ -150,7 +148,7 @@ test("the finished card's record waits for the player with its facts, and only a
   const { deps } = countingDeps(storage);
   const away = finishSavedDuel(storage, (finished) => fileFinishedMatch(finished, deps), { rulesVersion: "test" });
   assert.ok(away.facts, "the card's facts are kept with the record, so the page shows them without the engine");
-  assert.equal(away.facts.split, "Auto played 6 of 8 turns: 81% of Merit");
+  assert.equal(away.facts.split, "Auto played 6 of 8 turns: bonus pay used up for today, still earning Merit");
   assert.equal(away.facts.merit, 30);
   assert.equal(storage.getItem(DUEL_SAVE_KEY), null, "the save is gone, so it is never finished twice");
   assert.deepEqual(readFinishedAway(storage).facts, away.facts);

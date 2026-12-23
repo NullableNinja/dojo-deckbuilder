@@ -32,6 +32,7 @@
     "test": "node scripts/check/run-tests.mjs fast",
     "test:slow": "node scripts/check/run-tests.mjs slow",
     "test:auto-floors": "node scripts/check/run-tests.mjs auto-floors",
+    "test:job-floor": "node scripts/check/run-tests.mjs job-floor",
     "test:all": "node scripts/check/run-tests.mjs all",
     "health": "node scripts/check/code-health.mjs",
     "digests:record": "node scripts/build/record-digests.mjs",

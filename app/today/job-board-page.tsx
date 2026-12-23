@@ -7,6 +7,7 @@ import cardsJson from "../data/cards.json";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { careerStore, forecastContractPay } from "../career/career";
 import { levelMeritOf } from "../result/payroll-reveal";
+import { winPayLine } from "../result/win-pay";
 import { catalogCardName, fighterShortName, ownedFighters, pickerFighter } from "../play/fighter-roster";
 import { FighterPickerChip } from "../ui/fighter-picker-chip";
 import { matchTable } from "../result/match-edition";
@@ -126,6 +127,7 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, onArr
   const titleId = titleIdOf(posting);
   const swapIn = reroll ? rerollFor(today, contract.id) : undefined;
   const [open, setOpen] = useState(Boolean(expanded));
+  const winLine = winPayLine(setup, done ? null : { day, contractId: contract.id, tier: contract.tier });
   const bodyId = `${contract.id}-${day}-terms`;
   const bonus = bonusTerm(posting);
   // An upright phone opens the brief as the contract's own sheet, its Fight in the sheet's foot (APP-FEEL); wider
@@ -146,7 +148,6 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, onArr
           {isQuotaContract(contract) && <li>{QUOTA_LABEL}: {QUOTA_JOB}</li>}
           {twists.map((line) => <li key={line}>{line}</li>)}
           <li>{done ? "Fee already paid. This bout still earns match Merit." : `Contract fee on a win: ${feeLabel(contract.tier)}`}</li>
-          {!done && <li>Match Merit is paid separately.</li>}
           {bonus && <li>{bonus}</li>}
           {carried && !isEpilogue(contract) && !done && <li>Expires after {weekdayOf(shiftDay(day, IN_TRAY_DAYS))}</li>}
           {isEpilogue(contract) && <li>A Story follow-up: it stays on the board until you finish it once</li>}
@@ -169,6 +170,7 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, onArr
           {carried && <span className="job-posted">{endsToday ? "Ends tonight" : `Posted ${weekdayOf(day)}`}</span>}
           {done && <span className="job-paid">Paid</span>}
         </p>
+        {winLine && <p className="job-win-pay">{winLine}</p>}
         {asSheet ? <button type="button" ref={readBrief} className="job-more" aria-haspopup="dialog" onClick={() => setOpen(true)}>Read brief<span className="sr-only">: {contract.title}</span></button>
           : <button type="button" className="job-more" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
             {open ? "Hide brief" : "Read brief"}<span className="sr-only">: {contract.title}</span>

@@ -15,6 +15,7 @@ import { asObject, defineRecord } from "../platform/save-record.ts";
 import { recordSaveOutcome } from "../career/career.ts";
 import { filedToday, localDay } from "./local-day.ts";
 import { saveKey } from "../platform/save-manifest.ts";
+import { formatAmount } from "../ui/amount.ts";
 /**
  * The Managers a week can draw: every fighter present that week. A fighter dropped in later (content/additions/fighters,
  * its `addedWeek` from the ID ledger) joins from its added week on, so a past week's draw never changes; the base
@@ -35,7 +36,7 @@ export const reviewMilestones = (bossRevision: number | null = reviewBossRevisio
 export const REVIEW_MILESTONES = reviewMilestones();
 export type ReviewMilestone = (typeof REVIEW_MILESTONES)[number];
 /** What a milestone pays, in words: "60 Merit + a Ticket Stub". */
-export const rewardLabel = (milestone: Partial<ReviewMilestone>) => [milestone.merit ? `${milestone.merit} Merit` : "", milestone["booster-ticket"] ? "a Booster Ticket" : "", milestone["ticket-stub"] ? "a Ticket Stub" : ""].filter(Boolean).join(" + ");
+export const rewardLabel = (milestone: Partial<ReviewMilestone>) => [milestone.merit ? `${formatAmount(milestone.merit)} Merit` : "", milestone["booster-ticket"] ? "a Booster Ticket" : "", milestone["ticket-stub"] ? "a Ticket Stub" : ""].filter(Boolean).join(" + ");
 /** The line under the Start button (W2-08): the next milestone this week and what it pays. */
 export const nextPayWords = (next: Partial<ReviewMilestone> | undefined) => next ? `Next: ${next.damage} damage → ${rewardLabel(next)}` : "Every milestone paid this week";
 /** The Manager's Equipment in one line: its first rule, without the Hands it takes. */

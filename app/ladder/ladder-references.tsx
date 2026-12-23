@@ -12,7 +12,7 @@ export function ReferencesNote({ best, compact = false }: { best: FieldBest; com
   return <p className="field-references">
     <b>Department references{refs.bonusHp ? `: +${refs.bonusHp} Max HP` : ""}.</b>{" "}
     {refs.fighters.length ? <>Vouching for you: {refs.fighters.map(shortName).join(", ")}. </> : null}
-    {refs.bonusHp < refs.cap ? <>Every different fighter who reaches Floor {refs.floor} adds +{refs.each} Max HP to every new run (up to +{refs.cap}). Each fighter's first pass also pays a Booster Ticket when you fought at least half the bouts yourself.</> : <>References are maxed. Each fighter's first pass still pays a Booster Ticket when you fought at least half the bouts yourself.</>}
+    {refs.bonusHp < refs.cap ? <>Every different fighter who reaches Floor {refs.floor} adds +{refs.each} Max HP to every new run (up to +{refs.cap}). Each fighter's first pass also pays a Booster Ticket when you fought or watched at least half the bouts.</> : <>References are maxed. Each fighter's first pass still pays a Booster Ticket when you fought or watched at least half the bouts.</>}
   </p>;
 }
 
