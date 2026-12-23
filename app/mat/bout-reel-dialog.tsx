@@ -161,14 +161,18 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
 
   // The big moments Ringside nudges you at (SM2-139), without moving focus or timing you out: your fighter at 30% HP or
   // less, or the opponent at 25% or less.
-  const bigMoment = onTakeOver && !finished && index >= 0 ? (hp[0] <= fighters[0].maxHp * 0.3 ? "yours" : hp[1] <= fighters[1].maxHp * 0.25 ? "theirs" : null) : null;
+  const momentAt = (at: readonly [number, number]) => onTakeOver && !finished && index >= 0 ? bigMomentFor(at, fighters) : null;
+  const bigMoment = momentAt(hp);
   /** The event index of the beat on screen (the opening face-off is before the first). */
   const takeOverAt = () => onTakeOver?.(beat && "at" in beat ? beat.at : -1);
   const skip = () => { if (index < last) onSkip?.((last - Math.max(index, 0)) / Math.max(1, beats.length)); cutHold(); setImpact(false); setIndex(last); };
   const stepOn = () => { played(holdMs(beats, index, fighters, false, false) * scale); setImpact(false); setIndex((now) => Math.min(last, now + 1)); };
   // A screen reader hears one line a bout, not a hit (A11Y-D26): only Step, where the player asks for each beat, reads it.
   const stepping = speeds && rate === 0;
-  const spoken = useSpokenLine(beats, index, fighters, cardName, resumedAt, inline, offerWords(bigMoment, fighters));
+  // The spoken line's offer comes from the beat's own HP (the round's end, as spokenLine reads it), not the plates on screen,
+  // which catch up a moment later: the line is decided once a beat, so it is never said again with the offer added.
+  const beatHp = beats[index] && "hp" in beats[index] ? beats[index].hp : null;
+  const spoken = useSpokenLine(beats, index, fighters, cardName, resumedAt, inline, beatHp ? offerWords(momentAt(beatHp), fighters) : null);
   const finishRef = useRef<HTMLButtonElement>(null);
   // Inline, the finish button takes focus only from inside the reel (or the page body): never from a control beside it.
   useEffect(() => { if (finished && !onBreak && (!inline || focusIsWithin(dialogRef.current))) finishRef.current?.focus(); }, [finished, onBreak]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -215,6 +219,10 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />
   </Host>;
 }
+
+/** The big moments Ringside nudges you at (SM2-139): your fighter at 30% HP or less, or the opponent at 25% or less. */
+const bigMomentFor = (at: readonly [number, number], fighters: readonly [ReelFighter, ReelFighter]): "yours" | "theirs" | null =>
+  at[0] <= fighters[0].maxHp * 0.3 ? "yours" : at[1] <= fighters[1].maxHp * 0.25 ? "theirs" : null;
 
 /** The words of a big moment's offer (Take over, or finish it yourself), or null when there is none. */
 const offerWords = (bigMoment: "yours" | "theirs" | null, fighters: readonly [ReelFighter, ReelFighter]) =>
@@ -332,7 +340,10 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
     </div>}
     {!finished && speeds && rate === 0 && <button type="button" className="button primary" onClick={stepOn}>Next beat</button>}
   </Fragment>;
-  const choice = <Fragment key="choice">
+  // The choice comes first while the offer is up (Tab reaches it as it is seen), after the playback row otherwise. It moves,
+  // the playback row never does: React refocuses a focused node it moves (Next beat, in Step), and a browser scrolls every
+  // box to a refocused node it cannot see whole, the reel itself included, which took the stage and heading off its top.
+  const choiceRow = (key: string) => <Fragment key={key}>
     {offer && <p className="bout-reel__nudge" aria-hidden="true">{offer}</p>}
     {!finished && onTakeOver && <button type="button" className={`button ${bigMoment ? "primary" : "ghost"} bout-reel__takeover`} onClick={onTakeOver}>Take over</button>}
     {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{skipLabel}</button>}
@@ -343,7 +354,7 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
         here as it fires. The line on screen is the same words, read once. */}
     <p className="sr-only" aria-live="polite">{speeds && rate === 0 ? offer || "" : ""}</p>
     {/* While the offer is up it comes first, with its choice (Take over, Skip) right under it, in the order Tab reaches them. */}
-    {offer ? [choice, playback] : [playback, choice]}
+    {[offer ? choiceRow("choice-first") : null, playback, offer ? null : choiceRow("choice-last")]}
     {onBreak && between}
     {finished && !onBreak && <button type="button" ref={finishRef} className="button primary bout-reel__finish" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
     {finished && !onBreak && aside && <button type="button" className="button ghost bout-reel__aside" onClick={aside.onPress}>{aside.label}</button>}
