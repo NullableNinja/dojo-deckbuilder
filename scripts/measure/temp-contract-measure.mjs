@@ -11,7 +11,6 @@ import { createEconomy } from "../../engine/economy/collection.mjs";
 import { loadEconomyInputs } from "../lib/economy-inputs.mjs";
 import { modeRates, SESSION } from "./progression-measure.mjs";
 import { computerController } from "../../engine/seat-control.mjs";
-import { stepRng } from "../../engine/run/seeds.mjs";
 
 const arg = (name, fallback) => Number(process.argv.find((value) => value.startsWith(`--${name}=`))?.split("=")[1] ?? fallback);
 const CONTRACTS = arg("contracts", 40);
@@ -21,32 +20,8 @@ const DRAFT_MINUTES = 8 * (20 / 60);
 /** The player stand-in drafts and plays with Certified judgement (progression-measure: a typical player at Certified). */
 const PLAYER_LEVEL = "certified";
 
-const { EngineSession } = await import("../../app/mat/engine-session.ts");
-const { playOut } = await import("../../app/mat/play-out.ts");
-const store = await import("../../app/ladder/hiring/temp-contract-store.ts");
-EngineSession.cardPoolSource = () => null;
-EngineSession.careerSource = () => false;
-const data = store.tempData();
-const byId = new Map(data.cards.map((card) => [card.catalogId, card]));
-const dearest = (offer) => offer.reduce((best, id) => ((byId.get(id)?.fpCost ?? 0) > (byId.get(best)?.fpCost ?? 0) ? id : best), offer[0]);
-
-/** One contract played to its end: its bouts as { won } in order. */
-function playContract(index) {
-  const seed = stepRng(BASE_SEED, index, 0x51).next() * 2 ** 31 >>> 0 || 1;
-  const fighters = store.contractFighters(data.cards);
-  let contract = store.newTempContract(data, { id: `sim-${index}`, fighterId: fighters[index % fighters.length], seed });
-  const judgement = stepRng(seed, 0, 0x52);
-  while (store.contractStatus(contract) === "drafting") {
-    const offer = contract.draft.offer;
-    contract = store.draftPick(contract, data, judgement.next() < 0.5 ? dearest(offer) : offer[Math.floor(judgement.next() * offer.length)]);
-  }
-  while (store.contractStatus(contract) === "fighting") {
-    const launch = store.boutLaunch(contract);
-    const session = playOut({ mode: launch.mode, seed: launch.seed, fighters: [launch.fighterId, launch.opponentId], humanSeats: [], controllers: [computerController({ level: PLAYER_LEVEL }), computerController({ level: launch.difficulty })], rulesVersion: "temp-contract-measure", table: launch.table, difficulty: launch.difficulty, position: launch.position, event: launch.event }, { limit: 3000 });
-    contract = store.fileTempBout(contract, { at: contract.bouts.length, won: session.game.winner === 0, opponentId: launch.opponentId });
-  }
-  return contract;
-}
+const { playTempContract, tempStore: store } = await import("./temp-contract-play.mjs");
+const playContract = (index) => playTempContract(index, { baseSeed: BASE_SEED, player: computerController({ level: PLAYER_LEVEL }) });
 
 const { packs, cards, stamps, options } = loadEconomyInputs();
 const economy = createEconomy(packs, cards, stamps, options);

@@ -1,5 +1,5 @@
 {
-  "$comment": "Auto's floors in the modes it plays that had none (lead, Dec 22; docs/decisions/daily/auto-mode-floors.md, from the audit docs/decisions/daily/auto-mode-audit.md). Each cell is one mode as it launches, played by your agent in the player's seat on base fighters (no upgrades, no Forge Five, no card pool) against the mode's own computer, on the real engine. `default` is the floor for the default Auto style (content/auto-styles.json `default`), `style` the floor for every other style, `eachTable` the floor for the default style on each of the cell's tables. `bouts` is how many bouts each style plays; the same data gives the same rates. A cell under a floor that content/auto-mode-floors-known.json does not name fails npm run modes:floor; the list may only shrink. Story, the Job Board, the Daily Bout and the Quarterly Review have floors of their own.",
+  "$comment": "Auto's floors in the modes it plays (lead, Dec 22-23; docs/decisions/daily/auto-mode-floors.md, from the audit docs/decisions/daily/auto-mode-audit.md), every one in this file under one ratchet. `cells`: one mode each as it launches, played by your agent in the player's seat on base fighters (no upgrades, no Forge Five, no card pool) against the mode's own computer, on the real engine. `default` is the floor for the default Auto style (content/auto-styles.json `default`), checked on every pull request in the slow tier (npm run modes:floor, `bouts` bouts); `eachTable` holds the default style on each of the cell's tables. `style` is the floor for every other style, reported by npm run modes:floor -- --styles and by the nightly Auto soak at `soakBouts`, never gating. `runs`: whole-run modes, too long for pull requests, measured by their own scripts in the nightly soak: the Corporate Ladder's pass band (scripts/measure/ladder-measure.mjs reads it here) and Temp contracts cleared on Auto (npm run modes:floor -- --runs). The same data gives the same rates. A rate under its floor that content/auto-mode-floors-known.json does not name fails; that list may only shrink. Story, the Job Board, the Daily Bout and the Quarterly Review keep floors of their own.",
   "cells": [
     {
       "id": "quick-duel-certified",
@@ -9,7 +9,11 @@
       "difficulty": "certified",
       "seats": 2,
       "bouts": 240,
-      "floors": { "default": 0.45, "style": 0.35 }
+      "floors": {
+        "default": 0.45,
+        "style": 0.35
+      },
+      "soakBouts": 240
     },
     {
       "id": "quick-duel-student",
@@ -19,7 +23,10 @@
       "difficulty": "student",
       "seats": 2,
       "bouts": 240,
-      "floors": { "default": 0.55 }
+      "floors": {
+        "default": 0.55
+      },
+      "soakBouts": 240
     },
     {
       "id": "tag-team-certified",
@@ -29,7 +36,11 @@
       "difficulty": "certified",
       "teamSize": 3,
       "bouts": 160,
-      "floors": { "default": 0.5, "style": 0.4 }
+      "floors": {
+        "default": 0.5,
+        "style": 0.4
+      },
+      "soakBouts": 200
     },
     {
       "id": "free-for-all-3",
@@ -39,7 +50,11 @@
       "difficulty": "certified",
       "seats": 3,
       "bouts": 160,
-      "floors": { "default": 0.33, "style": 0.25 }
+      "floors": {
+        "default": 0.33,
+        "style": 0.25
+      },
+      "soakBouts": 200
     },
     {
       "id": "weekly-incident",
@@ -49,7 +64,30 @@
       "difficulty": "certified",
       "weekly": true,
       "bouts": 250,
-      "floors": { "default": 0.5, "style": 0.4, "eachTable": 0.45 }
+      "floors": {
+        "default": 0.5,
+        "style": 0.4,
+        "eachTable": 0.45
+      },
+      "soakBouts": 500
     }
-  ]
+  ],
+  "runs": {
+    "ladder": {
+      "label": "Corporate Ladder, a whole run on Standing Orders",
+      "measure": "npm run ladder:measure",
+      "band": [
+        0.52,
+        0.64
+      ],
+      "why": "Owner: go easier, like a Capybara Go run feels, about 58% on the default style (docs/ladder-v2/measure.md)."
+    },
+    "temp-contract": {
+      "label": "Temp contract cleared (three hires) on Auto",
+      "measure": "npm run modes:floor -- --runs",
+      "contracts": 60,
+      "floor": 0.28,
+      "why": "Measured Dec 23 on 60 contracts (base seed 1): Auto at the default style clears 20 (33.3%), the Certified hand stand-in 17 (28.3%). Floor = Auto's rate minus a 5-point margin, and never below the hand rate minus 10 (lead, Dec 23)."
+    }
+  }
 }

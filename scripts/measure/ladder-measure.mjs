@@ -14,10 +14,12 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { availableParallelism } from "node:os";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import autoStylesJson from "../../content/auto-styles.json" with { type: "json" };
+import autoModeFloors from "../../content/auto-mode-floors.json" with { type: "json" };
 
 const SELF = fileURLToPath(import.meta.url);
-/** Pass-rate bands (owner: "go easier, like a Capybara Go run feels", about 58% on balanced). */
-export const BANDS = { balanced: [0.52, 0.64] };
+/** Pass-rate bands, by style: the default style's is the Ladder's band in content/auto-mode-floors.json (`runs.ladder`). */
+export const BANDS = { [autoStylesJson.default]: autoModeFloors.runs.ladder.band };
 const DAY0 = Date.UTC(2026, 11, 1, 8);
 
 /** A stable 32-bit seed for run `index` under base seed `base` (the same for every style). */
