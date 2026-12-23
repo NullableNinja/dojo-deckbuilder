@@ -1,0 +1,3 @@
+667x375 widest 99px 15 on two lines none clamped
+844x390 widest 210px 1 on two lines none clamped
+915x412 widest 238px 0 on two lines none clamped

@@ -4,7 +4,7 @@
 ## Card Library card detail (cards, a card opened): full page
 12 identical, 0 different
 
-## Card Library card detail: first screen
+## Card Library card detail: first screen (re-shot on the follow-up: main 37b4d7dd3 vs head dc543aa72)
 12 identical, 0 different
 
 ## Tablets 1180x820 and 820x1180, hands of 5 and 8, light and dark, full page
@@ -12,52 +12,53 @@
 4 identical, 0 different
 
 ## Sideways states (hand-5, hand-8, stand-8, choice-8, menu-5, read-5) at 667x375, 844x390, 915x412, 932x430, light and dark
+## Re-shot on the follow-up: main 37b4d7dd3 vs head dc543aa72
 ✗ choice-8-667x375-dark.png: 716968 of 1000500 pixels differ, in 1334x750 at 0,0
 ✗ choice-8-667x375-light.png: 717127 of 1000500 pixels differ, in 1334x750 at 0,0
 ✗ choice-8-844x390-dark.png: 981669 of 1316640 pixels differ, in 1688x780 at 0,0
-✗ choice-8-844x390-light.png: 981783 of 1316640 pixels differ, in 1688x780 at 0,0
-✗ choice-8-915x412-dark.png: 1146813 of 1507920 pixels differ, in 1830x824 at 0,0
-✗ choice-8-915x412-light.png: 1146898 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ choice-8-844x390-light.png: 981779 of 1316640 pixels differ, in 1688x780 at 0,0
+✗ choice-8-915x412-dark.png: 1146811 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ choice-8-915x412-light.png: 1146899 of 1507920 pixels differ, in 1830x824 at 0,0
 ✗ choice-8-932x430-dark.png: 1257548 of 1603040 pixels differ, in 1864x860 at 0,0
-✗ choice-8-932x430-light.png: 1257651 of 1603040 pixels differ, in 1864x860 at 0,0
-✗ hand-5-667x375-dark.png: 463335 of 1000500 pixels differ, in 1318x654 at 0,96
-✗ hand-5-667x375-light.png: 463362 of 1000500 pixels differ, in 1318x654 at 0,96
-✗ hand-5-844x390-dark.png: 610173 of 1316640 pixels differ, in 1672x684 at 0,96
-✗ hand-5-844x390-light.png: 612616 of 1316640 pixels differ, in 1672x684 at 0,96
-✗ hand-5-915x412-dark.png: 726632 of 1507920 pixels differ, in 1814x728 at 0,96
-✗ hand-5-915x412-light.png: 731679 of 1507920 pixels differ, in 1814x728 at 0,96
-✗ hand-5-932x430-dark.png: 780889 of 1603040 pixels differ, in 1848x764 at 0,96
-✗ hand-5-932x430-light.png: 786350 of 1603040 pixels differ, in 1848x764 at 0,96
-✗ hand-8-667x375-dark.png: 453576 of 1000500 pixels differ, in 1318x654 at 0,96
-✗ hand-8-667x375-light.png: 453553 of 1000500 pixels differ, in 1318x654 at 0,96
-✗ hand-8-844x390-dark.png: 611951 of 1316640 pixels differ, in 1672x684 at 0,96
-✗ hand-8-844x390-light.png: 614148 of 1316640 pixels differ, in 1672x684 at 0,96
-✗ hand-8-915x412-dark.png: 728554 of 1507920 pixels differ, in 1814x728 at 0,96
-✗ hand-8-915x412-light.png: 732913 of 1507920 pixels differ, in 1814x728 at 0,96
-✗ hand-8-932x430-dark.png: 788571 of 1603040 pixels differ, in 1848x764 at 0,96
-✗ hand-8-932x430-light.png: 793560 of 1603040 pixels differ, in 1848x764 at 0,96
+✗ choice-8-932x430-light.png: 1257607 of 1603040 pixels differ, in 1864x860 at 0,0
+✗ hand-5-667x375-dark.png: 465357 of 1000500 pixels differ, in 1318x654 at 0,96
+✗ hand-5-667x375-light.png: 465295 of 1000500 pixels differ, in 1318x654 at 0,96
+✗ hand-5-844x390-dark.png: 641784 of 1316640 pixels differ, in 1672x684 at 0,96
+✗ hand-5-844x390-light.png: 642251 of 1316640 pixels differ, in 1672x684 at 0,96
+✗ hand-5-915x412-dark.png: 758912 of 1507920 pixels differ, in 1814x728 at 0,96
+✗ hand-5-915x412-light.png: 760654 of 1507920 pixels differ, in 1814x728 at 0,96
+✗ hand-5-932x430-dark.png: 813280 of 1603040 pixels differ, in 1848x764 at 0,96
+✗ hand-5-932x430-light.png: 815644 of 1603040 pixels differ, in 1848x764 at 0,96
+✗ hand-8-667x375-dark.png: 455598 of 1000500 pixels differ, in 1318x654 at 0,96
+✗ hand-8-667x375-light.png: 455486 of 1000500 pixels differ, in 1318x654 at 0,96
+✗ hand-8-844x390-dark.png: 643562 of 1316640 pixels differ, in 1672x684 at 0,96
+✗ hand-8-844x390-light.png: 643783 of 1316640 pixels differ, in 1672x684 at 0,96
+✗ hand-8-915x412-dark.png: 760834 of 1507920 pixels differ, in 1814x728 at 0,96
+✗ hand-8-915x412-light.png: 761888 of 1507920 pixels differ, in 1814x728 at 0,96
+✗ hand-8-932x430-dark.png: 820962 of 1603040 pixels differ, in 1848x764 at 0,96
+✗ hand-8-932x430-light.png: 822854 of 1603040 pixels differ, in 1848x764 at 0,96
 ✗ menu-5-667x375-dark.png: 773269 of 1000500 pixels differ, in 1334x750 at 0,0
 ✗ menu-5-667x375-light.png: 773349 of 1000500 pixels differ, in 1334x750 at 0,0
 ✗ menu-5-844x390-dark.png: 1024491 of 1316640 pixels differ, in 1688x780 at 0,0
-✗ menu-5-844x390-light.png: 1024559 of 1316640 pixels differ, in 1688x780 at 0,0
+✗ menu-5-844x390-light.png: 1024556 of 1316640 pixels differ, in 1688x780 at 0,0
 ✗ menu-5-915x412-dark.png: 1159888 of 1507920 pixels differ, in 1830x824 at 0,0
-✗ menu-5-915x412-light.png: 1159991 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ menu-5-915x412-light.png: 1159959 of 1507920 pixels differ, in 1830x824 at 0,0
 ✗ menu-5-932x430-dark.png: 1219879 of 1603040 pixels differ, in 1864x860 at 0,0
-✗ menu-5-932x430-light.png: 1219985 of 1603040 pixels differ, in 1864x860 at 0,0
+✗ menu-5-932x430-light.png: 1219943 of 1603040 pixels differ, in 1864x860 at 0,0
 ✗ read-5-667x375-dark.png: 884492 of 1000500 pixels differ, in 1334x750 at 0,0
 ✗ read-5-667x375-light.png: 891028 of 1000500 pixels differ, in 1334x750 at 0,0
-✗ read-5-844x390-dark.png: 968212 of 1316640 pixels differ, in 1688x780 at 0,0
-✗ read-5-844x390-light.png: 965763 of 1316640 pixels differ, in 1688x780 at 0,0
-✗ read-5-915x412-dark.png: 1072912 of 1507920 pixels differ, in 1830x824 at 0,0
-✗ read-5-915x412-light.png: 1069813 of 1507920 pixels differ, in 1830x824 at 0,0
-✗ read-5-932x430-dark.png: 1132299 of 1603040 pixels differ, in 1864x860 at 0,0
-✗ read-5-932x430-light.png: 1129095 of 1603040 pixels differ, in 1864x860 at 0,0
-✗ stand-8-667x375-dark.png: 548046 of 1000500 pixels differ, in 1006x654 at 0,96
-✗ stand-8-667x375-light.png: 534649 of 1000500 pixels differ, in 1006x654 at 0,96
-✗ stand-8-844x390-dark.png: 690080 of 1316640 pixels differ, in 1675x684 at 0,96
-✗ stand-8-844x390-light.png: 668746 of 1316640 pixels differ, in 1675x684 at 0,96
-✗ stand-8-915x412-dark.png: 807139 of 1507920 pixels differ, in 1812x728 at 0,96
-✗ stand-8-915x412-light.png: 767736 of 1507920 pixels differ, in 1812x728 at 0,96
-✗ stand-8-932x430-dark.png: 813558 of 1603040 pixels differ, in 1846x764 at 0,96
-✗ stand-8-932x430-light.png: 872227 of 1603040 pixels differ, in 1846x764 at 0,96
-0 identical, 48 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/swa/after/sideways-diff
+✗ read-5-844x390-dark.png: 970072 of 1316640 pixels differ, in 1688x780 at 0,0
+✗ read-5-844x390-light.png: 967304 of 1316640 pixels differ, in 1688x780 at 0,0
+✗ read-5-915x412-dark.png: 1074448 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ read-5-915x412-light.png: 1071353 of 1507920 pixels differ, in 1830x824 at 0,0
+✗ read-5-932x430-dark.png: 1135258 of 1603040 pixels differ, in 1864x860 at 0,0
+✗ read-5-932x430-light.png: 1131903 of 1603040 pixels differ, in 1864x860 at 0,0
+✗ stand-8-667x375-dark.png: 537562 of 1000500 pixels differ, in 1006x654 at 0,96
+✗ stand-8-667x375-light.png: 550290 of 1000500 pixels differ, in 1006x654 at 0,96
+✗ stand-8-844x390-dark.png: 739007 of 1316640 pixels differ, in 1675x684 at 0,96
+✗ stand-8-844x390-light.png: 719507 of 1316640 pixels differ, in 1675x684 at 0,96
+✗ stand-8-915x412-dark.png: 838188 of 1507920 pixels differ, in 1812x728 at 0,96
+✗ stand-8-915x412-light.png: 851226 of 1507920 pixels differ, in 1812x728 at 0,96
+✗ stand-8-932x430-dark.png: 845633 of 1603040 pixels differ, in 1846x764 at 0,96
+✗ stand-8-932x430-light.png: 846099 of 1603040 pixels differ, in 1846x764 at 0,96
+0 identical, 48 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/swa/r3/after/sideways-diff
