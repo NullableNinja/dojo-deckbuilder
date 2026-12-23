@@ -21,7 +21,10 @@ test("no workflow installs Playwright or Chromium itself: each browser job uses 
 test("the cache is keyed on the Playwright version and the runner image, and holds Chromium and its packages", () => {
   const version = ACTION.match(/playwright@(\d+\.\d+\.\d+)/)?.[1];
   assert.ok(version, "the action pins one Playwright version");
-  assert.match(ACTION, new RegExp(`key: playwright-${version.replaceAll(".", "\\.")}-chromium-\\$\\{\\{ runner\\.os \\}\\}-\\$\\{\\{ runner\\.arch \\}\\}-\\$\\{\\{ env\\.ImageOS \\}\\}-\\$\\{\\{ env\\.ImageVersion \\}\\}`));
+  assert.match(ACTION, new RegExp(`key: playwright-${version.replaceAll(".", "\\.")}-chromium-\\$\\{\\{ runner\\.os \\}\\}-\\$\\{\\{ runner\\.arch \\}\\}-\\$\\{\\{ steps\\.image\\.outputs\\.id \\}\\}`));
+  // The image's name and version are runner-process variables, which the env context does not hold: a shell reads them.
+  assert.match(ACTION, /id: image\n\s+shell: bash\n\s+run: echo "id=\$\{ImageOS:-unknown-image\}-\$\{ImageVersion:-unknown-version\}" >> "\$GITHUB_OUTPUT"/);
+  assert.doesNotMatch(ACTION, /env\.Image/);
   assert.match(ACTION, /~\/\.cache\/ms-playwright/);
   assert.match(ACTION, /~\/\.cache\/playwright-debs/);
 });
@@ -33,4 +36,8 @@ test("the install takes the kept packages first, falls back to apt (keeping its 
   assert.match(SCRIPT, /playwright install-deps --dry-run chromium/, "Playwright itself says what is missing");
   assert.match(SCRIPT, /still missing[^\n]*\n?[^\n]*exit 1/, "a run never starts without Chromium's packages");
   assert.match(SCRIPT, /^set -euo pipefail$/m);
+  // A failed check (Playwright's apt simulation erroring) is a failure, never an empty list of missing packages.
+  const missing = SCRIPT.slice(SCRIPT.indexOf("missing() {"), SCRIPT.indexOf("\n}\n", SCRIPT.indexOf("missing() {")));
+  assert.match(missing, /\[ "\$code" -eq 1 \] && grep -q '\^Missing system dependencies'/);
+  assert.match(missing, /return 1$/m);
 });

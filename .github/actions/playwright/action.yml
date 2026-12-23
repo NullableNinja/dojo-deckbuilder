@@ -13,13 +13,20 @@ runs:
       shell: bash
       run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
 
+    # The runner image's name and version are variables of the runner process, which the env context does not hold:
+    # read them in a shell, so a new image gets a fresh cache.
+    - name: Name the runner image
+      id: image
+      shell: bash
+      run: echo "id=${ImageOS:-unknown-image}-${ImageVersion:-unknown-version}" >> "$GITHUB_OUTPUT"
+
     - name: Restore Chromium and its system packages
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: |
           ~/.cache/ms-playwright
           ~/.cache/playwright-debs
-        key: playwright-1.66.0-chromium-${{ runner.os }}-${{ runner.arch }}-${{ env.ImageOS }}-${{ env.ImageVersion }}
+        key: playwright-1.66.0-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.id }}
 
     - name: Install Chromium and its system packages
       shell: bash

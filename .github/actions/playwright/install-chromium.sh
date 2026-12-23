@@ -6,24 +6,38 @@ DEBS="$HOME/.cache/playwright-debs"
 
 npx --no-install playwright install chromium
 
-# The packages still missing, one per line; the dry run exits 1 when there are any.
-missing() { npx --no-install playwright install-deps --dry-run chromium | sed -n 's/^  \(\S\+\)$/\1/p' || true; }
+# The packages still missing, one per line (none: empty). Playwright's dry run exits 0 with nothing missing and 1 with a
+# "Missing system dependencies" list; anything else (its apt simulation failed, say over a broken package) is a failure
+# here, never read as an empty list.
+missing() {
+  local out code=0
+  out="$(npx --no-install playwright install-deps --dry-run chromium 2>&1)" || code=$?
+  [ "$code" -eq 0 ] && return 0
+  if [ "$code" -eq 1 ] && grep -q '^Missing system dependencies' <<< "$out"; then sed -n 's/^  \(\S\+\)$/\1/p' <<< "$out"; return 0; fi
+  printf "Playwright could not check Chromium's system packages:\n%s\n" "$out" >&2
+  return 1
+}
 
-if [ -n "$(missing)" ] && compgen -G "$DEBS/*.deb" > /dev/null; then
+if need="$(missing)" && [ -n "$need" ] && compgen -G "$DEBS/*.deb" > /dev/null; then
   echo "Installing $(ls "$DEBS"/*.deb | wc -l) kept system packages with dpkg."
   sudo dpkg -i "$DEBS"/*.deb > /dev/null || echo "dpkg could not install the kept packages; apt will."
 fi
 
-left="$(missing)"
-if [ -n "$left" ]; then
-  echo "Fetching $(echo "$left" | wc -l) system packages from apt."
+if ! need="$(missing)" || [ -n "$need" ]; then
   mkdir -p "$DEBS/partial"
   sudo apt-get update
-  # shellcheck disable=SC2086 # one package per word
-  sudo apt-get install -y --no-install-recommends -o APT::Keep-Downloaded-Packages=true -o Dir::Cache::Archives="$DEBS" $left
+  # A failed check is often a half-installed package: let apt finish or repair it first, then ask again.
+  sudo apt-get install -y -f --no-install-recommends -o APT::Keep-Downloaded-Packages=true -o Dir::Cache::Archives="$DEBS"
+  need="$(missing)"
+  if [ -n "$need" ]; then
+    echo "Fetching $(wc -l <<< "$need") system packages from apt."
+    # shellcheck disable=SC2086 # one package per word
+    sudo apt-get install -y --no-install-recommends -o APT::Keep-Downloaded-Packages=true -o Dir::Cache::Archives="$DEBS" $need
+  fi
   sudo rm -rf "$DEBS/partial" "$DEBS/lock"
   sudo chown -R "$(id -u):$(id -g)" "$DEBS"
 fi
 
-if [ -n "$(missing)" ]; then echo "Chromium's system packages are still missing:"; missing; exit 1; fi
+need="$(missing)"
+if [ -n "$need" ]; then printf "Chromium's system packages are still missing:\n%s\n" "$need"; exit 1; fi
 echo "Chromium and its system packages are ready."
