@@ -289,7 +289,7 @@ test("the transfer code round-trips claimed series and receipts; an older record
   assert.equal(older.curveRevision, 1, "the record is on the older level curve");
   // It moves once to today's track: never lower, and never with more lifetime Merit than it had.
   const settled = economy.settle(older).state;
-  assert.equal(settled.merit + (settled.meritOnly ?? 0), 300, "an older record neither loses nor gains Merit");
+  assert.equal(economy.lifetimeMerit(settled), 300, "an older record neither loses nor gains Merit");
   assert.ok(economy.levelOf(settled) >= 2, "the level it held on the older curve is kept");
   assert.equal(settled.curveRevision, packs.levelTrack.curveRevision);
 });

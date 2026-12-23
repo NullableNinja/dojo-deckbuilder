@@ -3,6 +3,7 @@
 // How the watcher steps through a real session (choices, Auto) is tested in tests/mat/lock-positions.test.mjs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { tableMatSource } from "../helpers/mat-source.mjs";
 import test from "node:test";
 import { newLockLine } from "../../app/mat/use-lock-notice.ts";
 
@@ -54,5 +55,5 @@ test("a Combo whose program ends your Attacks warns on the button before the tap
   const parts = readFileSync("app/mat/mat-parts.tsx", "utf8");
   assert.match(parts, /const warning = combo && programEndsAttacks\(game\.program\?\.\(combo\) \?\? \[\]\) \? ENDS_ATTACKS : undefined;/);
   assert.match(parts, /const ENDS_ATTACKS = "Ends your Attacks this Yell";/);
-  for (const file of ["app/mat/phone-mat.tsx", "app/mat/match-table.tsx"]) assert.match(readFileSync(file, "utf8"), /warning && <small className="combo-warning">/, `${file} shows it, not only a tooltip`);
+  for (const [file, source] of [["app/mat/phone-mat.tsx", readFileSync("app/mat/phone-mat.tsx", "utf8")], ["the table mat", tableMatSource()]]) assert.match(source, /warning && <small className="combo-warning">/, `${file} shows it, not only a tooltip`);
 });

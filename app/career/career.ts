@@ -17,18 +17,19 @@ import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy
 import { readTimesheet, timesheetReceipt } from "../../engine/economy/timesheet.mjs";
 import { STREAK_BASELINE as economyStreakBaseline } from "../../engine/economy/career-schema.mjs";
 import { readPaidTimeOff } from "../../engine/economy/paid-time-off.mjs";
-import { EVENT_CARD, ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { registerReadable, writeGuarded, type KeptOutcome } from "../platform/unreadable-saves.ts";
 import { recordSaveOutcome } from "../platform/save-health.ts";
 export { onSaveTrouble, recordSaveOutcome, retryAllSaves, saveTroubles, type SaveTrouble } from "../platform/save-health.ts";
-import { calendarDay, filedDate, laterDay } from "./filed-day.ts";
+import { laterDay } from "./filed-day.ts";
 // Save health and the filed-day rules travel with the career (one shell chunk): other modules read them from here.
 export { calendarDay, dayStart, filedDate, laterDay } from "./filed-day.ts";
 import { idWasPaid, readPaidIds, withPaidIds, writePaidIds } from "../../engine/economy/paid-ids.mjs";
 import { canCompress, codeWithinLimit, crc32, decodeCardSet, encodeCardSet, fromBase64Url, LIMITS, pipeBytes, toBase64Url } from "./career-codec.ts";
 import { modesEvidenced } from "../play/mode-unlocks.ts";
+import { accountDoors, collectionDoors, emptyPayroll, filedDay, notACareer, type StoreCore } from "./career-store-doors.ts";
+import { EVENT_CARD, ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { eventOffClock } from "../result/match-events.ts";
 import { SAVE_PREFIX, saveKey } from "../platform/save-manifest.ts";
 import secondPrintingSeries from "../../content/editions/second-printing/series.json" with { type: "json" };
@@ -74,7 +75,7 @@ export type CareerState = {
   /** Merit that counted toward the Clearance Level (packs.json earnRules.clearance): the level is read from this. */
   merit: number;
   /** Merit paid that did not count toward the level (time away, Auto finished unwatched): still the player's, in Petty Cash. */
-  meritOnly?: number;
+  meritOnly?: number; /** Level progress a track move granted that is not Merit (engine/economy/wallet.mjs lifetimeMerit). */ trackCredit?: number;
   claimedLevels: number[];
   /** Series whose one-time completion rewards (wallet kinds such as Foil Sheets) were paid. */
   claimedSeries?: string[];
@@ -188,7 +189,7 @@ type Diploma = { id: string; name: string; belt: string; fromLevel: number };
 type PackDefinition = { id: string; kind: string; name: string; tagline: string; grant?: string; themeBuildPaths: string[]; cards: { catalogId: string; name: string }[]; completionReward?: Reward; completionRewards?: Reward[]; edition?: string; unlockLevel?: number; look?: SeriesLook };
 
 /** The economy bound to content/packs.json and the card catalog (engine/economy/collection.mjs). */
-type Economy = {
+export type Economy = {
   packs: typeof packsJson;
   stampLadder: StampRung[];
   unlockEverything: boolean;
@@ -274,7 +275,7 @@ type Economy = {
 };
 
 /** A finished Corporate Ladder run's commendation. `timesheetSource`: who played its auto bouts (default the one-tap auto-battle); `unpaid`: Keep going unpaid. */
-type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; firstPassWithFighter?: boolean; foughtShare?: number; watchedShare?: number; watchedPace?: number; timesheetSource?: TimesheetSource; unpaid?: boolean };
+export type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; firstPassWithFighter?: boolean; foughtShare?: number; watchedShare?: number; watchedPace?: number; timesheetSource?: TimesheetSource; unpaid?: boolean };
 
 // The economy reads no First Printing card but the shared fighters: the collectible cards are the Second Printing's
 // ("SP:" keys), its Boss Profiles come from the cards the browser deals, and the series, the migration's lists and the
@@ -293,7 +294,7 @@ export { canCompress, codeWithinLimit, crc32, decodeCardSet, encodeCardSet, from
 export async function exportCode(state: CareerState) {
   const payload = JSON.stringify({
     v: state.schema, id: state.profileId, c: state.createdAt, r: state.packsRevision, s: state.rngSeed, n: state.packSerial,
-    k: state.starterKits, o: encodeCardSet(state.opened), w: state.wallet, m: state.merit, ...(state.meritOnly ? { mo: state.meritOnly } : {}), l: state.claimedLevels,
+    k: state.starterKits, o: encodeCardSet(state.opened), w: state.wallet, m: state.merit, ...(state.meritOnly ? { mo: state.meritOnly } : {}), ...(state.trackCredit ? { tc: state.trackCredit } : {}), l: state.claimedLevels,
     b: state.bonusRewards, st: state.streak, x: state.stats,
     ...(state.foils?.length ? { f: state.foils } : {}), ...(state.usage && Object.keys(state.usage).length ? { u: state.usage } : {}),
     ...(state.claimedSeries?.length ? { cs: state.claimedSeries } : {}), ...(state.purchases?.length ? { pu: state.purchases } : {}),
@@ -379,7 +380,7 @@ export async function parseCode(code: string): Promise<CareerState> {
   return normalizeState({
     schema: CAREER_SCHEMA, profileId: data.id, createdAt: data.c, packsRevision: data.r, rngSeed: data.s, packSerial: data.n,
     starterKits: data.k, opened: decodeCardSet((data.o ?? {}) as { bits?: Record<string, string>; loose?: string[] }), wallet: data.w,
-    merit: data.m, meritOnly: data.mo, claimedLevels: data.l, bonusRewards: data.b, streak: data.st, stats: data.x, foils: data.f, usage: data.u,
+    merit: data.m, meritOnly: data.mo, ...(data.tc ? { trackCredit: data.tc } : {}), claimedLevels: data.l, bonusRewards: data.b, streak: data.st, stats: data.x, foils: data.f, usage: data.u,
     claimedSeries: data.cs, purchases: data.pu,
     claimedQuarters: data.q, curveRevision: data.cv, milestoneLedger: data.ml === 1, levelFloor: data.lf, keptRoster: data.kr, modesUsed: data.mu, collectionMigration: data.cm,
     ledger: data.lg, claimedGrants: data.cg, storyFinishes: data.sf, storySlots: data.ss, timesheet: data.ts, pto: data.pt, latestDay: data.ld, paidIds: data.pi,
@@ -413,7 +414,7 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     wallet: Object.fromEntries(Object.entries(wallet).map(([currency, amount]) => [currency, Math.max(0, Math.floor(asNumber(amount)))])),
     merit: Math.max(0, Math.floor(asNumber(raw.merit))),
     // A career from before the Clearance weights had every Merit counted toward its level: none is Spare Merit.
-    meritOnly: Math.max(0, Math.floor(asNumber(raw.meritOnly))),
+    meritOnly: Math.max(0, Math.floor(asNumber(raw.meritOnly))), ...(asNumber(raw.trackCredit) >= 1 ? { trackCredit: Math.floor(asNumber(raw.trackCredit)) } : {}),
     claimedLevels: Array.isArray(raw.claimedLevels) ? raw.claimedLevels.filter((level): level is number => Number.isInteger(level)) : [],
     claimedSeries: [...new Set(asStrings(raw.claimedSeries))].sort(),
     purchases: asPurchases(raw.purchases),
@@ -474,15 +475,8 @@ type StoreOptions = { storage: () => StorageLike | null; now?: () => Date; rando
  */
 export type IdeaUsage = { units?: number; unitsToday?: number; fullPaidToday?: number; practice?: boolean; /** The card the event names (a collection key), for a rule with `eventCard`: the Daily Bout's card. */ card?: string };
 
-/** The day a change is filed on: the clock's, never before the career's latest day filed (app/today/local-day.ts). */
-const filedDay = (state: CareerState, date: Date) => calendarDay(filedDate(date, state.latestDay));
-
-type PaidChange = (state: CareerState, day: string, at: string) => { state: CareerState; payroll: Payroll };
-const notACareer = (status: CareerSnapshot["status"]) => emptyPayroll(status === "everything" ? "unlock-everything" : "no-career");
-export function createCareerStore({ storage, now = () => new Date(), random = Math.random, earnRules = packsJson.earnRules }: StoreOptions) {
-  let snapshot: CareerSnapshot | null = null;
-  const listeners = new Set<() => void>();
-
+/** The career's records in this device's storage: read, written (the last good one kept as the backup), probed. */
+function storedCareer(storage: StoreOptions["storage"]) {
   /** A stored career: `future` when a newer build wrote it, `older` when it carries an older schema than this one. */
   const readRecord = (key: string): { state: CareerState | null; future: boolean; older: boolean } => orWhenStorageFails(() => {
     const text = storage()?.getItem(key);
@@ -500,9 +494,31 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     return writeGuarded(target ?? null, CAREER_KEY, canonicalRecordText(state), "career", (text) => parseStoredRecord(text) !== null, null, outcome);
   }, false);
 
-  /** This device's ledger source: made once and kept on the device (never exported or synced). */
+  const storageWorks = () => orWhenStorageFails(() => {
+    const target = storage();
+    if (!target) return false;
+    target.setItem(`${CAREER_KEY}-probe`, "1");
+    target.removeItem(`${CAREER_KEY}-probe`);
+    return true;
+  }, false);
+
+  /** Keeps the career as it was before the one-collection migration, once (the save file carries it; app/platform/save-manifest.ts). */
+  const keepBeforeOneCollection = (stored: CareerState) => {
+    // Storage full or blocked: the migration still runs; the ordinary backup keeps the last save.
+    orWhenStorageFails(() => {
+      const target = storage();
+      if (target && !target.getItem(CAREER_BEFORE_ONE_COLLECTION_KEY)) target.setItem(CAREER_BEFORE_ONE_COLLECTION_KEY, JSON.stringify({ checksum: crc32(JSON.stringify(stored)), data: stored }));
+    }, undefined);
+  };
+  /** Whether a record is stored under `key` (readable or not). */
+  const holds = (key: string) => orWhenStorageFails(() => Boolean(storage()?.getItem(key)), false);
+  return { readRecord, writeRecord, storageWorks, keepBeforeOneCollection, holds };
+}
+
+/** This device's ledger source: made once and kept on the device (never exported or synced). */
+function deviceLedgerSource(storage: StoreOptions["storage"], random: () => number) {
   let deviceSource: string | null = null;
-  const ledgerSource = () => {
+  return () => {
     if (deviceSource) return deviceSource;
     const made = `device:${Array.from({ length: 2 }, () => Math.floor(random() * 2 ** 32).toString(16).padStart(8, "0")).join("")}`;
     deviceSource = orWhenStorageFails(() => {
@@ -513,17 +529,20 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     }, made);
     return deviceSource;
   };
-  /** A career as this device holds it: its wallet changes booked to this device. */
-  const onThisDevice = (state: CareerState) => economy.bookWallet({ ...state, ledgerSource: ledgerSource() });
+}
 
-  const storageWorks = () => orWhenStorageFails(() => {
-    const target = storage();
-    if (!target) return false;
-    target.setItem(`${CAREER_KEY}-probe`, "1");
-    target.removeItem(`${CAREER_KEY}-probe`);
-    return true;
-  }, false);
+type LoaderParts = {
+  records: ReturnType<typeof storedCareer>;
+  ledgerSource: () => string;
+  onThisDevice: (state: CareerState) => CareerState;
+  storage: StoreOptions["storage"];
+  now: () => Date;
+  random: () => number;
+};
 
+/** How the store opens the career: the stored one settled on today's track, the backup, or a new career. */
+function careerLoader({ records, ledgerSource, onThisDevice, storage, now, random }: LoaderParts) {
+  const { readRecord, writeRecord, storageWorks, keepBeforeOneCollection, holds } = records;
   /**
    * A career from before mode unlocks (an older track revision) had every mode open: the modes its saves show it has
    * played stay open for good. Runs once, as the career moves to this track.
@@ -537,20 +556,9 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
 
   /**
    * A stored career brought to rest on today's track. A career moved from an older track is written back at once, so
-   * the move (and what it paid) happens only once.
-   */
-  /** Keeps the career as it was before the one-collection migration, once (the save file carries it; app/platform/save-manifest.ts). */
-  const keepBeforeOneCollection = (stored: CareerState) => {
-    // Storage full or blocked: the migration still runs; the ordinary backup keeps the last save.
-    orWhenStorageFails(() => {
-      const target = storage();
-      if (target && !target.getItem(CAREER_BEFORE_ONE_COLLECTION_KEY)) target.setItem(CAREER_BEFORE_ONE_COLLECTION_KEY, JSON.stringify({ checksum: crc32(JSON.stringify(stored)), data: stored }));
-    }, undefined);
-  };
-
-  /**
-   * `olderSchema`: the stored record carries an older schema. It is written back at once under this one (a ledger
-   * career stored as schema 2 must read as newer to a pre-ledger build before it next changes).
+   * the move (and what it paid) happens only once. `olderSchema`: the stored record carries an older schema. It is
+   * written back at once under this one (a ledger career stored as schema 2 must read as newer to a pre-ledger build
+   * before it next changes).
    */
   function settleStored(stored: CareerState, olderSchema = false, outcome: KeptOutcome = "fresh"): CareerState {
     const moved = stored.curveRevision === undefined || stored.curveRevision < economy.curveRevision;
@@ -569,7 +577,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     if (primary.future) return { status: "read-only", state: primary.state, restoredFromBackup: false };
     if (primary.state) return { status: "career", state: settleStored(primary.state, primary.older), restoredFromBackup: false };
     if (!storageWorks()) return { status: "unavailable", state: null, restoredFromBackup: false };
-    const hadPrimary = orWhenStorageFails(() => Boolean(storage()?.getItem(CAREER_KEY)), false);
+    const hadPrimary = holds(CAREER_KEY);
     const backup = readRecord(CAREER_BACKUP_KEY);
     if (hadPrimary && backup.state && !backup.future) {
       const restored = settleStored(backup.state, false, "restored");
@@ -581,8 +589,29 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     writeRecord(created);
     return { status: "career", state: created, restoredFromBackup: false };
   }
+  return { load, withModeHistory };
+}
 
-  const notify = () => listeners.forEach((listener) => listener());
+/** Tells every subscriber that the career changed. */
+function changeSignal() {
+  const listeners = new Set<() => void>();
+  return {
+    notify: () => listeners.forEach((listener) => listener()),
+    subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+  };
+}
+
+export function createCareerStore({ storage, now = () => new Date(), random = Math.random, earnRules = packsJson.earnRules }: StoreOptions) {
+  let snapshot: CareerSnapshot | null = null;
+  const { notify, subscribe } = changeSignal();
+  const records = storedCareer(storage);
+  const { writeRecord } = records;
+  const ledgerSource = deviceLedgerSource(storage, random);
+
+  /** A career as this device holds it: its wallet changes booked to this device. */
+  const onThisDevice = (state: CareerState) => economy.bookWallet({ ...state, ledgerSource: ledgerSource() });
+
+  const { load, withModeHistory } = careerLoader({ records, ledgerSource, onThisDevice, storage, now, random });
 
   function get(): CareerSnapshot {
     if (!snapshot) snapshot = load();
@@ -613,6 +642,55 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
   }
   const saveTrouble = { area: "career", label: "Your career", retry: retrySave };
 
+  const core = { economy, get, update, now, random };
+  const payment = payPath(core);
+  return {
+    get,
+    ledgerSource,
+    retrySave,
+    subscribe,
+    /** Drop the cached snapshot (another tab wrote the record) and tell subscribers. */
+    reload() { snapshot = null; notify(); },
+    ...matchDoors(core, payment, earnRules),
+    ...ledgerDoors(core, payment),
+    ...collectionDoors(core),
+    ...accountDoors(core),
+    ...transferDoors(core, withModeHistory),
+    /** Read the career a loaded save just stored, marked as an import (what was earned elsewhere is not celebrated). */
+    adoptImport() { snapshot = null; snapshot = { ...get(), changedBy: "import" }; notify(); },
+  };
+}
+
+/** A career carried between devices: its export code, and another copy merged in (stored or only shown). Nothing is ever removed. */
+function transferDoors({ economy, get, update }: StoreCore, withModeHistory: (state: CareerState) => CareerState) {
+  return {
+    async exportCode() { const state = get().state; return state ? exportCode(state) : null; },
+    /** Merge another copy of a career (a profile bundle) into this one: nothing is ever removed. */
+    importState(imported: CareerState) {
+      const before = get().state;
+      const merged = update((state) => economy.mergeCareers(state, withModeHistory(imported)), "import");
+      return { before, after: merged };
+    },
+    /** This career merged with another copy of it (a profile bundle), without storing it: nothing is ever removed. */
+    mergedWith(imported: CareerState): CareerState | null {
+      const current = get();
+      return current.status === "career" && current.state ? economy.mergeCareers(current.state, withModeHistory(imported)) : null;
+    },
+    async importCode(code: string) {
+      const imported = await parseCode(code);
+      const before = get().state;
+      const merged = update((state) => economy.mergeCareers(state, withModeHistory(imported)), "import");
+      return { before, after: merged };
+    },
+  };
+}
+
+/** A paying change as the reward door applies it: the career, the day it is filed on and when, and what it pays. */
+type PaidChange = (state: CareerState, day: string, at: string) => { state: CareerState; payroll: Payroll };
+type Receipt = Omit<MatchReceipt, "day" | "at">;
+
+/** The one path every payer of the reward door goes through, from settling a paying change to filing it. */
+function payPath({ economy, get, update, now }: StoreCore) {
   /** A paying change as the door settles it, unwritten: dated by the filing day, and paid once per receipt id, for good. */
   function settlePaid(state: CareerState, apply: PaidChange, date: Date): { state: CareerState; payroll: Payroll } {
     const paid = apply(state, filedDay(state, date), date.toISOString());
@@ -627,58 +705,25 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     if (current.status !== "career" || !current.state) return notACareer(current.status);
     let payroll = emptyPayroll("no-career");
     update((state) => { const paid = settlePaid(state, apply, date); payroll = paid.payroll; return paid.state; });
-    return snapshot?.unsaved && payroll.eligible ? { ...payroll, unsaved: true } : payroll;
+    return get().unsaved && payroll.eligible ? { ...payroll, unsaved: true } : payroll;
   }
   /** A match receipt as the door pays it. Off the clock (a Ladder grudge match): no Merit, never charged to the Timesheet. */
-  const matchPay = (receipt: Omit<MatchReceipt, "day" | "at">): PaidChange => (state, day, at) =>
+  const matchPay = (receipt: Receipt): PaidChange => (state, day, at) =>
     eventOffClock(receipt.event) ? { state, payroll: emptyPayroll("off-the-clock") } : economy.applyMatchResult(state, { ...receipt, day, at });
   /** File a match receipt as it is (fileResult and the deprecated recordMatch both come here). */
-  const fileReceipt = (receipt: Omit<MatchReceipt, "day" | "at">): Payroll => filePaid(matchPay(receipt));
-
+  const fileReceipt = (receipt: Receipt): Payroll => filePaid(matchPay(receipt));
   /** An event's rewards, paid once per receipt id: the one grant path behind grantRewards and fileIdeaPay. */
   function grantEventRewards(grant: { receiptId: string; mode: string; rewards: Reward[]; runId?: string }): Payroll {
     return filePaid((state, _day, at) => economy.grantRewards(state, { ...grant, at }));
   }
+  return { settlePaid, filePaid, matchPay, fileReceipt, grantEventRewards };
+}
+
+/** The reward door for matches and events: fileResult and its forecast, idea pay, event rewards, Field Test runs. */
+function matchDoors(core: StoreCore, path: ReturnType<typeof payPath>, earnRules: unknown) {
+  const { get, now } = core;
+  const { settlePaid, filePaid, matchPay, fileReceipt, grantEventRewards } = path;
   return {
-    get,
-    ledgerSource,
-    retrySave,
-    subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
-    /** Drop the cached snapshot (another tab wrote the record) and tell subscribers. */
-    reload() { snapshot = null; notify(); },
-    setOpenDojo(on: boolean) { return update((state) => (state.openDojo === on ? state : { ...state, openDojo: on })); },
-    openBooster(seriesId: string, options: { grantId?: string | null } = {}) {
-      let result: { cards: string[]; foils: string[]; error: string | null } = { cards: [], foils: [], error: get().status === "career" ? null : "no-career" };
-      update((state) => {
-        const opened = economy.openBooster(state, seriesId, now().toISOString(), options);
-        result = { cards: opened.cards, foils: opened.foils ?? [], error: opened.error };
-        return opened.error ? state : opened.state;
-      });
-      return result;
-    },
-    /**
-     * A foil earned outside packs (finishing a fighter's campaign: a foil of that fighter's character card). Cosmetic,
-     * granted once: a second award of the same card changes nothing. False when there is no career to hold it.
-     */
-    awardFoil(key: string) {
-      let awarded = false;
-      update((state) => {
-        if ((state.foils ?? []).includes(key)) return state;
-        awarded = true;
-        return { ...state, foils: [...(state.foils ?? []), key] };
-      });
-      return awarded;
-    },
-    /** Spend a Foil Sheet: one foil from every card not yet held in foil, seeded, never a repeat. */
-    drawFoil() {
-      let result: { foils: string[]; error: string | null } = { foils: [], error: get().status === "career" ? null : "no-career" };
-      update((state) => {
-        const drawn = economy.drawFoil(state, now().toISOString());
-        result = { foils: drawn.foils, error: drawn.error };
-        return drawn.error ? state : drawn.state;
-      });
-      return result;
-    },
     /** An event's rewards (Story Mode, the Ladder, ...), paid once per receipt id: Foil Sheets, tickets, Merit. */
     grantRewards: grantEventRewards,
     /**
@@ -693,19 +738,6 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
       const rewards = Object.entries(grants).filter(([kind]) => kind !== EVENT_CARD || usage.card).map(([kind, count]) => (kind === EVENT_CARD ? { kind, count, catalogId: usage.card } : { kind, count }));
       return rewards.length ? grantEventRewards({ receiptId, mode: `idea:${ruleId}`, rewards, ...(runId ? { runId } : {}) }) : emptyPayroll("rule-off");
     },
-    /** Note that the player has played a mode, so it stays open for them whatever the table says later. */
-    noteModesUsed(modes: string[]) {
-      return update((state) => {
-        const fresh = modes.filter((mode) => !(state.modesUsed ?? []).includes(mode));
-        return fresh.length ? { ...state, modesUsed: [...(state.modesUsed ?? []), ...fresh].sort() } : state;
-      });
-    },
-    /** File one card outside a booster (Lost & Found's pick); a `grantId` makes it once per career. */
-    claimCard(catalogId: string, options: { grantId?: string | null } = {}) {
-      let result: { cards: string[]; error: string | null } = { cards: [], error: get().status === "career" ? null : "no-career" };
-      update((state) => { const claimed = economy.claimCard(state, catalogId, options); result = { cards: claimed.cards, error: claimed.error }; return claimed.error ? state : claimed.state; });
-      return result;
-    },
     /**
      * The one reward door: every finished match's Merit is filed here, once per match id. It owns the "is this a
      * career?" gate (no career, everything unlocked, or off the clock: nothing is filed and the payroll says why, see
@@ -713,22 +745,30 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * Timesheet source, and `unpaid`, "Keep going unpaid", files it for no Merit; one played by hand may draw Paid Time
      * Off) and the Merit split (what counts toward the Clearance Level and what is Spare Merit, credited by the economy).
      */
-    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", options: FilingOptions = {}): Payroll {
+    fileResult(receipt: Receipt, source: ResultSource = "hand", options: FilingOptions = {}): Payroll {
       return fileReceipt(timesheetReceipt(receipt, source, options));
     },
     /** What fileResult would pay now, through the same gates (career, off the clock, already paid, filing day), writing nothing. */
-    forecastResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", options: FilingOptions = {}): Payroll {
+    forecastResult(receipt: Receipt, source: ResultSource = "hand", options: FilingOptions = {}): Payroll {
       const current = get();
       return current.status !== "career" || !current.state ? notACareer(current.status) : settlePaid(current.state, matchPay(timesheetReceipt(receipt, source, options)), now()).payroll;
     },
     /** @deprecated The reward door is `fileResult`; this stays until lanes 16, 18 and 23 switch their callers. */
-    recordMatch(receipt: Omit<MatchReceipt, "day" | "at">): Payroll {
+    recordMatch(receipt: Receipt): Payroll {
       return fileReceipt(receipt);
     },
     /** File a finished Field Test run's commendation once (packs.json earnRules.fieldTestRun). */
     recordFieldTestRun(run: FieldRunFiling): Payroll {
       return filePaid((state, day, at) => economy.applyFieldTestRun(state, { ...run, day, at }));
     },
+  };
+}
+
+/** The door's ledgers: the Timesheet and Paid Time Off, and what sparring sheets, the Quarterly Review and the Job Board pay. */
+function ledgerDoors(core: StoreCore, path: ReturnType<typeof payPath>) {
+  const { economy, get, now } = core;
+  const { filePaid } = path;
+  return {
     /** Today's Timesheet (the brass meter), for one source's room when `source` is given, or null without a career. */
     timesheet(source: TimesheetSource | null = null): TimesheetStatus | null {
       const current = get();
@@ -738,16 +778,6 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     paidTimeOff(): PaidTimeOffStatus | null {
       const current = get();
       return current.state ? economy.paidTimeOff(current.state) : null;
-    },
-    /** Bank whole hours away as Paid Time Off (app/career/away.ts). Returns what was added. */
-    creditPaidTimeOff(hours: number): number {
-      let credited = 0;
-      update((state) => {
-        const banked = economy.applyPaidTimeOffHours(state, hours);
-        credited = banked.credited;
-        return banked.state;
-      });
-      return credited;
     },
     /** File a sheet of offline sparring reports once (app/career/away.ts). `perReport`: what each report was paid. */
     recordSparringSheet(sheet: SparringSheetFiling): { payroll: Payroll; perReport: number[] } {
@@ -774,37 +804,6 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     recordPunchCard(card: number): Payroll {
       return filePaid((state, _day, at) => economy.applyPunchCard(state, { card, at }));
     },
-    /** Buy one Supply Cabinet item (engine/economy/shop.mjs): the receipt is saved before anything animates. */
-    buy(itemId: string, shop: { buy(state: CareerState, itemId: string, receipt: { id: string; at: string | null }): { state: CareerState; error: string | null } }) {
-      let error: string | null = get().status === "career" ? null : "no-career";
-      update((state) => {
-        const at = now().toISOString();
-        const bought = shop.buy(state, itemId, { id: `${at}:${itemId}:${Math.floor(random() * 2 ** 32).toString(16)}`, at });
-        error = bought.error;
-        return bought.error ? state : bought.state;
-      });
-      return { error };
-    },
-    async exportCode() { const state = get().state; return state ? exportCode(state) : null; },
-    /** Merge another copy of a career (a profile bundle) into this one: nothing is ever removed. */
-    importState(imported: CareerState) {
-      const before = get().state;
-      const merged = update((state) => economy.mergeCareers(state, withModeHistory(imported)), "import");
-      return { before, after: merged };
-    },
-    /** This career merged with another copy of it (a profile bundle), without storing it: nothing is ever removed. */
-    mergedWith(imported: CareerState): CareerState | null {
-      const current = get();
-      return current.status === "career" && current.state ? economy.mergeCareers(current.state, withModeHistory(imported)) : null;
-    },
-    /** Read the career a loaded save just stored, marked as an import (what was earned elsewhere is not celebrated). */
-    adoptImport() { snapshot = null; snapshot = { ...get(), changedBy: "import" }; notify(); },
-    async importCode(code: string) {
-      const imported = await parseCode(code);
-      const before = get().state;
-      const merged = update((state) => economy.mergeCareers(state, withModeHistory(imported)), "import");
-      return { before, after: merged };
-    },
   };
 }
 
@@ -815,10 +814,6 @@ export const forecastMatchPay = (state: CareerState, receipt: MatchReceipt): Pay
 export const forecastContractPay = (state: CareerState, request: Parameters<Economy["applyJobBoard"]>[1]): Payroll => economy.applyJobBoard(state, request).payroll;
 /** Whether a payroll was filed in a career: false when there was none to file in (no career, or everything unlocked). */
 export const filedInCareer = (payroll: Payroll) => payroll.reason !== "no-career" && payroll.reason !== "unlock-everything";
-
-function emptyPayroll(reason: Payroll["reason"]): Payroll {
-  return { eligible: false, reason, lines: [], merit: 0, tickets: 0, stubs: 0, levelBefore: 0, levelAfter: 0, levels: [], stubsExchanged: 0, ticketsConverted: 0, meritFromTickets: 0, unlocked: { characters: [], bosses: [] } };
-}
 
 /** The device's save store (app/platform/save-store.ts), or null where storage is blocked or absent. */
 const browserStorage = () => (saveStorage.available ? saveStorage : null);

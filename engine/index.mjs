@@ -66,5 +66,5 @@ export { boutOdds, oddsChange, oddsKey } from "./story/odds.mjs";
 export { indexPackage, resolveSpeaker } from "./story/package.mjs";
 export { runFacts } from "./story/run-state.mjs";
 export { sceneTree } from "./story/scenes.mjs";
-export { autoChoreStep, autoPlayStep, recommendedOption, simBout } from "./story/sim.mjs";
+export { autoChoreStep, autoPlayStep, recommendedOption, routineEvent, simBout } from "./story/sim.mjs";
 export { spaceInfo } from "./story/spaces.mjs";

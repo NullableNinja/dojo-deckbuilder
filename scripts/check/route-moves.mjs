@@ -9,6 +9,7 @@
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { parseRoute } from "../../app/shell/routing.ts";
 import { pageLabel } from "../../app/shell/site-navigation.ts";
+import { notesFiledAsRead } from "../probes/shots.mjs";
 
 /** Before the app runs: counts view transitions, and keeps EVERY non-empty thing the route announcer says. */
 function watchMoves() {
@@ -75,7 +76,9 @@ export async function checkRouteMoves(browser, base, failures) {
   let moves = 0;
   for (const motion of ["no-preference", "reduce"]) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: motion, serviceWorkers: "block" });
-    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    // The one-time "cards were reprinted" sheet is filed as read: it loads late over Home and, on a slow run, takes the
+    // tap meant for Home's link (it passed only while the tap came first).
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, [...notesFiledAsRead(), ...saveEntries(veteranSave())]);
     await context.addInitScript(watchMoves);
     // The installed iOS app: the only place the edge swipe is on.
     await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
@@ -140,4 +143,34 @@ export async function checkHeroDismiss(browser, base, failures) {
     }
   }
   return pages;
+}
+
+/** A Personnel file opened from its folder, closed by the phone's Back (the address moves) and by Escape: focus goes back
+ *  to the folder either way (A11Y-D31). */
+export async function checkFileBack(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+  const page = await context.newPage();
+  let closes = 0;
+  try {
+    await page.goto(`${base}#personnel`);
+    const folder = page.locator("main button.personnel-folder").first();
+    await folder.waitFor({ timeout: 15000 });
+    for (const how of ["Back", "Escape"]) {
+      await folder.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForSelector(".file-modal-dialog", { timeout: 8000 });
+      await page.waitForTimeout(400);
+      if (how === "Back") await page.goBack(); else await page.keyboard.press("Escape");
+      await page.waitForTimeout(900);
+      const back = await page.evaluate(() => Boolean(document.activeElement?.closest("button.personnel-folder")));
+      if (!back) failures.push(`390x844 #personnel: a file closed by ${how} left focus on ${await page.evaluate(() => document.activeElement === document.body ? "<body>" : document.activeElement?.tagName)}, not its folder`);
+      closes += 1;
+    }
+  } catch (error) {
+    failures.push(`390x844 #personnel, a file closed by Back: ${String(error.message ?? error).split("\n")[0]}`);
+  } finally {
+    await context.close();
+  }
+  return closes;
 }

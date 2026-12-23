@@ -8,6 +8,7 @@ import { navigate } from "../shell/routing";
 import { useCareer } from "./use-career";
 import { softFailure } from "../platform/soft-failure";
 import { playerMessage } from "../ui/player-message.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 const STATUS_COPY = {
   unavailable: "This browser is not keeping records (storage is blocked or private), so there is no career to show. The Card Library and every table use Open Dojo.",
@@ -88,7 +89,7 @@ export function CareerRecord({ onToast }: { onToast: Toaster }) {
     {career.restoredFromBackup && <p className="career-record-note">The last save was damaged, so your career was restored from its backup.</p>}
     {readOnly && <p className="career-record-note">This record was saved by a newer version of Dojo Deckbuilder. It is shown read-only and never overwritten; you can still export it.</p>}
     <div className="career-record-level">
-      <div><strong>Clearance Level {progress.level}</strong><span>{state.merit.toLocaleString()} Merit{progress.next !== null ? ` · ${(progress.span - progress.into).toLocaleString()} to ${clearanceGoalLabel(progress, true)}` : ""}</span></div>
+      <div><strong>Clearance Level {progress.level}</strong><span>{formatAmount(state.merit)} Merit{progress.next !== null ? ` · ${formatAmount(progress.span - progress.into)} to ${clearanceGoalLabel(progress, true)}` : ""}</span></div>
       <span className="career-record-meter" role="meter" aria-label={`Merit toward ${clearanceGoalLabel(progress)}`} aria-valuemin={0} aria-valuemax={progress.span || 1} aria-valuenow={progress.span ? progress.into : 1}><i style={{ width: `${percent}%` }} /></span>
     </div>
     <dl className="career-record-facts">

@@ -9,6 +9,7 @@ import { radioArrowKeys } from "../ui/radio-keys";
 import type { FightView } from "./story-prefs";
 import type { Decision, RunAction } from "./story-view.ts";
 import "./story-auto-continue.css";
+import { formatAmount } from "../ui/amount.ts";
 
 type Bout = Extract<Decision, { kind: "bout" }>["bout"];
 
@@ -80,13 +81,19 @@ export function useStoryAutoContinue({ on, view, decision, ready, onMat, step, f
 const VIEWS: { view: FightView; label: string }[] = [{ view: "watch", label: "Watch" }, { view: "brief", label: "Brief" }];
 
 /** The dock's Auto-continue controls: how each fight shows, "Stop after this fight", and the run's Merit so far. */
-export function AutoContinueBar({ view, onView, merit }: { view: FightView; onView: (view: FightView) => void; merit: number }) {
+/**
+ * Auto-continue's options: how each fight shows, Stop after this fight, and the opt-in "Auto answers events too" (lead,
+ * Dec 22: off by default, the owner plays on Auto to follow the story; on, Auto answers routine events, engine/story/sim.mjs
+ * routineEvent).
+ */
+export function AutoContinueBar({ view, onView, merit, events, onEvents }: { view: FightView; onView: (view: FightView) => void; merit: number; events: boolean; onEvents: (on: boolean) => void }) {
   return <div className="saga-continue" role="group" aria-label="Auto-continue">
     <div className="saga-continue-views" role="radiogroup" aria-label="Show each fight" onKeyDown={radioArrowKeys}>
       {VIEWS.map((entry) => <button key={entry.view} type="button" role="radio" aria-checked={view === entry.view} tabIndex={view === entry.view ? 0 : -1}
         className={`saga-continue-view${view === entry.view ? " is-on" : ""}`} onClick={() => onView(entry.view)}>{entry.label}</button>)}
     </div>
     <StopAfterToggle />
-    <p className="saga-continue-total"><b>+{merit.toLocaleString("en-US")} Merit</b> this run</p>
+    <button type="button" className="saga-ghost saga-continue-events" aria-pressed={events} onClick={() => onEvents(!events)}>Auto answers events too</button>
+    <p className="saga-continue-total"><b>+{formatAmount(merit)} Merit</b> this run</p>
   </div>;
 }

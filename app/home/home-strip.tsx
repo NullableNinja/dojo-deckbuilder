@@ -16,10 +16,11 @@ import { localDayNumber } from "../today/local-day.ts";
 import { useFirstPackEntry } from "../collection/first-pack-entry";
 import { packChipLabel } from "./home-lobby-words";
 import "./home-strip.css";
+import { formatAmount } from "../ui/amount.ts";
 
 /** A brass stat chip: a count over its label ("28 / packs to open"), one link. */
 function StatChip({ href, count, label }: { href: string; count: number; label: string }) {
-  return <a className="home-strip-chip" href={href}><b>{count.toLocaleString()}</b><small>{label}</small></a>;
+  return <a className="home-strip-chip" href={href}><b>{formatAmount(count)}</b><small>{label}</small></a>;
 }
 
 export function HomeStrip() {
@@ -36,7 +37,7 @@ export function HomeStrip() {
   return <><nav ref={strip} className="home-strip" aria-label="Your standing">
     <ModeLink route={DOJO_RECORD_ROUTE} className="home-strip-record" saysWhen={false}>
       <span className="home-strip-seal" aria-hidden="true"><small>CL</small>{summary.level}</span>
-      <span className="home-strip-merit"><b>{summary.merit.toLocaleString()}</b><small>Merit</small></span>
+      <span className="home-strip-merit"><b>{formatAmount(summary.merit)}</b><small>Merit</small></span>
       <span className="sr-only">Clearance Level {summary.level}, {summary.diploma}.{recordOpen && " Open your Dojo Record."}</span>
     </ModeLink>
     {firstPack.offered

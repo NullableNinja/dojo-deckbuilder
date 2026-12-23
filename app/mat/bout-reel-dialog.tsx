@@ -12,6 +12,7 @@
 // `host="inline"` plays the same reel in the page instead of a pop-up (a <section>, not a modal <dialog>): nothing is
 // made inert, Escape works only while focus is inside it, and the finish button takes focus only from inside the reel.
 import { closeModal, openModal } from "../ui/modal-dialog";
+import { useShellHold } from "../shell/shell-busy-hooks";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
@@ -41,7 +42,7 @@ const REEL_SPEEDS = [0, 1, 2, 4] as const;
 type ReelSpeed = (typeof REEL_SPEEDS)[number];
 const SPEED_WORDS: Record<ReelSpeed, string> = { 0: "Step", 1: "1×", 2: "2×", 4: "4×" };
 
-export function BoutReelDialog({ beats, fighters, start, place, cardName, onClose, between, stamp, eyebrow, opening, closing, calls, finishLabel = "See the report", fastStart = false, closeAfterMs, ticker, payoff, stampSaid, startStatus, speed: initialSpeed, onSpeed, onSkip, onDismiss, dismissLabel = "Close the replay", onTakeOver, resumedAt, initialBeat = -1, onBeat, onWatched, host = "modal" }: {
+export function BoutReelDialog({ beats, fighters, start, place, cardName, onClose, between, stamp, eyebrow, opening, closing, calls, finishLabel = "See the report", aside, fastStart = false, closeAfterMs, ticker, payoff, stampSaid, startStatus, speed: initialSpeed, onSpeed, onSkip, onDismiss, dismissLabel = "Close the replay", onTakeOver, resumedAt, initialBeat = -1, onBeat, onWatched, host = "modal" }: {
   beats: ReelBeat[]; fighters: [Fighter, Fighter]; start: [number, number]; place: string; cardName: (id: string) => string; onClose: () => void;
   /** "modal" (the default): a pop-up <dialog> over the page. "inline": the same reel in the page, beside what hosts it. */
   host?: "modal" | "inline";
@@ -65,6 +66,8 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   calls?: Record<number, CommentaryLine[]>;
   /** The closing button's words once the reel has finished (a reel watched back closes to what opened it). */
   finishLabel?: string;
+  /** A secondary action beside the finish button once the reel ends (Story's "See the report" when Carry on leads). */
+  aside?: { label: string; onPress: () => void };
   /** Start at 2× (auto-continue's Watch view). */
   fastStart?: boolean;
   /** Close on its own this long after the finish (auto-continue moves on); the button still closes it at once. */
@@ -95,6 +98,9 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   /** Seconds the reel has played on screen so far, each time a beat plays out (not Step's wait, nothing after Skip). */
   onWatched?: (seconds: number) => void;
 }) {
+  // A bout playing out has the player's attention, in a dialog or in the page: the sign-in memo waits (app/shell/shell-busy.ts).
+  // "reel", not "match": only a live mat folds the shell's top bar (useShellMatch).
+  useShellHold("reel");
   const dialogRef = useRef<HTMLElement>(null);
   const inline = host === "inline";
   const inlineTitleId = useId();
@@ -203,7 +209,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     {finished && !onBreak && payoff && <ReelPayoff payoff={payoff} waiting={!stamped} />}
     {closeAfterMs !== undefined && !onBreak && <AutoCloseBar {...autoClose} finishLabel={finishLabel} />}
     {ticker && <div className="bout-reel__ticker">{ticker}</div>}
-    <ReelControls finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} onClose={onClose}
+    <ReelControls finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} aside={aside} onClose={onClose}
       speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
       onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />
   </Host>;
@@ -263,8 +269,8 @@ const skipLabelFor = (last: ReelBeat | undefined) => last?.kind === "break" ? la
 const focusIsWithin = (element: HTMLElement | null) => !document.activeElement || document.activeElement === document.body || Boolean(element?.contains(document.activeElement));
 
 /** The reel's footer: the speed control, Take over and Skip while it plays; on a break the host's call; then the finish button. */
-function ReelControls({ finished, onBreak, between, finishRef, finishLabel, onClose, speeds, rate, pickRate, stepOn, fast, toggleFast, onTakeOver, bigMoment, fighters, skip, skipLabel }: {
-  finished: boolean; onBreak: boolean; between?: ReactNode; finishRef: { current: HTMLButtonElement | null }; finishLabel: string; onClose: () => void;
+function ReelControls({ finished, onBreak, between, finishRef, finishLabel, aside, onClose, speeds, rate, pickRate, stepOn, fast, toggleFast, onTakeOver, bigMoment, fighters, skip, skipLabel }: {
+  finished: boolean; onBreak: boolean; between?: ReactNode; finishRef: { current: HTMLButtonElement | null }; finishLabel: string; aside?: { label: string; onPress: () => void }; onClose: () => void;
   speeds: boolean; rate: ReelSpeed; pickRate: (next: ReelSpeed) => void; stepOn: () => void; fast: boolean; toggleFast: () => void;
   onTakeOver?: () => void; bigMoment: "yours" | "theirs" | null; fighters: [Fighter, Fighter]; skip: () => void; skipLabel: string;
 }) {
@@ -279,6 +285,7 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, onCl
     {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{skipLabel}</button>}
     {onBreak && between}
     {finished && !onBreak && <button type="button" ref={finishRef} className="button primary bout-reel__finish" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
+    {finished && !onBreak && aside && <button type="button" className="button ghost bout-reel__aside" onClick={aside.onPress}>{aside.label}</button>}
   </footer>;
 }
 

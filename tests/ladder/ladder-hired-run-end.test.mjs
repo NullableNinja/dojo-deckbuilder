@@ -11,7 +11,7 @@ test("the headline comes first, in order, and everything else is under Run detai
   const reports = noComments(read("app/ladder/ladder-reports.tsx"));
   const report = reports.slice(reports.indexOf("export function RunReport"));
   const at = (pattern) => { const index = report.search(pattern); assert.ok(index >= 0, `has ${pattern}`); return index; };
-  const order = [/<RunBadge id="hired-stamp" \/>/, /<h2>/, /<p className="field-end-merit"><b>\+\{merit\.toLocaleString\("en-US"\)\}<\/b> Merit filed this run<\/p>/, /<dl className="field-end-stats">/, /<div className="field-actions">/, /<details className="field-run-details" onToggle=\{showDetails\}>/];
+  const order = [/<RunBadge id="hired-stamp" \/>/, /<h2>/, /<p className="field-end-merit"><b>\+\{formatAmount\(merit\)\}<\/b> Merit filed this run<\/p>/, /<dl className="field-end-stats">/, /<div className="field-actions">/, /<details className="field-run-details" onToggle=\{showDetails\}>/];
   const places = order.map(at);
   assert.deepEqual([...places].sort((a, b) => a - b), places, "stamp, heading, Merit, figures, buttons, then the details: the Merit line is always on the first screen");
   const actions = report.slice(at(/<div className="field-actions">/), at(/<details/));

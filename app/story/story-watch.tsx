@@ -29,6 +29,7 @@ import type { BoutFiled } from "./story-play";
 import { filedPayoff } from "../mat/reel-payoff";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
+import { formatAmount } from "../ui/amount.ts";
 
 // The report sheet (the mat's payroll slip) stays out of the reel's bundle: it is fetched as the reel reaches its last
 // beat, so "See the report" opens it at once.
@@ -112,9 +113,10 @@ export function briefBout(bout: SagaBout, key: string, place: string) {
 /**
  * The watched bout as the bout reel; the result is filed at its last beat. "See the report" opens what the bout paid (the
  * payroll slip the mat shows), and closing that goes back to the board. `onward`: Auto-continue's reel, which closes
- * itself and shows its pay in the run's total instead.
+ * itself and shows its pay in the run's total instead. `carryOn`: a bout the player chose to watch while Auto-continue
+ * is on: one tap, "Carry on", goes back to the board, with "See the report" a link beside it (lead, Dec 22).
  */
-export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onOutcome, onTakeOver, from = null, onward = false }: {
+export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onOutcome, onTakeOver, from = null, onward = false, carryOn = false }: {
   bout: SagaBout; boutKey: string; place: string;
   /** Files the result: once, when the reel reaches its end (or on a close before it), so leaving on the result keeps it. */
   onFile: (result: { won: boolean; hpAfter: number; opponentHpAfter?: number; receipt?: AutoReceipt | null; filing?: PersonnelFiling | null }) => BoutFiled | null | void;
@@ -127,6 +129,7 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onOut
   /** Hand back (SM2-134): the mat's save of a bout the player took over; Ringside plays on from it. */
   from?: SavedSession | null;
   onward?: boolean;
+  carryOn?: boolean;
 }) {
   const watched = useMemo(() => watchBout(bout, boutKey, from), [bout, boutKey, from]);
   const [foresee] = useState(() => onOutcome);
@@ -163,8 +166,12 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onOut
   // reel (onward), and a bout with no payroll here (filed already, elsewhere), go straight back.
   const close = () => {
     const paid = filing.close()?.payroll;
-    if (!onward && paid) setReport(paid);
+    if (!onward && !carryOn && paid) setReport(paid);
     else onClose();
+  };
+  const openReport = () => {
+    const paid = filing.close()?.payroll;
+    if (paid) setReport(paid); else onClose();
   };
   if (report) return <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the report…</p>}><RingsideReport payroll={report} onClose={onClose} /></Suspense>;
   // Seconds the reel played on screen, kept on the watch record for measurement (Story credit goes by speed).
@@ -172,7 +179,8 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onOut
     fighters={[fighters[0], fighters[1]]} payoff={payoff}
     startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} initialBeat={resumed?.beat ?? -1} speed={speed} onSpeed={(next) => { speeds.speed(next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }} onBeat={onBeat}
     {...(onward ? { finishLabel: "Carry on", closeAfterMs: 1400 } : {})}
-    onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = (resumed?.watchedSeconds ?? 0) + seconds; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <p className="saga-note">{payLine}</p> : null}{/* Filed at the K.O.: the reel says what it paid while it is open (the board's ticker sits behind the modal reel). */}<p className="sr-only" aria-live="polite">{filed?.payroll ? `${filed.payroll.merit} Merit filed.` : ""}</p></> : undefined}
+    {...(carryOn && !onward ? { finishLabel: "Carry on", aside: { label: "See the report", onPress: openReport } } : {})}
+    onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = (resumed?.watchedSeconds ?? 0) + seconds; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <p className="saga-note">{payLine}</p> : null}{/* Filed at the K.O.: the reel says what it paid while it is open (the board's ticker sits behind the modal reel). */}<p className="sr-only" aria-live="polite">{filed?.payroll ? `${formatAmount(filed.payroll.merit)} Merit filed.` : ""}</p></> : undefined}
     onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, { speedRuns: speeds.runs() }); if (save) { forgetReelPosition(STORY_REELS, boutKey); onTakeOver(save); } } : undefined}
     onClose={close} />;
 }

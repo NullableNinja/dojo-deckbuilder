@@ -7,6 +7,7 @@ import cardsJson from "../data/cards.json";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { careerStore, forecastContractPay } from "../career/career";
 import { levelMeritOf } from "../result/payroll-reveal";
+import { winPayLine } from "../result/win-pay";
 import { catalogCardName, fighterShortName, ownedFighters, pickerFighter } from "../play/fighter-roster";
 import { FighterPickerChip } from "../ui/fighter-picker-chip";
 import { matchTable } from "../result/match-edition";
@@ -28,6 +29,8 @@ import { currentWorldFlags } from "../story/world-state.ts";
 import { DetailModal } from "../ui/detail-modal";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { AutoPayLine } from "../career/auto-pay-line";
+import { useWarmMat, WARM_ON_INTENT } from "../mat/warm-mat";
+import { LaunchNote, LaunchStatus, useLaunchPress } from "../ui/launch-press";
 
 type Card = { catalogId: string; name: string };
 const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
@@ -120,9 +123,11 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
   const endsToday = carried && !isEpilogue(contract) && !done && shiftDay(day, IN_TRAY_DAYS) === today;
   const take = () => openActivityBout({ mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TABLE(setup.houseRules), difficulty: setup.difficulty, event, position: setup.position, auto: OFFERS_AUTO }, { fighterName: shortName(fighterId) });
   const needsFighter = !resume && (!fighterId || againstSelf);
+  const launch = useLaunchPress(take);
   const titleId = titleIdOf(posting);
   const swapIn = reroll ? rerollFor(today, contract.id) : undefined;
   const [open, setOpen] = useState(Boolean(expanded));
+  const winLine = winPayLine(setup, done ? null : { day, contractId: contract.id, tier: contract.tier });
   const bodyId = `${contract.id}-${day}-terms`;
   const bonus = bonusTerm(posting);
   return <article className={`job-row is-${contract.tier}${done ? " is-done" : ""}${carried ? " is-carried" : ""}`} aria-labelledby={titleId}>
@@ -139,15 +144,16 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
           {carried && <span className="job-posted">{endsToday ? "Ends tonight" : `Posted ${weekdayOf(day)}`}</span>}
           {done && <span className="job-paid">Paid</span>}
         </p>
+        {winLine && <p className="job-win-pay">{winLine}</p>}
         <button type="button" className="job-more" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
           {open ? "Hide brief" : "Read brief"}<span className="sr-only">: {contract.title}</span>
         </button>
       </div>
       <div className={`job-row-actions${needsFighter ? " is-choosing" : ""}`}>
-        <button type="button" className={`button job-take ${done || needsFighter ? "ghost" : "primary"}`} onClick={needsFighter ? chooseFighter : take}
+        <button type="button" className={`button job-take ${done || needsFighter ? "ghost" : "primary"}`} {...WARM_ON_INTENT} {...launch.buttonProps} onClick={needsFighter ? chooseFighter : launch.press}
           aria-label={needsFighter ? `Choose another fighter for ${contract.title}` : `${action}: ${contract.title}`}>
-          {needsFighter ? "Choose another fighter" : action}
-        </button>
+          {needsFighter ? "Choose another fighter" : action}<LaunchNote shown={launch.settingUp} />
+        </button><LaunchStatus shown={launch.settingUp} />
         {reroll && swapIn && <button type="button" className="job-swap" onClick={reroll} aria-label={`Swap ${contract.title}`}>Swap</button>}
       </div>
     </div>
@@ -168,12 +174,11 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
           {isQuotaContract(contract) && <li>{QUOTA_LABEL}: {QUOTA_JOB}</li>}
           {twists.map((line) => <li key={line}>{line}</li>)}
           <li>{done ? "Fee already paid. This bout still earns match Merit." : `Contract fee on a win: ${feeLabel(contract.tier)}`}</li>
-          {!done && <li>Match Merit is paid separately.</li>}
           {bonus && <li>{bonus}</li>}
           {carried && !isEpilogue(contract) && !done && <li>Expires after {weekdayOf(shiftDay(day, IN_TRAY_DAYS))}</li>}
           {isEpilogue(contract) && <li>A Story follow-up: it stays on the board until you finish it once</li>}
         </ul>
-        <button type="button" className="button primary job-start" onClick={needsFighter ? chooseFighter : take}>{needsFighter ? "Choose another fighter" : action}</button></div>
+        <button type="button" className="button primary job-start" {...WARM_ON_INTENT} {...launch.buttonProps} onClick={needsFighter ? chooseFighter : launch.press}>{needsFighter ? "Choose another fighter" : action}</button></div>
         <FeeForecast posting={posting} />
         {!posting.done && <AutoPayLine className="job-auto-pay" />}
       </div>}
@@ -223,6 +228,7 @@ function JobRecords({ progress }: { progress: JobProgress }) {
 }
 
 export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: string; contractId: string } } = {}) {
+  useWarmMat();
   const today = boardDay();
   const [progress, setProgress] = useState(openJobBoard);
   const [backupPosting, setBackupPosting] = useState<Posting | null>(null);

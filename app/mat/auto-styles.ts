@@ -1,10 +1,10 @@
 // The Auto battle styles (content/auto-styles.json) for the mat and the engine session: checked once at load, so a
 // bad edit fails the build's tests instead of a match. Framework-free.
 import data from "../../content/auto-styles.json" with { type: "json" };
-import { autoStyle, validateAutoStyles } from "../../engine/seat-control.mjs";
+import { autoStyle, styleLadderHabits, validateAutoStyles } from "../../engine/seat-control.mjs";
 
 export type AutoStyle = { id: string; name: string; line: string; gauges: { attack: number; guard: number; focus: number }; habits: Record<string, unknown>; ladderHabits?: Record<string, unknown> };
-type AutoStyles = { base: string; peeksAtHand: boolean; default: string; watchers?: Record<string, unknown>; styles: AutoStyle[] };
+type AutoStyles = { base: string; peeksAtHand: boolean; default: string; ladderHabits?: Record<string, unknown>; watchers?: Record<string, unknown>; styles: AutoStyle[] };
 type PolicySpec = { level: string; habits?: Record<string, unknown>; peeksAtHand?: boolean };
 
 export const AUTO_STYLES = data as unknown as AutoStyles;
@@ -16,10 +16,11 @@ export const autoStyles = (): readonly AutoStyle[] => AUTO_STYLES.styles;
 /** A style by id, or the default style for an id no longer on file (an older save). */
 export const autoStyleById = (id: string | undefined): AutoStyle => (id && autoStyle(AUTO_STYLES, id)) || autoStyle(AUTO_STYLES, AUTO_STYLES.default)!;
 /**
- * The habits a style plays by on the Corporate Ladder: its own, with its `ladderHabits` laid over them. A Ladder run
- * keeps its HP and deck from bout to bout, so a style may buy differently there (data, never a style ID in code).
+ * The habits a style plays by on the Corporate Ladder (engine/seat-control.mjs styleLadderHabits): its own, the file's
+ * `ladderHabits`, then its own `ladderHabits`. A Ladder run keeps its HP and deck from bout to bout, so a style may buy
+ * differently there, and the Ladder plays a bout whole on screen before its reel (data, never a style ID in code).
  */
-export const ladderHabitsOf = (style: AutoStyle): Record<string, unknown> => ({ ...style.habits, ...style.ladderHabits });
+export const ladderHabitsOf = (style: AutoStyle): Record<string, unknown> => styleLadderHabits(AUTO_STYLES, style);
 
 /**
  * Your agent's judgement wherever a bout plays itself for you (plan §2.4): the styles' base level on a game plan's

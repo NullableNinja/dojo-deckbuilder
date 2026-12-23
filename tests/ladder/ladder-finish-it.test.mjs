@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../helpers/tsx-hooks.mjs";
 import { hostHook } from "../helpers/hook-host.mjs";
+import { autoContinueSource } from "../helpers/mat-source.mjs";
 
 const { setSaveBackend } = await import("../../app/platform/save-store.ts");
 const memory = () => { const data = new Map(); return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key), key: (index) => [...data.keys()][index] ?? null, get length() { return data.size; } }; };
@@ -96,12 +97,13 @@ test("the reel pauses before the finishing turn on a brass prompt: Let it play p
   assert.ok(after.offered >= 2 && after.chains >= 1);
 });
 
-test("the prompt has two equal choices and no countdown; the Standing Orders switch turns it off", () => {
+test("the prompt has two equal choices; by hand nothing times the player out; the Standing Orders switch turns it off", () => {
   const { reel } = chances[0].bout;
   const source = read("app/ladder/ladder-finish-it.tsx");
   assert.match(source, /<button type="button" ref=\{first\} className="button finish-it__choice" onClick=\{onFinish\}>Finish it<\/button>/);
   assert.match(source, /<button type="button" className="button finish-it__choice" onClick=\{onLetItPlay\}>Let it play<\/button>/);
-  assert.doesNotMatch(code("app/ladder/ladder-finish-it.tsx"), /setTimeout|setInterval|countdown/i, "nothing times the player out");
+  // Only Auto-continue counts an unanswered offer down (lead, Dec 22; ladder-finish-it-countdown.test.mjs): by hand it waits.
+  assert.match(code("app/ladder/ladder-finish-it.tsx"), /countdown=\{inChain && letPlayUnansweredOn\(\) \? LET_PLAY_SECONDS : null\}/, "by hand nothing times the player out");
   assert.match(read("app/ladder/ladder-orders-ui.tsx"), /<FinishPromptsOption \/>/, "the switch is in Standing Orders");
   local.setItem("paper-fu:paper-fu-ladder-finish-it-v1", JSON.stringify({ ...JSON.parse(local.getItem("paper-fu:paper-fu-ladder-finish-it-v1") ?? "{}"), prompts: false }));
   assert.equal(finishPromptsOn(), false);
@@ -170,7 +172,7 @@ test("the hosts wire it: both Ladder reels pause, the chain searches only in Wat
   assert.match(slot, /useFinishPrompt\(reel, \{ finish: chain\.takeOver, onBeat: chain\.reelBeat, inChain: true, resumeAt: chain\.reelStart \}\)/);
   assert.match(slot, /initialBeat=\{prompt\.initialBeat\}/, "the chain reel reopens at its kept beat, counted in the beats shown");
   assert.match(slot, /useFinishPrompt\(reel, \{ finish: onTakeOver, onBeat, inChain: false \}\)/);
-  const chain = read("app/mat/use-auto-continue.ts");
+  const chain = autoContinueSource();
   assert.match(chain, /finishChance: finishChanceDue\(battleRun, view === "watch"\)/, "Brief has no reel to pause");
   assert.match(chain, /noteChainStarted\(`\$\{current\.id\}:\$\{current\.stop\}`\);/);
   const css = read("app/ladder/ladder-finish-it.css");

@@ -214,14 +214,14 @@ export const modeRate = (economy, mode, options) => modeRates(economy, mode, opt
 export const SEEDS = [3, 7, 11, 19, 23, 31, 41, 53];
 
 /** Average Merit after each of `hours` of typical play, across SEEDS. */
-export function typicalMerit(economy, hours, { seeds = SEEDS, horizon = Math.max(...hours) + 1, away = null } = {}) {
-  const traces = seeds.map((seed) => simulate(economy, { hours: horizon, seed, away }).trace);
+export function typicalMerit(economy, hours, { seeds = SEEDS, horizon = Math.max(...hours) + 1, away = null, auto = null } = {}) {
+  const traces = seeds.map((seed) => simulate(economy, { hours: horizon, seed, away, auto }).trace);
   return hours.map((point) => Math.round(traces.reduce((sum, trace) => sum + meritAt(trace, point), 0) / traces.length));
 }
 
 /** Median hours of typical play to reach each level, across SEEDS. */
-export function typicalHoursToLevels(economy, { seeds = SEEDS, horizon = 120, away = null, auto = null } = {}) {
-  const runs = seeds.map((seed) => hoursToLevels(economy, simulate(economy, { hours: horizon, seed, away, auto }).trace));
+export function typicalHoursToLevels(economy, { seeds = SEEDS, horizon = 120, away = null, auto = null, session = SESSION } = {}) {
+  const runs = seeds.map((seed) => hoursToLevels(economy, simulate(economy, { hours: horizon, seed, away, auto, session }).trace));
   return economy.levels.map((entry, index) => {
     const hours = runs.map((run) => run[index].hours).filter((value) => value !== null).sort((a, b) => a - b);
     return { level: entry.level, hours: hours.length === seeds.length ? hours[Math.floor(hours.length / 2)] : null };
@@ -232,15 +232,15 @@ export function typicalHoursToLevels(economy, { seeds = SEEDS, horizon = 120, aw
 export const FIT_AWAY = { pto: true, offline: true };
 
 /**
- * The Merit totals that put each level at the owner's target hours for the typical player (with time away, FIT_AWAY),
- * rounded down to a tidy number so no level takes longer than its target. Mode unlocks depend on the curve, so it is
- * refit a few times.
+ * The Merit totals that put each level at the owner's target hours for the fitted player (with time away, FIT_AWAY;
+ * `auto` "none": every turn by hand, the lead's Dec 22 fit, so playing by hand is never the slow way), rounded down to
+ * a tidy number so no level takes longer than its target. Mode unlocks depend on the curve, so it is refit a few times.
  */
-export function fitCurve(packs, cards, stamps, { away = FIT_AWAY, options = {} } = {}) {
+export function fitCurve(packs, cards, stamps, { away = FIT_AWAY, auto = null, options = {} } = {}) {
   let candidate = packs;
   for (let round = 0; round < 4; round += 1) {
     const economy = createEconomy(candidate, cards, stamps, options);
-    const merits = typicalMerit(economy, candidate.levelTrack.levels.map((entry) => targetHours(entry.level)), { away });
+    const merits = typicalMerit(economy, candidate.levelTrack.levels.map((entry) => targetHours(entry.level)), { away, auto });
     const levels = candidate.levelTrack.levels.map((entry, index) => {
       const step = merits[index] < 1000 ? 25 : merits[index] < 10000 ? 50 : 100;
       return { ...entry, meritTotal: entry.level === 1 ? 0 : Math.floor(merits[index] / step) * step };
@@ -275,7 +275,7 @@ export function smoothCurve(totals) {
 
 async function main() {
   const { packs, cards, stamps, options } = loadEconomyInputs();
-  if (process.argv.includes("--fit")) { console.log(JSON.stringify(fitCurve(packs, cards, stamps, { options }))); return; }
+  if (process.argv.includes("--fit")) { console.log(JSON.stringify(fitCurve(packs, cards, stamps, { options, auto: process.argv.includes("--hand") ? "none" : null }))); return; }
   const economy = createEconomy(packs, cards, stamps, options);
   const rows = [
     ["Quick Duel, played yourself", modeRates(economy, "quick-duel", { auto: "none" })],

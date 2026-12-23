@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { impactOf } from "../../app/mat/impact.ts";
 import { landsOn, IMPACT_TICK_MS } from "../../app/mat/foley-cues.ts";
 
+import { tableMatSource } from "../helpers/mat-source.mjs";
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 test("the HP number speaks the reel's impact language: sized by its share of the fighter's full HP", () => {
@@ -26,7 +27,8 @@ test("a landed strike ticks once for the player who threw or took it, and never 
   assert.equal(landsOn(strike, 0), true);
   assert.equal(landsOn(strike, 0, { auto: true }), false);
   assert.equal(landsOn([{ type: "attack", attacker: 1, defender: 2, damage: 3 }], 0), false);
-  assert.match(read("app/mat/match-table.tsx"), /landsOn\(fresh, HUMAN, \{ auto: autoOn \}\)/, "the mat passes whether Auto plays");
+  assert.match(tableMatSource(), /landsOn\(fresh, seat, \{ auto: autoOn \}\)/, "the beat reader passes whether Auto plays");
+  assert.match(read("app/mat/match-table.tsx"), /beatReader\(\{\s*game, seat: HUMAN, seenEvents, autoOn,/, "for the player's own seat");
 });
 
 test("the number's size is capped by the fighter's height on a short phone, and a heavy hit on the desk keeps its old floor", () => {

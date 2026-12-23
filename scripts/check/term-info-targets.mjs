@@ -114,12 +114,32 @@ async function checkPartLanding(page, phone, where, failures) {
   if (!landed.inView) failures.push(`${where}: the Timesheet part is not in view when the sheet opens`);
 }
 
+/** How long a page's chips may keep arriving, and how long their count must hold still to be all of them. */
+const CHIPS_ARRIVE_MS = 8_000;
+const CHIPS_STILL_MS = 600;
+
+/**
+ * Waits until the page's ⓘ and chips stop arriving (their count holds for CHIPS_STILL_MS): the first one can draw before
+ * the rest of the page, and on a busy CPU the check measured only those.
+ */
+async function chipsSteady(page) {
+  const count = () => page.locator(".term-info, .term-chip").count();
+  let last = await count(), stillSince = Date.now();
+  for (const started = Date.now(); Date.now() - started < CHIPS_ARRIVE_MS && Date.now() - stillSince < CHIPS_STILL_MS;) {
+    await page.waitForTimeout(100);
+    const now = await count();
+    if (now !== last) { last = now; stillSince = Date.now(); }
+  }
+}
+
 export async function checkTermInfoTargets(browser, base, failures) {
   let chips = 0;
   for (const size of SIZES) for (const theme of ["light", "dark"]) for (const target of PAGES.filter((page) => size.phone || !page.phoneOnly)) {
     const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, colorScheme: theme, isMobile: size.phone, hasTouch: size.phone, reducedMotion: "reduce", serviceWorkers: "block" });
     // A seeded deal (the screenshot harness's), so the mat opens the same way every run, with no decision over Stats.
     await context.addInitScript(SEEDED_RANDOM, 20261218);
+    // A Daily Bout result is that day's official bout only on its day: the page reads the probe's clock.
+    if (target.clock) await context.clock.setFixedTime(target.clock());
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     if (target.session) await context.addInitScript((session) => {
       if (sessionStorage.getItem("terms:seeded")) return;
@@ -133,6 +153,7 @@ export async function checkTermInfoTargets(browser, base, failures) {
       await page.waitForSelector(target.ready, { timeout: 20000 });
       if (target.act) await target.act(page);
       await page.waitForSelector(".term-info, .term-chip", { timeout: 8000 });
+      await chipsSteady(page);
       for (const chip of await page.evaluate(measureChips, [CONTROLS, target.scope ?? "body"])) {
         chips += 1;
         if (chip.misses) failures.push(`${where}: "${chip.name}" misses ${chip.misses} of 4 taps at the edge of its 44px square`);

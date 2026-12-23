@@ -343,7 +343,12 @@ function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, i
 
 function PhoneMenu({ open, explain, phase, onClose, desk, loadout, log, exit, tableLayout, reference, sound, wear, assist, meId, themId, canDesk }: { open: boolean; explain: boolean; phase: MatPhase; onClose: () => void; sound: PhoneMatProps["sound"]; wear: boolean; assist: boolean; meId: number; themId: number; canDesk: boolean } & PhoneMatProps["open"]) {
   const ref = useRef<HTMLDialogElement>(null);
+  const backToFight = useRef<HTMLButtonElement>(null);
   useModalDialog(ref, open);
+  // The menu opens on "Back to the fight", the way out most players want, after showModal (the effect above) has put
+  // focus on the sheet's first control. Not React's autoFocus: this sheet stays mounted, and focusing it while closed
+  // only forced a layout of the whole new mat on entry.
+  useEffect(() => { if (open) backToFight.current?.focus(); }, [open]);
   useBackCloses("mat-menu", open, onClose);
   const then = (run: () => void) => () => { onClose(); run(); };
   return <dialog ref={ref} className="pm-menu" aria-labelledby="pm-menu-title" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -366,7 +371,7 @@ function PhoneMenu({ open, explain, phase, onClose, desk, loadout, log, exit, ta
         <button type="button" onClick={then(tableLayout)}><b>Full table</b><small>Wider side panels and more scrolling</small></button>
       </div>
       <footer>
-        <button type="button" className="button primary" onClick={onClose} autoFocus>Back to the fight</button>
+        <button type="button" ref={backToFight} className="button primary" onClick={onClose}>Back to the fight</button>
         <button type="button" className="button ghost pm-leave" onClick={then(exit)}>Leave the mat</button>
       </footer>
     </div>

@@ -10,12 +10,14 @@ import { accrueAway, emptyAway, HOUR_MS, hoursAway, markPresent, readAway, valid
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
 import { Rng } from "../../engine/rng.mjs";
 import { offlineShareWords, paidTimeOffLineWords, paidTimeOffWords } from "../../app/career/timesheet-words.ts";
+import { withoutHandsOn } from "../helpers/full-pay.mjs";
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const packs = readJson("../../content/packs.json");
 const awayRules = readJson("../../content/away.json");
 const rules = packs.earnRules.paidTimeOff;
-const economy = loadEconomy({ packs, stamps: null });
+// Paid Time Off on its own, before the Hands-on bonus (earnRules.handsOn), which a hand-played bout also pays.
+const economy = loadEconomy({ packs: withoutHandsOn(packs), stamps: null });
 const fresh = () => economy.newCareer({ profileId: "pto", createdAt: "2026-12-11T09:00:00Z", rngSeed: 7 });
 const DAY = "2026-12-11";
 const NOW = Date.UTC(2026, 11, 11, 9);

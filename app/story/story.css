@@ -822,12 +822,20 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
 /* While the bar shows, the board screen starts below it, so it never covers the top stats row (HP / TIER / RECEIPTS). */
 .saga-page.is-board .saga-screen:has(> .saga-stopbar-space) { --saga-stopbar-reserve: 63px; padding-top: var(--saga-stopbar-reserve); }
 /* A Ringside reel (Watch, and Auto-continue's Watch view) is a modal the bar moves into: it opens below the bar, not under it. */
-dialog.bout-reel:has(> .saga-stopbar) { margin-top: calc(var(--pf-mobile-header-space, 0px) + 75px); max-height: calc(100dvh - var(--pf-mobile-header-space, 0px) - 87px); }
+dialog.bout-reel:has(> .saga-stopbar) { margin-top: calc(var(--pf-mobile-header-space, 0px) + 75px); max-height: calc(100dvh - var(--pf-mobile-header-space, 0px) - 87px); --reel-box-height: calc(100dvh - var(--pf-mobile-header-space, 0px) - 91px); }
 .saga-stopbar { position: fixed; z-index: 96; left: 0; right: 0; top: var(--pf-mobile-header-space, 0px); padding: 6px var(--saga-gutter, 12px); background: var(--pf-ink-panel); border-bottom: 3px solid var(--pf-action); }
 .saga-stopbar-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin: 0; color: var(--pf-on-action); background: var(--pf-action); border: 2px solid var(--pf-ink); border-radius: var(--pf-radius-small); box-shadow: 3px 4px 0 color-mix(in srgb, var(--pf-ink) 45%, transparent); font: 800 16px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .saga-stopbar-button:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 3px; }
 .saga-stopbar-mark { font-size: 14px; }
-.saga-stopbar-note { display: grid; place-items: center; min-height: 48px; margin: 0; color: var(--saga-on-ink); font: 800 14px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+/* Pressed, the same control stays as a status until the stop lands (still focusable, so focus never drops). */
+.saga-stopbar-button[aria-disabled="true"] { color: var(--saga-on-ink); background: transparent; border-color: currentColor; box-shadow: none; font-size: 14px; letter-spacing: .06em; cursor: default; }
+/* On a phone (app/story/story-stopbar.tsx): a 44px control in the board's dock, or at the foot of an open sheet. */
+.saga-stopbar.is-dock { position: static; padding: 0; background: none; border: 0; }
+.saga-stopbar.is-dock .saga-stopbar-button { min-height: 44px; font-size: 15px; }
+/* In a sheet it is the sheet's last item, in the flow: pinned there it would cover an option on a short phone on its side. */
+.saga-stopbar.is-sheet { position: static; margin: 4px 0 0; padding: 0; background: none; border: 0; }
+.saga-stopbar.is-sheet .saga-stopbar-button[aria-disabled="true"] { color: var(--pf-ink); }
+.saga-stopbar.is-sheet .saga-stopbar-button { min-height: 44px; font-size: 15px; }
 @media (min-width: 861px) {
   .saga-page.is-board .saga-screen:has(> .saga-stopbar-space) { --saga-stopbar-reserve: 84px; }
   .saga-stopbar { top: calc(var(--pf-mobile-header-space, 0px) + 12px); left: 50%; right: auto; width: min(420px, calc(100vw - 40px)); translate: -50% 0; border: 2px solid var(--pf-action); border-radius: var(--pf-radius-small); box-shadow: 4px 5px 0 color-mix(in srgb, var(--pf-ink) 35%, transparent); }
