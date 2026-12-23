@@ -6,13 +6,15 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const read = (path) => readFileSync(path, "utf8");
-const FILES = ["app/home/home-strip.css", "app/home/home-folder.css", "app/home/office-pool.css", "app/play/play-phone.css", "app/play/play-setup-steps.css", "app/play/boss-run-brief.css", "app/play/cases.css", "app/story/story.css"];
+const FILES = ["app/home/home-strip.css", "app/home/home-folder.css", "app/home/office-pool.css", "app/play/play-phone.css", "app/play/play-setup-steps.css", "app/play/boss-run-brief.css", "app/play/cases.css", "app/story/story.css",
+  // The app-feel routes (Fight a Friend, the Daily Bout, the Job Board, the Quarterly Review, the Gold Stars workshop) and the fighter chip they share.
+  "app/ui/fighter-picker-chip.css", "app/today/daily-bout.css", "app/today/daily-week-page.css", "app/today/job-board.css", "app/forge/workshop.css"];
 
 test("one token sets the 12px text floor", () => {
   assert.match(read("app/ui/globals.css"), /--pf-text-floor: 12px;/);
 });
 
-test("Home, Play, Case Files and Story keep their text at or above the floor", () => {
+test("Home, Play, Case Files, Story and the app-feel routes keep their text at or above the floor", () => {
   for (const file of FILES) {
     const css = read(file).replace(/\/\*[\s\S]*?\*\//g, "");
     for (const declaration of css.match(/\bfont(-size)?\s*:[^;}]*/g) ?? []) {
@@ -22,4 +24,25 @@ test("Home, Play, Case Files and Story keep their text at or above the floor", (
       }
     }
   }
+});
+
+test("the shared pieces read at the floor: hero tallies, the folder's page count, recipe prices", () => {
+  const globals = read("app/ui/globals.css");
+  assert.match(globals, /\.page-hero-tally span \{ color: var\(--pf-ink-soft\); font: 700 var\(--pf-text-floor\)\/1\.2 var\(--pf-mono\);/);
+  assert.match(globals, /\.page-tabs-count \{ min-width: 56px; color: var\(--pf-ink-soft\); font: 700 var\(--pf-text-floor\)\/1 var\(--pf-mono\);/);
+  assert.match(globals, /\.page-tabs-shell\.is-sticky \.page-tabs-count \{[^}]*font-size: var\(--pf-text-floor\);/);
+  assert.match(read("app/forge/card-forge.css"), /\.forge-recipe-price small \{ font: 800 var\(--pf-text-floor\)\/1\.2 var\(--pf-mono\);/);
+});
+
+test("a card face drawn to be read (210px and up) has no text under the floor; a small face is a picture, labelled beside", () => {
+  const fighter = read("app/cards/character-card.css"), standard = read("app/cards/card-face-standard.css");
+  assert.match(fighter, /\.cf-tagline \{ -webkit-line-clamp: 2; font-size: max\(var\(--pf-text-floor\), 3\.6cqw\); \}/);
+  assert.match(fighter, /\.cf-ability p \{ font-size: clamp\(var\(--pf-text-floor\), 4cqw, 14px\); \}/);
+  assert.match(fighter, /\.cf-stats dt \{ font-size: max\(var\(--pf-text-floor\), 3\.4cqw\); \}/);
+  assert.match(fighter, /\.cf-stats dt \{ font-size: var\(--pf-text-floor\); \}/, "the 210-300px read card too");
+  assert.match(standard, /--label: var\(--pf-text-floor\);/);
+  assert.match(standard, /\.sf-rules h4, \.sf-focus small, \.sf-price small \{ font-size: var\(--pf-text-floor\); \}/);
+  const ticket = read("app/play/play-phone.tsx");
+  assert.match(ticket, /<div className="play-ticket-phone__art" aria-hidden=\{tagMode \? undefined : true\}>/, "Play's small fighter card is a picture");
+  assert.match(ticket, /<span className="play-ticket-phone__stats">\{characterStats\(/, "its stats are read beside it");
 });
