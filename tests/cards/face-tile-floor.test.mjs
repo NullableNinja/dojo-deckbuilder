@@ -35,3 +35,11 @@ test("Focus and Cost are an icon beside their number on a tile; the words stay f
   assert.match(css, /\[data-tile\] \.sf-price::before \{ mask: radial-gradient/);
   assert.match(css, /:is\(\.sf-focus, \.sf-price\)::before \{ content: ""; flex: none; width: 11px; height: 11px; background: currentColor; \}/, "drawn in the pill's own colour, both themes");
 });
+
+test("the tile rules are the small versions' only: the read version (210 px and up) is untouched", () => {
+  const block = css.slice(css.indexOf("@container pf-face (width < 210px) {\n  .pf-face[data-face=\"standard\"][data-tile]"));
+  assert.ok(block.length > 0, "one block under 210 px holds them");
+  const outside = css.replace(block.slice(0, block.indexOf("\n}\n") + 3), "");
+  assert.doesNotMatch(outside, /\[data-tile\]/, "no tile rule outside that block");
+});
+
