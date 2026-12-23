@@ -3,7 +3,7 @@
 // A lost chapter files its consolation (consolation.mjs): the next try's head start, a shard toward the protagonist's
 // next unit of the Forge's material, and its Torn Page. Pure and framework-free: the app reads and writes localStorage
 // around these functions.
-import { actIsLive, arcLive, nextComingSoonAct } from "./availability.mjs";
+import { actIsLive, arcLive, comingSoonPending, nextComingSoonAct } from "./availability.mjs";
 import { retryFrom } from "./consolation.mjs";
 import { betterReceipt } from "./types.mjs";
 import { nightsOf } from "./night-shift.mjs";
@@ -473,7 +473,8 @@ export function reassignRun(saga) {
  * "Next on the docket" (framework §6.5, SM2-160): what the Saga would have the player do next, the same line wherever it
  * is shown (Home, the receipt). The run in progress (with its snapshot, so nothing is replayed); else the first open
  * chapter not yet won, in the Saga's order; else, with every live chapter won, `caught-up`, with the first act still
- * coming soon (`comingSoon`, or null), so the line can say what is next without pointing into it.
+ * coming soon (`comingSoon`, or null) and what is still being written (`pending`, availability.mjs comingSoonPending),
+ * so the line can say what is next without pointing into it.
  */
 export function nextOnDocket(pkg, saga) {
   const run = saga?.run;
@@ -487,5 +488,5 @@ export function nextOnDocket(pkg, saga) {
     const next = arc.chapters.find((chapter) => chapter.open && !chapter.won);
     if (next) return { kind: "chapter", arcId: arc.id, chapterId: next.id, snapshot: null };
   }
-  return { kind: "caught-up", arcId: null, chapterId: null, snapshot: null, comingSoon: nextComingSoonAct(pkg) };
+  return { kind: "caught-up", arcId: null, chapterId: null, snapshot: null, comingSoon: nextComingSoonAct(pkg), pending: comingSoonPending(pkg) };
 }

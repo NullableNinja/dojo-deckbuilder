@@ -4,6 +4,17 @@ import { alignArcs, nextOnDocket, parseSaga, sagaSpine } from "../../engine/stor
 import type { SiteRoute } from "../shell/routing";
 import { chapterLabel } from "./story-chapter-label.ts";
 
+/**
+ * What is still being written, in the player's words (one source for Home's line and the receipt's note): the next
+ * act, and the side cases of an act whose key line is filed, when those are still coming ("Act IV side cases and
+ * Act V: coming soon").
+ */
+export function comingSoonWords(pending: { act: string | null; sidesOf: string | null } | null): string | null {
+  if (!pending) return null;
+  const parts = [pending.sidesOf ? `Act ${pending.sidesOf} side cases` : null, pending.act ? `Act ${pending.act}` : null].filter(Boolean);
+  return parts.length ? `${parts.join(" and ")}: coming soon` : null;
+}
+
 /** `state`: the line in a word or two, for a place too small for the title (Home's Story medallion, app-feel); `line` stays whole for screen readers there. */
 export type Docket = { line: string; state: string; detail: string | null; route: SiteRoute; fighterId: string | null; inProgress: boolean };
 
@@ -24,7 +35,8 @@ export function docketFor(pkg: any, text: string | null): Docket { // eslint-dis
   const saga = alignArcs(pkg, parseSaga(text));
   const next = nextOnDocket(pkg, saga);
   // Every live case filed: name the act still being written and point at the cases to replay, never into it.
-  if (next.kind === "caught-up" && next.comingSoon) return { line: `Act ${next.comingSoon}: coming soon`, state: "Coming soon", detail: "Replay a filed case while it is written", route: { page: "campaigns", story: {} }, fighterId: null, inProgress: false };
+  const soon = next.kind === "caught-up" ? comingSoonWords(next.pending) : null;
+  if (soon) return { line: soon, state: "Coming soon", detail: "Replay a filed case while it is written", route: { page: "campaigns", story: {} }, fighterId: null, inProgress: false };
   if (next.kind === "caught-up") return { line: "Every written chapter is filed", state: "All filed", detail: "More are being written", route: { page: "campaigns", story: { view: "ledger" } }, fighterId: null, inProgress: false };
   const arc = pkg.arcs.get(next.arcId);
   const title = chapterLabel(arc?.chapters ?? [], next.chapterId, pkg.chapters.get(next.chapterId)?.title ?? next.chapterId);

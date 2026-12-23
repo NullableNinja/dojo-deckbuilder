@@ -37,6 +37,7 @@ test("every beat left is a strike, an HP change or the close; the bookkeeping is
 });
 
 test("nothing is lost or reordered: every folded moment rides once, in log order, on a strike in its round when it has one", () => {
+  let riders = 0;
   for (const seed of SEEDS) {
     const { all, folded } = bout(seed);
     const shown = folded.flatMap((beat) => [...(beat.folded ?? []), beat]).filter((beat) => "at" in beat).map((beat) => beat.at).sort((a, b) => a - b);
@@ -45,8 +46,10 @@ test("nothing is lost or reordered: every folded moment rides once, in log order
       const strikesInRound = folded.some((beat) => beat.kind === "attack" && beat.round === rider.round);
       if (host.kind === "attack" && strikesInRound) assert.equal(host.round, rider.round, `seed ${seed}: a note stays in its round`);
       assert.ok(noteWords(rider).length > 0);
+      riders += 1;
     }
   }
+  assert.ok(riders > 0, "the seeds fold some moments onto a host, so the riders were checked");
 });
 
 test("the folded reel is much shorter, and its HP story ends where the bout did", () => {

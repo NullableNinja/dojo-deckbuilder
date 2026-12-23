@@ -17,7 +17,7 @@ export const DEMO = {
     saga: {
       acts: ["I"], arcs: ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005"],
       // What players may play (owner, Dec 18): an act not listed here is coming soon (engine/story/availability.mjs).
-      actStatus: { I: "live", II: "live", III: "live" },
+      actStatus: { I: "live", II: "live", III: "live", IV: "live" },
       // The Night Book page that closes an act (RT-P3): Ida's entry, at most four lines, each from the act's own cases.
       actPages: {
         I: {
@@ -47,6 +47,15 @@ export const DEMO = {
             "Next: three staple holes on three papers, and no name under any of them. I will start with who buys what we file.",
           ],
         },
+        IV: {
+          title: "Act IV filed",
+          lines: [
+            "Entry. Two key cases closed. Every seller we met was the same seller, and every sale paid into one account.",
+            "Kept for the Board: a salvage register, a crate of belts with names sewn in, and the Rebooter's log, now theirs.",
+            "Upstairs offered me a better contract. I declined it, and told the Board this book is evidence.",
+            "Next: what a seller like that wants with our dojo. I will start with what happens if the license lapses.",
+          ],
+        },
       },
     },
     credits: "Cut from the Act I campaign scripts (content/story/campaigns). Events, perks and Desk Items: first drafts for the owner.",
@@ -61,10 +70,13 @@ export const DEMO = {
     rules: { levels: [6, 14, 24, 36, 50, 66, 84], xp: { lapBonus: 5 }, // Each lap's first dealt event is uncommon or better (SM2-070: no lap without one).
       pityAfter: 0,
       // Story Auto's real-engine win floors (docs/decisions/story-auto-floor.md; npm run story:auto-floor). Act III keeps
-      // AT3-4: every routine bout and the boss at 85% or better.
+      // AT3-4: every routine bout and the boss at 85% or better; Act IV keeps the same (docs/decisions/story-act-four-outline.md).
       autoFloors: {
         fight: { mean: 0.85, min: 0.75 }, carbon: { mean: 0.8 }, elite: { mean: 0.7 }, boss: { mean: 0.75 },
-        byAct: { III: { fight: { mean: 0.85, min: 0.85 }, boss: { mean: 0.85, min: 0.85 } } },
+        byAct: {
+          III: { fight: { mean: 0.85, min: 0.85 }, boss: { mean: 0.85, min: 0.85 } },
+          IV: { fight: { mean: 0.85, min: 0.85 }, boss: { mean: 0.85, min: 0.85 } },
+        },
       } },
   },
   acts: ["I"],
@@ -75,6 +87,8 @@ export const DEMO = {
     caseArc("arc-040", "DDB-CHR-CORE-040"), caseArc("arc-007", "DDB-CHR-CORE-007"), caseArc("arc-036", "DDB-CHR-CORE-036"), caseArc("arc-026", "DDB-CHR-CORE-026"),
     // Act III's key line comes before Act II's unplayed side cases (S4-1), as Act II's did after Act I (S3-7).
     caseArc("arc-002", "DDB-CHR-CORE-002"), caseArc("arc-028", "DDB-CHR-CORE-028"), caseArc("arc-039", "DDB-CHR-CORE-039"), caseArc("arc-025", "DDB-CHR-CORE-025"),
+    // Act IV's key line follows Act III's (AT4-5), before the unplayed side cases.
+    caseArc("arc-015", "DDB-CHR-CORE-015"), caseArc("arc-034", "DDB-CHR-CORE-034"),
     caseArc("arc-031", "DDB-CHR-CORE-031"), caseArc("arc-037", "DDB-CHR-CORE-037"), caseArc("arc-012", "DDB-CHR-CORE-012"), caseArc("arc-019", "DDB-CHR-CORE-019"), caseArc("arc-018", "DDB-CHR-CORE-018"),
     // Act III's side cases follow Act II's, one per PR (S4-6 on).
     caseArc("arc-009", "DDB-CHR-CORE-009"), caseArc("arc-041", "DDB-CHR-CORE-041"), caseArc("arc-013", "DDB-CHR-CORE-013"), caseArc("arc-024", "DDB-CHR-CORE-024"),

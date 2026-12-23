@@ -24,8 +24,8 @@ test("an upright phone or short screen fits the heading, both fighters, the stat
   assert.ok(css.includes(`@media ${upright} {`), "the upright one-column layout has the same reach");
   assert.ok(read("app/mat/bout-reel-dialog.tsx").includes(`const SHORT_UPRIGHT = "${upright}";`), "and so does the hook that sizes its stage");
   assert.match(short, /\.bout-reel:not\(\.bout-reel--inline\) \.bout-reel__controls \{ position: static;/, "nothing is pinned");
-  assert.match(short, /\.reel-status \{ display: flex; flex-wrap: wrap;/, "the strip's facts flow in a row");
-  assert.match(short, /\.reel-status > div \{ display: flex; flex: 0 1 auto; align-items: baseline;/, "each label beside its value");
+  assert.match(short, /\.reel-status__facts \{ display: flex; flex-wrap: wrap;/, "the strip's facts flow in a row");
+  assert.match(short, /\.reel-status__facts > div \{ display: flex; flex: 0 1 auto; align-items: baseline;/, "each label beside its value");
   assert.match(short, /\.bout-reel\[open\] :is\(\.bout-reel__stage, \.reel-standee\) \{ grid-template-rows: minmax\(0, 1fr\); \}\n  \.bout-reel\[open\] \.reel-standee img \{ height: 100%; max-height: 100%; \}/, "each standee fills its stage and never more");
   assert.match(short, /\.bout-reel\[open\] > \.bout-reel__stage \{ height: var\(--reel-stage-room, auto\); min-height: 0; \}/, "the stage takes the room the rest leave");
   assert.match(short, /\.bout-reel\[open\] > \.bout-reel__stage \{ grid-area: stage; position: relative;/, "sideways, the stage keeps its floor and stamps inside it");
@@ -64,7 +64,7 @@ test("sideways, the finish-it offer leaves the stage its height and the controls
   assert.match(check, /before Take over/, "the browser check reads the tab order while the offer is up");
   assert.match(check, /no finish-it offer within \$\{MAX_BEATS\} beats/);
   assert.match(check, /the reel was still going after \$\{MAX_BEATS\} beats in Step mode/, "a run that never ends fails, never passes as clear");
-  assert.match(hook, /\{offer \? \[choice, playback\] : \[playback, choice\]\}/, "the offer and its choice come first in the DOM, so Tab reaches them in the order they are seen");
+  assert.match(hook, /\{\[offer \? choiceRow\("choice-first"\) : null, playback, offer \? null : choiceRow\("choice-last"\)\]\}/, "the offer and its choice come first in the DOM, so Tab reaches them in the order they are seen; the playback row never moves (React would refocus a moved Next beat and scroll the reel)");
   assert.doesNotMatch(css, /\.bout-reel__nudge[^{]*\{[^}]*order:/, "no CSS order: what is seen first is what Tab reaches first");
   assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__controls\.has-more-after \{ mask-image: linear-gradient\(to bottom,/, "a fade marks more below");
   // Politely and without moving focus: with the round-end line while the reel plays, on its own in Step (reel-offer-spoken.test.mjs).
@@ -76,11 +76,12 @@ test("sideways, the finish-it offer leaves the stage its height and the controls
 test("on the shortest phones, upright or held sideways, the strip is one sideways line, most important facts first", () => {
   const css = read("app/mat/bout-reel-dialog.css");
   // Sideways too: a second line of facts would take the room the controls beside the stage need (Step's two rows).
-  const head = "@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {\n  .reel-status { flex-wrap: nowrap";
+  const head = "@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {\n  .reel-status { padding: 5px 12px; overflow: auto hidden";
   assert.ok(css.includes(head), "one block for the shortest upright phones and a phone held sideways");
   const shortest = css.slice(css.indexOf(head), css.indexOf("\n}\n", css.indexOf(head)));
-  assert.match(shortest, /\.reel-status \{ flex-wrap: nowrap;[^}]*overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x;/, "the strip scrolls, never the page");
-  for (const [fact, order] of [["momentum", 1], ["belt", 2], ["hand", 3], ["location", 4]]) assert.ok(shortest.includes(`.reel-status > [data-fact="${fact}"] { order: ${order}; }`), `${fact} comes at ${order}`);
+  assert.match(shortest, /\.reel-status \{[^}]*overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x;/, "the strip scrolls, never the page");
+  assert.match(shortest, /\.reel-status__facts \{ flex-wrap: nowrap;/, "its facts keep to one line");
+  for (const [fact, order] of [["momentum", 1], ["belt", 2], ["hand", 3], ["location", 4]]) assert.ok(shortest.includes(`.reel-status__facts > [data-fact="${fact}"] { order: ${order}; }`), `${fact} comes at ${order}`);
   assert.match(shortest, /\.reel-status\.has-more-after \{ mask-image:/);
   assert.match(shortest, /\.reel-status\.has-more-before \{ mask-image:/);
   assert.match(shortest, /\.reel-status:focus-visible \{ outline: 3px solid var\(--pf-focus-on-stage\);/);
@@ -107,4 +108,17 @@ test("a sideways phone: rows sized to their text, the column scrolls, the stage 
   assert.match(landscape, /\.bout-reel > \.bout-reel__stage \{ grid-column: 1; grid-row: 1 \/ -1; align-self: start; position: sticky; top: 0; height: var\(--reel-box-height\);/);
   assert.match(read("app/story/story.css"), /dialog\.bout-reel:has\(> \.saga-stopbar\) \{[^}]*max-height: calc\(100dvh - var\(--pf-mobile-header-space, 0px\) - 87px\); --reel-box-height: calc\(100dvh - var\(--pf-mobile-header-space, 0px\) - 91px\); \}/, "Story's cap, less the reel's 2px borders");
   assert.match(read("scripts/check/reel-finish-check.mjs"), /the reel's rows draw over each other/, "the browser check reads every row's text at the top and scrolled");
+});
+
+// The UX desk (Dec 23): on a phone, Stay and the ticker ("Stop after this fight") sat under the controls yet were the
+// reel's first Tab stops, and sideways so was the strip. They come after the controls in the DOM where they sit under
+// them, and the browser check fails when any Tab stop comes before one it sits wholly below.
+test("on a phone, what sits under the controls comes after them in Tab order", () => {
+  const reel = read("app/mat/bout-reel-dialog.tsx");
+  assert.match(reel, /const trailing = useMediaQuery\(`\$\{SHORT_UPRIGHT\}, \$\{SHORT_SIDEWAYS\}`\) && !inline;/);
+  assert.match(reel, /\{trailing \? \[controls, sideways && strip, after\] : \[after, controls\]\}/, "the DOM order, not CSS order");
+  assert.doesNotMatch(read("app/mat/bout-reel-dialog.css"), /\.bout-reel__stay, \.bout-reel__ticker[^}]*order:/, "no CSS reordering left behind");
+  const check = read("scripts/check/reel-finish-check.mjs");
+  assert.match(check, /function tabOrderProblems\(\)/);
+  assert.match(check, /Tab reaches "\$\{[^}]+\}" before "\$\{[^}]+\}", which sits above it/);
 });
