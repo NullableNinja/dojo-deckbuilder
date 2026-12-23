@@ -40,7 +40,8 @@
     .page-hero h1 { font-size: clamp(28px, 7.5vw, 43px); overflow-wrap: anywhere; }
     .page-hero .page-hero-tally { max-width: 100%; color: var(--pf-ink); background: var(--pf-surface); }
     .settings-sections.page-tabs-shell.is-sticky { --pf-strip-height: 44px; }
-    .settings-sections .page-tabpanel > :first-child { margin-block-start: 0; }
+    /* The tab's first section, also when Settings' screen wraps the tab (app/shell/settings-screen.tsx: one tree). */
+    .settings-sections .page-tabpanel > :first-child, .settings-sections .page-tabpanel > .settings-screen > .pf-screen-body > :first-child { margin-block-start: 0; }
     .settings-section { padding: 16px; }
     .settings-page :is(input:not([type="checkbox"]):not([type="range"]), select, textarea) { min-height: 44px; min-width: 0; font-size: 16px; }
     .reference-tools .search-box { min-width: 0; width: 100%; }

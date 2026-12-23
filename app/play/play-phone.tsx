@@ -7,6 +7,7 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "rea
 import { useCareerSummary } from "../career/career-ui";
 import { setupMeritPreview } from "../career/setup-payroll";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
+import { characterStats } from "../cards/character-card-model";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { useModalDialog } from "../ui/modal-dialog";
 import { useBackCloses } from "../shell/use-back-closes";
@@ -182,6 +183,8 @@ function MatchTicket({ props, modes, onSheet }: { props: Props; modes: OpenMode[
   const [powerOpen, setPowerOpen] = useState(false);
   return <section className="play-ticket-phone" aria-label="Your match">
       <span className="play-ticket-phone__tape" aria-hidden="true" />
+      {/* The small card's printed words are under the text floor, so everything on it is also shown beside it at full
+          size (name, ability, stats). The card keeps its own accessible name, which reads the whole card, every power. */}
       <div className="play-ticket-phone__art">
         {tagMode ? <span className="play-phone-team" aria-hidden="true">{[0, 1, 2].map((slot) => { const fighter = team[slot] ? props.fighterById(team[slot]) : undefined; return <span key={slot} className={`play-phone-team__slot${fighter ? " is-filled" : ""}`}>{fighter ? <img src={fighterArt(fighter)} alt="" /> : <b>{slot + 1}</b>}</span>; })}</span>
           : <CharacterCard fighter={selected as unknown as CharacterCardData} className="play-ticket-phone__card" lazy={false} />}
@@ -189,6 +192,7 @@ function MatchTicket({ props, modes, onSheet }: { props: Props; modes: OpenMode[
       <div className="play-ticket-phone__who">
         <span className="play-phone-label">{tagMode ? `Your team · ${team.length} of 3` : "Your fighter"}</span>
         <b className={`play-ticket-phone__name${tagMode ? " is-team" : ""}`} aria-live="polite">{tagMode ? (team.length ? teamNames : "Pick three") : firstName(selected)}</b>
+        {!tagMode && <span className="play-ticket-phone__stats" aria-hidden="true">{characterStats(selected as unknown as CharacterCardData).map((stat) => <span key={stat.word}>{stat.value} {stat.word}</span>)}</span>}
         {!tagMode && power && <FighterAbility power={power} powerOpen={powerOpen} onToggle={() => setPowerOpen(!powerOpen)} />}
         <div className="play-ticket-phone__actions">
           <button type="button" className="play-phone-row is-compact" onClick={() => onSheet("fighter")} aria-haspopup="dialog">
