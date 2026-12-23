@@ -9,62 +9,87 @@
         {
           "id": "DDB-CHR-CORE-025",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-003",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Entry. An envelope came for a magician tonight, too thick for its sleeve. The Agent signed for it at the stage door.",
+          "id": "o1",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "You accept an envelope too thick for the case sleeve. Miss Direction has asked twice if it came cash on delivery."
+          "text": "Miss Direction, a stage magician who makes things vanish for a living, opens it standing on the trapdoor she keeps meaning to fix.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-025"
+          ]
         },
         {
-          "id": "b2",
           "kind": "caption",
-          "text": "I saw three small holes in its flap. The Agent put the delivery slip where it couldn’t be mistaken for a tip.",
-          "delivery": "night_book"
+          "delivery": "memo",
+          "text": "Engagement: one original to disappear before the hearing. Copies permitted. Fee enclosed.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-025"
+          ]
         },
         {
-          "id": "b3",
-          "kind": "caption",
-          "text": "One original to disappear. Copies permitted. Fee enclosed. Dictated but not read. D. C.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b4",
           "kind": "line",
-          "text": "This will cover two months backstage. Three if nobody asks me to fix the trapdoor I’ve been stepping over.",
-          "speaker": "DDB-CHR-CORE-025"
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "One page, darling. People pay me to make far bigger things vanish. This pays for the trapdoor. Agent, would you hold the light?",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-025"
+          ]
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "One page, darling. People pay me for making more important things go away.",
-          "speaker": "DDB-CHR-CORE-025"
-        },
-        {
-          "id": "b6",
-          "kind": "caption",
-          "text": "I asked who commissioned it. Her first answer was funnier than her second. Neither was a name.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b7",
-          "kind": "action",
-          "text": "You watch the Monk’s afterimage land on a chalk mark. It bows a fraction before the real one."
-        },
-        {
-          "id": "b8",
-          "kind": "action",
-          "text": "Miss Direction asks you which of them took the extra step."
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the envelope?",
+          "options": [
+            {
+              "label": "Keep it on the stage, in plain sight",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.md-envelope-in-sight"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.envelope-in-sight"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Seal it in the docket for the Board",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.md-envelope-docketed"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.envelope-in-docket"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-025-1.mid": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -72,21 +97,44 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-003",
+          "id": "DDB-CHR-CORE-039",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Your trapdoor is on my last mark. Your rehearsal was very convincing to the person who used to stand there.",
-          "speaker": "DDB-CHR-CORE-003"
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "The sheet names no original. Just “the oldest in the building”. I asked who that was. Everyone looked at the damp cabinet.",
+          "id": "m1"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "I voided three Saturdays in my own hand. Nobody voids an original on my stage.",
+          "id": "m2",
+          "when": {
+            "worldFlag": "world.val-voided-saturdays"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "My Saturdays went to the Board as found. Whatever original this is goes the same way.",
+          "id": "m2b",
+          "when": {
+            "worldFlag": "world.val-saturdays-on-file"
+          }
+        },
+        {
+          "kind": "action",
+          "text": "The original is on the stage tonight. A trick only works on someone too worn out to watch, so keep your strength.",
+          "id": "m3"
         }
       ]
     },
     "ch-025-1.pre-boss": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -94,32 +142,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-003",
+          "id": "DDB-CHR-CORE-039",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Monk, the vanishing cue took six hours to prepare. For this rehearsal, stand where I can give it to you.",
-          "speaker": "DDB-CHR-CORE-025"
-        },
-        {
-          "id": "b2",
           "kind": "action",
-          "text": "An afterimage of the Monk politely raises a hand to apologise. The Monk does not."
+          "text": "Two sheets lie on the table: the original and a copy. A silk rises. One sheet vanishes. The other stays in full light.",
+          "id": "p1"
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "Then help me test the illusion in a spar. You stay on my mark until I give the cue; no borrowed silhouettes.",
-          "speaker": "DDB-CHR-CORE-025"
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "That was the copy, darling. I used to ask a room to look away from one thing. Tonight I asked it to look at the other.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "Then we do it properly: one bout, in front of the Board, and the original stays on that table the whole time.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Entered: the original kept in sight throughout. The copy vanished, as rehearsed.",
+          "id": "p4"
         }
       ]
     },
     "ch-025-1.vs": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -127,21 +181,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-003",
+          "id": "DDB-CHR-CORE-039",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I will wait for the vanishing cue. You make the exit. I choose whether to use it. The afterimages will not claim overtime.",
-          "speaker": "DDB-CHR-CORE-003"
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "Agent, you're in Miss Direction's place tonight. Watch the paper, not me. That's the whole trick.",
+          "id": "v1"
         }
       ]
     },
     "ch-025-1.won": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "025-chapter-1:victory"
       ],
@@ -151,52 +205,78 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-003",
+          "id": "DDB-CHR-CORE-039",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "We can do that effect if somebody agrees to hold very still.",
-          "speaker": "DDB-CHR-CORE-025"
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "Lights up, please. The original never left the table. Agent, open my fee. I'd like you to read who paid it.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "I agreed. The envelope is the only thing on the stage trying to leave without answering a question.",
-          "speaker": "DDB-CHR-CORE-003"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Three staple holes. Return address Room 6.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b4",
           "kind": "action",
-          "text": "You match the mark to the salvage endorsement and the instruction to erase the witness logs."
-        },
-        {
-          "id": "b5",
-          "kind": "action",
-          "text": "You look under the advance payment. “Original waiver. Boo-Fu. Item to be removed before the hearing.”",
+          "text": "The envelope's flap has three staple holes in a row, where a stamp was clipped on and taken off again. Under it, a countersignature.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b6",
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "Engagement commissioned by the front office. Countersigned: the Administrator.",
+          "id": "w3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Three staple holes. Davey's clamp order had them, and C-07's sale page. Now a magician's fee. I laid the three side by side.",
+          "id": "w4"
+        },
+        {
           "kind": "line",
-          "text": "A ghost’s original. They could afford to hire two of me. They only need one of him gone.",
-          "speaker": "DDB-CHR-CORE-025"
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "They hired me to make the oldest original in the building disappear. I don't do disappearances for people who won't sign their names.",
+          "id": "w5"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The envelope stayed on the stage all night, in the light, where everyone could watch it not move.",
+          "id": "w6",
+          "when": {
+            "flag": "arc.md-envelope-in-sight"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The envelope went into the docket sealed, and came out in front of the Board.",
+          "id": "w6b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.md-envelope-docketed"
+              },
+              {
+                "notFlag": "arc.md-envelope-in-sight"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board receives the fee and the engagement as evidence of tampering. The original goes back under seal, with a receipt.",
+          "id": "w7"
         }
       ]
     },
     "ch-025-1.lost": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "025-chapter-1:defeat"
       ],
@@ -206,22 +286,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-003",
+          "id": "DDB-CHR-CORE-039",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Fine. I'll stop trying to hide you. You do that perfectly yourself.",
-          "speaker": "DDB-CHR-CORE-025"
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "Lost the duel, kept the paper. In my trade, that's a draw.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Your plan was sound. My timing was not. Shall we repeat it?",
-          "speaker": "DDB-CHR-CORE-003"
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "Again from the top. The exits are still clear.",
+          "id": "l2"
         }
       ]
     }

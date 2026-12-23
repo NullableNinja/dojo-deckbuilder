@@ -11,70 +11,89 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-024",
+          "id": "DDB-CHR-CORE-002",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Entry. A booking came down the stairs for the Agent: “Compulsory interview: field clerk, one hour, billable.” Nobody asked first.",
+          "id": "o1",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "You find your new interview appointment printed on the Hearing’s poster. It was booked before anybody asked whether you’d attend."
+          "text": "In the studio waits Punchline Pete, a caped comic who has spent his life announcing other people. Tonight the office has hired him to host.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-028"
+          ]
         },
         {
-          "id": "b2",
           "kind": "caption",
-          "text": "Mr. Pete signed for the poster tube. He spent the delivery looking for his own face.",
-          "delivery": "night_book"
+          "delivery": "memo",
+          "text": "Interview script, page one. HOST: Mr. Pete. GUESTS: the hearing, in order. ANSWERS: provided.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-028"
+          ]
         },
         {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Caped host. Theme tune. Famous guests. First interview, Master Mimen, two minutes spoken.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b4",
-          "kind": "caption",
-          "text": "Attendance compulsory. Guest participation billable.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b5",
           "kind": "line",
-          "text": "They printed my cape so large the headshot looks like an emergency exit pulling a fire alarm.",
-          "speaker": "DDB-CHR-CORE-028"
+          "speaker": "DDB-CHR-CORE-028",
+          "text": "They wrote my lines and the guests' too. Folks, I've been handed a joke with both halves already told. Agent, you're on page two.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-028"
+          ]
         },
         {
-          "id": "b6",
-          "kind": "line",
-          "text": "I’ve spent my life announcing somebody else. I thought for once this was the room they wanted me to walk into.",
-          "speaker": "DDB-CHR-CORE-028"
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "Agent, do you suppose I could be good at this before anybody pays me to say I’m good?",
-          "speaker": "DDB-CHR-CORE-028"
-        },
-        {
-          "id": "b8",
-          "kind": "caption",
-          "text": "He had not signed. He had nevertheless rehearsed the theme twice through my wall.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b9",
-          "kind": "action",
-          "text": "You give Mimen a space beside the stool. He stays standing. Pete waits for the first time all afternoon.",
-          "cue": {
-            "visual": "quiet"
-          }
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the script?",
+          "options": [
+            {
+              "label": "Read it aloud to Pete, start to finish",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.pete-read-aloud"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.pete-script-read-aloud"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Keep it shut until the Board asks for it",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.pete-kept-shut"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.pete-script-for-board"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-028-1.mid": {
-      "backdrop": "server-room",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -82,21 +101,62 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-024",
+          "id": "DDB-CHR-CORE-002",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "(Master Mimen puts the interview microphone back on its stand, holds a card reading I WILL ANSWER FOR MYSELF, and offers a practice bow)",
-          "speaker": "DDB-CHR-CORE-024"
+          "speaker": "DDB-CHR-CORE-028",
+          "text": "Page three is the Baron. His answer is printed for him: “Saturday was a triumph. Every booking was honoured.”",
+          "id": "m1"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "I told the door the truth on Saturday. This page would have me take it back, in a nicer font.",
+          "id": "m2",
+          "when": {
+            "worldFlag": "world.baron-told-the-truth"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "My booking slips are with the Board. This page answers for them before the Board has even asked.",
+          "id": "m2b",
+          "when": {
+            "worldFlag": "world.baron-slips-on-file"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-028",
+          "text": "Your page calls you “our newest black belt”, Agent. You kept the white one in Steve's case. Nobody told the script.",
+          "id": "m3",
+          "when": {
+            "worldFlag": "world.agent-kept-the-white-belt"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-028",
+          "text": "Your page calls you “our newest black belt”, Agent. You carried that belt back as evidence. The script missed the Minutes.",
+          "id": "m3b",
+          "when": {
+            "worldFlag": "world.agent-carried-the-black-belt"
+          }
+        },
+        {
+          "kind": "action",
+          "text": "Interview desks stand all over the hall, each with a microphone and a chair marked GUEST. Stop at one and the hour is billed.",
+          "id": "m4"
         }
       ]
     },
     "ch-028-1.pre-boss": {
-      "backdrop": "server-room",
+      "backdrop": "compliance-recording-studio",
       "legacyIds": [],
       "cast": [
         {
@@ -104,38 +164,37 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-024",
+          "id": "DDB-CHR-CORE-002",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Mimen has left the microphone on its stand. I was offered an hour to fill. Folks, we might have just discovered an hour that can stay empty.",
-          "speaker": "DDB-CHR-CORE-028"
-        },
-        {
-          "id": "b2",
-          "kind": "line",
-          "text": "That is a new format for me.",
-          "speaker": "DDB-CHR-CORE-028"
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "Okay, partner. We spar first, and afterward you get the stage. I won't translate your gestures into a joke.",
-          "speaker": "DDB-CHR-CORE-028"
-        },
-        {
-          "id": "b4",
           "kind": "action",
-          "text": "(Mimen holds up a card: GOOD. Then he locks an imaginary microphone in an imaginary box and pockets the key.)"
+          "text": "The red light comes on. Pete stands at the microphone with the script open at the Baron's page. The Baron waits on the guest's stool.",
+          "id": "p1"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-028",
+          "text": "Folks, the next line is the Baron's, and I've been paid to say it for him. I'd rather he said his own.",
+          "id": "p2"
+        },
+        {
+          "kind": "action",
+          "text": "Pete sets the microphone on its stand and steps back from it. The Baron leans in and tells the room what happened on Saturday.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Entered: the guest answered for himself. The host's script was set aside, unread.",
+          "id": "p4"
         }
       ]
     },
     "ch-028-1.vs": {
-      "backdrop": "server-room",
+      "backdrop": "compliance-recording-studio",
       "legacyIds": [],
       "cast": [
         {
@@ -143,16 +202,16 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-024",
+          "id": "DDB-CHR-CORE-002",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "The bout is entered as a demonstration: whether the show can run without its host speaking for his guest.",
-          "delivery": "minutes"
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "Agent, you're in Pete's place tonight: the host's chair. Spar me for the closing segment, and let me answer every punch myself.",
+          "id": "v1"
         }
       ]
     },
@@ -167,65 +226,93 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-024",
+          "id": "DDB-CHR-CORE-002",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "That was easier to follow than anything I’ve said into this microphone.",
-          "speaker": "DDB-CHR-CORE-028"
+          "speaker": "DDB-CHR-CORE-028",
+          "text": "No joke. I just waited, and the room filled up anyway. Agent, the script has a last page. I never got that far.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "Lovely show. We commissioned the interviews so we can hear what people say before they say it.",
-          "speaker": "NPC-TEMP-AUDITOR"
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "Just reconciling the tone. It’s important that a compulsory guest sounds like they wanted to come.",
-          "speaker": "NPC-TEMP-AUDITOR"
-        },
-        {
-          "id": "b4",
           "kind": "action",
-          "text": "You lift the cue card off your stool. Mimen, optional pause. Three Squirrels, three fees. Field clerk, one billable hour.",
+          "text": "You turn to the last page. It is not an interview. It is a press release, dated the renewal day, its headline already set in type.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b5",
           "kind": "caption",
-          "text": "Third disputed entry. The officer set to file the testimony is listed as a compulsory guest.",
-          "delivery": "minutes"
+          "delivery": "memo",
+          "text": "DOJO LICENSE LAPSES; FOLDWELL STEPS IN TO SAVE BELOVED COMMUNITY SPACE.",
+          "id": "w3"
         },
         {
-          "id": "b6",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-028",
+          "text": "Someone has already written the newspaper for the day we lose. They even left a space for my photograph.",
+          "id": "w4"
+        },
+        {
           "kind": "caption",
-          "text": "Hold the charge for the Board. Retain the guest’s unsigned call sheet.",
-          "delivery": "minutes"
+          "delivery": "minutes",
+          "text": "Finding: testimony can never be compelled. A line written for a guest is not the guest's.",
+          "id": "w5"
         },
         {
-          "id": "b7",
-          "kind": "line",
-          "text": "I thought they wanted my face. They wanted me to put it over yours.",
-          "speaker": "DDB-CHR-CORE-028"
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Pete had me read the script aloud, start to finish. The room laughed in all the wrong places, which were the right ones.",
+          "id": "w6",
+          "when": {
+            "flag": "arc.pete-read-aloud"
+          }
         },
         {
-          "id": "b8",
-          "kind": "line",
-          "text": "(Moves the microphone to one side and makes room on the bench.)",
-          "speaker": "DDB-CHR-CORE-024"
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The script went to the Board shut, the last page marked with one of Pete's cue cards.",
+          "id": "w6b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.pete-kept-shut"
+              },
+              {
+                "notFlag": "arc.pete-read-aloud"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "action",
+          "text": "Later, at the night desk: a memo from upstairs, stamped FRONT OFFICE. “The night desk will stop editorializing.” A cassette is clipped on.",
+          "id": "w7",
+          "backdrop": "night-shift-reception-kiosk",
+          "onstage": []
+        },
+        {
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "Cassette transcript: “…and thank the night desk for her enthusiasm, full stop. Dictated but not read. D.C.”",
+          "id": "w8",
+          "onstage": []
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "D.C. Probably a department code. Tonight I started the second copy: the whole Night Book again, from the first night, in my own hand.",
+          "id": "w9",
+          "onstage": []
         }
       ]
     },
     "ch-028-1.lost": {
-      "backdrop": "server-room",
+      "backdrop": "compliance-recording-studio",
       "legacyIds": [
         "028-chapter-1:defeat"
       ],
@@ -235,22 +322,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-024",
+          "id": "DDB-CHR-CORE-002",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "You won the fight without a word. I think the microphone can survive a few minutes of unemployment.",
-          "speaker": "DDB-CHR-CORE-028"
+          "speaker": "DDB-CHR-CORE-028",
+          "text": "Big laugh, wrong place. That one's on me, folks.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "(rewinds an imaginary film reel and points at the microphone on its stand)",
-          "speaker": "DDB-CHR-CORE-024"
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "Up, host. The audience has paid for a second half.",
+          "id": "l2"
         }
       ]
     }
