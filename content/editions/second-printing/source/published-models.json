@@ -78781,10 +78781,6 @@
             {
               "kind": "firstStrikeBlocked",
               "value": true
-            },
-            {
-              "kind": "targetIsPlayerControlled",
-              "value": true
             }
           ]
         }
