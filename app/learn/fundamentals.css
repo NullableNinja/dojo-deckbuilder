@@ -64,6 +64,9 @@
 .exhibit-guide { margin: 0; color: var(--pf-ink); font-weight: 700; }
 .exhibit-action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 0; border-block: 1px dashed var(--pf-line-strong); }
 .exhibit-action .button { min-height: 46px; }
+/* As a phone screen's action row (fundamentals-page.tsx) the row's own hairline frames it: no dashed rules, one wide button. */
+.pf-screen-action .exhibit-action { padding: 0; border: 0; }
+.pf-screen-action .exhibit-action .button { flex: 1 1 100%; }
 .exhibit-facts { margin: 0; color: var(--pf-muted); font: 700 12px/1.5 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
 .exhibit-practice ul, .exhibit-techniques ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .exhibit-practice button, .exhibit-techniques a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); font: 600 14px/1.2 var(--pf-sans); cursor: pointer; }
