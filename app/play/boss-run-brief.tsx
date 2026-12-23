@@ -1,5 +1,6 @@
 import definition from "../data/game-definition.json";
 import type { EngineGame, SessionSetup } from "../mat/engine-session";
+import { AutoPayLine } from "../career/auto-pay-line";
 import "./boss-run-brief.css";
 
 type Stage = { id: string; title: string; hp: number };
@@ -11,10 +12,11 @@ type BossStageState = {
 type RunStyle = "case" | "preview" | "random";
 
 const stagePlan = definition.modes.find((mode) => mode.id === "dojo-drama")?.boss?.stages ?? [];
-const RUN: Record<RunStyle, { title: string; filing: string }> = {
-  case: { title: "Department Case · fixed lineup", filing: "Stage clears go on the Case File. Defeat all three to close it." },
-  preview: { title: "Boss Preview · practice", filing: "Practice run. No Merit or Case File progress." },
-  random: { title: "Your Boss ladder · random lineup", filing: "Finish the bout for the normal Boss Blitz result and applicable payroll." },
+/** Each run: its title, its filing line, and whether it pays (a paid run says what Auto pays before Fight). */
+const RUN: Record<RunStyle, { title: string; filing: string; pays: boolean }> = {
+  case: { title: "Department Case · fixed lineup", filing: "Stage clears go on the Case File. Defeat all three to close it.", pays: true },
+  preview: { title: "Boss Preview · practice", filing: "Practice run. No Merit or Case File progress.", pays: false },
+  random: { title: "Your Boss ladder · random lineup", filing: "Finish the bout for the normal Boss Blitz result and applicable payroll.", pays: true },
 };
 
 export function BossRunBrief({ style, names = [], stages = stagePlan, current, cleared, finished }: {
@@ -36,6 +38,7 @@ export function BossRunBrief({ style, names = [], stages = stagePlan, current, c
       </li>;
     })}</ol>
     <p>{finished ? `Stages cleared: ${cleared} of ${stages.length}.` : RUN[style].filing}</p>
+    {RUN[style].pays && current === undefined && <AutoPayLine className="boss-run-pay" />}
   </section>;
 }
 

@@ -1,0 +1,4 @@
+{
+  "$comment": "Auto mode floor ratchet (npm run modes:floor, docs/decisions/daily/auto-mode-floors.md): the rates allowed under their floor today, by key (<cell>:<style>, or <cell>:<style>@<table> for one table of a cell). The list may only shrink: a key that passes must come off it (npm run modes:floor -- --shrink), and a new failure is never added here; retune the mode instead.",
+  "failures": []
+}

@@ -1,0 +1,55 @@
+{
+  "$comment": "Auto's floors in the modes it plays that had none (lead, Dec 22; docs/decisions/daily/auto-mode-floors.md, from the audit docs/decisions/daily/auto-mode-audit.md). Each cell is one mode as it launches, played by your agent in the player's seat on base fighters (no upgrades, no Forge Five, no card pool) against the mode's own computer, on the real engine. `default` is the floor for the default Auto style (content/auto-styles.json `default`), `style` the floor for every other style, `eachTable` the floor for the default style on each of the cell's tables. `bouts` is how many bouts each style plays; the same data gives the same rates. A cell under a floor that content/auto-mode-floors-known.json does not name fails npm run modes:floor; the list may only shrink. Story, the Job Board, the Daily Bout and the Quarterly Review have floors of their own.",
+  "cells": [
+    {
+      "id": "quick-duel-certified",
+      "label": "Quick Duel against Certified",
+      "mode": "quick-duel",
+      "activity": "play",
+      "difficulty": "certified",
+      "seats": 2,
+      "bouts": 240,
+      "floors": { "default": 0.45, "style": 0.35 }
+    },
+    {
+      "id": "quick-duel-student",
+      "label": "Quick Duel against Student",
+      "mode": "quick-duel",
+      "activity": "play",
+      "difficulty": "student",
+      "seats": 2,
+      "bouts": 240,
+      "floors": { "default": 0.55 }
+    },
+    {
+      "id": "tag-team-certified",
+      "label": "Tag Team against Certified",
+      "mode": "tag-team",
+      "activity": "play",
+      "difficulty": "certified",
+      "teamSize": 3,
+      "bouts": 160,
+      "floors": { "default": 0.5, "style": 0.4 }
+    },
+    {
+      "id": "free-for-all-3",
+      "label": "Free-for-All, three seats, against Certified",
+      "mode": "standard-clash",
+      "activity": "play",
+      "difficulty": "certified",
+      "seats": 3,
+      "bouts": 160,
+      "floors": { "default": 0.33, "style": 0.25 }
+    },
+    {
+      "id": "weekly-incident",
+      "label": "Weekly Incident",
+      "mode": "quick-duel",
+      "activity": "incident",
+      "difficulty": "certified",
+      "weekly": true,
+      "bouts": 250,
+      "floors": { "default": 0.5, "style": 0.4, "eachTable": 0.45 }
+    }
+  ]
+}
