@@ -49,8 +49,13 @@
   }
   /* The name wraps between words instead of running under the belt badge (never mid-word: "Karatesauru / s"; at 19px the
      longest one-word names fit the narrowest rail), and is a 44px target; the heading grows to hold it and its label. */
-  .playtest-shell--live .fighter-card-heading { height: auto; }
-  .playtest-shell.mat-v3 .fighter-dossier-name { min-height: 44px; display: flex; align-items: center; font-size: 19px !important; white-space: normal; overflow-wrap: normal; }
+  /* Its content sets its size (the name is clamped below), so a short rail cannot squeeze it to 50px and clip the eyebrow. */
+  .playtest-shell.mat-v3 .fighter-card-heading { height: auto; min-height: max-content; overflow: visible; }
+  /* At most two lines, so the eyebrow ("Computer") above it keeps its line inside the rail (it was clipped at 1024x768). */
+  .playtest-shell.mat-v3 .fighter-dossier-name {
+    min-height: 44px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; align-content: center; overflow: hidden;
+    font-size: 19px !important; white-space: normal; overflow-wrap: normal;
+  }
   .playtest-shell.mat-v3 .fighter-card-heading span { font-size: 12px !important; }
   /* Stats read as glyph and number; the glyph names the stat (as on the phone mat). */
   .playtest-shell.mat-v3 :is(.fighter-stats.fighter-stats--combat > b, .fighter-focus-seal) { display: flex !important; align-items: center; justify-content: center; gap: 4px; padding: 2px !important; }
@@ -199,17 +204,19 @@
   .site-frame[data-shows-engine-mat] .paper-toast-stack { bottom: 120px; }
 }
 
-/* ---------- A touch tablet held sideways (1024-1200px wide, pointer: coarse) ----------
+/* ---------- A touch tablet held sideways (900-1200px wide, pointer: coarse) ----------
    An 11-inch iPad on its side (1180 x 820, less Safari's bars) is too short for the three stacked bands: the hand's lane
    and the action bar would push the page into a scroll. Here the bar is a column of its own beside the hand, so the
    hand's lane is the one band under the board, the action pill never sits on the arena, and the mat is exactly one
-   screen tall: the board takes what the HUD and the lane leave. */
-@media (min-width: 1024px) and (max-width: 1200px) and (pointer: coarse) and (orientation: landscape) {
+   screen tall: the board takes what the HUD and the lane leave. Smaller touch tablets on their side (a 10-inch tablet at
+   1000 x 740) stacked the bands too and scrolled 240px with the action button off screen, so the variant starts at 900px. */
+@media (min-width: 900px) and (max-width: 1200px) and (pointer: coarse) and (orientation: landscape) {
   .playtest-shell.playtest-shell--live.playtest-shell--engine.mat-v3 {
-    /* Seven cards and the bar share one row: 7 x 98px cards beside a 380px bar at 1180, 7 x 86px beside 328px at 1024. */
-    --qd-card-w: clamp(86px, 8.3vw, 100px);
+    /* Seven cards and the bar share one row: the cards take the row's width less the bar, the gaps and the padding
+       (100px at 1180, 87px at 1024, 85px at 1000); below 76px a bigger hand swipes. */
+    --tablet-bar-w: clamp(300px, 32vw, 380px);
+    --qd-card-w: clamp(76px, calc((100vw - var(--tablet-bar-w) - 84px) / 7), 100px);
     --qd-zoom: 1.15;
-    --tablet-bar-w: clamp(320px, 32vw, 380px);
     --tablet-tools-h: 48px;
     --tablet-tools-w: 156px;
     --tablet-fan-h: calc((var(--qd-tab-h) + var(--qd-card-h)) * var(--qd-zoom) + 10px);
@@ -230,6 +237,13 @@
   .playtest-shell.mat-v3 .combat-stage-heading { flex-wrap: nowrap; }
   .playtest-shell.mat-v3 .combat-stage-heading > .phase-ribbon { flex: 0 1 auto; }
   .playtest-shell--live .live-mat-play--stage { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  /* Shorter still (a 10-inch tablet at 1000 x 740): the clash cards shrink again and the ring keeps only the preview's row. */
+  @media (max-height: 760px) {
+    .playtest-shell.playtest-shell--live.playtest-shell--engine.mat-v3 { --clash-card-h: 72px; }
+    .playtest-shell.mat-v3 .playtest-combat-desk.combat-stage {
+      grid-template-rows: auto minmax(calc(var(--clash-card-h) + 70px), 1fr) auto auto auto minmax(0, auto) !important;
+    }
+  }
 
   /* The lane: the hand | the bar's column. More and Auto sit at the column's top right, beside the phase and what the
      dock will do; the counters and the buttons run under them. */
@@ -269,7 +283,7 @@
 }
 /* Held sideways the Take over bar starts under More and Auto, and while Auto plays the bar's column widens (the dimmed
    hand gives it the room) so Take over, speed and Skip keep one row. */
-@media (min-width: 1024px) and (max-width: 1200px) and (pointer: coarse) and (orientation: landscape) {
+@media (min-width: 900px) and (max-width: 1200px) and (pointer: coarse) and (orientation: landscape) {
   .qd-hand:has(.auto-bar--desk) { grid-template-columns: minmax(0, 1fr) calc(var(--tablet-bar-w) + 120px); }
   .auto-bar--desk { grid-column: 1; padding-top: var(--tablet-tools-h); }
 }
