@@ -11,7 +11,7 @@ import { createChapterRun, step } from "../../engine/story/chapter-run.mjs";
 import { autoAction, simBout } from "../../engine/story/sim.mjs";
 import { SAGA_KEY, carryFor, emptySaga } from "../../engine/story/saga.mjs";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
-import { SEEDED_RANDOM } from "../probes/shots.mjs";
+import { notesFiledAsRead, SEEDED_RANDOM } from "../probes/shots.mjs";
 
 const STORY = { packageId: "act-one-invoices", arcId: "arc-006", chapterId: "ch-006-1" };
 const PREFS = { key: "paper-fu:paper-fu-story-play-v1", value: JSON.stringify({ autoRoll: true, autoSteer: true, autoFight: true, fightView: "watch", fast: false, speeds: { fight: 4, elite: 4, boss: 4, carbon: 4 }, version: 2 }) };
@@ -95,7 +95,7 @@ export async function checkReelWatch(browser, base, failures) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
   const where = "390x844 Story Auto, Ringside at 4×";
   try {
-    const entries = [...saveEntries(veteranSave()), storySave(), PREFS, { key: "paper-fu:paper-fu-reprints-seen-v1", value: JSON.stringify({ seen: true }) }];
+    const entries = [...saveEntries(veteranSave()), storySave(), PREFS, ...notesFiledAsRead()];
     await context.addInitScript(SEEDED_RANDOM, 20261218);
     await context.addInitScript((list) => { if (sessionStorage.getItem("reel-watch")) return; sessionStorage.setItem("reel-watch", "1"); for (const { key, value } of list) localStorage.setItem(key, value); }, entries);
     await context.addInitScript(watchReel, BODY_GRACE_MS);

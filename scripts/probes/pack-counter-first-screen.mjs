@@ -10,6 +10,7 @@ import { writeFileSync } from "node:fs";
 import { CAREER_KEY, createCareerStore, economy } from "../../app/career/career.ts";
 import { veteranRecords } from "../lib/phone-budget-veteran.mjs";
 import { loadPlaywright } from "../measure/perf-audit.mjs";
+import { notesFiledAsRead } from "./shots.mjs";
 
 const { chromium } = loadPlaywright();
 const args = process.argv.slice(2);
@@ -22,7 +23,6 @@ const CLOCK = "2026-12-14T15:00:00Z";
 const SIZES = [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 412, height: 915 }];
 const THEMES = ["light", "dark"];
 const ORIENTED = { "paper-fu:paper-fu-orientation-v1": JSON.stringify({ completed: true, won: true }) };
-const REPRINT_NOTE_READ = { "paper-fu:paper-fu-reprints-seen-v1": JSON.stringify({ seen: true }) };
 /** The counter's one button, whatever it says for this save. */
 const COUNTER_BUTTON = /^(Open for 1 ticket|Buy a pack|Earn in Quick Duel|Open pack|Opens at Level|Collected)/;
 
@@ -57,7 +57,7 @@ const report = [];
 for (const save of SAVES) for (const size of SIZES) for (const theme of THEMES) {
   const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
   await context.clock.setFixedTime(new Date(CLOCK));
-  await context.addInitScript((records) => { for (const [key, value] of Object.entries(records)) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, { ...REPRINT_NOTE_READ, ...save.records });
+  await context.addInitScript((records) => { for (const [key, value] of Object.entries(records)) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, { ...Object.fromEntries(notesFiledAsRead().map(({ key, value }) => [key, value])), ...save.records });
   const page = await context.newPage();
   await page.goto(`${base}#collection/packs`);
   const found = await measure(page).catch((error) => ({ error: String(error.message ?? error).split("\n")[0] }));

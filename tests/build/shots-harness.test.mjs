@@ -2,7 +2,7 @@
 // options and names its files. The browser part is run by hand (npm run shots); these pin what lanes rely on.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { SIZES, WHATS_NEW_READ, parseArgs, routeOf } from "../../scripts/probes/shots.mjs";
 import { newestKey } from "../../app/platform/whats-new-key.ts";
 import { unseenSince } from "../../app/platform/whats-new-seen.ts";
@@ -147,4 +147,11 @@ test("shots file What's new as opened, so the badge dot never moves a route's pi
   assert.equal(unseenSince(newestKey(entries), { getItem: (key) => store.get(key) ?? null, setItem() {}, removeItem() {} }), false);
   assert.equal(parseArgs(["--routes", "home"]).whatsNewUnseen, false);
   assert.equal(parseArgs(["--routes", "home", "--whats-new-unseen"]).whatsNewUnseen, true);
+});
+
+test("only the shots harness names the one-time notes' records; every other probe files them through notesFiledAsRead", () => {
+  const root = new URL("../../scripts/", import.meta.url);
+  const naming = readdirSync(root, { recursive: true }).filter((path) => String(path).endsWith(".mjs"))
+    .filter((path) => /reprints-seen-v1|whats-new-seen-v1/.test(readFileSync(new URL(String(path), root), "utf8")));
+  assert.deepEqual(naming.map((path) => String(path).replaceAll("\\", "/")), ["probes/shots.mjs"]);
 });
