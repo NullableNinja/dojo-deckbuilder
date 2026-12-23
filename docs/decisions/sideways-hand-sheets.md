@@ -15,7 +15,7 @@ Seeded Quick Duel positions on the phone mat, in Yell (`tests/fixtures/sideways-
 | --- | --- | --- | --- | --- |
 | 5 cards: card width, smallest tap area | 72px, **1680px²** | 110px, 2560px² | 120px, 3252px² | 124px, 3124px² |
 | 8 cards | 72px, **820px²** | 72px, **1752px²** | 72px, 2000px² | 96px, 2220px² |
-| 8 cards, one standing | 72px, **768px²** | 122px, 2012px² | 127px, 2484px² | 102px, 2524px² |
+| 8 cards, one standing | 72px, **768px²** | **1784**–2012px² | 2236–2484px² | 2524–2736px² |
 
 - The hand had a 246px column at 844 between the field (48%) and a 193px action column, so 8 cards fell to the 72px floor.
 - Hand list sat at the top of the hand column (y 46–92), the hardest place for a thumb to reach sideways.
@@ -42,11 +42,13 @@ Seeded Quick Duel positions on the phone mat, in Yell (`tests/fixtures/sideways-
 | --- | --- | --- | --- | --- |
 | 5 cards | 124px, 3368px² | 128px, 5796px² | 128px, 5796px² | 140px, 6900px² |
 | 8 cards | 97px, 2084px² | 122px, 3320px² | 128px, 4240px² | 140px, 4364px² |
-| 8 cards, one standing | 102px, 2556px² | 112px, 4116px² | 122px, 5360px² | 132px, 5632px² |
+| 8 cards, one standing | 2556–2684px² | 4116px² | 5360–5500px² | 5632px² |
 | Back to the fight / Leave the mat (y) | 317–365 / 317–365 | 332–380 / 332–380 | 354–402 / 354–402 | 372–420 / 372–420 |
 | Card detail foot: Close (y) | 319–367 | 333–381 | 355–403 | 373–421 |
 | Zone sheet | 400x375 at x 267, no scroll | 506x390 at x 338 | 549x412 at x 366 | 559x430 at x 373 |
 
+- A standing hand's width differs a little from run to run (the stand branch refits by height mid-render, LIH-7, left
+  alone here), so standing rows give the range over two runs; every run measured is over the bar on the branch.
 - Every name of the 41 Characters shows whole in both strips at 667, 844 and 915: within three lines at 667 (the longest,
   "Coupon Carl, Black Belt in Fine Print", takes three), on one or two lines wider. Boss names run longer (up to 50
   characters) and stop at three lines; the full name stays in the strip's title and label.
