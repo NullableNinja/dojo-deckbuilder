@@ -157,16 +157,24 @@ jobs:
         run: npm run test:slow -- --part ${{ matrix.part }}/2
 
   # Auto's real-engine Story floor: every live Story chapter played on Auto against the package's floors, with the Story
-  # simulator's calibration checked for drift (docs/decisions/story-auto-floor.md), a ratchet of known failures. About
-  # 8 min on a runner, so it is its own job beside verify rather than on its critical path (verify's 20-minute limit), and
-  # not a deploy gate. On a pull request it plays when anything its bouts load changed: all of engine/ and content/,
-  # the app modules the Story bout imports, their scripts and the floor's own files (the set measured by tracing what the
-  # check loads, and checked against a trace of it in tests/build/ci-path-gates.test.mjs); otherwise it reports success
-# without playing. On main it always plays. It starts on every pull request, a plain one too: the filter skips only
-# what can't move the floor (the code desk's review of #636).
-  auto-floors:
+  # simulator's calibration checked for drift (docs/decisions/story-auto-floor.md), a ratchet of known failures. Its own
+  # jobs beside verify rather than on its critical path, and not a deploy gate. On a pull request it plays when anything
+  # its bouts load changed: all of engine/ and content/, the app modules the Story bout imports, their scripts and the
+  # floor's own files (the set measured by tracing what the check loads, and checked against a trace of it in
+  # tests/build/ci-path-gates.test.mjs); otherwise it reports success without playing. On main it always plays. It
+  # starts on every pull request, a plain one too: the filter skips only what can't move the floor (the code desk's
+  # review of #636).
+  # Two parts play every second live chapter each, side by side, and write their runs (decision B44): the whole floor
+  # took 14.3 of auto-floors' 15 minutes on #661. One job under the required name, auto-floors, judges both parts' runs
+  # together, as one whole run: the known-list ratchet and the calibration's fit need every chapter's bouts.
+  auto-floor-part:
+    name: auto-floor-part (${{ matrix.shard }} of 2)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -199,8 +207,70 @@ jobs:
         if: steps.paths.outputs.run == 'true'
         run: npm ci --no-audit --no-fund
 
-      - name: Run the Story Auto floor and its calibration's drift check
+      - name: Play this part's chapters of the Story Auto floor
         if: steps.paths.outputs.run == 'true'
+        env:
+          AUTO_FLOOR_SHARD: ${{ matrix.shard }}/2
+          AUTO_FLOOR_OUT: ${{ runner.temp }}/auto-floor-shard-${{ matrix.shard }}.json
+        run: npm run test:auto-floors
+
+      - name: Note that the floor is not in play
+        if: steps.paths.outputs.run != 'true'
+        run: echo '{"notInPlay":true}' > "$RUNNER_TEMP/auto-floor-shard-${{ matrix.shard }}.json"
+
+      - name: Keep this part's runs for the verdict
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: auto-floor-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/auto-floor-shard-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 1
+
+  auto-floors:
+    needs: auto-floor-part
+    if: ${{ always() && needs.auto-floor-part.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Both parts played
+        run: test "${{ needs.auto-floor-part.result }}" = success
+
+      - name: Fetch both parts' runs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: auto-floor-shard-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/auto-floor-shards
+
+      - name: Decide whether the floor was played
+        id: played
+        run: |
+          if grep -q '"notInPlay":true' "$RUNNER_TEMP"/auto-floor-shards/*.json; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing the floor's bouts load changed: not in play."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out repository
+        if: steps.played.outputs.run == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node.js
+        if: steps.played.outputs.run == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.played.outputs.run == 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Judge the Story Auto floor and its calibration's drift over both parts
+        if: steps.played.outputs.run == 'true'
+        env:
+          AUTO_FLOOR_JOIN: ${{ runner.temp }}/auto-floor-shards
         run: npm run test:auto-floors
 
   # The Job Board floor (docs/decisions/job-board-floor.md): every contract played by four base fighters on 64 days
