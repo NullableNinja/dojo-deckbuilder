@@ -26,6 +26,7 @@ import type { PoolBout } from "./office-pool-bouts.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import "../replay/ko-comic.css";
 import "./office-pool.css";
+import { formatAmount } from "../ui/amount.ts";
 
 type Table = { tempo: boolean; locations: boolean; balancedMarket: boolean; houseRules: string[] };
 const FIGHTER_BY_ID = new Map(FIGHTER_CARDS.map((card) => [card.catalogId, card]));
@@ -122,7 +123,7 @@ export default function OfficePoolSheet({ week, roster, table }: { week: number;
     {locked && <FloorPool board={standings(pool, entry.picks, entry.results)} score={poolScore(entry.picks, entry.results)} perfect={done && isPerfect(entry.picks, entry.results)} />}
     {done && <div className="office-pool-final">
       <span ref={champion} tabIndex={-1} className="office-pool-stamp">Champion: {shortName(entry.results[2][0])}</span>
-      {prize ? <RewardAmounts merit={prize.merit} counted={prize.counted} tickets={prize.tickets} stubs={prize.stubs} /> : <p className="office-pool-note">{prizeOn ? `The prize goes to a perfect ${MAX_POINTS}-point bracket${nearMissMerit ? `; one wrong pick still pays ${nearMissMerit} Merit` : ""}.` : "The Office Pool awards bracket points this week."}</p>}
+      {prize ? <RewardAmounts merit={prize.merit} counted={prize.counted} tickets={prize.tickets} stubs={prize.stubs} /> : <p className="office-pool-note">{prizeOn ? `The prize goes to a perfect ${MAX_POINTS}-point bracket${nearMissMerit ? `; one wrong pick still pays ${formatAmount(nearMissMerit)} Merit` : ""}.` : "The Office Pool awards bracket points this week."}</p>}
       {final && <FinalPoster bout={final} />}
     </div>}
     {reels.showing && <PoolReel key={reels.key} bout={reels.showing} more={reels.left > 1} onNext={reels.next} onLeave={reels.leave} />}
