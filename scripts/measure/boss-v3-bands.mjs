@@ -17,11 +17,12 @@
 // 1.0 points (the batch's re-record). So the Student checks read more seeds,
 // and the recorder measures every check's noise: it plays the whole measurement again with its rolls dealt anew
 // (ROLL_KEYS, a policy's rollKey) and keeps each check's mean miss and its spread. A check that records any spread may
-// move NOISE_CAP points from its recorded miss; one whose rolls change nothing records none and stays exact, and so
-// does one that holds in the plain run, however a re-dealt run lands (it is recorded as holding and must hold). The cap
-// is flat, not a multiple of the spread: re-dealt runs move the Student checks together (one run moved six of eight
-// down at once), so a per-check multiple still tripped one fresh run in three, while 4.5 points held all six and
-// still fails a 5-point regression.
+// move by its allowance from its recorded miss: three times its spread, at least 1 point, at most NOISE_CAP. One whose
+// rolls change nothing records none and stays exact, and so does one that holds in the plain run, however a re-dealt run
+// lands (it is recorded as holding and must hold). The cap keeps a 5-point regression failing: re-dealt runs move the
+// Student checks together (one run moved six of eight down at once), and 4.5 points held all six. The allowance scales
+// with the evidence below the cap (Bosses V3 batch, code desk), so a check that barely rolls (Balanced Auto's, spread
+// 0.5 to 1.0) may not pass a value worse than the miss main recorded for it.
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
@@ -205,9 +206,10 @@ export const bandChecks = (report) => [...rosterChecks(report), ...runChecks(rep
 /** Every band the measurement misses (empty when all hold), each as one readable line. */
 export const bandProblems = (report) => bandChecks(report).filter((check) => check.miss !== 0).map((check) => check.text);
 
-/** How far a check may move from its recorded miss before it counts as a regression: NOISE_CAP for a check that
- * recorded any spread over the re-dealt runs (`noise`, its SD, marks it noisy), 0 for an exact one. */
-export const allowance = (noise) => (noise > 0 ? NOISE_CAP : 0);
+/** How far a check may move from its recorded miss before it counts as a regression: for a check that recorded a
+ * spread over the re-dealt runs (`noise`, its SD), three times that spread, at least 1 point and at most NOISE_CAP, to
+ * the tenth; 0 for an exact one. */
+export const allowance = (noise) => (noise > 0 ? Math.min(NOISE_CAP, Math.max(1, Math.ceil(3 * noise * 10) / 10)) : 0);
 
 /** The ratchet (like npm run health): each check's miss may only shrink toward its band, on the side it was recorded
  * (`baseline`: { misses: { key: signed miss }, noise?: { key: SD } }). Crossing the band to miss on the other side is
