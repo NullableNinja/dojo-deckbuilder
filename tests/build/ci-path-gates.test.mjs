@@ -1,6 +1,7 @@
 // A plain pull request (no batch/ branch, no full-ci label) runs the slow checks its change can break, and nothing else
 // (the lead, Dec 23): auto-floors when Story content, the Story engine, a floor script or the calibration changes, and
-// boss-bands when boss content or the engine changes. Both jobs start on every pull request and decide in their first
+// boss-bands when boss content or the engine changes; both when card content changes (the canonical card JSON or the
+// generated data in app/data/: Cards' #583 moved a boss cell through them). Both jobs start on every pull request and decide in their first
 // step; these dry runs play that step's own shell for made-up pull requests (tests/helpers/workflow-jobs.mjs).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -12,10 +13,17 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 const ci = read(".github/workflows/ci.yml");
 const plain = (changed) => ({ event: "pull_request", headRef: "speed/some-fix", changed });
 const plays = async (job, event) => (await dryRunPaths(ci, job, event)).plays;
+/** Card content: the canonical JSON and the generated data the engine loads (the files #583 changed among them). */
+const CARD_CONTENT = ["content/editions/second-printing/effects.json", "content/editions/second-printing/runtime.json", "content/editions/second-printing/source/published-models.json", "content/cards.json", "content/card-effects.json", "content/card-effects/strikes.json", "content/effects.json", "app/data/second-printing-play.json", "app/data/cards.json"];
+
+test("card content plays both gated jobs on a plain pull request", async () => {
+  for (const job of ["auto-floors", "boss-bands"]) for (const path of CARD_CONTENT) assert.equal(await plays(job, plain([path])), true, `${path} plays ${job}`);
+  for (const job of ["auto-floors", "boss-bands"]) for (const path of ["content/cosmetics.json", "app/ui/card-face.tsx", "docs/decisions/cards-printed-text-wins.md"]) assert.equal(await plays(job, plain([path])), false, `${path} stays light for ${job}`);
+});
 
 test("auto-floors on a plain pull request plays for Story content, the Story engine, the floor scripts and the calibration", async () => {
   for (const path of ["content/story/packages/act-one-invoices/package.json", "content/story/auto-odds.json", "content/story/auto-floor-known.json", "engine/story/chapter-run.mjs", "scripts/story/auto-floor.mjs", "scripts/story/check-auto-floor.mjs", "scripts/story/auto-odds-fit.mjs", "scripts/today/job-floor.mjs", "tests/story/story-auto-floor.test.mjs", ".github/workflows/ci.yml"]) assert.equal(await plays("auto-floors", plain([path])), true, `${path} plays the Story floor`);
-  for (const path of ["README.md", "app/ui/globals.css", "app/mat/engine-session.ts", "engine/bout/play.mjs", "content/bosses/v3/encounters.json", "content/cards.json", "docs/decisions/story-auto-floor.md", "tests/story/story-engine.test.mjs"]) assert.equal(await plays("auto-floors", plain([path])), false, `${path} stays light`);
+  for (const path of ["README.md", "app/ui/globals.css", "app/mat/engine-session.ts", "engine/bout/play.mjs", "content/bosses/v3/encounters.json", "docs/decisions/story-auto-floor.md", "tests/story/story-engine.test.mjs"]) assert.equal(await plays("auto-floors", plain([path])), false, `${path} stays light`);
   const { printed } = await dryRunPaths(ci, "auto-floors", plain(["README.md"]));
   assert.match(printed, /not in play/, "a light run says why it did not play");
 });
