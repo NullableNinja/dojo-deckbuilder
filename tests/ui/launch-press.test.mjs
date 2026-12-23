@@ -10,7 +10,8 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 test("the press paints before the launch runs, and the note waits 300 ms", () => {
   const source = read("app/ui/launch-press.tsx");
   assert.match(source, /const LAUNCH_NOTE_MS = 300;/);
-  assert.match(source, /setPhase\("pressed"\);\n    afterNextPaint\(\(\) => \{ if \(launch\(\) === false\) setPhase\("ready"\); \}\);/, "a declined launch offers the button again");
+  assert.match(source, /setPhase\("pressed"\);\n    afterNextPaint\(\(\) => \{ void Promise\.resolve\(launch\(\)\)\.then\(\(started\) => \{ if \(started === false\) setPhase\("ready"\); \}\); \}\);/, "a declined launch, even one decided after a load, offers the button again");
+  assert.match(read("app/today/daily-launch.ts"), /export function launchDailyBout\(.*\): Promise<boolean> \{\n  return new Promise\(\(opened\) => withMatchTable\(\(matchTable\) => \{ opened\(openActivityBout\(/, "the Daily Bout reports a kept saved match after its table builder loads");
   assert.match(source, /if \(phase !== "ready"\) return;/, "one press is one launch");
   assert.match(source, /"data-launching": pressed \? "" : undefined, "aria-busy": pressed \|\| undefined/);
   assert.match(source, /className="launch-note" aria-hidden="true"/);
