@@ -59,9 +59,13 @@ function useFitToViewport(screen: RefObject<HTMLDivElement | null>, active: bool
         element.dataset.measuring = "";
         const root = document.scrollingElement ?? document.documentElement;
         const top = element.getBoundingClientRect().top + root.scrollTop;
-        let trailing = 0;
-        for (let box: HTMLElement = element; box.parentElement && box.parentElement !== document.body; box = box.parentElement) {
-          trailing += Math.max(0, box.parentElement.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom);
+        // A box that lays its children out in its parent's grid (display: contents, a sideways one-line head) has no
+        // box of its own: the room below is measured from the last box that has one.
+        let trailing = 0, inner: HTMLElement = element;
+        for (let box = element.parentElement; box && box !== document.body; box = box.parentElement) {
+          if (getComputedStyle(box).display === "contents") continue;
+          trailing += Math.max(0, box.getBoundingClientRect().bottom - inner.getBoundingClientRect().bottom);
+          inner = box;
         }
         const height = Math.floor(window.innerHeight - top - trailing);
         delete element.dataset.measuring;
