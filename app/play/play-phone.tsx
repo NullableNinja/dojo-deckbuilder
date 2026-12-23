@@ -32,6 +32,8 @@ type Props = {
   isPicked: (id: string) => boolean; onPick: (id: string) => void; onRoll: () => void; onMove: (index: number, step: -1 | 1) => void;
   fighterById: (id: string) => Fighter | undefined; query: string; onQuery: (query: string) => void;
   savedTeams: ReactNode; notes: ReactNode; matchBrief?: ReactNode;
+  /** A note on the action row, just above the start button, so it is on screen before the tap. */
+  launchNote?: ReactNode;
   rulesChanged: string[]; difficulty: Difficulty | null; opponents: { value: number; onChange: (value: number) => void } | null; settingsPanel: ReactNode;
   startLabel: string; disabled: boolean; onLaunch: () => void; motion: string;
 };
@@ -227,6 +229,7 @@ export function PlayPhone(props: Props) {
   const screen = usePfScreen();
   const ticket = <MatchTicket props={props} modes={modes} onSheet={setSheet} />;
   const launch = <div className="play-phone-launch">
+    {props.launchNote}
     {disabled
       ? <button type="button" className="play-phone-fight is-waiting" aria-haspopup="dialog" onClick={() => setSheet("fighter")}>{`Pick ${missing} more fighter${missing === 1 ? "" : "s"}`}</button>
       : <button type="button" className="button primary play-phone-fight" onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>}

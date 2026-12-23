@@ -34,7 +34,7 @@ test("a pinned row's canvas collar takes taps, so none reach a control it hides 
 test("every pinned call to action rides at the one bottom; the dead offsets are gone", () => {
   const pinned = {
     "app/ladder/ladder.css": [".field-page .pf-pinned-cta", ".field-page--ended .field-end > .field-actions"],
-    "app/play/cases.css": [".case-briefing .bout-fight"],
+    "app/play/cases.css": [".case-briefing .case-fight-row"],
     "app/play/play-phone.css": [".play-phone-launch"],
     "app/play/friends.css": [".friend-panel .friend-start-dock"],
     "app/forge/card-forge.css": [".forge-gold-actions"],

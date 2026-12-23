@@ -28,6 +28,8 @@
   .case-team label { display: grid; gap: 4px; font: 700 var(--pf-text-floor)/1.2 var(--pf-mono); text-transform: uppercase; }
   .case-team select { width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; color: var(--pf-ink); background: var(--pf-surface); font: 500 14px/1 var(--pf-sans); text-transform: none; }
   .case-briefing .bout-fight { justify-self: start; }
+  /* Start and the folds-under-pressure note above it, one row, so the note is pinned with Start wherever Start is. */
+  .case-fight-row { display: grid; justify-items: start; min-width: 0; }
   .case-verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 14px; padding: 16px 18px; border: 2px solid var(--pf-line-strong); border-left: 8px solid var(--pf-action); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: left; }
   .case-verdict-stamp { padding: 8px 12px; border: 4px double var(--pf-action); color: var(--pf-action); font: 400 22px/.95 var(--pf-display); text-align: center; transform: rotate(-8deg); }
   .case-verdict.is-open .case-verdict-stamp { border-color: var(--pf-ink-soft); color: var(--pf-ink-soft); }
@@ -120,10 +122,8 @@
   .case-disclosure summary { min-height: 44px; padding: 10px; color: var(--pf-ink); font: 800 16px/1.4 var(--pf-label); cursor: pointer; }
   .case-disclosure > p { margin: 0 10px 10px; }
   .case-disclosure .case-team { margin: 0 10px 10px; }
+  .case-briefing .case-fight-row { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; justify-items: stretch; }
   .case-briefing .bout-fight {
-    position: sticky;
-    bottom: var(--pf-pinned-bottom);
-    z-index: 5;
     justify-self: stretch;
     min-height: 48px;
     border-width: 2px;
@@ -165,7 +165,7 @@
   .case-briefing:has(> .case-preview) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 16px; row-gap: 0; align-items: start; }
   .case-briefing:has(> .case-preview) > * { grid-column: 2; margin-bottom: 10px; }
   .case-briefing:has(> .case-preview) > .case-preview { grid-column: 1; grid-row: 1 / span 12; margin-bottom: 0; }
-  .case-briefing:has(> .case-preview) > .bout-fight { margin-bottom: 0; }
+  .case-briefing:has(> .case-preview) > .case-fight-row { margin-bottom: 0; }
 }
 
 /* Phones held upright (mobile app-feel #1): the briefing is a screen (app/ui/pf-screen.tsx). The case's name heads it,
@@ -182,7 +182,8 @@
 .case-briefing.is-screen { display: block; padding-bottom: 0; }
 .case-briefing.is-screen .case-preview-art { height: clamp(96px, 52cqh, 268px); }
 .case-briefing.is-screen .pf-screen-action { padding-bottom: 12px; }
-.case-briefing.is-screen .pf-screen-action .bout-fight { position: static; width: 100%; }
+.case-briefing.is-screen .pf-screen-action .case-fight-row { position: static; }
+.case-briefing.is-screen .pf-screen-action .bout-fight { width: 100%; }
 /* A short upright phone: the head is one line, the case's name (its number is on the tab above). */
 @media (max-width: 760px) and (min-height: 501px) and (max-height: 720px) {
   .case-briefing.is-screen .pf-screen-head .eyebrow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -200,10 +200,19 @@ export function withGrants(state, ids) {
   return sortedUnique([...(state.claimedGrants ?? []), ...ids]);
 }
 
+/** How many of a week's milestones are already paid: its distinct `weekly:<week>:*` grants and receipts. */
+export function weeklyMilestonesPaid(state, week) {
+  const prefix = `weekly:${week}:`;
+  const ids = [...(state.claimedGrants ?? []), ...(state.receipts ?? []).map((entry) => entry.matchId)];
+  return new Set(ids.filter((id) => typeof id === "string" && id.startsWith(prefix))).size;
+}
+
 /**
  * The Quarterly Review (packs.json earnRules.weeklyBoss): every milestone this week's best damage reaches pays once.
  * Each milestone is its own receipt, `weekly:<week>:<damage>`, so a second attempt pays only milestones it newly
- * reaches.
+ * reaches. A week counts its milestones by rank: the i-th (from the lowest) pays only while fewer than i+1 of the
+ * week's milestones are paid. So a week whose milestones change between attempts (the Boss rules switch to another
+ * revision's table mid-week) never pays the same rank twice.
  */
 export function applyWeeklyBoss(e, state, { week, damage, bossRevision = null, at = null }) {
   const { earn, levelOf, settle, unlockEverything, unlockedRoster } = e;
@@ -212,7 +221,8 @@ export function applyWeeklyBoss(e, state, { week, damage, bossRevision = null, a
   if (unlockEverything) return none("unlock-everything");
   const milestones = weeklyMilestones(earn, bossRevision);
   const receiptId = (milestone) => `weekly:${week}:${milestone.damage}`;
-  const reached = milestones.filter((milestone) => Number(damage) >= milestone.damage && !alreadyPaid(state, receiptId(milestone)));
+  const paid = weeklyMilestonesPaid(state, week);
+  const reached = milestones.filter((milestone, rank) => Number(damage) >= milestone.damage && rank >= paid && !alreadyPaid(state, receiptId(milestone)));
   if (!reached.length) return none("already-paid");
   const lines = reached.map((milestone) => ({ id: "weekly-milestone", merit: milestone.merit ?? 0, tickets: milestone[TICKET] ?? 0, stubs: milestone[STUB] ?? 0, times: milestone.damage }));
   const totals = tally(lines);
