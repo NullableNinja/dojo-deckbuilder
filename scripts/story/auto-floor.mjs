@@ -126,12 +126,14 @@ export function confirmJobs(failures, jobs) {
 
 /**
  * The cells still under their floor on the CONFIRM_SEEDS (SAF-8), each with what the confirmation measured beside it,
- * and those the confirmation cleared. Only a cell under on both fails.
+ * and those the confirmation cleared. Only a cell under on both fails; one whose confirmation met none of its bouts
+ * (`confirmed: null`) fails too, so the gate never passes on nothing measured.
  */
 export function confirmedFailures(failures, confirmBouts, floorsOf) {
   const again = new Map(floorFailures(confirmBouts, floorsOf, CONFIRM_SEEDS).map((cell) => [cellKey(cell), cell]));
-  const measured = (cell) => ({ ...cell, confirmed: again.get(cellKey(cell)) ?? confirmedPass(cell, confirmBouts) });
-  return { failures: failures.filter((cell) => again.has(cellKey(cell))).map(measured), passed: failures.filter((cell) => !again.has(cellKey(cell))).map(measured) };
+  const measured = failures.map((cell) => ({ ...cell, confirmed: again.get(cellKey(cell)) ?? confirmedPass(cell, confirmBouts) }));
+  const cleared = (cell) => !again.has(cellKey(cell)) && cell.confirmed !== null;
+  return { failures: measured.filter((cell) => !cleared(cell)), passed: measured.filter(cleared) };
 }
 
 /** What the confirmation measured for a cell it cleared: the kind's average, or the opponent's lowest bout. */

@@ -106,6 +106,17 @@ test("confirmation: a cell truly under its floor still fails, with both numbers"
   assert.match(describeCell(still[1]), /^ch-1 fight B min: 8 of 8 bouts under 75% \(lowest 63%.*\); on 40 confirmation seeds: 8 of 8 bouts under 75% \(lowest 63%\)$/);
 });
 
+test("confirmation: a cell whose confirmation measured no bouts still fails, and says so", () => {
+  const failures = floorFailures([bout("A", [1, 4, 6])], () => FLOORS);
+  const { failures: still, passed } = confirmedFailures(failures, [bout("Z", [], { seeds: 40 })], () => FLOORS);
+  assert.deepEqual(still.map(cellKey), ["ch-1 fight A min"], "nothing measured is never a pass");
+  assert.deepEqual(passed, []);
+  assert.equal(still[0].confirmed, null);
+  assert.match(describeCell(still[0]), /; confirmation measured no bouts \(on 40 confirmation seeds\), so it still fails$/);
+  const mean = floorFailures(spread("B", 3, 8), () => FLOORS).filter((cell) => cell.rule === "mean");
+  assert.deepEqual(confirmedFailures(mean, [], () => FLOORS).failures.map(cellKey), ["ch-1 fight all mean"], "a mean cell too");
+});
+
 test("confirmation replays only the chapters and cells under their floor, on 40 fixed seeds, and reports its cost", async () => {
   assert.equal(CONFIRM_SEEDS.length, 40);
   assert.equal(new Set(CONFIRM_SEEDS).size, 40, "40 different seeds");

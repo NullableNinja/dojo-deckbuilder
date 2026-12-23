@@ -64,7 +64,7 @@ const interval = (cell) => (cell.halfWidth === undefined ? "" : ` ±${pct(cell.h
 /** What the confirmation seeds measured for a cell, when it was replayed (empty otherwise). */
 function confirmedNote({ rule, confirmed }) {
   if (confirmed === undefined) return "";
-  if (confirmed === null) return `; on ${CONFIRM_SEEDS.length} confirmation seeds: no bout met`;
+  if (confirmed === null) return `; confirmation measured no bouts (on ${CONFIRM_SEEDS.length} confirmation seeds), so it still fails`;
   const measured = rule === "mean" ? `average ${pct(confirmed.value)}${interval(confirmed)}` : `${confirmed.under} of ${confirmed.of} bouts under ${pct(confirmed.floor)} (lowest ${pct(confirmed.value)})`;
   return `; on ${CONFIRM_SEEDS.length} confirmation seeds: ${measured}`;
 }
