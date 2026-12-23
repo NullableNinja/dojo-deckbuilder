@@ -43,3 +43,28 @@ What it is: `.github/workflows/auto-soak.yml` runs `npm run soak:auto` (`scripts
 All 13 in 27.2 min (1631 s wall, with start-up). A rerun of the last three gave 407 s, 28 s and 117 s with the same stops. The Daily Bout first failed on the soak's own race (it looked for Fight while the desk was still on its loading card); the soak now waits for each start button.
 
 It found one real problem: on a Job Board mat, which has no opening scene card, pressing "Fight! →" on the Face-off leaves focus on `<body>` (`app/mat/match-table.tsx` closes the Face-off without placing focus). The Daily Bout's mat opens a scene card, which takes focus, so it passes. Left for the mat's owner; the soak will report it each night until it is fixed.
+
+## Variant 1, first full run (Dec 23, same container)
+
+Story run seed 2, page seed 20261219, day 2026-12-16; mat bouts at 4×. 14 scenarios in 24.4 min (1465 s wall).
+
+| Scenario | Time | Stops answered | Result |
+|---|---:|---:|---|
+| Story Act I parry-1 | 127 s | 22 | ok |
+| Story Act I bento-1 | 96 s | 17 | ok |
+| Story Act I ch-006-1 | 103 s | 18 | ok |
+| Story Act I ch-033-1 | 101 s | 17 | ok |
+| Story Act I ch-005-1 | 135 s | 22 | ok |
+| Story Act II ch-040-1 | 128 s | 19 | ok |
+| Story Act II ch-007-1 | 140 s | 22 | ok |
+| Story Act II ch-036-1 | 137 s | 22 | ok |
+| Story Act II ch-026-1 | 158 s | 25 | ok |
+| Story Act II ch-031-1 | 140 s | 22 | ok |
+| Ladder run on auto-continue | — | — | not started: the soak's own race (below) |
+| Daily Bout on Auto | 32 s | 2 | ok |
+| Job Board contract on Auto | 37 s | 3 | FAIL: focus on `<body>` (the same mat bug) |
+| Quick Duel on Auto | 95 s | 2 | ok |
+
+Variant 0's mat bouts at 4×: Daily 13 s, Job Board 38 s (the same focus failure), Quick Duel 24 s.
+
+The Ladder did not start on this run: clocking in lands focus on the page's heading a moment later, and the soak's Enter on Auto-continue lost its focus to it. The start now checks that the chain began (its speed control shows) and presses Auto-continue again if not, up to three times. Start-up presses are retried; a stop's answers are not, so a stop that does not resolve still fails.

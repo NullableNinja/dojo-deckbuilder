@@ -16,6 +16,8 @@ const SOAK_ACTS = new Set(["I", "II"]);
 const SPEED = 4;
 const REEL = "dialog.bout-reel[open]";
 const DAY_MS = 86_400_000;
+/** How many times a start button is pressed before the soak says it does not start. */
+const START_TRIES = 3;
 
 /**
  * The soak's variants. `seed` deals each Story chapter's board, `random` seeds the page (Ladder, desks, mats) and `day`
@@ -75,6 +77,9 @@ export const storyScenario = ({ arcId, chapterId, act }, variant) => ({
   limitMs: 8 * 60_000,
 });
 
+/** Handed back after a knockout (a Spare Uniform used): the Auto player sends Auto-continue back in. */
+const goBackIn = { name: "Auto-continue back in", reply: (page) => press(page, /^Auto-continue$/, ".view-stage") };
+
 /** One Ladder run on auto-continue, from clocking in to the run's end. */
 export const ladderScenario = (variant) => ({
   name: "Ladder run on auto-continue",
@@ -82,11 +87,16 @@ export const ladderScenario = (variant) => ({
   seed: (context) => seedCareer(context, [], variant.random),
   start: async (page) => {
     await pressWhenShown(page, /^Clock in as/);
-    await pressWhenShown(page, /^Auto-continue/);
+    // Clocking in lands focus on the page's heading a moment later; a press that lost its focus to it is pressed again.
+    const fast = page.getByRole("radio", { name: `${SPEED}×`, exact: true }).first();
+    for (let tries = 0; tries < START_TRIES && !(await fast.isVisible()); tries += 1) {
+      await pressWhenShown(page, /^Auto-continue/);
+      await fast.waitFor({ state: "visible", timeout: 5000 }).then(() => true, () => false);
+    }
     // The chain's reel opens at 2× and keeps the speed picked for the visit: the player picks 4×, as on Story.
-    await page.getByRole("radio", { name: `${SPEED}×`, exact: true }).first().click();
+    await fast.click();
   },
-  answers: [reelFinish, letItPlay],
+  answers: [reelFinish, letItPlay, goBackIn],
   done: (page) => page.locator(".field-end").first().isVisible(),
   limitMs: 20 * 60_000,
 });
