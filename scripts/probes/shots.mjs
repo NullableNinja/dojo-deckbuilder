@@ -18,7 +18,9 @@
 //   --routes LIST     route keys or hashes, comma-separated (required): home, cards, #today/daily, ...
 //   --out DIR         where the PNGs go (default: shots/)
 //   --save KIND       veteran (default: Level 30, every mode open), new (an empty save) or both
-//   --sizes LIST      a subset of: phone-360, phone-390, phone-412, phone-landscape, tablet, desktop
+//   --sizes LIST      a subset of: phone-360, phone-390, phone-412, phone-landscape, tablet, desktop (the default six),
+//                     phone-landscape-wide (915x412), phone-landscape-short (667x375), or tablet-landscape
+//                     (1180x820 with touch)
 //   --themes LIST     light, dark or both (default)
 //   --scale N         device pixel ratio (default 2: shots people look at)
 //   --full-page       the whole scrolled page, not only the first screen
@@ -70,6 +72,14 @@ export const SIZES = [
   { name: "tablet", width: 820, height: 1180, phone: false },
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
+/** Sizes a run asks for by name, outside the definition of done (not in the default set): two more phones on their side,
+ *  the widest and the shortest that still lay out as a phone; and an 11-inch tablet held sideways, with touch (the tablet
+ *  mat takes touch screens up to 1200px wide; a mouse screen that size gets the desktop table). */
+export const EXTRA_SIZES = [
+  { name: "phone-landscape-wide", width: 915, height: 412, phone: true },
+  { name: "phone-landscape-short", width: 667, height: 375, phone: true },
+  { name: "tablet-landscape", width: 1180, height: 820, phone: false, touch: true },
+];
 const THEMES = ["light", "dark"];
 const SAVES = ["veteran", "new"];
 
@@ -88,7 +98,7 @@ export function parseArgs(argv) {
     if (arg === "--routes") opts.routes = list(value());
     else if (arg === "--out") opts.out = value();
     else if (arg === "--save") { const kind = value(); opts.saves = kind === "both" ? SAVES : pick([kind], SAVES, "save"); }
-    else if (arg === "--sizes") { const names = pick(list(value()), SIZES.map((size) => size.name), "size"); opts.sizes = SIZES.filter((size) => names.includes(size.name)); }
+    else if (arg === "--sizes") { const known = [...SIZES, ...EXTRA_SIZES]; const names = pick(list(value()), known.map((size) => size.name), "size"); opts.sizes = known.filter((size) => names.includes(size.name)); }
     else if (arg === "--themes") { const themes = value(); opts.themes = themes === "both" ? THEMES : pick(list(themes), THEMES, "theme"); }
     else if (arg === "--scale") opts.scale = Number(value());
     else if (arg === "--full-page") opts.fullPage = true;
@@ -294,7 +304,7 @@ export function withLimit(promise, ms, what) {
  * the save's records and the queued launch. Shared with scripts/probes/shots-deal-check.mjs, so the check proves this.
  */
 export async function shotContext(browser, { size, theme, saved, opts }) {
-  const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: opts.scale, isMobile: size.phone, hasTouch: size.phone, colorScheme: theme, reducedMotion: opts.motion || opts.live ? "no-preference" : "reduce", serviceWorkers: "block" });
+  const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: opts.scale, isMobile: size.phone, hasTouch: size.phone || Boolean(size.touch), colorScheme: theme, reducedMotion: opts.motion || opts.live ? "no-preference" : "reduce", serviceWorkers: "block" });
   if (!opts.live) {
     await context.addInitScript(SEEDED_RANDOM, opts.seed);
     await context.clock.setFixedTime(new Date(opts.date));

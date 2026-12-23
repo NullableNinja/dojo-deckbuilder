@@ -107,8 +107,7 @@ function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?:
     replaceRoute({ page: "quickstart", topic: next === "first-turn" ? undefined : next });
   };
   const readBriefing = () => { turnTo("first-turn"); window.requestAnimationFrame(() => document.getElementById("quickstart-briefing")?.scrollIntoView({ behavior: paperScrollBehavior(), block: "start" })); };
-  // On a phone the Quick Start is one screen (APP-FEEL): the hero, the briefing stepper and its steps scroll in the body.
-  return <main className="page-shell shell quickstart-v2"><PfScreen className="quickstart-screen">
+  return <main className="page-shell shell quickstart-v2"><PfScreen>
     <section className="quickstart-hero" aria-labelledby="quickstart-title">
       <div className="quickstart-hero-copy">
         <div className="quickstart-kicker"><span className="quickstart-live-dot" /> Quick Start</div>

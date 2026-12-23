@@ -340,7 +340,11 @@
   @keyframes pf-badge-pulse { 50% { transform: scale(1.18); border-color: var(--pf-action); } }
 
   /* ---------- In a live match: one pull tab hanging from the top edge ---------- */
-  .shell-top--match { min-height: 0; height: 10px; padding: 0; justify-content: center; background: var(--pf-stage); border-bottom: 0; }
+  /* The bar takes no height: the tab hangs over the mat's edge, and no strip of stage sits above the mat (the tablet
+     mat audit found a 10px band there, and the page scrolling by it at 1180x820). */
+  .shell-top--match { min-height: 0; height: 0; padding: 0; justify-content: center; background: var(--pf-stage); border-bottom: 0; }
+  /* Under a dialog or sheet over the mat the tab steps aside (app/shell/shell-top.tsx makes it inert too). */
+  .shell-top--match.is-under-dialog .shell-match-tab { visibility: hidden; }
   :root[data-theme="dark"] .shell-top--match { background: var(--pf-stage); }
   .shell-match-tab {
     position: absolute; top: 0; left: 50%; translate: -50% 0; min-width: 96px; min-height: 44px;

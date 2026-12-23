@@ -40,8 +40,10 @@ export function windowProblems(size, seen) {
   const problems = [];
   if (seen.width !== size.width || seen.height !== size.height) problems.push(`the window was ${seen.width}x${seen.height}, not ${size.width}x${size.height}`);
   if (size.name === "phone-landscape" && !seen.landscapePhone) problems.push(`the landscape phone layout did not apply (${LANDSCAPE_PHONE_QUERY} is false)`);
-  if (seen.coarsePointer !== undefined && seen.coarsePointer !== Boolean(size.phone)) problems.push(`(pointer: coarse) was ${seen.coarsePointer} on ${size.phone ? "a touch phone" : "a mouse screen"}`);
-  if (seen.noHover !== undefined && seen.noHover !== Boolean(size.phone)) problems.push(`(hover: none) was ${seen.noHover} on ${size.phone ? "a touch phone" : "a mouse screen"}`);
+  const touch = Boolean(size.phone || size.touch);
+  const device = size.phone ? "a touch phone" : touch ? "a touch tablet" : "a mouse screen";
+  if (seen.coarsePointer !== undefined && seen.coarsePointer !== touch) problems.push(`(pointer: coarse) was ${seen.coarsePointer} on ${device}`);
+  if (seen.noHover !== undefined && seen.noHover !== touch) problems.push(`(hover: none) was ${seen.noHover} on ${device}`);
   if (seen.flips?.length) problems.push(`the media changed while the shot was taken: ${seen.flips.join(", ")}`);
   return problems;
 }

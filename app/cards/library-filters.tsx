@@ -7,6 +7,7 @@ import { OWNERSHIP_FILTERS, type OwnershipFilter } from "../collection/collectio
 import { useModalDialog } from "../ui/modal-dialog";
 import { useBackCloses } from "../shell/use-back-closes";
 import { useMediaQuery } from "../ui/use-media-query";
+import { PHONE_LAYOUT_QUERY } from "../ui/pf-screen";
 
 export const STARTER_FILTER = "starter";
 export const FAMILIES: [string, string][] = [["all", "All"], [STARTER_FILTER, "Starter deck"], ["attack", "Attacks"], ["defense", "Defenses"], ["kata", "Katas"], ["consumable", "Consumables"], ["weapon", "Weapons"], ["armor", "Armor"], ["gear", "Gear"], ["reaction", "Reactions"], ["combo", "Combos"], ["location", "Locations"], ["boss", "Bosses"]];
@@ -58,7 +59,9 @@ function FilterSheet({ open, onClose, ...props }: CatalogFiltersProps & { open: 
 
 /** Search, card type, "Playable in matches" and the ownership chips (inline), or the search and a Filters button (phone). */
 export function CatalogFilters(props: CatalogFiltersProps) {
-  const phone = useMediaQuery("(max-width: 760px)");
+  // A phone, upright or on its side, has room for the search and one Filters button only: one query, so a turn never
+  // renders the inline row for a moment and drops the open sheet.
+  const phone = useMediaQuery(PHONE_LAYOUT_QUERY);
   const [sheet, setSheet] = useState(false);
   const on = activeFilters(props);
   return <div className="sp-filters">

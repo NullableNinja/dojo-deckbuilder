@@ -1,5 +1,5 @@
-// More phone screens (APP-FEEL): Today's Jobs and Schedule tabs, the Forge's Improve a card, My cards and Recipes, and
-// the Quick Start. Each scrolls in its screen body on an upright phone; wider screens and landscape are unchanged.
+// More phone screens (APP-FEEL): Today's Jobs and Schedule tabs, and the Forge's Improve a card, My cards and Recipes
+// (the Quick Start became a screen in the phone-screens batch). Each scrolls in its screen body on an upright phone; wider screens and landscape are unchanged.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -21,10 +21,6 @@ test("the Forge: Improve a card (pick and compare), My cards and Recipes are scr
   assert.match(screens, /const pinned = screen && panel\.binder\.designs\.length > 0;/, "+ New card is the action row once there are cards");
   assert.match(screens, /<section className="forge-screen" aria-labelledby="forge-recipes-page-title"><PfScreen>/);
   assert.match(read("app/forge/card-forge.css"), /\.forge-screen > h1, \.forge-screen > \.pf-screen > \.pf-screen-body > h1, \.forge-screen-head h1 \{/, "the title keeps its size inside the screen");
-});
-
-test("the Quick Start is one screen", () => {
-  assert.match(read("app/learn/reference-pages.tsx"), /<main className="page-shell shell quickstart-v2"><PfScreen className="quickstart-screen">/);
 });
 
 test("shell:check measures them all", () => {

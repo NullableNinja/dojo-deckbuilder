@@ -94,26 +94,28 @@
   }
 }
 
-/* Phones (W2-22): the six folders as one vertical accordion, a folder tab on each fold's edge; the page's search is the
-   only search (the "Search cards and rules" button steps aside: the top bar's search is a tap away), and the floating
-   TOP button stays out of the way of the folds. */
+/* Phones (W2-22): the page's search is the only search (the "Search cards and rules" button steps aside: the top bar's
+   search is a tap away), and the floating TOP button stays out of the way of the folds. */
 @media (max-width: 600px) {
   .manual-head .reference-lookup-actions > .button:first-child { display: none; }
   :root[data-app-route="manual"] .back-to-top { display: none; }
-  .manual-accordion { display: grid; gap: 8px; }
-  .manual-fold { border: 1.5px solid var(--pf-line-strong); border-left: 5px solid var(--pf-blue); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); }
-  .manual-fold[open] { border-left-color: var(--pf-action); }
-  .manual-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 0 14px; color: var(--pf-ink); cursor: pointer; list-style: none; }
-  .manual-fold > summary::-webkit-details-marker { display: none; }
-  .manual-fold > summary::after { content: "›"; color: var(--pf-action-text); font-size: 22px; font-weight: 900; line-height: 1; }
-  .manual-fold[open] > summary::after { transform: rotate(90deg); }
-  .manual-fold > summary b { font: 400 20px/1 var(--pf-display); text-transform: uppercase; }
-  .manual-fold > summary small { margin-left: auto; color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-mono); text-transform: uppercase; }
-  .manual-fold > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-  .manual-fold > :not(summary) { margin-inline: 12px; }
-  .manual-fold > :last-child:not(summary) { margin-bottom: 14px; }
 }
-@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+/* The six folders as one vertical accordion, a folder tab on each fold's edge. The page draws the accordion only where
+   it wants it (phones, and every phone screen: app/learn/field-manual-page.tsx), so these rules need no width of their
+   own: one decision, made once, and the folds are styled wherever they appear. */
+.manual-accordion { display: grid; gap: 8px; }
+.manual-fold { border: 1.5px solid var(--pf-line-strong); border-left: 5px solid var(--pf-blue); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); }
+.manual-fold[open] { border-left-color: var(--pf-action); }
+.manual-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 0 14px; color: var(--pf-ink); cursor: pointer; list-style: none; }
+.manual-fold > summary::-webkit-details-marker { display: none; }
+.manual-fold > summary::after { content: "›"; color: var(--pf-action-text); font-size: 22px; font-weight: 900; line-height: 1; }
+.manual-fold[open] > summary::after { transform: rotate(90deg); }
+.manual-fold > summary b { font: 400 20px/1 var(--pf-display); text-transform: uppercase; }
+.manual-fold > summary small { margin-left: auto; color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-mono); text-transform: uppercase; }
+.manual-fold > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.manual-fold > :not(summary) { margin-inline: 12px; }
+.manual-fold > :last-child:not(summary) { margin-bottom: 14px; }
+@media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="reduced"]) .manual-fold > summary::after { transition: transform .15s ease; }
 }
 
