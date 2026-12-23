@@ -15,8 +15,8 @@ test("no workflow checks out the whole history", () => {
 test("every use of the base commit fetches it first, one commit deep, and the path diff compares two commits", () => {
   const ci = read(".github/workflows/ci.yml");
   const uses = ci.split("\n").filter((line) => /"\$BASE_SHA"/.test(line) && !/git fetch/.test(line));
-  assert.equal(uses.length, 3, "the two floors' path diffs and battle-perf's base worktree");
-  assert.equal((ci.match(/git fetch --no-tags --depth=1 origin "\$BASE_SHA"/g) ?? []).length, 3);
+  assert.equal(uses.length, 4, "the two floors' and the boss bands' path diffs, and battle-perf's base worktree");
+  assert.equal((ci.match(/git fetch --no-tags --depth=1 origin "\$BASE_SHA"/g) ?? []).length, 4);
   assert.doesNotMatch(ci, /"\$BASE_SHA"\.\.\.HEAD/, "a three-dot diff needs the merge base, which a shallow checkout lacks");
   for (const block of ci.split(/\n(?=\s+- name: )/).filter((step) => /"\$BASE_SHA"/.test(step))) {
     assert.ok(block.indexOf("git fetch --no-tags --depth=1") < block.search(/git (diff|worktree)/), "the fetch comes before the base is read");
