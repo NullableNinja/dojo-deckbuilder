@@ -55,6 +55,9 @@
 .chain-split__total b { color: var(--pf-brass-text); font-weight: 800; }
 .chain-split__orders { min-width: 0; min-height: 44px; padding: 0 4px; overflow: hidden; color: var(--pf-ink-soft); background: none; border: 0; font: 700 13px/1.2 var(--pf-label); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .chain-split__orders b { color: var(--pf-ink); }
+/* Brief or Watch from here: a text button like the orders' Edit, 44px tall, never squeezed out of the line. */
+.chain-split__view { flex: none; min-height: 44px; padding: 0 4px; color: var(--pf-action-text); background: none; border: 0; font: 700 13px/1.2 var(--pf-label); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; }
+.chain-split__view:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .chain-split__edit { color: var(--pf-action-text); text-decoration: underline; text-underline-offset: 2px; }
 .chain-split__orders:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .is-chain-split .field-run-status__tally { display: none; }
