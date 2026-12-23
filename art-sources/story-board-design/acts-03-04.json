@@ -39,36 +39,9 @@
     "setting": "theater",
     "layout": "center",
     "landmarks": [
-      "Triple booking posters",
-      "Crimson cape",
-      "Ceiling bond slip"
-    ]
-  },
-  "ch-002-2": {
-    "setting": "theater",
-    "layout": "north",
-    "landmarks": [
-      "Taped landing square",
-      "Refreshment table",
-      "Rig access door"
-    ]
-  },
-  "ch-002-3": {
-    "setting": "theater",
-    "layout": "south",
-    "landmarks": [
-      "Taped duet square",
-      "Lobby refund desk",
-      "Cone-lined hall entrance"
-    ]
-  },
-  "ch-002-4": {
-    "setting": "theater",
-    "layout": "west",
-    "landmarks": [
-      "Lighting booth",
-      "Shared bow marks",
-      "Plumed pen"
+      "Three EXCLUSIVE posters",
+      "Coat-check ticket",
+      "Box office window"
     ]
   },
   "ch-041-1": {
@@ -111,36 +84,9 @@
     "setting": "theater",
     "layout": "north",
     "landmarks": [
-      "Twin interview stools",
+      "Two interview chairs",
       "Idle microphone stand",
-      "Host contract folder"
-    ]
-  },
-  "ch-028-2": {
-    "setting": "theater",
-    "layout": "west",
-    "landmarks": [
-      "Turntable lid",
-      "Marked rest cue",
-      "Script cabinet door"
-    ]
-  },
-  "ch-028-3": {
-    "setting": "hearing",
-    "layout": "south",
-    "landmarks": [
-      "Script lectern",
-      "Silent guest stool",
-      "Witness benches"
-    ]
-  },
-  "ch-028-4": {
-    "setting": "theater",
-    "layout": "center",
-    "landmarks": [
-      "Host microphone stand",
-      "Wynn's cue mark",
-      "Squirting pen"
+      "Press release page"
     ]
   },
   "ch-013-1": {
@@ -184,35 +130,8 @@
     "layout": "north",
     "landmarks": [
       "Hall booking ledger",
-      "Counterfoil stack",
-      "Premises bell"
-    ]
-  },
-  "ch-039-2": {
-    "setting": "theater",
-    "layout": "west",
-    "landmarks": [
-      "Joe's mop bucket",
-      "Turnaround clipboard",
-      "Hall service door"
-    ]
-  },
-  "ch-039-3": {
-    "setting": "theater",
-    "layout": "east",
-    "landmarks": [
-      "Three labeled chairs",
-      "Team booking sheet",
-      "Standing ledger desk"
-    ]
-  },
-  "ch-039-4": {
-    "setting": "theater",
-    "layout": "center",
-    "landmarks": [
-      "Cookie refreshment table",
-      "Clip-tied pen",
-      "Open hall doors"
+      "Saturday booking slips",
+      "Hall bell"
     ]
   },
   "ch-024-1": {
@@ -258,33 +177,6 @@
       "Trapdoor tape mark",
       "Stapled payment envelope",
       "Vanishing curtain"
-    ]
-  },
-  "ch-025-2": {
-    "setting": "workshop",
-    "layout": "north",
-    "landmarks": [
-      "Prop ink pad",
-      "Old act contract",
-      "Prop cabinet door"
-    ]
-  },
-  "ch-025-3": {
-    "setting": "hearing",
-    "layout": "east",
-    "landmarks": [
-      "Board exhibit table",
-      "Hearing noticeboard",
-      "Magician's silk"
-    ]
-  },
-  "ch-025-4": {
-    "setting": "hearing",
-    "layout": "west",
-    "landmarks": [
-      "Empty staple envelope",
-      "Cleared exhibit counter",
-      "Curtain-side clipboard"
     ]
   },
   "ch-015-1": {
