@@ -18,7 +18,7 @@
 .kata-goal-actions { display: flex; gap: 6px; }
 .kata-goal-actions button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 2px solid var(--pf-line-strong); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface); font: 700 12px/1 var(--pf-label); text-transform: uppercase; cursor: pointer; }
 .kata-goal-actions button[aria-pressed="true"] { border-color: var(--pf-brass); }
-.kata-goal-actions button small { display: block; color: var(--pf-ink-soft); font-size: 11px; }
+.kata-goal-actions button small { display: block; color: var(--pf-ink-soft); font-size: 12px; }
 .kata-goal-actions button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 @media (max-width: 860px) {
   .kata-goal { top: 104px; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 10px; }
@@ -108,7 +108,7 @@
 .kata-ladder .wardrobe-frame i { width: 40px; height: 22px; }
 .kata-ladder .wardrobe-title { max-width: 80px; font-size: 9px; text-align: center; }
 .kata-ladder-copy { display: grid; gap: 2px; min-width: 0; }
-.kata-ladder-copy small { color: var(--pf-ink-soft); font: 700 10px/1 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.kata-ladder-copy small { color: var(--pf-ink-soft); font: 700 12px/1 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
 .kata-ladder-copy b { font: 400 18px/1.05 var(--pf-display); text-transform: uppercase; }
 .kata-ladder-copy span { color: var(--pf-ink-soft); font-size: 12px; }
 .kata-ladder li.is-earned .kata-ladder-copy span { color: var(--pf-brass-text); font-weight: 700; }
@@ -127,7 +127,7 @@
 .kata-unlocks .wardrobe-frame i { width: 34px; height: 18px; }
 .kata-unlocks .wardrobe-title { font-size: 9px; }
 .kata-unlocks b { display: block; font: 400 18px/1 var(--pf-display); text-transform: uppercase; }
-.kata-unlocks small { color: var(--pf-brass-text); font: 700 10px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.kata-unlocks small { color: var(--pf-brass-text); font: 700 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
 :root[data-theme="dark"] .kata-unlocks small { color: var(--pf-brass); }
 @media (max-width: 640px) {
   .kata-form > header { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
@@ -178,7 +178,7 @@
   .kata-list.kata-list--rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kata-list--rows button { grid-template-columns: minmax(0, 1fr); grid-template-areas: "number" "title" "meta"; align-content: start; gap: 3px; min-height: 76px; padding: 8px 10px; }
   .kata-list--rows b { font-size: 15px; line-height: 1.05; }
-  .kata-list--rows .kata-list-stamp { top: 6px; right: 6px; padding: 2px 4px; font-size: 11px; translate: none; }
+  .kata-list--rows .kata-list-stamp { top: 6px; right: 6px; padding: 2px 4px; font-size: 12px; translate: none; }
   /* The reward ladder in its tab: one short row per unlock. */
   .kata-folder .kata-ladder { gap: 10px; padding: 12px; }
   .kata-folder .kata-ladder ol { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -197,7 +197,7 @@
    its number as a round position glyph (an empty ring when open, brass when solved, filled brass when clean); and on
    phones the folder strip's ‹ n of N › sit together in a row of their own under the tabs, the counter between the arrows. */
 .kata-page .page-hero-tally { flex-wrap: wrap; justify-content: center; }
-.kata-tally-next { flex-basis: 100%; color: var(--pf-ink-soft); font: 700 11px/1.3 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
+.kata-tally-next { flex-basis: 100%; color: var(--pf-ink-soft); font: 700 12px/1.3 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
 .kata-tally-next b { color: var(--pf-ink); font: inherit; }
 .kata-list-glyph { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface); font: 400 18px/1 var(--pf-display); }
 .kata-list-glyph.is-solved { border-color: var(--pf-brass); color: var(--pf-brass-text); }
