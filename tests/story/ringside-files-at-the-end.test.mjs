@@ -45,7 +45,7 @@ test("closing gives what the filing paid, whether the last beat or the close its
 
 test("See the report opens the bout's payroll (the mat's slip), then goes back to the board", () => {
   const watch = read("app/story/story-watch.tsx");
-  assert.match(watch, /if \(!onward && paid\) setReport\(paid\);\s*else onClose\(\);/, "a watched bout's pay opens the report; Auto's reel goes straight on");
+  assert.match(watch, /if \(!onward && !carryOn && paid\) setReport\(paid\);\s*else onClose\(\);/, "a watched bout's pay opens the report; Auto's reel, and Carry on, go straight on");
   assert.match(watch, /if \(report\) return <Suspense fallback=\{.*?\}><RingsideReport payroll=\{report\} onClose=\{onClose\} \/><\/Suspense>;/, "the report replaces the reel, and closing it closes Ringside");
   assert.match(watch, /const RingsideReport = lazyWithRetry\(\(\) => import\("\.\/ringside-report"\)\);/, "loaded on demand, so the slip's styles stay out of the reel's bundle");
   assert.match(watch, /if \(index >= last && !onward\) void RingsideReport\.preload\(\);/, "fetched at the last beat, so the report opens at once");
