@@ -54,5 +54,23 @@ test("the full-Timesheet note says a watched reel still pays; only an unwatched 
   const preview = readFileSync(new URL("../../app/ladder/ladder-objective-preview.tsx", import.meta.url), "utf8");
   assert.match(preview, /preview\.watch \? "The Timesheet is full\. A watched reel is never charged to it and pays as shown; an unwatched Auto-battle pays 0 Merit\."/);
   assert.doesNotMatch(preview, /The Timesheet is full\. Auto-battle pays 0 Merit\./, "never the blanket 0");
+  assert.match(preview, /Auto-battle unwatched pays 0 Merit; tick Watch auto-battles play out to be paid\./, "Watch off: the control by its name (UX desk)");
   assert.match(readFileSync(new URL("../../app/ladder/ladder-stop-panel.tsx", import.meta.url), "utf8"), /useLadderPayPreview\(run, watch\)/, "the switch the tap reads");
+});
+
+// The lead's review of #647: the watched forecast carries Ringside's speed and a full watch, as a reel played to its
+// end at that speed files (watchedSeconds over reelSeconds), so the level figure is exact at 2x and 4x too. Past the
+// day's full pay a watched reel counts its clearance weight times min(1, watchedReelShare x the share watched).
+test("Watch on: the forecast is exact at the reel's speed, 2x counting what a full 2x watch files", () => {
+  const earn = economy.packs.earnRules;
+  const spent = spendFullPay(timesheet(0), day);
+  const at = (speed) => ladderPayPreview(spent, setup, table, day, { watch: true, speed }).auto.win;
+  const weight = earn.clearance.weights["ladder-watched"];
+  const share = Number(earn.clearance.watchedReelShare["ladder-watched"]);
+  for (const speed of [2, 4]) {
+    const win = at(speed);
+    assert.equal(win.clearance, Math.round(win.merit * weight * Math.min(1, share / speed)), `${speed}x`);
+  }
+  assert.ok(at(2).clearance < at(1).clearance, "a 2x watch counts less past full pay");
+  assert.deepEqual(at(0), at(1), "Step is watched at the player's own pace: as 1x");
 });

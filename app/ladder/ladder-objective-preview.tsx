@@ -10,6 +10,7 @@ import { TABLE } from "./ladder-fighters";
 import { ladderPayPreview, meritRange } from "./ladder-pay-preview";
 import "./ladder-objective-preview.css";
 import { formatAmount } from "../ui/amount";
+import { readLadderReelSpeed } from "./ladder-reel-speed";
 
 const range = (left: number, right: number) => left === right ? formatAmount(left) : `${formatAmount(Math.min(left, right))}–${formatAmount(Math.max(left, right))}`;
 type Estimate = NonNullable<ReturnType<typeof ladderPayPreview>>["hand"];
@@ -31,7 +32,8 @@ export function useLadderPayPreview(run: FieldRun, watch: boolean) {
   const snapshot = useCareer();
   const state = snapshot.status === "career" ? snapshot.state : null;
   const day = localDay();
-  return useMemo(() => state ? ladderPayPreview(state, boutSetup(run), TABLE(run), day, { watch }) : null, [state, run, day, watch]);
+  const speed = readLadderReelSpeed();
+  return useMemo(() => state ? ladderPayPreview(state, boutSetup(run), TABLE(run), day, { watch, speed }) : null, [state, run, day, watch, speed]);
 }
 
 /** Under the bout buttons (whose chips carry the Merit): what each way counts toward your level, the Timesheet and the terms. */
@@ -44,7 +46,7 @@ export function LadderObjectivePreview({ preview, showMeter }: { preview: NonNul
       <PayLine label="Auto-battle" estimate={preview.auto} />
     </div>
     {showMeter && sheet && <TimesheetGauge status={sheet} />}
-    {sheet?.full && <p>{preview.watch ? "The Timesheet is full. A watched reel is never charged to it and pays as shown; an unwatched Auto-battle pays 0 Merit." : "The Timesheet is full. Auto-battle unwatched pays 0 Merit; watch its reel to be paid."} By-hand pay and eligible route awards are separate.</p>}
+    {sheet?.full && <p>{preview.watch ? "The Timesheet is full. A watched reel is never charged to it and pays as shown; an unwatched Auto-battle pays 0 Merit." : "The Timesheet is full. Auto-battle unwatched pays 0 Merit; tick Watch auto-battles play out to be paid."} By-hand pay and eligible route awards are separate.</p>}
     <p>Estimates assume {minimum} completed rounds and exclude extra bonuses for the moves you play.</p>
   </section>;
 }
