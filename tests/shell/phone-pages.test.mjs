@@ -244,7 +244,7 @@ test("mobile audit batch 10: pinned tools are one slim strip and the Library rea
   const pages = read("app/shell/mobile-pages.css");
   assert.match(pages, /\.rules-tools:has\(\.mobile-chapter-picker\) \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/, "search and chapter on one row (reference-2)");
   const exhibit = read("app/learn/fundamentals-page.tsx");
-  assert.ok(exhibit.indexOf('className="exhibit-facts"') < exhibit.indexOf('className="exhibit-action pf-pinned-cta"'), "the facts sit above the pinned box (reference-3)");
+  assert.ok(exhibit.indexOf('className="exhibit-facts"') < exhibit.indexOf("{actionInto ? createPortal(action, actionInto) : action}"), "the facts sit above the pinned box (reference-3)");
   assert.match(read("app/cards/printing-page.tsx"), /<details className="sp-two-prices sp-about"><summary>[^\n]*About[^\n]*<\/summary>[\s\S]*Weapons and Armor print two prices/, "the two-prices note folds, now inside the one ⓘ fold (collection-3, W1-22)");
 });
 
