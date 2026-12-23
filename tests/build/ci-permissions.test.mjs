@@ -31,7 +31,7 @@ test("Pages and OIDC writes belong to the deploy job alone, on main", () => {
   assert.match(verify, /permissions:\n      contents: read\n      pages: read\n/);
   assert.doesNotMatch(verify, /:\s*write/);
   const deploy = workflowJob(text, "deploy");
-  assert.match(deploy, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(deploy, /\n    if: github\.ref == 'refs\/heads\/main'\n/, "main only: a push, or the art intake's manual run");
   assert.match(deploy, /pages: write/);
   assert.match(deploy, /id-token: write/);
   const elsewhere = text.replace(deploy, "");
@@ -42,7 +42,7 @@ test("only a successful Pages deployment can automatically dispatch the read-onl
   const { text } = workflows.find(({ name }) => name === "deploy-pages.yml");
   const dispatch = workflowJob(text, "dispatch-performance");
   assert.match(dispatch, /needs: deploy/);
-  assert.match(dispatch, /github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(dispatch, /github\.repository == 'NullableNinja\/dojo-deckbuilder' && github\.ref == 'refs\/heads\/main'/);
   assert.match(dispatch, /continue-on-error: true/);
   assert.match(dispatch, /permissions:\n      actions: write\n    steps:/);
   assert.match(dispatch, /gh workflow run mobile-performance\.yml --repo "\$GITHUB_REPOSITORY" --ref main/);
@@ -54,7 +54,7 @@ test("only a successful Pages deployment can automatically dispatch the read-onl
   assert.match(benchmark, /permissions:\n  actions: read\n  contents: read\n/);
   assert.doesNotMatch(benchmark, /permissions:\s*write-all|\bactions: write\b/);
   assert.match(benchmark, /SOURCE_RUN: \$\{\{ inputs\.pages_run_id \}\}/);
-  assert.match(benchmark, /\.path == "\.github\/workflows\/deploy-pages\.yml" and \.event == "push" and \.head_branch == "main"/);
+  assert.match(benchmark, /\.path == "\.github\/workflows\/deploy-pages\.yml" and \(\.event == "push" or \.event == "workflow_dispatch"\) and \.head_branch == "main"/);
   assert.match(benchmark, /\.name == "deploy" and \.conclusion == "success"/);
   assert.match(benchmark, /gh run download "\$SOURCE_RUN" .* --name github-pages/);
   assert.match(benchmark, /build=\$\(node -p 'require\(process\.argv\[1\]\)\.build' "\$RUNNER_TEMP\/mobile-dist\/build\.json"\)/);
@@ -65,7 +65,8 @@ test("the deploy waits for verify alone, one deploy at a time, and the checks ne
   assert.deepEqual(deployNeeds(deploy), ["verify"]);
   assert.match(deploy, /\non:\n  push:\n    branches: \[main\]\n  workflow_dispatch:\n/, "never on a pull request");
   assert.match(deploy, /concurrency:\n(  #[^\n]*\n)*  group: dojo-pages-\$\{\{ github\.ref \}\}\n  cancel-in-progress: false\n/, "the running deploy completes; only the newest waiting one is kept");
-  for (const job of ["art-intake", "verify", "deploy", "dispatch-performance"]) workflowJob(deploy, job);
+  for (const job of ["verify", "deploy", "dispatch-performance"]) workflowJob(deploy, job);
+  assert.ok(!deploy.includes("\n  art-intake:\n"), "the art intake is its own workflow (art-intake.yml)");
   for (const job of ["test-slow", "accessibility", "shell-check", "auto-floors", "battle-perf"]) assert.ok(!deploy.includes(`\n  ${job}:\n`), `${job} is not in the deploy workflow`);
   const checks = workflowText("ci.yml");
   assert.doesNotMatch(checks, /:\s*write|deploy-pages@|upload-pages-artifact@/, "the checks only read");
@@ -87,4 +88,27 @@ test("the shell check runs in CI as its own job, reading only", () => {
   assert.match(job, /if: \$\{\{ always\(\) && needs\.shell-check-part\.result != 'skipped' \}\}/);
   assert.match(job, /test "\$\{\{ needs\.shell-check-part\.result \}\}" = success/);
   assert.doesNotMatch(job, /:\s*write/);
+});
+
+test("the art intake is its own workflow: only a push to main that touches an art folder, never a fork, and it starts the deploy", () => {
+  const intake = workflowText("art-intake.yml");
+  const header = intake.slice(0, intake.indexOf("\njobs:"));
+  assert.match(header, /\non:\n  push:\n    branches: \[main\]\n    paths:\n/);
+  assert.doesNotMatch(header, /pull_request/);
+  // Every master the intake converts (scripts/build/art-intake.mjs DROP_ROOTS: PNG and JPEG, any case) and the fighter
+  // sprites whose phone twins it renews wake it.
+  for (const root of ["app/assets/**", "content/additions/fighters/**"]) for (const type of ["png", "PNG", "jpg", "JPG", "jpeg", "JPEG"]) {
+    assert.ok(header.includes(`- '${root}/*.${type}'`), `${root}/*.${type}`);
+  }
+  for (const sprites of ["app/assets/fighters/*/sprites/*.webp", "content/additions/fighters/*/sprites/*.webp"]) assert.ok(header.includes(`- '${sprites}'`), sprites);
+  assert.match(header, /permissions:\n  contents: read\n/);
+  assert.match(header, /concurrency:\n(  #[^\n]*\n)*  group: dojo-art-intake\n  cancel-in-progress: false\n/);
+  const job = workflowJob(intake, "art-intake");
+  assert.match(job, /if: github\.ref == 'refs\/heads\/main' && github\.repository_owner == 'NullableNinja'/);
+  assert.match(job, /permissions:\n      contents: write\n      actions: write\n/);
+  assert.doesNotMatch(job, /--force|push -f|pages: write|id-token: write/, "never a force push, never a Pages write");
+  assert.match(job, /git pull --rebase --quiet origin main/, "a newer main replays the conversion instead of dropping it");
+  assert.match(job, /if: steps\.intake\.outputs\.pushed == 'true'\n[\s\S]*gh workflow run deploy-pages\.yml --repo "\$GITHUB_REPOSITORY" --ref main/, "it deploys main once the converted art is on it");
+  // The deploy it starts is a manual run of main, which deploys and which the mobile benchmark trusts.
+  assert.match(workflowText("deploy-pages.yml"), /\non:\n  push:\n    branches: \[main\]\n  workflow_dispatch:\n/);
 });
