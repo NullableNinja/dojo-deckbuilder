@@ -55,7 +55,7 @@ test("the pager rides in the hand's top row, apart from the card, with 44px butt
 test("Read and To hand ride in the dock row; the stand keeps only the card", () => {
   assert.doesNotMatch(fan, /pm-stand-side|pm-stand-read|pm-stand-close/);
   assert.match(mat, /<button type="button" className="pm-dock-stand pm-dock-read" onClick=\{stand\.read\} aria-label=\{`Read all of \$\{stand\.name\}`\}>/);
-  assert.match(mat, /<button type="button" className="pm-dock-stand pm-dock-back" onClick=\{stand\.back\} aria-label=\{`Put \$\{stand\.name\} back in your hand`\}>/);
+  assert.match(mat, /<button type="button" className="pm-dock-stand pm-dock-back" onClick=\{stand\.back\} aria-label=\{`To hand: put \$\{stand\.name\} back in your hand`\}>/);
   assert.match(css, /\.phone-mat \.pm-dock-stand \{[^}]*min-width: 52px; min-height: 52px;/);
 });
 
