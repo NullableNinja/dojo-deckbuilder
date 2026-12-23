@@ -22,8 +22,8 @@ test("the chosen card is scrolled to the middle of the strip, and snaps there", 
 });
 
 test("Clock in sits outside the pick's section (the phone screen's action row on a phone) and shows the chosen fighter's face and name", () => {
-  assert.match(pick, /return <>\s*<section className="field-pick" aria-labelledby="field-pick-title">\{pick\}<\/section>\s*\{clockInRow\}\s*<\/>;/, "off a phone the bar follows the section");
-  assert.match(pick, /<PfScreen head=\{heading\} action=\{clockInRow\}>\{pick\}<\/PfScreen>/, "on a phone it is the screen's action row");
+  assert.match(pick, /<\/section>\n\s*\{!screen && clockInRow\}\n\s*<\/>;/, "off a phone the bar follows the section");
+  assert.match(pick, /<PfScreen head=\{screen \? heading : undefined\} action=\{screen \? clockInRow : undefined\}>\{pick\}<\/PfScreen>/, "on a phone it is the screen's action row");
   assert.match(pick, /const clockInRow = <div className=\{`field-clock-in/);
   assert.match(pick, /<img className="field-clock-in__face" src=\{face\} alt="" /);
   assert.match(css, /\.field-clock-in__face \{[^}]*width: 34px; height: 34px;[^}]*border-radius: 50%;/);

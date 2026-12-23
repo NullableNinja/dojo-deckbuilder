@@ -1,7 +1,6 @@
 {
   "id": "ch-013-1",
-  "title": "Craft Closet Coup",
-  "source": "classic",
+  "title": "Sparkle Is a Hazard Classification",
   "livingDojoNode": "013-chapter-1",
   "canonId": "ch-013-1",
   "location": "basement-lost-property-office",
@@ -13,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "File three witness notes from the art sale",
+    "label": "Collect 3 of the Saturday crew's time sheets for the Board",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The sale comes to the craft table",
+        "label": "The jars refill, and the glitter spreads",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-009",
-        "DDB-CHR-CORE-002"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "certified"
+      "difficulty": "student",
+      "opponentHp": 8
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-041",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-007",
+      "difficultySteps": 1,
+      "opponentHp": 16
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-010",
+      "opponentId": "DDB-CHR-CORE-001",
       "difficulty": "student",
+      "opponentHp": 13,
       "scene": "ch-013-1.vs",
       "onWin": "ch-013-1.won",
       "onLoss": "ch-013-1.lost"
     },
     "carbons": [
-      "DDB-CHR-CORE-009",
-      "DDB-CHR-CORE-002"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "III",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-013-1",
-      "title": "One Sample Label",
-      "text": "The label says SINGLE USE. Doodle measured a second sample out of the same jar."
+      "title": "Swept",
+      "text": "Parry put us on the mat and we got up glittering. The crew swept round us. Their sheets are still in my drawer."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "013-chapter-1",
+    "013-chapter-2",
+    "013-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-013-1.pre-boss",
+    "label": "A crew sweeping a stage nobody used"
+  }
 }

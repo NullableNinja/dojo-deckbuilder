@@ -72,7 +72,7 @@
       "count": 2,
       "opponents": [
         "DDB-CHR-CORE-033",
-        "DDB-CHR-CORE-037"
+        "DDB-CHR-CORE-006"
       ],
       "difficulty": "student",
       "opponentHp": 14
@@ -90,7 +90,7 @@
     },
     "carbons": [
       "DDB-CHR-CORE-033",
-      "DDB-CHR-CORE-037"
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {

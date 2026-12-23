@@ -1,10 +1,9 @@
 {
   "id": "ch-039-1",
-  "title": "The Calendar That Ate Tuesday",
-  "source": "classic",
+  "title": "The Event of the Afterlife",
   "livingDojoNode": "039-chapter-1",
   "canonId": "ch-039-1",
-  "location": "equipment-locker-room",
+  "location": "night-shift-reception-kiosk",
   "titleCard": "campaigns/039/039-chapter-1",
   "board": {
     "topology": "ring-wings",
@@ -13,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "File three witness notes on the hall calendar",
+    "label": "Gather three copies of Saturday's booking for Val's desk",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Lee brings the second paper",
+        "label": "The events desk sends a fourth Saturday",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-009",
-        "DDB-CHR-CORE-002"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "certified"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-041",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-002",
+      "difficultySteps": 1,
+      "opponentHp": 48
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-020",
+      "opponentId": "DDB-CHR-CORE-028",
       "difficulty": "student",
       "scene": "ch-039-1.vs",
       "onWin": "ch-039-1.won",
-      "onLoss": "ch-039-1.lost"
+      "onLoss": "ch-039-1.lost",
+      "opponentHp": 22
     },
     "carbons": [
-      "DDB-CHR-CORE-009",
-      "DDB-CHR-CORE-002"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "III",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-039-1",
-      "title": "The Undated Box",
-      "text": "The form has a box for Tuesday and a line for seven o'clock. The date belongs somewhere else."
+      "title": "Hall Empty, Noted",
+      "text": "Every Tuesday at seven I wrote “Hall empty. Noted.” I never wrote down who I was expecting."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "039-chapter-1",
+    "039-chapter-2",
+    "039-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-039-1.pre-boss",
+    "label": "Val writes in the date"
+  }
 }

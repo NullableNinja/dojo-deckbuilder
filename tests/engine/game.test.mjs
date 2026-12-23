@@ -132,8 +132,9 @@ test("scenario 13: Laminate costs the next Attack 2 Power; Paper Cut costs HP pe
   assert.equal(game.statusStacks(me, "Laminate"), 0);
   assert.equal(me.hp, hp - 2, "Paper Cut: 2 HP");
   assert.equal(game.statusStacks(me, "Paper Cut"), 1);
-  const unlaminated = event.breakdown.attackParts.reduce((total, part) => total + part.value, 0);
-  assert.equal(event.attack, Math.max(0, unlaminated - 2), "first strike −2 Power");
+  const parts = event.breakdown.attackParts;
+  assert.equal(parts.reduce((total, part) => total + part.value, 0), event.attack, "the breakdown adds up to the Attack Power");
+  assert.equal(parts.find((part) => part.label === "Status")?.value, -2, "first strike −2 Power, shown as a Status part");
   assert.equal(game.statusStacks(them, "Ink Blot"), 1, "First Draft Jab inks the target after it resolves");
   game.takeStatus(them, "Ink Blot");
   game.giveStatus(them, "Scorch", 2);

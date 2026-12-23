@@ -28,7 +28,8 @@
       "kind": "witness",
       "x": 12.45,
       "y": 83.7,
-      "objective": true
+      "objective": true,
+      "label": "Compulsory interview desk"
     },
     {
       "id": "t04",
@@ -48,7 +49,7 @@
       "kind": "event",
       "x": 11.88,
       "y": 51.37,
-      "label": "Guest List",
+      "label": "Guest list",
       "passing": [
         {
           "kind": "event.draw"
@@ -65,7 +66,9 @@
       "id": "t08",
       "kind": "treasure",
       "x": 11.26,
-      "y": 29.05
+      "y": 29.05,
+      "objective": true,
+      "label": "Compulsory interview desk"
     },
     {
       "id": "t09",
@@ -74,14 +77,15 @@
       "y": 17.7,
       "exit": "t14",
       "cost": 3,
-      "label": "Pneumatic tube"
+      "label": "Cable run"
     },
     {
       "id": "t10",
       "kind": "hazard",
       "x": 16.45,
       "y": 9.45,
-      "label": "Wet floor"
+      "objective": true,
+      "label": "Compulsory interview desk"
     },
     {
       "id": "t11",
@@ -99,14 +103,17 @@
       "id": "t13",
       "kind": "shop",
       "x": 66.43,
-      "y": 10.63
+      "y": 10.63,
+      "objective": true,
+      "label": "Compulsory interview desk"
     },
     {
       "id": "t14",
       "kind": "witness",
       "x": 83.25,
       "y": 9.98,
-      "objective": true
+      "objective": true,
+      "label": "Compulsory interview desk"
     },
     {
       "id": "t15",
@@ -120,7 +127,7 @@
       "kind": "event",
       "x": 87.26,
       "y": 29.9,
-      "label": "Interview Appointment Sheet",
+      "label": "Interview appointment sheet",
       "passing": [
         {
           "kind": "event.draw"
@@ -131,7 +138,9 @@
       "id": "t17",
       "kind": "rest",
       "x": 87.34,
-      "y": 41.32
+      "y": 41.32,
+      "objective": true,
+      "label": "Compulsory interview desk"
     },
     {
       "id": "t18",
@@ -149,7 +158,9 @@
       "id": "t20",
       "kind": "treasure",
       "x": 88.7,
-      "y": 73.9
+      "y": 73.9,
+      "objective": true,
+      "label": "Compulsory interview desk"
     },
     {
       "id": "t21",
@@ -190,14 +201,17 @@
       "x": 46.71,
       "y": 45.4,
       "wing": "side-office",
-      "objective": true
+      "objective": true,
+      "label": "Compulsory interview desk"
     },
     {
       "id": "a4",
       "kind": "training",
       "x": 42.76,
       "y": 33.22,
-      "wing": "side-office"
+      "wing": "side-office",
+      "objective": true,
+      "label": "Compulsory interview desk"
     },
     {
       "id": "a5",
@@ -210,7 +224,7 @@
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "The green room"
     }
   },
   "edges": [

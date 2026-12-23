@@ -74,7 +74,7 @@ const partsOf = (card) => card.childNodes.filter((node) => node.nodeType === 1).
 test("handed back by Ask me on boons, the fanned offers are the stop card's choice, right under its focused heading", () => {
   const run = atBoon();
   assert.equal(offersHandedBack("ask-boon", "boon"), true, "a boon handed back by the switch");
-  assert.equal(offersHandedBack("rare-find", "boon"), false, "a rare find keeps its offers in the stage");
+  assert.equal(offersHandedBack("rare-find", "boon"), true, "a rare find brings its offers into the card too (docs/decisions/ladder-big-moments.md)");
   assert.equal(offersHandedBack("ask-boon", "supply"), false, "the switch asks at boons only");
   assert.equal(offersHandedBack(null, "boon"), false);
   const host = document.body.appendChild(document.createElement("div"));

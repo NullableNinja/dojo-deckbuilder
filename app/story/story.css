@@ -598,6 +598,8 @@
 .saga-act-filed-paper { position: relative; display: grid; gap: 12px; padding: 20px 18px 26px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-left: 6px solid var(--pf-brass); border-radius: var(--pf-radius-small); box-shadow: var(--pf-stack-sheets); }
 .saga-act-filed h1 { margin: 0 96px 4px 0; font: 400 32px/1.05 var(--pf-display); outline: none; }
 .saga-act-filed-paper p { margin: 0; font: 500 16px/1.5 var(--pf-sans); }
+/* A phone reads the whole page without scrolling past the docked Continue (360x800: the UX desk's follow-up on Act III). */
+@media (max-width: 420px) { .saga-act-filed-paper { gap: 8px; padding: 16px 14px 18px; } .saga-act-filed h1 { margin-right: 84px; font-size: 28px; } .saga-act-filed-paper p { font-size: 15px; line-height: 1.4; } .saga-act-filed-stamp { width: 72px; height: 72px; font-size: 17px; } }
 .saga-act-filed-stamp { position: absolute; top: 16px; right: 14px; display: grid; place-items: center; width: 84px; height: 84px; color: var(--pf-brass-text); border: 3px double currentColor; border-radius: 50%; font: 400 20px/1 var(--pf-impact); text-transform: uppercase; transform: rotate(-12deg); }
 @media (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .saga-act-filed-stamp { animation: saga-act-stamp .32s cubic-bezier(.2, .9, .3, 1.2) .2s both; } }
 @keyframes saga-act-stamp { from { opacity: 0; transform: rotate(-12deg) scale(1.6); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
@@ -822,7 +824,7 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
 /* While the bar shows, the board screen starts below it, so it never covers the top stats row (HP / TIER / RECEIPTS). */
 .saga-page.is-board .saga-screen:has(> .saga-stopbar-space) { --saga-stopbar-reserve: 63px; padding-top: var(--saga-stopbar-reserve); }
 /* A Ringside reel (Watch, and Auto-continue's Watch view) is a modal the bar moves into: it opens below the bar, not under it. */
-dialog.bout-reel:has(> .saga-stopbar) { margin-top: calc(var(--pf-mobile-header-space, 0px) + 75px); max-height: calc(100dvh - var(--pf-mobile-header-space, 0px) - 87px); }
+dialog.bout-reel:has(> .saga-stopbar) { margin-top: calc(var(--pf-mobile-header-space, 0px) + 75px); max-height: calc(100dvh - var(--pf-mobile-header-space, 0px) - 87px); --reel-box-height: calc(100dvh - var(--pf-mobile-header-space, 0px) - 91px); }
 .saga-stopbar { position: fixed; z-index: 96; left: 0; right: 0; top: var(--pf-mobile-header-space, 0px); padding: 6px var(--saga-gutter, 12px); background: var(--pf-ink-panel); border-bottom: 3px solid var(--pf-action); }
 .saga-stopbar-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin: 0; color: var(--pf-on-action); background: var(--pf-action); border: 2px solid var(--pf-ink); border-radius: var(--pf-radius-small); box-shadow: 3px 4px 0 color-mix(in srgb, var(--pf-ink) 45%, transparent); font: 800 16px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .saga-stopbar-button:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 3px; }

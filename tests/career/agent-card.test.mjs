@@ -44,7 +44,7 @@ test("the card is one renderer swap away from the owner's pick, and Settings is 
   assert.match(card, /useModalDialog\(ref, props\.open\)/, "a modal dialog: focus kept inside, Escape closes, focus back on the badge");
   assert.match(card, /<b>Settings<\/b>/);
   assert.match(card, /role="radiogroup"/);
-  assert.match(card, /props\.extras && <div className="agent-card-extras">/, "room for the Timesheet, Before you go and While you were out");
+  assert.match(card, /<div className="agent-card-extras"><WhatsNewRow whatsNew=\{props\.whatsNew\} \/>\{props\.extras\}<\/div>/, "What's new heads the rows, with room for the Timesheet, Before you go and While you were out");
   assert.match(card, /<summary>Change your name<\/summary>\{props\.nameForm\}/, "the card hosts the change-name form");
   assert.match(card, /discriminatorFor\(agent\.agentSeed\)/, "the dealt handle's number");
   assert.doesNotMatch(card, /Accent/, "the read-only Accent row is gone");

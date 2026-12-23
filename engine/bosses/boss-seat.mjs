@@ -215,7 +215,8 @@ export function withBossSeat(Base, printing) {
     // ---- Seats -------------------------------------------------------------------------
     humans() { return this.players.filter((player) => !player.isBoss); }
     livingHumans() { return this.humans().filter((player) => !player.eliminated); }
-    seatTiebreak(player) { return player.isBoss ? Number.MAX_SAFE_INTEGER : super.seatTiebreak(player); }
+    /** "A player wins a Speed tie against a Boss" (rules ch 14) while the rules data says so: the Boss sorts last on a tie. */
+    seatTiebreak(player) { return player.isBoss && this.definition.combat?.playerWinsBossSpeedTies ? Number.MAX_SAFE_INTEGER : super.seatTiebreak(player); }
     knockoutCandidates() { return super.knockoutCandidates().filter((player) => !player.isBoss); }
     gainXp(player, amount, source) { return player?.isBoss ? 0 : super.gainXp(player, amount, source); }
     /** The Boss draws nothing: its Arsenal is revealed, never drawn into a hand. */

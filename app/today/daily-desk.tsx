@@ -7,6 +7,7 @@ import { useDailyClock } from "./use-daily-clock";
 import { localDayNumber } from "./local-day.ts";
 import { weekPageOn } from "./daily-week-page.ts";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
+import { useWarmMat } from "../mat/warm-mat";
 
 const DailyWeekPage = lazyWithRetry(() => import("./daily-week-page-ui").then((module) => ({ default: module.DailyWeekPage })));
 
@@ -16,5 +17,6 @@ function WeekPageMount() {
 }
 
 export default function DailyDesk() {
+  useWarmMat();
   return <DailyBoutPage weekPage={weekPageOn() ? <WeekPageMount /> : null} />;
 }

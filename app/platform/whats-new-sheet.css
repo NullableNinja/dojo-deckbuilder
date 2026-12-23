@@ -1,0 +1,14 @@
+/* The What's new sheet (app/platform/whats-new-sheet.tsx): a bulletin of index slips on the file sheet's paper. Each
+   entry is a slip with an ink rule down its left edge; the day is a mono stamp line above its slips. Every colour is a
+   token, so light and dark come from the same rules, and the Try it link is the ember action at 44px. */
+@layer components {
+  .whats-new-day { display: grid; gap: 8px; }
+  .whats-new-date { margin: 0; color: var(--pf-muted); font: 800 12px/1.3 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .whats-new-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .whats-new-entry { display: grid; gap: 6px; padding: 12px 14px; background: var(--pf-surface); border: 1.5px solid var(--pf-line); border-inline-start: 4px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); }
+  .whats-new-entry h4 { margin: 0; color: var(--pf-ink); font: 700 15px/1.2 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
+  .whats-new-entry p { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.45; }
+  .whats-new-try { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; color: var(--pf-action-text); border: 1.5px solid var(--pf-action); border-radius: var(--pf-radius-small); font: 700 13px/1 var(--pf-label); letter-spacing: .06em; text-decoration: none; text-transform: uppercase; }
+  @media (hover: hover) { .whats-new-try:hover { color: var(--pf-on-action); background: var(--pf-action); } }
+  .whats-new-try:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+}
