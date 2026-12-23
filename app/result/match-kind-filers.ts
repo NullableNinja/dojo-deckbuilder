@@ -37,7 +37,7 @@ export type FinishedEvent = {
 };
 
 /** The Ladder bout's outcome for its verdict: won, lost the run, cleared the top floor, saved by a Spare Uniform, or not this run's. */
-export type LadderFiling = "won" | "lost" | "over" | "spare" | "stale";
+export type LadderFiling = "won" | "lost" | "over" | "spare" | "limped" | "stale";
 export type CaseFiling = ReturnType<typeof fileCaseResult>;
 export type ContractFiling = Settled;
 
@@ -51,7 +51,9 @@ export function fileLadderBout({ id, won, hpAfter, opponentHpAfter, opponentId, 
   if (!run || run.id !== runId) return "stale";
   const next = recordBout(run, { stop: Number(stopText), won, hpAfter, opponentHpAfter, opponentId, auto: !foughtYourself, attempt: Number(attemptText ?? 0) });
   if (next !== run) writeFieldTest(next);
-  return next.status === "won" ? "over" : next.status === "lost" ? "lost" : won ? "won" : "spare";
+  // A loss that moves the run on (an off-the-clock grudge match: no Spare Uniform spent) limps on; one that keeps the
+  // run on its stop spent the Spare Uniform.
+  return next.status === "won" ? "over" : next.status === "lost" ? "lost" : won ? "won" : next.stop !== run.stop ? "limped" : "spare";
 }
 
 /** A Case File's attempt: closed on a win, its best stage kept either way. */

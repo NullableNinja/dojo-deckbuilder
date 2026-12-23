@@ -21,6 +21,9 @@ import { ClassicChapterVerdict } from "../story/classic-chapter-verdict";
  * the moment the match ended (app/result/match-filing.ts), which the verdict shows instead of filing again.
  */
 type Finished = { game: EngineGame; setup: SessionSetup; human: number; resultId: string; id: string; held: boolean; assisted: boolean; filed: FiledMatch | null };
+/** A Corporate Ladder bout fought on the mat (a floor bout or a grudge match): filed into its run, leading back to it. */
+const ladderVerdict = ({ game, setup, human, id, filed }: Finished) => <FieldTestVerdict eventId={id} opponentId={setup.fighters[1]} won={game.winner === human} hpAfter={game.players[human].hp} opponentHpAfter={knockoutHp(game.players as { hp?: number; isBoss?: boolean }[], human)} filed={filed?.event as LadderFiling | undefined} />;
+
 const VERDICTS: Record<string, (match: Finished) => ReactNode> = {
   daily: ({ game, setup, assisted, filed }) => <DailyReceipt game={game} setup={setup} assisted={assisted} official={filed?.daily?.official} challenge={filed?.daily?.challenge} />,
   orientation: ({ game, human }) => <OrientationDiploma won={game.winner === human} />,
@@ -28,7 +31,9 @@ const VERDICTS: Record<string, (match: Finished) => ReactNode> = {
   // A chapter of the retired Classic boards still on the mat: its win is filed. Their board bouts ("story-mode") had
   // nothing to file once the run they belonged to was retired.
   story: ({ game, human, id }) => <ClassicChapterVerdict game={game} eventId={id} won={game.winner === human} />,
-  "field-test": ({ game, setup, human, id, filed }) => <FieldTestVerdict eventId={id} opponentId={setup.fighters[1]} won={game.winner === human} hpAfter={game.players[human].hp} opponentHpAfter={knockoutHp(game.players as { hp?: number; isBoss?: boolean }[], human)} filed={filed?.event as LadderFiling | undefined} />,
+  "field-test": ladderVerdict,
+  // A grudge match fought on the mat files into its run the same way (match-kind-filers.ts), off the clock.
+  "ladder-grudge": ladderVerdict,
   weekly: ({ game, setup, resultId, id, filed }) => <QuarterlyVerdict week={id} damage={Math.max(0, game.players[1].maxHp - game.players[1].hp)} fighterId={setup.fighters[0]} resultId={resultId} attemptId={setup.event?.attemptId} rounds={game.round} matchPayroll={filed?.payroll ?? null} bossRevision={setup.bossRevision} filed={filed} />,
   exam: ({ game, setup, human, resultId, id }) => <ExamVerdict examinerId={id} won={game.winner === human} resultId={resultId} events={game.events} human={human} edition={editionOf(setup)} />,
   contract: ({ game, human, id, filed }) => <JobVerdict eventId={id} won={game.winner === human} filed={filed?.event as ContractFiling | undefined} matchPayroll={filed?.payroll ?? null} />,

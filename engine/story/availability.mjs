@@ -28,6 +28,22 @@ export function nextComingSoonAct(pkg) {
   return pkg.arcs.get(order.find((id) => pkg.arcs.has(id) && !arcLive(pkg, id)))?.act ?? null;
 }
 
+/**
+ * What is still being written once every live case is filed: the next act coming soon (`act`) and, when the act
+ * named by nextComingSoonAct is already live with only its side cases left to ship (`path: "side"`), that act as
+ * `sidesOf`, so the words name both. Null when nothing is staged or every arc is live. Read from the data alone.
+ */
+export function comingSoonPending(pkg) {
+  const act = nextComingSoonAct(pkg);
+  if (!act) return null;
+  const meta = pkg.meta.saga;
+  const waiting = [...pkg.arcs.values()].filter((arc) => arc.act === act && !arcLive(pkg, arc.id));
+  if (!actIsLive(meta, act) || !waiting.every((arc) => arc.path === "side")) return { act, sidesOf: null };
+  const order = meta.arcs ?? [...pkg.arcs.keys()];
+  const later = order.map((id) => pkg.arcs.get(id)).find((arc) => arc && !actIsLive(meta, arc.act));
+  return { act: later?.act ?? null, sidesOf: act };
+}
+
 /** Throws when a run would start in an arc players may not play (the store's way into a board). */
 export function assertLive(pkg, arcId, chapterId) {
   if (!arcLive(pkg, arcId) || pkg.arcOfChapter.get(chapterId) !== arcId) throw new Error(`Story: ${arcId}/${chapterId} is not live (coming soon).`);
