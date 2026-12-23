@@ -14,6 +14,7 @@ import { matchReceipt } from "../../app/career/career-match.ts";
 import { friendSetup } from "../../app/play/friend-duel.ts";
 import { HOUSE_RULES, QUICK_DUEL_HOUSE_RULES } from "../../app/play/house-rules.ts";
 import { withEdition } from "../../app/play/editions.ts";
+import { withoutHandsOn } from "../helpers/full-pay.mjs";
 
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;
@@ -177,7 +178,7 @@ test("the receipt carries a raised stake, and only a raised one", () => {
   assert.equal("stake" in matchReceipt(plain), false);
 });
 
-const packs = economy.packs;
+const packs = withoutHandsOn(economy.packs);
 const withEscalate = (enabled) => ({ ...packs, earnRules: { ...packs.earnRules, ideas: { ...packs.earnRules.ideas, rules: packs.earnRules.ideas.rules.map((rule) => (rule.id === "escalate" ? { ...rule, enabled } : rule)) } } });
 const DAY = "2027-03-02";
 const receiptOf = (overrides) => ({ matchId: `m-${Math.random()}`, mode: "quick-duel", table: "vs-bots", result: "win", rounds: 7, difficulty: "certified", promotions: 0, opponents: 1, day: DAY, ...overrides });

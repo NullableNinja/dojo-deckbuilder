@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ownerOfPage } from "../../app/shell/site-navigation.ts";
 import { tabTap } from "../../app/shell/tab-tap.ts";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const PHONES = '@media (max-width: 760px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {\n    :root:not([data-route-owner="desk"]):not([data-route-owner="agent"]) .back-to-top { display: none; }\n  }';
@@ -21,7 +22,7 @@ test("H1: on a phone, pages a bottom tab owns hide the Top button; Desk and Fiel
   for (const page of ["home", "collection", "forge", "learn", "today", "fundamentals", "quickstart", "personnel", "replay"]) {
     assert.ok(!["desk", "agent"].includes(ownerOfPage(page)), `${page} has a tab to take it back up`);
   }
-  assert.match(read("app/shell/companion-app.tsx"), /root\.dataset\.routeOwner = ownerOfPage\(view\);/, "the owner rides on the root beside the route");
+  assert.match(shellAppSource(), /root\.dataset\.routeOwner = ownerOfPage\(view\);/, "the owner rides on the root beside the route");
 });
 
 test("H1: the rules Top already had on phones (Rules and the Field Manual up to 600px, pinned actions) stay", () => {

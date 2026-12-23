@@ -267,3 +267,43 @@
   color: var(--pf-on-action); background: var(--pf-action); font: 700 13px/1 var(--pf-label); letter-spacing: .04em; cursor: pointer;
 }
 .team-sheet .team-sheet-tag:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+
+/* ---------- A tablet upright (portrait, up to 1100px wide) ----------
+   The upright board has height to spare, so it reads as one mat rather than a page of bands:
+   - no gap of its own between the HUD and the board when the HUD strip is empty, and none doubled before the hand;
+   - the standee takes what the rows leave, so the registered ability and the Loadout keep whole lines;
+   - status chips wrap instead of scrolling off the rail;
+   - a filed-card tray's label wraps over its count, and each slip is wide enough for its name and kind;
+   - the readout's line (the latest filing, or what met what) has a row of its own, the full width of the stage, and the
+     standing card's headroom gives up a little height to the board;
+   - a hand card's preview slip wraps rather than cut "Blocked · take 0" short;
+   - an empty hand (played out, or Auto between draws) gives its lane to the board instead of a band of bare paper.
+   The commentary gets its own lane over the stage (app/mat/commentary-desk.css), clear of the strips. */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  .playtest-shell.mat-v3 > .playtest-topbar { margin-bottom: 0 !important; }
+  .playtest-shell.mat-v3 > .mat-slots--hud:empty { display: none; }
+  .qd-hand { margin-top: 0; }
+  .playtest-shell.playtest-shell--live.playtest-shell--engine.mat-v3 { --qd-zoom: 1.1; }
+  .playtest-shell.mat-v3 .fighter-panel.living-fighter-card,
+  .playtest-shell.mat-v3 .fighter-panel.living-fighter-card.is-enemy {
+    grid-template-rows: auto minmax(120px, 1fr) auto auto auto auto auto !important;
+  }
+  .playtest-shell.mat-v3 .fighter-panel .fighter-ability span { -webkit-line-clamp: 4; line-clamp: 4; }
+  .playtest-shell--live .fighter-status-tray,
+  .playtest-shell--live .fighter-panel.is-enemy .fighter-status-tray { height: auto; flex-wrap: wrap; overflow: visible; }
+  /* The mat-v3 tray cap (104px, mat.css) cuts a wrapped label's slips; the tray holds its label and one row of slips. */
+  .playtest-shell.mat-v3 .live-mat-play--stage { height: auto; max-height: 120px !important; }
+  .playtest-shell--live .live-mat-play--stage .mat-lane { grid-template-rows: auto minmax(0, 1fr); }
+  .playtest-shell--live .live-mat-play--stage .mat-lane.is-collapsed { grid-template-rows: auto; }
+  .playtest-shell--live .live-mat-play--stage .mat-lane-toggle { flex-wrap: wrap; gap: 0 8px; }
+  .playtest-shell--live .live-mat-play--stage .mat-card-copy small { letter-spacing: 0; }
+  .playtest-shell--live :is(.impact-readout, .impact-readout.exchange-receipt) { height: auto; max-height: none; grid-template-rows: auto auto; }
+  .playtest-shell--live .impact-readout > p { grid-column: 1 / -1; grid-row: 2; }
+  .playtest-shell.mat-v3 .fighter-xp-meter { width: 64%; }
+  .playtest-shell--live .live-mat-play--stage .mat-lane-cards { grid-auto-columns: minmax(144px, 1fr); }
+  /* A finger swipes the tray, so a touch screen gives its scrollbar's height back to the slips. */
+  @media (pointer: coarse) { .playtest-shell--live .live-mat-play--stage .mat-lane-cards { scrollbar-width: none; } }
+  .qd-hand-card-preview b { white-space: normal; }
+  .qd-hand:not(:has(.qd-hand-slot)) { grid-template-rows: 0 auto; }
+  .qd-hand:not(:has(.qd-hand-slot)) .qd-hand-fan { height: 0; padding-block: 0; }
+}

@@ -8,6 +8,8 @@ import { memo, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKe
 import { useModalDialog } from "../ui/modal-dialog";
 import { useBackCloses } from "../shell/use-back-closes";
 import { careerStore, economy } from "../career/career";
+import { fullPayToday, fullPayWords } from "../career/full-pay-meter";
+import { boundedByContent } from "../../engine/economy/full-pay.mjs";
 import { isTestBench } from "../career/career-match";
 import type { SessionSetup } from "./engine-session";
 import { eventOffClock, eventPays } from "../result/match-events";
@@ -22,6 +24,7 @@ import { AWAY_GRACE_MS, AwayClock } from "./auto-runner";
 import "./auto-battle.css";
 import { softFailure } from "../platform/soft-failure.ts";
 import { haptic } from "../ui/haptics.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 type AutoVariant = "phone" | "desk";
 
@@ -36,13 +39,16 @@ const NEEDS_YOU = [
   ".qd-choice__sheet button", ".pm-slot.is-answer .pm-card", ".qd-hand-slot.is-answer .qd-hand-card-face",
   ".pm-dock-primary", ".qd-pill-primary", ".pm-slot.is-playable .pm-card", ".qd-hand-slot.is-playable .qd-hand-card-face", ".pm-card", ".qd-hand-card-face",
 ];
-function focusWhatNeedsYou(root: HTMLElement | null) {
+/** What needs the player on the mat now, by that order; null when nothing does. */
+export function whatNeedsYou(root: HTMLElement | null): HTMLElement | null {
   const scope = root ?? (typeof document === "undefined" ? null : document.body);
   for (const selector of NEEDS_YOU) {
     const target = scope?.querySelector<HTMLElement>(selector) ?? null;
-    if (target && !target.closest("[inert], [hidden]")) { target.focus(); return; }
+    if (target && !target.closest("[inert], [hidden]")) return target;
   }
+  return null;
 }
+const focusWhatNeedsYou = (root: HTMLElement | null) => whatNeedsYou(root)?.focus();
 
 // ---------- The mat's Auto state ----------
 
@@ -346,22 +352,16 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
   const event = setup.event?.kind;
   const paidTable = !isPractice(setup) && !eventOffClock(event) && !isTestBench(setup.table) && (setup.career || setup.table?.cardPool || eventPays(event));
   if (!paidTable || !careerStore.get().state) return null;
-
-  const { autoPlay, clearance, timesheet } = economy.packs.earnRules;
-  const { allAutoMeritShare, ticketsNeedSelfShare } = autoPlay;
-  const allowance = careerStore.timesheet("unwatched");
+  const { fullPay, timesheet } = economy.packs.earnRules as typeof economy.packs.earnRules & { fullPay: { dayMerit: number; dayTickets: number } };
   const exempt = Boolean(event && timesheet.exempt?.events.includes(event));
-  const percent = (share: number) => `${Math.round(share * 100)}%`;
-  // Story Mode's Auto pays as by hand (earnRules.autoPlay.handRateEvents): none of the Auto cuts below apply to it.
-  if (economy.autoMeritShare(event) >= 1) return <details className="auto-reward-terms">
-    <summary>Auto pay and Clearance</summary>
-    <p>Auto earns the same Merit and Tickets here as playing yourself. Watching at normal speed counts in full. Speeding up or skipping counts the time you watched{exempt ? ". Story bouts leave the Timesheet alone" : ""}.</p>
-  </details>;
+  const skippedRoom = careerStore.timesheet("unwatched")?.available ?? 0;
+  // Full pay (earnRules.fullPay): told positively, as time left today, in the modes it is counted in.
+  const meter = boundedByContent(fullPay, event) ? null : fullPayWords(fullPayToday());
   return <details className="auto-reward-terms">
-    <summary>Auto pay and Clearance{!exempt && allowance ? ` · ${allowance.available} Merit in Timesheet` : ""}</summary>
-    {exempt ? <p>Story bouts leave the Timesheet alone. Auto’s Merit share still applies.</p> : <p>All-Auto Merit starts at {percent(allAutoMeritShare)} of hand pay. The share goes up with your hand-played turns. Unwatched pay uses the Timesheet.</p>}
-    <p>Play at least {percent(ticketsNeedSelfShare)} of the turns yourself to qualify for Tickets or Stubs. When Auto finishes unwatched and you played under {percent(clearance.handOffFullCreditShare)}, your hand turns also count at the unwatched Clearance rate.</p>
-    <p>Clearance credit: by hand {percent(clearance.weights.hand)}, watched at 1× {percent(clearance.watchedBySpeed[1])}, 2× {percent(clearance.watchedBySpeed[2])}, 4× {percent(clearance.watchedBySpeed[4])}, unwatched {percent(clearance.weights.unwatched)}.</p>
+    <summary>Auto pay and Clearance{meter ? ` · ${meter}` : ""}</summary>
+    <p>Auto you watch earns the bout's full pay, at any speed: Merit, bonuses, Tickets and full level credit. Playing yourself adds a Hands-on bonus.</p>
+    <p>{exempt ? "Skipped, it still pays its Merit and tickets, and Story bouts leave the Timesheet alone. Its level credit counts the time you watched." : `Skipped, it still earns its Merit from the Timesheet (${formatAmount(skippedRoom)} Merit left today for skipped turns), without Tickets, and part of its level credit.`}</p>
+    {meter && <p>Here, full pay covers {formatAmount(fullPay.dayMerit)} Merit and {fullPay.dayTickets} Tickets of Auto a day. After that, Auto keeps earning Merit and level at its everyday rate, without Tickets.</p>}
   </details>;
 }
 
@@ -396,6 +396,8 @@ function TakeOverDialog({ open, variant, style, position, onHere, onRestart, onC
   const onBrowserClose = useBrowserClose(open, onClose);
   useModalDialog(ref, open);
   useEffect(() => { if (open) setConfirming(false); }, [open]);
+  // `autoFocus={open}`: a choice mounted while the sheet is open (Start over, Back) takes focus; the mat's own mount, with
+  // the sheet closed, focuses nothing (a closed dialog cannot take focus, and trying forced a whole-mat layout on entry).
   return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant} auto-takeover-sheet`} aria-labelledby={titleId} onClose={onBrowserClose} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="auto-sheet-paper">
       <header className="auto-sheet-head">
@@ -405,10 +407,10 @@ function TakeOverDialog({ open, variant, style, position, onHere, onRestart, onC
           : position && <p>Round {position.round} · {position.fighter} · {position.hp} HP<br />{position.prompt}</p>}
       </header>
       {confirming ? <div className="auto-choices">
-        <button type="button" className="auto-choice is-primary" autoFocus onClick={onRestart ?? undefined}><b>Start over</b><span>{AUTO_WORDS.fromStartNote}</span></button>
+        <button type="button" className="auto-choice is-primary" autoFocus={open} onClick={onRestart ?? undefined}><b>Start over</b><span>{AUTO_WORDS.fromStartNote}</span></button>
         <button type="button" className="auto-choice" onClick={() => setConfirming(false)}><b>Back</b><span>Keep this bout.</span></button>
       </div> : <div className="auto-choices">
-        <button type="button" className="auto-choice is-primary" autoFocus onClick={onHere}><b>{AUTO_WORDS.fromHere}</b><span>{AUTO_WORDS.fromHereNote}</span></button>
+        <button type="button" className="auto-choice is-primary" autoFocus={open} onClick={onHere}><b>{AUTO_WORDS.fromHere}</b><span>{AUTO_WORDS.fromHereNote}</span></button>
         {onRestart && <button type="button" className="auto-choice" onClick={() => setConfirming(true)}><b>{AUTO_WORDS.fromStart}</b><span>{AUTO_WORDS.fromStartNote}</span></button>}
       </div>}
       <footer className="auto-sheet-foot"><button type="button" className="auto-cancel" onClick={onClose}>Let Auto play on</button></footer>
@@ -430,6 +432,7 @@ export function LeaveMatSheet({ open, variant, auto, onKeep, onAbandon, onClose 
   useModalDialog(ref, open);
   useBackCloses("mat-leave", open, onClose);
   const handOff = auto.handOff;
+  // `autoFocus={open}`, as in the take-over sheet above: no focus attempt while the mat mounts with this sheet closed.
   return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant} auto-leave-sheet`} aria-labelledby={titleId} onClose={onBrowserClose} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="auto-sheet-paper">
       <header className="auto-sheet-head">
@@ -437,8 +440,8 @@ export function LeaveMatSheet({ open, variant, auto, onKeep, onAbandon, onClose 
         <h2 id={titleId}>{AUTO_WORDS.leaveTitle}</h2>
       </header>
       <div className="auto-choices">
-        {handOff && <button type="button" className="auto-choice is-primary" autoFocus onClick={() => { onClose(); handOff(); }}><b>{AUTO_WORDS.leaveHandOff}</b><span>{handOffNote(auto.style)}</span></button>}
-        <button type="button" className="auto-choice" autoFocus={!handOff} onClick={onKeep}><b>{AUTO_WORDS.leaveKeep}</b><span>{AUTO_WORDS.leaveKeepNote}</span></button>
+        {handOff && <button type="button" className="auto-choice is-primary" autoFocus={open} onClick={() => { onClose(); handOff(); }}><b>{AUTO_WORDS.leaveHandOff}</b><span>{handOffNote(auto.style)}</span></button>}
+        <button type="button" className="auto-choice" autoFocus={open && !handOff} onClick={onKeep}><b>{AUTO_WORDS.leaveKeep}</b><span>{AUTO_WORDS.leaveKeepNote}</span></button>
         <button type="button" className="auto-choice is-quiet" onClick={onAbandon}><b>{AUTO_WORDS.leaveAbandon}</b><span>{AUTO_WORDS.leaveAbandonNote}</span></button>
       </div>
       <footer className="auto-sheet-foot auto-sheet-foot--single"><button type="button" className="auto-cancel" onClick={onClose}>{AUTO_WORDS.leaveStay}</button></footer>

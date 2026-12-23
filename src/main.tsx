@@ -1,5 +1,6 @@
-// The browser entry: applies the saved theme and accent before the first paint, mounts the app shell (CompanionApp)
-// and the card-route keeper (app/mat/card-route-lifecycle.tsx), and in development removes any service worker left
+// The browser entry: listens for crashes (app/platform/crash-reporter.ts), applies the saved theme and accent before
+// the first paint, mounts the app shell (CompanionApp) and the card-route keeper (app/mat/card-route-lifecycle.tsx)
+// inside the last-resort crash boundary (app/shell/crash-boundary.tsx), and in development removes any service worker left
 // from a production visit so a local build is never served from a stale cache.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -18,6 +19,11 @@ import { reopenShownResultSafely } from "../app/result/result-return.ts";
 import { saveKey } from "../app/platform/save-manifest.ts";
 import { loadedAssetPaths } from "../app/shell/loaded-assets.ts";
 import { softFailure } from "../app/platform/soft-failure.ts";
+import { installCrashCapture } from "../app/platform/crash-capture.ts";
+import { CrashBoundary } from "../app/shell/crash-boundary";
+
+// First, so an error anywhere below (the save migrations included) is reported.
+installCrashCapture();
 if (import.meta.env.DEV && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     const scope = new URL(import.meta.env.BASE_URL, window.location.origin).toString();
@@ -61,9 +67,9 @@ document.documentElement.dataset.accent = initialPreferences.accent;
 applyThemeToDocument(readInitialTheme());
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <>
+    <CrashBoundary>
       <CompanionApp />
       <PlaytestCardRouteLifecycle />
-    </>
+    </CrashBoundary>
   </StrictMode>,
 );

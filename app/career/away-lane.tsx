@@ -32,6 +32,7 @@ import "../mat/auto-finished.css";
 import "./away-lane.css";
 import { softFailure } from "../platform/soft-failure.ts";
 import { readAutoStyle, writeAutoStyle } from "../mat/auto-battle-controls";
+import { formatAmount } from "../ui/amount.ts";
 
 const AutoReel = lazy(() => import("../mat/auto-reel"));
 const AutoStyleSheet = lazy(() => import("../mat/auto-battle-ui").then(({ AutoStyleSheet }) => ({ default: AutoStyleSheet })));
@@ -114,7 +115,9 @@ function Sheet({ open, onClose, labelledBy, className, children }: { open: boole
     onCancel={(event) => { if (event.target !== event.currentTarget) return; event.preventDefault(); onClose(); }}
     onClose={(event) => { if (event.target === event.currentTarget && shown.current) onClose(); }}
     onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <div className="away-sheet__paper">{children}</div>
+    {/* Closed, the sheet renders nothing inside: the shell mounts it on every page, and its status lines ("Selected …")
+        were in every page's accessibility tree, the Story board's included (A11Y-D27). */}
+    {open && <div className="away-sheet__paper">{children}</div>}
   </dialog>;
 }
 
@@ -322,7 +325,7 @@ function AwaySlipLane({ progress, slip, summary, announce, onOpen, onCollect }: 
 /** What the slip says to a screen reader: the reports coming in, then the filed sheet. */
 function slipWords(progress: Progress | null, summary: SheetSummary | null): string {
   if (progress) return `${fighterShortName(progress.fighterId)} is sparring: report ${Math.min(progress.played + 1, progress.total)} of ${progress.total}`;
-  return summary ? `${summary.headline} ${summary.merit} Merit filed.` : "";
+  return summary ? `${summary.headline} ${formatAmount(summary.merit)} Merit filed.` : "";
 }
 
 const SlipStatus = ({ words }: { words: string }) => <p className="sr-only" role="status" aria-live="polite">{words}</p>;
