@@ -14,12 +14,14 @@ import { baseRosterData } from "../fixtures/base-roster.mjs";
 // those two lines switched off the Dec 12 digests come back byte-identical, so no move or outcome changed. The
 // report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does. Re-recorded Dec 22 (CARDS W1):
 // Emergency Exit Elbow and Slip Sweep no longer take their own "next Attack this turn" bonus, and these games play them
-// (docs/decisions/cards-printed-text-wins.md CARDS-W1); the Dojo Drama digest is unchanged.
+// (docs/decisions/cards-printed-text-wins.md CARDS-W1). Re-recorded Dec 23 (CARDS W2):
+// "put the rest on the bottom in your choice of order" now asks for that order, the card taken is revealed, and Archive
+// Basement asks how many to inspect (a bot keeps the order seen), and these games play those cards (docs/decisions/cards-printed-text-wins.md CARDS-W2).
 const GOLDEN = {
-  "quick-duel": "3aea0fbb2df4d4b3d1570653",
-  "tag-team": "e311a23adeb9a9d95f55181c",
-  "standard-clash": "d504d21f2f98c9bea2abbdb0",
-  "dojo-drama": "ff32023e9481b3c25148718a",
+  "quick-duel": "9a6716131b5a8afff9276334",
+  "tag-team": "d115f83b01a073cd407a930e",
+  "standard-clash": "3b1faea694057307e01889df",
+  "dojo-drama": "69cb31267792e75b818b422e",
 };
 
 test("seeded Second Printing games in every mode play move for move as recorded, and every one finishes", async () => {
