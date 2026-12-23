@@ -88,14 +88,6 @@
         }
       ]
     },
-    "ch-011-2.won": {
-      "b3": [
-        {
-          "actor": "DDB-CHR-CORE-011",
-          "art": "el-pollo-rojo-checks-taco-lining"
-        }
-      ]
-    },
     "ch-014-3.won": {
       "b7": [
         {
@@ -176,14 +168,6 @@
         }
       ]
     },
-    "ch-029-3.won": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-029",
-          "art": "ronin-reroll-lifts-the-cup"
-        }
-      ]
-    },
     "ch-030-4.won": {
       "b2": [
         {
@@ -197,14 +181,6 @@
         {
           "actor": "DDB-CHR-CORE-033",
           "art": "steve-refuses-rank"
-        }
-      ]
-    },
-    "ch-035-2.won": {
-      "b3": [
-        {
-          "actor": "DDB-CHR-CORE-035",
-          "art": "nerfhammer-checks-unsigned-rule"
         }
       ]
     },

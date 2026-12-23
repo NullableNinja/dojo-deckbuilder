@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-032-1-c01-crest-post",
+    "title": "The Crest in the Post",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "ROYAL LICENSING INVOICE. ONE KNIGHT. RIGHT TO DEFEND: ANNUAL. CREST ENCLOSED. CROWN: SEE CREST."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c02-helmet-polish",
+    "title": "Helmet Polish",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“A knight is judged by the shine of his helmet. Or so I was told. By a man selling polish.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Polish it with him",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Count the dents",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c03-herald-note",
+    "title": "The Herald's Note",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A note on the door, in gold pen: “HEAR YE. KNIGHT IN RESIDENCE. KNOCK. —SIR K.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Knock",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Add a smaller note",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c04-squire-wanted",
+    "title": "Squire Wanted",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one squire required to carry a licence. Must not ask what the licence is for. Must bow."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait for the squire to leave",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the squire for the scroll",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c05-which-crown",
+    "title": "Which Crown",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Which crown sent it?” “The crown, it says.” “Which one?” “The one that sends invoices.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask which",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the crest",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c06-ceremony-first",
+    "title": "Ceremony First",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I bow before every bout. I bowed to a vending machine once. It gave me two drinks. I have never been sure why.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Bow back",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the bows",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c07-knighted-pen",
+    "title": "A Knighted Pen",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Kixalot tapped my pen on each shoulder and declared it a knight of the desk. I added the title to my tally."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the title",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Return the pen, knighted",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c08-auditor-knight",
+    "title": "The Auditor at the Gate",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! A rescue is a service, a service is a line item, and a line item is… a bit sad, honestly. Sorry.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor about the oath",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-oath"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a crest",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c09-tournament-bill",
+    "title": "The Tournament Bill",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "TOURNAMENT TONIGHT: KNIGHTS ADMITTED ON PRODUCTION OF A LICENCE. NO LICENCE, NO LANCE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “no fee for kindness” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the stables",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c10-knights-count",
+    "title": "Knights Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Knights invoiced: everyone who ever helped carry a chair. Knights who asked to be: none."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to read the list",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-for-knights-list"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c11-joust-practice",
+    "title": "Joust Practice",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“A practice joust, Agent? No horses. No lances. Mostly shouting. Spar me first.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for the lance",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the lists on the floor",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c12-armour-night",
+    "title": "Armour at Night",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At one in the morning Kixalot was still in full armour at the front door, guarding it from nobody. I brought him tea."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stay with the tea",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the watch",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c13-first-oath",
+    "title": "The First Oath",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My first oath was to a goldfish. I was six. I swore to keep its water clean. I did, for nine years.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "Kixalot looks at his gauntlets for a moment, and says nothing about the tenth."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.kix-first-oath"
+          }
+        ]
+      },
+      {
+        "label": "Ask the goldfish's name",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c14-oath-card",
+    "title": "The Oath Card",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A card on the mat, and a note: “READ ALOUD. NO FEE. NO RENEWAL. —SIR K.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Read it aloud",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a copy",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c15-dubbed-desk",
+    "title": "The Dubbed Desk",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Kixalot knighted my desk for night service. It wobbles less now. I logged both facts."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hide the sword",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c16-licence-returned",
+    "title": "Licence Returned",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: ONE ROYAL LICENCE, RETURNED UNPAID. REASON GIVEN: “DECLINED, WITH COURTESY.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c17-heraldry-crew",
+    "title": "The Heraldry Crew",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-032-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a heraldry crew is booked to paint crests on every helper. Nobody booked the helpers."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the paint",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Hide the paint",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-032-1-c18-bare-mat",
+    "title": "The Bare Mat",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-032-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Kixalot asked for the plainest mat in the building to swear on. It was the one by the front desk. It still is."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the mat bare",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.kix-bare-mat"
+          }
+        ]
+      },
+      {
+        "label": "File the oath",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

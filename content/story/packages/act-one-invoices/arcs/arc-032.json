@@ -7,7 +7,7 @@
   ],
   "act": "IV",
   "cover": "covers/arc-032",
-  "tease": "A knight has been invoiced for kindness.",
+  "tease": "Sir Kixalot has been sent a royal invoice: a yearly fee for the right to defend anybody at all.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,14 +25,21 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-032-1",
-    "ch-032-2",
-    "ch-032-3",
-    "ch-032-4"
+    "ch-032-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-035"
+    },
+    {
+      "arcId": "arc-011"
+    },
+    {
+      "arcId": "arc-029"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -46,5 +53,6 @@
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

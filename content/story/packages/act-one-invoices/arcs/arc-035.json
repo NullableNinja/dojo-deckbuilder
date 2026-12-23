@@ -7,7 +7,7 @@
   ],
   "act": "IV",
   "cover": "covers/arc-035",
-  "tease": "The Nerfhammer has been given permission to nerf people. He is enjoying it. That will not last.",
+  "tease": "The Nerfhammer has a new rule that lets him cut anyone's rank. The seventh name on his list is a beginner.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,14 +25,21 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-035-1",
-    "ch-035-2",
-    "ch-035-3",
-    "ch-035-4"
+    "ch-035-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-011"
+    },
+    {
+      "arcId": "arc-029"
+    },
+    {
+      "arcId": "arc-032"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -46,5 +53,6 @@
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

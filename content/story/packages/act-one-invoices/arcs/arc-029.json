@@ -7,7 +7,7 @@
   ],
   "act": "IV",
   "cover": "covers/arc-029",
-  "tease": "Mr. Ronin has been offered infinite rerolls, paid for by somebody else.",
+  "tease": "Ronin Reroll has been offered infinite rerolls, free. Somebody else pays for every roll he throws away.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,14 +25,21 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-029-1",
-    "ch-029-2",
-    "ch-029-3",
-    "ch-029-4"
+    "ch-029-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-032"
+    },
+    {
+      "arcId": "arc-035"
+    },
+    {
+      "arcId": "arc-011"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -46,5 +53,6 @@
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

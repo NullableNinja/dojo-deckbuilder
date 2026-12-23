@@ -7,7 +7,7 @@
   ],
   "act": "IV",
   "cover": "covers/arc-011",
-  "tease": "El Pollo Rojo asks whether eggs count as company property. I checked. They do not.",
+  "tease": "El Pollo Rojo's old colleagues have arrived in a crate, tagged for auction. His mask is on the list too.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,14 +25,21 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-011-1",
-    "ch-011-2",
-    "ch-011-3",
-    "ch-011-4"
+    "ch-011-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-029"
+    },
+    {
+      "arcId": "arc-032"
+    },
+    {
+      "arcId": "arc-035"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -46,5 +53,6 @@
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

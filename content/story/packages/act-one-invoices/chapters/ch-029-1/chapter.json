@@ -1,7 +1,6 @@
 {
   "id": "ch-029-1",
-  "title": "Beginner's Luck",
-  "source": "classic",
+  "title": "Snake Eyes for the House",
   "livingDojoNode": "029-chapter-1",
   "canonId": "ch-029-1",
   "location": "service-alley-behind-payroll",
@@ -11,9 +10,9 @@
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "File three observations on the contract",
+    "kind": "exact",
+    "count": 1,
+    "label": "Land exactly on the chalk circle behind payroll",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Loose dice reach the practice lane",
+        "label": "Rejected results pile up behind payroll",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-015",
-        "DDB-CHR-CORE-034"
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-023"
       ],
-      "difficulty": "certified"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-032",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-036",
+      "difficultySteps": 1,
+      "opponentHp": 20
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-033",
-      "difficulty": "certified",
+      "difficulty": "student",
       "scene": "ch-029-1.vs",
       "onWin": "ch-029-1.won",
-      "onLoss": "ch-029-1.lost"
+      "onLoss": "ch-029-1.lost",
+      "opponentHp": 20
     },
     "carbons": [
-      "DDB-CHR-CORE-015",
-      "DDB-CHR-CORE-034"
+      "DDB-CHR-CORE-006",
+      "DDB-CHR-CORE-023"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "IV",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-029-1",
-      "title": "Keep the Result",
-      "text": "The first result was two. The scorekeeper left room for another bout on a separate sheet."
+      "title": "One Roll",
+      "text": "He rolled once and walked away from whatever it showed. I didn't see the number. He said that was the point."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "029-chapter-1",
+    "029-chapter-2",
+    "029-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-029-1.pre-boss",
+    "label": "One roll"
+  }
 }
