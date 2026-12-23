@@ -19,6 +19,33 @@ const readFocus = () => {
   return { focus: active === document.body ? "body" : (active?.className?.toString() || active?.tagName || "none"), tabLive: Boolean(tab && !tab.closest("[inert]")) };
 };
 
+/** What holds the shell when the tab stays aside: open dialogs and aria-modal elements, by class. */
+const readHolders = () => [...document.querySelectorAll("dialog[open], [aria-modal='true']")].map((element) => element.className?.toString().slice(0, 40) || element.tagName).join(", ") || "no dialog (an overlay hold)";
+
+/** The duel's own moments that take the shell (and focus) whenever they come: a scene reveal or a decision. */
+const INTERRUPTIONS = ".qd-choice__sheet, button.scene-reveal-dismiss, button.face-off-go";
+const ROUND_TRIPS = 3;
+
+/** Starts the seeded duel and waits until nothing holds the shell, answering decisions (first option) on the way. */
+async function duelAtRest(page, base) {
+  await startDuel(page, base);
+  const answer = () => page.locator(".qd-choice__sheet button").filter({ visible: true }).first().click({ timeout: 300 }).catch(() => {});
+  return until(page, async () => { await skipIntro(page, 300); await answer(); return (await page.evaluate(readFocus)).tabLive; }, TAB_LIVE_MS);
+}
+
+/** Opens the Desk from the tab and closes it with Escape; `interrupted` when the duel took the shell in between. */
+async function deskRoundTrip(page) {
+  const tab = page.locator(".shell-match-tab");
+  await tab.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(600);
+  const opened = await tab.getAttribute("aria-expanded") === "true";
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(600);
+  const interrupted = await page.locator(INTERRUPTIONS).filter({ visible: true }).count() > 0;
+  return { opened, interrupted, ...(await page.evaluate(readFocus)) };
+}
+
 /** Opens the Desk from the tab and closes it with Escape at each size and theme; returns how many round trips it checked. */
 export async function checkMatchDesk(browser, base, failures) {
   let checked = 0;
@@ -27,22 +54,19 @@ export async function checkMatchDesk(browser, base, failures) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, hasTouch: touch, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     const page = await context.newPage();
-    await startDuel(page, base);
-    // An opening scene can still be up after the intros; it holds the shell and keeps the tab aside, so wait it out.
-    const tabLive = async () => { await skipIntro(page, 300); return (await page.evaluate(readFocus)).tabLive; };
-    if (!(await until(page, tabLive, TAB_LIVE_MS))) { failures.push(`${where}: the tab never came back from the opening scenes`); await context.close(); continue; }
-    const tab = page.locator(".shell-match-tab");
-    if (!(await tab.count())) { failures.push(`${where}: no tab on the live mat`); await context.close(); continue; }
-    await tab.focus();
-    await page.keyboard.press("Enter");
-    await page.waitForTimeout(600);
-    if (await tab.getAttribute("aria-expanded") !== "true") failures.push(`${where}: Enter on the tab did not open the Desk`);
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(600);
-    const after = await page.evaluate(readFocus);
-    if (!after.focus.includes("shell-match-tab")) failures.push(`${where}: after Escape focus is on "${after.focus}", not the tab`);
-    if (!after.tabLive) failures.push(`${where}: after Escape the tab is still inert`);
-    checked += 1;
+    let trip = null;
+    for (let attempt = 0; attempt < ROUND_TRIPS && (!trip || trip.interrupted); attempt += 1) {
+      if (attempt === 0 ? !(await duelAtRest(page, base)) : !(await until(page, async () => (await page.evaluate(readFocus)).tabLive, TAB_LIVE_MS))) break;
+      trip = await deskRoundTrip(page);
+    }
+    if (!trip) failures.push(`${where}: the tab never came back from the opening scenes (held by ${await page.evaluate(readHolders)})`);
+    else if (trip.interrupted) failures.push(`${where}: the duel interrupted all ${ROUND_TRIPS} round trips`);
+    else {
+      if (!trip.opened) failures.push(`${where}: Enter on the tab did not open the Desk`);
+      if (!trip.focus.includes("shell-match-tab")) failures.push(`${where}: after Escape focus is on "${trip.focus}", not the tab`);
+      if (!trip.tabLive) failures.push(`${where}: after Escape the tab is still inert`);
+      checked += 1;
+    }
     await context.close();
   }
   return checked;
