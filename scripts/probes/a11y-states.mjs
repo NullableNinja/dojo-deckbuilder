@@ -17,7 +17,7 @@ import { challengeStart, challengeTable, dailyChallenge } from "../../app/today/
 import { DAILY_DIFFICULTY } from "../../app/today/daily-bout.ts";
 import { autoStyles } from "../../app/mat/auto-styles.ts";
 import packs from "../../content/packs.json" with { type: "json" };
-import { localDayNumber } from "../../app/today/local-day.ts";
+import { keepingDayState, localDayNumber } from "../../app/today/local-day.ts";
 import gameDefinition from "../../app/data/game-definition.json" with { type: "json" };
 
 /** Where #play takes a queued launch from (app/play/launch-queue.ts). */
@@ -72,14 +72,17 @@ const DAY_MS = 86_400_000;
 /** Noon on a day count, on this machine's clock: the day's Daily is current all that day. */
 const noonOf = (day) => { const date = new Date(day * DAY_MS); return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12).getTime(); };
 
-/** Runs `build` with this process's clock reading `time`, as the launch guard keeps a Daily only on its own day. */
+/**
+ * Runs `build` with this process's clock reading `time`, as the launch guard keeps a Daily only on its own day. The
+ * game's day state (app/today/local-day.ts) is put back after, so the pinned day never becomes this process's today.
+ */
 function atTime(time, build) {
   const RealDate = globalThis.Date;
   globalThis.Date = class extends RealDate {
     constructor(...args) { super(...(args.length ? args : [time])); }
     static now() { return time; }
   };
-  try { return build(); } finally { globalThis.Date = RealDate; }
+  try { return keepingDayState(build); } finally { globalThis.Date = RealDate; }
 }
 
 /**

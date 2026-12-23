@@ -86,3 +86,14 @@ test("from any of the next 40 days, the probe finds a paid Daily Bout within its
   }
 });
 
+
+// Building a later day's bout pins the clock, and the game's day state (app/today/local-day.ts: the day floor and the
+// device's own latest day) must not keep that later day afterwards: the process's own today would leak forward, and a
+// later search from an earlier day would get a duel, not its Daily (the code review of #555).
+test("finding a later day's Daily leaves this process's today where it was", () => {
+  const today = localDayNumber();
+  paidDailyFrom(today + 5);
+  assert.equal(localDayNumber(), today, "today is still today");
+  const found = paidDailyFrom(today + 1);
+  assert.equal(restoredDaily(found.session).setup.event?.day, found.day, "an earlier search after a later one still opens a real Daily");
+});
