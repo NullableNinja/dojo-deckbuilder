@@ -72,7 +72,7 @@ test("the control bar is one group holding the ticker ref, with Stop, the hand-b
   assert.match(split, /<div className="chain-split__bar" role="group" aria-label="Auto-continue controls" ref=\{chain\.ticker\} tabIndex=\{-1\}>/);
   assert.match(split, /onClick=\{chain\.stopNow\}>Stop</);
   assert.match(split, /aria-pressed=\{chain\.handBack\} onClick=\{chain\.toggleHandBack\}>[\s\S]{0,300}Fight the next bout myself</);
-  assert.match(split, /<LogDrawer entries=\{chain\.reel \? logBeforeReel\(log\) : log\} onEditOrders=\{chain\.editOrders\} \/>/, "the log never tells a bout before its reel does");
+  assert.match(split, /<LogDrawer entries=\{chain\.reel \? logBeforeReel\(log\) : log\} chain=\{chain\} \/>/, "the log never tells a bout before its reel does");
   assert.match(split, /aria-disabled="true">Take over</, "between bouts Take over keeps its slot, unavailable");
   assert.doesNotMatch(split, /aria-label=\{`/, "no aria-label on a non-interactive wrapper");
 });
