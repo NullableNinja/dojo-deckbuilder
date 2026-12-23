@@ -1,10 +1,12 @@
 // What's new (docs/decisions/whats-new/README.md): content/whats-new.json validates (entries newest first, 1 to 3
 // plain sentences each, a tryIt that is a real route), and the Field Agent card's dot clears once the sheet is opened,
-// per save, coming back only when a newer entry is filed.
+// per save (on the badge and the row together), coming back only when a newer entry is filed.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { entryKey, markWhatsNewSeen, WHATS_NEW, whatsNewProblems, whatsNewSeenRecord, whatsNewUnseen } from "../../app/platform/whats-new.ts";
+import { WHATS_NEW, whatsNewProblems } from "../../app/platform/whats-new.ts";
+import { entryKey, newestKey } from "../../app/platform/whats-new-key.ts";
+import { markSeenThrough, subscribeWhatsNewSeen, unseenSince, whatsNewSeenRecord } from "../../app/platform/whats-new-seen.ts";
 import { movesWithPlayer } from "../../app/platform/save-manifest.ts";
 import { parseRoute } from "../../app/shell/routing.ts";
 
@@ -35,20 +37,33 @@ test("the validator names what is wrong", () => {
   assert.match(whatsNewProblems({ entries: [good, { ...good, date: "2026-12-23" }] }).join(), /newest first/);
 });
 
-test("the dot shows until the sheet is opened, then clears", () => {
+test("the dot shows until the sheet is opened, then clears, and tells every dot", () => {
   const store = memoryStore();
-  assert.equal(whatsNewUnseen(WHATS_NEW, store), true);
-  markWhatsNewSeen(WHATS_NEW, store);
-  assert.equal(whatsNewUnseen(WHATS_NEW, store), false);
-  assert.equal(whatsNewSeenRecord.read(store), entryKey(WHATS_NEW[0]));
+  const newest = newestKey(WHATS_NEW);
+  assert.equal(newest, entryKey(WHATS_NEW[0]));
+  assert.equal(unseenSince(newest, store), true);
+  let told = 0;
+  const stop = subscribeWhatsNewSeen(() => { told += 1; });
+  markSeenThrough(newest, store);
+  stop();
+  assert.equal(unseenSince(newest, store), false);
+  assert.equal(told, 1, "the badge and the row hear it once");
+  assert.equal(whatsNewSeenRecord.read(store), newest);
 });
 
 test("a newer entry brings the dot back, even on the same day", () => {
   const store = memoryStore();
-  markWhatsNewSeen(WHATS_NEW, store);
-  const sameDay = [{ ...WHATS_NEW[0], title: "Another change today" }, ...WHATS_NEW];
-  assert.equal(whatsNewUnseen(sameDay, store), true);
-  assert.equal(whatsNewUnseen([], store), false, "nothing filed: no dot");
+  markSeenThrough(newestKey(WHATS_NEW), store);
+  assert.equal(unseenSince(newestKey([{ ...WHATS_NEW[0], title: "Another change today" }, ...WHATS_NEW]), store), true);
+  assert.equal(unseenSince(newestKey([]), store), false, "nothing filed: no dot");
+});
+
+test("the shell reads the newest key from the build, never the entries", () => {
+  const config = readFileSync(new URL("../../vite.config.ts", import.meta.url), "utf8");
+  assert.match(config, /JSON\.stringify\(newestKey\(entries\)\)/, "the build names the newest entry with the app's own newestKey");
+  const shellSide = ["agent-badge-button.tsx", "use-whats-new-dot.ts", "whats-new-seen.ts", "agent-card.tsx"]
+    .map((name) => readFileSync(new URL(`../../app/platform/${name}`, import.meta.url), "utf8"));
+  for (const source of shellSide) assert.doesNotMatch(source, /from "[^"]*(whats-new\.json|\/whats-new\.ts)"/);
 });
 
 test("the mark is per save: it moves with the account slot", () => {

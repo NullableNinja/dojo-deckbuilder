@@ -3,7 +3,8 @@
 // Try it link that goes there and closes the card. Loaded only when the row is pressed, so neither the shell nor the
 // card's first paint carries it. FileSheet brings Escape, the focus trap and focus back on the row.
 import { FileSheet } from "../ui/file-sheet";
-import { entryDay, entryKey, WHATS_NEW, type WhatsNewEntry } from "./whats-new.ts";
+import { entryDay, WHATS_NEW, type WhatsNewEntry } from "./whats-new.ts";
+import { entryKey } from "./whats-new-key.ts";
 import "./whats-new-sheet.css";
 
 type Props = { open: boolean; onClose: () => void; onLeave: () => void };

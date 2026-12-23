@@ -30,7 +30,7 @@ import { payStubOn } from "../career/pay-stub.ts";
 import { PayStubFold } from "./pay-stub-fold";
 import { askToKeepStorage, backupDue, notePlayDays, quietBackupBadge } from "./save-safety.ts";
 import { localDayNumber } from "../today/local-day.ts";
-import { markWhatsNewSeen, whatsNewUnseen } from "./whats-new.ts";
+import { markWhatsNewRead, useWhatsNewUnseen } from "./use-whats-new-dot.ts";
 import "../ui/task-dot.css";
 import "./agent-card.css";
 
@@ -119,11 +119,11 @@ export function AgentCard(props: AgentCardProps) {
   </>;
 }
 
-/** The What's new row's state: its unseen dot (this save has not opened the newest entry) and whether the sheet is open. */
+/** The What's new row's state: its unseen dot (shared with the badge's) and whether the sheet is open. */
 function useWhatsNew() {
-  const [unseen, setUnseen] = useState(() => whatsNewUnseen());
+  const unseen = useWhatsNewUnseen();
   const [open, setOpen] = useState(false);
-  const show = () => { markWhatsNewSeen(); setUnseen(false); setOpen(true); };
+  const show = () => { markWhatsNewRead(); setOpen(true); };
   return { unseen, open, show, close: () => setOpen(false) };
 }
 type WhatsNew = ReturnType<typeof useWhatsNew>;

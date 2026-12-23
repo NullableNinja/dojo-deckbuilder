@@ -1,10 +1,7 @@
-// What's new: the day's changes in plain words, read from content/whats-new.json (newest first), and whether this
-// save has seen the newest one. The Field Agent card shows a dot on its What's new row until the sheet is opened;
-// the mark is a progress record, so it moves with the account slot and every save keeps its own
-// (docs/decisions/whats-new/README.md). Framework-free: tests point the record at a memory store.
+// What's new: the day's changes in plain words, read from content/whats-new.json (newest first), how the file is
+// checked, and how a day is said (docs/decisions/whats-new/README.md). Whether this save has seen the newest entry is
+// app/platform/whats-new-seen.ts. Only the sheet loads this module, so the entries never reach the shell.
 import file from "../../content/whats-new.json" with { type: "json" };
-import { saveKey } from "./save-manifest.ts";
-import { defineRecord, type RecordStore } from "./save-record.ts";
 
 export type WhatsNewEntry = { date: string; title: string; body: string; tryIt?: string };
 
@@ -43,24 +40,6 @@ export function whatsNewProblems(raw: unknown): string[] {
 }
 
 export const WHATS_NEW: readonly WhatsNewEntry[] = file.entries;
-
-/** An entry's identity: its date and title, so a second change filed the same day still counts as new. */
-export const entryKey = (entry: WhatsNewEntry) => `${entry.date}|${entry.title}`;
-
-/** The newest entry this save has seen, by its key (null: none yet). */
-export const whatsNewSeenRecord = defineRecord<string | null>({ label: "What's new mark", key: saveKey("paper-fu-whats-new-seen-v1"), version: 1, parse: (value) => (typeof value === "string" ? value : null), empty: () => null });
-
-/** True while the newest entry is one this save has not opened the sheet on. */
-export function whatsNewUnseen(entries: readonly WhatsNewEntry[] = WHATS_NEW, store?: RecordStore) {
-  const newest = entries[0];
-  return Boolean(newest) && whatsNewSeenRecord.read(store) !== entryKey(newest);
-}
-
-/** The sheet opened: everything up to the newest entry is seen. */
-export function markWhatsNewSeen(entries: readonly WhatsNewEntry[] = WHATS_NEW, store?: RecordStore) {
-  const newest = entries[0];
-  if (newest) whatsNewSeenRecord.write(entryKey(newest), store);
-}
 
 /** A day as the sheet says it: "Tuesday 22 December" style, in the reader's locale, read at noon UTC so no zone moves it. */
 export const entryDay = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
