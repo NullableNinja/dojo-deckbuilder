@@ -34,6 +34,9 @@ export const SCREEN_PAGES = [
   { hash: "#personnel" },
   { hash: "#personnel/seals" },
   { hash: "#personnel/archive" },
+  // Search, before a query and with results to scroll.
+  { hash: "#search" },
+  { hash: "#search/merit" },
 ];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
@@ -334,7 +337,7 @@ export async function checkPhoneScreens(browser, base, failures) {
  */
 const SCROLL_KEPT = [["#learn", "#manual"], ["#learn", "#learn/training-alice"], ["#fundamentals", "#manual"], ["#fundamentals/practice", "#manual"], ["#quickstart", "#manual"], ["#rules", "#manual"], ["#rules", "#rules/2-components-card-types"],
   // A short phone, where the Archive tab has enough to scroll.
-  ["#personnel/archive", "#manual", [360, 640]]];
+  ["#personnel/archive", "#manual", [360, 640]], ["#search/merit", "#manual"]];
 
 async function checkScrollKept(browser, base, failures) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });

@@ -1,4 +1,5 @@
-// #search: one box over cards, rules, the Field Manual and places, with recent searches and results in groups.
+// #search: one box over cards, rules, the Field Manual and places, with recent searches and results in groups. On a
+// phone held upright the page is one screen (app/ui/pf-screen.tsx).
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   SEARCH_GROUP_LABELS,
@@ -16,6 +17,7 @@ import { PERSONAL_STORAGE_KEYS, readStoredList, writeStoredList } from "../caree
 import { sealedResult, type SealOf } from "./desk-drawers";
 import { useModeAccess } from "../play/mode-gate";
 import { useMediaQuery } from "../ui/use-media-query";
+import { PfScreen } from "../ui/pf-screen";
 import { ReturnToMatch } from "../learn/reference-links";
 import "./search-page.css";
 
@@ -96,10 +98,20 @@ function NoResults({ query, onSearch, onClear }: { query: string; onSearch: (que
   </section>;
 }
 
+/**
+ * The search box, focused when the page opens, without scrolling to it: on a phone screen the body is not sized yet when
+ * the page mounts, and a scroll to reach the box then left the search desk's head cut off once it was.
+ */
+function useFocusedOnMount() {
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.focus({ preventScroll: true }), []);
+  return input;
+}
+
 export default function SearchPage({ query = "" }: { query?: string }) {
   const [draftQuery, setDraftQuery] = useState(query);
   const [activeTypes, setActiveTypes] = useState<SearchResultType[]>(SEARCH_GROUP_ORDER);
-  const searchInput = useRef<HTMLInputElement>(null);
+  const searchInput = useFocusedOnMount();
   const recentSearches = useRecentSearches();
 
   useEffect(() => setDraftQuery(query), [query]);
@@ -150,7 +162,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
   const openResult = (result: SearchResult) => { recentSearches.remember(draftQuery); navigate(result.route); };
   const markTerm = draftQuery.trim();
 
-  return <main className="search-page shell page-shell" aria-labelledby="dojo-search-title">
+  return <main className="search-page shell page-shell" aria-labelledby="dojo-search-title"><PfScreen>
     <header className={`search-page-hero paper-stack${normalizedQuery.length >= 2 ? " is-searching" : ""}`}>
       <div className="search-page-heading">
         <div>
@@ -162,7 +174,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
       </div>
       <label className="search-page-input" htmlFor="dojo-search-page-input">
         <span>Search cards, rules and the Field Manual</span>
-        <div><b aria-hidden="true">⌕</b><input id="dojo-search-page-input" ref={searchInput} autoFocus value={draftQuery} onChange={(event) => updateQuery(event.target.value)} placeholder="Card, rule, term, ruling…" /></div>
+        <div><b aria-hidden="true">⌕</b><input id="dojo-search-page-input" ref={searchInput} value={draftQuery} onChange={(event) => updateQuery(event.target.value)} placeholder="Card, rule, term, ruling…" /></div>
       </label>
     </header>
     <ReturnToMatch />
@@ -214,5 +226,5 @@ export default function SearchPage({ query = "" }: { query?: string }) {
         </section>) : <div className="search-page-empty paper-stack"><h2>No active result categories.</h2><p>Turn a filter back on or choose All.</p></div>}
       </section>
     </>}
-  </main>;
+  </PfScreen></main>;
 }
