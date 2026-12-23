@@ -3,12 +3,14 @@
 // seeded match to its end in the page (the engine's own bot plays both seats; the player's seat stays the player's,
 // so it counts as played by hand), then opens the finished save on the mat the way "See the result" does, in every
 // mode the result knows: a Quick Duel won and lost by hand, one Auto played, Orientation Day, a Story Mode bout and a
-// Corporate Ladder bout. Each is shot and measured at 360, 390 and 430 phones, a tablet and a desktop, light and dark;
+// Corporate Ladder bout. Each is shot and measured at 360, 390 and 430 phones, phones held sideways (844x390, 915x412),
+// tablets upright and sideways, a short laptop window (1024x600) and a desktop, light and dark;
 // the K.O. beat is shot on a match whose last blow lands after the mat opens; the sheets are shot at 390.
 //
 //   node scripts/probes/measure-result.mjs [--out DIR] [--only win,loss] [--sizes 390,1440] [--tall 1]
 //
-// Checks per shot: exactly one primary (ember) button, the primary inside the viewport, no horizontal scroll, no
+// Checks per shot: exactly one primary (ember) button, every dock button inside the viewport, nothing of the sheet above
+// the scroll origin where no scroll can reach it (the mode line and headline at 915x412 once), no horizontal scroll, no
 // target under 44 px, no text under 12 px outside the card face, the stamp clear of the result's text and the card's
 // numbers, a round stamp's words inside its ring (360 to 412), the case number shown once, the winner's bubble starting
 // with its speaker's portrait on the tail's side, and the Incident Report's folder tab clear of the line above it.
@@ -25,7 +27,7 @@ const { chromium } = require("playwright");
 const arg = (name, fallback) => { const at = process.argv.indexOf(`--${name}`); return at > 0 ? process.argv[at + 1] : fallback; };
 const OUT = arg("out", join(ROOT, "result-shots"));
 const ONLY = arg("only", "")?.split(",").filter(Boolean);
-const SIZES = [[360, 780], [375, 667], [390, 844], [412, 915], [430, 932], [844, 390], [820, 1180], [900, 1000], [1024, 768], [1440, 900]].filter(([width]) => !arg("sizes") || arg("sizes").split(",").includes(String(width)))
+const SIZES = [[360, 780], [375, 667], [390, 844], [412, 915], [430, 932], [844, 390], [915, 412], [820, 1180], [900, 1000], [1024, 600], [1024, 768], [1180, 820], [1440, 900]].filter(([width]) => !arg("sizes") || arg("sizes").split(",").includes(String(width)))
   // --tall: a 2600 px tall window, to read a whole sheet in one shot (the fit checks then mean nothing).
   .map(([width, height]) => [width, arg("tall") ? 2600 : height]);
 const THEMES = ["light", "dark"];
@@ -181,6 +183,28 @@ function stampSpill(page) {
   });
 }
 
+/**
+ * Every part of the sheet can be reached. Scrolled to its start, the sheet's first line is on screen: a sheet centred
+ * taller than its window spills above the scroll origin, where no scrolling reaches it (915x412 once). A pinned dock's
+ * buttons are on screen from the start; the wide sheet's dock sits at its foot, so on a window shorter than the sheet its
+ * buttons must be on screen once the sheet is scrolled to its end.
+ */
+function sheetReach(page) {
+  return page.evaluate(() => {
+    const root = document.querySelector(".mr");
+    const scrolled = root.scrollTop;
+    root.scrollTop = 0;
+    const sheetTop = Math.round(document.querySelector(".mr-paper").getBoundingClientRect().top);
+    const headlineTop = Math.round(document.querySelector(".mr h1")?.getBoundingClientRect().top ?? 0);
+    const dockPinned = getComputedStyle(root.querySelector(".mr-dock")).position === "sticky";
+    if (!dockPinned) root.scrollTop = root.scrollHeight;
+    const dockOutOfView = [...root.querySelectorAll(".mr-dock .mr-btn")].filter((button) => { const box = button.getBoundingClientRect(); return box.top < 0 || box.bottom > window.innerHeight; })
+      .map((button) => `${button.textContent.trim()} at ${Math.round(button.getBoundingClientRect().top)}`);
+    root.scrollTop = scrolled;
+    return { sheetTop, headlineTop, dockPinned, dockOutOfView };
+  });
+}
+
 /** The case number shows once, as words a screen reader reads too (never in the stamp, which is decoration). */
 function caseCount(page) {
   return page.evaluate(() => {
@@ -214,7 +238,7 @@ try {
   for (const [name, scenario] of Object.entries(SCENARIOS)) {
     if (ONLY?.length && !ONLY.includes(name)) continue;
     for (const theme of THEMES) for (const [width, height] of SIZES) {
-      const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block", ...(width < 900 ? { isMobile: true, hasTouch: true } : {}) });
+      const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block", ...(width < 900 || height <= 500 ? { isMobile: true, hasTouch: true } : {}) });
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (error) => errors.push(String(error).slice(0, 200)));
@@ -222,13 +246,19 @@ try {
         const seed = await openResult(page, scenario);
         await page.waitForSelector(".mr-paper", { timeout: 20000 });
         await page.waitForTimeout(900);
-        const key = `${name}-${width}-${theme}`;
-        const facts = { ...seed, ...(await measure(page)), stampSpill: await stampSpill(page), ...(await caseCount(page)), speakerProblem: await speakerProblem(page), errors: [...errors] };
+        // Width and height: two windows share a width (1024x600, 1024x768).
+        const key = `${name}-${width}x${height}-${theme}`;
+        const facts = { ...seed, ...(await measure(page)), stampSpill: await stampSpill(page), ...(await caseCount(page)), speakerProblem: await speakerProblem(page), ...(await sheetReach(page)), errors: [...errors] };
         report[key] = facts;
         await page.screenshot({ path: join(OUT, `${key}.png`) });
         if (width === 390) await page.screenshot({ path: join(OUT, `${key}-full.png`), fullPage: true });
         if (facts.primaries !== 1) failures.push(`${key}: ${facts.primaries} primaries`);
-        if (!facts.primaryInView) failures.push(`${key}: primary out of view (${facts.primaryBottom})`);
+        // A phone, upright or held sideways, pins its dock under the thumb; the wide sheet may scroll to it.
+        const phone = width < 900 || height <= 500;
+        if (phone && !facts.dockPinned) failures.push(`${key}: the dock is not pinned on a phone`);
+        if (!facts.primaryInView && (phone || facts.screens <= 1)) failures.push(`${key}: primary out of view (${facts.primaryBottom})`);
+        if (facts.sheetTop < 0 || facts.headlineTop < 0) failures.push(`${key}: the sheet starts above the scroll origin, out of reach (sheet ${facts.sheetTop}, headline ${facts.headlineTop})`);
+        if (facts.dockOutOfView.length) failures.push(`${key}: dock buttons out of view: ${facts.dockOutOfView.join("; ")}`);
         if (facts.hScroll) failures.push(`${key}: horizontal scroll`);
         if (facts.smallTargets.length) failures.push(`${key}: small targets ${facts.smallTargets.join("; ")}`);
         if (facts.smallText.length) failures.push(`${key}: small text ${facts.smallText.join("; ")}`);
@@ -252,7 +282,7 @@ try {
         }
         if (errors.length > facts.errors.length) failures.push(`${key}: page errors after the sheets ${errors.slice(facts.errors.length).join("; ")}`);
       } catch (error) {
-        failures.push(`${name}-${width}-${theme}: ${String(error).slice(0, 160)}`);
+        failures.push(`${name}-${width}x${height}-${theme}: ${String(error).slice(0, 160)}`);
       }
       await context.close();
     }
