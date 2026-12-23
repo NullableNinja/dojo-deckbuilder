@@ -2,6 +2,7 @@
 // their smallest labels from one token, --pf-text-floor (app/ui/globals.css). A card face's read version (210px and
 // up: the Library, the card of the day, a card's detail) is text to read and keeps the floor too; its small versions
 // are drawn to scale (a Library tile keeps 12px through its own tile rules), and the mat (app/mat) has its own HUD rules.
+// A fighter's face is the item itself at every size (a pick, a roster, the Play setup side card), so all of it keeps it.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
@@ -90,5 +91,24 @@ test("a read card face keeps every word at the floor, from the token: sizes, the
   assert.match(css, /\.sf-flavor \{ display: block; font-size: max\(var\(--pf-text-floor\), 3\.4cqw\); \}/);
   assert.match(css, /\.sf-id \{ display: inline; font-size: var\(--pf-text-floor\); \}/);
   assert.match(css, /\.sf-price-other i, \.pf-face\[data-face="standard"\] \.sf-art :is\(\.pf-face-stamp, \.pf-face-forged, \.pf-face-wip\) \{ font-size: var\(--pf-text-floor\); \}/);
+});
+
+test("a fighter's face keeps the floor at every size: its name, spine and crest words, stat labels and ability line", () => {
+  const css = read("app/cards/character-card.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.cf-card \{\n[^}]*--name: var\(--pf-text-floor\); --word: var\(--pf-text-floor\);/, "the pip's name and spine word from the token");
+  assert.doesNotMatch(css, /--(name|word): (\d|1[01])(\.\d+)?px/, "no version sets a name or word under 12px");
+  assert.match(css, /\.cf-stats dt \{[^}]*font-size: var\(--pf-text-floor\);/, "ATK / DEF / SPEED");
+  assert.match(css, /\.cf-summary \{[^}]*font-size: var\(--pf-text-floor\);/, "the ability in one line");
+  assert.match(css, /\.cf-ability p \{ margin: 0; font-size: clamp\(var\(--pf-text-floor\), 4cqw, 14px\);/);
+  // Every font size in the sheet: a px value is a size unless it is an offset ("- 1px") or a cap (a clamp's or max's later value).
+  for (const declaration of css.match(/\bfont(?:-size)?\s*:[^;}]*/g) ?? []) {
+    for (const match of declaration.matchAll(/(?<![\d.])(\d+(?:\.\d+)?)px/g)) {
+      const before = declaration.slice(0, match.index);
+      if (/[-+*]\s*$/.test(before)) continue;
+      if (/(clamp|max)\([^)]*,\s*$/.test(before)) continue;
+      if (declaration.startsWith("font:") && !/(\/|var\(|[a-z"'])/.test(declaration.slice(match.index + match[0].length).trimStart().charAt(0) || "x")) continue;
+      assert.ok(Number(match[1]) >= 12, `character-card.css: ${declaration.trim()}`);
+    }
+  }
 });
 
