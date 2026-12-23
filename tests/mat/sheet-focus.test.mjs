@@ -10,7 +10,7 @@ test("no bare autoFocus in the mat's always-mounted sheets", () => {
   for (const file of ["app/mat/phone-mat.tsx", "app/mat/auto-battle-ui.tsx"]) {
     assert.doesNotMatch(read(file), /\sautoFocus[\s>]/, `${file}: autoFocus only while the sheet is open`);
   }
-  assert.equal(read("app/mat/auto-battle-ui.tsx").match(/autoFocus=\{open( && !handOff)?\}/g)?.length, 4);
+  assert.equal(read("app/mat/auto-battle-ui.tsx").match(/\sautoFocus=\{open( && !handOff)?\}/g)?.length, 4);
 });
 
 test("the mat menu focuses Back to the fight after showModal", () => {
