@@ -1,0 +1,23 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/search-before shots/search-after
+
+✗ search-merit-veteran-phone-360-dark.png: size 720x3136 -> 720x1600
+✗ search-merit-veteran-phone-360-light.png: size 720x3136 -> 720x1600
+✗ search-merit-veteran-phone-390-dark.png: size 780x3054 -> 780x1688
+✗ search-merit-veteran-phone-390-light.png: size 780x3054 -> 780x1688
+✗ search-merit-veteran-phone-412-dark.png: size 824x3054 -> 824x1830
+✗ search-merit-veteran-phone-412-light.png: size 824x3054 -> 824x1830
+✗ search-veteran-phone-360-dark.png: size 720x1868 -> 720x1600
+✗ search-veteran-phone-360-light.png: size 720x1868 -> 720x1600
+✗ search-veteran-phone-390-dark.png: size 780x1692 -> 780x1688
+✗ search-veteran-phone-390-light.png: size 780x1692 -> 780x1688
+✗ search-veteran-phone-412-dark.png: size 824x1834 -> 824x1830
+✗ search-veteran-phone-412-light.png: size 824x1834 -> 824x1830
+✗ search-zzqx-veteran-phone-360-dark.png: size 720x1604 -> 720x1600
+✗ search-zzqx-veteran-phone-360-light.png: size 720x1604 -> 720x1600
+✗ search-zzqx-veteran-phone-390-dark.png: size 780x1692 -> 780x1688
+✗ search-zzqx-veteran-phone-390-light.png: size 780x1692 -> 780x1688
+✗ search-zzqx-veteran-phone-412-dark.png: size 824x1834 -> 824x1830
+✗ search-zzqx-veteran-phone-412-light.png: size 824x1834 -> 824x1830
+18 identical, 18 different; diff images in /home/user/dojo-deckbuilder/shots/search-after-diff
