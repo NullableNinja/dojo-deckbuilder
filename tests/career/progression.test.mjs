@@ -149,20 +149,23 @@ test("opening a mode notes it as played, so a later, steeper table never takes i
 
 // ---- No demotion and the curve migration --------------------------------------------------------
 
-test("nobody is demoted, and the move mints no Merit: the share of the way is kept only as far as Merit only pays for it", () => {
+test("nobody is demoted, the share of the way is kept, and the move mints no Merit: what Merit only cannot pay for is level credit", () => {
   const old = revisionOne;
-  const lifetime = (state) => state.merit + (Number(state.meritOnly) || 0);
+  const lifetime = (state) => economy.lifetimeMerit(state);
   for (const oldLevel of [2, 8, 15, 22, 29]) {
     const halfway = Math.round((old.meritTotals[oldLevel - 1] + old.meritTotals[oldLevel]) / 2);
     const moved = economy.settle(revisionOneCareer(halfway)).state;
     assert.ok(economy.levelOf(moved) >= oldLevel, `old Level ${oldLevel} is at least Level ${oldLevel}`);
     assert.equal(moved.levelFloor >= oldLevel, true);
     assert.equal(lifetime(moved), halfway, `old Level ${oldLevel}: lifetime Merit (Petty Cash) unchanged`);
-    // With enough Merit only banked, the costlier track's share of the way is bought from it, still minting nothing.
+    // With Merit only banked, the costlier track's share of the way is bought from it; without, it is level credit.
     const banked = economy.settle(revisionOneCareer(halfway, { meritOnly: 200_000 })).state;
     assert.equal(lifetime(banked), halfway + 200_000);
-    const progress = economy.progressOf(banked);
-    if (progress.level === oldLevel) assert.ok(Math.abs(progress.into / progress.span - 0.5) < 0.02, `halfway stays halfway at Level ${oldLevel} when Merit only pays for it`);
+    for (const [said, career] of [["banked", banked], ["unbanked", moved]]) {
+      const progress = economy.progressOf(career);
+      assert.equal(progress.level, oldLevel, `${said}: old Level ${oldLevel} is Level ${oldLevel}`);
+      assert.ok(Math.abs(progress.into / progress.span - 0.5) < 0.02, `${said}: halfway stays halfway at Level ${oldLevel}`);
+    }
   }
   const maxed = economy.settle(revisionOneCareer(old.meritTotals.at(-1) + 500)).state;
   assert.equal(economy.levelOf(maxed), 30);

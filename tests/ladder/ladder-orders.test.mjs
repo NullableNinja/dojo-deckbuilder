@@ -278,7 +278,11 @@ test("Brief view: a bout played unpaid pays 0 Merit and earns 0 Seniority (no Pe
   const run = newRun(FIGHTER, 12, AT);
   const bout = autoBattle(run, { table: TABLE, style: "balanced", names: String });
   for (const unpaid of [true, false]) {
-    let state = economy.newCareer({ profileId: "unpaid", createdAt: `${DAY}T09:00:00Z`, rngSeed: 4 });
+    // Partway into Level 20, short of its next quarter milestone, so the bout's Merit pays no milestone of its own.
+    const career = economy.newCareer({ profileId: "unpaid", createdAt: `${DAY}T09:00:00Z`, rngSeed: 4 });
+    let state = economy.settle({ ...career, merit: economy.levels.find((entry) => entry.level === 20).meritTotal + 100, levelFloor: 20 }).state;
+    const start = state.wallet;
+    const startMerit = state.merit;
     const personnel = [];
     let receipt = null;
     const merit = fileChainBout(bout, unpaid, {
@@ -290,14 +294,12 @@ test("Brief view: a bout played unpaid pays 0 Merit and earns 0 Seniority (no Pe
     assert.equal(receipt.table, "auto-battle");
     if (unpaid) {
       assert.equal(merit, 0);
-      assert.equal(state.merit, 0);
+      assert.equal(state.merit, startMerit, "no Merit filed");
       assert.equal(personnel.length, 0, "no Personnel filing, so no Seniority");
       assert.equal(state.receipts.at(-1).source, "auto-continue");
     } else {
       assert.ok(merit > 0);
       assert.equal(personnel.length, 1);
-      // Tickets and stubs only: the Merit may cross a quarter milestone (decision 257), which pays its own Foil Sheet.
-      const start = economy.newCareer({ profileId: "unpaid", createdAt: `${DAY}T09:00:00Z`, rngSeed: 4 }).wallet;
       const ticketsAndStubs = (wallet) => [wallet["booster-ticket"] ?? 0, wallet["ticket-stub"] ?? 0];
       assert.deepEqual(ticketsAndStubs(state.wallet), ticketsAndStubs(start), "never tickets or stubs");
     }

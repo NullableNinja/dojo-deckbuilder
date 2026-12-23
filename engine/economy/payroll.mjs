@@ -9,6 +9,7 @@ import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { autoMeritShare, autoPaysAsHand, effortAttendance, effortParts } from "./effort.mjs";
 import { watchedSourceWeight } from "./watched-source.mjs";
 import { chapterReplayShare, countSlotPay, replayShare } from "./story-replay.mjs";
+import { handsOnLine } from "./hands-on.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, bookReceipt, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
 /** `total` split over `weights` in proportion, in whole numbers that add up to it (largest remainder, ties to the earlier). */
@@ -133,7 +134,9 @@ export function autoPlayShare(e, control, { asHand = false } = {}) {
   const self = (turns - autoTurns) / turns;
   const floor = asHand ? 1 : Math.min(1, Math.max(0, earn.autoPlay.allAutoMeritShare));
   const rate = floor + (1 - floor) * self;
-  return { rate, floor, asHand, ticketsPaid: asHand || self >= (earn.autoPlay.ticketsNeedSelfShare ?? 0), line: { id: "auto-share", merit: 0, tickets: 0, stubs: 0, turns, autoTurns, rate, ...(unwatchedTurns ? { unwatchedTurns } : {}), ...(watchedSpeeds ? { watchedSpeeds } : {}), ...(asHand ? { asHand: true } : {}) } };
+  // ticketsCountWatched (earnRules.fullPay): the turns Auto played while you watched count as yours for Tickets.
+  const ticketShare = earn.autoPlay.ticketsCountWatched ? (turns - unwatchedTurns) / turns : self;
+  return { rate, floor, asHand, ticketsPaid: asHand || ticketShare >= (earn.autoPlay.ticketsNeedSelfShare ?? 0), line: { id: "auto-share", merit: 0, tickets: 0, stubs: 0, turns, autoTurns, rate, ...(unwatchedTurns ? { unwatchedTurns } : {}), ...(watchedSpeeds ? { watchedSpeeds } : {}), ...(asHand ? { asHand: true } : {}) } };
 }
 
 /**
@@ -307,7 +310,9 @@ export function applyMatchResult(e, state, receipt) {
   // their own line, on top of the result's own Merit. Never below 1, so nothing pays less than Quick Duel.
   // A table without bonuses (auto-battles: the computer played your seat) pays the result alone.
   // A match played wholly without its player pays the same way, whatever table it names: no bonuses, only Merit.
-  const extras = tableEntry(receipt.table).bonuses !== false && !unattended;
+  // Full pay (earnRules.fullPay): a reel watched to its end is attended play, and unattended play keeps its bonuses.
+  const watchedReel = Boolean(unattended && timesheetRules?.watchedIsAttended && timesheetRules.sources?.[unattended]?.free);
+  const extras = tableEntry(receipt.table).bonuses !== false && (!unattended || watchedReel || Boolean(timesheetRules?.unattendedBonuses));
   const effort = extras ? Math.max(1, mode.effortMeritMultiplier ?? 1) * Math.max(1, earn.eventMeritMultipliers?.[receipt.event] ?? 1) : 1;
   const autoShare = autoPlayShare(receipt.control, { asHand: autoPaysAsHand(e, receipt.event) }), attended = effortAttendance(e, autoShare);
   if (effort > 1) lines.push({ id: "effort", merit: wholeMerit(lines[0].merit * (effort - 1) * attended), tickets: 0, stubs: 0, multiplier: { kind: "effort", key: receipt.event && earn.eventMeritMultipliers?.[receipt.event] ? receipt.event : receipt.mode, value: effort }, ...(attended < 1 ? { rate: attended } : {}) });
@@ -318,7 +323,7 @@ export function applyMatchResult(e, state, receipt) {
   }
   const quota = extras ? quotaLine(earn, state, receipt) : null;
   if (quota) lines.push(quota);
-  const meritOnly = tableRewards === "merit-only" || !autoShare.ticketsPaid || Boolean(unattended);
+  const meritOnly = tableRewards === "merit-only" || !autoShare.ticketsPaid || (Boolean(unattended) && !(watchedReel && timesheetRules.watchedTickets !== false));
   if (meritOnly) for (const line of lines) { line.tickets = 0; line.stubs = 0; }
   const share = tableShare(receipt.table) * autoShare.rate;
   if (share < 1) for (const line of lines) line.merit = wholeMerit(line.merit * share);
@@ -342,10 +347,11 @@ export function applyMatchResult(e, state, receipt) {
   const exempt = timesheetExempt(timesheetRules, receipt.event);
   const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid: Boolean(unattended && receipt.timesheet?.unpaid) });
   countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelSeconds));
-  // Paid Time Off (engine/economy/paid-time-off.mjs): a match played by hand draws its bonus from the bank, scaled by the
-  // share of turns played by hand. A match played wholly without its player never touches it.
+  // The Hands-on bonus (hands-on.mjs) for the turns played by hand, from the bout's own lines; then Paid Time Off
+  // (paid-time-off.mjs), scaled the same way, so neither pays on the other. Play wholly without the player gets neither.
+  const handsOn = handsOnLine(earn.handsOn, lines, unattended ? 0 : shares.hand * autoShare.rate, e.stubRate);
   const pto = unattended ? null : paidTimeOffLine(state, lines, autoShare);
-  if (pto) lines.push(pto.line);
+  for (const extra of [pto?.line, handsOn]) if (extra) lines.push(extra);
   if (autoShare.line) lines.push(autoShare.line);
   if (charged.line) lines.push(charged.line);
   const totals = tally(lines);
@@ -401,7 +407,7 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
   const watched = Math.min(1 - fought, Math.max(0, Number(watchedShare) || 0));
   const autoRate = (1 - fought - watched) * tableShare("auto-battle");
   const attendedRate = fought + watched * tableShare("auto-battle");
-  const ticketsEarned = fought >= (rules.ticketsNeedFoughtShare ?? 0);
+  const ticketsEarned = fought + (rules.ticketsCountWatched ? watched : 0) >= (rules.ticketsNeedFoughtShare ?? 0);
   const autoParts = [];
   const grant = (id, amounts, times) => {
     const base = (amounts.merit ?? 0) * times;

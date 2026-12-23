@@ -50,6 +50,7 @@ import type { AgentIdentity } from "../platform/agent-identity.ts";
 import type { ScreenNameCheck } from "../platform/screen-name.ts";
 import { cloudEnabled } from "../platform/cloud-config";
 import { OfflineSettings } from "./offline-settings";
+import { formatAmount } from "../ui/amount.ts";
 
 type Theme = "light" | "dark";
 
@@ -177,8 +178,8 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
         {libraryOpensAt === null ? <button type="button" onClick={() => navigate({ page: "cards", view: "binder" })}><strong>{record.binderCards}</strong><span>{record.binderCards === 1 ? "card" : "cards"} in the Dojo Binder</span><i aria-hidden="true">→</i></button>
           : <LockedEntry level={libraryOpensAt}><strong>{record.binderCards}</strong><span>{record.binderCards === 1 ? "card" : "cards"} in the Dojo Binder</span></LockedEntry>}
         <button type="button" onClick={() => navigate({ page: "search" })}><strong>{record.recentSearches}</strong><span>searches on file</span><i aria-hidden="true">→</i></button>
-        {career.state && career.status !== "unavailable" ? (libraryOpensAt === null ? <button type="button" onClick={() => navigate({ page: "cards" })}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {career.state.merit.toLocaleString()} Merit</span><i aria-hidden="true">→</i></button>
-          : <LockedEntry level={libraryOpensAt}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {career.state.merit.toLocaleString()} Merit</span></LockedEntry>) : <div><strong>OPEN</strong><span>Dojo: the full catalog is on loan</span></div>}
+        {career.state && career.status !== "unavailable" ? (libraryOpensAt === null ? <button type="button" onClick={() => navigate({ page: "cards" })}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {formatAmount(career.state.merit)} Merit</span><i aria-hidden="true">→</i></button>
+          : <LockedEntry level={libraryOpensAt}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {formatAmount(career.state.merit)} Merit</span></LockedEntry>) : <div><strong>OPEN</strong><span>Dojo: the full catalog is on loan</span></div>}
       </div>
         </SettingRow>
       </SettingsRows>
