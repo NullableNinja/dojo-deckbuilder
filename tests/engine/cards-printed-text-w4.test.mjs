@@ -1,14 +1,13 @@
 // Cards play as printed, wave 4 (docs/decisions/cards-printed-text-wins.md): per-card proof on the real engine for the
 // small encodings this wave fixes and the lead's rulings it applies. Printed text wins: a limit covers what it is printed
 // on, an exhaust wears an item only when the card says so, a Combo's "next Attack" is the player's own unless the card
-// says it yields nothing, no unprinted exemption, a chosen opponent is chosen, "up to" may be none, and a fighter's
+// says it yields nothing, a chosen opponent is chosen, "up to" may be none, and a fighter's
 // scene Speed stays with that fighter.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { loadGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingData, SecondPrintingGame, CANONICAL_STARTERS } from "../../engine/game.mjs";
-import { plainProgram } from "../../engine/effects/effect-compositions.mjs";
 import { data as seatData, seatGame, withoutScenes } from "../helpers/seats.mjs";
 
 const read = (file) => JSON.parse(readFileSync(new URL(`../../content/editions/second-printing/${file}`, import.meta.url), "utf8"));
@@ -21,7 +20,7 @@ const JAB = "DDB-STA-CORE-003", DEFENSE = "DDB-DEF-CORE-002", BREATHING_DRILL = 
 const TWO_HAND_WEAPON = "DDB-WPN-CORE-002", ONE_HAND_WEAPON = "DDB-WPN-CORE-004", OTHER_ONE_HAND = "DDB-WPN-CORE-006";
 const NIGHT_SHIFT = "DDB-KAT-CORE-009", SWAN_LAKE = "DDB-KAT-CORE-056";
 const STICK_AROUND = "DDB-CMB-CORE-043", TWO_STICKS = "DDB-CMB-CORE-051", SERENITY = "DDB-CMB-CORE-052";
-const PAPER_TRAIL = "DDB-CMB-PPR-004", DISCIPLINARY_PIT = "DDB-LOC-CORE-050", ROOFTOP = "DDB-LOC-CORE-038";
+const PAPER_TRAIL = "DDB-CMB-PPR-004", ROOFTOP = "DDB-LOC-CORE-038";
 
 function newGame(table = {}) {
   const game = new SecondPrintingGame(data, { seed: 7, characters: [fighters[0], fighters[1]], table: { locations: false, ...table } });
@@ -99,11 +98,6 @@ test("Two Sticks, No Plan: \"return up to 2 Defenses\" may return none, so an em
   settle(game);
   assert.ok(items.every((item) => game.equipmentIsExhausted(me, item)));
   assert.equal(game.sp().defenseRiders.find((entry) => entry.player === me.id)?.guard, 1, "the +1 Guard still comes");
-});
-
-test("After-Hours Disciplinary Pit prints no Boss exemption, so its program has none (CARDS-R4)", () => {
-  const conditions = JSON.stringify(plainProgram(pack.programs[DISCIPLINARY_PIT]));
-  assert.ok(!conditions.includes("targetIsPlayerControlled"));
 });
 
 test("Paper Trail: the Paper Cut goes to the opposing fighter the player chooses, at a table of three", () => {

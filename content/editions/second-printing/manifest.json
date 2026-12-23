@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "edition": "second-printing",
   "source": "content/editions/second-printing/source/published-models.json",
-  "sha256": "f5afb946604c65df653385d14da9ddab29bb6667078ea5ecf26cd5447489c1ff",
+  "sha256": "433e4b5435ef78b2da8fc20b8dfdc0d8c6b0194a1415ed188d28a64b550c21c5",
   "counts": {
     "cards": 675,
     "programs": 633,
