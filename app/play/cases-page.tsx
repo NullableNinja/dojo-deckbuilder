@@ -162,7 +162,8 @@ function SealedSeries({ level }: { level: number }) {
 
 /** Boss Blitz's Cases tab: the tally, then one case per page. */
 export default function CasesPanel() {
-  const compact = useMediaQuery("(max-width: 860px)");
+  // A phone on its side is compact too, at any width, so its briefing is a screen like the upright one (app-feel A).
+  const compact = useMediaQuery("(max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)");
   const access = useModeAccess().forMode("boss-blitz");
   const playable = access?.open && access.reason !== "everything" && access.reason !== "played";
   // Opening the tab counts as playing the mode (as the page gate did for #cases), so it stays open for good.

@@ -213,7 +213,9 @@ export function PackCounter({ series, state, readOnly, seriesId, after }: { seri
     {screen && after}
   </>;
   return <><section className={`pack-counter${screen ? " is-screen" : ""}`} aria-labelledby="pack-counter-title" ref={counterRef}>
-    {screen ? <PfScreen action={<OpenButton action={action} onAct={act} />}>{body}</PfScreen> : body}
+    {/* One tree in both layouts (PfScreen passes through off a screen): the counter keeps its state when the window
+        changes; only Open moves between the hero and the screen's action row. */}
+    <PfScreen action={screen ? <OpenButton action={action} onAct={act} /> : undefined}>{body}</PfScreen>
     <FileSheet open={reviewingMissing} onClose={() => setReviewingMissing(false)} eyebrow={collectionSeriesName(chosen.name)} title="Missing from your collection">
       <p>{remaining ? `A pack contains up to ${plural(chosen.cardsPerPack, "new card")} from this list.` : "You have collected every card in this series."}</p>
       <ul className="pack-counter-missing">{missingCards.map((key) => <li key={key}><a href={serializeRoute(libraryRoute(key))}>{cardName(key)}</a></li>)}</ul>

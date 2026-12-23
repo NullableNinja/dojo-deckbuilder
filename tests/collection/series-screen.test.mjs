@@ -38,6 +38,6 @@ test("the one action opens a pack with a ticket in hand, else goes to get one, a
 
 test("the picker and the filters are 44px touch targets, and the four filters share one row", () => {
   assert.match(css, /\.series-screen-pick select \{[^}]*min-height: 44px;/);
-  assert.match(css, /\.series-screen \.ownership-filters \{ flex-wrap: nowrap;/);
+  assert.match(css, /\.series-screen\[data-screen\] \.ownership-filters \{ flex-wrap: nowrap;/);
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(/i, "tokens only, so light and dark are the same rules");
 });

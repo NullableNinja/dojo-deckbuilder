@@ -1,21 +1,19 @@
 /* The Series tab as a phone screen (app/collection/series-screen.tsx): the series picker and its count head the
    screen, the ownership filter is pinned under them, the binder page scrolls in the body. Tokens only, so light and
-   dark are the same rules. */
+   dark are the same rules. Keyed on the screen's own mark ([data-screen]): upright or on its side. */
 @layer responsive {
-  @media (max-width: 760px) and (min-height: 501px) {
-    .series-screen .series-screen-title { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-    .series-screen .series-screen-pick { min-width: 0; }
-    .series-screen .series-screen-pick select {
-      width: 100%; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 6px;
-      color: var(--pf-ink); background: var(--pf-surface-raised); font: 400 18px/1 var(--pf-display); text-transform: uppercase; text-overflow: ellipsis;
-    }
-    .series-screen .series-screen-title p { margin: 0; color: var(--pf-ink-soft); font-size: 13px; white-space: nowrap; }
-    .series-screen .series-screen-title p b { color: var(--pf-ink); }
-    /* The four filters share one row, so the cards get the second. */
-    .series-screen .ownership-filters { flex-wrap: nowrap; gap: 6px; }
-    .series-screen .ownership-filters button { flex: 1 1 auto; min-width: 0; padding-inline: 8px; font-size: 12px; letter-spacing: .02em; }
-    /* The page is the body's whole width; its frame and top gap would only cost room the cards need. */
-    .series-screen .series-binder.is-headless { margin-top: 0; padding: 0 2px 12px; border: 0; background: none; }
-    .series-screen .series-binder.is-headless .series-binder-grid { padding-top: 18px; }
+  .series-screen[data-screen] .series-screen-title { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+  .series-screen[data-screen] .series-screen-pick { min-width: 0; }
+  .series-screen[data-screen] .series-screen-pick select {
+    width: 100%; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 6px;
+    color: var(--pf-ink); background: var(--pf-surface-raised); font: 400 18px/1 var(--pf-display); text-transform: uppercase; text-overflow: ellipsis;
   }
+  .series-screen[data-screen] .series-screen-title p { margin: 0; color: var(--pf-ink-soft); font-size: 13px; white-space: nowrap; }
+  .series-screen[data-screen] .series-screen-title p b { color: var(--pf-ink); }
+  /* The four filters share one row, so the cards get the second. */
+  .series-screen[data-screen] .ownership-filters { flex-wrap: nowrap; gap: 6px; }
+  .series-screen[data-screen] .ownership-filters button { flex: 1 1 auto; min-width: 0; padding-inline: 8px; font-size: 12px; letter-spacing: .02em; }
+  /* The page is the body's whole width; its frame and top gap would only cost room the cards need. */
+  .series-screen[data-screen] .series-binder.is-headless { margin-top: 0; padding: 0 2px 12px; border: 0; background: none; }
+  .series-screen[data-screen] .series-binder.is-headless .series-binder-grid { padding-top: 18px; }
 }

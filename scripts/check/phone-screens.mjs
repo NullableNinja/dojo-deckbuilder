@@ -25,7 +25,7 @@ export const SCREEN_PAGES = [
 ];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
-export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [320, 700], [360, 800], [390, 844], [412, 915]];
+export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [320, 700], [360, 800], [390, 844], [412, 915], [844, 390], [915, 412]];
 
 /**
  * Runs in the page: the screen's fit, or null when the route shows no screen. `below` is the room left between the
@@ -289,7 +289,8 @@ export async function checkPhoneScreens(browser, base, failures) {
       if (!fit) { failures.push(`${where}: no phone screen`); continue; }
       checked += 1;
       if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
-      if (!fit.flow) roomBelow.record(`${theme} ${hash}${clock ? ` at ${clock}` : ""}`, `${width}x${height}`, fit.below);
+      // Upright and on its side are compared apart: a phone on its side has its own page margins.
+      if (!fit.flow) roomBelow.record(`${theme} ${hash}${clock ? ` at ${clock}` : ""} ${width > height ? "on its side" : "upright"}`, `${width}x${height}`, fit.below);
       if (fit.noAction) { if (!fit.reachesEnd) failures.push(`${where}: the screen's body does not scroll to its end`); continue; }
       if (fit.waiting) continue;
       if (fit.top < 0 || fit.bottom > fit.bar + 1) failures.push(`${where}: the action row is not whole above the thumb bar (${JSON.stringify(fit)})`);
@@ -300,6 +301,7 @@ export async function checkPhoneScreens(browser, base, failures) {
   roomBelow.report(failures);
   await checkDoubleTapFiles(browser, base, failures);
   await checkPlayRotation(browser, base, failures);
+  checked += await checkTurnKeepsSheet(browser, base, failures);
   checked += await checkStoryBoard(browser, base, failures);
   checked += await checkStoryPicker(browser, base, failures);
   return checked;
@@ -317,4 +319,28 @@ function sameRoomAtEverySize() {
       }
     },
   };
+}
+
+/**
+ * A phone on its side is a screen too (PF_SCREEN_QUERY), and a screen is one tree: turning the phone with a sheet open
+ * keeps the sheet open, both ways round (the review of #511 and #513 found turns remounting a page and closing its
+ * sheet). The Card Library's Filters sheet stands for every screen's sheets.
+ */
+async function checkTurnKeepsSheet(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+  const page = await context.newPage();
+  await page.goto(base + "#cards");
+  await page.waitForSelector(".sp-filters-open");
+  await page.waitForTimeout(500);
+  await page.locator(".sp-filters-open").click();
+  await page.waitForSelector("dialog.sp-filter-sheet[open]");
+  const turns = [[844, 390, "to its side"], [390, 844, "back upright"]];
+  for (const [width, height, when] of turns) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(700);
+    if (!(await page.locator("dialog.sp-filter-sheet[open]").count())) failures.push(`#cards: turning the phone ${when} closed the open Filters sheet`);
+  }
+  await context.close();
+  return turns.length;
 }
