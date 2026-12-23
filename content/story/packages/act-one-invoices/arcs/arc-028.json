@@ -7,19 +7,21 @@
   ],
   "act": "III",
   "cover": "covers/arc-028",
-  "tease": "A Mr. Pete has been hired to interview the hearing. The hearing includes our recruit.",
+  "tease": "Punchline Pete has been hired to host the hearing's interviews. The script gives him every guest's answers, the Agent's included.",
   "opensAfter": {
     "arcComplete": "arc-002"
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-028-1",
-    "ch-028-2",
-    "ch-028-3",
-    "ch-028-4"
+    "ch-028-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-039",
+      "tease": "Venue Val keeps the hall's booking ledger. Every compulsory interview was booked in it, in someone else's hand."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -33,5 +35,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

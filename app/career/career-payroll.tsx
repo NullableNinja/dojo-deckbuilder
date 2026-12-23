@@ -30,14 +30,7 @@ import "./career-payroll.css";
 import { FIGHTER_CARDS } from "../cards/card-index.ts";
 import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
 import { formatAmount } from "../ui/amount.ts";
-
-// Labels for the earn rules' `when` vocabulary (content/packs.json earnRules.bonuses).
-const BONUS_LABELS: Record<string, (times: number) => string> = {
-  "first-win-local-day": () => "First win of the day",
-  "every-third-consecutive-win": () => "Three wins in a row",
-  "each-in-match-belt-promotion": (times) => `Belt promotions ×${times}`,
-  "win-against-master-difficulty": () => "Beat a Master opponent",
-};
+import { bonusLabel, MATCH_WON } from "./payroll-bonus-words.ts";
 
 // Effort bonuses are keyed by mode or by event kind (app/result/match-events.ts names the events).
 const MODE_NAMES: Record<string, string> = { "tag-team": "Tag Team", "dojo-drama": "Boss Fight", "standard-clash": "Free-for-All" };
@@ -50,7 +43,7 @@ const lineCell = (line: PayrollLine) => { const value = lineValue(line) || "—"
 
 function lineLabel(line: PayrollLine) {
   if (line.id === "win" || line.id === "loss") {
-    const base = line.id === "win" ? "Match won" : "Match closed";
+    const base = line.id === "win" ? MATCH_WON : "Match closed";
     return line.multiplier && line.multiplier.value !== 1 ? `${base} · ${titleCase(line.multiplier.key)} ×${line.multiplier.value}` : base;
   }
   if (line.id === "contract-fee") return `Job Board contract fee · ${titleCase(line.tier ?? "")}${line.dispatched ? " · dispatched" : ""}`;
@@ -73,8 +66,7 @@ function lineLabel(line: PayrollLine) {
   if (line.id === "extra-opponents") return `Extra opponents ×${line.times ?? 1}`;
   // An effort bonus paid only for the turns played or watched (earnRules.autoPlay.unwatchedEffortShare) says so.
   if (line.id === "effort") return `Effort bonus · ${effortName(line.multiplier?.key ?? "")} ×${line.multiplier?.value ?? 1}${line.rate !== undefined && line.rate < 1 ? " · less for skipped Auto turns" : ""}`;
-  const when = economy.packs.earnRules.bonuses.find((bonus) => bonus.id === line.id)?.when ?? "";
-  return BONUS_LABELS[when]?.(line.times ?? 1) ?? titleCase(line.id);
+  return bonusLabel(line) ?? titleCase(line.id);
 }
 
 /** A Story bout paid less because it was played before (earnRules.storyReplay): the fight, or its whole chapter. */

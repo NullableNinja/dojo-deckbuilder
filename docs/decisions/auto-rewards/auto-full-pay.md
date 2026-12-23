@@ -77,3 +77,18 @@ The lead's rule (Dec 23) is that typical packs a week stay within +15% of main, 
 
 - **The Hiring Round** pays 135 Merit a hire, as `scripts/measure/earn-rules-measure.mjs` measures. Its rule is to lift a run to the Ladder's Merit per minute, and that rate rose. `temp-contract-measure` gives 112.
 - **Story's content bound** (docs/decisions/story-slot-pay.md SSP-3): one play-through by hand is 8,730 (10.3% of the new track), and the ceiling is 153,855.
+
+## Possible follow-up (not scheduled)
+
+**A take-over-only Hands-on bonus.** The bonus follows the hand-off rule (`earnRules.clearance.handOffFullCreditShare`, decision 257 option a). When fewer than half a bout's turns are played by hand and the rest go unwatched, the hand turns count as unwatched, and the bout pays no Hands-on bonus. The lead kept this (Codex review of #544, decision a): the bonus follows the same rule as the turns it pays for, and base pay is full either way.
+
+It costs an honest player something. A player who comes back after unwatched Auto and plays the rest of the bout by hand gets no bonus when that rest is under half. Paying the bonus on the actual hand turns would weaken the hand-off guard, for a player who taps one turn and skips the rest:
+
+| Level credit an hour, handed off | Now | Bonus on actual hand turns |
+|---|---|---|
+| Corporate Ladder | 458 | 595 |
+| Quick Duel | 185 | 324 |
+| Story Mode | 452 | 781 |
+| Level 30, every bout skipped | 226 h | 160 h |
+
+A middle way would pay the bonus only on hand turns that come after the Auto ones (a take-over), never before them (a hand-off). The match receipt would then need the order of its turns, which it does not carry today.

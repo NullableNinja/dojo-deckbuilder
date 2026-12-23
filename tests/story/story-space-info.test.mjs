@@ -3,7 +3,7 @@
 import test from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
-import { demoEnv, demoRaw } from "../helpers/story-fixtures.mjs";
+import { demoEnv, demoRaw, CLASSIC } from "../helpers/story-fixtures.mjs";
 import { checkPackage } from "../../engine/story/package-check.mjs";
 import { indexPackage, livingDojoNodesOf } from "../../engine/story/package.mjs";
 import { LINE_LIMIT, withContinuations } from "../../engine/story/lines.mjs";
@@ -135,16 +135,16 @@ test("every lap of every demo chapter deals something uncommon or better", () =>
 
 // SM2-155: a lost chapter keeps the story you saw: the retry's story stops already seen do not halt the peg again.
 test("a retry after a loss does not re-lock the story stops already seen, unless the stop asks a choice", () => {
-  const chapter = ENV.pkg.chapters.get("ch-037-2");
+  const chapter = ENV.pkg.chapters.get(CLASSIC.chapters[1]);
   const stops = chapter.storyStops.map((stop) => stop.scene);
   const seen = stops.slice(0, 2);
   let saga = emptySaga(ENV.pkg);
-  saga = recordChapterResult(ENV.pkg, saga, { arcId: "arc-037", chapterId: "ch-037-2", won: false, consolation: { run: "t1", xp: 3, spareUniforms: 1 }, carry: { scenes: seen } }).saga;
-  const carry = carryFor(ENV.pkg, saga, "arc-037", [], "ch-037-2");
+  saga = recordChapterResult(ENV.pkg, saga, { arcId: CLASSIC.arcId, chapterId: CLASSIC.chapters[1], won: false, consolation: { run: "t1", xp: 3, spareUniforms: 1 }, carry: { scenes: seen } }).saga;
+  const carry = carryFor(ENV.pkg, saga, CLASSIC.arcId, [], CLASSIC.chapters[1]);
   const asks = (scene) => (chapter.script.scenes[scene]?.beats ?? []).some((beat) => beat.kind === "choice");
   assert.deepEqual(carry.seenScenes ?? [], seen.filter((scene) => !asks(scene)));
   assert.ok(carry.seenScenes?.length, "at least one seen stop is kept");
-  const retry = createChapterRun(ENV, { arcId: "arc-037", chapterId: "ch-037-2", seed: 4, carry });
+  const retry = createChapterRun(ENV, { arcId: CLASSIC.arcId, chapterId: CLASSIC.chapters[1], seed: 4, carry });
   const tiles = [...chapter.board.tiles.values()].filter((tile) => tile.kind === "story" && tile.scene);
   for (const tile of tiles) {
     const kept = (carry.seenScenes ?? []).includes(tile.scene);
@@ -152,7 +152,7 @@ test("a retry after a loss does not re-lock the story stops already seen, unless
     if (kept) assert.equal(storyStopWaiting(ENV, retry, tile.id), false, `${tile.scene} was seen`);
     else if (opens) assert.equal(storyStopWaiting(ENV, retry, tile.id), true, `${tile.scene} was not seen`);
   }
-  const fresh = carryFor(ENV.pkg, emptySaga(ENV.pkg), "arc-037", [], "ch-037-2");
+  const fresh = carryFor(ENV.pkg, emptySaga(ENV.pkg), CLASSIC.arcId, [], CLASSIC.chapters[1]);
   assert.equal(fresh.seenScenes, undefined, "a first try keeps nothing");
 });
 
