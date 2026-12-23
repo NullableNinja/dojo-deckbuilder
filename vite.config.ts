@@ -12,6 +12,7 @@ import { storyCardIndex, storyCardText } from "./engine/story/catalog.mjs";
 import { layerOrderPlugin } from "./scripts/lib/layer-order.mjs";
 import { isContentJson, stripJsonComments } from "./scripts/lib/json-comments.mjs";
 import { fighterSpriteSizes } from "./scripts/build/fighter-sprite-sizes.mjs";
+import { newestKey } from "./app/platform/whats-new-key.ts";
 
 /**
  * The board's card faces and run catalog come from the same Second Printing game data the bouts play. The cards'
@@ -32,6 +33,27 @@ function storyData(): Plugin {
       if (resolved === `\0${text}`) return `export default ${JSON.stringify(storyCardText(loadSecondPrintingData(root)))};`;
       if (resolved === `\0${acts}`) return `export default ${JSON.stringify(classicActHeadings(root))};`;
       return null;
+    },
+  };
+}
+
+/**
+ * The newest What's new entry's key (virtual:whats-new-newest): the Field Agent badge's dot needs only this, so the shell
+ * never carries content/whats-new.json; the entries load with the sheet.
+ */
+function whatsNewNewest(): Plugin {
+  const id = "virtual:whats-new-newest";
+  let root = ".";
+  return {
+    name: "paper-fu-whats-new-newest",
+    configResolved(config) { root = config.root; },
+    resolveId: (source) => (source === id ? `\0${id}` : null),
+    async load(resolved) {
+      if (resolved !== `\0${id}`) return null;
+      const file = join(root, "content", "whats-new.json");
+      this.addWatchFile(file);
+      const { entries } = JSON.parse(await readFile(file, "utf8"));
+      return `export default ${JSON.stringify(newestKey(entries))};`;
     },
   };
 }
@@ -120,7 +142,7 @@ export default defineConfig(({ mode }) => {
     // The Pages path follows the repository name (scripts/lib/pages-base.mjs); the service worker's scope, the manifest's
     // start_url and scope (relative), the route preloads and the sign-in redirect all follow the base.
     base: mode === "offline" ? "./" : pagesBase(),
-    plugins: [react(), jsonComments(), storyData(), layerOrderPlugin(), fighterSpriteSizes(), ...(mode === "offline" ? [] : [routePreload(), appShell(supabaseHost(env.VITE_SUPABASE_URL))])],
+    plugins: [react(), jsonComments(), storyData(), whatsNewNewest(), layerOrderPlugin(), fighterSpriteSizes(), ...(mode === "offline" ? [] : [routePreload(), appShell(supabaseHost(env.VITE_SUPABASE_URL))])],
     build: {
       outDir: "dist",
       emptyOutDir: true,

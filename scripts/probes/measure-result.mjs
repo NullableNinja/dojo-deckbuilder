@@ -7,7 +7,7 @@
 // tablets upright and sideways, a short laptop window (1024x600) and a desktop, light and dark;
 // the K.O. beat is shot on a match whose last blow lands after the mat opens; the sheets are shot at 390.
 //
-//   node scripts/probes/measure-result.mjs [--out DIR] [--only win,loss] [--sizes 390,1440] [--tall 1]
+//   node scripts/probes/measure-result.mjs [--out DIR] [--only win,loss] [--sizes 390,1440] [--sheets 390,1440] [--tall 1]
 //
 // Checks per shot: exactly one primary (ember) button, every dock button inside the viewport, nothing of the sheet above
 // the scroll origin where no scroll can reach it (the mode line and headline at 915x412 once), no horizontal scroll, no
@@ -31,6 +31,8 @@ const SIZES = [[360, 780], [375, 667], [390, 844], [412, 915], [430, 932], [844,
   // --tall: a 2600 px tall window, to read a whole sheet in one shot (the fit checks then mean nothing).
   .map(([width, height]) => [width, arg("tall") ? 2600 : height]);
 const THEMES = ["light", "dark"];
+// The widths whose sheets (How it adds up, the Incident Report, the K.O. poster) are opened and shot.
+const SHEET_WIDTHS = arg("sheets", "390").split(",").map(Number);
 const PORT = 5190 + Math.floor(Math.random() * 40);
 const BASE = `http://localhost:${PORT}/dojo-deckbuilder/`;
 
@@ -82,10 +84,10 @@ async function openResult(page, scenario, { trim = 0 } = {}) {
         ? { mode: "quick-duel", fighterId: orientation.ORIENTATION.fighterId, opponentId: orientation.ORIENTATION.opponentId, seed: orientation.ORIENTATION.seed, table: orientation.ORIENTATION.table, difficulty: orientation.ORIENTATION.difficulty, event: { kind: "orientation" }, ...orientation.orientationSetup() }
         : { mode: "quick-duel", fighterId: "DDB-CHR-CORE-014", opponentId: "DDB-CHR-CORE-031", seed, table: {}, difficulty: "certified", ...(scenario.event ? { event: scenario.event } : {}), ...(scenario.start ?? {}) };
       const session = newMatSession(start, { rulesVersion, table: {}, difficulty: "certified", player: "" });
-      // The engine's bot plays the player's seat too: Auto for an Auto scenario, else handed back once the match is over
-      // so the result still reads as the player's own. A match that allows no Auto (Orientation Day) gets the same
-      // balanced policy move by move, as the player's own decisions.
-      if (controls.handToAuto(session, 0, "balanced")) controls.skipToResult(session);
+      // The engine's bot plays the player's seat too: on Auto for the Auto scenario; in every other scenario the same
+      // balanced policy move by move as the player's own decisions, so the match files as played by hand and its result
+      // shows the Hands-on bonus. (Handing the seat to Auto and back once it was over filed every turn as skipped Auto.)
+      if (scenario.auto && controls.handToAuto(session, 0, "balanced")) controls.skipToResult(session);
       else playSeatByHand(session, 0);
       if (!scenario.auto) session.setController?.(0, { kind: "person" });
       if (!session.over || (session.game.round < 3 && !scenario.orientation)) continue;
@@ -268,8 +270,8 @@ try {
         if (facts.speakerProblem) failures.push(`${key}: winner's bubble: ${facts.speakerProblem}`);
         if (facts.tabOverlaps.length) failures.push(`${key}: folder tab covers ${facts.tabOverlaps.join("; ")}`);
         if (errors.length) failures.push(`${key}: page errors ${errors.join("; ")}`);
-        // The sheets, at 390 only: each opens, takes focus, and Escape returns to the result.
-        if (width === 390) for (const [sheet, opener] of [["pay", ".mr-receipt-more"], ["ir", ".mr-folder"], ["comic", ".mr-tile"]]) {
+        // The sheets, at 390 unless --sheets names other widths: each opens, takes focus, and Escape returns to the result.
+        if (SHEET_WIDTHS.includes(width)) for (const [sheet, opener] of [["pay", ".mr-receipt-more"], ["ir", ".mr-folder"], ["comic", ".mr-tile"]]) {
           const button = page.locator(opener).first();
           if (!(await button.count())) continue;
           await button.click();

@@ -68,7 +68,7 @@ See [Fighter assets](app/assets/fighters/README.md). Put portraits and sprite se
 
 ## Deployment
 
-`.github/workflows/deploy-pages.yml` runs the same `npm run verify` gate for pull requests and `main`, then deploys successful `main` builds to GitHub Pages.
+`.github/workflows/ci.yml` runs the checks (`npm run verify:fast`, the slow tier, the shell check, accessibility) on every pull request and on `main`. `.github/workflows/deploy-pages.yml` deploys `main` to GitHub Pages once its own `verify` passes, without waiting for the slower checks, which report beside it.
 
 ## License and forking
 

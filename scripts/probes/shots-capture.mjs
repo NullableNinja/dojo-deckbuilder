@@ -133,3 +133,19 @@ export async function captureWholePage(page, { animations }) {
 
 /** Every font the page has asked for is in: a face still loading would swap in, and move text, after the capture. */
 export const fontsSettled = (page) => page.evaluate(() => document.fonts.ready.then(() => document.fonts.status === "loaded"));
+
+/**
+ * Lays every line of text out again with the fonts as they are now, before a capture. Text first laid out while a web
+ * font was swapping in can keep a baseline one CSS pixel off after the swap, with its boxes, computed style and font all
+ * unchanged: which way depended on when the font arrived, so #play's "No Location" plaque came out one of two ways about
+ * half the time on one build. Turning an inherited font property off and back within one task re-shapes all text and
+ * is never painted, so no observer, focus or scroll position sees it.
+ */
+export const relayTextOut = (page) => page.evaluate(() => {
+  const root = document.documentElement.style;
+  const before = root.getPropertyValue("font-synthesis");
+  root.setProperty("font-synthesis", "none");
+  void document.body.offsetHeight;
+  root.setProperty("font-synthesis", before);
+  void document.body.offsetHeight;
+});

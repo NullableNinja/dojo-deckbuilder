@@ -20,7 +20,7 @@ const OWN_PORTALS = {
   "app/story/story-stopbar.tsx": "a non-modal bar that portals into the top modal dialog (topModalDialog) so Stop stays reachable",
   "app/mat/boss-v3-strip.tsx": "the non-modal, click-through between-stage heal card (role=status) over the mat; an open modal dialog stays above it",
   "app/mat/live-bout-mount.tsx": "the non-modal live bout pop-up, drawn in a host that moves into the top modal dialog (app/mat/live-bout-host.ts)",
-  "app/labs/design-lab.tsx": "the internal Design Lab, never in production",
+  "app/labs/lab-overlays.tsx": "the internal Design Lab's impact and confetti previews, never in production",
   "app/career/fighter-track-panel.tsx": "not an overlay: the track's File and Return buttons, moved into a phone screen's action row (app/forge/forge-gold-stars.tsx)",
   "app/play/friends-screen.tsx": "not an overlay: Fight a Friend's way tabs and its one action, moved into a phone screen's head and action rows",
   "app/ui/host-portal.tsx": "not an overlay: a piece of a page shown in a phone screen's own row (the Quarterly Review's Start)",

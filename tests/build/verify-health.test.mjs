@@ -1,4 +1,4 @@
-// CI's verify job runs `npm run verify:fast`, the slow tier beside it (.github/workflows/deploy-pages.yml); `npm run verify`
+// CI's verify job runs `npm run verify:fast`, the slow tier beside it (.github/workflows/ci.yml); `npm run verify`
 // is both. The code-health ratchet (scripts/check/code-health.mjs) must be part of verify:fast, so a rise fails the PR instead of surfacing at the next lane's local run.
 import test from "node:test";
 import assert from "node:assert/strict";

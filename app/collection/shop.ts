@@ -2,6 +2,7 @@
 import shopJson from "../../content/shop.json" with { type: "json" };
 import { createShop } from "../../engine/economy/shop.mjs";
 import { careerStore, economy, type CareerState } from "../career/career.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 export type ShopItem = { id: string; kind: string; count: number; price: number; label: string; summary: string };
 type ShopBalance = { earned: number; spent: number; left: number; owed: number };
@@ -22,7 +23,7 @@ export const CURRENCY = shop.currency.name;
 export const buyItem = (itemId: string) => careerStore.buy(itemId, shop) as { error: BuyBlocker | null };
 
 /** "1,140 Petty Cash". */
-export const cashLabel = (amount: number) => `${amount.toLocaleString()} ${CURRENCY}`;
+export const cashLabel = (amount: number) => `${formatAmount(amount)} ${CURRENCY}`;
 
 /** Why an item cannot be bought, in the cabinet's words. */
 export const BLOCKER_TEXT: Record<BuyBlocker, string> = {
