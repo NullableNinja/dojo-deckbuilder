@@ -121,6 +121,7 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 - The elite is the Baron, at 48 HP: he is met late, in the wing, by a stronger run.
 - The boss, Pete, is at 22.
 - On the Auto floor check: boss 98% (worst bout 88%), elite 92% (3 bouts), fights and Carbons 100%, 14 of 14 won. No new cell joins the known list.
+- **On a bigger sample** (the floor check's own measure over 80 runs, at the lead's request), the elite reads **79%** (30 bouts, worst 50%), inside 70–95%. The boss reads **97%** (80 bouts). Its worst single bout is 75%, from a run that reached Pete badly hurt. Lowering his HP to 20 did not lift it (63%), so he stays at 22. All 80 runs were won.
 
 **Events.** 18 of the case's own: 12 first-run and 6 replay-only. No first-run event says the reveal. Val lends Ida a pencil for her tally.
 
