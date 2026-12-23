@@ -134,6 +134,8 @@ async function auditOnce(browser, origin, save, size, theme, route) {
   const context = await browser.newContext({ viewport: size.viewport, deviceScaleFactor: 1, isMobile: size.isMobile, hasTouch: size.hasTouch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
   // The screenshot harness's seeded deal, so a mat opens the same way every run (no decision prompt over its Stats).
   await context.addInitScript(SEEDED_RANDOM, 20261218);
+  // A Daily Bout result is that day's official bout only on its day: the page reads the probe's clock.
+  if (route.clock) await context.clock.setFixedTime(route.clock());
   await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
   // A played state's own save goes in once, on the first load, so what the page then files is not put back.
   if (route.local || route.session) await context.addInitScript(({ local, session }) => {
