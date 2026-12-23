@@ -1,5 +1,6 @@
-// #search: one box over cards, rules, the Field Manual and places, with recent searches and results in groups.
-import { useEffect, useMemo, useRef, useState } from "react";
+// #search: one box over cards, rules, the Field Manual and places, with recent searches and results in groups. On a
+// phone held upright the page is one screen (app/ui/pf-screen.tsx).
+import { useEffect, useMemo, useState } from "react";
 import {
   SEARCH_GROUP_LABELS,
   SEARCH_GROUP_NOTES,
@@ -16,6 +17,8 @@ import { PERSONAL_STORAGE_KEYS, readStoredList, writeStoredList } from "../caree
 import { sealedResult, type SealOf } from "./desk-drawers";
 import { useModeAccess } from "../play/mode-gate";
 import { useMediaQuery } from "../ui/use-media-query";
+import { PfScreen } from "../ui/pf-screen";
+import { rememberSearchReturn, searchResultKey, useArrivalFocus, useSearchReturn, useShownInFull } from "./search-return";
 import { ReturnToMatch } from "../learn/reference-links";
 import "./search-page.css";
 
@@ -98,8 +101,8 @@ function NoResults({ query, onSearch, onClear }: { query: string; onSearch: (que
 
 export default function SearchPage({ query = "" }: { query?: string }) {
   const [draftQuery, setDraftQuery] = useState(query);
-  const [activeTypes, setActiveTypes] = useState<SearchResultType[]>(SEARCH_GROUP_ORDER);
-  const searchInput = useRef<HTMLInputElement>(null);
+  const returning = useSearchReturn(), searchInput = useArrivalFocus(returning);
+  const [activeTypes, setActiveTypes] = useState<SearchResultType[]>(() => returning?.types ?? SEARCH_GROUP_ORDER);
   const recentSearches = useRecentSearches();
 
   useEffect(() => setDraftQuery(query), [query]);
@@ -119,8 +122,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
   const emptyTypes = phone ? SEARCH_GROUP_ORDER.filter((type) => typeCounts[type] === 0) : [];
   // On a phone each group shows its first few results with a "Show all" button, so a common word is not 20 screens of
   // scroll (mobile audit shell-2). The cap resets when the query changes.
-  const [opened, setOpened] = useState<SearchResultType[]>([]);
-  useEffect(() => { setOpened([]); }, [normalizedQuery]);
+  const [opened, setOpened] = useShownInFull(normalizedQuery, returning);
   const shownOf = (type: SearchResultType, count: number) => (phone && !opened.includes(type) ? Math.min(count, PHONE_GROUP_CAP) : count);
   const shownResults = groups.reduce((total, { type, results }) => total + shownOf(type, results.length), 0);
   const allFiltersActive = activeTypes.length === SEARCH_GROUP_ORDER.length;
@@ -147,10 +149,10 @@ export default function SearchPage({ query = "" }: { query?: string }) {
   };
 
   // A search counts as "filed" once it led somewhere: opening a result remembers the query.
-  const openResult = (result: SearchResult) => { recentSearches.remember(draftQuery); navigate(result.route); };
+  const openResult = (result: SearchResult) => { recentSearches.remember(draftQuery); rememberSearchReturn({ result: searchResultKey(result), types: activeTypes, groups: opened }); navigate(result.route); };
   const markTerm = draftQuery.trim();
 
-  return <main className="search-page shell page-shell" aria-labelledby="dojo-search-title">
+  return <main className="search-page shell page-shell" aria-labelledby="dojo-search-title"><PfScreen>
     <header className={`search-page-hero paper-stack${normalizedQuery.length >= 2 ? " is-searching" : ""}`}>
       <div className="search-page-heading">
         <div>
@@ -162,7 +164,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
       </div>
       <label className="search-page-input" htmlFor="dojo-search-page-input">
         <span>Search cards, rules and the Field Manual</span>
-        <div><b aria-hidden="true">⌕</b><input id="dojo-search-page-input" ref={searchInput} autoFocus value={draftQuery} onChange={(event) => updateQuery(event.target.value)} placeholder="Card, rule, term, ruling…" /></div>
+        <div><b aria-hidden="true">⌕</b><input id="dojo-search-page-input" ref={searchInput} value={draftQuery} onChange={(event) => updateQuery(event.target.value)} placeholder="Card, rule, term, ruling…" /></div>
       </label>
     </header>
     <ReturnToMatch />
@@ -182,10 +184,6 @@ export default function SearchPage({ query = "" }: { query?: string }) {
         </div>
 
         <div className="search-dashboard-filters">{matchingTypes.map(filterButton)}</div>
-        {emptyTypes.length > 0 && <details className="search-empty-filters">
-          <summary>More filters <small>{emptyTypes.length} without matches</small></summary>
-          <div className="search-dashboard-filters">{emptyTypes.map(filterButton)}</div>
-        </details>}
       </aside>
 
       <section className="search-page-results" aria-label={`Search results for ${draftQuery.trim()}`}>
@@ -200,7 +198,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
             <strong>{group.results.length}</strong>
           </header>
           <div className="search-result-list">
-            {group.results.slice(0, shownOf(group.type, group.results.length)).map((result) => <button type="button" className="search-result-card paper-stack interactive-paper" onClick={() => openResult(result)} key={`${result.type}-${result.title}-${result.detail}`}>
+            {group.results.slice(0, shownOf(group.type, group.results.length)).map((result) => <button type="button" className="search-result-card paper-stack interactive-paper" onClick={() => openResult(result)} key={searchResultKey(result)} data-result={searchResultKey(result)}>
               <span className="search-result-kind">{SEARCH_GROUP_LABELS[result.type]}</span>
               <div><h4><Highlighted text={result.title} query={markTerm} /></h4><p><Highlighted text={result.detail} query={markTerm} /></p>
                 {phone && isExactManual(result) && result.body && <p className="search-result-definition">{result.body}</p>}
@@ -212,7 +210,12 @@ export default function SearchPage({ query = "" }: { query?: string }) {
             Show all {group.results.length} {SEARCH_GROUP_LABELS[group.type].toLowerCase()}
           </button>}
         </section>) : <div className="search-page-empty paper-stack"><h2>No active result categories.</h2><p>Turn a filter back on or choose All.</p></div>}
+        {/* Phones only (emptyTypes): the filters with no matches wait after the results, so the first result sits higher. */}
+        {emptyTypes.length > 0 && <details className="search-empty-filters">
+          <summary>More filters <small>{emptyTypes.length} without matches</small></summary>
+          <div className="search-dashboard-filters">{emptyTypes.map(filterButton)}</div>
+        </details>}
       </section>
     </>}
-  </main>;
+  </PfScreen></main>;
 }

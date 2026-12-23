@@ -465,3 +465,25 @@ html[data-shows-chain-split] { overflow-anchor: none; }
 /* Too short for a screen (the flow fallback): Clock in pins only once a fighter is chosen, as off a phone (ladder-8);
    the greyed "Pick a fighter to clock in" stays in the page. */
 .field-pick.is-screen .pf-screen[data-fit="flow"] > .pf-screen-action:has(.field-clock-in > button:disabled) { position: static; }
+
+/* A phone on its side, the pick a screen: one line above it, the record strip beside the three ways to play, and
+   the page keeps no foot room under the screen (the phone block's 50px outranked the screen's own reset), so the pick
+   fits at 844x390 instead of falling back to the page flow. The strip may wrap to two short lines in its column. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .field-page:has(> .field-pick .pf-screen[data-screen]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; align-content: start; padding-bottom: 0; }
+  .field-page:has(> .field-pick .pf-screen[data-screen]) > * { grid-column: 1 / -1; }
+  .field-page:has(> .field-pick .pf-screen[data-screen]) > .field-record-strip { grid-row: 1; grid-column: 1; align-self: stretch; margin-bottom: 8px; }
+  .field-page:has(> .field-pick .pf-screen[data-screen]) > .field-variants { grid-row: 1; grid-column: 2; }
+  /* "Choose your field agent" is read, not drawn: the action row says it ("Pick a fighter to clock in"), and the line
+     it took is the body's. Clock in loses its frame's padding; the row keeps its 44px button. */
+  .field-pick.is-screen .pf-screen[data-screen] > .pf-screen-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .field-pick.is-screen .pf-screen[data-screen] > .pf-screen-action .field-clock-in { padding: 0; }
+}
+/* The Ladder pins its calls to action up to 860px and Clock in at every width, past the 760px where the shell's pinned
+   call to action sets its height: give each dock its height there too, so focus lands clear of it (A11Y-K1). */
+@media (min-width: 761px) and (max-width: 860px) {
+  :root[data-shows-field-pinned-cta] { --pf-pinned-dock-height: 96px; }
+}
+@media (min-width: 861px) {
+  :root[data-shows-clock-in-pinned] { --pf-pinned-dock-height: 72px; }
+}
