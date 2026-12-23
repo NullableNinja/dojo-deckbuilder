@@ -31,6 +31,7 @@
 //   - "Not now" on a first-visit card leaves focus on the page's heading (scripts/check/route-moves.mjs).
 //   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, and each
 //     inspect control is a 44px target in its own card (scripts/check/desk-market.mjs).
+//   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
@@ -52,6 +53,7 @@ import { parseRoute } from "../../app/shell/routing.ts";
 import { until } from "./check-waits.mjs";
 import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
 import { checkReelWatch } from "./reel-watch.mjs";
+import { checkSrPath } from "./sr-path.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const args = process.argv.slice(2);
@@ -133,6 +135,7 @@ let payoffReels = 0;
 let reelWatches = 0;
 let heroDismissals = 0;
 let marketCards = 0;
+let srStops = 0;
 try {
   // The shell's own pages, its Desk and ID card, the folder strip and PLAY on top.
   if (runs("pages")) {
@@ -343,10 +346,11 @@ try {
   if (runs("pages")) payoffReels = await timed("reel payoff", () => checkReelPayoffStill(browser, server.base, failures));
   if (runs("pages")) reelWatches = await timed("reel watch", () => checkReelWatch(browser, server.base, failures));
   if (runs("pages")) heroDismissals = await timed("first-visit cards", () => checkHeroDismiss(browser, server.base, failures));
+  if (runs("pages")) srStops = await timed("screen-reader path", () => checkSrPath(browser, server.base, failures));
 } finally {
   await browser.close();
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${marketCards} Market cards readable with 44px inspect targets, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${marketCards} Market cards readable with 44px inspect targets, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept, ${srStops} Story Auto stops heard in order${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
