@@ -653,7 +653,8 @@
     ],
     "damageFloor": 0,
     "defensesPerAttack": 1,
-    "playerWinsBossSpeedTies": true
+    "playerWinsBossSpeedTies": true,
+    "reversalNeedsFinalStrikeBlocked": true
   },
   "equipment": {
     "weaponHands": {

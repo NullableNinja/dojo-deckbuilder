@@ -172,7 +172,7 @@ test("Rain-Slick Service Corridor: declining the puddle at the first Hit gives n
   assert.equal(attack(game, me.id, SHIN_KICK).filter((pending) => pending.kind === "sp-program").length, 0, "the first Low Attack's chance is gone");
 });
 
-test("Archive Basement: each player inspects 2 and may keep 1 on top (bottoming the rest); after the first actual Junk destruction each round, draw 1 then discard 1", () => {
+test("Archive Basement: each player may inspect up to 2 and keep 1 on top (bottoming the rest); after the first actual Junk destruction each round, draw 1 then discard 1", () => {
   const game = newGame();
   const me = toPhase(game, "Yell"); const them = game.opponentOf(me);
   const [under, top] = me.deck.slice(-2);
@@ -180,7 +180,11 @@ test("Archive Basement: each player inspects 2 and may keep 1 on top (bottoming 
   const deckSize = me.deck.length;
   stageScene(game, ARCHIVE);
   // The opponent answers second, from the choice queue: their looked-at cards are still offered (they are in the deck).
-  const asked = settle(game, { pick: (pending) => pending.playerId === me.id ? top.instanceId : theirUnder.instanceId });
+  // Each player first says how many to inspect ("may inspect up to 2"); both take the first answer, 2.
+  const all = settle(game, { pick: (pending) => pending.playerId === me.id ? top.instanceId : theirUnder.instanceId });
+  const counts = all.filter((pending) => /Inspect how many/.test(pending.prompt));
+  assert.deepEqual(counts.map((pending) => [pending.playerId, labels(pending)]), [[me.id, ["Inspect 2", "Inspect 1", "Inspect none"]], [them.id, ["Inspect 2", "Inspect 1", "Inspect none"]]]);
+  const asked = all.filter((pending) => !counts.includes(pending));
   assert.match(asked[0].prompt, /^Archive Basement: You may put 1 back on top/);
   assert.ok(asked[0].options.some((option) => option.id === "done"), "keeping none is allowed");
   assert.equal(me.deck.length, deckSize, "not a draw");

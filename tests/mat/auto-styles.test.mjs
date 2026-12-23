@@ -48,14 +48,14 @@ test("the new habits refuse values outside their ranges", () => {
   }
 });
 
-/** A digest of seeded games with `mine` in seat 0 against Certified and Master, on both printings. */
+/** A digest of seeded games with `mine` in seat 0 against Certified and Master, on the Second Printing. */
 function digest(mine) {
   const hash = createHash("sha1");
-  for (const printing of ["first", "second"]) for (let seed = 1; seed <= 3; seed += 1) {
+  for (let seed = 1; seed <= 6; seed += 1) {
     const theirs = difficultyPolicy(seed % 2 ? "certified" : "master");
     const seatOf = (game) => (game.pendingChoice ? game.pendingChoice.playerId : game.activePlayer);
     const policy = { chooseAction: (game, legal) => (seatOf(game) === 0 ? mine : theirs).chooseAction(game, legal), chooseChoice: (game, pending) => (pending.playerId === 0 ? mine : theirs).chooseChoice(game, pending) };
-    const table = { tempo: true, locations: true, balancedMarket: true, ...(printing === "second" ? { printing: "combat-v3" } : {}) };
+    const table = { tempo: true, locations: true, balancedMarket: true, printing: "combat-v3" };
     const session = new EngineSession({ mode: "quick-duel", seed: seed * 7919, fighters: [fighters[seed], fighters[seed * 5 + 3]], humanSeats: [], rulesVersion: "digest", table }, policy);
     for (let guard = 0; guard < 3000 && !session.over; guard += 1) session.stepBots(200);
     hash.update(JSON.stringify(session.decisions));
