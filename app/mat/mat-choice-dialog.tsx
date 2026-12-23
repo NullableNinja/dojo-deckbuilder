@@ -40,7 +40,8 @@ export function ChoiceDialog({ game, pending, zones, onChoose, onAuto }: { game:
   const tone = pending.kind === "denied-attack" ? "stamp" : pending.kind === "status-reward" || pending.kind.startsWith("combo-") || (pending as { characterAbility?: string }).characterAbility ? "brass" : zoneChoice ? "action" : "ink";
   useEffect(() => {
     const sheet = sheetRef.current;
-    sheet?.querySelector<HTMLButtonElement>("button")?.focus();
+    // Focus starts on the recommended option when there is one (the coach's call), else the first.
+    (sheet?.querySelector<HTMLButtonElement>("button.is-recommended") ?? sheet?.querySelector<HTMLButtonElement>("button"))?.focus();
     const onKey = (event: KeyboardEvent) => {
       const index = Number(event.key) - 1;
       if (Number.isInteger(index) && index >= 0 && index < pending.options.length && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); const optionId = [...primary, ...secondary][index].id; pressThenRun(sheetRef.current?.querySelector<HTMLElement>(`[aria-keyshortcuts="${index + 1}"]`) ?? null, () => onChoose(optionId)); }
@@ -60,11 +61,11 @@ export function ChoiceDialog({ game, pending, zones, onChoose, onAuto }: { game:
       {zoneChoice ? <div className="qd-choice__zones">{primary.map((option) => { const damage = zones?.find((entry) => entry.zone.toLowerCase() === option.id.toLowerCase()); return <button type="button" key={option.id} className={option.id === best ? "is-best" : ""} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))}>
         <b aria-hidden="true">{ZONE_LETTER[option.id] ?? option.label[0]}</b><span>{option.label}</span>{damage && <small>{damage.amount} damage if unblocked</small>}{option.id === best && <em>Best zone</em>}<kbd aria-hidden="true">{key(option)}</kbd>
       </button>; })}</div>
-        : <div className={`qd-choice__options${primary.some((option) => cardFor(option)) ? " has-cards" : ""}`}>{primary.map((option) => { const card = cardFor(option); const glyph = card ? null : optionGlyph(option.label, game.players[HUMAN] ?? null); if (glyph) return <button type="button" key={option.id} className={`is-glyph tone-${glyph.tone}`} data-tour="choice-option" data-tour-value={option.id} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))} aria-label={`${option.label}.${glyph.result ? ` ${glyph.result.replace(/ → /g, " to ").replace(/ · /g, ". ")}.` : ""}`}>
+        : <div className={`qd-choice__options${primary.some((option) => cardFor(option)) ? " has-cards" : ""}`}>{primary.map((option) => { const card = cardFor(option); const glyph = card || option.recommended ? null : optionGlyph(option.label, game.players[HUMAN] ?? null); if (glyph) return <button type="button" key={option.id} className={`is-glyph tone-${glyph.tone}`} data-tour="choice-option" data-tour-value={option.id} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))} aria-label={`${option.label}.${glyph.result ? ` ${glyph.result.replace(/ → /g, " to ").replace(/ · /g, ". ")}.` : ""}`}>
           <b className="qd-choice__glyph" aria-hidden="true">{glyph.glyph}</b>{glyph.result && <small className="qd-choice__result" aria-hidden="true">{glyph.result}</small>}<kbd aria-hidden="true">{key(option)}</kbd>
-        </button>; return <button type="button" key={option.id} className={card ? "is-card" : "is-text"} data-tour="choice-option" data-tour-value={option.id} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))}>
+        </button>; return <button type="button" key={option.id} className={`${card ? "is-card" : "is-text"}${option.recommended ? " is-recommended" : ""}`} data-tour="choice-option" data-tour-value={option.id} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))}>
           {card && <span className="qd-choice__art"><CardPicture card={card} /></span>}
-          <span className="qd-choice__text">{card && <span className="qd-choice__kind">{card.subtype || card.cardType}</span>}<b>{option.label}</b>{card?.rulesText && <small>{card.rulesText}</small>}</span>
+          <span className="qd-choice__text">{card && <span className="qd-choice__kind">{card.subtype || card.cardType}</span>}<b>{option.label}</b>{card?.rulesText && <small>{card.rulesText}</small>}{option.recommended && <small className="qd-choice__pick"><em>Coach's pick.</em> {option.why}</small>}</span>
           <kbd aria-hidden="true">{key(option)}</kbd>
         </button>; })}</div>}
       {(secondary.length > 0 || onAuto) && <footer className="qd-choice__secondary">{secondary.map((option) => <button type="button" key={option.id} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))}>{option.label}<kbd aria-hidden="true">{key(option)}</kbd></button>)}

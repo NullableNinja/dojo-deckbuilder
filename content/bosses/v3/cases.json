@@ -9,7 +9,7 @@
         "cinder-mini-boss",
         "warranty-void-final-boss"
       ],
-      "hpScale": 0.93
+      "hpScale": 1.03
     },
     {
       "id": "traffic-court",
@@ -18,7 +18,7 @@
         "buffer-mini-boss",
         "warranty-void-final-boss"
       ],
-      "hpScale": 0.75,
+      "hpScale": 1.06,
       "briefing": "Cones are blocking the fire lane, the floor is wet on purpose, and a warranty has gone missing in a very literal, very armed way. Night court is in session and the lights are off."
     },
     {
@@ -28,7 +28,7 @@
         "clipwell-mini-boss",
         "foldwell-final-boss"
       ],
-      "hpScale": 0.95,
+      "hpScale": 1.22,
       "briefing": "Form 11-B has been filed in triplicate, the Stamp Custodian has approved nothing all week, and the Supreme Director of Seating has promoted a folding chair over your head."
     },
     {
@@ -38,7 +38,7 @@
         "clipwell-mini-boss",
         "archive-final-boss"
       ],
-      "hpScale": 1.05
+      "hpScale": 1.13
     }
   ]
 }

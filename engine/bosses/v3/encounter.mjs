@@ -18,7 +18,7 @@ import { STANDING_VERBS, STEP_VERBS, VERBS } from "./verbs.mjs";
 
 export { turnScript };
 
-const ENCOUNTER_KEYS = new Set(["id", "profile", "stage", "hp", "coopHp", "composure", "arsenal", "phases", "stageHeal"]);
+const ENCOUNTER_KEYS = new Set(["id", "profile", "stage", "hp", "coopHp", "composure", "arsenal", "phases", "stageHeal", "stagePatch"]);
 const PHASE_KEYS = new Set(["id", "name", "trigger", "attackBonus", "defenseBonus", "start", "turns"]);
 const TRIGGER_KEYS = ["hpAtMost", "hpFractionAtMost", "partBroken", "deadlineFired", "round"];
 export const COOP_HP_RATIO = 1.4;
@@ -112,6 +112,18 @@ function windupTurnErrors(phase, label) {
 }
 
 /** Every reason a V3 encounter cannot run (empty when it can). `context`: { statusRules } for the status verb. */
+const PATCH_TEXT = ["prompt", "teamBreakLabel", "patchLabel", "teamBreakWhy", "patchWhy"];
+/** The coach's call's terms (engine/bosses/v3/break-call.mjs): whole HP amounts and the plain words it shows. */
+function stagePatchErrors(patch, where) {
+  if (!patch || typeof patch !== "object") return [`${where} must be an object`];
+  const errors = unknownKeys(patch, new Set(["hp", "othersHeal", "bodyWorth", ...PATCH_TEXT]), where);
+  if (!between(patch.hp, 1, 50)) errors.push(`${where}.hp must be a whole 1 to 50`);
+  if (!between(patch.othersHeal, 0, 50)) errors.push(`${where}.othersHeal must be a whole 0 to 50`);
+  if (!between(patch.bodyWorth, 0, 50)) errors.push(`${where}.bodyWorth must be a whole 0 to 50`);
+  for (const key of PATCH_TEXT) if (typeof patch[key] !== "string" || !patch[key]) errors.push(`${where}.${key} is required`);
+  return errors;
+}
+
 export function validateEncounterV3(encounter, context = {}) {
   if (!encounter || typeof encounter !== "object") return ["encounter: not an object"];
   const errors = unknownKeys(encounter, ENCOUNTER_KEYS, `encounter ${encounter.id ?? "?"}`);
@@ -120,6 +132,7 @@ export function validateEncounterV3(encounter, context = {}) {
   if (encounter.coopHp !== undefined && !between(encounter.coopHp, 10, 400)) errors.push(`encounter ${encounter.id}: coopHp must be 10 to 400`);
   if (!between(encounter.composure, 1, 5)) errors.push(`encounter ${encounter.id}: composure must be 1 to 5`);
   if (encounter.stageHeal !== undefined && !between(encounter.stageHeal, 1, 50)) errors.push(`encounter ${encounter.id}: stageHeal must be a whole 1 to 50`);
+  if (encounter.stagePatch !== undefined) errors.push(...stagePatchErrors(encounter.stagePatch, `encounter ${encounter.id}: stagePatch`));
   if (!Array.isArray(encounter.arsenal) || !encounter.arsenal.length || !encounter.arsenal.every((id) => typeof id === "string" && id)) errors.push(`encounter ${encounter.id}: arsenal must list catalog IDs`);
   if (!Array.isArray(encounter.phases) || !encounter.phases.length) return [...errors, "encounter: phases are required"];
   const named = { parts: new Set(), deadlines: new Set() };
