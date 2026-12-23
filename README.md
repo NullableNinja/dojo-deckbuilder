@@ -1,1 +1,1 @@
-What's new lane shots. home-compare: Home full page with the badge dot; home-diff: the only change vs main (the badge's corner). card-before/card-after: the Field Agent card open. card-after-diff: from round 1 (the row). sheet: the sheet open (both dots cleared).
+What's new lane shots. badge-dot: Home with --whats-new-unseen (the badge dot, both themes, six sizes, both saves). home-compare: Home and Cards full page after; 48 identical to main (the harness files What's new as opened). card-before/card-after/card-after-diff: the Field Agent card open. sheet: the sheet open.
