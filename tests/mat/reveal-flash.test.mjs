@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { firstLook, revealSince } from "../../app/mat/reveal-flash-state.ts";
+import { firstLook, revealLabel, revealSince } from "../../app/mat/reveal-flash-state.ts";
 import { fightLogLine } from "../../app/mat/fight-log.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -31,14 +31,22 @@ test("the announced line is the Fight Log's own line for the event", () => {
   assert.equal(fightLogLine(game, 0, { type: "no-such-event" }), null);
 });
 
-test("the flash is drawn in document.body, waits while a sheet holds the screen, and is never drawn with reduced motion", () => {
+test("the label names the cards in words: the asker, up to three cards, then how many more", () => {
+  assert.equal(revealLabel("Permit Office Rooftop Garden", ["Footwork Drill"]), "Revealed by Permit Office Rooftop Garden: Footwork Drill");
+  assert.equal(revealLabel("Snoop", ["A", "B", "C", "D", "E"]), "Revealed by Snoop: A, B, C +2");
+});
+
+test("the flash is drawn in document.body, waits while a sheet holds the screen, and stands still with reduced motion", () => {
   const flash = read("app/mat/reveal-flash.tsx");
   const css = read("app/mat/reveal-flash.css");
   assert.match(flash, /createPortal\(<aside/, "outside the mat's grid shell, which would give it a row");
   assert.match(flash, /role="status" aria-live="polite"/);
-  assert.match(flash, /shown && !hold && !still/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.reveal-flash \{ display: none; \} \}/);
-  assert.match(css, /:root\[data-motion="reduced"\] \.reveal-flash \{ display: none; \}/);
+  assert.match(flash, /shown && !hold && point !== undefined/, "drawn whatever the motion setting");
+  assert.match(css, /\.reveal-flash\.is-still \{ animation: none; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.reveal-flash \{ animation: none; \} \}/);
+  assert.match(css, /:root\[data-motion="reduced"\] \.reveal-flash \{ animation: none; \}/);
+  assert.doesNotMatch(css, /display: none/, "never hidden: a reduced-motion player still sees the reveal");
+  assert.match(css, /\.reveal-flash__label \{[^}]*-webkit-line-clamp: 2;/, "two lines at most");
   assert.match(css, /pointer-events: none/);
   assert.doesNotMatch(css, /#[0-9a-f]{3,6}\b|rgba?\(/i, "tokens only");
   assert.doesNotMatch(css, /font: \d+ (?:[0-9]|1[01])px/, "no text under 12px");

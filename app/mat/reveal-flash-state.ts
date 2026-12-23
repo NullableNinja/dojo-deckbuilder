@@ -1,5 +1,5 @@
-// Which reveal the mat flashes: the engine's newest `cards-revealed` event since the mat last looked (a card's printed
-// "reveal"). Framework-free, so Node tests read it; it reads the event log and decides nothing.
+// Which reveal the mat flashes, and what its label says: the engine's newest `cards-revealed` event since the mat last
+// looked (a card's printed "reveal"). Framework-free, so Node tests read it; it reads the event log and decides nothing.
 import type { EngineEvent } from "./engine-session.ts";
 
 /** A reveal the mat shows: whose it is, the cards (catalog IDs), the card that revealed them, and its place in the log. */
@@ -22,3 +22,12 @@ export function revealSince(events: readonly EngineEvent[], from: number): Revea
 /** Where the mat starts looking when it opens: a match resumed just after a reveal (the log's last event) shows it;
  *  any earlier reveal is history, in the Fight Log. */
 export const firstLook = (events: readonly EngineEvent[]) => (asReveal(events.at(-1) ?? { type: "" }, events.length - 1) ? events.length - 1 : events.length);
+
+/** More cards than this (a revealed hand) show the first few and a count. */
+export const MOST_FACES = 3;
+
+/** "Revealed by Permit Office Rooftop Garden: Footwork Drill, Cover Up +1": the asker, then the cards shown and how many more. */
+export function revealLabel(source: string, names: string[]): string {
+  const more = names.length - MOST_FACES;
+  return `Revealed by ${source}: ${names.slice(0, MOST_FACES).join(", ")}${more > 0 ? ` +${more}` : ""}`;
+}

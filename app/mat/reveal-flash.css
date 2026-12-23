@@ -1,11 +1,12 @@
 /* "Revealed by <card>" (app/mat/reveal-flash.tsx): the revealed cards face up for a moment beside the revealing fighter,
    your side or theirs. It lives in document.body, over the mat (the HUD included) and under the sheets and dialogs,
    never over the hand or its dock, and never taking a press. Paper, ink and brass
-   from the tokens, so both themes are designed; with reduced motion the flash is not drawn at all (the line is still
-   announced and in the Fight Log). Unlayered, like the mat's other overlays. */
+   from the tokens, so both themes are designed; with reduced motion it stands still for the same time (no fade, no
+   movement). The label names the cards in words, two lines at most. Unlayered, like the mat's other overlays. */
 .reveal-flash {
   position: fixed; top: clamp(120px, 26vh, 260px); z-index: 50; display: grid; justify-items: center; gap: 6px;
-  max-width: min(360px, 44vw); padding: 8px 10px 10px; pointer-events: none;
+  /* Wide enough that its words fit two lines even around a single card (it shrank to the card's width on a phone). */
+  min-width: min(300px, calc(100vw - 32px)); max-width: min(360px, 44vw); padding: 8px 10px 10px; pointer-events: none;
   border: 2px solid var(--pf-ink); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); color: var(--pf-ink);
   box-shadow: 4px 5px 0 var(--pf-brass-text), var(--pf-shadow-lifted);
   animation: reveal-flash 2.6s cubic-bezier(.2, .9, .3, 1.1) both;
@@ -16,7 +17,10 @@
 .reveal-flash.is-anchored {
   top: min(var(--reveal-y), calc(100dvh - 168px)); right: auto; left: clamp(min(206px, 50vw), var(--reveal-x), calc(100vw - min(206px, 50vw))); translate: -50% 0;
 }
-.reveal-flash__label { color: var(--pf-brass-text); font: 900 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+.reveal-flash__label {
+  display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  color: var(--pf-brass-text); font: 900 12px/1.25 var(--pf-mono); letter-spacing: .04em; text-align: center; text-transform: uppercase;
+}
 .reveal-flash__cards { display: flex; align-items: center; gap: 6px; }
 .reveal-flash__card { display: block; width: clamp(72px, 9vw, 112px); }
 .reveal-flash__more { font: 400 20px/1 var(--pf-display); }
@@ -27,5 +31,7 @@
 }
 @media (max-width: 760px) { .reveal-flash { max-width: calc(100vw - 32px); } }
 @media (max-height: 500px) and (pointer: coarse) { .reveal-flash__card { width: 64px; } }
-@media (prefers-reduced-motion: reduce) { .reveal-flash { display: none; } }
-:root[data-motion="reduced"] .reveal-flash { display: none; }
+/* Reduced motion: the same flash, standing still. */
+.reveal-flash.is-still { animation: none; }
+@media (prefers-reduced-motion: reduce) { .reveal-flash { animation: none; } }
+:root[data-motion="reduced"] .reveal-flash { animation: none; }
