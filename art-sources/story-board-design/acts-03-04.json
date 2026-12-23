@@ -80,33 +80,6 @@
       "Custodian's mop"
     ]
   },
-  "ch-015-2": {
-    "setting": "warehouse",
-    "layout": "east",
-    "landmarks": [
-      "Named hanging belts",
-      "Salvage receipt rack",
-      "Salvage cabinet door"
-    ]
-  },
-  "ch-015-3": {
-    "setting": "warehouse",
-    "layout": "south",
-    "landmarks": [
-      "Loading ramp",
-      "Cushioned cracked mug",
-      "Folded gift note"
-    ]
-  },
-  "ch-015-4": {
-    "setting": "warehouse",
-    "layout": "center",
-    "landmarks": [
-      "Labeled return shelf",
-      "Recycling cage",
-      "Surplus spoon"
-    ]
-  },
   "ch-034-1": {
     "setting": "warehouse",
     "layout": "north",
@@ -114,33 +87,6 @@
       "Salvage trolley",
       "Belt display towel",
       "Loading dock dumpster"
-    ]
-  },
-  "ch-034-2": {
-    "setting": "office",
-    "layout": "east",
-    "landmarks": [
-      "Rank revocation ledger",
-      "Auction receipt stack",
-      "Records office door"
-    ]
-  },
-  "ch-034-3": {
-    "setting": "hearing",
-    "layout": "center",
-    "landmarks": [
-      "Trestle return tables",
-      "Folded rank belts",
-      "Clean delivery bag"
-    ]
-  },
-  "ch-034-4": {
-    "setting": "office",
-    "layout": "west",
-    "landmarks": [
-      "Night desk",
-      "Old academy belt",
-      "Renewal envelope"
     ]
   },
   "ch-032-1": {

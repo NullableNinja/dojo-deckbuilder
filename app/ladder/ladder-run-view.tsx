@@ -9,9 +9,10 @@ import { saveKey } from "../platform/save-manifest.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { useAutoBattle } from "./ladder-auto-battle";
 import { useChainAfter } from "./ladder-chain-after";
+import { commendationFiling } from "./ladder-commendation";
 import { fightBoutByHand, ladderBoutPaused, resumeLadderBout } from "./ladder-launch";
 import { liveLine, OrdersLog, StopCard } from "./ladder-orders-ui";
-import { directLadderChoice, cardName, chooseLane, currentStop, floorsCleared, forkFor, isFight, pettyCash, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
+import { directLadderChoice, cardName, chooseLane, currentStop, forkFor, isFight, pettyCash, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
 import { CashChip, RouteCards } from "./ladder-stops-ui";
 import { RunKitPanel } from "./run-kit-panel";
 import { BY_ID, portrait, TABLE } from "./ladder-fighters";
@@ -136,14 +137,7 @@ function useCommendation(run: FieldRun, best: FieldBest, save: (next: FieldRun |
   useEffect(() => {
     if (run.status === "active" || run.commended || commendedRun.current === run.id) return;
     commendedRun.current = run.id;
-    const passed = run.status === "won";
-    const firstPassWithFighter = passed && best.byFighter[run.fighterId]?.passed === 1;
-    const share = (count: (bout: FieldRun["bouts"][number]) => boolean) => (run.bouts.length ? run.bouts.filter(count).length / run.bouts.length : 0);
-    const [foughtShare, watchedShare] = [share((bout) => !bout.auto), share((bout) => Boolean(bout.auto && bout.watched))];
-    // The watched bouts' share of their reels' 1x length, on average: the commendation counts their part by it.
-    const watched = run.bouts.filter((bout) => bout.auto && bout.watched);
-    const watchedPace = watched.length ? watched.reduce((sum, bout) => sum + (bout.pace ?? 1), 0) / watched.length : 1;
-    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun({ runId: run.id, floorsCleared: floorsCleared(run), passed, firstPassWithFighter, foughtShare, watchedShare, watchedPace, timesheetSource: run.orders ? "auto-continue" : "ladder-auto" }) : null);
+    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun(commendationFiling(run, best)) : null);
     save({ ...run, commended: true });
   }, [run.id, run.status]); // eslint-disable-line react-hooks/exhaustive-deps
   return [commendation, setCommendation] as const;

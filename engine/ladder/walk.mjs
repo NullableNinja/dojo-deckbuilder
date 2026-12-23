@@ -18,12 +18,16 @@ export const HALF_FLOORS = config.halfFloors;
 const STOP_KINDS = config.stopKinds;
 /** Stops fought as a bout (a grudge match too). */
 export const isFight = (kind) => kind === "bout" || kind === "elite" || kind === "boss" || kind === "rival";
-/** Stops that deal three offers (and can be rerolled). */
-export const dealsOffers = (kind) => kind === "boon" || kind === "supply" || kind === "vending";
 /** The resolver a stop kind uses (content/field-test.json stopKinds): fight, offers, route, choice, incident or keep-one (the corridor). */
-export const resolverOf = (kind) => STOP_KINDS[kind ?? ""]?.resolver ?? (isFight(kind) ? "fight" : dealsOffers(kind) ? "offers" : "pass");
+export const resolverOf = (kind) => STOP_KINDS[kind ?? ""]?.resolver ?? (isFight(kind) ? "fight" : "pass");
 /** Whether a stop spends Per Diem (the merchant). */
 export const spendsCash = (kind) => STOP_KINDS[kind ?? ""]?.currency === "cash";
+/** Stops that deal three free offers (and can be rerolled): an "offers" stop that spends no Per Diem. */
+export const dealsOffers = (kind) => resolverOf(kind) === "offers" && !spendsCash(kind);
+/** A fight that is off the clock (stopKinds offTheClock): it never pays Merit and is never charged to the Timesheet. */
+export const offTheClockStop = (kind) => Boolean(STOP_KINDS[kind ?? ""]?.offTheClock);
+/** The view a stop's auto-battle always plays in, when its stop kind names one ("reel"), else null (the Watch switch decides). */
+export const stopDefaultView = (kind) => STOP_KINDS[kind ?? ""]?.defaultView ?? null;
 export const BOONS = config.boons;
 export const FLOORS = config.floors;
 // ---------- The walk ----------
