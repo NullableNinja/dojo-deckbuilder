@@ -7,6 +7,7 @@ import { DESK_ID, routeClick } from "./shell-bar";
 import { ShellIcon } from "./shell-icons";
 import { backLabel, backRoute, barTabs, GAME_NAME, isTabRoot, pageLabel, pageShortLabel, routeSection, type PlacePage } from "./site-navigation";
 import { formatTitle } from "../play/play-formats";
+import { useShellOverlay } from "./shell-busy-hooks";
 
 
 type Props = {
@@ -26,10 +27,20 @@ type Props = {
  * by the format being set up (#play/tag-team reads "Tag Team", not the page's "Quick Duel"). */
 export const screenTitle = (route: SiteRoute) => (route.page === "playtest" && route.format ? formatTitle(route.format) : pageLabel(route.page));
 
-export function ShellTop({ route, match, deskOpen, brand, badge, onNavigate, onDesk, onSearch, sealed = () => false }: Props) {
-  if (match) return <header className="shell-top shell-top--match">
+/**
+ * In a live match the top folds to one pull tab. While a dialog or sheet is up over the mat (the Fight log, a decision,
+ * the Acquisition Desk), the tab steps aside and leaves the tab order (inert): nothing of the shell sits over the mat's
+ * own dialogs or their close buttons. The Desk it opens keeps it, lit.
+ */
+function MatchTop({ deskOpen, onDesk }: Pick<Props, "deskOpen" | "onDesk">) {
+  const underDialog = useShellOverlay() && !deskOpen;
+  return <header className={`shell-top shell-top--match${underDialog ? " is-under-dialog" : ""}`} inert={underDialog}>
     <button type="button" className="shell-match-tab" onClick={onDesk} aria-haspopup="dialog" aria-expanded={deskOpen} aria-controls={DESK_ID}><ShellIcon name="desk" size={16} /><b>Desk</b></button>
   </header>;
+}
+
+export function ShellTop({ route, match, deskOpen, brand, badge, onNavigate, onDesk, onSearch, sealed = () => false }: Props) {
+  if (match) return <MatchTop deskOpen={deskOpen} onDesk={onDesk} />;
   const section = routeSection(barTabs(sealed), route);
   const root = isTabRoot(route);
   const back = backRoute(route);
