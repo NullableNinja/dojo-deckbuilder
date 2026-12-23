@@ -23,14 +23,19 @@ const DOCKS = ".pf-pinned-cta, .friend-start-dock, .play-phone-launch, .forge-go
  *  one before it without scrolling, return its name); or "measure" the marked control once Tab has focused it. */
 function inPage([selector, step, at]) {
   const dock = [...document.querySelectorAll(selector)].find((element) => getComputedStyle(element).position === "sticky" && element.getBoundingClientRect().height > 0);
-  const controls = !dock ? [] : [...document.querySelectorAll("main :is(input, select, textarea, button, a[href], [tabindex='0'])")]
-    .filter((control) => !dock.contains(control) && control.compareDocumentPosition(dock) & Node.DOCUMENT_POSITION_FOLLOWING && control.getBoundingClientRect().height > 0 && !control.disabled);
+  // The page's own controls: everything in the view stage, as a page such as Boss Blitz draws its panels there without a
+  // <main> of its own.
+  const tabbable = (control) => control.getBoundingClientRect().height > 0 && !control.disabled && control.tabIndex >= 0;
+  const controls = !dock ? [] : [...document.querySelectorAll(".view-stage :is(input, select, textarea, button, a[href], [tabindex='0'])")]
+    .filter((control) => !dock.contains(control) && control.compareDocumentPosition(dock) & Node.DOCUMENT_POSITION_FOLLOWING && tabbable(control));
   if (step === "count") return controls.length;
   if (step === "prepare") {
     window.scrollTo(0, 0);
     const target = controls[at];
     target.setAttribute("data-dock-target", "");
-    (controls[at - 1] ?? document.querySelector(".shell-top"))?.focus({ preventScroll: true });
+    // The control Tab leaves from: the one before it on the page, or for the first, the last shell control before it.
+    const everything = [...document.querySelectorAll("input, select, textarea, button, a[href], [tabindex='0']")].filter(tabbable);
+    (controls[at - 1] ?? everything[everything.indexOf(target) - 1])?.focus({ preventScroll: true });
     return (target.getAttribute("aria-label") || target.textContent || target.value || target.tagName).trim().slice(0, 30);
   }
   const target = document.querySelector("[data-dock-target]");
