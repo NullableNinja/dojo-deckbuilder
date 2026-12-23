@@ -3,9 +3,10 @@
    lifted shadow, from the theme tokens, so it reads alike in light and dark. Motion is welcome: it drops in over
    120 ms. Reduced motion: it simply appears. */
 @layer components {
-  /* The :hover twin: a touch screen keeps a tapped button hovered, and the sticky-hover rule (.bout-fight:hover:not(:active),
-     app/ui/globals.css) would otherwise put the lifted shadow back on the pressed button. */
-  [data-launching]:is(.bout-fight, .button), [data-launching]:is(.bout-fight, .button):hover { position: relative; translate: 2px 3px; box-shadow: none; transition: none; }
+  [data-launching]:is(.bout-fight, .button) { position: relative; translate: 2px 3px; box-shadow: none; transition: none; }
+  /* A touch screen keeps a tapped button hovered, and globals.css puts the lifted shadow back on it there
+     (.bout-fight:hover:not(:active), in this same query): the pressed pose wins inside it too. */
+  @media (hover: none), (pointer: coarse) { [data-launching]:is(.bout-fight, .button):hover { translate: 2px 3px; box-shadow: none; } }
   .launch-note {
     position: absolute; inset-inline: 0; inset-block-end: calc(100% + 10px); margin-inline: auto; inline-size: max-content; max-inline-size: 90vw;
     border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small) 1px var(--pf-radius-small) 2px; padding: 8px 12px;
