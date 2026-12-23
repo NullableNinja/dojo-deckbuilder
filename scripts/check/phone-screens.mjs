@@ -326,6 +326,7 @@ export async function checkPhoneScreens(browser, base, failures) {
   checked += await checkStoryBoard(browser, base, failures);
   checked += await checkStoryPicker(browser, base, failures);
   checked += await checkScrollKept(browser, base, failures);
+  checked += await checkSearchReturn(browser, base, failures);
   return checked + await checkTurnBeforeLoad(browser, base, save, failures);
 }
 
@@ -363,6 +364,56 @@ async function checkScrollKept(browser, base, failures) {
   }
   await context.close();
   return SCROLL_KEPT.length;
+}
+
+/**
+ * Back to #search from a result (app/shell/search-return.ts, the UX desk's #565 review): the results come back scrolled
+ * where they were and focus returns to the opened result, on screen, never to the search box scrolled out of view. A
+ * fresh visit focuses the box, which is on screen, and with the keyboard up the box and the first result stay whole.
+ * Returns how many it checked.
+ */
+async function checkSearchReturn(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+  const page = await context.newPage();
+  const where = "390x844 #search/merit";
+  const focusSeen = () => page.evaluate(() => {
+    const active = document.activeElement, body = document.querySelector(".pf-screen-body"), box = active?.getBoundingClientRect(), room = body?.getBoundingClientRect();
+    return { result: active?.dataset?.result ?? null, input: active?.id === "dojo-search-page-input", scroll: Math.round(body?.scrollTop ?? -1), shown: Boolean(box && room && box.top >= room.top - 1 && box.bottom <= room.bottom + 1) };
+  });
+  await page.goto(base + "#search/merit");
+  await page.waitForSelector(".pf-screen-body .search-result-card");
+  await page.waitForTimeout(700);
+  const fresh = await focusSeen();
+  if (!fresh.input || !fresh.shown) failures.push(`${where}: a fresh visit does not focus the search box on screen (${JSON.stringify(fresh)})`);
+  // The keyboard up (the window 300px shorter, as Chrome on Android resizes it): the box and the first result stay whole
+  // above the thumb bar.
+  await page.setViewportSize({ width: 390, height: 544 });
+  await page.waitForTimeout(700);
+  const typing = await page.evaluate(() => {
+    const bar = document.querySelector(".shell-bar")?.getBoundingClientRect().top ?? innerHeight, whole = (selector) => { const box = document.querySelector(selector)?.getBoundingClientRect(); return Boolean(box && box.top >= 0 && box.bottom <= bar + 1); };
+    return { box: whole(".search-page-input input"), first: whole(".search-result-card") };
+  });
+  if (!typing.box || !typing.first) failures.push(`390x844 with the keyboard up #search/merit: ${typing.box ? "" : "the search box "}${typing.first ? "" : "the first result "}is not whole above the thumb bar`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(700);
+  const opened = await page.evaluate(() => {
+    const body = document.querySelector(".pf-screen-body");
+    body.scrollTop = 250;
+    const room = body.getBoundingClientRect();
+    return [...body.querySelectorAll(".search-result-card")].find((card) => card.getBoundingClientRect().top >= room.top)?.dataset.result ?? null;
+  });
+  await page.waitForTimeout(400); // the screen saves its scroll once the body has been still for 150ms
+  if (!opened) { failures.push(`${where}: no result in view at 250px`); await context.close(); return 1; }
+  await page.locator(`.search-result-card[data-result="${opened.replace(/"/g, '\\"')}"]`).tap();
+  await page.waitForTimeout(900);
+  await page.goBack();
+  await page.waitForTimeout(1000);
+  const back = await focusSeen();
+  if (back.scroll !== 250) failures.push(`${where}: Back from a result restored the results to ${back.scroll}px, not 250px`);
+  if (back.result !== opened || !back.shown) failures.push(`${where}: Back from "${opened}" left focus ${back.input ? "on the search box" : `on ${back.result ?? "something else"}`}${back.shown ? "" : ", out of view"}`);
+  await context.close();
+  return 1;
 }
 
 /** A screen's room above the thumb bar, by page and theme across the sizes: a spread of more than 2px is a screen that did not stretch. */
