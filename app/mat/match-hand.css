@@ -238,7 +238,7 @@
 .qd-action-pill-extras button.is-scene { border-style: double; border-width: 4px; }
 
 /* ---------- Wide screens: handle and utilities | fan | pill along the bottom of the mat ---------- */
-@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+@media (min-width: 1201px), (min-width: 1101px) and (not (pointer: coarse)), (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
   /* The arena takes the height the old hand panel and footer bar used; only the tucked lane is
      reserved (the shared formula subtracts a 66px footer allowance, handed back here). */
   .playtest-shell.playtest-shell--live.playtest-shell--engine.mat-v3 { --hand-h: calc(var(--qd-lane-h) - 30px); }
@@ -286,7 +286,7 @@
   }
   .site-frame[data-shows-engine-mat] .paper-toast-stack { bottom: calc(var(--qd-lane-h, 110px) + 40px); }
 }
-@media (min-width: 1101px) and (max-height: 820px), (min-width: 1024px) and (orientation: landscape) and (max-height: 820px) {
+@media (min-width: 1201px) and (max-height: 820px), (min-width: 1101px) and (not (pointer: coarse)) and (max-height: 820px), (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) and (max-height: 820px) {
   .playtest-shell--engine { --qd-card-w: clamp(96px, 8vw, 118px); --qd-peek: calc(var(--qd-card-h) * .34); }
 }
 
@@ -507,7 +507,7 @@
    outer cards' pops stay on the table. */
 .qd-hand-pop { position: absolute; bottom: 24px; left: 50%; z-index: 8; display: none; width: 300px; translate: calc(-50% - var(--fan-offset) / var(--fan-total) * 100%) 0; pointer-events: none; filter: drop-shadow(6px 8px 0 var(--pf-shadow-ink-color)); }
 /* Only where the table fan has room above it (wide screens); a tablet's hand strip clips, and Inspect reads the card. */
-@media (min-width: 1100px) {
+@media (min-width: 1201px), (min-width: 1100px) and (not (pointer: coarse)) {
   .qd-hand-slot.is-digital:is(.is-selected, :has(.qd-hand-card-face:focus-visible)) .qd-hand-pop { display: block; }
 }
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
