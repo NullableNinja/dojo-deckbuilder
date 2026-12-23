@@ -25,3 +25,6 @@ export async function matAtRest(page) {
   const boxes = () => page.evaluate(() => [...document.querySelectorAll(".phone-mat .pm-fan .pm-slot, .phone-mat .pm-stand")].map((element) => { const box = element.getBoundingClientRect(); return `${box.x.toFixed(1)},${box.y.toFixed(1)},${box.width.toFixed(1)}`; }).join("|"));
   return until(page, async () => { const before = await boxes(); await page.waitForTimeout(60); return before === await boxes(); }, MAT_REST_MS);
 }
+
+/** How long a phone screen may take to draw on a busy CPU (app/ui/pf-screen.tsx). */
+export const SCREEN_DRAWN_MS = 10_000;
