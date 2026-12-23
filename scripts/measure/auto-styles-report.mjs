@@ -16,7 +16,7 @@ const TABLE = { tempo: true, locations: true, balancedMarket: true, printing: "c
 /** A fixed list of fighter pairs, the same for every style. */
 function fighterPairs() {
   const ids = clashData().cards.filter((card) => card.cardType === "Character").map((card) => card.catalogId);
-  return Array.from({ length: 6 }, (_, index) => [ids[(index * 3) % ids.length], ids[(index * 3 + 7) % ids.length]]);
+  return Array.from({ length: 16 }, (_, index) => [ids[(index * 3) % ids.length], ids[(index * 3 + 7) % ids.length]]);
 }
 
 /**
