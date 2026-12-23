@@ -4,6 +4,7 @@
 // left while there is some, and once it is used up, that Auto is still earning Merit. Framework-free, so tests read it.
 import { calendarDay, filedDate } from "./filed-day.ts";
 import { careerStore, economy, type CareerState } from "./career.ts";
+import { boundedByContent } from "../../engine/economy/full-pay.mjs";
 
 export type FullPayStatus = { allowance: number; used: number; left: number; spent: boolean; ticketsLeft: number; ticketsSpent: boolean };
 type FullPayReader = { fullPay?: (state: CareerState, day: string | null) => FullPayStatus };
@@ -24,4 +25,16 @@ export function fullPayWords(status: FullPayStatus | null) {
   if (status.spent) return "Bonus pay used up for today — still earning Merit.";
   const merit = `${status.left.toLocaleString("en-US")} Merit`;
   return status.ticketsSpent ? `Full pay today: ${merit} left` : `Full pay today: ${merit} · ${status.ticketsLeft} ${status.ticketsLeft === 1 ? "ticket" : "tickets"} left`;
+}
+
+/**
+ * The share of hand pay Auto on a match of this event kind earns now, for the mat's running estimate: in full in the
+ * modes bounded by their content and while today's full pay lasts, as the payroll routes it (engine/economy/full-pay.mjs
+ * payRouted); past it, the base rules' Auto share (Codex on #544). `today`: the career's allowance (fullPayToday).
+ */
+export function autoMeritShareNow(event: string | null | undefined, today: FullPayStatus | null = fullPayToday()) {
+  const fullPay = (economy.packs.earnRules as unknown as { fullPay?: { boundedEvents: string[] } }).fullPay;
+  if (!fullPay) return economy.autoMeritShare(event);
+  if (boundedByContent(fullPay, event)) return 1;
+  return today && !today.spent ? 1 : economy.autoMeritShare(event);
 }

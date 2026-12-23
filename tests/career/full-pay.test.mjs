@@ -132,3 +132,15 @@ test("Auto's tickets in the Ladder, Quick Duel and Boss Blitz draw a daily allow
   assert.equal(economy.applyMatchResult(spentTickets, bout({ event: "daily", control: { turns: 10, autoTurns: 10 } })).payroll.tickets, byHand.tickets);
   assert.equal(economy.fullPay(state, "2027-03-03").ticketsLeft, earn.fullPay.dayTickets, "a new day opens it again");
 });
+
+test("the mat's running estimate follows the payroll's routing: full in bounded modes and on full pay, the base share past it (Codex on #544)", async () => {
+  const { autoMeritShareNow } = await import("../../app/career/full-pay-meter.ts");
+  const open = economy.fullPay(fresh(), DAY);
+  const spent = economy.fullPay(spendFullPay(fresh(), DAY), DAY);
+  assert.equal(autoMeritShareNow(undefined, open), 1, "Quick Duel on full pay");
+  assert.equal(autoMeritShareNow(undefined, spent), earn.autoPlay.allAutoMeritShare, "past it, the everyday rate, as the payroll pays");
+  assert.equal(autoMeritShareNow("field-test", spent), earn.autoPlay.allAutoMeritShare);
+  assert.equal(autoMeritShareNow("daily", spent), 1, "a bounded mode always pays Auto in full");
+  const paid = economy.applyMatchResult(spendFullPay(fresh(), DAY), bout({ control: ALL_AUTO })).payroll;
+  assert.equal(paid.lines.find((line) => line.id === "auto-share").rate, autoMeritShareNow(undefined, spent), "the estimate matches the payroll");
+});

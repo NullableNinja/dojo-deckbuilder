@@ -199,8 +199,6 @@ function routeAutoPay(e, full, noTickets) {
   e.applyMatchResult = (state, receipt) => payRouted(contexts, "applyMatchResult", state, receipt, { autoShare: receiptAutoShare(e, receipt), event: receipt.event, day: receipt.day ?? null });
   e.applyFieldTestRun = (state, run) => payRouted(contexts, "applyFieldTestRun", state, run, { autoShare: 1 - Math.min(1, Math.max(0, Number(run.foughtShare ?? 1) || 0)), event: "field-test", day: run.day ?? null });
   e.applySparringSheet = full.applySparringSheet;
-  // What the mat's running estimate and Story's words read: Auto on full pay pays as by hand.
-  e.autoMeritShare = full.autoMeritShare;
   e.applyJobBoard = full.applyJobBoard;
   e.fullPay = (state, day) => fullPayStatus(e.earn.fullPay, e.timesheetRules, state, day, e.stubRate);
 }

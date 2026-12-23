@@ -32,7 +32,8 @@ import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
 import { meritSplitWords } from "../result/merit-split.ts";
 import { banterMode, useMatchCue } from "./banter-runtime";
-import { careerStore, economy } from "../career/career";
+import { careerStore } from "../career/career";
+import { autoMeritShareNow } from "../career/full-pay-meter";
 import { useWornTitle } from "./worn-title";
 import { matchIdFor } from "../career/career";
 import { commentaryFor, type CommentaryLine } from "./commentary";
@@ -574,7 +575,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     auto,
     autoPays: !resultless && !eventOffClock(session.setup.event?.kind) && !eventIsPractice(session.setup.event?.kind),
     autoCheckpoint: game.pendingChoice ? choiceTitle(game.pendingChoice) : game.phase,
-    autoMerit: auto.style ? meritSplitWords(session.turnSplit(HUMAN), economy.autoMeritShare(session.setup.event?.kind)) : null,
+    autoMerit: auto.style ? meritSplitWords(session.turnSplit(HUMAN), autoMeritShareNow(session.setup.event?.kind)) : null,
     slots: { ...slotProps, layout: "phone" },
   };
   const pill = !over && <nav className={`qd-action-pill pill-${phase}`} aria-label="Next legal action">
