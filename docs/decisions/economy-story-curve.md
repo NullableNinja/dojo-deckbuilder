@@ -1,31 +1,39 @@
 # Design note: Story Mode against the level curve (December 2026)
 
-For the lead's decision before Act III opens. Lead's goal (Dec 22): a full first Story play-through, by hand, should land
-at about **70% of the top Clearance Level**. Today it would land at 205–271% once every act ships.
+Lead's goal (Dec 22): a full first Story play-through, by hand, should land at about **70% of the top Clearance Level**.
+Decided Dec 23 (below): an act budget, with every act at today's pay. The full planned docket lands at 43.1% of the curve
+(about 57% for a typical run), inside a 40-50% band that a test holds.
 
-## Where it stands
+## Decision (lead, Dec 23)
 
-`scripts/measure/story-credit-measure.mjs` lists every chapter's fight slots from its structure and prices each through
-the payroll as a Story bout won by hand, counted toward the level. **One play-through** is each docket fight and the
-boss won once: the least a first run plays. A real first run also meets some Carbon challenges and event fights; one
-seeded autopilot run of every chapter (the script's earlier sampling version, in git history) met 561 bouts and counted
-113,046 (271%). The top Clearance Level is 41,750 Merit
-counted.
+| # | Decision | Where |
+|---|---|---|
+| SC-1 | **Story pays by an act budget, as data.** Each act has a `budget` (the most its docket first play may count toward the top level, as a share of it), `plannedChapters` (its chapters once every arc is converted: one chapter per arc) and a `payScale` on every Story bout's Merit in the act. The payroll reads the scale through the bout's act (the engine's bout carries its arc's `act`, the event and the receipt pass it on); there is no act-ID branch. | `content/packs.json` `earnRules.storyActs`; `engine/economy/story-replay.mjs` `storyActScale`; `engine/economy/payroll.mjs`; `engine/story/bouts.mjs`; `app/story/story-chapter.ts`; `app/career/career-match.ts` |
+| SC-2 | **The planned docket is projected, not read from the Classic chapters.** Live arcs are the converted ones and are measured as they are; each act's chapters still to convert (`plannedChapters` less its live chapters) are priced at the live chapters' mean first play (873 a chapter today) times the act's scale. The Classic chapters still in unconverted arcs (four per arc, at harder difficulties) are archived on conversion and never priced. | `scripts/measure/story-credit-measure.mjs` `plannedStoryDocket` |
+| SC-3 | **Every act stays at scale 1.** Pay is never cut retroactively: Acts I-IV keep today's rate, and at that rate Acts V-VI already fit (raising them to reach a higher target was rejected). Budgets are today's projection rounded up to the next half point. | `earnRules.storyActs.acts` |
+| SC-4 | **The guard.** The full planned docket stays at 40-50% of the curve (about 53-66% for a typical run with Carbons and event fights, near the 70% goal); no act counts more than its budget plus 10% (of the budget); Acts I-IV keep scale 1 and 873 first play per live chapter; each act's `plannedChapters` equals its arcs. Changing an act's chapters, a difficulty or a scale shows up here first. The live docket also stays at or under 70% (tests/career/owner-path-audit.test.mjs). | `tests/career/story-act-budget.test.mjs` |
 
-| Act | Chapters | One play-through (docket) | Share of the curve |
-|---|---|---|---|
-| I | 5 | 2,295 | 5.5% |
-| II | 27 | 12,393 | 29.7% |
-| III | 32 | 17,696 | 42.4% |
-| IV | 24 | 14,400 | 34.5% |
-| V | 32 | 22,208 | 53.2% |
-| VI | 24 | 16,656 | 39.9% |
-| **All** | 144 | 85,648 | **205.1%** |
+| Act | Live chapters | Planned chapters | Scale | Docket first play | Share of the curve | Budget |
+|---|---|---|---|---|---|---|
+| I | 5 | 5 | 1 | 4,365 | 5.1% | 5.5% |
+| II | 9 | 9 | 1 | 7,857 | 9.2% | 9.5% |
+| III | 8 | 8 | 1 | 6,984 | 8.2% | 8.5% |
+| IV | 2 | 6 | 1 | 5,238 | 6.2% | 6.5% |
+| V | 0 | 8 | 1 | 6,984 | 8.2% | 8.5% |
+| VI | 0 | 6 | 1 | 5,238 | 6.2% | 6.5% |
+| **All** | 24 | 42 | | 36,666 | **43.1%** | 44.5% |
 
-So a first play-through counts 2.05x (docket only) to about 2.7x (a typical run) the whole curve. To land at about 70%
-by hand, Story's per-bout level credit has to fall to about **0.26–0.34x** of today's. Live today (the arcs players can
-play) is 9.9% for the docket (8.8% at #420; Act II's new cases added a chapter), so nothing has to change until more
-acts open.
+Level 30 is at 85,000 (curve revision 5). `node --experimental-strip-types scripts/measure/story-credit-measure.mjs`
+prints this table. Act IV's two live cases (#650) price at 873 each, the projected rate, so its row reads the same before and after they went live.
+
+**What the earlier figures got wrong.** This note first measured "144 chapters, 205%" (and later `--all` read 102
+chapters, 141.6%) by pricing every Classic chapter still in the unconverted arcs. Converted acts keep one chapter per
+arc, so the plan is 42 chapters. At the time a 55% target would have meant raising Acts V-VI 1.83x, not capping them.
+
+## History (Dec 22)
+
+The first version of this note priced the Classic chapters as if they would all ship, on the revision 4 curve, and
+weighed the options below against that. Its figures are in git history; the table above replaces them.
 
 ## Constraint (lead, Dec 22)
 
@@ -34,29 +42,19 @@ Act III is close (between act budgets and stretching the curve); no change now.
 
 ## Options
 
-**A. Story pays by an act budget (recommended).** Each act gets a share of the curve as data, and its bouts are paid at
+**A. Story pays by an act budget (recommended; adopted Dec 23 with every act at scale 1, above).** Each act gets a share of the curve as data, and its bouts are paid at
 `budget ÷ that act's docket play-through` (a multiplier on Story's Merit lines, by act, in `content/packs.json`).
-Budgets are set on the docket, with headroom for the Carbon and event fights a real run adds (about 1.3x): Act I keeps
-today's pay (5.5%), and each of Acts II–VI gets 10% of the docket, so about 55.5% docket and about 72% for a typical
-first run.
-
-| Act | Docket budget | Multiplier |
-|---|---|---|
-| I | 5.5% (today) | 1.00 |
-| II | 10% (4,175) | 0.34 |
-| III | 10% | 0.24 |
-| IV | 10% | 0.29 |
-| V | 10% | 0.19 |
-| VI | 10% | 0.25 |
+Budgets are set on the docket, with headroom for the Carbon and event fights a real run adds (about 1.3x). On the real
+42-chapter plan every act already fits at a multiplier of 1 (SC-3).
 
 - **For:** it is exact for the docket by construction, and a new act cannot break the curve: its budget is set, so its pay follows from it. Story still pays every way in full, and watching keeps its rules.
-- **Against:** a late Story bout pays a fifth to a third of a Quick Duel win, which the owner may read as "Story pays badly". The tickets and bonuses lines would need the same scale or Story becomes a Ticket farm.
+- **Against:** a multiplier under 1 would make a late Story bout pay less than an early one, which the owner may read as "Story pays badly". The tickets and bonuses lines would then need the same scale or Story becomes a Ticket farm. Moot while every act is at 1.
 
-**B. Merit stays, level credit scales.** A Story clearance weight of about 0.26–0.34 (data, by event kind). Merit is unchanged, so "203 Merit · about 60 toward your level".
+**B. Merit stays, level credit scales.** A Story clearance weight below 1 (data, by event kind). Merit is unchanged, so "203 Merit · about 60 toward your level".
 - **For:** it is the smallest change.
 - **Against:** it reads exactly like the per-bout penalty the owner complained about on Dec 22. Not recommended.
 
-**C. Stretch the curve.** Raise the level totals about 3–3.9x so a first play-through is 70%, and raise every other mode's pay the same.
+**C. Stretch the curve.** Raise the level totals so a first play-through is 70%, and raise every other mode's pay the same. Not needed on the real plan (43.1%).
 - **For:** Story bouts keep their numbers.
 - **Against:** it is a rescale of the whole economy, curve revision 5 with its migration, re-pinned measures and a check of every reward table, for one mode's content. Not recommended unless the curve is being redone anyway.
 
@@ -64,7 +62,7 @@ first run.
 - **For:** early Story feels generous.
 - **Against:** a player who reaches Act V at Level 25 finds Story counting almost nothing, the "stops leveling a story player" effect the lead rejected for a share cap.
 
-## Recommendation
+## Recommendation (Dec 22, superseded by the decision above)
 
 Option A, with the act budgets as data and a guard test: the measure's docket play-through stays within 50–60% of the curve
 (about 65–78% for a typical run), and no act above its budget plus 10%. Decide the budgets before Act III goes live. Until then nothing changes: live Story

@@ -18,10 +18,12 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (path) => readFileSync(join(root, path), "utf8");
 const ci = read(".github/workflows/ci.yml");
 const plain = (changed) => ({ event: "pull_request", headRef: "speed/some-fix", changed });
-const plays = async (job, event) => (await dryRunPaths(ci, job, event)).plays;
+const plays = async (check, event) => (await dryRunPaths(ci, DECIDES[check] ?? check, event)).plays;
 /** The filter a job's decision step applies on a plain pull request, as a RegExp (grep -E and JS agree on its forms). */
+/** The job that decides each check's paths: the Story floor decides in each of its two parts (decision B44). */
+const DECIDES = { "auto-floors": "auto-floor-part", "boss-bands": "boss-bands" };
 const plainFilter = { "auto-floors": "wide", "boss-bands": "own" };
-const filterOf = (job) => new RegExp(workflowJob(ci, job).match(new RegExp(`\\n {10}${plainFilter[job]}='([^']+)'\\n`))[1]);
+const filterOf = (check) => new RegExp(workflowJob(ci, DECIDES[check]).match(new RegExp(`\\n {10}${plainFilter[check]}='([^']+)'\\n`))[1]);
 
 /** The repository files a check loads as it starts, its worker threads included (tests/helpers/trace-loads/run.mjs). */
 function tracedLoads(check) {
@@ -46,7 +48,7 @@ for (const [check, expected] of [["auto-floors", ["engine/story/", "content/stor
 test("auto-floors on a plain pull request plays for anything the floor's bouts load", async () => {
   for (const path of ["content/story/packages/act-one-invoices/package.json", "content/story/auto-odds.json", "engine/story/chapter-run.mjs", "engine/bout/play.mjs", "engine/bots/policies.mjs", "engine/game.mjs", "scripts/story/auto-floor.mjs", "scripts/story/auto-odds-fit.mjs", "scripts/lib/clustered-interval.mjs", "scripts/measure/story-credit-measure.mjs", "app/story/story-bout-play.ts", "app/mat/engine-session.ts", "content/bosses/v3/encounters.json", "package-lock.json", "tests/story/story-auto-floor.test.mjs", ".github/workflows/ci.yml"]) assert.equal(await plays("auto-floors", plain([path])), true, `${path} plays the Story floor`);
   for (const path of ["README.md", "app/ui/globals.css", "app/shell/routing.ts", "docs/decisions/story-auto-floor.md", "tests/story/story-engine.test.mjs"]) assert.equal(await plays("auto-floors", plain([path])), false, `${path} stays light`);
-  assert.match((await dryRunPaths(ci, "auto-floors", plain(["README.md"]))).printed, /not in play/, "a light run says why it did not play");
+  assert.match((await dryRunPaths(ci, "auto-floor-part", plain(["README.md"]))).printed, /not in play/, "a light run says why it did not play");
 });
 
 test("boss-bands on a plain pull request plays for anything the bands load", async () => {
@@ -70,10 +72,17 @@ test("a batch/ branch, the full-ci label, main and a manual run keep the full su
 });
 
 test("the gated jobs start on every pull request; job-floor and the rest of the full suite stay off a plain one", () => {
-  for (const job of ["auto-floors", "boss-bands"]) {
+  for (const job of ["auto-floor-part", "boss-bands"]) {
     assert.equal(jobRuns(ci, job, plain([])), true, `${job} starts, then decides by paths`);
-    const gated = workflowJob(ci, job).split("\n      - name: ").slice(3);
+    // A Story floor part that does not play says so in its file, and keeps the file either way, for the verdict.
+    const tail = job === "auto-floor-part" ? 2 : 0;
+    const steps = workflowJob(ci, job).split("\n      - name: ").slice(3);
+    const gated = steps.slice(0, steps.length - tail);
     assert.ok(gated.length >= 3 && gated.every((step) => step.includes("if: steps.paths.outputs.run == 'true'")), `${job}: every step after the decision waits on it, so the job still reports`);
+    if (tail) {
+      assert.match(steps.at(-2), /^Note that the floor is not in play\n {8}if: steps\.paths\.outputs\.run != 'true'\n/);
+      assert.match(steps.at(-1), /^Keep this part's runs for the verdict\n {8}uses: actions\/upload-artifact@/);
+    }
   }
   for (const job of ["shell-check-part", "test-slow", "job-floor", "battle-perf"]) assert.equal(jobRuns(ci, job, plain([])), false, `${job} stays off a plain pull request`);
 });
