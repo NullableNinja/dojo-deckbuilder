@@ -31,28 +31,13 @@
   ],
   "next": [
     {
-      "arcId": "arc-009",
-      "when": {
-        "not": {
-          "arcComplete": "arc-009"
-        }
-      }
+      "arcId": "arc-009"
     },
     {
-      "arcId": "arc-041",
-      "when": {
-        "not": {
-          "arcComplete": "arc-041"
-        }
-      }
+      "arcId": "arc-041"
     },
     {
-      "arcId": "arc-013",
-      "when": {
-        "not": {
-          "arcComplete": "arc-013"
-        }
-      }
+      "arcId": "arc-013"
     }
   ],
   "keepsake": {

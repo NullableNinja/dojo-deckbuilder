@@ -112,7 +112,7 @@ test("a stop Auto takes never mounts its sheet: no dialog opens and shuts under 
   const play = readFileSync(new URL("../../app/story/story-play.tsx", import.meta.url), "utf8");
   assert.match(play, /const choreSheets = sheetsOpen && !autoNext\?\.chore;/);
   for (const kind of ["choice", "levelUp", "branch"]) assert.match(play, new RegExp(`\\{choreSheets && decision\\.kind === "${kind}" && <`), kind);
-  assert.match(play, /<p className="saga-ticker" aria-live="polite">/);
+  assert.match(play, /<p className="sr-only" aria-live="polite">\{notes\.join\(" · "\)\}<\/p>/, "the ticker's words go to a polite line, also while a sheet hides the ticker");
 });
 
 test("after a boss knockdown the loss scene plays for the player; then Auto takes the Spare Uniform choice (lead, Dec 22)", () => {

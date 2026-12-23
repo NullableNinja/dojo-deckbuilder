@@ -331,10 +331,42 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 - **Act II:** Bobby → the squirrels → Broski → Knuckleton → Karatesaurus → Bobby (arc-031 → arc-037 → arc-012 → arc-019 → arc-018 → arc-031).
 - **Act III:** Dan → Wynn → Glitterpunch → Mimen → Dan (arc-009 → arc-041 → arc-013 → arc-024 → arc-009).
 
-**Data only.** Each arc's `next` lists the other side cases of its act in ring order, each `when: { not: { arcComplete } }`. `arcHandoff` takes the first that is live, open and unfiled, so a filed case is skipped and the last one points at nothing. No engine or UI change: the arc-complete screen already shows a hand-off as "Next lead".
+**Data plus one generic rule.** Each arc's `next` lists the other side cases of its act in ring order. `arcHandoff` takes the first that is live and open and, new here, **not already complete: a next lead is never a case already filed** (engine/story/saga.mjs). So a filed case is skipped, and the last one points at nothing. The rule replaces a `when: { not: { arcComplete } }` on every entry. No UI change: the arc-complete screen already shows a hand-off as "Next lead".
 
 **The teaser line is the target case's own tease.** No `next.tease` is written, so the hand-off falls back to the arc's tease (`arcHandoff`). That keeps one line per case: nothing new can spoil a reveal, break canon order (each tease names only its own case) or repeat a line from another case. The teasers stay behind flags as AT3-6 asks, because the "flag" is the target case being unfiled.
 
 **Key line untouched.** Clip still hands off to the Baron first and Bobby second. Act III's key line still runs Baron → Pete → Val → Miss Direction → nothing.
 
+**Home's first paint.** The hand-off lists pushed Home's first-paint JavaScript over its 250 KB budget (250.1 KB): Home's Story gate (`app/story/story-live.ts`) bundled every arc file in full. It now reads a generated `arc-index.json` per package (id, fighter, act and status only), written by `npm run story:import` and kept current by the package test. The arc files stay in Story's own chunks, and Home's first paint is 245.2 KB.
+
 **Tests.** A new arc-one test walks both rings: each side case points at the next one, uses that case's own tease, skips a filed one, and points at nothing once its act's side cases are all filed. The Act II chain test now expects Bobby to point at the next side case instead of nothing.
+
+## S4-11. The boss tail on 40 seeds, and the UX desk's Act III follow-ups
+
+**The boss tail, read over 40 odds seeds** (the lead's decision: the 8 shared odds seeds read only in 12.5% steps). The 80 runs are the floor check's own loop. Each first-attempt boss bout is read over the 8 shared seeds plus 32 more. The rule is the lead's: the boss's mean is at least 85% and no bout is under 75%. A bout at exactly 75% is a named miss, and below that needs a content tune.
+
+| Case | Boss | Mean | Worst bout | Under 85% | Under 75% |
+|---|---|---|---|---|---|
+| The Baron (ch-002-1) | Dan | 96.5% | 24/40 (run 28) | 4 | 1 |
+| Pete (ch-028-1) | the Baron | 95.8% | 28/40 (run 15) | 3 | 1 |
+| Val (ch-039-1) | Pete | 97.2% | **34/40** (run 15) | 0 | 0 |
+| Miss Direction (ch-025-1) | Val | 97.6% | 27/40 (run 31) | 1 | 1 |
+| Dan (ch-009-1) | Bento | 97.0% | 20/40 (run 31) | 2 | 2 |
+| Wynn (ch-041-1) | Karen | 97.9% | 27/40 (run 31) | 2 | 1 |
+| Glitterpunch (ch-013-1) | Parry | 96.2% | 32/40 (run 62) | 1 | 0 |
+| Mimen (ch-024-1) | Steve | 98.3% | 34/40 (run 53) | 0 | 0 |
+
+- **Pete in Val's case passes on 40 seeds** (worst 34/40, 85%). The S4-3 named miss was the 8-seed step.
+- **Glitterpunch and Mimen pass the rule.**
+- **Five cases have one or two bouts under 75%**, three of them on the key line already on main. Run 31 is the weak one in three cases. It reaches the boss at 33 of 50 HP with the same six perks, including Opening Move.
+- **HP does not close the gap.** Davey at 12 instead of 16 left Dan's run 31 at 20/40 and pushed the elite over its ceiling. Bento at 20 reads 100% on the check, over the 99% ceiling. So the tail is a run-shape effect across cases, not one boss's number, and it goes to the lead (below) rather than being tuned case by case. The numbers stand as measured.
+
+**The UX desk's follow-ups (#601 review).**
+1. **The Act III filed page at 360x800.** It scrolled 124px, and a first completion's "First completion…" foil note sat under the pinned Continue.
+   - The foil note now goes inside the arc-complete paper (`SagaFinale`'s `extra`), never on the act's page.
+   - On phones the page's type is tighter (15px body, 28px heading, a smaller stamp). The paper ends at 433px, 190px above the dock, and nothing is hidden.
+   - A 20px scroll remains at 360 and 390, which did not change with the section's own margin. Nothing sits under the dock.
+2. **The receipt's copy.** With every Act III case live, the last case's "Next on the docket" reads "Act IV: coming soon. Replay a filed case while it is written.", which agrees with the page's "Act IV: coming soon."
+3. **The board ticker over Here / Ahead.** While any sheet is up (a choice, the Tier pick, a branch, a bout, a scene, a space or the menu), the ticker steps out of sight. Its words still go to a polite live line, so a screen reader hears them once.
+
+**Home's first paint.** See S4-10: the arc index keeps it at 245.2 KB.

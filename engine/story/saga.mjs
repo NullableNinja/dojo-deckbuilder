@@ -368,7 +368,8 @@ export function actsOpened(pkg, before, after) {
 }
 
 /**
- * Where a complete arc hands the player next: the first `next` entry whose `when` holds and whose arc is open, with the
+ * Where a complete arc hands the player next: the first `next` entry whose `when` holds and whose arc is open and not
+ * yet complete (a next lead is never a case already filed), with the
  * chapter it starts on (the entry's `chapterId`, or the arc's first playable chapter), the tease, and the perspective
  * switch (`scene`, played before that chapter's first roll, and the `stamp` it is filed under). Null when none is open.
  */
@@ -376,7 +377,7 @@ export function arcHandoff(pkg, saga, arcId) {
   const facts = sagaFacts(saga);
   for (const next of pkg.arcs.get(arcId)?.next ?? []) {
     const to = pkg.arcs.get(next.arcId);
-    if (!to || !arcLive(pkg, to.id) || !conditionMet(next.when, facts) || !conditionMet(to.opensAfter, facts)) continue;
+    if (!to || !arcLive(pkg, to.id) || facts.arcsComplete.has(to.id) || !conditionMet(next.when, facts) || !conditionMet(to.opensAfter, facts)) continue;
     const chapterId = next.chapterId ?? to.chapters.find((id) => pkg.chapters.get(id)?.playable);
     if (!chapterId) continue;
     return { arcId: to.id, chapterId, protagonistId: to.protagonistId, title: to.title, tease: next.tease ?? to.tease ?? null, scene: next.scene ?? null, stamp: next.stamp ?? null };

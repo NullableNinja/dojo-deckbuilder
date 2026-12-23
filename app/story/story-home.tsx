@@ -293,8 +293,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
   if (celebrating) {
     return <div className="saga-page is-board">
       <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
-        <Suspense fallback={<p className="saga-note" role="status">Filing the arc…</p>}><SagaFinale key={celebrating.arcId} view={celebrating} onMeet={() => meetNext(celebrating.arcId)} onForge={() => navigate({ page: "forge" })} onChapters={toChapters} /></Suspense>
-        <FoilNote foil={finished?.foil} />
+        <Suspense fallback={<p className="saga-note" role="status">Filing the arc…</p>}><SagaFinale key={celebrating.arcId} view={celebrating} onMeet={() => meetNext(celebrating.arcId)} onForge={() => navigate({ page: "forge" })} onChapters={toChapters} extra={<FoilNote foil={finished?.foil} />} /></Suspense>
       </main>
     </div>;
   }
