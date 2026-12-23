@@ -1,4 +1,4 @@
--- Migration 7 (NOT applied; the lead applies it). Crash reports (docs/decisions/crash/crash-reports.md): the browser
+-- Migration 7 (applied 2026-12-23). Crash reports (docs/decisions/crash/crash-reports.md): the browser
 -- files a small, anonymous report of an error the game did not handle (app/platform/crash-reporter.ts), and only for a
 -- player signed in to cloud save. Safe to run again.
 -- The database enforces all of it: only signed-in (not anonymous) players may INSERT, only the whitelisted columns,

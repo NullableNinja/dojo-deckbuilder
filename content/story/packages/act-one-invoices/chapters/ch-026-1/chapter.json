@@ -79,7 +79,8 @@
     },
     "elite": {
       "opponentId": "DDB-CHR-CORE-040",
-      "difficultySteps": 1
+      "difficultySteps": 1,
+      "opponentHp": 16
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-027",

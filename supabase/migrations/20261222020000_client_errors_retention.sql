@@ -1,4 +1,4 @@
--- Migration 8 (NOT applied; the lead applies it, after Migration 7). Crash report retention
+-- Migration 8 (applied 2026-12-23, after Migration 7). Crash report retention
 -- (docs/decisions/crash/crash-reports.md): a daily job deletes reports older than 30 days and per-player hourly counts
 -- older than 1 day. Safe to run again: cron.schedule with a job name replaces that job.
 -- Needs the pg_cron extension: Database, Extensions, pg_cron (on). The job runs as the role that schedules it (the role

@@ -212,5 +212,5 @@ test("A11Y-K1: focus clears a pinned dock through one token each dock sets, neve
     assert.ok(read(file).includes(`:root${dock} { --pf-pinned-dock-height:`), `${dock} sets the token`);
   }
   assert.doesNotMatch(read("app/play/friends.css"), /scroll-margin-bottom: calc\(var\(--pf-pinned-bottom\)/, "no per-field workaround");
-  assert.match(read("scripts/check/shell-check.mjs"), /if \(runs\("pages"\)\) dockControls = await timed\("pinned docks", \(\) => checkPinnedDocks\(browser, server\.base, failures\)\);/);
+  assert.match(read("scripts/check/shell-check.mjs"), /if \(runs\("reach"\)\) dockControls = await timed\("pinned docks", \(\) => checkPinnedDocks\(browser, server\.base, failures\)\);/);
 });
