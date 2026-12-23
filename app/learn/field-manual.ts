@@ -11,7 +11,7 @@
 // free: the page, the search and the term slips all read from here.
 import rulesJson from "../data/rules.json" with { type: "json" };
 import manualJson from "../../content/field-manual.json" with { type: "json" };
-import packsJson from "../../content/packs.json" with { type: "json" };
+import packsJson from "../data/packs-rules.json" with { type: "json" };
 import { fullPayEarnRules } from "../../engine/economy/full-pay.mjs";
 import autoStylesJson from "../../content/auto-styles.json" with { type: "json" };
 import modesJson from "../../content/modes.json" with { type: "json" };
