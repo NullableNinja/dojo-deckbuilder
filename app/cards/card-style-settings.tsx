@@ -4,6 +4,7 @@
 import { CardFace } from "./card-face";
 import { CARD_FACES, CARD_PRINTS, SAMPLE_CARD, faceIdOf, faceRequirement, faceUnlocked, saveCardFace, saveDefaultPrint, useDefaultPrint, useFaceChoice, type CardPrint } from "./card-style";
 import { economy } from "../career/career";
+import { cosmeticBlurb } from "../collection/cosmetic-blurbs";
 import type { ToastInput } from "../ui/paper-toast-context";
 import "./card-style-settings.css";
 
@@ -24,7 +25,7 @@ function FacePicker({ onToast }: { onToast: (toast: ToastInput) => void }) {
         </span>
         <span className="card-style-copy">
           <b>{option.name}{on && <em>Current</em>}{!open && <em className="is-lock">{faceRequirement(face)}</em>}</b>
-          <small>{option.blurb}</small>
+          <small>{cosmeticBlurb(option.id)}</small>
           {chosen === face && !on && <small>Chosen on another save; it opens again at {faceRequirement(face)}.</small>}
         </span>
       </button>;
