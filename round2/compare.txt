@@ -1,0 +1,7 @@
+✗ play-new-tablet-dark.png: 18119 of 3870400 pixels differ, in 1032x1009 at 530,518
+✗ play-new-tablet-light.png: 18114 of 3870400 pixels differ, in 1032x1009 at 530,518
+✗ play-veteran-tablet-dark.png: 15738 of 3870400 pixels differ, in 346x132 at 1216,1395
+✗ play-veteran-tablet-landscape-dark.png: 143790 of 3870400 pixels differ, in 540x648 at 58,520
+✗ play-veteran-tablet-landscape-light.png: 143872 of 3870400 pixels differ, in 540x648 at 58,520
+✗ play-veteran-tablet-light.png: 15735 of 3870400 pixels differ, in 346x132 at 1216,1395
+22 identical, 6 different; diff images in /home/user/dojo-deckbuilder/shots/ga-diff
