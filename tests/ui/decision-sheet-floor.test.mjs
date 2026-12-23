@@ -1,14 +1,12 @@
-// The mat's decision sheet (app/mat/choice-dialog.css) and the Combo offer that wears it (app/mat/combo-offer-sheet.css)
-// set no text under the 12px floor (--pf-text-floor). Every rule of the sheet in those files is scanned (any selector
-// naming .qd-choice or .combo-offer-sheet), not a list of selectors, so a new small label fails here instead of slipping in.
+// The mat's decision sheet and the live mat's Loadout button (app/mat/choice-dialog.css), and the Combo offer that wears
+// the sheet (app/mat/combo-offer-sheet.css), set no text under the 12px floor (--pf-text-floor). Every rule in those
+// files is scanned, not a list of selectors, so a new small label fails here instead of slipping in.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const FLOOR = 12;
 const FILES = ["app/mat/choice-dialog.css", "app/mat/combo-offer-sheet.css"];
-/** The sheet's own rules; choice-dialog.css also styles the live mat's fighter loadout, which is not the sheet. */
-const IN_SHEET = /\.(?:qd-choice|combo-offer-sheet)/;
 
 /** Every font size a declaration sets, in px: a px length, or the smallest end of a clamp() or min(). */
 function sizesIn(value) {
@@ -27,9 +25,9 @@ function fontDeclarations(css) {
   return found;
 }
 
-test("the decision sheet sets no text under the 12px floor", () => {
+test("the decision sheet and the Loadout button set no text under the 12px floor", () => {
   for (const file of FILES) {
-    const declarations = fontDeclarations(readFileSync(file, "utf8")).filter(([selector]) => IN_SHEET.test(selector));
+    const declarations = fontDeclarations(readFileSync(file, "utf8"));
     assert.ok(declarations.length > 0, `${file}: no font sizes found to check`);
     for (const [selector, declaration] of declarations) {
       for (const size of sizesIn(declaration)) assert.ok(size >= FLOOR, `${file}: ${selector} { ${declaration} } is under the ${FLOOR}px floor`);
