@@ -44,5 +44,7 @@ test("Daily's fight bar is the fight button alone, pinned or the screen's action
   const css = read("app/today/daily-bout.css");
   assert.match(css, /grid-template-areas: "heading" "pay" "ring" "challenge" "fight" "actions";/, "one column: right under the heading, on the first screen");
   assert.match(css, /\.daily-win-pay \{ grid-area: pay;/);
+  // The phone screen redefines the poster's areas; one missing "pay" opens an implicit column and squeezes the heading.
+  assert.match(read("app/today/daily-bout-phone.css"), /\.daily-page\.is-screen \.daily-hero \{ grid-template-areas: "heading" "pay" "ring" "challenge" "actions"; \}/);
   assert.doesNotMatch(css, /daily-fight-pinned/, "the bar fits the shared token");
 });
