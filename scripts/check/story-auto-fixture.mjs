@@ -41,21 +41,25 @@ function chapterStart({ arcId, chapterId, seed }) {
   return { key: SAGA_KEY, value: JSON.stringify({ ...saga, run: { arcId, chapterId, seed, actions: [], carry, bout: null } }) };
 }
 
-/** Seeds `context` with the Level 30 career, any `more` records, and the seeded random the shots use, once a tab. */
-export async function seedCareer(context, more = []) {
+/** The shots' page seed (scripts/probes/shots.mjs). */
+const PAGE_SEED = 20261218;
+
+/** Seeds `context` with the Level 30 career, any `more` records, and seeded randomness (`random`), once a tab. */
+export async function seedCareer(context, more = [], random = PAGE_SEED) {
   const entries = [...saveEntries(veteranSave()), ...more, { key: "paper-fu:paper-fu-reprints-seen-v1", value: JSON.stringify({ seen: true }) }];
-  await context.addInitScript(SEEDED_RANDOM, 20261218);
+  await context.addInitScript(SEEDED_RANDOM, random);
   await context.addInitScript((list) => { if (sessionStorage.getItem("story-auto")) return; sessionStorage.setItem("story-auto", "1"); for (const { key, value } of list) localStorage.setItem(key, value); }, entries);
 }
 
 /** Seeds `context` with the career, `story` and Auto-continue watched at `speed`. */
-const seedStory = (context, speed, story) => seedCareer(context, [story, prefs(speed)]);
+const seedStory = (context, speed, story, random) => seedCareer(context, [story, prefs(speed)], random);
 
 /** Seeds `context` with the save, Auto-continue watched at `speed` (1, 2 or 4) and the seeded random the shots use. */
 export const openStoryAuto = (context, speed) => seedStory(context, speed, storySave());
 
-/** Seeds `context` as openStoryAuto does, but at the first space of `chapter` ({ arcId, chapterId, seed }). */
-export const openStoryChapter = (context, speed, chapter) => seedStory(context, speed, chapterStart(chapter));
+/** Seeds `context` as openStoryAuto does, but at the first space of `chapter` ({ arcId, chapterId, seed }), with the
+ *  page's randomness seeded by `random`. */
+export const openStoryChapter = (context, speed, chapter, random) => seedStory(context, speed, chapterStart(chapter), random);
 
 /** A keyboard player answers whatever sheet Auto stops on: Enter on the focused choice, then on the sheet's main button. */
 export async function answerSheet(page) {

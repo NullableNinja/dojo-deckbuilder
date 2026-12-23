@@ -2,7 +2,8 @@ name: Nightly Auto soak
 
 # The owner plays mostly on Auto. Once a night this plays on Auto through the real UI of a fresh build, on a 390x844
 # phone: every live Story chapter of Act I and Act II with Auto-continue on, one Ladder run on auto-continue, one Daily
-# Bout and one Job Board contract (scripts/check/auto-soak.mjs, docs/decisions/soak/auto-soak.md). It fails only on a
+# Bout, one Job Board contract and one Quick Duel (scripts/check/auto-soak.mjs, docs/decisions/soak/auto-soak.md).
+# Each night plays one seed-and-day variant, by the date; a run by hand can name one. It fails only on a
 # page error, a screen with no visible progress for more than 60 s, focus left on <body> at a stop, or a stop that
 # never resolves, and then uploads its summary and screenshots. It never runs on a pull request or a push, so it is in
 # no required check and the deploy never waits for it.
@@ -10,6 +11,11 @@ on:
   schedule:
     - cron: '7 8 * * *'
   workflow_dispatch:
+    inputs:
+      variant:
+        description: 'Variant to play (0 or 1). Leave blank for tonight’s, by the date.'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -44,8 +50,12 @@ jobs:
       - name: Build the site
         run: npx --no-install vite build
 
-      - name: Play on Auto (Story Acts I and II, a Ladder run, a Daily Bout, a Job Board contract)
-        run: npm run soak:auto -- --out "$RUNNER_TEMP/auto-soak"
+      - name: Play on Auto (Story Acts I and II, a Ladder run, a Daily Bout, a Job Board contract, a Quick Duel)
+        env:
+          VARIANT: ${{ inputs.variant }}
+        run: |
+          if [[ -n "$VARIANT" && ! "$VARIANT" =~ ^[0-9]$ ]]; then echo 'The variant must be one digit.' >&2; exit 1; fi
+          npm run soak:auto -- --out "$RUNNER_TEMP/auto-soak" ${VARIANT:+--variant "$VARIANT"}
 
       - name: Summary
         if: ${{ !cancelled() }}
