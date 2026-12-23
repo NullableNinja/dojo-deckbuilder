@@ -1,7 +1,8 @@
 # Crash reports
 
-**Status:** built; the table waits on Migration 7 (`supabase/migrations/20261222010000_client_errors.sql`), which the
-lead applies. Until then a report is refused by the service and the refusal is counted as a soft failure, nothing more.
+**Status:** live. Migration 7 (`supabase/migrations/20261222010000_client_errors.sql`) and Migration 8
+(`supabase/migrations/20261222020000_client_errors_retention.sql`) were applied 2026-12-23; pg_cron is on and the
+retention job runs daily at 04:23 UTC.
 
 ## Why
 
@@ -102,13 +103,9 @@ is refused, as are writing the count table, a client-set `created_at`, an oversi
 function; the 21st report in an hour from one player is refused while another player's lands; the 501st report in an
 hour overall is refused; both scripts run twice cleanly.
 
-## Not done here
-
-- Applying the migrations (the lead does).
-
 ## Retention
 
-Migration 8 (`supabase/migrations/20261222020000_client_errors_retention.sql`, separate, not applied) schedules a daily
+Migration 8 (`supabase/migrations/20261222020000_client_errors_retention.sql`, separate, applied 2026-12-23) schedules a daily
 pg_cron job, `paper-fu-client-errors-retention` at 04:23 UTC, that deletes reports older than 30 days and hourly counts
 older than 1 day. It needs the pg_cron extension switched on first (Database, Extensions). Running it again replaces
 the job. Row-level security is forced on both tables, so the migration first gives the job's role (the role running the
