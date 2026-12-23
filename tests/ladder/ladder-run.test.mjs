@@ -36,7 +36,9 @@ test("the Corporate Ladder is seven floors of stops, each ending in a boss, and 
 
 test("boons carry: cards added and shredded, Max HP, Focus and Equipment reach the next bout", () => {
   let run = newRun(FIGHTER, 7);
-  const take = (boon, catalogId) => { run = takeOffer({ ...run, stop: 1 }, { boon, catalogId, label: boon, text: "" }); };
+  // Each find is taken at the run's first boon (an offer stop: takeOffer refuses any other).
+  const boon = STOPS.findIndex((stop) => stop.kind === "boon");
+  const take = (find, catalogId) => { run = takeOffer({ ...run, stop: boon }, { boon: find, catalogId, label: find, text: "" }); };
   take("requisition", "DDB-ATK-CORE-001");
   const shred = shreddable(run)[0];
   take("shred", shred);
