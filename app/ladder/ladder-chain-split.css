@@ -163,6 +163,14 @@
   .is-chain-split .chain-split__between .field-versus img { width: 64px; height: 64px; }
   .is-chain-split .chain-split__line { display: none; }
   .is-chain-split .field-run-status__tally { display: revert; }
+  /* Finish it on one row (the lead, Dec 23): the line, then the two 44px choices, the count under them, so the reel's
+     names and HP strip stay in view above the offer and the player decides seeing the score. */
+  .is-chain-split .chain-split__pane .finish-it { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; margin-top: 4px; padding: 4px 8px; box-shadow: 2px 3px 0 var(--pf-brass); }
+  .is-chain-split .chain-split__pane .finish-it__stamp { display: none; }
+  .is-chain-split .chain-split__pane .finish-it__title { font-size: 13px; line-height: 1.2; }
+  .is-chain-split .chain-split__pane .finish-it__choices { grid-template-columns: repeat(2, auto); gap: 6px; }
+  .is-chain-split .chain-split__pane .finish-it__choice { padding-inline: 10px; }
+  .is-chain-split .chain-split__pane .finish-it__countdown { grid-column: 1 / -1; font-size: 12px; line-height: 1.2; }
 }
 /* Tablets in landscape and desktops: the board on the left, sticky under the header, the pane and bar on the right. */
 @media (min-width: 861px) and (min-height: 501px) {
