@@ -29,7 +29,7 @@ export const emptyArchive = () => ({
 export const emptySaga = (pkg = null) => ({
   version: SAGA_VERSION, revision: 0, packageId: pkg?.id ?? null, packageVersion: pkg?.version ?? null,
   arcs: {}, world: emptyWorld(), run: null, arcRun: {}, grants: {}, seen: { events: {}, scenes: [], replayScenes: [] },
-  receipts: [], archiveShelf: [], keepsakeOffer: [], migratedFromV1: false, shards: {}, tornPages: [], credits: [], stamps: [],
+  receipts: [], archiveShelf: [], keepsakeOffer: [], migratedFromV1: false, shards: {}, tornPages: [], credits: [], stamps: [], lastComplete: null,
   // Finished nights, the run parked beside the board, and further unfinished shifts keyed by date.
   nights: { worked: 0, archive: [] }, parkedRun: null, parkedNights: {},
 });
@@ -58,7 +58,7 @@ export function parseSaga(raw) {
     receipts: Array.isArray(parsed.receipts) ? parsed.receipts.slice(-RECEIPTS_KEPT) : [], archiveShelf: Array.isArray(parsed.archiveShelf) ? parsed.archiveShelf : [],
     keepsakeOffer: list(parsed.keepsakeOffer), migratedFromV1: Boolean(parsed.migratedFromV1),
     shards: record(parsed.shards), tornPages: list(parsed.tornPages), credits: Array.isArray(parsed.credits) ? parsed.credits.filter(isCredit) : [],
-    stamps: Array.isArray(parsed.stamps) ? parsed.stamps.filter(isStamp) : [],
+    stamps: Array.isArray(parsed.stamps) ? parsed.stamps.filter(isStamp) : [], lastComplete: typeof parsed.lastComplete === "string" ? parsed.lastComplete : null,
     nights: nightsOf(parsed), parkedRun: parsed.parkedRun && typeof parsed.parkedRun === "object" ? parsed.parkedRun : null,
     parkedNights: record(parsed.parkedNights),
   };
@@ -257,6 +257,8 @@ export function recordChapterResult(pkg, saga, { arcId, chapterId, won, receipt 
   if (arcSave.complete && !wasComplete) arcSave.retired = arcSave.keepsake ?? null;
   if (arcSave.complete) grant(arcGrantKey(pkg, arcId), arc.rewards?.onComplete);
   next.arcs[arcId] = arcSave;
+  // The arc a won run just completed: what's next leads from its hand-off (nextOnDocket), as its arc complete screen does.
+  if (won && arcSave.complete) next.lastComplete = arcId;
   if (receipt) next.receipts = [...next.receipts, receipt].slice(-RECEIPTS_KEPT);
   // World Changes (framework §1.3): a first win, or a canon event a beat of this run revealed, fires them once.
   const world = fireWorldChanges(pkg, next, { chapterId, won, revealed: revealedBy(pkg, chapterId, carry.scenes ?? []) });
@@ -476,6 +478,10 @@ export function reassignRun(saga) {
 export function nextOnDocket(pkg, saga) {
   const run = saga?.run;
   if (run?.arcId && run?.chapterId && pkg.chapters.has(run.chapterId) && arcLive(pkg, run.arcId)) return { kind: run.night ? "night" : "run", arcId: run.arcId, chapterId: run.chapterId, snapshot: run.snapshot ?? null };
+  // One answer to "what's next" on every end screen (the receipt, the arc complete screen's Next lead, the map): the
+  // hand-off of the arc completed last, when it has one open; otherwise the first open chapter in the Saga's order.
+  const lead = saga?.lastComplete ? arcHandoff(pkg, saga, saga.lastComplete) : null;
+  if (lead) return { kind: "chapter", arcId: lead.arcId, chapterId: lead.chapterId, snapshot: null };
   for (const arc of sagaSpine(pkg, saga)) {
     if (!arc.open || arc.complete) continue;
     const next = arc.chapters.find((chapter) => chapter.open && !chapter.won);

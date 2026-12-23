@@ -19,6 +19,7 @@ import { introParts, PAGED_MEDIA, partOf, sectionView } from "./rules-paging";
 import "./rules-reader.css";
 import { softFailure } from "../platform/soft-failure.ts";
 import { pageScroll } from "../ui/page-scroll";
+import { PfScreen } from "../ui/pf-screen";
 
 const INTRO_KEY = "intro";
 
@@ -276,7 +277,9 @@ export function RulesReader({ initialChapterId = "", initialSectionId = "", head
   useChapterCertification(selected, certifiedState, onLastPage, footerRef, setFreshStamp);
   const markFor = (scope: string) => mark && mark.scope === scope ? mark.term : "";
 
-  return <HovercardContext.Provider value={state.hovercards}><main className="rules-page shell page-shell">
+  // On a phone held upright the page is one screen (app/ui/pf-screen.tsx), its search strip pinned at the body's top. A
+  // chapter or section is its own history entry on this mounted page: a fresh screen, so Back finds each entry's scroll.
+  return <HovercardContext.Provider value={state.hovercards}><main className="rules-page shell page-shell"><PfScreen key={`${initialChapterId}/${initialSectionId}`}>
     <SectionHeader eyebrow="Official game guide" title="Full rules." intro="Find a chapter, search a term, and get back to the table." art={headerArt} />
     <RulesTools query={query} onQuery={setQuery} selected={selected} certified={certifiedState.certified} onChapter={chooseChapter} />
     {!query && <PocketReference onOpen={openPocket} folded={paged} />}
@@ -298,5 +301,5 @@ export function RulesReader({ initialChapterId = "", initialSectionId = "", head
           {onLastPage && <ChapterFooter selected={selected} isCertified={certifiedState.certified.has(selected.id)} fresh={freshStamp === selected.id} footerRef={footerRef} onChapter={chooseChapter} />}
         </article>
       </div>}
-  </main></HovercardContext.Provider>;
+  </PfScreen></main></HovercardContext.Provider>;
 }

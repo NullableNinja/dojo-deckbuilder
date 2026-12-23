@@ -1,0 +1,12 @@
+/* The Wardrobe as a phone screen (app/collection/wardrobe-screen.tsx): the title and the earned count head it, the
+   rows scroll in the body. Tokens only, so light and dark are the same rules. */
+@layer responsive {
+  @media (max-width: 760px) and (min-height: 501px) {
+    .wardrobe-screen .wardrobe-screen-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+    .wardrobe-screen .wardrobe-screen-head h2 { margin: 0; color: var(--pf-ink); font: 400 clamp(24px, 6vw, 30px)/1 var(--pf-display); text-transform: uppercase; }
+    .wardrobe-screen .wardrobe-screen-head p { margin: 0; color: var(--pf-ink-soft); font-size: 13px; }
+    .wardrobe-screen .wardrobe-screen-head p b { color: var(--pf-ink); }
+    /* The section's own frame and top room are the body's now. */
+    .wardrobe-screen .collection-block.wardrobe { margin-top: 0; }
+  }
+}

@@ -3,7 +3,7 @@
 // every attempt that week starts from the same table. Your score is the damage dealt before you go down. The
 // Equipment is drawn from the cards the Second Printing deals (content `bossEquipment`).
 import config from "../../content/quarterly-review.json" with { type: "json" };
-import packs from "../../content/packs.json" with { type: "json" };
+import packs from "../data/packs-rules.json" with { type: "json" };
 import { seedFromText } from "../ladder/run-seeds.ts";
 import { FIGHTER_CARDS, SHELL_BOSS_CARDS } from "../cards/card-index.ts";
 import { Rng } from "../../engine/rng.mjs";

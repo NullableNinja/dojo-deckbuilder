@@ -2,6 +2,7 @@
 // A new action is a handler in one of these modules plus its entry in that module's table; step() in
 // effect-program.mjs looks the action up here and never grows an if-chain. Handlers never read a card's name or ID.
 import { CARDS_OPS } from "./cards.mjs";
+export { readsRemainderOrder } from "./cards.mjs";
 import { CHOICE_OPS } from "./choice.mjs";
 import { FIGHTER_OPS } from "./fighter.mjs";
 import { FLOW_OPS } from "./flow.mjs";

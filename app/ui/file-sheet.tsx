@@ -7,7 +7,7 @@
 // It renders into document.body, outside any paged panel, and is marked data-pager-ignore: a swipe inside a sheet
 // scrolls the sheet and never turns the folder behind it (React still bubbles the sheet's pointer events through
 // the panel; app/ui/page-tabs.tsx ignores gestures that start outside its own panel). A sheet never opens a sheet.
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useModalDialog } from "./modal-dialog";
 import { trapTab } from "./focus-trap";
@@ -29,10 +29,13 @@ type FileSheetProps = {
   className?: string;
   /** Back closes the sheet (it holds one history entry while open). False when the address itself opened it. */
   backCloses?: boolean;
+  /** The control focus goes back to on close, brought into view, when it is not what had focus when the sheet opened
+   *  (a sheet an address opened: nothing on the page opened it). */
+  returnFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
 };
 
-export function FileSheet({ open, onClose, title, eyebrow, foot, doneLabel = "Done", donePrimary = false, className = "", backCloses = true, children }: FileSheetProps) {
+export function FileSheet({ open, onClose, title, eyebrow, foot, doneLabel = "Done", donePrimary = false, className = "", backCloses = true, returnFocus, children }: FileSheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useBackCloses(`file-sheet:${titleId}`, open && backCloses, onClose);
@@ -40,12 +43,17 @@ export function FileSheet({ open, onClose, title, eyebrow, foot, doneLabel = "Do
   if (open && !opener.current && typeof document !== "undefined") opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   useModalDialog(ref, open);
   // Focus goes back to the control that opened the sheet, however it closed (✕, Escape, the scrim, a link inside).
+  const wasOpen = useRef(false);
   useEffect(() => {
-    if (open) return;
-    const back = opener.current;
+    if (open) { wasOpen.current = true; return; }
+    if (!wasOpen.current) return; // closed from the start: nothing to give focus back to
+    wasOpen.current = false;
+    const back = returnFocus?.current ?? opener.current;
     opener.current = null;
-    if (back?.isConnected) back.focus({ preventScroll: true });
-  }, [open]);
+    if (!back?.isConnected) return;
+    back.focus({ preventScroll: true });
+    if (returnFocus?.current) back.scrollIntoView({ block: "center" });
+  }, [open, returnFocus]);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
