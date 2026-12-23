@@ -18,6 +18,7 @@ test("the Welcome chapter is split into headed sections", () => {
 });
 
 test("no chapter types a heading as a plain paragraph", () => {
+  assert.ok(canonical.chapters.length > 0, "chapters to read");
   for (const chapter of canonical.chapters) {
     const blocks = [...chapter.intro, ...chapter.sections.flatMap((section) => section.content)];
     assert.deepEqual(blocks.filter(looksLikeHeading).map((block) => block.text), [], chapter.id);

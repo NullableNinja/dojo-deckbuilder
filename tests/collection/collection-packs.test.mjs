@@ -67,6 +67,7 @@ test("the same seed and serial deal the same cards and the same foils", () => {
 
 test("the reveal plan is deterministic, teases at most maxTeased cards and puts plain cards first", () => {
   const rules = packs.boosterRules.reveal;
+  let teasedFoils = 0;
   for (let seed = 1; seed <= 60; seed += 1) {
     const state = { ...fresh(seed), foils: [] };
     const opened = economy.openBooster(state, firstSeries(state).id, null);
@@ -78,8 +79,9 @@ test("the reveal plan is deterministic, teases at most maxTeased cards and puts 
     assert.ok(teased.length <= rules.maxTeased);
     const firstTeased = plan.order.findIndex((entry) => entry.teaser);
     if (firstTeased >= 0) assert.ok(plan.order.slice(firstTeased).every((entry) => entry.teaser), "teased cards come last");
-    for (const entry of teased.filter((candidate) => opened.foils.includes(candidate.key))) assert.equal(entry.teaser.when, "foil");
+    for (const entry of teased.filter((candidate) => opened.foils.includes(candidate.key))) { teasedFoils += 1; assert.equal(entry.teaser.when, "foil"); }
   }
+  assert.ok(teasedFoils > 0, "the 60 packs tease some foils, so the foil teaser was checked");
 });
 
 test("the pack that completes a series teases its last card", () => {

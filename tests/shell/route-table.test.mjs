@@ -35,6 +35,7 @@ test("the table is append-only: one route per line, sorted by hash", () => {
 });
 
 test("every row's hash and preload aliases open its page, and its page's own address uses its hash", () => {
+  assert.ok(rows.length > 0 && rows.some((row) => row.preload.length), "rows with preload aliases to open");
   for (const row of rows) {
     assert.equal(parseRoute(`#${row.hash}`).page, row.id, `#${row.hash}`);
     // Today's desks are written under Today (#today/jobs; the menu, lane 38), Fight a Friend under Play (#play/friend)

@@ -64,7 +64,8 @@ export function useChainLoop({ run, running, reel, visible, failed, handBack, sh
       try { step(run); } catch (error) { console.error("Corporate Ladder auto-continue", error); setFailed(true); halt(run, "you"); }
     }, STEP_MS[view]);
     return () => window.clearTimeout(timer.current);
-  }, [run, running, reel, visible, failed, handBack, sheetOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+    // `view`: Brief or Watch from here restarts a waiting step in the view just chosen.
+  }, [run, running, reel, visible, failed, handBack, sheetOpen, view]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /**

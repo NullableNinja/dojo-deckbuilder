@@ -218,23 +218,27 @@ test("P5: fairness reads each strike's riders from its program and counts only t
 
 // ---------- Stack review P7: what the player reads matches what the encounter deals ----------
 test("P7: every roster summary states its encounter phase by phase: Composure, each trigger in its own clause and in order, parts (name, HP, zone, reduction), deadlines (name, Power, delay, repeat pace), wind-ups (name, pace), Guard cadence, two strikes", () => {
+  const read = { parts: 0, deadlines: 0, windups: 0 };
+  assert.ok(V3_ROSTER.length > 0, "a roster to read");
   for (const entry of V3_ROSTER) {
     const encounter = V3_ENCOUNTERS.find((candidate) => candidate.id === entry.encounter);
     const said = entry.summary;
     const standing = encounter.phases.flatMap((phase) => phase.start ?? []);
     const steps = encounter.phases.flatMap((phase) => phase.turns.flat());
     assert.match(said, new RegExp(`^Composure ${encounter.composure}\\.`), `${entry.encounter}: Composure ${encounter.composure}`);
-    for (const part of standing.filter((step) => step.verb === "armorPart")) assert.ok(said.includes(`(${part.hp} HP)`), `${entry.encounter}: ${part.id} has ${part.hp} HP`);
+    for (const part of standing.filter((step) => step.verb === "armorPart")) { read.parts += 1; assert.ok(said.includes(`(${part.hp} HP)`), `${entry.encounter}: ${part.id} has ${part.hp} HP`); }
     for (const clock of standing.filter((step) => step.verb === "deadline")) {
+      read.deadlines += 1;
       assert.ok(said.includes(`+${clock.due.nextStrikePower} Power`), `${entry.encounter}: ${clock.id} adds +${clock.due.nextStrikePower}`);
       assert.ok(said.includes(`${clock.postpone.damage} damage delays it`), `${entry.encounter}: ${clock.id} is delayed by ${clock.postpone.damage}`);
     }
-    for (const windup of steps.filter((step) => step.verb === "strike" && step.notice)) assert.ok(said.includes(data.byId.get(windup.card).name), `${entry.encounter}: names its wind-up ${data.byId.get(windup.card).name}`);
+    for (const windup of steps.filter((step) => step.verb === "strike" && step.notice)) { read.windups += 1; assert.ok(said.includes(data.byId.get(windup.card).name), `${entry.encounter}: names its wind-up ${data.byId.get(windup.card).name}`); }
     const twoStrikes = encounter.phases.some((phase) => phase.turns.some((turn) => turn.filter((step) => step.verb === "strike").length === 2));
     if (twoStrikes) assert.match(said, /[Tt]wo strikes/, `${entry.encounter}: posts two strikes a turn`);
     assert.doesNotMatch(said, /one strike a turn|strikes twice/, `${entry.encounter}: stale strike count`);
     phaseClauses(encounter, said).forEach((clause, index) => assert.deepEqual(clauseProblems(encounter, index, clause), [], `${entry.encounter} ${encounter.phases[index].id}: "${clause}"`));
   }
+  assert.ok(read.parts > 0 && read.deadlines > 0 && read.windups > 0, `the roster has parts, deadlines and wind-ups to check (${JSON.stringify(read)})`);
 });
 
 const PACE = { 1: "", 2: "other", 3: "third", 4: "fourth" };
