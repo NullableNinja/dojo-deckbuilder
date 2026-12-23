@@ -74,6 +74,8 @@ function ownBar(selector) {
 export async function checkPinnedDocks(browser, base, failures) {
   const save = veteranSave();
   let checked = 0;
+  // By page as well as in all: one page that loses its dock would otherwise pass while the others check controls.
+  const checkedOn = new Map(DOCK_PAGES.map((hash) => [hash, 0]));
   for (const [width, height] of DOCK_SIZES) for (const theme of ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
@@ -100,11 +102,13 @@ export async function checkPinnedDocks(browser, base, failures) {
         const fit = await page.evaluate(inPage, [DOCKS, "measure"]);
         if (fit.skipped) continue;
         checked += 1;
+        checkedOn.set(hash, checkedOn.get(hash) + 1);
         if (fit.bottom > fit.dock + 1 || fit.top < fit.header - 1) failures.push(`${width}x${height} ${theme} ${hash}: focused "${label}" is not clear of the pinned dock (${JSON.stringify(fit)})`);
       }
     }
     await context.close();
   }
   if (!checked) failures.push("pinned docks: no control before a pinned dock was found to check");
+  for (const [hash, count] of checkedOn) if (!count) failures.push(`pinned docks: ${hash} showed no control before a pinned dock at any size`);
   return checked;
 }

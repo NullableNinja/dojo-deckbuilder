@@ -73,7 +73,8 @@ async function openAndClose(page, chip, phone) {
   return { name, focusInside, focusOnChip, expanded, backOnChip, covered };
 }
 
-/** Opens every visible ⓘ and chip on a phone (the sheet must clear each line), the first one on a desktop. */
+/** Opens every visible ⓘ and chip on a phone (the sheet must clear each line), the first one on a desktop; returns how
+ *  many it opened. */
 async function checkNotes(page, phone, where, failures, scope = "body") {
   const chips = page.locator(scope).locator(".term-info:visible, .term-chip:visible");
   const count = phone ? await chips.count() : Math.min(1, await chips.count());
@@ -86,6 +87,7 @@ async function checkNotes(page, phone, where, failures, scope = "body") {
     if (!opened.backOnChip) failures.push(`${what}: Escape did not return focus to it`);
     if (opened.covered) failures.push(`${what}: the sheet opened over it`);
   }
+  return count;
 }
 
 /** From a pay sheet: closing the Timesheet ⓘ's note returns focus to it, and its Open lands at its part of Merit
@@ -154,12 +156,16 @@ export async function checkTermInfoTargets(browser, base, failures) {
       if (target.act) await target.act(page);
       await page.waitForSelector(".term-info, .term-chip", { timeout: 8000 });
       await chipsSteady(page);
-      for (const chip of await page.evaluate(measureChips, [CONTROLS, target.scope ?? "body"])) {
+      const measured = await page.evaluate(measureChips, [CONTROLS, target.scope ?? "body"]);
+      for (const chip of measured) {
         chips += 1;
         if (chip.misses) failures.push(`${where}: "${chip.name}" misses ${chip.misses} of 4 taps at the edge of its 44px square`);
         if (chip.crowding.length) failures.push(`${where}: "${chip.name}"'s 44px square covers ${chip.crowding.join(", ")}`);
       }
-      await checkNotes(page, size.phone, where, failures, target.scope);
+      const opened = await checkNotes(page, size.phone, where, failures, target.scope);
+      // By page as well as in all: a page that measured no ⓘ and opened no note checked nothing. (A page whose notes are
+      // all chips, like the Card Library's About, is checked by opening them: the 44px square measure reads ⓘ only.)
+      if (!measured.length && !opened) failures.push(`${where}: no ⓘ or chip was checked on this page`);
       if (target.key === "daily-result-pay") await checkPartLanding(page, size.phone, where, failures);
     } catch (error) {
       failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);

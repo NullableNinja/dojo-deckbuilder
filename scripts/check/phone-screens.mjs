@@ -13,37 +13,39 @@ import { present, until } from "./check-waits.mjs";
 // Each page to check, with a fixed clock where the screen depends on the day: Today's Daily Bout is a screen on a
 // weekday (Tuesday, Dec 22 2026); on a Saturday its contract is the Night Shift and it is not (for this save, which
 // has Story open; a player without Story keeps the Daily Bout, and the screen, on weekends too, as intended).
+// `action: true`: the screen has its own action row, so one that comes without it has lost it. Every other screen is a
+// list or a reference whose body is the action, checked for its scroll alone.
 export const SCREEN_PAGES = [
   { hash: "#home" },
   // On its side Boss Blitz keeps its two-column briefing: the screen has no room there.
-  { hash: "#cases", sideways: false },
-  { hash: "#collection" },
-  { hash: "#collection/cards" },
+  { hash: "#cases", action: true, sideways: false },
+  { hash: "#collection", action: true },
+  { hash: "#collection/cards", action: true },
   { hash: "#collection/wardrobe" },
   { hash: "#collection/supply" },
   { hash: "#collection/record" },
   { hash: "#collection/unlocks" },
-  { hash: "#ladder" },
-  { hash: "#forge" },
-  { hash: "#forge/fighter" },
+  { hash: "#ladder", action: true },
+  { hash: "#forge", action: true },
+  { hash: "#forge/fighter", action: true },
   { hash: "#forge/improve" },
   { hash: "#forge/binder" },
   { hash: "#forge/recipes" },
-  { hash: "#play" },
-  { hash: "#play/friend" },
-  { hash: "#today/daily", clock: "2026-12-22T10:00:00" },
+  { hash: "#play", action: true },
+  { hash: "#play/friend", action: true },
+  { hash: "#today/daily", action: true, clock: "2026-12-22T10:00:00" },
   { hash: "#cards" },
   { hash: "#today/schedule", clock: "2026-12-22T10:00:00" },
-  { hash: "#today/review" },
+  { hash: "#today/review", action: true },
   { hash: "#today/jobs" },
   { hash: "#settings/play" },
   { hash: "#manual" },
   { hash: "#personnel" },
-  { hash: "#today", clock: "2026-12-22T10:00:00" },
+  { hash: "#today", clock: "2026-12-22T10:00:00", action: true },
   { hash: "#today", clock: "2026-12-26T10:00:00", screen: false },
   // The Learn group: each page is one screen, the whole page scrolling in its body.
   { hash: "#learn" },
-  { hash: "#fundamentals" },
+  { hash: "#fundamentals", action: true },
   { hash: "#fundamentals/practice" },
   { hash: "#quickstart" },
   { hash: "#rules" },
@@ -575,7 +577,7 @@ export async function checkPhoneScreens(browser, base, failures) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
     const page = await context.newPage();
-    for (const { hash, clock, screen: screenAnyWay = true, sideways = true } of SCREEN_PAGES) {
+    for (const { hash, clock, screen: screenAnyWay = true, sideways = true, action = false } of SCREEN_PAGES) {
       const screen = screenAnyWay && (sideways || height > width);
       await page.clock.setFixedTime(clock ? new Date(clock) : new Date());
       // A fresh document for each entry: the same address twice is a hash change, which would keep the last day's page.
@@ -594,6 +596,8 @@ export async function checkPhoneScreens(browser, base, failures) {
       if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
       // Upright and on its side are compared apart: a phone on its side has its own page margins.
       if (!fit.flow) roomBelow.record(`${theme} ${hash}${clock ? ` at ${clock}` : ""} ${width > height ? "on its side" : "upright"}`, `${width}x${height}`, fit.below);
+      // A screen that has an action row and came without one would otherwise be checked for its scroll alone.
+      if (fit.noAction && action) { failures.push(`${where}: the screen has no action row (its action is lost, or never drew)`); continue; }
       if (fit.noAction) { if (!fit.reachesEnd) failures.push(`${where}: the screen's body does not scroll to its end`); continue; }
       if (fit.waiting) continue;
       if (fit.top < 0 || fit.bottom > fit.bar + 1) failures.push(`${where}: the action row is not whole above the thumb bar (${JSON.stringify(fit)})`);

@@ -15,7 +15,7 @@ const problems = [];
 const browser = await chromium.launch();
 for (const theme of ["light", "dark"]) {
   const context = await browser.newContext({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, colorScheme: theme, reducedMotion: "reduce", isMobile: true, hasTouch: true, serviceWorkers: "block" });
-  await context.addInitScript((seed) => { try { if (sessionStorage.getItem("seeded")) return; sessionStorage.setItem("seeded", "1"); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); } catch {} }, records);
+  await context.addInitScript((seed) => { if (sessionStorage.getItem("seeded")) return; sessionStorage.setItem("seeded", "1"); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); }, records);
   const page = await context.newPage();
   page.on("pageerror", (e) => problems.push(`${theme}: ${e.message}`));
   await page.goto(`${base}#play`); await page.waitForSelector(".play-phone", { timeout: 20000 }); await page.waitForTimeout(1200);
