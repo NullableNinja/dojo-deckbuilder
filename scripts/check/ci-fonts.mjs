@@ -59,13 +59,22 @@ export function ciFontsConfig(report, ci = CI_FONTS) {
 }
 
 /**
+ * How the shell check says which fonts its browser has: a plain line, or on GitHub Actions, when the runner drifted
+ * from the table, a warning annotation, so it shows on the pull request without failing it (a runner image update
+ * must not redden every pull request, and must not go unseen).
+ */
+export function fontNotice({ note, drifted = false }, env = process.env) {
+  return drifted && env.GITHUB_ACTIONS ? `::warning title=CI fonts::${note}` : note;
+}
+
+/**
  * The environment to launch Chromium with so it sees CI's fonts, and a line saying what was done. On CI (or with
  * PAPER_FU_LOCAL_FONTS=1, to see this machine's own fonts) the environment is unchanged.
  */
 export function ciFontEnv(env = process.env) {
   const report = fontReport(stackFamilies(), env);
   const drift = fontDrift(report);
-  if (env.CI) return { env, note: drift.length ? `CI fonts drifted from scripts/check/ci-fonts.json: ${drift.join("; ")}. Update the file: ${JSON.stringify(report)}` : "fonts: CI's own" };
+  if (env.CI) return { env, note: drift.length ? `CI fonts drifted from scripts/check/ci-fonts.json: ${drift.join("; ")}. Update the file: ${JSON.stringify(report)}` : "fonts: CI's own", drifted: drift.length > 0 };
   if (env.PAPER_FU_LOCAL_FONTS === "1") return { env, note: `fonts: this machine's own (PAPER_FU_LOCAL_FONTS=1)${drift.length ? `, unlike CI: ${drift.join("; ")}` : ""}` };
   if (!Object.values(report.generic).some(Boolean)) return { env, note: "fonts: no fontconfig here, so Chromium uses this system's fonts; CI's layout is not reproduced" };
   if (!drift.length) return { env, note: "fonts: the same as CI's" };

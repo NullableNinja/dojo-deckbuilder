@@ -46,7 +46,7 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { pagesBase } from "../lib/pages-base.mjs";
-import { ciFontEnv } from "./ci-fonts.mjs";
+import { ciFontEnv, fontNotice } from "./ci-fonts.mjs";
 
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
@@ -123,7 +123,7 @@ const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await
 const failures = [];
 // The fonts CI's runner gives the app's system fallbacks (scripts/check/ci-fonts.mjs): a local run lays out as CI does.
 const fonts = ciFontEnv();
-console.log(fonts.note);
+console.log(fontNotice(fonts));
 const browser = await chromium.launch({ env: fonts.env });
 let dockControls = 0;
 let stands = 0;

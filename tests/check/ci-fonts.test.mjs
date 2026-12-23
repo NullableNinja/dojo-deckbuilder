@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { CI_FONTS, ciFontEnv, ciFontsConfig, fontDrift, stackFamilies } from "../../scripts/check/ci-fonts.mjs";
+import { CI_FONTS, ciFontEnv, ciFontsConfig, fontDrift, fontNotice, stackFamilies } from "../../scripts/check/ci-fonts.mjs";
 
 const CSS = `@font-face { font-family: "Lilita One"; src: url(x.woff2); }
 :root { --pf-display: "Lilita One", "Trebuchet MS", system-ui, sans-serif; --pf-mono: "SFMono-Regular", "Liberation Mono", monospace; --pf-gap: 4px; }`;
@@ -41,5 +41,14 @@ test("on CI, and when asked for this machine's own fonts, the browser's environm
 test("CI's table names every generic the stacks fall back to, and the shell check launches its browser with it", () => {
   for (const family of stackFamilies().filter((name) => ["system-ui", "sans-serif", "serif", "monospace"].includes(name))) assert.ok(CI_FONTS.generic[family], family);
   const check = readFileSync("scripts/check/shell-check.mjs", "utf8");
-  assert.match(check, /const fonts = ciFontEnv\(\);\nconsole\.log\(fonts\.note\);\nconst browser = await chromium\.launch\(\{ env: fonts\.env \}\);/);
+  assert.match(check, /const fonts = ciFontEnv\(\);\nconsole\.log\(fontNotice\(fonts\)\);\nconst browser = await chromium\.launch\(\{ env: fonts\.env \}\);/);
+});
+
+test("on GitHub Actions a drifted runner is a warning annotation, never a failure; otherwise a plain line", () => {
+  const drifted = { note: "CI fonts drifted from scripts/check/ci-fonts.json: system-ui is Inter (CI: DejaVu Sans)", drifted: true };
+  assert.equal(fontNotice(drifted, { GITHUB_ACTIONS: "true" }), `::warning title=CI fonts::${drifted.note}`);
+  assert.equal(fontNotice(drifted, {}), drifted.note, "a local run prints the line");
+  assert.equal(fontNotice({ note: "fonts: CI's own", drifted: false }, { GITHUB_ACTIONS: "true" }), "fonts: CI's own");
+  const ci = ciFontEnv({ ...process.env, CI: "true" });
+  assert.equal(typeof ci.drifted, "boolean", "on CI the result says whether the runner drifted");
 });

@@ -6,5 +6,7 @@
     "serif": "DejaVu Serif",
     "monospace": "DejaVu Sans Mono"
   },
-  "installed": []
+  "installed": [
+    "Liberation Mono"
+  ]
 }
