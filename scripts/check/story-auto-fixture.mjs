@@ -8,7 +8,7 @@ import { createChapterRun, step } from "../../engine/story/chapter-run.mjs";
 import { autoAction, simBout } from "../../engine/story/sim.mjs";
 import { SAGA_KEY, carryFor, emptySaga } from "../../engine/story/saga.mjs";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
-import { SEEDED_RANDOM } from "../probes/shots.mjs";
+import { notesFiledAsRead, SEEDED_RANDOM } from "../probes/shots.mjs";
 
 const STORY = { packageId: "act-one-invoices", arcId: "arc-006", chapterId: "ch-006-1" };
 const prefs = (speed) => ({ key: "paper-fu:paper-fu-story-play-v1", value: JSON.stringify({ autoRoll: true, autoSteer: true, autoFight: true, fightView: "watch", fast: false, speeds: { fight: speed, elite: speed, boss: speed, carbon: speed }, version: 2 }) });
@@ -46,7 +46,7 @@ const PAGE_SEED = 20261218;
 
 /** Seeds `context` with the Level 30 career, any `more` records, and seeded randomness (`random`), once a tab. */
 export async function seedCareer(context, more = [], random = PAGE_SEED) {
-  const entries = [...saveEntries(veteranSave()), ...more, { key: "paper-fu:paper-fu-reprints-seen-v1", value: JSON.stringify({ seen: true }) }];
+  const entries = [...saveEntries(veteranSave()), ...more, ...notesFiledAsRead()];
   await context.addInitScript(SEEDED_RANDOM, random);
   await context.addInitScript((list) => { if (sessionStorage.getItem("story-auto")) return; sessionStorage.setItem("story-auto", "1"); for (const { key, value } of list) localStorage.setItem(key, value); }, entries);
 }

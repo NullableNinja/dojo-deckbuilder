@@ -8,7 +8,7 @@
 //   - A Job Board bout's face-off "Fight!" (no scene card follows) lands focus on what needs the player on the mat.
 import { newRun } from "../../engine/ladder/run.mjs";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
-import { SEEDED_RANDOM } from "../probes/shots.mjs";
+import { notesFiledAsRead, SEEDED_RANDOM } from "../probes/shots.mjs";
 import { openStoryAuto, touchPage } from "./story-auto-fixture.mjs";
 
 const BODY_GRACE_MS = 150;
@@ -58,7 +58,7 @@ async function checkFinishIt(browser, base, failures) {
   const where = "390x844 Ladder chain, Finish it?";
   try {
     const run = newRun(LADDER_RUN.fighter, LADDER_RUN.seed, LADDER_RUN.startedAt);
-    const entries = [...saveEntries(veteranSave()), { key: "paper-fu:paper-fu-field-test-v1", value: JSON.stringify({ run, best: null }) }, { key: "paper-fu:paper-fu-reprints-seen-v1", value: JSON.stringify({ seen: true }) }];
+    const entries = [...saveEntries(veteranSave()), { key: "paper-fu:paper-fu-field-test-v1", value: JSON.stringify({ run, best: null }) }, ...notesFiledAsRead()];
     await context.addInitScript(SEEDED_RANDOM, 20261218);
     await context.addInitScript((list) => { if (sessionStorage.getItem("finish-it")) return; sessionStorage.setItem("finish-it", "1"); for (const { key, value } of list) localStorage.setItem(key, value); }, entries);
     const page = await context.newPage();
