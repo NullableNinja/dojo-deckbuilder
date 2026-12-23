@@ -16,7 +16,7 @@ import { storyBoutEvent } from "./story-chapter";
 import { personnelFiling, type PersonnelFiling } from "../career/personnel-filing";
 import { handBackToRingside, outcomeOf, playOnTape, reelWatchRecord, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
 import { readSagaPrefs, withSpeed, writeSagaPrefs } from "./story-prefs";
-import { StopAfterToggle } from "./story-auto-continue";
+import { PayNote, StopAfterToggle } from "./story-auto-continue";
 import { filedWords, storyAutoPayLine } from "./story-pay";
 import { createSpeedLog } from "./speed-log.ts";
 import { softFailure } from "../platform/soft-failure.ts";
@@ -179,7 +179,7 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onOut
     startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} initialBeat={resumed?.beat ?? -1} speed={speed} onSpeed={(next) => { speeds.speed(next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }} onBeat={onBeat}
     {...(onward ? { finishLabel: "Carry on", closeAfterMs: 1400 } : {})}
     {...(carryOn && !onward ? { finishLabel: "Carry on", aside: { label: "See the report", onPress: openReport } } : {})}
-    onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = (resumed?.watchedSeconds ?? 0) + seconds; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <p className="saga-note">{payLine}</p> : null}{/* Filed at the K.O.: the reel says what it paid while it is open (the board's ticker sits behind the modal reel). */}<p className="sr-only" aria-live="polite">{filed?.payroll ? filedWords(filed.payroll) : ""}</p></> : undefined}
+    onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = (resumed?.watchedSeconds ?? 0) + seconds; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <PayNote words={payLine} /> : null}{/* Filed at the K.O.: the reel says what it paid while it is open (the board's ticker sits behind the modal reel). */}<p className="sr-only" aria-live="polite">{filed?.payroll ? filedWords(filed.payroll) : ""}</p></> : undefined}
     onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, { speedRuns: speeds.runs() }); if (save) { forgetReelPosition(STORY_REELS, boutKey); onTakeOver(save); } } : undefined}
     onClose={close} />;
 }

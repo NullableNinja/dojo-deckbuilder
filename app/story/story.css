@@ -838,9 +838,9 @@ dialog.bout-reel:has(> .saga-stopbar) { margin-top: calc(var(--pf-mobile-header-
 .saga-stopbar.is-sheet { position: static; margin: 4px 0 0; padding: 0; background: none; border: 0; }
 .saga-stopbar.is-sheet .saga-stopbar-button[aria-disabled="true"] { color: var(--pf-ink); }
 .saga-stopbar.is-sheet .saga-stopbar-button { min-height: 44px; font-size: 15px; }
-/* In a bout reel on a phone it is the first item of the reel's trailing row, a row of its own over Stay (#630). */
-.saga-stopbar.is-reel { position: static; flex: 1 1 100%; padding: 0; background: none; border: 0; }
-.saga-stopbar.is-reel .saga-stopbar-button { min-height: 44px; font-size: 15px; }
+/* In a bout reel on a phone it is the first item of the reel's trailing row, in one compact row with Stay (#630). */
+.saga-stopbar.is-reel { position: static; flex: 1 1 auto; padding: 0; background: none; border: 0; }
+.saga-stopbar.is-reel .saga-stopbar-button { min-height: 44px; padding-inline: 10px; font-size: 13px; letter-spacing: .04em; }
 .saga-stopbar.is-reel .saga-stopbar-button[aria-disabled="true"] { color: var(--pf-ink); }
 @media (min-width: 861px) {
   .saga-page.is-board .saga-screen:has(> .saga-stopbar-space) { --saga-stopbar-reserve: 84px; }

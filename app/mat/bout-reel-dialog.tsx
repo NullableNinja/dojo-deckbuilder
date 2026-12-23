@@ -104,11 +104,11 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   useShellHold("reel");
   const dialogRef = useRef<HTMLElement>(null);
   const inline = host === "inline";
-  useStageRoom(dialogRef, !inline);
+  const beside = useStageRoom(dialogRef, !inline);
   // On an upright phone or a short screen, Stay and the ticker sit under the controls, and sideways the strip under
   // both, so they come in that order in the DOM as well: Tab reaches what is on screen first.
   const trailing = useMediaQuery(`${SHORT_UPRIGHT}, ${SHORT_SIDEWAYS}`) && !inline;
-  const sideways = useMediaQuery(SHORT_SIDEWAYS) && !inline;
+  const sideways = (useMediaQuery(SHORT_SIDEWAYS) && !inline) || beside;
   const inlineTitleId = useId();
   const titleId = inline ? inlineTitleId : "bout-reel-title";
   const [still] = useState(() => cardMotionDisabled());
@@ -208,7 +208,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const controls = <ReelControls key="controls" finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} aside={aside} onClose={onClose}
     speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
     onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />;
-  return <Host ref={dialogRef as never} className={className} style={style} aria-labelledby={titleId} {...hostProps}>
+  return <Host ref={dialogRef as never} className={className} style={style} data-fit={beside ? "beside" : undefined} aria-labelledby={titleId} {...hostProps}>
     <header className="bout-reel__head">
       <span className="eyebrow">{eyebrow ?? `Auto-battle · ${place}`}</span>
       <h2 id={titleId} ref={headingRef} tabIndex={-1}>{fighters[0].name} <em>vs</em> {fighters[1].name}</h2>
@@ -229,7 +229,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
     <p className="sr-only" aria-live="polite">{stamped && !onBreak ? [stampSaid, paidOff && payoffSentence(paidOff)].filter(Boolean).join(" ") : ""}</p>
     {finished && !onBreak && payoff && <ReelPayoff payoff={payoff} waiting={!stamped} />}
-    {trailing ? [controls, after, sideways && strip] : [after, controls]}
+    {trailing || beside ? [controls, after, sideways && strip] : [after, controls]}
   </Host>;
 }
 
@@ -269,8 +269,9 @@ function holdMs(beats: ReelBeat[], index: number, fighters: [Fighter, Fighter], 
 const SHORT_UPRIGHT = "(orientation: portrait) and (max-height: 720px), (orientation: portrait) and (max-width: 600px)";
 /** A phone held sideways: the stage beside the heading, caption and controls, the strip under both. */
 const SHORT_SIDEWAYS = "(orientation: landscape) and (max-height: 420px)";
-/** The least the stage keeps before Stay and the ticker show whole (below it they keep their first row, firstRow). */
-const STAGE_FLOOR = 180;
+/** The fighter height the stage keeps before Stay and the ticker show whole (lead, #671); below it they keep their
+ *  first row (firstRow) and scroll on their own. */
+const FIGHTER_FLOOR = 200;
 /** Sideways, the room the controls keep before the trailing row beside them takes more than its first row: the
  *  finish-it offer's line, its choice and the playback row. */
 const CONTROLS_KEEP = 170;
@@ -280,48 +281,73 @@ const CONTROLS_KEEP = 170;
  * once, the stage taking whatever the others leave of the reel's height. Sideways the stage is the reel's height less
  * the strip, whatever the column beside it holds, and that column's controls scroll on their own when a beat adds to
  * them (the finish-it offer). This keeps `--reel-stage-room` (and sideways `--reel-controls-room`) at that, as the
- * caption, the controls (Step adds a row) or the screen change. Upright, and on a tablet or desktop once its rows outgrow
- * its box, the stage also leaves room for what follows the controls (Stay, the ticker), down to STAGE_FLOOR; below it
- * those scroll on their own (`--reel-after-room`), so the reel itself never scrolls: a scrolled reel once hid its
- * heading and plates under Story's Stop bar (#630).
+ * caption, the controls (Step adds a row) or the screen change. Upright the stage also leaves room for what follows the
+ * controls (Stay, the ticker), down to a FIGHTER_FLOOR fighter; below it those scroll on their own
+ * (`--reel-after-room`), so the reel itself never scrolls: a scrolled reel once hid its heading and plates under Story's
+ * Stop bar (#630). Returns whether a tablet or desktop reel is laid out beside its stage (`data-fit="beside"`).
  */
 function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) {
+  // A tablet or desktop reel whose rows outgrew its box (Story's Stop bar above it) is laid out as a phone held
+  // sideways, and stays so while the screen keeps its shape: its fighters keep their size (lead, #671).
+  const [beside, setBeside] = useState(false);
+  const besideNow = useRef(false);
   useEffect(() => {
     const reel = reelRef.current;
     if (!reel || !popUp || typeof ResizeObserver === "undefined" || typeof matchMedia === "undefined") return;
     const upright = matchMedia(SHORT_UPRIGHT), sideways = matchMedia(SHORT_SIDEWAYS);
+    const layBeside = (on: boolean) => { if (besideNow.current !== on) { besideNow.current = on; setBeside(on); } };
     const measure = () => {
       const part = (name: string) => reel.querySelector<HTMLElement>(`:scope > .${name}`);
       const [stage, controls, strip, head] = [part("bout-reel__stage"), part("bout-reel__controls"), part("reel-status"), part("bout-reel__head")];
-      // Upright, and on a tablet or desktop once its rows outgrow the box (Story's Stop bar above it): one column.
-      const fill = upright.matches || (!sideways.matches && (reel.dataset.fit === "fill" || reel.scrollHeight > reel.clientHeight + 1));
-      if (fill && stage && controls) {
-        if (upright.matches) delete reel.dataset.fit; else reel.dataset.fit = "fill";
-        fitColumn(reel, stage, part("bout-reel__after"));
+      const after = part("bout-reel__after");
+      if (upright.matches && stage && controls) {
+        fitColumn(reel, stage, after);
       } else if (sideways.matches && controls && strip && head) {
-        delete reel.dataset.fit;
-        // Beside the stage: the heading, the line and the controls, then the trailing row, given what the controls
-        // keep (the finish-it offer whole) but never less than its first row (Stop autopilot on a phone).
-        const room = Math.max(0, reel.clientHeight - strip.offsetHeight), above = controls.offsetTop - head.offsetTop;
-        const after = part("bout-reel__after"), needed = after?.scrollHeight ?? 0;
-        const trailing = Math.min(needed, Math.max(firstRow(after), room - above - CONTROLS_KEEP));
-        reel.style.setProperty("--reel-stage-room", `${room}px`);
-        reel.style.setProperty("--reel-controls-room", `${Math.max(0, room - above - trailing)}px`);
-        reel.style.setProperty("--reel-after-room", `${trailing}px`);
+        fitSideways(reel, { controls, strip, head, after });
+      } else if (strip && (besideNow.current || reel.scrollHeight > reel.clientHeight + 1)) {
+        layBeside(true);
+        reel.style.setProperty("--reel-stage-room", `${Math.max(0, Math.floor(reel.clientHeight - strip.getBoundingClientRect().height))}px`);
       } else {
         for (const name of ["--reel-stage-room", "--reel-controls-room", "--reel-after-room"]) reel.style.removeProperty(name);
-        delete reel.dataset.fit;
       }
     };
+    const reshaped = () => { layBeside(false); measure(); };
     const resized = new ResizeObserver(measure);
     // The trailing rows' own parts too: a "Paused" line grows them inside a box their room may clamp.
-    const watch = () => { resized.disconnect(); resized.observe(reel); for (const row of reel.querySelectorAll(":scope > :not(.bout-reel__stage), :scope > .bout-reel__after > * > *")) resized.observe(row); };
+    // A host's control portalled into the trailing row later (Stop autopilot) grows it inside a box its room may clamp.
+    const trailingRows = new MutationObserver(() => { watch(); measure(); });
+    const watch = () => {
+      resized.disconnect();
+      resized.observe(reel);
+      for (const row of reel.querySelectorAll(":scope > :not(.bout-reel__stage), :scope > .bout-reel__after > * > *")) resized.observe(row);
+      trailingRows.disconnect();
+      const after = reel.querySelector(":scope > .bout-reel__after");
+      if (after) trailingRows.observe(after, { childList: true, subtree: true });
+    };
     const rows = new MutationObserver(() => { watch(); measure(); });
     watch();
     rows.observe(reel, { childList: true });
-    for (const query of [upright, sideways]) query.addEventListener("change", measure);
-    return () => { resized.disconnect(); rows.disconnect(); for (const query of [upright, sideways]) query.removeEventListener("change", measure); };
+    for (const query of [upright, sideways]) query.addEventListener("change", reshaped);
+    window.addEventListener("resize", reshaped);
+    // A fighter's image loading in changes the stage's floor (stageFloor).
+    reel.addEventListener("load", measure, true);
+    return () => { resized.disconnect(); rows.disconnect(); trailingRows.disconnect(); window.removeEventListener("resize", reshaped); reel.removeEventListener("load", measure, true); for (const query of [upright, sideways]) query.removeEventListener("change", reshaped); };
   }, [popUp]); // eslint-disable-line react-hooks/exhaustive-deps
+  return beside;
+}
+
+/**
+ * A phone held sideways: the stage the reel's height less the strip; beside it the heading, the line and the controls,
+ * then the trailing row, given what the controls keep (the finish-it offer whole) but never less than its first row
+ * (Stop autopilot on a phone).
+ */
+function fitSideways(reel: HTMLElement, { controls, strip, head, after }: Record<"controls" | "strip" | "head", HTMLElement> & { after: HTMLElement | null }) {
+  const room = Math.max(0, reel.clientHeight - strip.offsetHeight), above = controls.offsetTop - head.offsetTop;
+  const needed = after?.scrollHeight ?? 0;
+  const trailing = Math.min(needed, Math.max(firstRow(after), room - above - CONTROLS_KEEP));
+  reel.style.setProperty("--reel-stage-room", `${room}px`);
+  reel.style.setProperty("--reel-controls-room", `${Math.max(0, room - above - trailing)}px`);
+  reel.style.setProperty("--reel-after-room", `${trailing}px`);
 }
 
 /**
@@ -332,9 +358,16 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
 function fitColumn(reel: HTMLElement, stage: HTMLElement, after: HTMLElement | null) {
   const shared = reel.clientHeight - flowEnd(reel) + stage.offsetHeight + (after?.offsetHeight ?? 0);
   const needed = after?.scrollHeight ?? 0;
-  const room = Math.max(0, shared - needed, Math.min(STAGE_FLOOR, shared - Math.min(needed, firstRow(after))));
+  const room = Math.max(0, shared - needed, Math.min(stageFloor(stage), shared - Math.min(needed, firstRow(after))));
   reel.style.setProperty("--reel-stage-room", `${room}px`);
   reel.style.setProperty("--reel-after-room", `${Math.max(0, shared - room)}px`);
+}
+
+/** The stage height at which its shorter fighter stands FIGHTER_FLOOR tall: its plates and padding kept as they are. */
+function stageFloor(stage: HTMLElement) {
+  // Only fighters already drawn: an image still loading has no height yet (the reel measures again once it loads).
+  const fighters = [...stage.querySelectorAll<HTMLImageElement>(".reel-standee img")].filter((image) => image.complete && image.naturalHeight > 0).map((image) => image.offsetHeight);
+  return fighters.length ? stage.offsetHeight - Math.min(...fighters) + FIGHTER_FLOOR : 0;
 }
 
 /** The height of a trailing row's first line, its padding above included: what it keeps in view however short the
