@@ -1,4 +1,5 @@
-// The table mat's Upgrade desk: the Market and the Belt Check stations.
+// The table mat's Upgrade desk: the Market and the Belt Check stations. Escape closes it through an escape layer
+// (app/shell/escape-layers.ts), so a card inspector opened from a Market card takes the first Escape for itself.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { type EngineAction, type EngineGame, type EngineSeat } from "./engine-session.ts";
@@ -8,6 +9,7 @@ import { END_TURN_WORDS, type DeskView, useSeats, type MatCard } from "./mat-par
 import { durabilityOn } from "./durability";
 import { WearGlyph } from "./durability-parts";
 import { useBackCloses } from "../shell/use-back-closes";
+import { openEscapeLayer } from "../shell/escape-layers.ts";
 import { PlayCard } from "./mat-hand-fan";
 
 const STATION_NAME: Record<DeskView, string> = { market: "Buy", belt: "Belt" };
@@ -97,9 +99,8 @@ export function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClos
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("keydown", onKey); previous?.focus?.(); };
+    const releaseEscape = openEscapeLayer(onClose);
+    return () => { releaseEscape(); previous?.focus?.(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!promote) setConfirmFinish(false); }, [promote]);
   const stationNote = (station: DeskView) => station === "market" ? (affordable ? `${affordable} in reach` : "none in reach") : req.ready ? "Promote now!" : recover ? "heal ready" : req.checkUsed ? "check used" : req.xp.met && req.exam?.done ? "ready" : "requirements";

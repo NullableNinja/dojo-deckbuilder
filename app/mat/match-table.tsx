@@ -82,7 +82,7 @@ import { EngineRosterRail, MatchCue } from "./mat-hud";
 import { HandFan } from "./mat-hand-fan";
 import { CombatStage, SeatPanel, type MatSprites } from "./mat-arena";
 import { AscendDesk } from "./mat-ascend-desk";
-import { ChoiceDialog } from "./mat-choice-dialog";
+import { DecisionSheet } from "./mat-order-sheet";
 import { matFilingDeps, useMatchSession, type QuickDuelStart } from "./use-match-session";
 import { matHeldAfterKnockout, useMatTimers } from "./use-mat-timers";
 import { MatSlotStrip } from "./mat-slot-strip";
@@ -493,9 +493,9 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       returnFocus={() => shellRef.current?.querySelector<HTMLElement>(".pm-dock-primary, .qd-pill-primary") ?? null} coach={() => shellRef.current?.querySelector(".pm-dock-row, .pm-dock-buttons, .qd-pill-primary") ?? null} />}
     {!facingOff && !packOpen && !sceneReveal && dialogChoice && (dialogChoice.kind === "combo-draft"
       ? <ComboOfferSheet key={dialogChoice.options.map((option) => option.id).join()} sheet={draftSheet(game, dialogChoice)} eyebrow="Your decision · one free Combo" title={choiceTitle(dialogChoice)} prompt={choicePrompt(game, dialogChoice, HUMAN)} onAnswer={choose} onAuto={autoFromHere} />
-      : <ChoiceDialog game={game} pending={dialogChoice} zones={zonePreview.current} onChoose={choose} onAuto={autoFromHere} />)}
+      : <DecisionSheet game={game} pending={dialogChoice} zones={zonePreview.current} onChoose={choose} onAuto={autoFromHere} />)}
     {offerSheetOpen && <ComboOfferSheet key={offerSheet.offers[0]?.instanceId} sheet={offerSheet} eyebrow="Breakthrough · offered once this match" title="Breakthrough!" prompt={`You performed the pattern of ${offerSheet.offers[0]?.name ?? "a Combo"}. Learn it free now, or close this and open the chip again before it lapses. Once it passes, it is not offered again this match.`} onAnswer={(action) => { setOfferOpen(false); act(action); }} onLater={() => setOfferOpen(false)} />}
     {logOpen && <FightLogDialog transcript={<CommentaryTranscript lines={commentary} />} onClose={() => setLogOpen(false)}>{logNote && <li>{logNote}</li>}{autoLog ? <AutoLogLines lines={autoLog} /> : log.map((line, index) => <li key={`${index}-${line}`}>{line}</li>)}</FightLogDialog>}
-    {inspected && <Suspense fallback={null}><CardInspector card={inspected as never} imageUrl={artistUrl(inspected) ?? cardPlaceholderUrl} face={isDigitalCard(inspected) ? <CardPicture card={inspected} lazy={false} price /> : inspected.cardType === "Character" ? <CharacterCard fighter={inspected as unknown as CharacterCardData} lazy={false} /> : undefined} edition={isDigitalCard(inspected) ? "second-printing" : undefined} {...inspectedProgram} saved={false} positionLabel="Quick Duel card" onToggleSaved={() => undefined} onClose={() => setInspected(null)} /></Suspense>}
+    {inspected && <Suspense fallback={null}><CardInspector card={inspected as never} imageUrl={artistUrl(inspected) ?? cardPlaceholderUrl} face={isDigitalCard(inspected) ? <CardPicture card={inspected} lazy={false} price /> : inspected.cardType === "Character" ? <CharacterCard fighter={inspected as unknown as CharacterCardData} lazy={false} /> : undefined} edition={isDigitalCard(inspected) ? "second-printing" : undefined} {...inspectedProgram} saved={false} positionLabel="Quick Duel card" host="mat" onToggleSaved={() => undefined} onClose={() => setInspected(null)} /></Suspense>}
   </main></WearTableContext.Provider></SeatContext.Provider>;
 }

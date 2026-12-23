@@ -4,8 +4,9 @@
   @media (max-width: 760px) and (min-height: 501px) {
     .daily-page.is-screen { gap: 0; padding-block: 12px 0; }
     .daily-page.is-screen .pf-screen-body { gap: 16px; }
-    /* The fight bar left the poster for the action row: its grid row goes with it. */
-    .daily-page.is-screen .daily-hero { grid-template-areas: "heading" "ring" "challenge" "actions"; }
+    /* The fight bar left the poster for the action row: its grid row goes with it. What a win pays keeps its row under
+       the heading, on the first screen (Mobile-121); every area the poster names must be here, or it opens a column. */
+    .daily-page.is-screen .daily-hero { grid-template-areas: "heading" "pay" "ring" "challenge" "actions"; }
     /* Its poster grid area means nothing in the action row (an unknown area name opens an implicit column). */
     .daily-page.is-screen .pf-screen-action .daily-hero-fight { grid-area: auto; justify-items: stretch; gap: 4px; padding: 0; background: none; }
     .daily-page.is-screen .pf-screen-action .daily-bout-status { font-size: 13px; }

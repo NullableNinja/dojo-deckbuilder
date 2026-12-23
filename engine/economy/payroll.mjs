@@ -311,8 +311,10 @@ export function applyMatchResult(e, state, receipt) {
   // A table without bonuses (auto-battles: the computer played your seat) pays the result alone.
   // A match played wholly without its player pays the same way, whatever table it names: no bonuses, only Merit.
   // Full pay (earnRules.fullPay): a reel watched to its end is attended play, and unattended play keeps its bonuses.
+  // "Keep going unpaid" (an unattended bout filed unpaid) pays 0 Merit and carries no extras: no streak, no bonuses.
   const watchedReel = Boolean(unattended && timesheetRules?.watchedIsAttended && timesheetRules.sources?.[unattended]?.free);
-  const extras = tableEntry(receipt.table).bonuses !== false && (!unattended || watchedReel || Boolean(timesheetRules?.unattendedBonuses));
+  const unpaid = Boolean(unattended && receipt.timesheet?.unpaid);
+  const extras = !unpaid && tableEntry(receipt.table).bonuses !== false && (!unattended || watchedReel || Boolean(timesheetRules?.unattendedBonuses));
   const effort = extras ? Math.max(1, mode.effortMeritMultiplier ?? 1) * Math.max(1, earn.eventMeritMultipliers?.[receipt.event] ?? 1) : 1;
   const autoShare = autoPlayShare(receipt.control, { asHand: autoPaysAsHand(e, receipt.event) }), attended = effortAttendance(e, autoShare);
   if (effort > 1) lines.push({ id: "effort", merit: wholeMerit(lines[0].merit * (effort - 1) * attended), tickets: 0, stubs: 0, multiplier: { kind: "effort", key: receipt.event && earn.eventMeritMultipliers?.[receipt.event] ? receipt.event : receipt.mode, value: effort }, ...(attended < 1 ? { rate: attended } : {}) });
@@ -345,7 +347,7 @@ export function applyMatchResult(e, state, receipt) {
   // An exempt event (earnRules.timesheet.exempt, Story Mode) pays every line in full and leaves the Timesheet alone;
   // what was earned without the player still counts toward the level at its source's weight (countLines).
   const exempt = timesheetExempt(timesheetRules, receipt.event);
-  const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid: Boolean(unattended && receipt.timesheet?.unpaid) });
+  const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid });
   countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelSeconds));
   // The Hands-on bonus (hands-on.mjs) for the turns played by hand, from the bout's own lines; then Paid Time Off
   // (paid-time-off.mjs), scaled the same way, so neither pays on the other. Play wholly without the player gets neither.

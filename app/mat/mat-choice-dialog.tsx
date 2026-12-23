@@ -9,6 +9,7 @@ import { choicePrompt, choiceTitle, findInstance, type PreviewLine } from "./mat
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { CardPicture, useSeats, type MatCard } from "./mat-parts";
 import { optionGlyph } from "./choice-glyph.ts";
+import { decisionSourceId, orderQuestionCards, orderQuestionPrompt } from "./order-question.ts";
 
 const SECONDARY_OPTION = /^(pass|skip|cancel|decline|keep)$/i;
 const SECONDARY_LABEL = /^(skip|keep|leave|decline|cancel|no\b)/i;
@@ -32,10 +33,11 @@ export function ChoiceDialog({ game, pending, zones, onChoose, onAuto }: { game:
   const secondary = pending.options.filter((option) => SECONDARY_OPTION.test(option.id) || SECONDARY_LABEL.test(option.label));
   const primary = pending.options.filter((option) => !secondary.includes(option));
   const playEffect = pending.kind === "sp-precommit";
-  const sourceId = typeof pending.sourceCardId === "string" ? pending.sourceCardId : playEffect ? pending.cardId : undefined;
+  const sourceId = decisionSourceId(pending) ?? (playEffect ? pending.cardId : undefined);
   const source = sourceId ? findInstance(game, sourceId) : null;
   const title = playEffect ? source?.name ?? "Choose a card effect" : choiceTitle(pending);
-  const prompt = playEffect ? "Choose which effect to apply when you play this card." : choicePrompt(game, pending, HUMAN);
+  const asked = choicePrompt(game, pending, HUMAN);
+  const prompt = playEffect ? "Choose which effect to apply when you play this card." : orderQuestionCards(pending) ? orderQuestionPrompt(source?.name ?? null, asked) : asked;
   // A Combo learned at a promotion or by Breakthrough is a certification moment: brass, like a reward.
   const tone = pending.kind === "denied-attack" ? "stamp" : pending.kind === "status-reward" || pending.kind.startsWith("combo-") || (pending as { characterAbility?: string }).characterAbility ? "brass" : zoneChoice ? "action" : "ink";
   useEffect(() => {
