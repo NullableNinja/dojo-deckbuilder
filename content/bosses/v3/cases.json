@@ -9,7 +9,7 @@
         "cinder-mini-boss",
         "warranty-void-final-boss"
       ],
-      "hpScale": 0.85
+      "hpScale": 0.93
     },
     {
       "id": "traffic-court",
@@ -28,7 +28,7 @@
         "clipwell-mini-boss",
         "foldwell-final-boss"
       ],
-      "hpScale": 0.75,
+      "hpScale": 0.95,
       "briefing": "Form 11-B has been filed in triplicate, the Stamp Custodian has approved nothing all week, and the Supreme Director of Seating has promoted a folding chair over your head."
     },
     {
@@ -38,7 +38,7 @@
         "clipwell-mini-boss",
         "archive-final-boss"
       ],
-      "hpScale": 0.85
+      "hpScale": 1.05
     }
   ]
 }
