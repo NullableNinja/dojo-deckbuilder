@@ -1,0 +1,9 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/pt-before shots/pt-after
+
+✗ play-veteran-desktop-dark.png: 802566 of 6543360 pixels differ, in 2790x1360 at 45,212
+✗ play-veteran-desktop-light.png: 746708 of 6543360 pixels differ, in 2764x1360 at 58,212
+✗ play-veteran-tablet-dark.png: size 1640x2576 -> 1640x2586
+✗ play-veteran-tablet-light.png: size 1640x2576 -> 1640x2586
+8 identical, 4 different; diff images in /home/user/dojo-deckbuilder/shots/pt-after-diff
