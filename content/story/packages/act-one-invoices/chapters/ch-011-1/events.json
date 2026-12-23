@@ -408,7 +408,7 @@
     ],
     "options": [
       {
-        "label": "Ask the Board to read the names",
+        "label": "Ask the Board to call each mascot by name",
         "effects": [
           {
             "kind": "xp",
