@@ -109,3 +109,16 @@ test("a sideways phone: rows sized to their text, the column scrolls, the stage 
   assert.match(read("app/story/story.css"), /dialog\.bout-reel:has\(> \.saga-stopbar\) \{[^}]*max-height: calc\(100dvh - var\(--pf-mobile-header-space, 0px\) - 87px\); --reel-box-height: calc\(100dvh - var\(--pf-mobile-header-space, 0px\) - 91px\); \}/, "Story's cap, less the reel's 2px borders");
   assert.match(read("scripts/check/reel-finish-check.mjs"), /the reel's rows draw over each other/, "the browser check reads every row's text at the top and scrolled");
 });
+
+// The UX desk (Dec 23): on a phone, Stay and the ticker ("Stop after this fight") sat under the controls yet were the
+// reel's first Tab stops, and sideways so was the strip. They come after the controls in the DOM where they sit under
+// them, and the browser check fails when any Tab stop comes before one it sits wholly below.
+test("on a phone, what sits under the controls comes after them in Tab order", () => {
+  const reel = read("app/mat/bout-reel-dialog.tsx");
+  assert.match(reel, /const trailing = useMediaQuery\(`\$\{SHORT_UPRIGHT\}, \$\{SHORT_SIDEWAYS\}`\) && !inline;/);
+  assert.match(reel, /\{trailing \? \[controls, sideways && strip, after\] : \[after, controls\]\}/, "the DOM order, not CSS order");
+  assert.doesNotMatch(read("app/mat/bout-reel-dialog.css"), /\.bout-reel__stay, \.bout-reel__ticker[^}]*order:/, "no CSS reordering left behind");
+  const check = read("scripts/check/reel-finish-check.mjs");
+  assert.match(check, /function tabOrderProblems\(\)/);
+  assert.match(check, /Tab reaches "\$\{[^}]+\}" before "\$\{[^}]+\}", which sits above it/);
+});
