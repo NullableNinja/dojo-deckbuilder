@@ -29,7 +29,7 @@ const ROUND_TRIPS = 3;
 /** Starts the seeded duel and waits until nothing holds the shell, answering decisions (first option) on the way. */
 async function duelAtRest(page, base) {
   await startDuel(page, base);
-  const answer = () => page.locator(".qd-choice__sheet button").filter({ visible: true }).first().click({ timeout: 300 }).catch(() => {});
+  const answer = () => page.locator(".qd-choice__sheet button").filter({ visible: true }).first().click({ timeout: 300 }).then(() => true, () => false);
   return until(page, async () => { await skipIntro(page, 300); await answer(); return (await page.evaluate(readFocus)).tabLive; }, TAB_LIVE_MS);
 }
 
