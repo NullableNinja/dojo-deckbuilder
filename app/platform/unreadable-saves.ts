@@ -3,10 +3,10 @@
 // stash, `paper-fu-unreadable-v1.<record>`: the latest unreadable text only, on this device only (never synced, never
 // in a save file, code, bundle or account stash), within a size cap for one record and for the whole stash family. A
 // stash that would stop the real write is undone. Progress records tell the player once per record and text per visit
-// (again when the outcome changes) in the words below; settings and the device's own chores are kept quietly. Not a migration: nothing
-// reads a kept copy back.
+// (again when the outcome changes) in the words below, and a notice not yet dismissed survives a reload of the tab;
+// settings and the device's own chores are kept quietly. Not a migration: nothing reads a kept copy back.
 import { recordName, recordSpec, saveKey } from "./save-manifest.ts";
-import { onBeforeReplace, saveStorage, type StorageBackend } from "./save-store.ts";
+import { onBeforeReplace, saveStorage, visitStorage, type StorageBackend } from "./save-store.ts";
 import { softFailure } from "./soft-failure.ts";
 import { RECORD_MAX_CHARS } from "./record-limits.ts";
 
@@ -19,17 +19,27 @@ export const stashKeyFor = (key: string) => saveKey(`${UNREADABLE_PREFIX}${recor
 
 type Store = Pick<StorageBackend, "getItem" | "setItem"> & Partial<Pick<StorageBackend, "removeItem" | "key" | "length">>;
 /** How keeping went: kept, too large for one record, or no room left in the stash family. */
-export type KeptResult = "kept" | "too-large" | "no-room";
-/** What the record does next: starts fresh, was restored from its own backup (the career), or was replaced by a copy
- *  arriving from a save file or the cloud. */
-export type KeptOutcome = "fresh" | "restored" | "replaced";
+const KEPT_RESULTS = ["kept", "too-large", "no-room"] as const;
+export type KeptResult = typeof KEPT_RESULTS[number];
+/** What the record does next: starts fresh, was restored from its own backup (the career), was replaced by a copy
+ *  arriving from a save file or the cloud, or keeps this device's copy while the arriving one is kept aside (`kept-here`). */
+const KEPT_OUTCOMES = ["fresh", "restored", "replaced", "kept-here"] as const;
+export type KeptOutcome = typeof KEPT_OUTCOMES[number];
 /** What the notice tells the player about one record. */
 export type KeptAside = { key: string; label: string; result: KeptResult; outcome: KeptOutcome };
 
+/** What the notice says happens next, for each outcome. */
+const NEXT_WORDS: Record<KeptOutcome, string> = {
+  fresh: "This version starts it fresh.",
+  restored: "Your last good copy was restored.",
+  replaced: "Your other saved copy took its place.",
+  "kept-here": "The copy on this device stays as it was.",
+};
 /** The notice's words, in one place: "A saved Story Mode save couldn't be read; it's been kept aside." */
 export function keptAsideWords({ label, result, outcome }: KeptAside): { title: string; message: string } {
-  const next = outcome === "restored" ? "Your last good copy was restored." : outcome === "replaced" ? "Your other saved copy took its place." : "This version starts it fresh.";
-  if (result === "kept") return { title: `A saved ${label} couldn't be read; it's been kept aside`, message: `${next} The old copy stays on this device.` };
+  const next = NEXT_WORDS[outcome];
+  const unread = outcome === "kept-here" ? "The copy that couldn't be read" : "The old copy";
+  if (result === "kept") return { title: `A saved ${label} couldn't be read; it's been kept aside`, message: `${next} ${unread} stays on this device.` };
   const why = result === "too-large" ? "It was too large to keep aside on this device." : "There was no room left on this device to keep it aside.";
   return { title: `A saved ${label} couldn't be read`, message: `${why} ${next}` };
 }
@@ -37,10 +47,31 @@ export function keptAsideWords({ label, result, outcome }: KeptAside): { title: 
 /** Stored texts that hold no progress, so there is nothing to keep (and a slot holding one is empty). */
 export const isEmptyText = (text: string | null | undefined) => !text || ["", "null", "{}", "[]", "\"\""].includes(text.trim());
 
-let fresh: KeptAside[] = [];
+// The notices not yet dismissed are also kept in this tab's visit storage, so a reload (a loaded save reloads the page,
+// and so does an account switch after a sync) never drops one the player has not seen. Read back once as the module loads.
+const CARRIED_KEY = saveKey("paper-fu-kept-aside-v1");
+const isKeptAside = (value: unknown): value is KeptAside => {
+  const entry = value as KeptAside | null;
+  return entry !== null && typeof entry === "object" && typeof entry.key === "string" && typeof entry.label === "string"
+    && (KEPT_RESULTS as readonly unknown[]).includes(entry.result) && (KEPT_OUTCOMES as readonly unknown[]).includes(entry.outcome);
+};
+function carriedNotices(): KeptAside[] {
+  try {
+    const carried: unknown = JSON.parse(visitStorage.getItem(CARRIED_KEY) ?? "[]");
+    return Array.isArray(carried) ? carried.filter(isKeptAside) : [];
+  } catch (error) { softFailure("unreadable-saves-carried-read", error); return []; }
+}
+function carryNotices(entries: KeptAside[]) {
+  try {
+    if (entries.length) visitStorage.setItem(CARRIED_KEY, JSON.stringify(entries));
+    else visitStorage.removeItem(CARRIED_KEY);
+  } catch (error) { softFailure("unreadable-saves-carried-write", error); }
+}
+
+let fresh: KeptAside[] = carriedNotices();
 const told = new Map<string, string>();
 const listeners = new Set<() => void>();
-const notify = () => listeners.forEach((listener) => listener());
+const notify = () => { carryNotices(fresh); listeners.forEach((listener) => listener()); };
 /** A short fingerprint of a text, so a different unreadable text is told as news and the same one is not. */
 function fingerprint(text: string) {
   let hash = 5381;
@@ -153,6 +184,8 @@ export function isJsonObject(text: string): boolean {
 const readers = new Map<string, { label: string; readable: (text: string) => boolean }>();
 /** Declare how `key` is read, so a cloud merge or a loaded save replacing it keeps unreadable text aside first. */
 export function registerReadable(key: string, label: string, readable: (text: string) => boolean) { readers.set(key, { label, readable }); }
+/** How `key` is read, when its record has declared it (app/platform/record-screen.ts checks arriving records with it). */
+export const readerFor = (key: string) => readers.get(key);
 /** Before a cloud merge or a loaded save replaces `key`: keep its stored text aside when its record can't read it. */
 export function keepAsideBeforeReplace(store: Store | null, key: string) {
   const reader = readers.get(key);

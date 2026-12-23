@@ -1756,8 +1756,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "bfe34735556c6bfa",
-          "landedHash": "6b86a6a40ac4cb80",
+          "bundleHash": "6e9dd678269ea8cb",
+          "landedHash": "3a6487e55cdea43e",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1846,8 +1846,8 @@
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "11969ba1c8b3ed5c",
-          "landedHash": "788d19c2515710e7",
+          "bundleHash": "3f638617dea7b87a",
+          "landedHash": "b9e90f204a540f68",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",

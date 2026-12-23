@@ -7,7 +7,7 @@ import { careerStore, economy, type CareerStore, type Payroll } from "../career/
 import type { AutoReceipt } from "./story-bout-play.ts";
 import { timesheetExemptWords } from "../career/timesheet-words.ts";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
-import { replayMeritLine } from "../replay/replay-merit.ts";
+import { storyMeritForecast } from "../replay/replay-merit.ts";
 import { formatAmount } from "../ui/amount.ts";
 import { refusalWords } from "../career/payroll-refusals.ts";
 
@@ -74,12 +74,18 @@ function autoRateWords(share: number) {
   return { autoRate: `Hand play earns the full rate. Watch and Quick-file start at the ${percent}% Auto rate. Take over to raise it for the turns you play.`, autoWay: `${percent}% Auto rate` };
 }
 
-export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean, slot?: string) {
+/**
+ * The bout card's pay terms. `replay` and `act` come from the economy's forecast for this fight (its replay share and
+ * its act's pay scale, earnRules.storyActs), the same rules its receipt is paid by.
+ */
+export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean, slot?: string, act?: string | null) {
   const rules = economy.packs.earnRules;
+  const forecast = chapterId ? storyMeritForecast(SAGA_EVENT, chapterId, chapterWon ? 1 : 0, slot, act ?? undefined) : { replay: null, act: null };
   return {
     minRounds: Number(rules.eligibility.minimumCompletedRounds),
     ...autoRateWords(economy.autoMeritShare(SAGA_EVENT)),
     payLine: storyAutoPayLine(),
-    replay: chapterId ? replayMeritLine(SAGA_EVENT, chapterId, chapterWon ? 1 : 0, slot) : null,
+    replay: forecast.replay,
+    act: forecast.act,
   };
 }
