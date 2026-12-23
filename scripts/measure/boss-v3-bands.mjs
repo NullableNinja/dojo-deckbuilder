@@ -31,7 +31,9 @@ export const BANDS = Object.freeze({
   // Lead decision (i), revised Dec 22: what players field is measured on random teams from every ownable fighter. Their
   // 10th percentile and median are spread about 26 points apart whatever the content does, so the median band is 50-60
   // with the 10th percentile at 20+. The fixed teams include an all-DEF-2 stress team, which must only "win sometimes".
-  ladder: { auto: [35, 45], teamFloor: 5, playerTeams: { p10: 20, median: [50, 60] }, student: 15 },
+  // With the coach's call between stages (docs/decisions/bosses-v3-coaching.md C-7), the fixed teams' median band is
+  // the player teams' median band: the two must agree.
+  ladder: { auto: [50, 60], teamFloor: 5, playerTeams: { p10: 20, median: [50, 60] }, student: 15 },
   // An Auto watcher never meets a Final Boss it clears less than 40% of the time (lead revision, Dec 22).
   finalFloor: 40,
   case: { auto: [30, 40], spread: 10 },

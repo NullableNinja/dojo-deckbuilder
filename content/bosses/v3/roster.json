@@ -4,7 +4,18 @@
   "live": true,
   "betweenStages": {
     "$comment": "Boss Blitz ladders and Cases (owner decision Dec 21): when a Boss falls before the last stage, every living fighter heals this much (engine/bosses/boss-v3-game.mjs healAfterStage), in place of the printed Stage heal. The mat shows it as a between-stage beat and a fight-log line.",
-    "heal": 25
+    "heal": 25,
+    "patchUp": {
+      "$comment": "The coach's call (lead decision Dec 23; engine/bosses/v3/break-call.mjs): with a fighter knocked out in this run, the player picks Team break (everyone in play heals `heal`) or Patch up (that fighter back at `hp`, everyone else heals `othersHeal`). The coach recommends the call with more effective HP, counting each fighter in play as `bodyWorth` HP more; Auto takes it. {heal}, {name}, {hp} and {others} are filled in.",
+      "hp": 25,
+      "othersHeal": 11,
+      "bodyWorth": 10,
+      "prompt": "A fighter is down. Bring one back, or rest the whole team?",
+      "teamBreakLabel": "Team break: everyone heals {heal}",
+      "patchLabel": "Patch up {name}: back in at {hp} HP, everyone else heals {others}",
+      "teamBreakWhy": "Your team is healthier topped up together.",
+      "patchWhy": "Another fighter in the fight beats the extra healing."
+    }
   },
   "pressureWarning": {
     "$comment": "Measured on 96 seeded random teams x 24 ladders with Balanced Auto (flip PR): teams whose DEF adds up to 7 or less clear the ladder about 17% of the time (median), and 5 of those 11 teams under 15%; at 9 or more, none of 61 teams do. Read from the fighters' printed DEF, never who they are (app/play/team-pressure.ts).",
