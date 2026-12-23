@@ -273,21 +273,21 @@ test("Gold Stars pay once across a package that renames its chapters", () => {
 });
 
 test("a won chapter offers a Keepsake and a card to carry, and the arc's next chapter starts with them", () => {
-  // An arc of several chapters (Act II is not yet told as cases, and is coming soon): the squirrels' first two, staging off.
+  // An arc of several chapters (Act II is not yet told as cases, and is coming soon): an Act III arc's first two, staging off.
   const ENV = unstagedEnv();
   const store = memoryStorage();
-  let saga = startRun(ENV, readSaga(store), "arc-037", "ch-037-1", 9);
+  let saga = startRun(ENV, readSaga(store), "arc-013", "ch-013-1", 9);
   const state = playUntil(ENV, runState(ENV, saga.run), () => false, 2000);
-  assert.equal(state.status, "won", "the sim wins ch-037-1 with every bout won");
+  assert.equal(state.status, "won", "the sim wins ch-013-1 with every bout won");
   const finished = finishRun(ENV, { ...saga, run: { ...saga.run } }, state);
-  const offer = finished.saga.arcs["arc-037"].offer;
+  const offer = finished.saga.arcs["arc-013"].offer;
   assert.ok(offer.deskItems.length + offer.cards.length > 0, JSON.stringify(offer));
-  saga = pickKeepsake(finished.saga, "arc-037", { keepsake: offer.deskItems[0] ?? null, card: offer.cards[0] ?? null });
-  const next = startRun(ENV, saga, "arc-037", "ch-037-2", 4);
+  saga = pickKeepsake(finished.saga, "arc-013", { keepsake: offer.deskItems[0] ?? null, card: offer.cards[0] ?? null });
+  const next = startRun(ENV, saga, "arc-013", "ch-013-2", 4);
   const run = runState(ENV, next.run);
   if (offer.deskItems[0]) assert.ok(run.deskItems.includes(offer.deskItems[0]), "the Keepsake is on the desk");
   if (offer.cards[0]) assert.ok(run.deck.added.includes(offer.cards[0]), "the kept card is in the deck");
-  assert.equal(pickKeepsake(finished.saga, "arc-037", { keepsake: "not-offered", card: null }).arcs["arc-037"].keepsake, null, "only what was offered");
+  assert.equal(pickKeepsake(finished.saga, "arc-013", { keepsake: "not-offered", card: null }).arcs["arc-013"].keepsake, null, "only what was offered");
 });
 
 test("a run the package no longer replays closes as Case reassigned; a v1 save's finds are merged into the archive", () => {
@@ -390,7 +390,7 @@ test("retention: every Act I case names the next lead when it completes, and the
       assert.equal(opened.length, 1);
       assert.equal(opened[0].act, "II");
       assert.equal(opened[0].comingSoon, false, "Act II is live");
-      assert.equal(opened[0].arcs, 2, "only the Act II cases that are live and open count: Davey's and Bobby's side case, not those still coming soon");
+      assert.equal(opened[0].arcs, 3, "only the Act II cases that are live and open count: Davey's and the side cases of Bobby and the squirrels, not those still coming soon");
       const unstaged = actsOpened(unstagedEnv().pkg, before, saga)[0];
       assert.ok(unstaged.arcs >= 5, "with staging off, Act II's gate opens all its arcs");
     } else assert.deepEqual(opened, [], `${chapterId} opens no new act`);

@@ -15,11 +15,11 @@ const PKG = ENV.pkg;
 test("nothing seen, nothing on the shelf; a scene seen in a run is listed under its arc and chapter", () => {
   const saga = emptySaga(PKG);
   assert.deepEqual(sceneShelf(PKG, saga), []);
-  saga.seen.scenes = ["ch-037-2.mid"];
+  saga.seen.scenes = ["ch-013-2.mid"];
   const shelf = sceneShelf(PKG, saga);
   assert.equal(shelf.length, 1);
-  assert.equal(shelf[0].arcId, "arc-037");
-  assert.deepEqual(shelf[0].chapters.map((chapter) => [chapter.chapterId, chapter.number, chapter.scenes.map((entry) => [entry.sceneId, entry.label])]), [["ch-037-2", 2, [["ch-037-2.mid", "Midway"]]]]);
+  assert.equal(shelf[0].arcId, "arc-013");
+  assert.deepEqual(shelf[0].chapters.map((chapter) => [chapter.chapterId, chapter.number, chapter.scenes.map((entry) => [entry.sceneId, entry.label])]), [["ch-013-2", 2, [["ch-013-2.mid", "Midway"]]]]);
 });
 
 test("a won chapter replays every scene, in the order it plays: the stops, the face-off, the win", () => {
