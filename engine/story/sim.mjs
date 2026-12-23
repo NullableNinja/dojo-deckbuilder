@@ -2,7 +2,7 @@
 // Auto-steer will use: keep the die that reaches the objective, then a story stop, then a rest when HP is under half,
 // then an event, then treasure, then a fight. Bouts in the simulator are settled by a seeded stand-in model (the real
 // odds come from engine bouts in M2a, engine/story/odds.mjs); the board, events and growth are the real rules.
-import { aheadOf, kindOf } from "./board.mjs";
+import { aheadOf, gateOpen, kindOf } from "./board.mjs";
 import { createChapterRun, legalActions, step } from "./chapter-run.mjs";
 import { boutSetup } from "./bouts.mjs";
 import { sceneChoices } from "./scenes.mjs";
@@ -31,12 +31,17 @@ export function simWinChance(odds, setup, state) {
   return Math.min(0.95, Math.max(0.05, bases[setup.kind] + offset + perLevel * state.level + perHp * (state.hp - setup.opponentHp)));
 }
 
+/** The boss is next (its gate is open) and the run is not fit for it: Auto heals before it walks in (decision S4-12). */
+const hurtBeforeBoss = (env, state, share) => gateOpen(env, state) && state.hp < state.maxHp * share;
+
 function landingScore(env, state, id) {
   const kind = kindOf(env, state, id);
   const role = objectiveAim(env, state, id);
   if (role === "avoid") return -1;
   if (role) return 9;
   if (kind === "story") return 8;
+  if (kind === "rest" && hurtBeforeBoss(env, state, 0.75)) return 8;
+  if (kind === "boss-gate" && hurtBeforeBoss(env, state, 0.75)) return 1;
   if (kind === "rest" && state.hp < state.maxHp / 2) return 7;
   if (kind === "bout" || kind === "elite") return state.hp > state.maxHp * 0.6 ? 6 : 1;
   return { event: 5, treasure: 4, shop: state.receipts >= 5 ? 4 : 2, carbon: state.hp > state.maxHp * 0.6 ? 4 : 1, witness: 4, rest: 3, crossroads: 3, training: 2, key: 4, start: 3, door: 2, shortcut: 2, hazard: 0, "boss-gate": 3 }[kind] ?? 1;
@@ -50,14 +55,28 @@ function keepScore(env, state, action) {
   return landingScore(env, state, path.at(-1) ?? state.peg) * 10 + (action.pocket ? 1 : 0) - Math.abs(action.nudge ?? 0) * 2;
 }
 
-function optionScore(state, option) {
+/**
+ * A card choice by the card's worth (env.catalog.worth): copying or adding wants the strongest card and never a card
+ * worth nothing (taking nothing scores 0), removing wants the weakest. Before this, every card scored alike and Auto
+ * took the first, a Bad Habit copied into its opening hand (decision S4-12).
+ */
+function cardEffectScore(env, effect) {
+  const worth = env?.catalog?.worth?.[effect.cardId];
+  if (worth === undefined) return 0;
+  if (effect.kind === "card.remove") return 1 + Math.max(0, 9 - worth) / 3;
+  if (effect.kind === "card.add" || effect.kind === "card.copy") return worth > 0 ? worth / 3 : -2;
+  return 0;
+}
+
+function optionScore(state, option, env) {
   if (option.internal === "rerollOffer" || option.internal === "closeCase") return -100;
   if (option.internal === "retryBoss") return 100;
   if (option.walkAway) return 0;
   let score = 1;
   for (const effect of option.effects ?? []) {
+    if (effect.cardId) score += cardEffectScore(env, effect);
     if (effect.kind === "xp") score += effect.amount / 2;
-    if (effect.kind === "hp") score += effect.amount === "full" ? 6 : (state.hp < state.maxHp * 0.6 ? effect.amount : effect.amount / 3);
+    if (effect.kind === "hp") score += effect.amount === "full" ? 6 : (state.hp < state.maxHp * 0.6 || (env && hurtBeforeBoss(env, state, 0.85)) ? effect.amount : effect.amount / 3);
     if (effect.kind === "maxHp") score += effect.amount;
     if (effect.kind === "receipts") score += effect.amount / 3;
   }
@@ -106,7 +125,7 @@ export function autoAction(env, state) {
     return scored.sort((a, b) => b.score - a.score)[0].action;
   }
   if (pending?.kind === "choice") {
-    return legal.map((action) => ({ action, score: optionScore(state, pending.options[action.option]) })).sort((a, b) => b.score - a.score || a.action.option - b.action.option)[0].action;
+    return legal.map((action) => ({ action, score: optionScore(state, pending.options[action.option], env) })).sort((a, b) => b.score - a.score || a.action.option - b.action.option)[0].action;
   }
   if (state.thrown) {
     const keeps = legal.filter((action) => action.type === "keep");
