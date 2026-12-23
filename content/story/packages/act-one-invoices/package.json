@@ -26,6 +26,8 @@
       "arc-028",
       "arc-039",
       "arc-025",
+      "arc-015",
+      "arc-034",
       "arc-031",
       "arc-037",
       "arc-012",
@@ -35,8 +37,6 @@
       "arc-041",
       "arc-013",
       "arc-024",
-      "arc-015",
-      "arc-034",
       "arc-032",
       "arc-035",
       "arc-011",
@@ -60,7 +60,7 @@
       "I": "live",
       "II": "live",
       "III": "live",
-      "IV": "coming-soon",
+      "IV": "live",
       "V": "coming-soon",
       "VI": "coming-soon"
     },
@@ -90,6 +90,15 @@
           "Kept for the Board: a coat-check ticket, the last page of Pete's script, Val's dated counterfoil and a magician's envelope.",
           "The recording secretary walked out of the Tuesday with no date, read the Minutes, and told me to keep writing.",
           "Next: three staple holes on three papers, and no name under any of them. I will start with who buys what we file."
+        ]
+      },
+      "IV": {
+        "title": "Act IV filed",
+        "lines": [
+          "Entry. Two key cases closed. Every seller we met was the same seller, and every sale paid into one account.",
+          "Kept for the Board: a salvage register, a crate of belts with names sewn in, and the Rebooter's log, now theirs.",
+          "Upstairs offered me a better contract. I declined it, and told the Board this book is evidence.",
+          "Next: what a seller like that wants with our dojo. I will start with what happens if the license lapses."
         ]
       }
     }
@@ -166,6 +175,16 @@
       },
       "byAct": {
         "III": {
+          "fight": {
+            "mean": 0.85,
+            "min": 0.85
+          },
+          "boss": {
+            "mean": 0.85,
+            "min": 0.85
+          }
+        },
+        "IV": {
           "fight": {
             "mean": 0.85,
             "min": 0.85
