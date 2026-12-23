@@ -10,6 +10,7 @@ import { newSeed } from "../mat/engine-session.ts";
 import { readUserPreferences } from "../platform/user-preferences";
 import { useDrawnOnce } from "../platform/use-drawn-once.ts";
 import { DefendingChoice, EscalateChoice, FighterPicker, launchFriends, randomFighter, RULES_VERSION } from "./friend-slip-parts";
+import { FriendSlot } from "./friends-screen";
 import { DEFAULT_DEFENDING, editSlip, hotseatOrders, passAndPlaySlipRecord, type PassAndPlaySlip } from "./pass-and-play-slip.ts";
 
 function freshSlip(): PassAndPlaySlip {
@@ -63,6 +64,6 @@ function SlipPanel({ memo, panel, first }: PanelProps & { first: PassAndPlaySlip
     {p1 === p2 && <p className="friend-mirror" role="status">Mirror match · both players picked the same fighter.</p>}
     <DefendingChoice value={defending} onChange={(value) => change({ defending: value })} />
     {!memo && <EscalateChoice checked={escalate} onChange={(value) => change({ escalate: value })} name="hotseat-escalate" />}
-    <div className="friend-start-dock"><button type="button" className="bout-fight friend-start" onClick={startHotseat}>Start duel <span aria-hidden="true">→</span></button></div>
+    <FriendSlot to="action"><div className="friend-start-dock"><button type="button" className="bout-fight friend-start" onClick={startHotseat}>Start duel <span aria-hidden="true">→</span></button></div></FriendSlot>
   </section>;
 }
