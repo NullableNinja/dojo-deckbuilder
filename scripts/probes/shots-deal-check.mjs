@@ -2,12 +2,13 @@
 // Browser check that the screenshot harness deals the same random picks every run (scripts/probes/shots.mjs), in the
 // harness's own seeded context (shotContext: seeded randomness, fixed clock, the veteran save) on a built site:
 // - the bout #play's Start deals (the seed of the duel the mat saves before its first move),
-// - the Boss preview's first ladder (#play/boss-blitz/preview),
+// - the Boss ladder Your ladder deals (#play/boss-blitz: a Random team, then the Bosses Enter Boss room deals),
 // - the Friends page's default fighters (#play/friend).
 // Half the runs read as soon as the page shows them, while it is still loading, half once the page settled. Every run, in
 // light and in dark, must read the same, or two shot runs of one build can show different pages. The speed lane's report
 // on PR #249: the mat drew its seed again when React ran its opening render twice (app/mat/mat-session.ts now deals once
-// per launch); the preview and the Friends page draw theirs after the first render (app/platform/use-drawn-once.ts).
+// per launch); the Friends page draws its fighters after the first render (app/platform/use-drawn-once.ts). The
+// Boss preview's ladder was checked here until Bosses V3 went live and the Preview tab folded into Your ladder.
 //
 //   npm run build && npm run shots:deal-check -- [--dist dist] [--runs 8]
 import { resolve } from "node:path";
@@ -36,10 +37,16 @@ const PICKS = [
     },
   },
   {
-    name: "the Boss preview's first ladder", route: "#play/boss-blitz/preview", size: sized("phone-390"),
+    name: "the Boss ladder Your ladder deals", route: "#play/boss-blitz", size: sized("phone-390"),
     async read(page) {
-      await page.locator(".boss-preview-lineup b").first().waitFor({ timeout: 30_000 });
-      return (await page.locator(".boss-preview-lineup b").allInnerTexts()).join(", ");
+      await page.getByRole("button", { name: /^Random\b/i }).first().click({ timeout: 30_000 });
+      await page.getByRole("button", { name: /^Enter Boss room\b/i }).first().click({ timeout: 30_000 });
+      const handle = await page.waitForFunction(() => {
+        const key = Object.keys(localStorage).find((name) => name.endsWith("ddb-engine-duel"));
+        const setup = key ? JSON.parse(localStorage.getItem(key)).setup : null;
+        return setup?.bossEncounters ? [...(setup.rosters?.[0] ?? setup.team ?? []), ...setup.bossEncounters.map((encounter) => encounter.id)].join(", ") : null;
+      }, null, { timeout: 30_000 });
+      return String(await handle.jsonValue());
     },
   },
   {
