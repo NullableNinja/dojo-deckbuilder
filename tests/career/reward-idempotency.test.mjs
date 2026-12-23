@@ -20,7 +20,7 @@ const unowned = (state) => collectible.find((id) => !economy.ownedCards(state).h
 
 /** Everything a grant can give, in one comparable shape. */
 const holdings = (state) => ({
-  lifetimeMerit: state.merit + (Number(state.meritOnly) || 0),
+  lifetimeMerit: economy.lifetimeMerit(state),
   tickets: state.wallet[TICKET] ?? 0,
   stubs: state.wallet[STUB] ?? 0,
   sheets: state.wallet[SHEET] ?? 0,

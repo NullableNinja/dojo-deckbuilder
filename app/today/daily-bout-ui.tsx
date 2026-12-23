@@ -7,6 +7,8 @@ import { localDayNumber, untilLocalMidnight } from "./local-day.ts";
 import { ChallengeBrief, ChallengeCardFace, ChallengeResult } from "./daily-challenge-ui";
 import type { DailyChallengeFiling } from "./daily-reward.ts";
 import { fileDailyResult, useDailyRecord } from "./daily-store.ts";
+import { dailyLaunchRequest } from "./daily-launch-request.ts";
+import { winPayLine } from "../result/win-pay.ts";
 import { dailyBoutAction, fighterById as byId, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
 import { useMatchEdition } from "../result/match-edition";
 import { attemptsLeft, readReview, REVIEW, reviewFor, reviewScoreGoal } from "./quarterly-review";
@@ -24,6 +26,8 @@ import { isNightShiftDay } from "./today-day";
 import { AutoPayLine } from "../career/auto-pay-line";
 import { dailyAutoNote } from "../career/auto-pay-words.ts";
 import autoStylesJson from "../../content/auto-styles.json" with { type: "json" };
+import { WARM_ON_INTENT } from "../mat/warm-mat";
+import { LaunchNote, LaunchStatus, useLaunchPress } from "../ui/launch-press";
 
 export { dailyResultOf, streakHeading, streakWords };
 
@@ -152,9 +156,13 @@ export function StreakChip({ text }: { text: string | null }) {
  */
 function DailyFight({ bout, result, streak }: { bout: ReturnType<typeof todaysBout>; result: DailyResult | undefined; streak: ReturnType<typeof streaks> }) {
   const { stake } = streakWords(streak, Boolean(result));
+  const fight = useLaunchPress(() => launchDailyBout(bout, Boolean(result)));
+  // The official bout pays once; a practice retry pays nothing, so only the official one says what a win pays.
+  const winLine = result ? null : winPayLine(dailyLaunchRequest(bout, false, "#today/daily", (_activity, table) => table));
   return <div className="daily-hero-fight pf-pinned-cta">
     {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
-    <button type="button" className="bout-fight" onClick={() => launchDailyBout(bout, Boolean(result))}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
+    <button type="button" className="bout-fight" {...WARM_ON_INTENT} {...fight.buttonProps} onClick={fight.press}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span><LaunchNote shown={fight.settingUp} /></button><LaunchStatus shown={fight.settingUp} />
+    {winLine && <p className="daily-win-pay">{winLine}</p>}
     {stake && <p className="daily-stake">{stake}</p>}
   </div>;
 }

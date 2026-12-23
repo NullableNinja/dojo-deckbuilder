@@ -698,6 +698,24 @@ direct writes to those tables, which removes the rate limits.
 Still a dashboard switch for the owner: **Authentication, Policies (or Providers > Email), Leaked password
 protection: on.**
 
+## Migration 7: crash reports (not applied yet)
+
+`supabase/migrations/20261222010000_client_errors.sql` creates `public.client_errors` for the site's anonymous crash
+reports (`docs/decisions/crash/crash-reports.md`) and `public.client_error_rate`, the per-player hourly count. Row-level
+security is enabled and forced on both and every API grant is revoked. Only signed-in players (`authenticated`, a user
+id, not an anonymous sign-in) may INSERT the listed columns of `client_errors`; `anon` gets nothing. Every field has a
+size and shape CHECK. A trigger stamps the time and caps each player at 20 reports an hour and everyone at 500. A report
+row carries no user id: only the count table does, and no client can read, change or delete either table. The site
+sends a report only while the player is signed in to cloud save, with their session token. The owner reads reports in
+the SQL editor. Until it runs, the site's reports are refused and nothing else changes.
+
+## Migration 8: crash report retention (not applied yet)
+
+`supabase/migrations/20261222020000_client_errors_retention.sql`, after Migration 7. A daily pg_cron job deletes reports
+older than 30 days and hourly counts older than 1 day. Switch on the pg_cron extension (Database, Extensions) first.
+Because row-level security is forced, the script gives the job's role a delete policy on both tables; without them the
+job would silently delete nothing.
+
 ## Security checklist (dashboard)
 
 - [ ] Two-factor authentication on the Supabase, GitHub, Google Cloud and Discord developer accounts.
