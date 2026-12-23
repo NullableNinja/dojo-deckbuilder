@@ -8,7 +8,9 @@
 //     them itself; a raster tile draws its own name and rules strip);
 //   - the inspect control is at least 44 x 44 px, inside its own card, on top at its centre, and its lens covers
 //     neither the card's name nor its price tag;
-//   - the lens is drawn in the ink-panel structure fill, never a green.
+//   - the lens is drawn in the ink-panel structure fill, never a green;
+//   - a card the player can buy says so in words on the tile ("Buy"), clear of the face's words, its price and the
+//     inspect control, so its reach never rests on the border's colour alone.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
@@ -36,12 +38,14 @@ export function launchAtOwnAscend() {
   return { ...start, restore: session.save() };
 }
 
-/** The blocks of printed words on a Market card: a face's name, effect line, rules and rail; a raster tile's strip. */
+/** The blocks of printed words on a Market card: a face's name, effect line, rules and rail; a raster tile's strip and
+ *  type strip; the move a digital tile offers. */
 const NAMES = ".sf-name, .play-card-fallback b";
-const WORDS = `${NAMES}, .sf-summary, .sf-rules, .sf-rail, .play-card-fallback small`;
+const OFFER = ".play-card-hint, .play-card-kind";
+const WORDS = `${NAMES}, .sf-summary, .sf-rules, .sf-rail, .play-card-fallback small, ${OFFER}`;
 
 /** Runs in the page: each Market card's blocks of words (line boxes), its inspect control, lens and price tag. */
-function measureMarket([names, words]) {
+function measureMarket([names, words, offer]) {
   const lineBoxes = (element) => {
     const style = getComputedStyle(element);
     if (style.display === "none" || style.visibility === "hidden") return [];
@@ -72,6 +76,8 @@ function measureMarket([names, words]) {
       name: card.querySelector(".sf-name")?.getAttribute("aria-label") ?? card.querySelector(".play-card-fallback b")?.textContent ?? card.dataset.cardId,
       names: blocksOf(card, names).flatMap((block) => block.boxes),
       words: blocksOf(card, words),
+      buyable: card.querySelector(".play-card-main")?.disabled === false,
+      offers: blocksOf(card, offer).map((block) => ({ ...block, text: card.querySelector(offer)?.textContent?.trim() ?? "" })),
       card: boxOf(card), target, lens: boxOf(lens), price: boxOf(card.querySelector(".sf-price, .play-card-meta > b")),
       rowTarget: target && { ...target, left: target.left + shift, right: target.right + shift },
       onTop: Boolean(centre && inspect?.contains(centre)), coveredBy: centre && !inspect?.contains(centre) ? `${centre.tagName.toLowerCase()}.${[...centre.classList].join(".")}` : null,
@@ -96,8 +102,21 @@ export function cardProblems(card) {
   if (!card.onTop) problems.push(`${card.name}: ${card.coveredBy ?? "nothing on screen"} covers the inspect control's centre`);
   if (card.lens && card.price && overlapArea(card.lens, card.price) > 1) problems.push(`${card.name}: the inspect lens covers the price`);
   if (card.lens && card.names.some((name) => overlapArea(card.lens, name) > 1)) problems.push(`${card.name}: the inspect lens covers the name`);
+  problems.push(...offerProblems(card));
   if (card.lensFill !== card.inkPanel) problems.push(`${card.name}: inspect lens fill ${card.lensFill}, not the ink panel ${card.inkPanel}`);
   return problems;
+}
+
+/** A card the player can buy names the move in words, clear of its price and of the inspect control. */
+function offerProblems(card) {
+  if (!card.buyable) return [];
+  const offer = card.offers.find((block) => block.text);
+  if (!offer) return [`${card.name}: can be bought but the tile shows no word saying so`];
+  const boxes = offer.boxes;
+  return [
+    ...(card.price && boxes.some((box) => overlapArea(box, card.price) > 1) ? [`${card.name}: "${offer.text}" covers the price`] : []),
+    ...(boxes.some((box) => overlapArea(box, card.target) > 1) ? [`${card.name}: "${offer.text}" sits under the inspect control`] : []),
+  ];
 }
 
 /** Two blocks of a card's printed words that run into each other, by their class names. */
@@ -139,7 +158,7 @@ export async function checkDeskMarket(browser, base, failures) {
     let opened;
     try {
       opened = await openDesk(browser, base, launch, { width, height, theme });
-      const cards = await opened.page.evaluate(measureMarket, [NAMES, WORDS]);
+      const cards = await opened.page.evaluate(measureMarket, [NAMES, WORDS, OFFER]);
       measured += cards.length;
       failures.push(...[...cards.flatMap(cardProblems), ...neighbourProblems(cards)].map((problem) => `${where}: ${problem}`));
     } catch (error) {
@@ -159,5 +178,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const failures = [];
   const measured = await checkDeskMarket(browser, base, failures).finally(() => browser.close());
   if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-  console.log(`desk market: ${measured} Market cards measured at ${DESK_SIZES.length} sizes in both themes, printed words clear of each other, inspect targets 44px and clear`);
+  console.log(`desk market: ${measured} Market cards measured at ${DESK_SIZES.length} sizes in both themes, printed words clear of each other, the buyable ones saying so, inspect targets 44px and clear`);
 }

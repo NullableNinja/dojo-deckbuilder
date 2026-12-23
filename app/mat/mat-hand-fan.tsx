@@ -114,7 +114,7 @@ function HandCard({ card, offset, total, selected, playable, why, answer, hint, 
  * A raster card's tile: the art-window crop, its type strip, its name and rules, and its cost line. A digital face prints
  * all of these itself, so it gets none of them: drawn under the face they printed over its own name and rules.
  */
-function RasterTile({ card, label, price, worn }: { card: MatCard; label: string; price?: string; worn: boolean }) {
+function RasterTile({ card, label, price, worn }: { card: MatCard; label?: string; price?: string; worn: boolean }) {
   return <>
     <span className="play-card-art-window"><CardPicture card={card} /></span>
     <span className="play-card-kind">{label}</span>
@@ -129,11 +129,13 @@ export function PlayCard({ card, selected, disabled, hint, onClick, onInspect, p
   const worn = price !== undefined && wearTable === "on" && wearPrice(card) !== null;
   const canDrag = !disabled && Boolean(onClick);
   const digital = hasDigitalFace(card);
+  // The move this card offers ("Buy"), in words on the tile: its reach never rests on the border's colour alone.
+  const offered = hint && !disabled ? hint : null;
   return <article className={`play-card play-card--${kind} ${selected ? "is-selected" : ""} ${disabled ? "is-disabled" : ""}${digital ? " is-digital" : ""}`} draggable={canDrag} onDragStart={(event) => beginCardDrag(event, card, canDrag)} data-card-id={card.id}>
     <button className="play-card-main" {...(price !== undefined ? tourCard("market-card", card) : {})} disabled={disabled || !onClick} onClick={onClick} aria-label={price !== undefined ? buyLabel(`${hint ?? "Use"} ${card.name}`, Number(price), worn) : `${hint ?? "Use"} ${card.name}`}>
       {digital
-        ? <span className="play-card-face"><CardPicture card={card} price={price !== undefined} /></span>
-        : <RasterTile card={card} label={hint && !disabled ? hint : card.subtype || card.cardType} price={price} worn={worn} />}
+        ? <><span className="play-card-face"><CardPicture card={card} price={price !== undefined} /></span>{offered && <span className="play-card-hint">{hint}</span>}</>
+        : <RasterTile card={card} label={offered ? hint : card.subtype || card.cardType} price={price} worn={worn} />}
     </button>
     <button type="button" className="play-card-inspect" onClick={onInspect} aria-label={`Inspect ${card.name}`}><span className="play-card-inspect-lens" aria-hidden="true" /></button>
   </article>;

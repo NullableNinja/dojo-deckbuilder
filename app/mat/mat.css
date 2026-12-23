@@ -1484,6 +1484,25 @@
   cursor: pointer;
 }
 
+/* A digital face prints its own type, so its tile names only the move it offers ("Buy") in words: in the free foot
+   under the face, level with the inspect lens, so a card's reach never rests on the border's colour alone. */
+.ascend-market-grid .play-card-hint {
+  position: absolute;
+  left: 9px;
+  bottom: 12px;
+  min-height: 22px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--pf-radius-small);
+  padding: 0 10px;
+  color: var(--pf-on-action);
+  background: var(--pf-action);
+  box-shadow: 2px 2px 0 var(--pf-shadow-ink-color);
+  font: 800 11px/1 var(--pf-label);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
 /* A digital face prints its price tag in that corner, so its control stands in the tile's free foot under the face. */
 .ascend-market-grid .play-card.is-digital .play-card-inspect {
   top: auto;

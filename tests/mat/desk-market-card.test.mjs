@@ -1,6 +1,7 @@
 // The Acquisition Desk's Market tile (PlayCard in app/mat/mat-hand-fan.tsx, styled in app/mat/mat.css): a digital face
-// is drawn alone, so the raster tile's own name and rules strip can never print over the face's; and the inspect
-// control is one 44px target styled by one owner, with tokens only and no green (green is the guard's).
+// is drawn alone, so the raster tile's own name and rules strip can never print over the face's; a card that can be
+// bought says "Buy" in words on its tile, not by the border's colour alone; and the inspect control is one 44px target
+// styled by one owner, with tokens only and no green (green is the guard's).
 // The geometry in a browser: scripts/check/desk-market.mjs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,10 +17,12 @@ const fan = read("app/mat/mat-hand-fan.tsx");
 
 test("a digital face is the whole tile: the raster name, rules, type strip and cost line render only for a raster", () => {
   const playCard = fan.slice(fan.indexOf("export function PlayCard"));
-  assert.match(playCard, /\{digital\s*\?\s*<span className="play-card-face">[\s\S]*?:\s*<RasterTile /, "PlayCard draws the face or the raster tile, never both");
+  assert.match(playCard, /\{digital\s*\?\s*<>?<span className="play-card-face">[\s\S]*?:\s*<RasterTile /, "PlayCard draws the face or the raster tile, never both");
   assert.doesNotMatch(playCard, /className="play-card-(kind|fallback|meta)"/, "the raster-only parts live in RasterTile alone");
   const raster = fan.slice(fan.indexOf("function RasterTile"), fan.indexOf("export function PlayCard"));
   for (const part of ["art-window", "kind", "fallback", "meta"]) assert.match(raster, new RegExp(`className="play-card-${part}"`), part);
+  assert.match(playCard, /const offered = hint && !disabled \? hint : null;/, "the offered move is the hint of a card that can be used");
+  assert.match(playCard, /\{offered && <span className="play-card-hint">\{hint\}<\/span>\}/, "a digital tile names the move it offers in words");
   assert.doesNotMatch(withoutComments(read("app/mat/match-hand.css")), /is-digital[^{]*play-card-(kind|fallback|meta)/, "no stylesheet has to hide raster parts under a face");
 });
 
