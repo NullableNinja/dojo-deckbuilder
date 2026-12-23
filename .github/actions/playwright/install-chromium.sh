@@ -6,13 +6,13 @@ DEBS="$HOME/.cache/playwright-debs"
 
 npx --no-install playwright install chromium
 
-# The packages still missing, one per line (none: empty). Playwright's dry run exits 0 with nothing missing and 1 with a
-# "Missing system dependencies" list; anything else (its apt simulation failed, say over a broken package) is a failure
-# here, never read as an empty list.
+# The packages still missing, one per line (none: empty). Only Playwright's two answers count: exit 0 saying "All system
+# dependencies are installed", or exit 1 with its "Missing system dependencies" list. Anything else (its apt simulation
+# failed, say over a broken package) is a failure here, never read as an empty list.
 missing() {
   local out code=0
   out="$(npx --no-install playwright install-deps --dry-run chromium 2>&1)" || code=$?
-  [ "$code" -eq 0 ] && return 0
+  if [ "$code" -eq 0 ] && grep -q '^All system dependencies are installed' <<< "$out"; then return 0; fi
   if [ "$code" -eq 1 ] && grep -q '^Missing system dependencies' <<< "$out"; then sed -n 's/^  \(\S\+\)$/\1/p' <<< "$out"; return 0; fi
   printf "Playwright could not check Chromium's system packages:\n%s\n" "$out" >&2
   return 1
