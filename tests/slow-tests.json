@@ -35,6 +35,7 @@
   ],
   "jobs": {
     "$comment": "Test files that run in a CI job of their own (.github/workflows/ci.yml), in neither tier: npm run test:<job>.",
-    "auto-floors": [{ "file": "tests/story/story-auto-floor.test.mjs", "seconds": 444 }, { "file": "tests/today/job-board-floor.test.mjs", "seconds": 150 }]
+    "auto-floors": [{ "file": "tests/story/story-auto-floor.test.mjs", "seconds": 444 }],
+    "job-floor": [{ "file": "tests/today/job-board-floor.test.mjs", "seconds": 1044 }]
   }
 }

@@ -15,7 +15,7 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
  * inside auto-floors), so it is not pinned.
  */
 const REQUIRED = ["verify", "accessibility", "shell-check", "auto-floors", "battle-perf"];
-const REQUIRED_PREFIXES = ["test-slow"];
+const REQUIRED_PREFIXES = ["test-slow", "job-floor"];
 
 test("every required check is a job of ci.yml, on pull requests, under its exact name", () => {
   const ci = read(".github/workflows/ci.yml");
@@ -32,7 +32,7 @@ test("the deploy workflow never runs on a pull request, so it can hold no requir
 
 /** The jobs behind the required checks, light (every pull request) or full (the whole suite). */
 const LIGHT = ["verify", "accessibility"];
-const FULL = ["shell-check-part", "test-slow", "auto-floors", "battle-perf"];
+const FULL = ["shell-check-part", "test-slow", "auto-floors", "job-floor", "battle-perf"];
 
 test("a pull request runs verify and accessibility; a batch/ branch, the full-ci label, main or a manual run runs the full suite", () => {
   const ci = read(".github/workflows/ci.yml");
