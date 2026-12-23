@@ -1,0 +1,61 @@
+// What a win pays, before Fight (app/result/win-pay.ts; lead, Dec 23, from Bug hunt's smoke: a Job Board card said
+// "50 Merit" and the result paid +148). These pin, by behaviour, that the line before the fight is the pay the result
+// then adds up: the same receipt through the same door, and the fee filed the way the board files it.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createCareerStore } from "../../app/career/career.ts";
+import { forecastWinPay, winPayLine, winPayOf, winPayWords } from "../../app/result/win-pay.ts";
+import { setupReceipt } from "../../app/career/career-match.ts";
+import { matSetup } from "../../app/mat/mat-session.ts";
+import { contractSetup } from "../../app/today/job-bout.ts";
+import { dailyLaunchRequest } from "../../app/today/daily-launch-request.ts";
+import { dailyChallenge } from "../../app/today/daily-challenge.ts";
+import jobBoard from "../../content/job-board.json" with { type: "json" };
+import packs from "../../content/packs.json" with { type: "json" };
+
+const NOW = new Date("2026-12-14T15:00:00Z");
+const DAY = "2026-12-14";
+function memoryStorage() {
+  const map = new Map();
+  return { getItem: (key) => (map.has(key) ? map.get(key) : null), setItem: (key, value) => map.set(key, String(value)), removeItem: (key) => map.delete(key) };
+}
+const careerOn = () => createCareerStore({ storage: () => memoryStorage(), now: () => NOW, random: () => 0.42 });
+const contract = jobBoard.contracts[0];
+const jobLaunch = () => ({ mode: "quick-duel", ...contractSetup(DAY, contract, "DDB-CHR-CORE-001") });
+const fee = { day: DAY, contractId: contract.id, tier: contract.tier };
+/** The win the forecast assumes, filed for real: the same receipt the mat files, then the fee as the board files it. */
+function fileWin(store, launch, control = null) {
+  const receipt = { ...setupReceipt(matSetup(launch, { rulesVersion: "", table: {}, difficulty: launch.difficulty })), played: {}, ...(control ? { control } : {}), result: "win", rounds: packs.earnRules.eligibility.minimumCompletedRounds, promotions: 0, opponents: 1 };
+  return { match: store.fileResult(receipt), fee: store.recordContract({ ...fee, ...(control ? { control } : {}) }) };
+}
+
+test("the words: the total, then the fee and the bout's own pay", () => {
+  assert.equal(winPayWords({ merit: 148, fee: 50 }), "about 148 Merit (50 fee + 98 bout pay)");
+  assert.equal(winPayWords({ merit: 148, fee: 50 }, false), "148 Merit (50 fee + 98 bout pay)");
+  assert.equal(winPayWords({ merit: 1240, fee: 0 }), "about 1,240 Merit");
+  assert.deepEqual(winPayOf(null, { eligible: false, merit: 50 }), { merit: 0, fee: 0 }, "a fee not paid is not counted");
+});
+
+test("a Job Board win: the forecast before Fight is what filing that win pays, by hand and watched on Auto", () => {
+  for (const control of [null, { turns: 8, autoTurns: 8 }]) {
+    const store = careerOn();
+    if (store.get().status !== "career") return assert.fail("the test store holds a career");
+    const forecast = forecastWinPay(jobLaunch(), fee, control, store);
+    assert.ok(forecast.fee > 0 && forecast.merit > forecast.fee, `${JSON.stringify(control)}: the fee and the bout's pay`);
+    const filed = fileWin(store, jobLaunch(), control);
+    assert.deepEqual(winPayOf(filed.match, filed.fee), forecast, `${JSON.stringify(control)}: the result adds up to the forecast`);
+  }
+  const line = winPayLine(jobLaunch(), fee, careerOn());
+  assert.match(line, /^A win pays about [\d,]+ Merit \([\d,]+ fee \+ [\d,]+ bout pay\) by hand(, or about [\d,]+ watched on Auto)?\.$/);
+});
+
+test("the Daily Bout: no fee, the match's own pay, and nothing without a career", () => {
+  const launch = dailyLaunchRequest(dailyChallenge(20800), false, "#today/daily", (_activity, table) => table);
+  const store = careerOn();
+  const forecast = forecastWinPay(launch, null, null, store);
+  assert.ok(forecast.merit > 0);
+  assert.equal(forecast.fee, 0);
+  assert.match(winPayLine(launch, null, store), /^A win pays about [\d,]+ Merit by hand/);
+  const noCareer = { get: () => ({ status: "unavailable", state: null }), forecastResult: () => assert.fail("no door is asked without a career") };
+  assert.equal(winPayLine(launch, null, noCareer), null);
+});
