@@ -1,0 +1,49 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/f-before shots/f-after
+
+✗ fundamentals-practice-veteran-phone-landscape-dark.png: 395836 of 1316640 pixels differ, in 1276x445 at 206,201
+✗ fundamentals-practice-veteran-phone-landscape-light.png: 397376 of 1316640 pixels differ, in 1276x472 at 206,174
+✗ learn-veteran-phone-landscape-dark.png: 98093 of 1316640 pixels differ, in 1276x420 at 206,226
+✗ learn-veteran-phone-landscape-light.png: 98203 of 1316640 pixels differ, in 1276x420 at 206,226
+✗ personnel-archive-veteran-phone-360-dark.png: size 720x1952 -> 720x1600
+✗ personnel-archive-veteran-phone-360-light.png: size 720x1952 -> 720x1600
+✗ personnel-archive-veteran-phone-390-dark.png: size 780x1900 -> 780x1688
+✗ personnel-archive-veteran-phone-390-light.png: size 780x1900 -> 780x1688
+✗ personnel-archive-veteran-phone-412-dark.png: size 824x1834 -> 824x1830
+✗ personnel-archive-veteran-phone-412-light.png: size 824x1834 -> 824x1830
+✗ personnel-archive-veteran-phone-landscape-dark.png: size 1688x1730 -> 1688x780
+✗ personnel-archive-veteran-phone-landscape-light.png: size 1688x1730 -> 1688x780
+✗ personnel-seals-veteran-phone-360-dark.png: size 720x1854 -> 720x1600
+✗ personnel-seals-veteran-phone-360-light.png: size 720x1854 -> 720x1600
+✗ personnel-seals-veteran-phone-390-dark.png: size 780x1854 -> 780x1688
+✗ personnel-seals-veteran-phone-390-light.png: size 780x1854 -> 780x1688
+✗ personnel-seals-veteran-phone-412-dark.png: size 824x1834 -> 824x1830
+✗ personnel-seals-veteran-phone-412-light.png: size 824x1834 -> 824x1830
+✗ personnel-seals-veteran-phone-landscape-dark.png: size 1688x1708 -> 1688x780
+✗ personnel-seals-veteran-phone-landscape-light.png: size 1688x1708 -> 1688x780
+✗ personnel-veteran-phone-360-dark.png: 324348 of 1152000 pixels differ, in 612x1236 at 54,194
+✗ personnel-veteran-phone-360-light.png: 324989 of 1152000 pixels differ, in 612x1236 at 54,194
+✗ personnel-veteran-phone-390-dark.png: 371325 of 1316640 pixels differ, in 672x1324 at 54,194
+✗ personnel-veteran-phone-390-light.png: 371971 of 1316640 pixels differ, in 672x1324 at 54,194
+✗ personnel-veteran-phone-412-dark.png: 422815 of 1507920 pixels differ, in 716x1466 at 54,194
+✗ personnel-veteran-phone-412-light.png: 423535 of 1507920 pixels differ, in 716x1466 at 54,194
+✗ personnel-veteran-phone-landscape-dark.png: size 1688x7140 -> 1688x780
+✗ personnel-veteran-phone-landscape-light.png: size 1688x7140 -> 1688x780
+✗ search-merit-veteran-phone-360-dark.png: size 720x3136 -> 720x1600
+✗ search-merit-veteran-phone-360-light.png: size 720x3136 -> 720x1600
+✗ search-merit-veteran-phone-390-dark.png: size 780x3054 -> 780x1688
+✗ search-merit-veteran-phone-390-light.png: size 780x3054 -> 780x1688
+✗ search-merit-veteran-phone-412-dark.png: size 824x3054 -> 824x1830
+✗ search-merit-veteran-phone-412-light.png: size 824x3054 -> 824x1830
+✗ search-merit-veteran-phone-landscape-dark.png: size 1688x4498 -> 1688x780
+✗ search-merit-veteran-phone-landscape-light.png: size 1688x4498 -> 1688x780
+✗ search-veteran-phone-360-dark.png: size 720x1868 -> 720x1600
+✗ search-veteran-phone-360-light.png: size 720x1868 -> 720x1600
+✗ search-veteran-phone-390-dark.png: size 780x1692 -> 780x1688
+✗ search-veteran-phone-390-light.png: size 780x1692 -> 780x1688
+✗ search-veteran-phone-412-dark.png: size 824x1834 -> 824x1830
+✗ search-veteran-phone-412-light.png: size 824x1834 -> 824x1830
+✗ search-veteran-phone-landscape-dark.png: size 1688x1520 -> 1688x780
+✗ search-veteran-phone-landscape-light.png: size 1688x1520 -> 1688x780
+40 identical, 44 different; diff images in /home/user/dojo-deckbuilder/shots/f-after-diff
