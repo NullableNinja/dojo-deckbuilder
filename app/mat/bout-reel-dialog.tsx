@@ -102,6 +102,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   // "reel", not "match": only a live mat folds the shell's top bar (useShellMatch).
   useShellHold("reel");
   const dialogRef = useRef<HTMLElement>(null);
+  usePinnedControlsHeight(dialogRef);
   const inline = host === "inline";
   const inlineTitleId = useId();
   const titleId = inline ? inlineTitleId : "bout-reel-title";
@@ -239,6 +240,21 @@ function holdMs(beats: ReelBeat[], index: number, fighters: [Fighter, Fighter], 
 }
 
 /** The reel's clock of time played on screen: `played(ms)` adds a beat that played out and reports the total in seconds. */
+/**
+ * Keeps `--reel-controls-height` on the reel at its pinned controls' height (they wrap to two or three rows on a
+ * phone), so the status strip pins just above them instead of scrolling underneath (bout-reel-dialog.css).
+ */
+function usePinnedControlsHeight(reelRef: { current: HTMLElement | null }) {
+  useEffect(() => {
+    const reel = reelRef.current;
+    const controls = reel?.querySelector<HTMLElement>(".bout-reel__controls");
+    if (!reel || !controls || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => reel.style.setProperty("--reel-controls-height", `${controls.offsetHeight}px`));
+    observer.observe(controls);
+    return () => observer.disconnect();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 function useWatchedClock(onWatched?: (seconds: number) => void) {
   const total = useRef(0);
   return (ms: number) => { total.current += ms; onWatched?.(Math.round(total.current) / 1000); };

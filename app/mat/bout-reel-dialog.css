@@ -99,6 +99,9 @@
    report) and the button focus lands on are always in view (scripts/check/reel-finish-check.mjs). Not the inline
    reel's: it sits in the page, where a pinned row would cover the tab bar. */
 .bout-reel:not(.bout-reel--inline) .bout-reel__controls { position: sticky; bottom: 0; z-index: 2; background: var(--pf-surface-raised); border-top: 1px solid var(--pf-line); }
+/* The status strip (Round, HP, Belt, Momentum, Location) pins just above them, so a short screen never scrolls it out of
+   sight under the controls; the reel's height for them comes from usePinnedControlsHeight. */
+.bout-reel:not(.bout-reel--inline) .reel-status { position: sticky; bottom: var(--reel-controls-height, 0px); z-index: 1; }
 /* A host's ticker (auto-continue's Watch view) between the stage and the controls. */
 .bout-reel__ticker { padding: 10px 18px 0; }
 /* Auto-continue's Stay toggle and its "Paused" line (app/mat/reel-auto-close.tsx). */
@@ -208,4 +211,5 @@
   .reel-status { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); padding: 6px 12px; }
   .bout-reel__ticker, .bout-reel__stay { padding: 6px 12px 0; }
   .bout-reel__controls { gap: 6px; padding: 8px 12px 10px; }
+}
 }

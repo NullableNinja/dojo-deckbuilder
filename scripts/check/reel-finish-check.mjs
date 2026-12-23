@@ -7,6 +7,8 @@
 import { openStoryAuto } from "./story-auto-fixture.mjs";
 
 export const REEL_FINISH_SIZES = [
+  { name: "320x568", width: 320, height: 568, touch: true },
+  { name: "360x640", width: 360, height: 640, touch: true },
   { name: "360x800", width: 360, height: 800, touch: true },
   { name: "390x844", width: 390, height: 844, touch: true },
   { name: "412x915", width: 412, height: 915, touch: true },
@@ -35,14 +37,23 @@ function measureFinish() {
 
 const inView = (box, height) => box.top >= 0 && box.bottom <= height;
 
+/** In the page, while the reel plays: the status strip (Round, HP, Belt, Momentum, Location) and the pinned controls. */
+function statusStrip() {
+  const reel = document.querySelector("dialog.bout-reel[open]");
+  const box = (element) => { const rect = element.getBoundingClientRect(); return { top: Math.round(rect.top), bottom: Math.round(rect.bottom) }; };
+  return { strip: box(reel.querySelector(".reel-status")), controls: box(reel.querySelector(".bout-reel__controls")), reel: box(reel) };
+}
+/** The strip is whole on screen: inside the reel's box and above the controls pinned under it. */
+const stripClear = ({ strip, controls, reel }) => strip.top >= reel.top && strip.bottom <= controls.top;
+
 /**
  * In the page: the reel's rows beside the stage (the heading, the status strip, the K.O. line, the payoff, the notes),
  * each measured by its drawn text, not its box, since a row squeezed shorter than its text draws over the rows below. Read at
- * the top of the reel and scrolled to its end; the pinned footer is left out, as rows pass under it by design.
+ * the top of the reel and scrolled to its end; the pinned footer and status strip are left out, as rows pass under them by design.
  */
 function overlappingRows() {
   const reel = document.querySelector("dialog.bout-reel[open]");
-  const rows = [...reel.children].filter((row) => !row.matches(".bout-reel__stage, .bout-reel__controls, .sr-only, .saga-stopbar") && row.getBoundingClientRect().height > 0);
+  const rows = [...reel.children].filter((row) => !row.matches(".bout-reel__stage, .bout-reel__controls, .reel-status, .sr-only, .saga-stopbar") && row.getBoundingClientRect().height > 0);
   // The row's drawn text: its words' line boxes, leaving out text a screen reader alone gets (.sr-only) or that is hidden.
   const textBox = (row) => {
     const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
@@ -82,10 +93,12 @@ export async function checkReelFinish(browser, base, failures) {
       await page.goto(`${base}#campaigns/story/board`);
       await page.waitForSelector("dialog.bout-reel[open] .bout-reel__skip", { timeout: 30000 });
       await page.keyboard.press("Shift");
+      const playing = await page.evaluate(statusStrip);
+      if (!stripClear(playing)) failures.push(`${where}: the status strip (${playing.strip.top}-${playing.strip.bottom}) is not clear above the pinned controls (from ${playing.controls.top}) in a reel from ${playing.reel.top}`);
       const result = page.evaluate(measureFinish);
       await page.locator("dialog.bout-reel[open] .bout-reel__skip").click();
       const seen = await result;
-      measured.push({ where, ...seen });
+      measured.push({ where, ...seen, playing });
       if (!inView(seen.row, seen.height)) failures.push(`${where}: the reel's finish row is at ${seen.row.top}-${seen.row.bottom} on a ${seen.height}px screen`);
       for (const button of seen.buttons) if (!inView(button, seen.height)) failures.push(`${where}: a finish button is at ${button.top}-${button.bottom} on a ${seen.height}px screen`);
       if (seen.focus && !inView(seen.focus, seen.height)) failures.push(`${where}: focus landed on "${seen.focus.name}" at ${seen.focus.top}-${seen.focus.bottom}, off a ${seen.height}px screen`);
@@ -113,7 +126,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const browser = await chromium.launch();
   const failures = [];
   const measured = await checkReelFinish(browser, base, failures);
-  for (const row of measured) console.log(`${row.where.padEnd(16)} row ${row.row.top}-${row.row.bottom} of ${row.height}${row.focus ? `, focus "${row.focus.name}" ${row.focus.top}-${row.focus.bottom}` : ""}${row.clashes?.length ? `, overlaps: ${row.clashes.join("; ")}` : ", rows clear"}`);
+  for (const row of measured) console.log(`${row.where.padEnd(16)} row ${row.row.top}-${row.row.bottom} of ${row.height}, strip ${row.playing.strip.top}-${row.playing.strip.bottom} above ${row.playing.controls.top}${row.focus ? `, focus "${row.focus.name}" ${row.focus.top}-${row.focus.bottom}` : ""}${row.clashes?.length ? `, overlaps: ${row.clashes.join("; ")}` : ", rows clear"}`);
   await browser.close();
   console.log(failures.length ? `\n${failures.join("\n")}` : "\nThe finish row and its focus are in view at every size.");
   process.exitCode = failures.length ? 1 : 0;

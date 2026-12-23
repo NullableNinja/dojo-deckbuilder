@@ -14,8 +14,19 @@ test("the pop-up reel's controls (not an inline reel's) are its pinned footer, o
   assert.match(css, /\.bout-reel \{[^}]*max-height: calc\(100dvh - 24px\); padding: 0; overflow: auto;/, "the dialog is the box that scrolls, so its footer pins to it");
 });
 
-test("the shell check measures the finish row at the six house sizes and 1180x820", () => {
-  assert.deepEqual(REEL_FINISH_SIZES.map((size) => size.name), ["360x800", "390x844", "412x915", "844x390", "820x1180", "1180x820", "1440x900"]);
+// Mobile-2 (Dec 23): on a short screen the status strip (Round, HP, Belt, Momentum, Location) scrolled under the pinned
+// controls. It pins just above them, at their measured height.
+test("the pop-up reel's status strip pins just above its controls, at their measured height", () => {
+  const css = read("app/mat/bout-reel-dialog.css");
+  assert.match(css, /\.bout-reel:not\(\.bout-reel--inline\) \.reel-status \{ position: sticky; bottom: var\(--reel-controls-height, 0px\); z-index: 1; \}/);
+  const reel = read("app/mat/bout-reel-dialog.tsx");
+  assert.match(reel, /usePinnedControlsHeight\(dialogRef\);/);
+  assert.match(reel, /new ResizeObserver\(\(\) => reel\.style\.setProperty\("--reel-controls-height", `\$\{controls\.offsetHeight\}px`\)\)/);
+  assert.match(read("scripts/check/reel-finish-check.mjs"), /the status strip .* is not clear above the pinned controls/, "the browser check measures it while the reel plays");
+});
+
+test("the shell check measures the finish row at the six house sizes, 1180x820 and the two shortest phones", () => {
+  assert.deepEqual(REEL_FINISH_SIZES.map((size) => size.name), ["320x568", "360x640", "360x800", "390x844", "412x915", "844x390", "820x1180", "1180x820", "1440x900"]);
   const shell = read("scripts/check/shell-check.mjs");
   assert.match(shell, /reelFinishes = \(await timed\("reel finish", \(\) => checkReelFinish\(browser, server\.base, failures\)\)\)\.length;/);
   const check = read("scripts/check/reel-finish-check.mjs");
