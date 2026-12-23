@@ -69,6 +69,8 @@
 
   /* Fight: the one big ember action. Waiting for a team, it is a dashed paper slip that says what is missing. */
   .play-phone-fight { width: 100%; min-height: 60px; margin: 6px 0 8px; font: 400 26px/1 var(--pf-display); letter-spacing: .02em; text-transform: uppercase; }
+  /* What a Quick Duel win pays (app/result/win-pay.ts), under the match ticket. */
+  .play-phone-win-pay { margin: 10px 0 0; color: var(--pf-ink); font-size: 14px; line-height: 1.35; }
   .play-phone-fight.is-waiting { border: 2px dashed var(--pf-ink-soft); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); font: 700 16px/1.2 var(--pf-sans); text-transform: none; cursor: pointer; }
 
   /* More ways to play, and your replays: one grid of equal paper cards, two to a row, every mode in view (app-feel P5). A
