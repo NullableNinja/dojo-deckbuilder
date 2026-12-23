@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-034-1-c01-delivery-note",
+    "title": "First Shipment",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "DELIVERY: ONE CRATE, BELTS, REVOKED. FOR: THE COLLECTOR. MORE TO FOLLOW. RETURNS: NOT ACCEPTED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c02-armour-buckle",
+    "title": "The Armour Buckle",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Forty belts, one buckle at the back. I can't reach it. I've never been able to reach it.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Do the buckle for him",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Count the belts",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c03-lot-tag",
+    "title": "The Lot Tag",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A lot tag tied to a yellow belt: “LOT 9. REVOCABLE.” Someone has added, in biro: “NOT YET.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Add your initials",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Turn the tag over",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c04-courier",
+    "title": "The Belt Courier",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one courier required to carry revoked ranks. Must not read the labels. Must not knock."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let the courier pass",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the courier for the crate",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c05-whose-rank",
+    "title": "Whose Rank",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“That's a green belt.” “That's a person's green belt.” “Is there a difference on the invoice?” “There is on the stairs.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Hold the belt up to the light",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the stitching",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c06-earned-or-owned",
+    "title": "Earned or Owned",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I own every belt I wear. I earned none of them. I used to think that was the same sentence twice.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask which one he earned",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the bought ones",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c07-pen-knot",
+    "title": "A Knot in My Pen",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I tried to write down the names and my pen ran dry at the ninth. Somebody's belt was tied round the next pen in the jar."
+      }
+    ],
+    "options": [
+      {
+        "label": "Untie it carefully",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add it to the tally",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c08-auditor-rank",
+    "title": "The Auditor Grades",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling ranks! A revoked belt is a returned item, a returned item is stock, and stock is, er. I've lost my place.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the Auditor a sewn name",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-shown-a-belt-name"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a lot tag",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c09-stair-notice",
+    "title": "Landing Notice",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "THIS LANDING IS A RESALE AREA. RANKS MAY BE INSPECTED. DO NOT LEAN ON THE ARMOUR."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “owner first” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Take the other stairs",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c10-belts-count",
+    "title": "Belts Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Belts in the crate: sixty-one. Belts with a name sewn under the tag: sixty-one."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to call the names",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-call-names"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c11-grading",
+    "title": "Grading Day",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Grading, if you want your belt checked. Spar me first. I grade people, not cloth.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for a grade",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the lot numbers on the step",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c12-stairwell-lights",
+    "title": "Stairwell Lights",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At three in the morning the stairwell lights clicked off. I sat on the landing in the dark and held a stranger's belt."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait for the lights",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the stranger's name",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c13-first-belt",
+    "title": "The First Belt",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The first belt I bought came from a school that closed the week after. I was the last student. I never trained a day.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He touches the plainest belt in his armour, and then lets go."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.bc-first-belt"
+          }
+        ]
+      },
+      {
+        "label": "Ask the school's name",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c14-return-slip",
+    "title": "The Return Slip",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A stack of return slips on the step, and a note: “ONE EACH. NAME FIRST, LOT NUMBER SECOND. —B.C.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fill one in",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a spare",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c15-belt-on-desk",
+    "title": "Left on My Desk",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Somebody left a white belt on my desk with a note: returned with thanks. It wasn't mine. I logged it until its owner came."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Fold it properly",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c16-returns-receipt",
+    "title": "Returns Received",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: SIXTY-ONE BELTS, RETURNED TO OWNERS. ONE BELT, MUSTARD-STAINED, SET ASIDE TO RETURN IN PERSON."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c17-second-shipment",
+    "title": "Second Shipment",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-034-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a second shipment of ranks is due. Nobody has said whose ranks, or who sold them twice."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the loaders for the manifest",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send it back unopened",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-034-1-c18-hold-music",
+    "title": "Still on Hold",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-034-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I rang the letterhead's number again tonight. Same hold music. I let it play out on the desk while I wrote the names."
+      }
+    ],
+    "options": [
+      {
+        "label": "Hang up",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.hold-music-again"
+          }
+        ]
+      },
+      {
+        "label": "File the call",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

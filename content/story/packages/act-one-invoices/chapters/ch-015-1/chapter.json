@@ -1,19 +1,19 @@
 {
   "id": "ch-015-1",
-  "title": "The Condemned Crate",
-  "source": "classic",
+  "title": "The Holy Grail Is a Yogurt Cup",
   "livingDojoNode": "015-chapter-1",
   "canonId": "ch-015-1",
-  "location": "break-room-sink",
+  "location": "basement-lost-property-office",
   "titleCard": "campaigns/015/015-chapter-1",
   "board": {
     "topology": "ring-wings",
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "File three returns",
+    "kind": "deliver",
+    "pickup": "t03",
+    "dropoff": "t23",
+    "label": "Carry Coach Karen's whistle from the salvage crate back to her coat pocket; a lost fight drops it",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The condemned crate blocks the loading lane",
+        "label": "A second crate is tagged 'abandoned'",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,39 +72,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-034",
-        "DDB-CHR-CORE-032"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "certified"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-035",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-040",
+      "difficultySteps": 1,
+      "opponentHp": 20
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-008",
-      "difficulty": "certified",
+      "opponentId": "DDB-CHR-CORE-025",
+      "difficulty": "student",
       "scene": "ch-015-1.vs",
       "onWin": "ch-015-1.won",
-      "onLoss": "ch-015-1.lost"
+      "onLoss": "ch-015-1.lost",
+      "opponentHp": 22
     },
     "carbons": [
-      "DDB-CHR-CORE-034",
-      "DDB-CHR-CORE-032"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "IV",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
-    },
-    "file": "events.json",
-    "newRunMix": {
-      "chapter": 0.25,
-      "act": 0.35,
-      "global": 0.4
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -112,7 +110,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -120,10 +118,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-015-1",
-      "title": "Holding Label",
-      "text": "A scarf, with a name written in the hem. The return label says to ask for the owner before clearing the shelf."
+      "title": "Still in a Pocket",
+      "text": "The register said abandoned. The whistle was warm. I wrote both down, and the time, and which one I believed."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "015-chapter-1",
+    "015-chapter-2",
+    "015-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-015-1.pre-boss",
+    "label": "Panda gives something back"
+  }
 }
