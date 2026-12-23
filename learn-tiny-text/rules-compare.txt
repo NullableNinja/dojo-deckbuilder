@@ -1,0 +1,21 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/rt-before shots/rt-after
+
+✗ rules-6-the-h-i-y-a-h-round-veteran-desktop-dark.png: size 2880x8722 -> 2880x8724
+✗ rules-6-the-h-i-y-a-h-round-veteran-desktop-light.png: size 2880x8722 -> 2880x8724
+✗ rules-6-the-h-i-y-a-h-round-veteran-tablet-dark.png: size 1640x9300 -> 1640x9302
+✗ rules-6-the-h-i-y-a-h-round-veteran-tablet-light.png: size 1640x9300 -> 1640x9302
+✗ rules-veteran-desktop-dark.png: size 2880x6528 -> 2880x6530
+✗ rules-veteran-desktop-light.png: size 2880x6528 -> 2880x6530
+✗ rules-veteran-phone-360-dark.png: 4245 of 4278240 pixels differ, in 262x40 at 332,4546
+✗ rules-veteran-phone-360-light.png: 4246 of 4278240 pixels differ, in 262x40 at 332,4546
+✗ rules-veteran-phone-390-dark.png: 4245 of 4336800 pixels differ, in 262x40 at 392,4220
+✗ rules-veteran-phone-390-light.png: 4246 of 4336800 pixels differ, in 262x40 at 392,4220
+✗ rules-veteran-phone-412-dark.png: 4245 of 4268320 pixels differ, in 262x40 at 436,3892
+✗ rules-veteran-phone-412-light.png: 4246 of 4268320 pixels differ, in 262x40 at 436,3892
+✗ rules-veteran-phone-landscape-dark.png: 4245 of 6660848 pixels differ, in 262x40 at 1140,2892
+✗ rules-veteran-phone-landscape-light.png: 4246 of 6660848 pixels differ, in 262x40 at 1140,2892
+✗ rules-veteran-tablet-dark.png: size 1640x6904 -> 1640x6906
+✗ rules-veteran-tablet-light.png: size 1640x6904 -> 1640x6906
+8 identical, 16 different; diff images in /home/user/dojo-deckbuilder/shots/rt-after-diff
