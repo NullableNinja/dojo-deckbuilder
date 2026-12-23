@@ -1,15 +1,15 @@
 // Card styles in two tiers (docs/card-faces-plan.md, section 4): an account-wide card FACE (a whole reading system,
-// unlocked by Clearance Level, content/cosmetics.json `cardFaces`) and a per-card PRINT (a paper treatment, unlocked
+// unlocked by Clearance Level, content/cosmetics.json `cardFaces`, read from the site's blurb-free copy) and a per-card PRINT (a paper treatment, unlocked
 // by the card's stamps, content/card-stamps.json). This module is the pure part: which faces exist and are open,
 // how the old one-tier "card layout" values read as prints, and the one-time migration of a save. The store and the
 // React hooks are in app/cards/card-style.ts.
-import catalog from "../../content/cosmetics.json" with { type: "json" };
+import catalog from "../data/cosmetics-catalog.json" with { type: "json" };
 import { isUnlocked, requirementLabel, type Cosmetic } from "../collection/cosmetics.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 
 export type CardFaceStyle = "standard" | "case-file" | "two-faces";
 export type CardPrint = "plain" | "index" | "comic" | "poster";
-type FaceOption = Cosmetic & { id: `card-face:${CardFaceStyle}`; blurb: string };
+type FaceOption = Cosmetic & { id: `card-face:${CardFaceStyle}` };
 
 export const CARD_FACES = catalog.cardFaces as FaceOption[];
 export const faceIdOf = (option: FaceOption) => option.id.slice("card-face:".length) as CardFaceStyle;
