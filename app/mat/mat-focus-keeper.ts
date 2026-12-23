@@ -1,12 +1,13 @@
-// Where focus goes when the control that had it leaves the mat (A11Y-D36): a decision sheet answered, a card played,
-// a dock button swapped for the next step. The browser drops focus to <body>, where a screen reader says nothing and
-// the next Tab starts at the top of the page. A sheet hands focus back to the control it opened over. After a play,
-// while it is still the player's turn (whenever the game waits on them, an answer to a strike included), the next
-// card in the hand takes it: the played card's place, or the one before when the last card went, so a keyboard
-// player keeps their place and plays on. The play's result is still announced by the mat's live region. An empty
-// hand, a passed turn or any other step hands focus to the turn heading. A control that goes from a sheet still open
-// (a card bought in the Upgrade desk) leaves focus in that sheet. A focus the player still has, or one they moved off
-// the mat themselves (a tap on blank paper), is never moved.
+// Where focus goes when the control that had it leaves the mat (A11Y-D36): a decision sheet answered, a card played, a
+// dock button swapped for the next step. The browser drops focus to <body>, where a screen reader says nothing and the
+// next Tab starts at the top of the page. A sheet hands focus back to the control it opened over. After a play, while
+// it is still the player's turn (whenever the game waits on them, an answer to a strike included), the next card in the
+// hand takes it: the played card's place, or the one before when the last card went, so a keyboard player keeps their
+// place and plays on. The hand's place is remembered only on the way to a play (another hand card, the Play button, a
+// sheet the play opens): focus anywhere else forgets it, so a later discard cannot land on a card. The play's result is
+// still announced by the mat's live region. An empty hand, a passed turn or any other step hands focus to the turn
+// heading. A control that goes from a sheet still open (a card bought in the Upgrade desk) leaves focus in that sheet.
+// A focus the player still has, or one they moved off the mat themselves (a tap on blank paper), is never moved.
 
 import { useEffect, useRef, type RefObject } from "react";
 import { focusDropped } from "../ui/focus-landing.ts";
@@ -17,6 +18,8 @@ type Returnable = { isConnected?: boolean; getClientRects?: () => ArrayLike<unkn
 const SHEET = '[role="dialog"][aria-modal="true"]';
 /** The player's hand cards, on the phone mat and the desk mat. */
 const HAND_CARD = "[data-hand-card]";
+/** The dock's Play button: a keyboard play goes hand card, Enter, Play, Enter. */
+const PLAY = '[data-tour="dock-use"]';
 
 const onPage = (element: Returnable | null): boolean => Boolean(element?.isConnected && element.getClientRects?.().length);
 
@@ -34,6 +37,13 @@ export function focusReturnTarget<T extends Returnable>({ openSheet, opener, han
   const shown = hand.filter(onPage);
   if (played !== null && yourTurn && shown.length) return shown[Math.min(played, shown.length - 1)];
   return heading;
+}
+
+type Placed = { matches?: (selector: string) => boolean; closest?: (selector: string) => unknown };
+
+/** Whether focus on `target` keeps the hand's remembered place: another hand card, the Play button, or a sheet the play opened. */
+export function keepsHandPlace(target: Placed): boolean {
+  return Boolean(target.matches?.(`${HAND_CARD}, ${PLAY}`) || target.closest?.(SHEET));
 }
 
 /** Whether focus left `target` because the player moved it off the mat (a tap on blank paper), not because it was removed. */
@@ -59,6 +69,7 @@ export function useMatFocusKeeper<T extends HTMLElement>(heading: RefObject<T | 
       const sheet = target.closest?.(SHEET);
       opener.current = !sheet ? null : from && sheet.contains(from) ? opener.current : from;
       if (target.matches?.(HAND_CARD) && !sheet) { const cards = handCards(); handSeen.current = { place: cards.indexOf(target), size: cards.length }; }
+      else if (!keepsHandPlace(target)) handSeen.current = null;
       last.current = target;
       lastSheet.current = sheet as HTMLElement | null;
     };
