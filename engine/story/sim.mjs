@@ -31,17 +31,25 @@ export function simWinChance(odds, setup, state) {
   return Math.min(0.95, Math.max(0.05, bases[setup.kind] + offset + perLevel * state.level + perHp * (state.hp - setup.opponentHp)));
 }
 
-/** The boss is next (its gate is open) and the run is not fit for it: Auto heals before it walks in (decision S4-12). */
-const hurtBeforeBoss = (env, state, share) => gateOpen(env, state) && state.hp < state.maxHp * share;
+/**
+ * The boss is next (its gate is open, or opens when this lap ends: a gate is often the space after the start) and the
+ * run is not fit for it: Auto heals before it walks in, at a rest or, with
+ * none in reach, at a shop it can pay for (decision S4-12). The open gate itself is left alone: a gate always stops the
+ * run, so steering around it only spends turns.
+ */
+const bossAhead = (env, state) => gateOpen(env, state) || gateOpen(env, { ...state, lapsDone: state.lapsDone + 1 });
+const hurtBeforeBoss = (env, state, share) => bossAhead(env, state) && state.hp < state.maxHp * share;
+const canBuyMeal = (env, state) => state.receipts >= Math.max(0, env.pkg.rules.shop.heal - (state.modifiers?.shopDiscount ?? 0));
 
-function landingScore(env, state, id) {
+/** How good a space is to land on: the published landing policy (Auto-steer and the simulator). */
+export function landingScore(env, state, id) {
   const kind = kindOf(env, state, id);
   const role = objectiveAim(env, state, id);
   if (role === "avoid") return -1;
   if (role) return 9;
   if (kind === "story") return 8;
   if (kind === "rest" && hurtBeforeBoss(env, state, 0.75)) return 8;
-  if (kind === "boss-gate" && hurtBeforeBoss(env, state, 0.75)) return 1;
+  if (kind === "shop" && hurtBeforeBoss(env, state, 0.75) && canBuyMeal(env, state)) return 7;
   if (kind === "rest" && state.hp < state.maxHp / 2) return 7;
   if (kind === "bout" || kind === "elite") return state.hp > state.maxHp * 0.6 ? 6 : 1;
   return { event: 5, treasure: 4, shop: state.receipts >= 5 ? 4 : 2, carbon: state.hp > state.maxHp * 0.6 ? 4 : 1, witness: 4, rest: 3, crossroads: 3, training: 2, key: 4, start: 3, door: 2, shortcut: 2, hazard: 0, "boss-gate": 3 }[kind] ?? 1;
@@ -63,8 +71,9 @@ function keepScore(env, state, action) {
 function cardEffectScore(env, effect) {
   const worth = env?.catalog?.worth?.[effect.cardId];
   if (worth === undefined) return 0;
-  if (effect.kind === "card.remove") return 1 + Math.max(0, 9 - worth) / 3;
-  if (effect.kind === "card.add" || effect.kind === "card.copy") return worth > 0 ? worth / 3 : -2;
+  // The worth only orders cards among themselves (hundredths), so a card never outranks a heal or a Desk Item it did not before.
+  if (effect.kind === "card.remove") return Math.max(0, 20 - worth) / 100;
+  if (effect.kind === "card.add" || effect.kind === "card.copy") return worth > 0 ? worth / 100 : -2;
   return 0;
 }
 
