@@ -28,7 +28,8 @@
 //     (scripts/check/route-moves.mjs).
 //   - a watched Auto bout speaks a few lines, not every hit, and focus is never stranded from one reel to the next
 //     (scripts/check/reel-watch.mjs).
-//   - "Not now" on a first-visit card leaves focus on the page's heading (scripts/check/route-moves.mjs).
+//   - "Not now" on a first-visit card leaves focus on the page's heading, and a Personnel file closed by Back or Escape
+//     gives focus back to its folder (scripts/check/route-moves.mjs).
 //   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //   - Take over, the Ladder's "Finish it?", pausing a Quarterly Review and a Job Board face-off keep focus off <body>
 //     (scripts/check/watched-focus.mjs).
@@ -47,7 +48,7 @@ import { checkIdleHand } from "./idle-hand.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
-import { checkHeroDismiss, checkRouteMoves } from "./route-moves.mjs";
+import { checkFileBack, checkHeroDismiss, checkRouteMoves } from "./route-moves.mjs";
 import { parseRoute } from "../../app/shell/routing.ts";
 import { until } from "./check-waits.mjs";
 import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
@@ -135,6 +136,7 @@ let reelWatches = 0;
 let heroDismissals = 0;
 let srStops = 0;
 let handOffs = 0;
+let fileCloses = 0;
 try {
   // The shell's own pages, its Desk and ID card, the folder strip and PLAY on top.
   if (runs("pages")) {
@@ -345,10 +347,11 @@ try {
   if (runs("pages")) heroDismissals = await timed("first-visit cards", () => checkHeroDismiss(browser, server.base, failures));
   if (runs("pages")) srStops = await timed("screen-reader path", () => checkSrPath(browser, server.base, failures));
   if (runs("pages")) handOffs = await timed("watched-bout hand-offs", () => checkWatchedFocus(browser, server.base, failures));
+  if (runs("pages")) fileCloses = await timed("file closed by Back", () => checkFileBack(browser, server.base, failures));
 } finally {
   await browser.close();
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept, ${srStops} Story Auto stops heard in order, ${handOffs} watched-bout hand-offs with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept, ${fileCloses} file closes with focus back, ${srStops} Story Auto stops heard in order, ${handOffs} watched-bout hand-offs with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
