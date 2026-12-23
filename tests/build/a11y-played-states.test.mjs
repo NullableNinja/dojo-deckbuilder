@@ -16,8 +16,8 @@ import { localDayNumber } from "../../app/today/local-day.ts";
 
 const state = (key) => PLAYED_STATES.find((entry) => entry.key === key) ?? assert.fail(`no ${key} state`);
 
-test("the probe audits a Story chapter mid-board, its receipts and arc complete, a Ladder run's report, the match result and the pack summary", () => {
-  assert.deepEqual(PLAYED_STATES.map((entry) => entry.key), ["story-board", "story-receipt", "story-receipt-lost", "story-arc-complete", "ladder-run-passed", "ladder-run-out", "match-result", "daily-result", "review-coaching-call", "pack-summary"]);
+test("the probe audits a Story chapter mid-board, its receipts and arc complete, a Ladder run's report, the match result, the pack summary and a playing Ringside reel", () => {
+  assert.deepEqual(PLAYED_STATES.map((entry) => entry.key), ["story-board", "story-receipt", "story-receipt-lost", "story-arc-complete", "ladder-run-passed", "ladder-run-out", "match-result", "daily-result", "review-coaching-call", "pack-summary", "story-reel"]);
   assert.match(readFileSync(new URL("../../scripts/probes/a11y-axe.mjs", import.meta.url), "utf8"), /\[\.\.\.A11Y_ROUTES, \.\.\.EXTRA_STATES, \.\.\.PLAYED_STATES\]/);
 });
 

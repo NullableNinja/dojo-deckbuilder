@@ -1,0 +1,12 @@
+{
+  "$comment": "How CI's runner (ubuntu-latest) resolves the system fonts the app's font stacks fall back to (app/ui/globals.css --pf-*): each generic family's font, and which named families are installed. scripts/check/ci-fonts.mjs makes a local shell check resolve them the same way; on CI the shell check compares the runner with this file and warns when it drifted (update this file from its report).",
+  "generic": {
+    "system-ui": "DejaVu Sans",
+    "sans-serif": "DejaVu Sans",
+    "serif": "DejaVu Serif",
+    "monospace": "DejaVu Sans Mono"
+  },
+  "installed": [
+    "Liberation Mono"
+  ]
+}
