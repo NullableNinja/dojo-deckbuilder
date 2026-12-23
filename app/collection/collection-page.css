@@ -222,15 +222,16 @@
   .page-tabs-shell.is-sticky.collection-folder > .page-tabs-bar > .page-tabs button b { font-size: 14px; }
 }
 
-/* A phone on its side, the open tab a screen (app/ui/pf-screen.tsx): the head is one line, the folder tabs and then
-   the collector score with Merit, so the screen keeps the room the second line took (it fell back to the page flow at
-   844x390). The tab row shrinks and scrolls as it does on a narrow window, its ‹ › steps showing; the Clearance Level
+/* A phone on its side: the head is one line, the folder tabs and then the collector score with Merit, so the Packs
+   screen (app/ui/pf-screen.tsx) keeps the room the second line took (it fell back to the page flow at 844x390). Every
+   tab keeps the same head, so turning tabs never moves it. The tab row shrinks and scrolls as it does on a narrow window, its ‹ › steps showing; the Clearance Level
    steps aside (the shell's agent chip already says it) and the Merit link takes its short label, as on a small phone. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .collection-page:has(.pf-screen[data-screen]) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
-  .collection-page:has(.pf-screen[data-screen]) > .collection-folder { display: contents; }
-  .collection-page:has(.pf-screen[data-screen]) > .collection-folder > .page-tabs-bar { grid-row: 1; grid-column: 1; margin-bottom: 0; }
-  .collection-page:has(.pf-screen[data-screen]) > .collection-heading { grid-row: 1; grid-column: 2; flex-wrap: nowrap; align-items: center; gap: 12px; }
-  .collection-page:has(.pf-screen[data-screen]) > .collection-folder > .page-tabpanel { grid-row: 2; grid-column: 1 / -1; }
-  .collection-page:has(.pf-screen[data-screen]) :is(.collection-level, .collection-earn-long) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .collection-page:has(> .collection-folder) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; }
+  .collection-page:has(> .collection-folder) > .collection-folder { display: contents; }
+  .collection-page:has(> .collection-folder) > .collection-folder > .page-tabs-bar { grid-row: 1; grid-column: 1; margin-bottom: 0; }
+  .collection-page:has(> .collection-folder) > .collection-heading { grid-row: 1; grid-column: 2; flex-wrap: nowrap; align-items: center; gap: 12px; }
+  .collection-page:has(> .collection-folder) > .collection-folder > .page-tabpanel { grid-row: 2; grid-column: 1 / -1; }
+  .collection-page:has(> .collection-folder) > .collection-folder .page-tabs-count { display: none; } /* as on a screen; its ‹ › stay */
+  .collection-page:has(> .collection-folder) :is(.collection-level, .collection-earn-long) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
