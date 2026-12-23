@@ -403,6 +403,8 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
   .phone-mat:not(.has-stand) .pm-side > .pm-hand:not(:has(> .pm-hand-list-trigger, > .pm-lock-tab)) { padding-top: 34px; }
   .phone-mat .pm-side > .pm-dock .pm-dock-list { flex: none; min-height: 44px; padding: 4px 10px; border-radius: var(--pf-radius-small); font: 800 13px/1.1 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; cursor: pointer; }
   .phone-mat .pm-side > .pm-dock .pm-dock-list:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 2px; }
+  /* The slimmer column can overflow the chip rail, which shows its "N more actions" hint: at the mat's 12px floor. */
+  .phone-mat .pm-side > .pm-dock .pm-chips-more { font-size: 12px; }
   /* The narrower field: the name has the strip's whole first row (Focus moves down beside HP) and takes up to two lines,
      clamped there without an ellipsis (the full name is the strip's title and label). */
   .phone-mat .pm-hud { grid-template-areas: "portrait name name name stats" "portrait hp hp-value side stats" "meter meter meter meter meter" "roster roster roster roster roster"; }
