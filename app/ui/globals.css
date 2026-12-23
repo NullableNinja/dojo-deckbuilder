@@ -749,6 +749,9 @@
 }
 
 @layer utilities {
+  /* A skip link (the mat's "Skip to mat menu"): out of sight until it has focus, then a 44px tab at the top left of its own section (the mat). */
+  .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .skip-link:focus { position: absolute; top: 8px; left: 8px; z-index: 1000; min-height: 44px; padding: 0 16px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-focus); border-radius: 4px; font: 700 14px/44px var(--pf-label); box-shadow: var(--pf-shadow-lifted); }
   /* App feel #5: one pressed state for every control off the mat. While the finger is down the paper's shadow goes
      flat and, where motion is welcome, the paper presses in 1-2px over 80ms; under reduced motion only the shadow
      changes. Left out: controls with their own press or a transform of their own (Fight, PLAY, the agent card's quick
