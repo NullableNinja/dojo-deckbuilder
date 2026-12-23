@@ -31,9 +31,10 @@ async function openPaySheet(page) {
 const SIZES = [{ width: 360, height: 800, phone: true }, { width: 390, height: 844, phone: true }, { width: 1440, height: 900, phone: false }];
 const CONTROLS = "a[href], button, input, select, textarea, summary, [role=button], [tabindex='0']";
 
-/** Runs in the page: every visible ⓘ, with what a tap at each edge of its 44px square lands on and what else is there. */
+/** Runs in the page: every visible ⓘ and term chip (both are tap targets, so both keep the 44px rule: the lead, Dec 23),
+ *  with what a tap at each edge of its 44px square lands on and what else is there. */
 function measureChips([controls, scope]) {
-  return [...(document.querySelector(scope) ?? document).querySelectorAll(".term-info")].filter((chip) => chip.getBoundingClientRect().width > 0).map((chip) => {
+  return [...(document.querySelector(scope) ?? document).querySelectorAll(".term-info, .term-chip")].filter((chip) => chip.getBoundingClientRect().width > 0).map((chip) => {
     chip.scrollIntoView({ block: "center" });
     const box = chip.getBoundingClientRect();
     const x = box.left + box.width / 2, y = box.top + box.height / 2;
@@ -73,8 +74,7 @@ async function openAndClose(page, chip, phone) {
   return { name, focusInside, focusOnChip, expanded, backOnChip, covered };
 }
 
-/** Opens every visible ⓘ and chip on a phone (the sheet must clear each line), the first one on a desktop; returns how
- *  many it opened. */
+/** Opens every visible ⓘ and chip on a phone (the sheet must clear each line), the first one on a desktop. */
 async function checkNotes(page, phone, where, failures, scope = "body") {
   const chips = page.locator(scope).locator(".term-info:visible, .term-chip:visible");
   const count = phone ? await chips.count() : Math.min(1, await chips.count());
@@ -87,7 +87,6 @@ async function checkNotes(page, phone, where, failures, scope = "body") {
     if (!opened.backOnChip) failures.push(`${what}: Escape did not return focus to it`);
     if (opened.covered) failures.push(`${what}: the sheet opened over it`);
   }
-  return count;
 }
 
 /** From a pay sheet: closing the Timesheet ⓘ's note returns focus to it, and its Open lands at its part of Merit
@@ -162,10 +161,9 @@ export async function checkTermInfoTargets(browser, base, failures) {
         if (chip.misses) failures.push(`${where}: "${chip.name}" misses ${chip.misses} of 4 taps at the edge of its 44px square`);
         if (chip.crowding.length) failures.push(`${where}: "${chip.name}"'s 44px square covers ${chip.crowding.join(", ")}`);
       }
-      const opened = await checkNotes(page, size.phone, where, failures, target.scope);
-      // By page as well as in all: a page that measured no ⓘ and opened no note checked nothing. (A page whose notes are
-      // all chips, like the Card Library's About, is checked by opening them: the 44px square measure reads ⓘ only.)
-      if (!measured.length && !opened) failures.push(`${where}: no ⓘ or chip was checked on this page`);
+      await checkNotes(page, size.phone, where, failures, target.scope);
+      // By page as well as in all: a page that measured no ⓘ or chip checked nothing.
+      if (!measured.length) failures.push(`${where}: no ⓘ or chip was measured on this page`);
       if (target.key === "daily-result-pay") await checkPartLanding(page, size.phone, where, failures);
     } catch (error) {
       failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
