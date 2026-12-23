@@ -374,7 +374,9 @@ test("Act II's key line hands off case by case into Act III, and never into a ca
   const baronFiled = win(clipFiled, "arc-002", "ch-002-1");
   assert.equal(arcHandoff(PKG, baronFiled, "arc-002")?.arcId, "arc-028", "the Baron's case hands off to Pete's");
   const peteFiled = win(baronFiled, "arc-028", "ch-028-1");
-  assert.equal(arcHandoff(PKG, peteFiled, "arc-028"), null, "Pete's case names Val's, which is still coming soon, so it hands off to nothing");
+  assert.equal(arcHandoff(PKG, peteFiled, "arc-028")?.arcId, "arc-039", "Pete's case hands off to Val's");
+  const valFiled = win(peteFiled, "arc-039", "ch-039-1");
+  assert.equal(arcHandoff(PKG, valFiled, "arc-039"), null, "Val's case names Miss Direction's, which is still coming soon, so it hands off to nothing");
 });
 
 test("retention: every Act I case names the next lead when it completes, and the last one opens Act II", () => {

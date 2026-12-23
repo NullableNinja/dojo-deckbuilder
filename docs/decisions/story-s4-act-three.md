@@ -90,3 +90,41 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 - The Auditor's beat and the pen tally (Ida borrows pens since Act II) are written for this case.
 
 **Pay.** As the other key cases: 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 16 chapters and 377 slots: first play 7,344 (17.6%), ceiling 127,974.
+
+## S4-3. Venue Val's case, "The Event of the Afterlife" (ch-039-1)
+
+**Live after Pete's.** Pete's case hands off to Val's, and Val's names Miss Direction's, which is still coming soon, so it hands off to nothing. The Classic chapters 2–4 are archived in `docs/story/archive/act-three/`, and their copy overlays and board designs are removed.
+
+**The story. The one new name is a phrase: the Tuesday with no date (AT3-1's table).** C-07's replay-only dent and Karen's "Which Tuesday" event set it up.
+- **The opener.** Ida: every booking in the building goes into one ledger at the front desk, and tonight its keeper asks for the Agent and the docket.
+  - Venue Val is introduced as the ledger's keeper.
+  - The ledger holds three copies of one Saturday (the Baron's case) and one Tuesday too many.
+  - The choice: Val marks the Saturdays VOID, or keeps them for the Board unmarked. Each sets a world flag.
+- **The mid stop.** The Tuesday page's booking reads "Hall. Tuesday, 7:00 p.m. First sitting. Timekeeper: premises bell", with a signature and no date. The hall bell rings itself every Tuesday at seven, to an empty hall.
+  - One line, behind its flag, answers the Agent's choice in Pete's case (`world.pete-script-read-aloud` or `world.pete-script-for-board`).
+- **The set piece: Val writes in the date.** The Agent opens the docket and finds the Board's counterfoil of the same slip.
+  - Val's line is the BIBLE's own explanation: "Her slip says Tuesday, seven. No date. The only Tuesday in this ledger with no date is the one the copier made. So I'm giving her one."
+  - She dates the counterfoil and strikes the extra Tuesday at ten to seven.
+- **The bout.** Pete, now an ally, takes the other corner: "Agent, you're in Val's place tonight."
+- **The reveal at the fight.** At seven the bell rings with no hand on it, and the Department's recording secretary walks out of the hall, her notebook reading "7 p.m. Hall empty" on every page.
+  - "And you are?" "Night desk."
+  - She reads the Minutes, draws her chair up beside the night desk's rather than into it, and says "You've been awake for all of it."
+  - Ida resolves nothing: she says two words and records the rest.
+- **Lee stays out.** In the BIBLE, Lee (Act VI) brings the slip and the counterfoil. Here the Agent, as the hearing's field clerk, carries the docket with the counterfoil, so no later-order character appears.
+- **The rule that a booking summons its signer** stays backstage (BIBLE §6.1, CR-02).
+- **The hand-off.** "Someone has booked the hall for a magician", paid in an unnamed envelope. Miss Direction is not named.
+
+**The goal: `collect` 3.** Gather three copies of Saturday's booking for Val's desk. Four spaces hold a copy, so a run can finish without the wing. The goal is done 55% of the time on the simulator.
+
+**The fights (Act III's floors and the ceilings, S3-28b).**
+- The fights and Carbons are Carl and Steve at `opponentHp` 11.
+- The elite is the Baron, at 48 HP: he is met late, in the wing, by a stronger run.
+- The boss, Pete, is at 22.
+- On the Auto floor check: boss 98% (worst bout 88%), elite 92% (3 bouts), fights and Carbons 100%, 14 of 14 won. No new cell joins the known list.
+- **On a bigger sample** (the floor check's own measure over 80 runs, at the lead's request), the elite reads **79%** (30 bouts, worst 50%), inside 70–95%. The boss reads **97%** (80 bouts). Its worst single bout is 75%, from a run that reached Pete badly hurt. Lowering his HP to 20 did not lift it (63%), so he stays at 22. All 80 runs were won.
+
+**Events.** 18 of the case's own: 12 first-run and 6 replay-only. No first-run event says the reveal. Val lends Ida a pencil for her tally.
+
+**Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 17 chapters and 398 slots: first play 7,803 (18.7%), ceiling 135,201.
+
+**Art.** The recording secretary (`STORY-RECORDING-SECRETARY`) has no portrait yet, so the fallback shows (for ChatGPT).

@@ -130,35 +130,8 @@
     "layout": "north",
     "landmarks": [
       "Hall booking ledger",
-      "Counterfoil stack",
-      "Premises bell"
-    ]
-  },
-  "ch-039-2": {
-    "setting": "theater",
-    "layout": "west",
-    "landmarks": [
-      "Joe's mop bucket",
-      "Turnaround clipboard",
-      "Hall service door"
-    ]
-  },
-  "ch-039-3": {
-    "setting": "theater",
-    "layout": "east",
-    "landmarks": [
-      "Three labeled chairs",
-      "Team booking sheet",
-      "Standing ledger desk"
-    ]
-  },
-  "ch-039-4": {
-    "setting": "theater",
-    "layout": "center",
-    "landmarks": [
-      "Cookie refreshment table",
-      "Clip-tied pen",
-      "Open hall doors"
+      "Saturday booking slips",
+      "Hall bell"
     ]
   },
   "ch-024-1": {
