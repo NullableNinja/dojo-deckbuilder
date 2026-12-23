@@ -15,3 +15,18 @@ export function deployNeeds(workflow) {
   const needs = workflowJob(workflow, "deploy").match(/needs: (\[[^\]]*\]|[\w-]+)/)?.[1] ?? "";
   return needs.replace(/^\[|\]$/g, "").split(",").map((name) => name.trim()).filter(Boolean);
 }
+
+/**
+ * The check names a workflow reports, as GitHub shows them: a job's `name:` (else its id), once per value of a one-key
+ * matrix it names (`test-slow (${{ matrix.part }} of 2)` → "test-slow (1 of 2)", "test-slow (2 of 2)").
+ */
+export function checkNames(workflow) {
+  const jobs = workflow.slice(workflow.indexOf("\njobs:\n")).match(/\n {2}[\w-]+:\n/g).map((line) => line.trim().slice(0, -1));
+  return jobs.flatMap((id) => {
+    const block = workflowJob(workflow, id);
+    const name = block.match(/\n {4}name: (.+)\n/)?.[1] ?? id;
+    const matrix = block.match(/\n {8}(\w+): \[([^\]]*)\]\n/);
+    if (!matrix || !name.includes(`\${{ matrix.${matrix[1]} }}`)) return [name];
+    return matrix[2].split(",").map((value) => name.replace(`\${{ matrix.${matrix[1]} }}`, value.trim()));
+  });
+}
