@@ -7,9 +7,12 @@
 // canvas collar a dock paints around itself lands on the dock, never on the control the collar hides; a dock that draws
 // its own bar (a border, or no collar) shows that bar, not the canvas backing.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
-import { present, until } from "./check-waits.mjs";
+import { present, routeDrawn, until } from "./check-waits.mjs";
 
-export const DOCK_PAGES = ["#duel", "#fundamentals", "#today/daily", "#play", "#collection"];
+// Pages that still pin a dock on a phone: Duel, Fundamentals, Daily, Play and Collection are phone screens now, their
+// action in the screen's own row (checked by phone-screens.mjs). Improve a card's Original | Improved compare pins its
+// actions at every size; the Boss preview pins Fight upright, and Case Files pins it on a phone held sideways.
+export const DOCK_PAGES = ["#forge/improve/DDB-ATK-CORE-001", "#play/boss-blitz/preview", "#play/boss-blitz/cases"];
 export const DOCK_SIZES = [[360, 800], [390, 844], [412, 915], [844, 390]];
 /** How long a page may take to draw its pinned dock. */
 const DOCK_DRAWN_MS = 10_000;
@@ -20,14 +23,19 @@ const DOCKS = ".pf-pinned-cta, .friend-start-dock, .play-phone-launch, .forge-go
  *  one before it without scrolling, return its name); or "measure" the marked control once Tab has focused it. */
 function inPage([selector, step, at]) {
   const dock = [...document.querySelectorAll(selector)].find((element) => getComputedStyle(element).position === "sticky" && element.getBoundingClientRect().height > 0);
-  const controls = !dock ? [] : [...document.querySelectorAll("main :is(input, select, textarea, button, a[href], [tabindex='0'])")]
-    .filter((control) => !dock.contains(control) && control.compareDocumentPosition(dock) & Node.DOCUMENT_POSITION_FOLLOWING && control.getBoundingClientRect().height > 0 && !control.disabled);
+  // The page's own controls: everything in the view stage, as a page such as Boss Blitz draws its panels there without a
+  // <main> of its own.
+  const tabbable = (control) => control.getBoundingClientRect().height > 0 && !control.disabled && control.tabIndex >= 0;
+  const controls = !dock ? [] : [...document.querySelectorAll(".view-stage :is(input, select, textarea, button, a[href], [tabindex='0'])")]
+    .filter((control) => !dock.contains(control) && control.compareDocumentPosition(dock) & Node.DOCUMENT_POSITION_FOLLOWING && tabbable(control));
   if (step === "count") return controls.length;
   if (step === "prepare") {
     window.scrollTo(0, 0);
     const target = controls[at];
     target.setAttribute("data-dock-target", "");
-    (controls[at - 1] ?? document.querySelector(".shell-top"))?.focus({ preventScroll: true });
+    // The control Tab leaves from: the one before it on the page, or for the first, the last shell control before it.
+    const everything = [...document.querySelectorAll("input, select, textarea, button, a[href], [tabindex='0']")].filter(tabbable);
+    (controls[at - 1] ?? everything[everything.indexOf(target) - 1])?.focus({ preventScroll: true });
     return (target.getAttribute("aria-label") || target.textContent || target.value || target.tagName).trim().slice(0, 30);
   }
   const target = document.querySelector("[data-dock-target]");
@@ -73,6 +81,7 @@ export async function checkPinnedDocks(browser, base, failures) {
     for (const hash of DOCK_PAGES) {
       await page.goto(base + hash);
       await page.waitForSelector(".shell-top");
+      if (!(await routeDrawn(page))) failures.push(`${width}x${height} ${theme} ${hash}: the page never drew its route`);
       // Each page draws its dock once it has loaded, which can take a while on a busy CPU; a page that never
       // draws one checks no controls, and "no control before a pinned dock" below fails if none of them does.
       await until(page, present(page, DOCKS), DOCK_DRAWN_MS);

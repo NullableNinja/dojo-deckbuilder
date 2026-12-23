@@ -4,6 +4,7 @@
 // (off the clock) or for a bout that paid nothing (no career). Pure: the map draws them, nothing here is filed.
 import type { OrderLogEntry } from "./ladder-orders.ts";
 import { currentStop, stopsFor, type FieldRun } from "./ladder-run.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 type StampBody = { kind: "paid"; merit: number; spare: boolean } | { kind: "lost" | "unpaid" | "spare"; spare: boolean };
 /** A node's stamp; `recent` for the newest one on the floor (the others show as a small seal). */
@@ -45,6 +46,6 @@ export function chainStamps(run: FieldRun): Record<number, NodeStamp> {
 export function stampWords(stamp: NodeStamp | undefined) {
   if (!stamp) return "";
   const spare = stamp.spare ? ", Spare Uniform used" : "";
-  if (stamp.kind === "paid") return `, won, ${stamp.merit} Merit${spare}`;
+  if (stamp.kind === "paid") return `, won, ${formatAmount(stamp.merit)} Merit${spare}`;
   return `, ${stamp.kind === "lost" ? "lost" : stamp.kind === "unpaid" ? "won, unpaid" : "lost, Spare Uniform used"}${stamp.kind === "spare" ? "" : spare}`;
 }

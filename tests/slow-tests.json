@@ -4,19 +4,21 @@
   "measuredOn": "2026-12-22",
   "files": [
     { "file": "tests/engine/card-trials-shard-1.test.mjs", "seconds": 173 },
+    { "file": "tests/engine/boss-card-trials.test.mjs", "seconds": 23 },
     { "file": "tests/engine/card-trials-shard-2.test.mjs", "seconds": 147 },
     { "file": "tests/engine/card-trials-shard-3.test.mjs", "seconds": 140 },
-    { "file": "tests/engine/boss-v3-balance.test.mjs", "seconds": 330 },
+    { "file": "tests/career/hand-auto-parity.test.mjs", "seconds": 91 },
     { "file": "tests/career/receipt-archive.test.mjs", "seconds": 13 },
     { "file": "tests/today/daily-proof.test.mjs", "seconds": 10 },
     { "file": "tests/career/streak-sync-property.test.mjs", "seconds": 13 },
     { "file": "tests/today/quarterly-v3-neutral.test.mjs", "seconds": 58 },
+    { "file": "tests/today/quarterly-milestone-floors.test.mjs", "seconds": 224 },
     { "file": "tests/today/job-board-premium.test.mjs", "seconds": 44 },
     { "file": "tests/engine/sweep-2v2.test.mjs", "seconds": 60 },
     { "file": "tests/auto-play/play-out-sweep.test.mjs", "seconds": 50 },
     { "file": "tests/engine/sweep-brawl.test.mjs", "seconds": 45 },
     { "file": "tests/career/clearance.test.mjs", "seconds": 226 },
-    { "file": "tests/mat/auto-styles.test.mjs", "seconds": 27 },
+    { "file": "tests/mat/auto-styles.test.mjs", "seconds": 51 },
     { "file": "tests/equivalence/ladder-auto-styles.test.mjs", "seconds": 45 },
     { "file": "tests/engine/engine-split-snapshot.test.mjs", "seconds": 17 },
     { "file": "tests/career/fighter-upgrades.test.mjs", "seconds": 18 },
@@ -34,7 +36,9 @@
     { "file": "tests/engine/boss-modes.test.mjs", "seconds": 9 }
   ],
   "jobs": {
-    "$comment": "Test files that run in a CI job of their own (.github/workflows/deploy-pages.yml), in neither tier: npm run test:<job>.",
-    "auto-floors": [{ "file": "tests/story/story-auto-floor.test.mjs", "seconds": 444 }, { "file": "tests/today/job-board-floor.test.mjs", "seconds": 150 }]
+    "$comment": "Test files that run in a CI job of their own (.github/workflows/ci.yml), in neither tier: npm run test:<job>.",
+    "auto-floors": [{ "file": "tests/story/story-auto-floor.test.mjs", "seconds": 444 }],
+    "job-floor": [{ "file": "tests/today/job-board-floor.test.mjs", "seconds": 1044 }],
+    "boss-bands": [{ "file": "tests/engine/boss-v3-balance.test.mjs", "seconds": 410 }]
   }
 }

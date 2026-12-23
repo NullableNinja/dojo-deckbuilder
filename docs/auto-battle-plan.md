@@ -200,7 +200,7 @@ Styles live in **`content/auto-styles.json`**:
     { "id": "tempo", "name": "Tempo", "line": "Stays faster than the opponent, spends every point of Focus, keeps the hand moving.", "gauges": { "attack": 2, "guard": 1, "focus": 3 },
       "habits": { "market": "weighted", "marketWeights": { "speed": 4, "focus": 2, "attack": 2, "cost": -1 }, "spendFocus": "all", "practice": "eager", "evaluation": { "focus": 0, "speed": 1 } } },
     { "id": "combo-hunter", "name": "Combo-hunter", "line": "Learns Combos, sets them up and cashes them in.", "gauges": { "attack": 2, "guard": 2, "focus": 3 },
-      "habits": { "market": "weighted", "marketWeights": { "kata": 3, "focus": 2, "attack": 2 }, "learnCombo": "always", "spendFocus": "save-for-combo", "evaluation": { "momentum": 1 } } }
+      "habits": { "market": "weighted", "marketWeights": { "kata": 3, "focus": 2, "attack": 2 }, "learnCombo": "always", "evaluation": { "momentum": 1 } } }
   ]
 }
 ```
@@ -223,7 +223,7 @@ subtypes and structured effects only; the Quarterly Review's coaching plans can 
 | `defendFrom` | integer 0–6 | The smallest expected damage (the bot's own `attackEstimate − blockEstimate` with no card) worth spending a Defense card on. 0 = block everything. A judgement, unlike `skipDefenseChance`'s coin flip (decision 185 found blind skipping only loses HP). |
 | `reactionFrom` | integer 0–6 | The same threshold for Reactions and Equipment activations in the Reaction Window. |
 | `practice` | `"eager"` \| `"spare"` \| `"never"` | Turning Defenses into Focus in Yell: any Defense (the richest in Focus), only a Defense beyond the best one in hand, or never. (`"eager"` is today's behaviour.) |
-| `spendFocus` | `"all"` \| `"planned"` \| `"save-for-combo"` | At Ascend: the set that buys the most cards (best such set first); today's purchase plan; or keep back what the offered Combo costs to learn. |
+| `spendFocus` | `"all"` \| `"planned"` | At Ascend: the set that buys the most cards (best such set first), or today's purchase plan. (`"save-for-combo"` was removed Dec 23: nothing read it.) |
 | `learnCombo` | `"always"` \| `"leftover"` \| `"never"` | Learning an offered Combo: at once, only with Focus no purchase wants (today's Certified and Master), or never. With `"always"`, a Second Printing draft or Breakthrough learns the Combo its own cards can set up best (the engine's `comboDeckFit`: the Attack it plays, the cards it selects, the Equipment it spends or counts, read from printed data), then one used in its own Yell, then the cheapest in Momentum; it keeps what it knows when no offer beats its least usable Combo, and forgets the least usable. |
 | `useCombos` | `"always"` \| `"judged"` | `"always"` takes every Combo the engine offers in a Defense window, even where Master's look-ahead would weigh it (`"judged"`, today's), and cashes an Ascend-window Combo before buying. |
 | `evaluation` | multipliers 0–3 for `ownHp`, `foeHp`, `xp`, `focus`, `speed`, `momentum` | The weights of the look-ahead's table value (`fighterValue` / `evaluate`). Defaults reproduce today's numbers exactly (Speed and Momentum count 0). Momentum is counted in Hits' worth (one Hit or Block fills `perHit`), so a weight of 1 values a Hit like 1 HP. |
@@ -242,8 +242,11 @@ existing Certified, Master and Quarterly Review games do not move.
 ### 3.4 Measuring the styles
 
 A seeded report, **`scripts/measure/auto-styles-report.mjs`** (`npm run auto:styles`), plays each style in seat 0 against the
-same opponents (Student, Certified and Master, each fighter pair from a fixed list, 60 seeds per cell, both printings,
-the default Quick Duel table with Tempo, Locations and the balanced Market) and prints one row per style and printing:
+same opponents (Student, Certified and Master, over a fixed list of 16 fighter pairs, 60 seeds per cell, on the Second
+Printing, the default Quick Duel table with Tempo, Locations and the balanced Market) and prints one row per style and
+opponent. A win-rate window fails only when its whole 95% interval, clustered by fighter pair, is outside it
+(`scripts/lib/clustered-interval.mjs`). Combo-hunter's bar is at least 1.2× Balanced's Combos a game and the top Combo
+style (docs/decisions/auto-rewards/combo-hunter-16-pairs.md):
 
 - **attacks per own turn**, **Defense use** (share of Defense windows in which it held a Defense that it answered with
   one), **Reactions used per game**;

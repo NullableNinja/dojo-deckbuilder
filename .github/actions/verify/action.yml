@@ -1,0 +1,38 @@
+# The verify steps both workflows run: ci.yml on every pull request and push runs npm run verify:fast (the structural
+# checks, the fast test tier and the production build); deploy-pages.yml before a deploy runs npm run verify:deploy (the
+# same checks and build, budgets included, without the fast tier, which ran on the pull request and runs again in ci.yml
+# on main). The caller checks out the commit first, and sets the build's VITE_* sign-in variables on its job.
+name: Verify and build
+description: npm ci, then the given verify script (verify:fast or verify:deploy), leaving the production build in dist/.
+inputs:
+  script:
+    description: The npm script to run, verify:fast (checks, the fast tier, the build) or verify:deploy (checks and the build).
+    required: false
+    default: verify:fast
+runs:
+  using: composite
+  steps:
+    - name: Set up Python with Pillow (tests/build/art-intake.test.mjs)
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      with:
+        python-version: '3.12'
+
+    - name: Install Pillow
+      shell: bash
+      run: python -m pip install --disable-pip-version-check 'pillow==11.3.0'
+
+    - name: Set up Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: '24'
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci --no-audit --no-fund
+
+    - name: npm run ${{ inputs.script }} (the slow tier is test-slow, in ci.yml)
+      shell: bash
+      run: npm run "$VERIFY_SCRIPT"
+      env:
+        VERIFY_SCRIPT: ${{ inputs.script }}

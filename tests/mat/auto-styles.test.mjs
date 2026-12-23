@@ -42,20 +42,20 @@ test("Ladder habits are laid over a style's own on the Corporate Ladder only, an
 });
 
 test("the new habits refuse values outside their ranges", () => {
-  assert.deepEqual(validateGamePlan({ market: "weighted", marketWeights: { attack: 5, guard: -5 }, defendFrom: 0, reactionFrom: 6, practice: "spare", spendFocus: "save-for-combo", learnCombo: "never", useCombos: "always", evaluation: { ownHp: 3, momentum: 0 } }), []);
+  assert.deepEqual(validateGamePlan({ market: "weighted", marketWeights: { attack: 5, guard: -5 }, defendFrom: 0, reactionFrom: 6, practice: "spare", spendFocus: "planned", learnCombo: "never", useCombos: "always", evaluation: { ownHp: 3, momentum: 0 } }), []);
   for (const bad of [{ marketWeights: { power: 1 } }, { marketWeights: { attack: 6 } }, { defendFrom: 7 }, { defendFrom: 1.5 }, { reactionFrom: -1 }, { practice: "always" }, { spendFocus: "none" }, { learnCombo: "sometimes" }, { useCombos: true }, { evaluation: { ownHp: 4 } }, { evaluation: { luck: 1 } }]) {
     assert.ok(validateGamePlan(bad).length > 0, JSON.stringify(bad));
   }
 });
 
-/** A digest of seeded games with `mine` in seat 0 against Certified and Master, on both printings. */
+/** A digest of seeded games with `mine` in seat 0 against Certified and Master, on the Second Printing. */
 function digest(mine) {
   const hash = createHash("sha1");
-  for (const printing of ["first", "second"]) for (let seed = 1; seed <= 3; seed += 1) {
+  for (let seed = 1; seed <= 6; seed += 1) {
     const theirs = difficultyPolicy(seed % 2 ? "certified" : "master");
     const seatOf = (game) => (game.pendingChoice ? game.pendingChoice.playerId : game.activePlayer);
     const policy = { chooseAction: (game, legal) => (seatOf(game) === 0 ? mine : theirs).chooseAction(game, legal), chooseChoice: (game, pending) => (pending.playerId === 0 ? mine : theirs).chooseChoice(game, pending) };
-    const table = { tempo: true, locations: true, balancedMarket: true, ...(printing === "second" ? { printing: "combat-v3" } : {}) };
+    const table = { tempo: true, locations: true, balancedMarket: true, printing: "combat-v3" };
     const session = new EngineSession({ mode: "quick-duel", seed: seed * 7919, fighters: [fighters[seed], fighters[seed * 5 + 3]], humanSeats: [], rulesVersion: "digest", table }, policy);
     for (let guard = 0; guard < 3000 && !session.over; guard += 1) session.stepBots(200);
     hash.update(JSON.stringify(session.decisions));
@@ -71,11 +71,11 @@ test("every habit's default is the level's own judgement, decision for decision"
 });
 
 test("on the same seeds the styles play measurably differently from Balanced", () => {
-  const rows = measureStyles({ seeds: 12, levels: ["certified"] });
+  const rows = measureStyles({ seeds: 8 });
   // A small sample asks only for the direction of each signature; the margins and win rates are the report's job.
   const checks = signatureChecks(rows, { winBand: false, margins: false });
   for (const check of checks) assert.ok(check.pass, `${check.check} (${check.detail})`);
   const pooled = (style) => rows.filter((row) => row.style === style).reduce((total, row) => total + row.attacksPerTurn, 0);
   assert.ok(pooled("offensive") > pooled("balanced"), "Offensive attacks more often than Balanced");
-  assert.ok(rows.every((row) => row.win > 0), "every style wins some bouts against Certified");
+  assert.ok(rows.every((row) => row.win > 0), "every style wins some bouts against every level");
 });

@@ -48,7 +48,7 @@
         "x": 50.648,
         "y": 48.516
       },
-      "label": "Triple booking posters",
+      "label": "Three EXCLUSIVE posters",
       "labelX": 62.407,
       "labelY": 59.557,
       "x": 62.407,
@@ -61,7 +61,7 @@
         "x": 55.185,
         "y": 27.63
       },
-      "label": "Crimson cape",
+      "label": "Coat-check ticket",
       "labelX": 65.37,
       "labelY": 36.901,
       "x": 65.37,
@@ -74,134 +74,11 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "Ceiling bond slip",
+      "label": "Box office window",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
       "y": 70.208
-    }
-  ],
-  "ch-002-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 56.574,
-        "y": 16.849
-      },
-      "label": "Taped landing square",
-      "labelX": 68.333,
-      "labelY": 27.891,
-      "x": 68.333,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 52.222,
-        "y": 57.318
-      },
-      "label": "Refreshment table",
-      "labelX": 62.407,
-      "labelY": 66.589,
-      "x": 62.407,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 46.296,
-        "y": 69.193
-      },
-      "label": "Rig access door",
-      "labelX": 56.481,
-      "labelY": 78.464,
-      "x": 56.481,
-      "y": 74.167
-    }
-  ],
-  "ch-002-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "Taped duet square",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 17.734
-      },
-      "label": "Lobby refund desk",
-      "labelX": 65.37,
-      "labelY": 27.005,
-      "x": 65.37,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 37.526
-      },
-      "label": "Cone-lined hall entrance",
-      "labelX": 32.778,
-      "labelY": 46.797,
-      "x": 32.778,
-      "y": 42.5
-    }
-  ],
-  "ch-002-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 21.019,
-        "y": 54.453
-      },
-      "label": "Lighting booth",
-      "labelX": 32.778,
-      "labelY": 65.495,
-      "x": 32.778,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 27.63
-      },
-      "label": "Shared bow marks",
-      "labelX": 68.333,
-      "labelY": 36.901,
-      "x": 68.333,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 67.214
-      },
-      "label": "Plumed pen",
-      "labelX": 32.778,
-      "labelY": 76.484,
-      "x": 32.778,
-      "y": 72.188
     }
   ],
   "ch-003-1": [
@@ -860,129 +737,6 @@
       "y": 70.208
     }
   ],
-  "ch-009-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 56.432
-      },
-      "label": "Eight-count floor tape",
-      "labelX": 56.481,
-      "labelY": 67.474,
-      "x": 56.481,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 16.667,
-        "y": 17.734
-      },
-      "label": "Folded policy envelope",
-      "labelX": 26.852,
-      "labelY": 27.005,
-      "x": 26.852,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 69.193
-      },
-      "label": "Sound booth door",
-      "labelX": 65.37,
-      "labelY": 78.464,
-      "x": 65.37,
-      "y": 74.167
-    }
-  ],
-  "ch-009-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 18.056,
-        "y": 42.578
-      },
-      "label": "Seminar booking placard",
-      "labelX": 29.815,
-      "labelY": 53.62,
-      "x": 29.815,
-      "y": 48.438
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 21.693
-      },
-      "label": "Davey's weighted base",
-      "labelX": 65.37,
-      "labelY": 30.964,
-      "x": 65.37,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "Corridor sentry mark",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-009-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 44.557
-      },
-      "label": "Open record sleeve",
-      "labelX": 59.444,
-      "labelY": 55.599,
-      "x": 59.444,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "Crossed cleaning mops",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "Sandwich tray",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
   "ch-010-1": [
     {
       "bounds": {
@@ -1319,7 +1073,7 @@
         "x": 44.722,
         "y": 18.828
       },
-      "label": "unlimited fire permit",
+      "label": "fire permit",
       "labelX": 56.481,
       "labelY": 29.87,
       "x": 56.481,
@@ -1332,7 +1086,7 @@
         "x": 55.185,
         "y": 45.443
       },
-      "label": "singed decal corner",
+      "label": "frying pan",
       "labelX": 65.37,
       "labelY": 54.714,
       "x": 65.37,
@@ -1345,133 +1099,10 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "consent test mat",
+      "label": "sponsor's bonus invoice",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-012-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 53.611,
-        "y": 56.432
-      },
-      "label": "steaming dumpling basket",
-      "labelX": 65.37,
-      "labelY": 67.474,
-      "x": 65.37,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 61.111,
-        "y": 15.755
-      },
-      "label": "running kitchen timer",
-      "labelX": 71.296,
-      "labelY": 25.026,
-      "x": 71.296,
-      "y": 20.729
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 46.296,
-        "y": 73.151
-      },
-      "label": "supervised cooking station",
-      "labelX": 56.481,
-      "labelY": 82.422,
-      "x": 56.481,
-      "y": 78.125
-    }
-  ],
-  "ch-012-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "sponsor inspection contract",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 23.672
-      },
-      "label": "inspection file stand",
-      "labelX": 65.37,
-      "labelY": 32.943,
-      "x": 65.37,
-      "y": 28.646
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "single-flame test mat",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-012-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 56.574,
-        "y": 42.578
-      },
-      "label": "warm lunch queue",
-      "labelX": 68.333,
-      "labelY": 53.62,
-      "x": 68.333,
-      "y": 48.438
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 46.296,
-        "y": 27.63
-      },
-      "label": "single birthday candle",
-      "labelX": 56.481,
-      "labelY": 36.901,
-      "x": 56.481,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 65.234
-      },
-      "label": "late serving hatch",
-      "labelX": 65.37,
-      "labelY": 74.505,
-      "x": 65.37,
       "y": 70.208
     }
   ],
@@ -1510,129 +1141,6 @@
         "y": 65.234
       },
       "label": "Rejected poster sketches",
-      "labelX": 65.37,
-      "labelY": 74.505,
-      "x": 65.37,
-      "y": 70.208
-    }
-  ],
-  "ch-013-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 52.474
-      },
-      "label": "Sealed light switch",
-      "labelX": 59.444,
-      "labelY": 63.516,
-      "x": 59.444,
-      "y": 58.333
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 34.444,
-        "y": 23.672
-      },
-      "label": "Taped containment tray",
-      "labelX": 44.63,
-      "labelY": 32.943,
-      "x": 44.63,
-      "y": 28.646
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 49.259,
-        "y": 65.234
-      },
-      "label": "Janitor closet door",
-      "labelX": 59.444,
-      "labelY": 74.505,
-      "x": 59.444,
-      "y": 70.208
-    }
-  ],
-  "ch-013-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "Cased mirror ball",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 19.714
-      },
-      "label": "Crew credits bedsheet",
-      "labelX": 65.37,
-      "labelY": 28.984,
-      "x": 65.37,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "Vacuum by curtains",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-013-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 53.611,
-        "y": 42.578
-      },
-      "label": "Foil credit sheet",
-      "labelX": 65.37,
-      "labelY": 53.62,
-      "x": 65.37,
-      "y": 48.438
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 49.259,
-        "y": 27.63
-      },
-      "label": "Sparkle test tray",
-      "labelX": 59.444,
-      "labelY": 36.901,
-      "x": 59.444,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 65.234
-      },
-      "label": "Pencil star card",
       "labelX": 65.37,
       "labelY": 74.505,
       "x": 65.37,
@@ -2303,7 +1811,7 @@
         "x": 23.981,
         "y": 54.453
       },
-      "label": "junior grading slip",
+      "label": "junior license form",
       "labelX": 35.741,
       "labelY": 65.495,
       "x": 35.741,
@@ -2316,7 +1824,7 @@
         "x": 55.185,
         "y": 27.63
       },
-      "label": "costume tail rack",
+      "label": "small padded mat",
       "labelX": 65.37,
       "labelY": 36.901,
       "x": 65.37,
@@ -2329,134 +1837,11 @@
         "x": 22.593,
         "y": 67.214
       },
-      "label": "small padded mat",
+      "label": "grading fee invoice",
       "labelX": 32.778,
       "labelY": 76.484,
       "x": 32.778,
       "y": 72.188
-    }
-  ],
-  "ch-018-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 56.432
-      },
-      "label": "examiner's blank form",
-      "labelX": 56.481,
-      "labelY": 67.474,
-      "x": 56.481,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 16.667,
-        "y": 17.734
-      },
-      "label": "dinosaur costume hood",
-      "labelX": 26.852,
-      "labelY": 27.005,
-      "x": 26.852,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 69.193
-      },
-      "label": "slow demonstration mat",
-      "labelX": 65.37,
-      "labelY": 78.464,
-      "x": 65.37,
-      "y": 74.167
-    }
-  ],
-  "ch-018-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "parking-lot booking board",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 23.672
-      },
-      "label": "coffee dinosaur hood",
-      "labelX": 65.37,
-      "labelY": 32.943,
-      "x": 65.37,
-      "y": 28.646
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "costume parade lane",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-018-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "chalk dinosaur footprints",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "underwater dojo map",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 49.401
-      },
-      "label": "fish costume station",
-      "labelX": 32.778,
-      "labelY": 58.672,
-      "x": 32.778,
-      "y": 54.375
     }
   ],
   "ch-019-1": [
@@ -2467,7 +1852,7 @@
         "x": 47.685,
         "y": 44.557
       },
-      "label": "empty ad storyboard",
+      "label": "licensed brute contract",
       "labelX": 59.444,
       "labelY": 55.599,
       "x": 59.444,
@@ -2480,7 +1865,7 @@
         "x": 55.185,
         "y": 27.63
       },
-      "label": "unused camera stand",
+      "label": "appearance fee invoice",
       "labelX": 65.37,
       "labelY": 36.901,
       "x": 65.37,
@@ -2493,134 +1878,11 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "junior practice mat",
+      "label": "tea kettle",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
       "y": 70.208
-    }
-  ],
-  "ch-019-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 56.432
-      },
-      "label": "three route tags",
-      "labelX": 56.481,
-      "labelY": 67.474,
-      "x": 56.481,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 16.667,
-        "y": 17.734
-      },
-      "label": "signed refusal sheet",
-      "labelX": 26.852,
-      "labelY": 27.005,
-      "x": 26.852,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 69.193
-      },
-      "label": "side entrance gate",
-      "labelX": 65.37,
-      "labelY": 78.464,
-      "x": 65.37,
-      "y": 74.167
-    }
-  ],
-  "ch-019-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 18.828
-      },
-      "label": "fist-wrap tape roll",
-      "labelX": 50.556,
-      "labelY": 29.87,
-      "x": 50.556,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 52.222,
-        "y": 45.443
-      },
-      "label": "gallery knitting basket",
-      "labelX": 62.407,
-      "labelY": 54.714,
-      "x": 62.407,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "center stop marker",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-019-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "teacup and saucer",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "contract recycling bin",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 47.422
-      },
-      "label": "knitted training handle",
-      "labelX": 32.778,
-      "labelY": 56.693,
-      "x": 32.778,
-      "y": 52.396
     }
   ],
   "ch-020-1": [
@@ -3156,129 +2418,6 @@
       "y": 72.188
     }
   ],
-  "ch-024-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 56.574,
-        "y": 14.87
-      },
-      "label": "Trick handcuffs",
-      "labelX": 68.333,
-      "labelY": 25.911,
-      "x": 68.333,
-      "y": 20.729
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 52.222,
-        "y": 57.318
-      },
-      "label": "Scarf-covered prop trunk",
-      "labelX": 62.407,
-      "labelY": 66.589,
-      "x": 62.407,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 43.333,
-        "y": 69.193
-      },
-      "label": "Locked backstage door",
-      "labelX": 53.519,
-      "labelY": 78.464,
-      "x": 53.519,
-      "y": 74.167
-    }
-  ],
-  "ch-024-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "Silent cue card",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 19.714
-      },
-      "label": "Witness lectern",
-      "labelX": 65.37,
-      "labelY": 28.984,
-      "x": 65.37,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "Audience bench rows",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-024-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "Folded practice sign",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 27.63
-      },
-      "label": "Silent practice mat",
-      "labelX": 68.333,
-      "labelY": 36.901,
-      "x": 68.333,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 29.609
-      },
-      "label": "Kwon's pencil",
-      "labelX": 32.778,
-      "labelY": 38.88,
-      "x": 32.778,
-      "y": 34.583
-    }
-  ],
   "ch-025-1": [
     {
       "bounds": {
@@ -3318,129 +2457,6 @@
       "labelY": 74.505,
       "x": 65.37,
       "y": 70.208
-    }
-  ],
-  "ch-025-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 56.574,
-        "y": 14.87
-      },
-      "label": "Prop ink pad",
-      "labelX": 68.333,
-      "labelY": 25.911,
-      "x": 68.333,
-      "y": 20.729
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 46.296,
-        "y": 55.339
-      },
-      "label": "Old act contract",
-      "labelX": 56.481,
-      "labelY": 64.609,
-      "x": 56.481,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 43.333,
-        "y": 67.214
-      },
-      "label": "Prop cabinet door",
-      "labelX": 53.519,
-      "labelY": 76.484,
-      "x": 53.519,
-      "y": 72.188
-    }
-  ],
-  "ch-025-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 38.62
-      },
-      "label": "Board exhibit table",
-      "labelX": 56.481,
-      "labelY": 49.661,
-      "x": 56.481,
-      "y": 44.479
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 21.693
-      },
-      "label": "Hearing noticeboard",
-      "labelX": 32.778,
-      "labelY": 30.964,
-      "x": 32.778,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 43.333,
-        "y": 71.172
-      },
-      "label": "Magician's silk",
-      "labelX": 53.519,
-      "labelY": 80.443,
-      "x": 53.519,
-      "y": 76.146
-    }
-  ],
-  "ch-025-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 21.019,
-        "y": 54.453
-      },
-      "label": "Empty staple envelope",
-      "labelX": 32.778,
-      "labelY": 65.495,
-      "x": 32.778,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 25.651
-      },
-      "label": "Cleared exhibit counter",
-      "labelX": 68.333,
-      "labelY": 34.922,
-      "x": 68.333,
-      "y": 30.625
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 67.214
-      },
-      "label": "Curtain-side clipboard",
-      "labelX": 32.778,
-      "labelY": 76.484,
-      "x": 32.778,
-      "y": 72.188
     }
   ],
   "ch-026-1": [
@@ -3656,7 +2672,7 @@
         "x": 44.722,
         "y": 16.849
       },
-      "label": "Twin interview stools",
+      "label": "Two interview chairs",
       "labelX": 56.481,
       "labelY": 27.891,
       "x": 56.481,
@@ -3682,130 +2698,7 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "Host contract folder",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-028-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 53.611,
-        "y": 56.432
-      },
-      "label": "Turntable lid",
-      "labelX": 65.37,
-      "labelY": 67.474,
-      "x": 65.37,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 13.776
-      },
-      "label": "Marked rest cue",
-      "labelX": 68.333,
-      "labelY": 23.047,
-      "x": 68.333,
-      "y": 18.75
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 46.296,
-        "y": 71.172
-      },
-      "label": "Script cabinet door",
-      "labelX": 56.481,
-      "labelY": 80.443,
-      "x": 56.481,
-      "y": 76.146
-    }
-  ],
-  "ch-028-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "Script lectern",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 19.714
-      },
-      "label": "Silent guest stool",
-      "labelX": 65.37,
-      "labelY": 28.984,
-      "x": 65.37,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 35.547
-      },
-      "label": "Witness benches",
-      "labelX": 32.778,
-      "labelY": 44.818,
-      "x": 32.778,
-      "y": 40.521
-    }
-  ],
-  "ch-028-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 44.557
-      },
-      "label": "Host microphone stand",
-      "labelX": 59.444,
-      "labelY": 55.599,
-      "x": 59.444,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "Wynn's cue mark",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "Squirting pen",
+      "label": "Press release page",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
@@ -4763,7 +3656,7 @@
         "x": 21.019,
         "y": 52.474
       },
-      "label": "shared team gi",
+      "label": "lost property bin",
       "labelX": 32.778,
       "labelY": 63.516,
       "x": 32.778,
@@ -4776,7 +3669,7 @@
         "x": 58.148,
         "y": 25.651
       },
-      "label": "three-part rental contract",
+      "label": "three-part rental form",
       "labelX": 68.333,
       "labelY": 34.922,
       "x": 68.333,
@@ -4789,134 +3682,11 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "membership counter",
+      "label": "membership invoice",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
       "y": 70.208
-    }
-  ],
-  "ch-037-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 41.759,
-        "y": 52.474
-      },
-      "label": "recycling cage",
-      "labelX": 53.519,
-      "labelY": 63.516,
-      "x": 53.519,
-      "y": 58.333
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 21.693
-      },
-      "label": "three salvage acorns",
-      "labelX": 32.778,
-      "labelY": 30.964,
-      "x": 32.778,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 65.234
-      },
-      "label": "face-down membership notice",
-      "labelX": 65.37,
-      "labelY": 74.505,
-      "x": 65.37,
-      "y": 70.208
-    }
-  ],
-  "ch-037-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "three place cards",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 19.714
-      },
-      "label": "four-signature form",
-      "labelX": 65.37,
-      "labelY": 28.984,
-      "x": 65.37,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "three witness chairs",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-037-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "constitution napkin",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "ketchup bottle",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 19.63,
-        "y": 27.63
-      },
-      "label": "third dinner chair",
-      "labelX": 29.815,
-      "labelY": 36.901,
-      "x": 29.815,
-      "y": 32.604
     }
   ],
   "ch-038-1": [
@@ -5104,7 +3874,7 @@
         "x": 55.185,
         "y": 45.443
       },
-      "label": "Counterfoil stack",
+      "label": "Saturday booking slips",
       "labelX": 65.37,
       "labelY": 54.714,
       "x": 65.37,
@@ -5117,130 +3887,7 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "Premises bell",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-039-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 50.648,
-        "y": 54.453
-      },
-      "label": "Joe's mop bucket",
-      "labelX": 62.407,
-      "labelY": 65.495,
-      "x": 62.407,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 31.481,
-        "y": 21.693
-      },
-      "label": "Turnaround clipboard",
-      "labelX": 41.667,
-      "labelY": 30.964,
-      "x": 41.667,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 43.333,
-        "y": 71.172
-      },
-      "label": "Hall service door",
-      "labelX": 53.519,
-      "labelY": 80.443,
-      "x": 53.519,
-      "y": 76.146
-    }
-  ],
-  "ch-039-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 40.599
-      },
-      "label": "Three labeled chairs",
-      "labelX": 56.481,
-      "labelY": 51.641,
-      "x": 56.481,
-      "y": 46.458
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 19.714
-      },
-      "label": "Team booking sheet",
-      "labelX": 32.778,
-      "labelY": 28.984,
-      "x": 32.778,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 37.407,
-        "y": 65.234
-      },
-      "label": "Standing ledger desk",
-      "labelX": 47.593,
-      "labelY": 74.505,
-      "x": 47.593,
-      "y": 70.208
-    }
-  ],
-  "ch-039-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 44.557
-      },
-      "label": "Cookie refreshment table",
-      "labelX": 59.444,
-      "labelY": 55.599,
-      "x": 59.444,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "Clip-tied pen",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "Open hall doors",
+      "label": "Hall bell",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
@@ -5327,129 +3974,6 @@
       "labelY": 74.505,
       "x": 32.778,
       "y": 70.208
-    }
-  ],
-  "ch-041-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 52.474
-      },
-      "label": "Slow rehearsal record",
-      "labelX": 56.481,
-      "labelY": 63.516,
-      "x": 56.481,
-      "y": 58.333
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 61.111,
-        "y": 15.755
-      },
-      "label": "Relocated floor lamp",
-      "labelX": 71.296,
-      "labelY": 25.026,
-      "x": 71.296,
-      "y": 20.729
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 43.333,
-        "y": 65.234
-      },
-      "label": "Sound cupboard door",
-      "labelX": 53.519,
-      "labelY": 74.505,
-      "x": 53.519,
-      "y": 70.208
-    }
-  ],
-  "ch-041-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 40.599
-      },
-      "label": "Rebound chalk circle",
-      "labelX": 56.481,
-      "labelY": 51.641,
-      "x": 56.481,
-      "y": 46.458
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 23.672
-      },
-      "label": "Davey's spring mount",
-      "labelX": 32.778,
-      "labelY": 32.943,
-      "x": 32.778,
-      "y": 28.646
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 43.333,
-        "y": 71.172
-      },
-      "label": "Witness benches",
-      "labelX": 53.519,
-      "labelY": 80.443,
-      "x": 53.519,
-      "y": 76.146
-    }
-  ],
-  "ch-041-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "Shared stage squares",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 27.63
-      },
-      "label": "Spring rehearsal station",
-      "labelX": 68.333,
-      "labelY": 36.901,
-      "x": 68.333,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 19.63,
-        "y": 27.63
-      },
-      "label": "Parked floor lamps",
-      "labelX": 29.815,
-      "labelY": 36.901,
-      "x": 29.815,
-      "y": 32.604
     }
   ],
   "ch-hearing-1": [

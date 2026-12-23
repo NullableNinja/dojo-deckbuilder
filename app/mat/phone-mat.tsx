@@ -15,6 +15,7 @@
 import { useModalDialog } from "../ui/modal-dialog";
 import { useBackCloses } from "../shell/use-back-closes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { plural } from "../career/career-labels";
 import { artistUrl, facingProps, fighterIllustrationUrl, presentationSlug } from "../cards/card-art";
 import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
@@ -40,6 +41,7 @@ import { focusHandCard, PhoneHandFan } from "./phone-hand-fan";
 import { ghostValueWords, hpBarWords, hpGhost, type HpGhost } from "./hp-ghost";
 import { PhoneHandList } from "./phone-hand-list";
 import { PhoneStatGlossary } from "./phone-stat-glossary";
+import { commitAccessibleName, commitLabel } from "./dock-commit-label.ts";
 import { dockSignature } from "./dock-settle.ts";
 import { useDockSettle } from "./dock-settle-hook.ts";
 import { useHandSwipeSeen } from "./hand-layout-setting";
@@ -289,7 +291,7 @@ function DockRow({ shown, waiting, stand }: { shown: MatButton[]; waiting: boole
   return <div className="pm-dock-row">
     <button type="button" className="pm-dock-stand pm-dock-read" onClick={stand.read} aria-label={`Read all of ${stand.name}`}><span aria-hidden="true">⤢</span>Read</button>
     {buttons || <span />}
-    <button type="button" className="pm-dock-stand pm-dock-back" onClick={stand.back} aria-label={`Put ${stand.name} back in your hand`}><span aria-hidden="true">×</span>To hand</button>
+    <button type="button" className="pm-dock-stand pm-dock-back" onClick={stand.back} aria-label={`To hand: put ${stand.name} back in your hand`}><span aria-hidden="true">×</span>To hand</button>
   </div>;
 }
 
@@ -298,8 +300,9 @@ function DockRow({ shown, waiting, stand }: { shown: MatButton[]; waiting: boole
 function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand, swipeTip = false }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions; swipeTip?: boolean }) {
   const chips = [...extras.answers, ...extras.exhausts];
   const shown = buttons.filter((button) => button.tone !== "cancel").map((button) => {
-    if (button.id === "use" && commit) return { ...button, label: commit === "Attack" ? "Declare attack" : commit, ariaLabel: button.ariaLabel ?? button.label };
-    return button;
+    if (button.id !== "use" || !commit) return button;
+    const label = commitLabel(commit);
+    return { ...button, label, ariaLabel: commitAccessibleName(label, button.label, stand?.name ?? "") };
   });
   const railRef = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(0);
@@ -325,7 +328,7 @@ function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, i
       <b>{decision.title}</b>
       {decision.detail && <p>{decision.detail}</p>}
       {inspectHint && <p className="pm-decision-guide">{inspectHint}</p>}
-      {more > 0 && <small className="pm-chips-more">{more} more actions →</small>}
+      {more > 0 && <small className="pm-chips-more">{plural(more, "more action")} →</small>}
     </div>
     <DockRow shown={shown} waiting={decision.priority === "wait"} stand={stand} />
     <PhoneLineup seat={seat} tags={tags} tag={tag} game={game} />
@@ -343,7 +346,12 @@ function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, i
 
 function PhoneMenu({ open, explain, phase, onClose, desk, loadout, log, exit, tableLayout, reference, sound, wear, assist, meId, themId, canDesk }: { open: boolean; explain: boolean; phase: MatPhase; onClose: () => void; sound: PhoneMatProps["sound"]; wear: boolean; assist: boolean; meId: number; themId: number; canDesk: boolean } & PhoneMatProps["open"]) {
   const ref = useRef<HTMLDialogElement>(null);
+  const backToFight = useRef<HTMLButtonElement>(null);
   useModalDialog(ref, open);
+  // The menu opens on "Back to the fight", the way out most players want, after showModal (the effect above) has put
+  // focus on the sheet's first control. Not React's autoFocus: this sheet stays mounted, and focusing it while closed
+  // only forced a layout of the whole new mat on entry.
+  useEffect(() => { if (open) backToFight.current?.focus(); }, [open]);
   useBackCloses("mat-menu", open, onClose);
   const then = (run: () => void) => () => { onClose(); run(); };
   return <dialog ref={ref} className="pm-menu" aria-labelledby="pm-menu-title" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -366,7 +374,7 @@ function PhoneMenu({ open, explain, phase, onClose, desk, loadout, log, exit, ta
         <button type="button" onClick={then(tableLayout)}><b>Full table</b><small>Wider side panels and more scrolling</small></button>
       </div>
       <footer>
-        <button type="button" className="button primary" onClick={onClose} autoFocus>Back to the fight</button>
+        <button type="button" ref={backToFight} className="button primary" onClick={onClose}>Back to the fight</button>
         <button type="button" className="button ghost pm-leave" onClick={then(exit)}>Leave the mat</button>
       </footer>
     </div>

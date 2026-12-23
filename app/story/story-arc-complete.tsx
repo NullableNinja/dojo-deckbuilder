@@ -2,7 +2,7 @@
 // first time), the Keepsake retired with the arc, and the hand-off: the next lead, their tease, and the button that
 // opens their chapter with the perspective switch ("Crossed Paths"). What is granted and what is next are the engine's
 // (recordChapterResult's grants, saga.mjs arcHandoff); this screen only shows them.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { seedFromText } from "../../engine/run/seeds.mjs";
 import { CampaignCelebration } from "../ui/campaign-celebration";
 import { navigate } from "../shell/routing";
@@ -25,7 +25,8 @@ export type ArcCompleteView = {
   filed: ActPageView | null;
 };
 
-export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: ArcCompleteView; onMeet: () => void; onForge: () => void; onChapters: () => void }) {
+/** `extra`: the run's own notes for this screen (a first completion's foil), kept inside the paper, above the docked actions. */
+export function SagaArcComplete({ view, onMeet, onForge, onChapters, extra }: { view: ArcCompleteView; onMeet: () => void; onForge: () => void; onChapters: () => void; extra?: ReactNode }) {
   const hero = sagaSprite(view.protagonistId, "victory");
   const next = view.handoff ? sagaSprite(view.handoff.protagonistId, "ready-stance") : null;
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -60,6 +61,7 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: A
           {view.handoff.stamp && <em className="saga-stamp-word">{view.handoff.stamp}</em>}
         </div>
       </div>}
+      {extra}
     </div>
     <div className="saga-sheet-actions is-docked">
       {view.handoff && next ? <button type="button" className="saga-primary" onClick={onMeet}>Meet {next.name}</button>

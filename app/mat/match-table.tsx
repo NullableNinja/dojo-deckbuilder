@@ -28,9 +28,10 @@ import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
 import { meritSplitWords } from "../result/merit-split.ts";
 import { banterMode, useMatchCue } from "./banter-runtime";
-import { careerStore, economy } from "../career/career";
+import { careerStore, matchIdFor } from "../career/career";
+import { autoMeritShareNow } from "../career/full-pay-meter";
 import { useWornTitle } from "./worn-title";
-import { matchIdFor } from "../career/career";
+import { RevealFlash } from "./reveal-flash";
 import type { CommentaryLine } from "./commentary";
 import { CommentaryDesk, CommentaryTranscript } from "./commentary-desk";
 import { commentaryEnabled } from "../platform/local-toggle";
@@ -45,7 +46,7 @@ import { MatchNotice } from "../play/retired-match-notice";
 import { DUEL_SAVE_KEY } from "./auto-runner";
 import { liveBout, type ReleaseMode } from "./live-bout.ts";
 import { OneBoutGate } from "./live-bout-gate";
-import { fileFinishedMatch, type FiledMatch } from "../result/match-filing";
+import { fileFinishedMatch, filedPersonnelId, filedResultId, type FiledMatch } from "../result/match-filing";
 import { finishedFacts, reelable } from "./auto-finished-facts";
 import { AutoReelLayer } from "./auto-finished-card";
 import { EventContextStrip } from "./event-context-strip";
@@ -283,7 +284,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     return () => bout.matShown(false);
   }, []);
   useEffect(() => { if (auto.finished) setAwayCard(true); }, [auto.finished]);
-  const headingRef = useHeadingFocusAfterRestart(restarted, facingOff || packOpen || Boolean(sceneReveal));
+  const headingRef = useHeadingFocusAfterRestart(restarted, facingOff || packOpen || Boolean(sceneReveal), facingOff);
   // A reveal or a decision sheet covers the AUTO button, so each offers "Let Auto play" itself. Auto takes the seat in
   // the style it played last; a decision waiting on the player is then Auto's to answer, with its own judgement, so the
   // bout goes on exactly as if Auto had held the seat from the start.
@@ -418,7 +419,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     auto,
     autoPays: !resultless && !eventOffClock(session.setup.event?.kind) && !eventIsPractice(session.setup.event?.kind),
     autoCheckpoint: game.pendingChoice ? choiceTitle(game.pendingChoice) : game.phase,
-    autoMerit: auto.style ? meritSplitWords(session.turnSplit(HUMAN), economy.autoMeritShare(session.setup.event?.kind)) : null,
+    autoMerit: auto.style ? meritSplitWords(session.turnSplit(HUMAN), autoMeritShareNow(session.setup.event?.kind)) : null,
     slots: { ...slotProps, layout: "phone" },
   };
   const pill = !over && <ActionPill game={game} seat={HUMAN} phase={phase} selected={selected} handChoice={handChoice} buttons={buttons} extras={extras} still={reducedMotion} slots={slotProps} />;
@@ -441,7 +442,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {awayCard && auto.finished && over && <AutoFinishedCard facts={finishedFacts(game, HUMAN, filed?.payroll)} placement="mat" onSee={() => { setSawEnding(true); setAwayCard(false); auto.dismissFinished(); }}
       onWatch={finished && reelable(finished) ? () => setWatching(finished) : undefined} />}
     <AutoReelLayer saved={watching} onClose={() => setWatching(null)} />
-    {phone ? <PhoneMat {...phoneProps} /> : <>
+    <RevealFlash game={game} viewer={HUMAN} still={reducedMotion} hold={facingOff || packOpen || Boolean(sceneReveal) || modalOpen} />{phone ? <PhoneMat {...phoneProps} /> : <>
       {briefing}{bossProgress}
       <DeskHud game={game} seat={HUMAN} opponent={computer} agentName={agentName} kicker={friendly ? undefined : wornTitle} opponentTitle={opponentTitle} crowd={crowd} targetSeat={targetSeat}
         incomingAttacker={incomingAttacker} onTarget={(seat) => setTargetPick(seat)} wearOn={wearTable === "on"} assisted={assisted} still={reducedMotion} />
@@ -451,10 +452,10 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {/* The result (app/result/match-result.tsx): one short K.O. beat, then one settled sheet with one primary. The payroll,
         Incident Report, K.O. Comic and Sensei's Review open only when the player asks. */}
     {settled && !resultless && <MatchResult game={game} session={session} human={HUMAN} saved={finished} filed={filed} friendly={friendly} story={story}
-      matchId={matchIdFor(session.setup)} banterMode={banterMode(session.setup.event)} personnelId={finished ? `${matchIdFor(session.setup)}:${finished.decisions.length}` : ""}
+      matchId={matchIdFor(session.setup)} banterMode={banterMode(session.setup.event)} personnelId={finished ? filedPersonnelId(session, filed) : ""}
       reportable={game.players.length === 2 && session.setup.mode === "quick-duel"} reviewable={!friendly && !session.setup.position}
       arrivedFinished={sawEnding} still={reducedMotion} motion={motion}
-      verdict={<>{computer.isBoss && <LiveBossRun game={game} setup={session.setup} human={HUMAN} finished />}<EventVerdict game={game} setup={session.setup} human={HUMAN} decisions={finished?.decisions.length ?? 0} assisted={session.turnSplit(HUMAN).autoTurns > 0} filed={filed} /></>}
+      verdict={<>{computer.isBoss && <LiveBossRun game={game} setup={session.setup} human={HUMAN} finished />}<EventVerdict game={game} setup={session.setup} human={HUMAN} resultId={finished ? filedResultId(session, filed) : ""} assisted={session.turnSplit(HUMAN).autoTurns > 0} filed={filed} /></>}
       notes={<>{durabilityOn(game.definition) && <p className="result-house-rule"><DurabilityStamp /><span>House rule on: Weapons and Armor wore out with use, could break, and cost their Wear price.</span></p>}{carePackageOn(game.definition) && <CarePackageNote won={game.winner === HUMAN} />}</>}
       onWatch={finished && reelable(finished) ? () => setWatching(finished) : undefined} onRematch={() => onRematch(session.save())} onExit={onExit} />}
     {loadoutSeat !== null && <LoadoutPanel game={game} seat={game.players[loadoutSeat]} title={loadoutSeat === HUMAN ? "You" : "Opponent"} onInspect={(card) => { setLoadoutSeat(null); setInspected(card as MatCard); }} onClose={() => setLoadoutSeat(null)} />}

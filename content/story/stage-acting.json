@@ -51,14 +51,6 @@
         }
       ]
     },
-    "ch-002-3.won": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-002",
-          "art": "baron-yields-the-bow"
-        }
-      ]
-    },
     "ch-005-1.won": {
       "w6": [
         {
@@ -88,14 +80,6 @@
         }
       ]
     },
-    "ch-009-4.won": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-009",
-          "art": "dan-files-the-office-memo"
-        }
-      ]
-    },
     "ch-010-3.won": {
       "b6": [
         {
@@ -109,30 +93,6 @@
         {
           "actor": "DDB-CHR-CORE-011",
           "art": "el-pollo-rojo-checks-taco-lining"
-        }
-      ]
-    },
-    "ch-012-1.won": {
-      "b7": [
-        {
-          "actor": "DDB-CHR-CORE-012",
-          "art": "broski-reads-fire-permit"
-        }
-      ]
-    },
-    "ch-013-2.won": {
-      "b8": [
-        {
-          "actor": "DDB-CHR-CORE-008",
-          "art": "kwon-reads-the-cleanup-invoice"
-        }
-      ]
-    },
-    "ch-013-3.mid": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-013",
-          "art": "glitterpunch-counts-wage-envelopes"
         }
       ]
     },
@@ -208,30 +168,6 @@
         }
       ]
     },
-    "ch-018-2.won": {
-      "b6": [
-        {
-          "actor": "DDB-CHR-CORE-018",
-          "art": "karatesaurus-bows-sideways"
-        }
-      ]
-    },
-    "ch-019-1.open": {
-      "b4": [
-        {
-          "actor": "DDB-CHR-CORE-019",
-          "art": "story-own-hands"
-        }
-      ]
-    },
-    "ch-019-2.open": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-038",
-          "art": "talk-three-route-tags"
-        }
-      ]
-    },
     "ch-020-2.pre-boss": {
       "b1": [
         {
@@ -248,51 +184,11 @@
         }
       ]
     },
-    "ch-024-2.won": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-024",
-          "art": "story-tap-signature"
-        }
-      ]
-    },
-    "ch-025-1.open": {
-      "b4": [
-        {
-          "actor": "DDB-CHR-CORE-025",
-          "art": "story-open-pay-envelope"
-        }
-      ]
-    },
-    "ch-025-1.won": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-003",
-          "art": "blurred-monk-indicates-the-envelope"
-        }
-      ]
-    },
-    "ch-025-3.won": {
-      "b8": [
-        {
-          "actor": "DDB-CHR-CORE-004",
-          "art": "boo-fu-acknowledges-the-waiver"
-        }
-      ]
-    },
     "ch-027-2.won": {
       "b1": [
         {
           "actor": "DDB-CHR-CORE-027",
           "art": "paper-crane-opens-one-fold"
-        }
-      ]
-    },
-    "ch-028-2.won": {
-      "v05-iii-pete-cue-card": [
-        {
-          "actor": "DDB-CHR-CORE-028",
-          "art": "punchline-pete-crosses-out-cue"
         }
       ]
     },
@@ -336,56 +232,11 @@
         }
       ]
     },
-    "ch-037-2.won": {
-      "b5": [
-        {
-          "actor": "DDB-CHR-CORE-037",
-          "art": "talk-one-gi-three-voices"
-        }
-      ]
-    },
     "ch-038-3.mid": {
       "b1": [
         {
           "actor": "DDB-CHR-CORE-031",
           "art": "sentry-bobby-requires-a-hook"
-        }
-      ]
-    },
-    "ch-039-1.won": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-039",
-          "art": "talk-date-the-counterfoil"
-        }
-      ],
-      "b4": [
-        {
-          "actor": "STORY-RECORDING-SECRETARY",
-          "art": "secretary-steps-out-with-notebook",
-          "side": "left"
-        }
-      ],
-      "b6": [
-        {
-          "actor": "STORY-RECORDING-SECRETARY",
-          "art": "secretary-steps-out-with-notebook",
-          "side": "left"
-        }
-      ],
-      "b7": [
-        {
-          "actor": "STORY-RECORDING-SECRETARY",
-          "art": "secretary-steps-out-with-notebook",
-          "side": "left"
-        }
-      ]
-    },
-    "ch-041-1.won": {
-      "b6": [
-        {
-          "actor": "DDB-CHR-CORE-041",
-          "art": "whirlwind-wynn-exclusion-policy"
         }
       ]
     },

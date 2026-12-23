@@ -47,14 +47,14 @@
 .exhibit-stamp.is-sealed { color: var(--pf-blue); border-style: solid; border-width: 2px; }
 
 .exhibit-body { display: grid; gap: 10px; align-content: start; min-width: 0; }
-.exhibit-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding-right: 26px; color: var(--pf-muted); font: 700 11px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.exhibit-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; padding-right: 26px; color: var(--pf-muted); font: 700 12px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
 .exhibit-label b { padding: 5px 9px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); border-radius: 2px; font-size: 12px; letter-spacing: .12em; }
 .exhibit-status { padding: 3px 7px; border: 1.5px solid currentColor; border-radius: 2px; }
 .is-open .exhibit-status { color: var(--pf-action-text); }
 .is-passed .exhibit-status { color: var(--pf-brass-text); }
 .is-sealed .exhibit-status { border-style: dashed; }
 .exhibit h2, .exhibit-certificate h2 { margin: 0; color: var(--pf-ink); font: 700 clamp(28px, 3.2vw, 38px)/1.05 var(--pf-display); }
-.exhibit h3 { margin: 0 0 6px; color: var(--pf-muted); font: 800 11px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.exhibit h3 { margin: 0 0 6px; color: var(--pf-muted); font: 800 12px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
 .exhibit h3 small { display: inline-block; margin-left: 6px; color: var(--pf-ink-soft); font: inherit; letter-spacing: inherit; }
 .exhibit-bio, .exhibit-lesson { margin: 0; color: var(--pf-ink-soft); line-height: 1.55; }
 .exhibit-lesson b { color: var(--pf-ink); }
@@ -64,6 +64,9 @@
 .exhibit-guide { margin: 0; color: var(--pf-ink); font-weight: 700; }
 .exhibit-action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 0; border-block: 1px dashed var(--pf-line-strong); }
 .exhibit-action .button { min-height: 46px; }
+/* As a phone screen's action row (fundamentals-page.tsx) the row's own hairline frames it: no dashed rules, one wide button. */
+.pf-screen-action .exhibit-action { padding: 0; border: 0; }
+.pf-screen-action .exhibit-action .button { flex: 1 1 100%; }
 .exhibit-facts { margin: 0; color: var(--pf-muted); font: 700 12px/1.5 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
 .exhibit-practice ul, .exhibit-techniques ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .exhibit-practice button, .exhibit-techniques a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); font: 600 14px/1.2 var(--pf-sans); cursor: pointer; }
@@ -88,7 +91,7 @@
 .certificate-index b { grid-row: span 2; display: grid; place-items: center; width: 30px; height: 30px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); border-radius: 2px; font: 700 14px/1 var(--pf-mono); }
 .certificate-index li.is-passed b { color: var(--pf-manila-ink); background: var(--pf-brass); }
 .certificate-index span { color: var(--pf-ink); font: 700 15px/1.2 var(--pf-sans); }
-.certificate-index small { color: var(--pf-muted); font: 700 10px/1.3 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
+.certificate-index small { color: var(--pf-muted); font: 700 12px/1.3 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
 .certificate-index li.is-passed small { color: var(--pf-brass-text); }
 .certificate-index li.is-open small { color: var(--pf-action-text); }
 

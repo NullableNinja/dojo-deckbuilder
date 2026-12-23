@@ -7,6 +7,7 @@ import { rewardLabel, surpriseLabels } from "./career-labels";
 import { clearanceGoalLabel, meritOnlyNote } from "./clearance-words";
 import "./level-meter.css";
 import { Term } from "../ui/term-lazy";
+import { formatAmount } from "../ui/amount";
 
 const QUARTER_WORDS: Record<number, string> = { 25: "A quarter of the way", 50: "Halfway", 75: "Three quarters of the way" };
 
@@ -37,8 +38,8 @@ export function LevelMeter({ state, compact = false, underHeading = false, simpl
   const shortGoal = clearanceGoalLabel(progress, true);
   if (simple) return <div className="level-meter is-compact is-simple">
     <div className="level-meter-head">{progress.next !== null
-      ? <span><Term id="merit">{progress.into.toLocaleString()} / {progress.span.toLocaleString()} Merit to {shortGoal}</Term></span>
-      : <span><Term id="merit">{state.merit.toLocaleString()} Merit · top of the track</Term></span>}</div>
+      ? <span><Term id="merit">{formatAmount(progress.into)} / {formatAmount(progress.span)} Merit to {shortGoal}</Term></span>
+      : <span><Term id="merit">{formatAmount(state.merit)} Merit · top of the track</Term></span>}</div>
     {progress.next !== null && <div className="level-meter-bar" role="progressbar" aria-label={`Merit toward ${goal}`} aria-valuemin={0} aria-valuemax={progress.span || 1} aria-valuenow={Math.min(progress.into, progress.span || 1)} aria-valuetext={`${Math.round(pct)} per cent of the way to ${shortGoal}`}>
       <i className="level-meter-fill" style={{ width: `${pct}%` }} />
       {progress.quarters.map((mark) => <span key={mark.quarter} className={`level-meter-mark${mark.claimed ? " is-paid" : ""}`} style={{ left: `${mark.quarter}%` }} aria-hidden="true" />)}
@@ -49,14 +50,14 @@ export function LevelMeter({ state, compact = false, underHeading = false, simpl
   return <div className={`level-meter${compact ? " is-compact" : ""}`}>
     <div className="level-meter-head">
       <b>{underHeading && !progress.maxed ? `Toward Level ${progress.level + 1}` : `Clearance Level ${progress.level}`}</b>
-      {progress.next !== null && <span><Term id="merit">{progress.into.toLocaleString()} / {progress.span.toLocaleString()} Merit to {shortGoal}</Term></span>}
+      {progress.next !== null && <span><Term id="merit">{formatAmount(progress.into)} / {formatAmount(progress.span)} Merit to {shortGoal}</Term></span>}
     </div>
     <div className="level-meter-bar" role="progressbar" aria-label={`Merit toward ${goal}`} aria-valuemin={0} aria-valuemax={progress.span || 1} aria-valuenow={Math.min(progress.into, progress.span || 1)} aria-valuetext={`${Math.round(pct)} per cent of the way to ${shortGoal}`}>
       <i className="level-meter-fill" style={{ width: `${pct}%` }} />
       {progress.quarters.map((mark) => <span key={mark.quarter} className={`level-meter-mark${mark.claimed ? " is-paid" : ""}`} style={{ left: `${mark.quarter}%` }} aria-hidden="true" title={`${mark.quarter}%: ${mark.rewards.map(rewardLabel).join(", ")}`} />)}
     </div>
     {meritOnlyNote(state, compact) && <p className="level-meter-only">{meritOnlyNote(state, compact)}</p>}
-    {next && <p className="level-meter-next"><span className="eyebrow">Next reward{left ? ` · ${left.toLocaleString()} Merit` : ""}</span> {milestoneLine(next)}</p>}
-    {bonus && <p className="level-meter-next"><span className="eyebrow">Next bonus · {(progress.span - progress.into).toLocaleString()} Merit</span> {bonus}</p>}
+    {next && <p className="level-meter-next"><span className="eyebrow">Next reward{left ? ` · ${formatAmount(left)} Merit` : ""}</span> {milestoneLine(next)}</p>}
+    {bonus && <p className="level-meter-next"><span className="eyebrow">Next bonus · {formatAmount(progress.span - progress.into)} Merit</span> {bonus}</p>}
   </div>;
 }

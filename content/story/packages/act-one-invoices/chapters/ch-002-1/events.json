@@ -1,74 +1,107 @@
 [
   {
-    "id": "overhaul-ch-002-1-three-coats",
-    "title": "One Coat Check, Three Shows",
-    "rarity": "uncommon",
+    "id": "ch-002-1-c01-three-slips",
+    "title": "Copy 1 of 1",
+    "rarity": "common",
     "kind": "choice",
-    "delivery": "memo",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "receipt",
     "text": [
       {
-        "delivery": "memo",
-        "text": "The deposits desk printed three lists for the same Saturday. One coat was checked in three times and nobody wants to be first to return it."
+        "delivery": "receipt",
+        "text": "BOOKING SLIP: MAIN HALL, SATURDAY, 8 P.M. EXCLUSIVE USE. COPY 1 OF 1. (You are holding three of them.)"
       }
     ],
     "options": [
       {
-        "label": "Match the tickets to each attendee",
+        "label": "Lay the three slips side by side",
         "effects": [
           {
-            "kind": "receipts",
-            "amount": -1
+            "kind": "xp",
+            "amount": 3
           },
-          {
-            "kind": "objective.progress"
-          }
-        ]
-      },
-      {
-        "label": "Send a runner to the box office",
-        "effects": [
           {
             "kind": "board.reveal",
-            "ahead": 5
-          },
-          {
-            "kind": "token.add",
-            "token": "nudge"
+            "ahead": 6
           }
         ]
       },
       {
-        "label": "Leave the claim tickets posted",
+        "label": "Keep one slip for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "tags": [
-      "ch-002-1"
     ]
   },
   {
-    "id": "overhaul-ch-002-1-cape-catch",
-    "title": "The Cape Has a Claim",
+    "id": "ch-002-1-c02-chandelier",
+    "title": "One Chandelier",
     "rarity": "common",
     "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
     "delivery": "cast",
     "text": [
       {
         "delivery": "cast",
-        "text": "A stagehand is lying under the counter holding the Baron's cape. The cape has its own rehearsal schedule. The stagehand doesn't."
+        "text": "“Everyone remembers the chandelier. Nobody remembers that I landed the trick. I want the record to show the trick.”"
       }
     ],
     "options": [
       {
-        "label": "Take a shift at the cape counter",
+        "label": "Write the trick down first",
         "effects": [
           {
             "kind": "hp",
-            "amount": -2
-          },
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Measure the ceiling for the file",
+        "effects": [
           {
-            "kind": "objective.progress"
-          },
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-002-1-c03-cape-clasp",
+    "title": "A Second Clasp",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On the Baron's cape hook: “THE CAPE HAS TWO CLASPS NOW. ONE FOR SHOWS. ONE FOR DISAPPOINTMENT. —B.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fasten the second clasp",
+        "effects": [
           {
             "kind": "focus",
             "amount": 1
@@ -76,95 +109,99 @@
         ]
       },
       {
-        "label": "Put a stand beside the stage door",
+        "label": "Sew on a third, just in case",
         "effects": [
           {
-            "kind": "board.plant",
-            "tileKind": "rest",
-            "ahead": [
-              2,
-              5
-            ]
-          },
-          {
             "kind": "xp",
-            "amount": 1
+            "amount": 4
           }
         ]
       },
       {
-        "label": "Wait for the handoff",
+        "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "tags": [
-      "ch-002-1"
     ]
   },
   {
-    "id": "overhaul-ch-002-1-refund-line",
-    "title": "Refunds Before Flourishes",
-    "rarity": "common",
-    "kind": "multi",
-    "delivery": "receipt",
+    "id": "ch-002-1-c04-cone-lane",
+    "title": "One Lane Open",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "memo",
     "text": [
       {
-        "delivery": "receipt",
-        "text": "One ticket says front row. Two say front row, exclusive. The cashier can refund only the one called original, and the numbers all match."
+        "delivery": "memo",
+        "text": "Car-park notice: all lanes closed for Saturday. Lanes open: one. Direction of the open lane: both."
       }
     ],
     "options": [
       {
-        "label": "Ask which promise they actually paid for",
-        "effects": [],
-        "then": {
-          "title": "A promise the ledger missed",
-          "delivery": "overheard",
-          "text": [
-            {
-              "delivery": "overheard",
-              "text": "“I paid for a good last number,” says a customer. “My mother hasn't sat through a whole show since last winter.”"
-            }
-          ],
-          "options": [
-            {
-              "label": "Save them two safe seats",
-              "effects": [
-                {
-                  "kind": "receipts",
-                  "amount": -2
-                },
-                {
-                  "kind": "objective.progress"
-                }
-              ]
-            },
-            {
-              "label": "Ask where the exit needs a marker",
-              "effects": [
-                {
-                  "kind": "board.reveal",
-                  "ahead": 5
-                },
-                {
-                  "kind": "token.add",
-                  "token": "nudge"
-                }
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "label": "Post the conflict at the box office",
+        "label": "Wait for the cones to move",
         "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
           {
             "kind": "board.plant",
             "tileKind": "rest",
             "ahead": [
               2,
-              5
+              6
             ]
+          }
+        ]
+      },
+      {
+        "label": "Argue it out with the lane steward",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-002-1-c05-slow-record",
+    "title": "The Slow Record",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Is that the record?” “The slow one, baby. A forty-five played at thirty-three. It saved a man once.” “Saved who?” “His dignity.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Put it on the turntable",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Write the speed in the file",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
           },
           {
             "kind": "xp",
@@ -173,12 +210,580 @@
         ]
       },
       {
-        "label": "Give the cashier a minute",
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-002-1-c06-the-steps",
+    "title": "Seats on the Steps",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The hall has one hundred and fifty seats. The steps outside have none, but you can see the stage from the top one.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Chalk seat numbers on the steps",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the steps for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-002-1-c07-plume-pen",
+    "title": "A Pen with a Plume",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The Baron signed my Night Book with his own pen. It has a plume. The plume signed too, a little."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the page as it is",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Hand the pen back, plume first",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-002-1-c08-auditor-exclusive",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! Exclusive means one. I have three. Is three a sort of one? I was asked not to ask that.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor three is three",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-three"
+          }
+        ]
+      },
+      {
+        "label": "Hand over one of the slips",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-002-1-c09-tonight-only",
+    "title": "Tonight Only",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "TONIGHT ONLY: THE BARON'S FAREWELL. ALSO TONIGHT ONLY: TWO OTHER SHOWS. SAME HALL. SAME NIGHT. SAME DOOR."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “one show” over all three",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the stage door",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-002-1-c10-deposit-count",
+    "title": "Three Deposits",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Deposits taken for Saturday so far: three. Shows booked: three. Halls: one. Questions asked: none."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board how one hall takes three deposits",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-where-deposits"
+          }
+        ]
+      },
+      {
+        "label": "Read the page aloud at the bout",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-002-1-c11-last-chalk",
+    "title": "The Last Stick of Chalk",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "The usher is chalking rows for Saturday's chairs and runs out at row ten. “Spar me for the last stick of chalk?”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for the chalk",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Mark the last rows with tape",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-002-1-c12-night-before",
+    "title": "The Night Before",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Friday, late. The Baron rehearses on the empty stage, cape and all, landing the same step over and over until it stops creaking."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count him in from the wings",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Put the rehearsal in the Minutes",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-002-1-c13-banned-for-life",
+    "title": "Banned for Life",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“They banned us both for life. Dan said a life is long. I said so is a cape.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "The Baron straightens the cape and leaves it there."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.baron-banned-story"
+          }
+        ]
+      },
+      {
+        "label": "Ask what Dan said back",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
         "walkAway": true
       }
     ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-002-1-c14-chalk-cross",
+    "title": "Dan's Chalk Cross",
+    "rarity": "uncommon",
+    "kind": "choice",
     "tags": [
       "ch-002-1"
-    ]
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A chalk cross on the stage, and Dan's note beside it: “THIS IS WHERE THE DOWNBEAT FALLS. BARON: BE ON IT. —D.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the cross clear",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Book yourself the next downbeat",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-002-1-c15-spare-cone",
+    "title": "A Spare Cone",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Captain Cone left a spare cone on my desk. I can't tell if it is a gift or a closure."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wear it on the night shift",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Put it outside the car-park door",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-002-1-c16-crew-envelope",
+    "title": "An Empty Envelope",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "PAY ENVELOPE: SATURDAY CREW. AMOUNT: ON COMPLETION. COMPLETED: 2:10 A.M. CONTENTS: NONE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Write the crew's names on it",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-002-1-c17-bookers-rep",
+    "title": "The Bookers' Man",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The three bookers have sent one representative. He has three folders and one temper."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the rep for the floor",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Give each folder its own chair",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-002-1-c18-moustache",
+    "title": "The Moustache Was Not Involved",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-002-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The Baron asked me to record that his moustache was not involved in the chandelier. It is recorded. I didn't ask."
+      }
+    ],
+    "options": [
+      {
+        "label": "Underline it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.moustache-cleared"
+          }
+        ]
+      },
+      {
+        "label": "File it with the three slips",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
   }
 ]

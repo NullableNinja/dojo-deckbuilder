@@ -7,7 +7,7 @@ import { eventPays, eventPaysAs } from "../result/match-events.ts";
 import { forgedCardIds, marketForged } from "../forge/forge-five.ts";
 import { CARE_PACKAGE, carePackageUsed, loanedInstanceIds } from "../play/care-package.ts";
 import { QUOTA_RULE_ID, quotaReceipt } from "../../engine/table-rules/quota.mjs";
-import { isPractice } from "../result/redo.ts";
+import { isPractice } from "../result/match-events.ts";
 
 type SeatFacts = { id: number; team?: number | string; isBoss?: boolean };
 type BossFacts = { stageIndex?: number; stages?: { id: string }[]; bossRules?: { stages: { id: string }[] } };
@@ -59,6 +59,32 @@ function autoControl(session: EngineSession): { turns: number; autoTurns: number
 }
 
 /**
+ * The receipt fields a match's setup decides before a turn is played. A finished match's receipt (matchReceipt) and a
+ * forecast of what a win would pay (app/result/win-pay.ts) both start from it, so the two file the same table and mode.
+ */
+export function setupReceipt(setup: EngineSession["setup"], { auto = false }: { auto?: boolean } = {}) {
+  const paysAs = eventPaysAs(setup.event?.kind);
+  return {
+    matchId: matchIdFor(setup),
+    // An event that pays as another mode (the Quarterly Review: as a Quick Duel) files that mode and no Boss stage.
+    mode: paysAs ?? setup.mode,
+    // A table with a card pool is a career table; without one it is Open Dojo (earns nothing).
+    // The Daily Bout and Orientation Day use the full catalog (the same table for everyone) and still pay.
+    // The Card Forge's test bench (forged cards dealt into a deck) never pays: it files as Open Dojo. The Forge Five in
+    // the Market pay like any other match, Ladder auto-battles on the auto-battle table (decision 209).
+    table: isTestBench(setup.table) ? "open-dojo" : auto ? "auto-battle" : setup.career || setup.table?.cardPool || eventPays(setup.event?.kind) ? "vs-bots" : "open-dojo",
+    ...(setup.event?.kind ? { event: setup.event.kind } : {}),
+    ...(setup.event?.runId ? { runId: setup.event.runId } : {}),
+    ...(auto && setup.event?.kind === "weekly" ? { timesheet: { source: "quarterly-review" } } as const : {}),
+    // A story chapter's bout names its chapter, and whether winning it finishes the chapter (earnRules.storyReplay).
+    ...(setup.event?.chapter ? { chapter: setup.event.chapter, ...(setup.event.finishes ? { finishes: true } : {}), ...(setup.event.finishedBefore ? { finishedBefore: setup.event.finishedBefore } : {}), ...(setup.event.slot ? { slot: setup.event.slot } : {}) } : {}),
+    // A Care Package match pays like any other; the receipt only notes it, so it never counts as a clean win.
+    ...(carePackageUsed(setup) ? { assist: CARE_PACKAGE } : {}),
+    difficulty: setup.difficulty,
+  } satisfies Partial<FiledMatchReceipt>;
+}
+
+/**
  * `auto`: the computer played your seat (a Field Test auto-battle). It files on the auto-battle table, which pays part
  * of the Merit and no tickets, and stamps no cards, since you did not play them. A match on the mat where the player
  * handed their seat to Auto for some turns files as usual with its `control` split (docs/auto-battle-plan.md §3.8).
@@ -70,36 +96,19 @@ export function matchReceipt(session: EngineSession, { auto = false, forfeit = f
   if (!result) return null;
   const humans = auto ? [0] : setup.humanSeats;
   const seats = game.players as unknown as SeatFacts[];
-  const won = result === "win";
   const boss = game as unknown as BossFacts;
   const control = auto ? null : autoControl(session);
   const quota = auto ? null : quotaFiled(session, humans[0] ?? 0);
-  const paysAs = eventPaysAs(setup.event?.kind);
   return {
-    matchId: matchIdFor(setup),
-    // An event that pays as another mode (the Quarterly Review: as a Quick Duel) files that mode and no Boss stage.
-    mode: paysAs ?? setup.mode,
-    // A table with a card pool is a career table; without one it is Open Dojo (earns nothing).
-    // The Daily Bout and Orientation Day use the full catalog (the same table for everyone) and still pay.
-    // The Card Forge's test bench (forged cards dealt into a deck) never pays: it files as Open Dojo. The Forge Five in
-    // the Market pay like any other match, Ladder auto-battles on the auto-battle table (decision 209).
-    table: isTestBench(setup.table) ? "open-dojo" : auto ? "auto-battle" : setup.career || setup.table?.cardPool || eventPays(setup.event?.kind) ? "vs-bots" : "open-dojo",
+    ...setupReceipt(setup, { auto }),
     played: auto ? {} : cardsPlayed(session, humans[0] ?? 0),
-    ...(setup.event?.kind ? { event: setup.event.kind } : {}),
-    ...(setup.event?.runId ? { runId: setup.event.runId } : {}),
-    ...(auto && setup.event?.kind === "weekly" ? { timesheet: { source: "quarterly-review" } } as const : {}),
-    // A story chapter's bout names its chapter, and whether winning it finishes the chapter (earnRules.storyReplay).
-    ...(setup.event?.chapter ? { chapter: setup.event.chapter, ...(setup.event.finishes ? { finishes: true } : {}), ...(setup.event.finishedBefore ? { finishedBefore: setup.event.finishedBefore } : {}), ...(setup.event.slot ? { slot: setup.event.slot } : {}) } : {}),
-    // A Care Package match pays like any other; the receipt only notes it, so it never counts as a clean win.
-    ...(carePackageUsed(setup) ? { assist: CARE_PACKAGE } : {}),
     ...(control ? { control } : {}),
     ...(quota ? { quota } : {}),
-    result: won ? "win" : "loss",
+    result: result === "win" ? "win" : "loss",
     rounds: game.round,
-    difficulty: setup.difficulty,
     promotions: game.events.filter((event) => event.type === "promotion" && humans.includes(Number(event.player))).length,
     opponents: seats.filter((seat) => !humans.includes(seat.id)).length,
-    ...(paysAs ? {} : { bossStage: (boss.stages ?? boss.bossRules?.stages)?.[boss.stageIndex ?? -1]?.id }),
+    ...(eventPaysAs(setup.event?.kind) ? {} : { bossStage: (boss.stages ?? boss.bossRules?.stages)?.[boss.stageIndex ?? -1]?.id }),
     ...raisedStake(game),
   };
 }

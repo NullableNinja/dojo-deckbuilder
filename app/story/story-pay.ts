@@ -8,6 +8,8 @@ import type { AutoReceipt } from "./story-bout-play.ts";
 import { timesheetExemptWords } from "../career/timesheet-words.ts";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
 import { replayMeritLine } from "../replay/replay-merit.ts";
+import { formatAmount } from "../ui/amount.ts";
+import { refusalWords } from "../career/payroll-refusals.ts";
 
 /** Story Mode v2's match event kind (app/story/story-launch.ts SAGA_EVENT). */
 const SAGA_EVENT = "saga";
@@ -34,20 +36,32 @@ const NO_MERIT: Partial<Record<NonNullable<BoutMerit["reason"]>, string>> = {
 };
 
 /** Words for the actual payout, including a zero with its cause. */
+/**
+ * What the reel says a bout paid, as it is filed (a screen reader hears it while the reel is open; every bout says it,
+ * scripts/check/sr-path.mjs): "68 Merit filed.", or, when it paid nothing, why in the payroll's own words ("Quick K.O.: no
+ * Merit filed.", the stamp the result's receipt shows), so no one is left wondering.
+ */
+export function filedWords(payroll: Payroll): string {
+  if (payroll.merit > 0) return `${formatAmount(payroll.merit)} Merit filed.`;
+  if (boutMerit(payroll)?.replay) return "Replay allowance used: no Merit filed.";
+  return payroll.reason ? `${refusalWords(payroll.reason).stamp}: no Merit filed.` : "No Merit filed.";
+}
+
 export function meritNote(pay: BoutMerit | undefined) {
   if (!pay) return null;
-  if (pay.merit > 0) return `+${pay.merit} Merit${pay.timesheetExempt ? ` · ${timesheetExemptWords()}` : ""}`;
+  if (pay.merit > 0) return `+${formatAmount(pay.merit)} Merit${pay.timesheetExempt ? ` · ${timesheetExemptWords()}` : ""}`;
   if (pay.replay) return "0 Merit · replay allowance used";
   return NO_MERIT[pay.reason ?? "open-dojo"] ?? "0 Merit for this bout";
 }
 
 /**
  * The one line Story shows where the player picks Watch, its speed or Quick-file, while Story's Auto pays as by hand
- * (earnRules.autoPlay.handRateEvents): what it pays is the same, and only level progress counts the minutes watched.
- * Null if the rules ever give Story's Auto a lower rate.
+ * (earnRules.autoPlay.handRateEvents, and earnRules.fullPay: Story is bounded by its content, so its Auto always pays in
+ * full). Level credit counts the time watched: a skipped bout counts at the unwatched weight. Null if the rules ever
+ * give Story's Auto a lower rate.
  */
 export function storyAutoPayLine(): string | null {
-  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Watching at normal speed counts in full. Speeding up or skipping counts the time you watched." : null;
+  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Watch at any speed: Auto earns the bout's full pay, level credit included. Quick-file pays the same Merit, and counts the time you watched. Playing it yourself adds a Hands-on bonus." : null;
 }
 
 /**

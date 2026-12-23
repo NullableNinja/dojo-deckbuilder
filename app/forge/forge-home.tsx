@@ -15,6 +15,8 @@ import { goldStars, nextStampLine, useGoldStars } from "./forge-gold-stars";
 import { BrassStamp } from "./workshop-stamp";
 import { stampLevels } from "./workshop";
 import { useLandFocus } from "../ui/focus-landing";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
+import "./forge-home-phone.css";
 
 /** The draft the home offers to continue: its design and the step it stopped at. */
 export type DraftOffer = { design: ForgeDesign; step: ForgeStep };
@@ -118,7 +120,12 @@ export function ForgeHome(props: HomeProps) {
   const title = useRef<HTMLHeadingElement>(null);
   // Closing the builder or leaving a Gold Star screen took the focused control away: the page's title gets it.
   useLandFocus(title);
-  return <div className="forge-home">
+  // Upright phones: the hub is one screen (APP-FEEL). It scrolls in the body, and the one way in (Start my first card,
+  // or + New card) is the action row: a .forge-start-actions too, so the button keeps its size. In place elsewhere.
+  const screen = usePfScreen();
+  const start = <button type="button" className="button primary forge-start-button" data-tour="forge-start" onClick={onNew}>{startLabel(returning)}</button>;
+  return <div className={`forge-home${screen ? " is-screen" : ""}`}>
+    <PfScreen action={screen ? <div className="forge-start-actions forge-screen-action">{start}</div> : undefined}>
     <header className="forge-hero">
       <span className="forge-hero-stamp" aria-hidden="true">After hours</span>
       <span className="eyebrow">Department of Creative Requisitions</span>
@@ -135,7 +142,7 @@ export function ForgeHome(props: HomeProps) {
           <p>{returning ? "Five steps. Start blank or from a recipe below." : "Five short steps, one choice each. The Forge keeps the price fair and writes the rules for you."}</p>
           {!returning && <ol className="forge-step-chips" aria-label="The five steps">{FORGE_STEPS.map((step, index) => <li key={step}><b>{index + 1}</b>{STEP_TITLES[step]}</li>)}</ol>}
           <div className="forge-start-actions">
-            <button type="button" className="button primary forge-start-button" data-tour="forge-start" onClick={onNew}>{startLabel(returning)}</button>
+            {!screen && start}
             {returning && <button type="button" className="button ghost" onClick={onCards}>My cards ({binder.designs.length})</button>}
           </div>
           {draft && <DraftRow draft={draft} pictures={pictures} onContinue={onContinue} />}
@@ -162,5 +169,6 @@ export function ForgeHome(props: HomeProps) {
         <GoldStarsPanel {...props} />
       </div>
     </div>
+    </PfScreen>
   </div>;
 }

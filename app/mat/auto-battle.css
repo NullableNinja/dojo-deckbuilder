@@ -40,6 +40,10 @@
 .auto-sheet-head p { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
 .auto-sheet-foot { display: grid; gap: 8px; }
 .auto-sheet--desk .auto-sheet-foot { grid-template-columns: 1fr auto; }
+/* A phone's sheet scrolls in its paper: its actions (Start Auto, Keep playing; Take over) stay pinned at the paper's foot,
+   whole without scrolling, on the paper's own surface with a hairline that says the choices scroll beneath. */
+.auto-sheet--phone .auto-sheet-paper { padding-bottom: 0; }
+.auto-sheet--phone .auto-sheet-foot { position: sticky; bottom: 0; z-index: 1; margin-inline: -16px; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--pf-surface-raised); border-top: 1px solid var(--pf-line); }
 .auto-sheet :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
 /* ---------- The five styles: a radio group of paper cards ---------- */
@@ -58,7 +62,7 @@
 .auto-style-text span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.3; }
 .auto-gauges { display: grid; gap: 3px; }
 .auto-gauge { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: end; gap: 6px; }
-.auto-gauge small { color: var(--pf-muted); font: 800 9px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+.auto-gauge small { color: var(--pf-muted); font: 800 var(--pf-text-floor)/1 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
 .auto-gauge-pips { display: flex; gap: 2px; }
 .auto-gauge-pips i { width: 9px; height: 9px; background: var(--pf-surface-dim); border: 1.5px solid var(--pf-line-strong); transform: skewX(-12deg); }
 .auto-gauge-pips i.is-on { background: var(--pf-auto-tape); border-color: var(--pf-auto-tape); }
@@ -68,9 +72,12 @@
   .auto-sheet--desk .auto-styles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .auto-sheet--desk .auto-style:first-child { grid-column: 1 / -1; }
 }
-@media (max-width: 380px) {
+@media (max-width: 430px) {
   .auto-style { grid-template-columns: 22px minmax(0, 1fr); }
-  .auto-gauges { grid-column: 2; grid-auto-flow: column; justify-content: start; gap: 10px; }
+  /* Phones: the three gauges in a row under the style's words. At 12px "Attack · Medium" wrapped to three lines, so the
+     level word steps aside: the filled pips show the level, and the hidden line still reads "Attack 2 of 3". */
+  .auto-gauges { grid-column: 2; grid-auto-flow: column; justify-content: start; gap: 12px; }
+  .auto-gauge-level { display: none; }
 }
 
 /* ---------- While Auto plays: the Take over bar ---------- */
@@ -168,7 +175,7 @@
   color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); border: 2px solid var(--pf-auto-tape-edge); border-bottom: 0; border-radius: 6px 6px 0 0;
   font: 800 11px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; pointer-events: none;
 }
-@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+@media (min-width: 1201px), (min-width: 1101px) and (not (pointer: coarse)), (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
   .auto-bar--desk {
     align-self: end; justify-self: end; width: calc(100% - 22px); margin: 0 8px 4px 0; padding: 8px 10px 10px;
     background: var(--mat-raised); border: 3px solid var(--stage-ink-deep); border-radius: 14px 6px 14px 8px; box-shadow: 4px 5px 0 var(--stage-ink-deep);

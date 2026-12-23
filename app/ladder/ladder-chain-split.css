@@ -14,6 +14,14 @@
 .chain-split__pane .bout-reel--inline, .chain-split__waiting { display: flex; flex-direction: column; overflow: hidden; }
 .chain-split__pane .bout-reel--inline > * { flex: none; }
 .chain-split__pane .bout-reel--inline > .bout-reel__stage { flex: 1 1 auto; min-height: 0; }
+/* The Finish it offer in the pane keeps its two choices whole (owner-path iPhone smoke: in a 278px pane the 44px
+   buttons showed 28px). The reel's caption says what the offer's title says and the offer's note explains it at
+   length: both stay for screen readers only here, and the reel scrolls rather than clip if a pane is shorter still. */
+/* The reel is the pane's height everywhere: the reel's own landscape rule (bout-reel-dialog.css, the screen's height)
+   is more specific than the pane's child rule above, and in a landscape pane it left the controls under its clip. */
+.chain-split__pane > .bout-reel.bout-reel--inline { height: 100%; max-height: 100%; }
+.chain-split__pane .bout-reel--inline:has(.finish-it) { overflow-y: auto; overscroll-behavior: contain; }
+.chain-split__pane .bout-reel--inline:has(.finish-it) > .bout-reel__caption, .chain-split__pane .finish-it__note { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The fighters fit the stage the pane leaves them (the pop-up reel sizes them by the screen instead). */
 .chain-split__pane .bout-reel__stage { grid-template-rows: minmax(0, 1fr); }
 .chain-split__pane .reel-fighter { height: 100%; min-height: 0; }
@@ -47,6 +55,9 @@
 .chain-split__total b { color: var(--pf-brass-text); font-weight: 800; }
 .chain-split__orders { min-width: 0; min-height: 44px; padding: 0 4px; overflow: hidden; color: var(--pf-ink-soft); background: none; border: 0; font: 700 13px/1.2 var(--pf-label); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .chain-split__orders b { color: var(--pf-ink); }
+/* Brief or Watch from here: a text button like the orders' Edit, 44px tall, never squeezed out of the line. */
+.chain-split__view { flex: none; min-height: 44px; padding: 0 4px; color: var(--pf-action-text); background: none; border: 0; font: 700 13px/1.2 var(--pf-label); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; }
+.chain-split__view:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .chain-split__edit { color: var(--pf-action-text); text-decoration: underline; text-underline-offset: 2px; }
 .chain-split__orders:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .is-chain-split .field-run-status__tally { display: none; }
@@ -63,11 +74,11 @@
 /* The board while the chain runs: the stop in play ringed in brass, and each cleared bout's pay stamp on its node. */
 /* The ring is its own layer around the node (a boss node clips its contents), so its pulse is opacity only. */
 .ladder-live-ring { position: absolute; top: -6px; left: 50%; z-index: 0; width: 64px; height: 64px; margin-left: -32px; border: 3px solid var(--pf-brass); border-radius: 50%; pointer-events: none; }
-.ladder-stamp { position: absolute; top: -12px; left: 50%; z-index: 2; padding: 1px 5px; color: var(--pf-brass-text); background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); border-radius: 3px; font: 800 11px/1.2 var(--pf-label); white-space: nowrap; transform: translateX(-50%) rotate(-5deg); pointer-events: none; }
+.ladder-stamp { position: absolute; top: -12px; left: 50%; z-index: 2; padding: 1px 5px; color: var(--pf-brass-text); background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); border-radius: 3px; font: 800 var(--pf-text-floor)/1.2 var(--pf-label); white-space: nowrap; transform: translateX(-50%) rotate(-5deg); pointer-events: none; }
 .ladder-stamp.is-lost { color: var(--pf-danger); border-color: var(--pf-danger); }
 .ladder-stamp.is-unpaid { color: var(--pf-muted); border-style: dashed; border-color: var(--pf-line-strong); }
 .ladder-stamp.is-spare { color: var(--pf-ink-soft); border-color: var(--pf-line-strong); border-style: dotted; }
-.ladder-stamp:not(.is-recent) { padding: 0 3px; font-size: 9px; }
+.ladder-stamp:not(.is-recent) { padding: 0 3px; font-size: var(--pf-text-floor); }
 .field-run-status__tally { justify-self: end; padding: 2px 8px; color: var(--pf-brass-text); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-brass); border-radius: var(--pf-radius-small); font: 800 12px/1.3 var(--pf-label); white-space: nowrap; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -85,7 +96,7 @@
   /* The bar's line (the run total and the orders: 44px and its 8px gap, 52px) is taken from all three of the pane's
      terms (floor, preferred and cap: 296/510/460 before it), so the bar never sits lower than it did without the line,
      whichever term holds (lead's review: a tablet at the cap put it under the tab bar). */
-  .field-board.is-chain-split { --chain-pane-h: clamp(244px, calc(100dvh - 562px), 408px); }
+  .field-board.is-chain-split { --chain-pane-h: clamp(244px, calc(100dvh - 517px), 408px); }
   .is-chain-split .field-run-status__where { grid-column: 2; }
   .is-chain-split .field-run-status__tally { grid-column: 3; grid-row: 2; }
   .field-page--run .is-chain-split .ladder-path { height: 142px; padding-top: 34px; }
@@ -109,6 +120,20 @@
   .is-chain-split .chain-split__pane .bout-reel__speeds { flex: 0 0 auto; gap: 3px; margin: 0; }
   .is-chain-split .chain-split__pane .bout-reel__speeds .button { min-width: 44px; }
 }
+/* The run header on one line while the chain runs (owner-path pass #9): portrait, name, HP and the floor chip. The
+   seven-floor strip goes (the live board under it shows the climb) and the floor's name stays for screen readers, so
+   the pane gets the strip's second and third rows back (--chain-pane-h, below). */
+@media (max-width: 860px) and (orientation: portrait) {
+  .is-chain-split .field-run-status { grid-template-columns: 28px minmax(0, 1fr) auto auto; grid-template-rows: auto; row-gap: 0; min-height: 44px; padding: 3px 8px 3px 4px; }
+  .is-chain-split .field-run-status > img { grid-row: auto; height: 34px; }
+  .is-chain-split .field-run-status > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .is-chain-split .field-run-status h2 { flex: 0 1 auto; min-width: 0; margin: 0; overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+  .is-chain-split .field-status-hp { flex: 1 1 auto; }
+  .is-chain-split .field-run-status > span { padding: 4px 6px; font-size: 12px; white-space: nowrap; }
+  .is-chain-split .field-run-status .field-floor-strip { display: none; }
+  .is-chain-split .field-run-status .field-run-status__where { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .is-chain-split .field-run-status .field-run-status__tally { grid-column: auto; grid-row: auto; }
+}
 @media (max-width: 380px) {
   .chain-split__bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 56px; }
   .chain-split__log > summary { min-width: 56px; padding: 0 6px; }
@@ -117,7 +142,7 @@
 /* Short portrait phones (360x640 and the like): the bar is one 44px row (Stop, "Me next", Log), the path window drops
    to 112px with only the current stop labelled, and the reel's footer stays one row, so the pane keeps its stage. */
 @media (max-width: 440px) and (max-height: 660px) and (orientation: portrait) {
-  .field-board.is-chain-split { --chain-pane-h: clamp(176px, calc(100dvh - 460px), 300px); }
+  .field-board.is-chain-split { --chain-pane-h: clamp(176px, calc(100dvh - 416px), 300px); }
   /* As on a landscape phone: the plates carry the names, so the reel drops its header and keeps one-line plates; the
      caption is still read aloud but hidden on screen. */
   .is-chain-split .chain-split__pane .bout-reel--inline > .bout-reel__head { display: none; }
@@ -155,6 +180,14 @@
   .is-chain-split .chain-split__between .field-versus img { width: 64px; height: 64px; }
   .is-chain-split .chain-split__line { display: none; }
   .is-chain-split .field-run-status__tally { display: revert; }
+  /* Finish it on one row (the lead, Dec 23): the line, then the two 44px choices, the count under them, so the reel's
+     names and HP strip stay in view above the offer and the player decides seeing the score. */
+  .is-chain-split .chain-split__pane .finish-it { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; margin-top: 4px; padding: 4px 8px; box-shadow: 2px 3px 0 var(--pf-brass); }
+  .is-chain-split .chain-split__pane .finish-it__stamp { display: none; }
+  .is-chain-split .chain-split__pane .finish-it__title { font-size: 13px; line-height: 1.2; }
+  .is-chain-split .chain-split__pane .finish-it__choices { grid-template-columns: repeat(2, auto); gap: 6px; }
+  .is-chain-split .chain-split__pane .finish-it__choice { padding-inline: 10px; }
+  .is-chain-split .chain-split__pane .finish-it__countdown { grid-column: 1 / -1; font-size: 12px; line-height: 1.2; }
 }
 /* Tablets in landscape and desktops: the board on the left, sticky under the header, the pane and bar on the right. */
 @media (min-width: 861px) and (min-height: 501px) {

@@ -7,6 +7,7 @@ import { boardFor, contractDeadline, dayBoard, fullBoardDone, IN_TRAY_DAYS, rero
 import { canReroll, postings } from "../../app/today/job-support.ts";
 import { contractSetup, parseContractEvent } from "../../app/today/job-bout.ts";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
+import { withoutFullPay } from "../helpers/full-pay.mjs";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
 const board = read("content/job-board.json");
@@ -36,6 +37,7 @@ test("every contract names real fighters and cards, and a known tier", () => {
     for (const id of [...(contract.twist?.opponentEquipment ?? []), ...(contract.twist?.yourEquipment ?? [])]) assert.ok(ids.has(id), `${contract.id}: ${id}`);
     for (const key of Object.keys(contract.twist ?? {})) assert.ok(["opponentHp", "yourHp", "yourFocus", "opponentEquipment", "yourEquipment"].includes(key), `${contract.id}: twist ${key}`);
   }
+  assert.ok(board.contracts.some((contract) => contract.twist && Object.keys(contract.twist).length), "some contract has a twist, so its keys were checked");
 });
 
 test("each day posts three contracts, one per tier, the same for everyone", () => {
@@ -159,9 +161,10 @@ test("trust opens a fighter's confidential record, never the highly classified o
   assert.equal(recordOpen({ classification: "confidential", unlock: { kind: "campaign_completed", fighterId: "G" } }, "G", facts), false);
 });
 
+// The fee's split on Auto's everyday rate (the base earn rules); the Job Board always pays Auto in full (the next test).
 test("with feeFollowsAuto on, the fee follows the bout's control: a mostly-Auto bout's fee counts only its hand-played share", () => {
   const live = read("content/packs.json");
-  const packs = { ...live, earnRules: { ...live.earnRules, jobBoard: { ...live.earnRules.jobBoard, feeFollowsAuto: true } } };
+  const packs = withoutFullPay({ ...live, earnRules: { ...live.earnRules, jobBoard: { ...live.earnRules.jobBoard, feeFollowsAuto: true } } });
   const economy = loadEconomy({ packs, stamps: null });
   const state = economy.newCareer({ profileId: "jobs", createdAt: "2026-12-05T09:00:00Z", rngSeed: 3 });
   const fee = packs.earnRules.jobBoard.fees.hazardous;
@@ -189,16 +192,17 @@ test("with feeFollowsAuto on, the fee follows the bout's control: a mostly-Auto 
   assert.equal(auto.meritOnly, auto.merit - auto.counted, "the rest is the player's as Merit only");
 });
 
-test("the live fee follows the bout's control: hand >= watched >= unwatched, and the unwatched part is charged to the Timesheet", () => {
+test("the live fee pays Auto in full (the Job Board is bounded by its content): skipped, no Stub, and charged to the Timesheet", () => {
   const packs = read("content/packs.json");
   assert.equal(packs.earnRules.jobBoard.feeFollowsAuto, true, "lead review of PR #106");
   const economy = loadEconomy({ packs, stamps: null });
   const state = economy.newCareer({ profileId: "jobs", createdAt: "2026-12-05T09:00:00Z", rngSeed: 3 });
   const pay = (control, from = state) => economy.applyJobBoard(from, { day: "2026-12-05", contractId: "job-10", tier: "hazardous", ...(control ? { control } : {}) });
   const hand = pay(null).payroll, watched = pay({ turns: 10, autoTurns: 10 }).payroll, skipped = pay({ turns: 10, autoTurns: 10, unwatchedTurns: 10 });
-  assert.ok(hand.merit >= watched.merit && watched.merit >= skipped.payroll.merit, `paid ${hand.merit} >= ${watched.merit} >= ${skipped.payroll.merit}`);
-  assert.ok(hand.counted >= watched.counted && watched.counted > skipped.payroll.counted, `counted ${hand.counted} >= ${watched.counted} > ${skipped.payroll.counted}`);
-  assert.ok(hand.stubs > 0 && skipped.payroll.stubs === 0, "the Stub needs the turns played yourself");
+  assert.deepEqual([watched.merit, skipped.payroll.merit], [hand.merit, hand.merit], "the same fee, watched or skipped");
+  assert.equal(watched.counted, hand.counted, "and watched, the same level credit");
+  assert.ok(skipped.payroll.counted < hand.counted / 2, "skipped, its level credit counts the time it took (lead's option B)");
+  assert.ok(hand.stubs > 0 && watched.stubs === hand.stubs && skipped.payroll.stubs === 0, "the Stub needs the turns played or watched");
   const timesheet = skipped.payroll.lines.find((line) => line.id === "timesheet");
   assert.deepEqual([timesheet?.source, timesheet?.charged], ["unwatched", skipped.payroll.merit], "the unwatched fee is charged to the Timesheet");
   assert.equal(skipped.state.timesheet.bySource.unwatched, skipped.payroll.merit);

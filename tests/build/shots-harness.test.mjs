@@ -2,12 +2,20 @@
 // options and names its files. The browser part is run by hand (npm run shots); these pin what lanes rely on.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { SIZES, parseArgs, routeOf } from "../../scripts/probes/shots.mjs";
+import { readdirSync, readFileSync } from "node:fs";
+import { SIZES, WHATS_NEW_READ, parseArgs, routeOf } from "../../scripts/probes/shots.mjs";
+import { newestKey } from "../../app/platform/whats-new-key.ts";
+import { unseenSince } from "../../app/platform/whats-new-seen.ts";
 
 test("the harness shoots the definition of done's six sizes", () => {
   assert.deepEqual(SIZES.map(({ width, height }) => `${width}x${height}`), ["360x800", "390x844", "412x915", "844x390", "820x1180", "1440x900"]);
   assert.ok(SIZES.find((size) => size.name === "phone-landscape").width > SIZES.find((size) => size.name === "phone-landscape").height, "the landscape phone is wider than tall");
+});
+
+test("two more sideways phones can be named, and stay out of the default six", () => {
+  const opts = parseArgs(["--routes", "home", "--sizes", "phone-landscape-wide,phone-landscape-short"]);
+  assert.deepEqual(opts.sizes.map(({ width, height, phone }) => `${width}x${height}${phone ? " phone" : ""}`), ["915x412 phone", "667x375 phone"]);
+  assert.equal(parseArgs(["--routes", "home"]).sizes.length, 6);
 });
 
 test("by default every size, both themes, a veteran save, at scale 2", () => {
@@ -137,4 +145,31 @@ test("a live mat's intro is played through before the shot, unless --keep-intro"
   const source = readFileSync(new URL("../../scripts/probes/shots.mjs", import.meta.url), "utf8");
   assert.match(source, /if \(!opts\.keepIntro && await passMatchIntro\(page\)\) shot\.passedIntro = true;\n  shot\.step = "closing passing notes";/, "the intro is passed before the notes close and the page is scrolled in");
   assert.match(source, /tapThrough\(page, "\.face-off \.face-off-go", "\.face-off"\)[\s\S]*tapThrough\(page, "\.scene-reveal-dismiss", "\.scene-reveal-dismiss"\)/, "Fight!, then the opening scene's Got it");
+});
+
+test("shots file What's new as opened, so the badge dot never moves a route's pixels; --whats-new-unseen keeps it", () => {
+  const entries = JSON.parse(readFileSync(new URL("../../content/whats-new.json", import.meta.url), "utf8")).entries;
+  const store = new Map([[WHATS_NEW_READ.key, WHATS_NEW_READ.value]]);
+  assert.equal(unseenSince(newestKey(entries), { getItem: (key) => store.get(key) ?? null, setItem() {}, removeItem() {} }), false);
+  assert.equal(parseArgs(["--routes", "home"]).whatsNewUnseen, false);
+  assert.equal(parseArgs(["--routes", "home", "--whats-new-unseen"]).whatsNewUnseen, true);
+});
+
+test("only the shots harness names the one-time notes' records; every other probe files them through notesFiledAsRead", () => {
+  const root = new URL("../../scripts/", import.meta.url);
+  const naming = readdirSync(root, { recursive: true }).filter((path) => String(path).endsWith(".mjs"))
+    .filter((path) => /reprints-seen-v1|whats-new-seen-v1/.test(readFileSync(new URL(String(path), root), "utf8")));
+  assert.deepEqual(naming.map((path) => String(path).replaceAll("\\", "/")), ["probes/shots.mjs"]);
+});
+
+test("each shot records the duel it shows, and a compare says when a shot differs because the deal did", async () => {
+  const { duelLine } = await import("../../scripts/probes/shots-capture.mjs");
+  const { dealNote } = await import("../../scripts/probes/shots-compare.mjs");
+  const dealt = { seed: 2092527749, hand: ["Basic Jab", "Cover Up", "Wild Swing"] };
+  assert.equal(duelLine(dealt), "duel seed 2092527749, hand Basic Jab / Cover Up / Wild Swing");
+  assert.equal(duelLine(null), "", "a page with no duel records nothing");
+  assert.equal(dealNote(dealt, { ...dealt, hand: [...dealt.hand] }), "", "the same deal is not the reason");
+  assert.match(dealNote(dealt, { ...dealt, hand: ["Cover Up", "Basic Jab", "Wild Swing"] }), /the duel dealt differently: seed 2092527749, hand Basic Jab \/ Cover Up \/ Wild Swing vs seed 2092527749, hand Cover Up \/ Basic Jab/);
+  assert.match(dealNote(dealt, { seed: 7, hand: dealt.hand }), /seed 2092527749.* vs seed 7/);
+  assert.equal(dealNote(undefined, dealt), "", "a run without shots.json says nothing");
 });

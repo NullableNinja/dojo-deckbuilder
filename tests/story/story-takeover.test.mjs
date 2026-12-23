@@ -11,6 +11,7 @@ import { EngineSession } from "../../app/mat/engine-session.ts";
 import { economy } from "../../app/career/career.ts";
 import { autoBoutReceipt } from "../../app/mat/auto-bout-filing.ts";
 import { matchReceipt } from "../../app/career/career-match.ts";
+import { beforeHandsOn } from "../helpers/full-pay.mjs";
 
 const TABLE = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing");
 const BOUT = { protagonistId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-006", difficulty: "student", seed: 9, seats: [{ hp: 25, maxHp: 25 }, { hp: 14, maxHp: 14 }], kind: "fight", chapterId: "parry-1" };
@@ -87,8 +88,9 @@ test("handing back plays it to the end under the watcher, and the payroll pays t
   const fresh = () => economy.newCareer({ profileId: "take-over", createdAt: "2027-03-01T09:00:00Z", rngSeed: 7 });
   const day = { day: "2027-03-02", at: "2027-03-02T10:00:00Z" };
   const auto = economy.applyMatchResult(fresh(), { ...receipt, ...day }).payroll;
-  const byHand = economy.applyMatchResult(fresh(), { ...receipt, matchId: `${receipt.matchId}:hand`, control: { turns: receipt.control.turns, autoTurns: Math.floor(receipt.control.turns / 2) }, ...day }).payroll;
-  // Owner, Dec 22 (earnRules.autoPlay.handRateEvents): Story's Auto, watched, pays exactly what playing it pays.
+  const byHand = beforeHandsOn(economy.applyMatchResult(fresh(), { ...receipt, matchId: `${receipt.matchId}:hand`, control: { turns: receipt.control.turns, autoTurns: Math.floor(receipt.control.turns / 2) }, ...day }).payroll);
+  // Owner, Dec 22 (earnRules.autoPlay.handRateEvents): Story's Auto, watched, pays exactly what playing it pays, before
+  // the Hands-on bonus the hand-played turns add on top (earnRules.handsOn).
   assert.equal(auto.merit, byHand.merit, `watched Auto pays as by hand: ${auto.merit} = ${byHand.merit}`);
   assert.equal(auto.counted, byHand.counted, "and counts toward the level the same");
 });

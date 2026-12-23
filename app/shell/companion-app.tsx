@@ -26,7 +26,7 @@ import { PageFlags } from "./page-flags.ts";
 import { AgentNameForm } from "../platform/agent-name-form";
 import { type AgentIdentity } from "../platform/agent-identity.ts";
 import { homeHero } from "../home/home-hero";
-import { usePersonnel } from "../career/personnel";
+import { usePersonnel } from "../career/use-personnel";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
 import { fieldTestStatus } from "../ladder/ladder-status";
 import { applyCosmetics, COSMETICS, equipped, useEquipped, worn } from "../collection/cosmetics";
@@ -66,6 +66,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { scrollPageTo } from "../ui/page-scroll";
 import { useRouteMoves } from "./route-motion";
 import { useEdgeSwipeBack } from "./edge-swipe";
+import { ForgeLoading, MatLoading, PageLoading } from "./route-loading";
 import { AgentCardExtras, BackToTop, BrandMark, SiteFooter } from "./companion-parts";
 import { useAgentNaming, useIdCardEvents, useIdCardState, useModeSeals, useDeskControl, useDeskSearchShortcut, useDocumentPaint, usePageArrival, usePressHaptic, useScrollProgress, useShellStartup, useStoryPrefetch, useToastEvents, useToasts, type PaperToast } from "./companion-hooks";
 // An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
@@ -135,11 +136,6 @@ function ReprintedCardsMount({ route }: ComponentProps<typeof LazyReprintedCards
   useEffect(() => { if (onHome) setVisitedHome(true); }, [onHome]);
   return onHome || visitedHome ? <Suspense fallback={null}><LazyReprintedCardsMount route={route} /></Suspense> : null;
 }
-const MatLoading = () => <div className="mat-loading" role="status"><b>Unfolding the mat…</b><span>Filing your fighter paperwork.</span></div>;
-/** A reference page's words while its file loads. */
-const PageLoading = () => <div className="mat-loading" role="status"><b>Pulling the file…</b><span>The clerk is checking the cabinet.</span></div>;
-/** The Card Forge's own words while its page loads (the mat's would promise a match). */
-const ForgeLoading = () => <div className="mat-loading" role="status"><b>Opening the Forge…</b><span>Laying out the requisition forms.</span></div>;
 type ViewId = Exclude<SitePage, "search">;
 type Theme = "light" | "dark";
 export type { ToastKind, ToastInput };

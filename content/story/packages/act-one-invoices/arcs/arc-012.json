@@ -7,7 +7,7 @@
   ],
   "act": "II",
   "cover": "covers/arc-012",
-  "tease": "Broski has a sponsor. Broski is very excited. I am not.",
+  "tease": "Broski has a sponsor and a fire permit he has never seen. The contract lists the junior class as disposable.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,14 +25,24 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-012-1",
-    "ch-012-2",
-    "ch-012-3",
-    "ch-012-4"
+    "ch-012-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-019"
+    },
+    {
+      "arcId": "arc-018"
+    },
+    {
+      "arcId": "arc-031"
+    },
+    {
+      "arcId": "arc-037"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -41,10 +51,11 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 4,
+        "amount": 6,
         "for": "protagonist"
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

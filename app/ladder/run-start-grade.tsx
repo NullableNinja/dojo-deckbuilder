@@ -4,7 +4,8 @@
 // reach every bout through the run (`payGrade`); this panel only chooses it.
 import { useMemo, useState } from "react";
 import { ownedFighters } from "../play/fighter-roster";
-import { sealsFor, usePersonnel } from "../career/personnel";
+import { sealsFor } from "../career/personnel";
+import { usePersonnel } from "../career/use-personnel";
 import { gradeRunPatch, openGrades, PAY_GRADES, TOP_GRADE, UNLOCK_SEAL } from "../../engine/ladder/pay-grades.mjs";
 import { FIGHTERS, shortName } from "./ladder-fighters";
 import type { RunStartProps } from "./run-starts";

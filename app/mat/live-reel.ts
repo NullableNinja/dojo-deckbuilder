@@ -6,6 +6,7 @@
 import { reelBeats, type ReelArena, type ReelBeat, type ReelEvent, type ReelSideIndex } from "./bout-reel.ts";
 import { healthTierWord } from "../ui/hp-words.ts";
 import type { ArenaSeatState } from "./arena-moment.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 /** What these functions read of the game: the seats, the round, the result and the event log. */
 type StageSeat = { hp: number; maxHp: number; eliminated?: boolean; arena?: ArenaSeatState; character: { name: string; catalogId: string; image?: string | null } };
@@ -131,4 +132,4 @@ export function keyMoments(told: MomentsTold, { round, beats, fighters, hp }: { 
 
 /** The result in one sentence, for the live region when the bout ends. */
 export const resultMoment = ({ won, round, merit }: { won: boolean; round: number; merit: number | null }) =>
-  `${won ? "Won" : "Lost"} in round ${round}.${merit !== null ? ` ${merit} Merit filed.` : " Filed."}`;
+  `${won ? "Won" : "Lost"} in round ${round}.${merit !== null ? ` ${formatAmount(merit)} Merit filed.` : " Filed."}`;

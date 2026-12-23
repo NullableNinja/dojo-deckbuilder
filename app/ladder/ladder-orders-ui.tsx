@@ -9,12 +9,13 @@ import { autoStyles } from "../mat/auto-styles";
 import { careerStore } from "../career/career";
 import { useModalDialog } from "../ui/modal-dialog";
 import { CampaignControlStatus } from "../ui/campaign-control-status.tsx";
-import { askStopKind, AUTO_CONTINUE, logStopLabel, nextOrderCheckpoint, STOP_WORDS, type OrderLogEntry, type OrdersView, type StandingOrders, type StopReason } from "./ladder-orders";
+import { askStopKind, AUTO_CONTINUE, logStopLabel, nextOrderCheckpoint, offersHandedBackAt, STOP_WORDS, stopOn, type OrderLogEntry, type OrdersView, type StandingOrders, type StopReason } from "./ladder-orders";
 import { chainTally } from "../mat/auto-continue";
 import { FLOORS, type FieldRun } from "./ladder-run";
 import { TimesheetGauge } from "../career/timesheet-meter";
 import { FinishPromptsOption } from "./ladder-finish-it";
 import "./ladder-orders.css";
+import { formatAmount } from "../ui/amount.ts";
 
 /** "Floors 1-3" or "Floor 1", or none yet. */
 const floorsWords = (handFloor: number) => handFloor <= 0 ? "no floors yet" : handFloor === 1 ? "Floor 1" : `Floors 1-${Math.min(handFloor, FLOORS.length)}`;
@@ -37,8 +38,8 @@ export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, o
   const choose = (row: string, option: string) => setDraft((current) => ({ ...current, choices: { ...current.choices, [row]: option } }));
   const toggle = (row: string, on: boolean) => setDraft((current) => ({ ...current, stops: { ...current.stops, [row]: on } }));
   const manual = [...AUTO_CONTINUE.orders.filter((row) => draft.choices[row.id] === "ask").map((row) => row.label),
-    ...AUTO_CONTINUE.stops.filter((row) => draft.stops[row.id]).map((row) => row.label)];
-  const disabledHandoffs = AUTO_CONTINUE.stops.filter((row) => !draft.stops[row.id]).map((row) => row.label);
+    ...AUTO_CONTINUE.stops.filter((row) => stopOn(draft, row.id)).map((row) => row.label)];
+  const disabledHandoffs = AUTO_CONTINUE.stops.filter((row) => !stopOn(draft, row.id)).map((row) => row.label);
   const checkpoint = open && run?.status === "active" ? nextOrderCheckpoint(run, draft, { handFloor, timesheetFull: status?.full ?? false, unpaid: false, ack: run.stop }) : null;
   return <dialog ref={ref} className="orders-sheet" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClose={() => { if (open) onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <form className="orders-sheet__paper" onSubmit={(event) => { event.preventDefault(); onStart(draft, pickedView); }}>
@@ -67,7 +68,8 @@ export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, o
       <fieldset className="orders-row">
         <legend>Stop and hand it back when</legend>
         <ul className="orders-always">{AUTO_CONTINUE.fixedStops.map((line) => <li key={line}>{line} <small>(always)</small></li>)}</ul>
-        <div className="orders-options">{AUTO_CONTINUE.stops.map((row) => <StopToggle key={row.id} row={row} on={Boolean(draft.stops[row.id])} onToggle={(on) => toggle(row.id, on)} />)}</div>
+        <DecideAllSwitch on={Boolean(draft.decideAll)} onToggle={(on) => setDraft((current) => ({ ...current, decideAll: on }))} />
+        <div className="orders-options">{AUTO_CONTINUE.stops.map((row) => <StopToggle key={row.id} row={row} on={Boolean(draft.stops[row.id])} decided={Boolean(draft.decideAll)} onToggle={(on) => toggle(row.id, on)} />)}</div>
       </fieldset>
       <fieldset className="orders-row">
         <legend>While it plays</legend>
@@ -97,18 +99,32 @@ export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, o
  * One optional handoff in the sheet: a checkbox, or for a "Your call" stop (a row with `askAt`, "Ask me on boons") a
  * switch, drawn as a track whose knob shows On or Off, so a player who wants pure Auto sees at a glance that it is off.
  */
-function StopToggle({ row, on, onToggle }: { row: (typeof AUTO_CONTINUE.stops)[number]; on: boolean; onToggle: (on: boolean) => void }) {
+function StopToggle({ row, on, decided, onToggle }: { row: (typeof AUTO_CONTINUE.stops)[number]; on: boolean; decided: boolean; onToggle: (on: boolean) => void }) {
   const isSwitch = row.askAt !== undefined;
+  // While the orders decide everything, a stop's own setting is kept for later but has no say.
   return <label className={`orders-option${isSwitch ? " orders-option--switch" : ""}`}>
-    <input type="checkbox" role={isSwitch ? "switch" : undefined} checked={on} onChange={(event) => onToggle(event.target.checked)} />
+    <input type="checkbox" role={isSwitch ? "switch" : undefined} checked={on} disabled={decided} onChange={(event) => onToggle(event.target.checked)} />
     <span>{row.label}{row.id === "hp-line" ? ` (${Math.round(AUTO_CONTINUE.hpLine * 100)}%)` : ""}</span>
     {isSwitch && <><span className="sr-only">{on ? "On" : "Off"}</span><span className="orders-switch-track" aria-hidden="true"><i /></span></>}
   </label>;
 }
 
+/**
+ * "Let orders decide everything" (owner-path pass #1): off by default, so the run's big moments (a floor boss, a rare
+ * find) come back to the player; on, no optional stop hands the run back, for fully hands-off play.
+ */
+function DecideAllSwitch({ on, onToggle }: { on: boolean; onToggle: (on: boolean) => void }) {
+  const words = AUTO_CONTINUE.decideAll;
+  return <label className="orders-option orders-option--switch orders-decide-all">
+    <input type="checkbox" role="switch" checked={on} onChange={(event) => onToggle(event.target.checked)} />
+    <span><b>{words.label}</b><small>{words.text}</small></span>
+    <span className="sr-only">{on ? "On" : "Off"}</span><span className="orders-switch-track" aria-hidden="true"><i /></span>
+  </label>;
+}
+
 /** One line of the log: the stop number, what was done, and a bout's Merit. */
 function LogLine({ entry }: { entry: OrderLogEntry }) {
-  const pay = entry.kind !== "fight" ? null : entry.unpaid ? "unpaid" : entry.merit === null || entry.merit === undefined ? null : `+${entry.merit} Merit`;
+  const pay = entry.kind !== "fight" ? null : entry.unpaid ? "unpaid" : entry.merit === null || entry.merit === undefined ? null : `+${formatAmount(entry.merit)} Merit`;
   return <li className={`orders-log__line is-${entry.kind}${entry.kind === "fight" ? (entry.won ? " is-won" : " is-lost") : ""}`}>
     <span className="orders-log__stop">{logStopLabel(entry)}</span><span>{entry.text}</span>{pay && <small className="orders-log__pay">{pay}</small>}
   </li>;
@@ -121,7 +137,7 @@ export function OrdersLog({ entries, limit = 8, label = "Auto-continue log" }: {
 }
 
 /** What is said to a screen reader as each step lands (polite: it never interrupts). */
-export const liveLine = (entry: OrderLogEntry | undefined) => entry ? `${logStopLabel(entry)}: ${entry.text}${entry.kind === "fight" && entry.unpaid ? " Unpaid." : entry.kind === "fight" && typeof entry.merit === "number" ? ` ${entry.merit} Merit.` : ""}` : "";
+export const liveLine = (entry: OrderLogEntry | undefined) => entry ? `${logStopLabel(entry)}: ${entry.text}${entry.kind === "fight" && entry.unpaid ? " Unpaid." : entry.kind === "fight" && typeof entry.merit === "number" ? ` ${formatAmount(entry.merit)} Merit.` : ""}` : "";
 
 /**
  * Stop reasons that wait for a choice made by hand (auto-continue picks up again once it is made): no Auto-continue
@@ -133,14 +149,15 @@ const waitsForHand = (reason: StopReason) => ASKS.has(reason) || askStopKind(rea
 /**
  * Why the chain stopped, with what to do next. Its heading takes focus when it appears (Stop moves focus here).
  * `children`: the choice itself, when the card can hold it (the route cards at a fork, a boon's offers at "Ask me on
- * boons").
+ * boons" or a rare find). `onFightYourself`: the bout ahead, by hand, in one tap (a bout handed back, a floor boss's among them).
  */
-export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, children }: {
-  reason: StopReason; headingRef: RefObject<HTMLHeadingElement | null>; onResume: () => void; onUnpaid: () => void; onDismiss: () => void; children?: ReactNode;
+export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, onFightYourself, children }: {
+  reason: StopReason; headingRef: RefObject<HTMLHeadingElement | null>; onResume: () => void; onUnpaid: () => void; onDismiss: () => void;
+  onFightYourself?: () => void; children?: ReactNode;
 }) {
   const words = STOP_WORDS[reason] ?? STOP_WORDS.you;
   const canResume = !waitsForHand(reason);
-  const yourCall = askStopKind(reason) !== null;
+  const yourCall = offersHandedBackAt(reason) !== null;
   return <section className={`chain-stop is-${reason}`} aria-labelledby="chain-stop-title">
     <span className="chain-stop__stamp" aria-hidden="true">Handed back</span>
     <h2 id="chain-stop-title" ref={headingRef} tabIndex={-1}>{words.title}</h2>
@@ -150,7 +167,8 @@ export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, ch
     {children && !yourCall && <div className="chain-stop__choice">{children}</div>}
     <div className="chain-stop__actions">
       {reason === "timesheet-full" && <button type="button" className="button primary" onClick={onUnpaid}>Keep going unpaid</button>}
-      {canResume && <button type="button" className="button primary" onClick={onResume}>Auto-continue</button>}
+      {onFightYourself && <button type="button" className="button primary" onClick={onFightYourself}>Fight it yourself</button>}
+      {canResume && <button type="button" className={`button ${onFightYourself ? "ghost" : "primary"}`} onClick={onResume}>Auto-continue</button>}
       <button type="button" className="button ghost" onClick={onDismiss}>{reason === "timesheet-full" ? "Keep it for later" : "Take it from here"}</button>
     </div>
   </section>;
@@ -159,11 +177,8 @@ export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, ch
 /** The run's Merit from orders as one total, so a single bout's small number never reads as the whole story. */
 export function runMeritLine(run: FieldRun) {
   const tally = chainTally(run);
-  const autoBouts = run.bouts.filter((bout) => bout.auto);
-  // A reel watched to its end counts toward the level by its time on screen; a bout on Brief by the Timesheet's rate.
-  const allWatched = autoBouts.length > 0 && autoBouts.every((bout) => bout.watched);
   const unpaid = tally.unpaid ? ` ${tally.unpaid} bout${tally.unpaid === 1 ? "" : "s"} played unpaid.` : "";
-  return `+${tally.merit.toLocaleString("en-US")} Merit this run.${allWatched ? " Level progress follows your time." : ""}${unpaid}`;
+  return `+${formatAmount(tally.merit)} Merit this run.${unpaid}`;
 }
 
 /** The orders' part of the Run Report: what auto-continue played, the run's Merit as one total, and every line. */

@@ -1,0 +1,9 @@
+/* The Field Manual as a phone screen (app/learn/field-manual-screen.tsx): the search heads it, the folders scroll in
+   the body. Unlayered, like the page's phone rules it adjusts (app/shell/mobile-pages.css). Tokens only, so light and
+   dark are the same rules. */
+@media (max-width: 760px) and (min-height: 501px) {
+  .manual-page:has(> .manual-screen) { padding-bottom: 0; }
+  .manual-screen .manual-head.is-screen { gap: 6px; }
+  .manual-screen .manual-head.is-screen .manual-search { margin-top: 0; }
+  .manual-screen .manual-about { margin-bottom: 12px; }
+}

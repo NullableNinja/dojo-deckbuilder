@@ -54,7 +54,9 @@
 .cf-badge-shape, .cf-badge-shape::after { position: absolute; mask: var(--cf-badge) center / 100% 100% no-repeat; }
 .cf-badge-shape { inset: 0; background: var(--pf-type-edge); }
 .cf-badge-shape::after { content: ""; inset: 1.6px; background: var(--fill); }
-.cf-num { position: relative; font-family: var(--pf-display); font-size: var(--num); font-weight: 400; letter-spacing: -.01em; }
+/* The number carries the badge's own fill under it: the same pixels, and a contrast checker that cannot see through the
+   badge's mask (.cf-badge-shape) measures --on on --fill, the colours that are painted (A11Y-D30). */
+.cf-num { position: relative; font-family: var(--pf-display); font-size: var(--num); font-weight: 400; letter-spacing: -.01em; background: var(--fill); }
 .cf-word {
   position: absolute; z-index: 3; top: calc(var(--bh) + 1px); left: 2px; width: var(--bw); box-sizing: border-box;
   padding: 1px 2px; text-align: center;
@@ -145,15 +147,18 @@
 @container (width >= 210px) {
   .cf-series { display: block; }
   .cf-name { font-family: var(--pf-display); font-weight: 400; -webkit-line-clamp: 2; }
-  .cf-tagline { -webkit-line-clamp: 2; font-size: max(11px, 3.6cqw); }
+  /* A read card is text to read: nothing on it under the 12px floor (the small faces are pictures, labelled beside). */
+  .cf-tagline { -webkit-line-clamp: 2; font-size: max(var(--pf-text-floor), 3.6cqw); }
+  .cf-series, .cf-id, .cf-ability b { font-size: var(--pf-text-floor); }
+  .cf-ability p { font-size: clamp(var(--pf-text-floor), 4cqw, 14px); }
   .cf-summary { display: none; }
   .cf-ability { display: block; flex-shrink: 0; }
   .cf-art { min-height: 21%; }
   .cf-stats { gap: 4px; }
   .cf-stats > div { padding: 3px 2px 2px; }
   .cf-stats dd { font-size: max(16px, 5.6cqw); }
-  .cf-stats dt { font-size: max(10px, 3.4cqw); }
-  .cf-stamps b { font-size: max(10px, 3.4cqw); padding: 2px 6px; border-width: 2px; }
+  .cf-stats dt { font-size: max(var(--pf-text-floor), 3.4cqw); }
+  .cf-stamps b { font-size: max(var(--pf-text-floor), 3.4cqw); padding: 2px 6px; border-width: 2px; }
 }
 /* A read card under 300 px (the lifted card, a result certificate on a phone): the belt label runs into its power
    and the tagline keeps one line, so the whole ability fits and the portrait keeps its room. */
@@ -167,7 +172,7 @@
   .cf-stats { display: flex; gap: 3px; }
   .cf-stats > div { display: flex; align-items: baseline; justify-content: center; gap: 4px; padding: 2px 3px 1px; }
   .cf-stats dd { font-size: 16px; }
-  .cf-stats dt { font-size: 10px; }
+  .cf-stats dt { font-size: var(--pf-text-floor); }
   /* Two belt powers need the room: the tagline yields here (it shows on the shelf and from 300 px). */
   .pf-face[data-powers="2"] .cf-tagline, .pf-face[data-powers="3"] .cf-tagline { display: none; }
 }

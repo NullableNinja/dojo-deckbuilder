@@ -44,11 +44,12 @@ import { fighterIllustrationUrl } from "../cards/card-art";
 import { Term, TermChips, TermScope } from "../ui/term";
 import { LAYER, TopLayer } from "../shell/top-layer";
 import { receiptLines, type ReceiptLine } from "./receipt-lines.ts";
-import { isPractice } from "./redo.ts";
+import { isPractice } from "./match-events.ts";
 import { launchRedo, useRedosOpen } from "./redo-launch.ts";
 import { RedoPicker } from "./redo-picker";
 import { useFirstPack } from "../collection/first-pack";
 import "./match-result.css";
+import { formatAmount } from "../ui/amount.ts";
 
 const SENSEI_ART = fighterIllustrationUrl({ name: "Sensei Ducktape", catalogId: "" });
 
@@ -326,11 +327,11 @@ const payroll = (filed: FiledMatch | null, kind: string | undefined): Payroll | 
   kind === "orientation" ? (filed?.event as Payroll | null | undefined) ?? null : filed?.payroll ?? null;
 
 function payrollSpoken(pay: Payroll | null, kind: string) {
-  if (kind === "orientation") return `Certificate of Orientation filed.${pay?.eligible ? ` Welcome bonus: ${pay.merit} Merit.` : ""}`;
+  if (kind === "orientation") return `Certificate of Orientation filed.${pay?.eligible ? ` Welcome bonus: ${formatAmount(pay.merit)} Merit.` : ""}`;
   if (kind === "friendly" || !pay) return "";
   if (!pay.eligible) return "No payroll this time.";
   const promoted = pay.levelAfter > pay.levelBefore ? ` Promoted to Clearance Level ${pay.levelAfter}.` : "";
-  return `Paid ${pay.merit} Merit.${promoted}`;
+  return `Paid ${formatAmount(pay.merit)} Merit.${promoted}`;
 }
 
 /**
@@ -412,10 +413,10 @@ function LevelLine({ pay }: { pay: Payroll }) {
   const milestone = progress.maxed ? undefined : progress.quarters.find((mark) => !mark.claimed);
   const next = milestone ? { at: milestone.quarter, words: milestone.rewards.map(rewardLabel).join(", ") } : { at: 100, words: clearanceGoalLabel(progress) };
   return <div className="mr-meter">
-    <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level {progress.level}</Term></b><span>{(now - progress.floor).toLocaleString()} / {progress.span.toLocaleString()}</span></p>
+    <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level {progress.level}</Term></b><span>{formatAmount(now - progress.floor)} / {formatAmount(progress.span)}</span></p>
     <span className="mr-meter-track">
-      {gained > 0 && <span className="mr-meter-gain-tag" style={{ left: `${Math.min(Math.max(after, 8), 92)}%` }} aria-hidden="true">+{gained.toLocaleString()}</span>}
-      <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}${gained > 0 ? `, ${gained.toLocaleString()} Merit toward your level from this match` : ""}`}>
+      {gained > 0 && <span className="mr-meter-gain-tag" style={{ left: `${Math.min(Math.max(after, 8), 92)}%` }} aria-hidden="true">+{formatAmount(gained)}</span>}
+      <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}${gained > 0 ? `, ${formatAmount(gained)} Merit toward your level from this match` : ""}`}>
         <span className="was" style={{ width: `${was}%` }} />
         <span className="gain" style={{ left: `${was}%`, width: `${Math.max(0, after - was)}%` }} />
         {!progress.maxed && [25, 50, 75].map((tick) => <span key={tick} className="tick" style={{ left: `${tick}%` }} />)}

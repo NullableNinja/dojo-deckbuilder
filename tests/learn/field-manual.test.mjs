@@ -58,6 +58,7 @@ test("the Manual's 41 own entries are published: no entry carries a draft flag",
     for (const id of entry.related ?? []) assert.ok(manualEntry(id), `${entry.id} relates to ${id}, an entry`);
     for (const id of entry.seen ?? []) assert.ok(PLACES.some((place) => place.id === id), `${entry.id} is seen on ${id}, a place`);
   }
+  assert.ok(manual.entries.some((entry) => entry.related?.length) && manual.entries.some((entry) => entry.seen?.length), "entries relate and are seen somewhere, so both checks read some");
 });
 
 test("no number is typed into the Manual: every one is a {{fact}} read from content/packs.json", () => {
@@ -74,8 +75,9 @@ test("no number is typed into the Manual: every one is a {{fact}} read from cont
   assert.equal(FACTS.timesheetLadder, earn.timesheet.sources["ladder-auto"].dayMerit.toLocaleString("en-US"));
   assert.equal(FACTS.timesheetSkipped, earn.timesheet.sources.unwatched.dayMerit.toLocaleString("en-US"));
   assert.equal(FACTS.timesheetOffline, earn.timesheet.sources.offline.dayMerit.toLocaleString("en-US"));
-  assert.equal(FACTS.withoutYouShare, "35%", "a watched Ladder reel (a free source) is not play without you");
-  assert.equal(FACTS.watchedShare, `${Math.round(earn.clearance.weights.watched * 100)}%`);
+  assert.equal(FACTS.skippedShare, `${Math.round(earn.fullPay.rules.clearance.weights.unwatched * 100)}%`, "skipped Auto counts its everyday weight, full pay or not");
+  assert.equal(FACTS.watchedShare, `${Math.round(earn.fullPay.rules.clearance.weights.watched * 100)}%`);
+  assert.equal(FACTS.fullPayMerit, earn.fullPay.dayMerit.toLocaleString("en-US"));
   assert.equal(FACTS.levelCount, String(packs.levelTrack.levels.at(-1).level));
   assert.match(manualEntry("merit").meaning, new RegExp(`a win ${earn.matchResults.win.merit}, a loss ${earn.matchResults.loss.merit}`));
   assert.equal(fillFacts("{{nope}}"), "{{nope}}", "an unknown fact stays visible");

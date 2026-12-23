@@ -9,8 +9,10 @@ import { withEdition } from "../../app/play/editions.ts";
 import { economy } from "../../app/career/career.ts";
 import { recordSessionResult } from "../../app/career/career-match.ts";
 import { earnGate } from "../../engine/economy/earn-rules.mjs";
-import { fileFinishedMatch, resultIdOf } from "../../app/result/match-filing.ts";
-import { isPractice, noteRedoResult, noteRedoStart, readRedos, redoSave, removeRedo, roundStarts, REDO_EVENT } from "../../app/result/redo.ts";
+import { fileFinishedMatch } from "../../app/result/match-filing.ts";
+import { resultIdOf } from "../../app/result/result-id.ts";
+import { isPractice } from "../../app/result/match-events.ts";
+import { noteRedoResult, noteRedoStart, readRedos, redoSave, removeRedo, roundStarts, REDO_EVENT } from "../../app/result/redo.ts";
 import { receiptLines, RECEIPT_LINES } from "../../app/result/receipt-lines.ts";
 import { MATCH_EVENTS } from "../../app/result/match-events.ts";
 

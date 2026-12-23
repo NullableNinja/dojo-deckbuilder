@@ -8,7 +8,7 @@
 .ladder-rungs::before { left: 22px; }
 .ladder-rungs::after { left: 46px; }
 .ladder-rung { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-height: 26px; color: var(--pf-muted); font-size: 12px; font-weight: 700; }
-.ladder-rung-number { display: grid; place-items: center; flex: none; width: 40px; height: 18px; margin-left: 2px; color: var(--pf-muted); background: var(--pf-surface); border: 2px solid var(--pf-ink-panel); border-radius: 3px; font: 800 11px/1 var(--pf-mono); }
+.ladder-rung-number { display: grid; place-items: center; flex: none; width: 40px; height: 20px; margin-left: 2px; color: var(--pf-muted); background: var(--pf-surface); border: 2px solid var(--pf-ink-panel); border-radius: 3px; font: 800 var(--pf-text-floor)/1 var(--pf-mono); }
 .ladder-rung-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ladder-rung.is-done .ladder-rung-number { color: #fffaf0; background: var(--pf-ink-panel); }
 .ladder-rung.is-here { color: var(--pf-ink); }
@@ -34,7 +34,7 @@
 .ladder-label { color: var(--pf-muted); font: 800 12px/1.2 var(--pf-label); letter-spacing: .03em; text-align: center; overflow-wrap: anywhere; text-transform: uppercase; }
 .ladder-stop.is-done .ladder-node { color: var(--pf-muted); background: var(--pf-surface-dim); border-color: var(--pf-line); box-shadow: none; }
 .ladder-stop.is-done .ladder-node > :not(.ladder-check) { opacity: .45; }
-.ladder-check { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 18px; height: 18px; color: #fffaf0; background: var(--pf-ink-panel); border-radius: 50%; font-size: 11px; font-weight: 800; }
+.ladder-check { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 18px; height: 18px; color: #fffaf0; background: var(--pf-ink-panel); border-radius: 50%; font-size: var(--pf-text-floor); font-weight: 800; }
 .ladder-stop.is-here .ladder-node { width: 52px; height: 52px; color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action-deep); box-shadow: 3px 4px 0 var(--pf-action-deep); }
 .ladder-stop.is-here .ladder-label { color: var(--pf-action-text); }
 .ladder-stop.is-elite .ladder-node { border-style: double; border-width: 4px; }
@@ -73,7 +73,7 @@
    half floor's vertical path in place of the sideways one. */
 .ladder-floor > header { flex-wrap: wrap; }
 .ladder-floor > header .lstop-notice { flex: 1 1 100%; margin: 6px 0 2px; }
-.ladder-twist { max-width: 96px; padding: 2px 5px; overflow-wrap: anywhere; color: var(--pf-ink); background: var(--pf-surface); border: 1px dashed var(--pf-brass); border-radius: var(--pf-radius-small); font: 800 9.5px/1.15 var(--pf-label); letter-spacing: .03em; text-align: center; text-transform: uppercase; }
+.ladder-twist { max-width: 96px; padding: 2px 5px; overflow-wrap: anywhere; color: var(--pf-ink); background: var(--pf-surface); border: 1px dashed var(--pf-brass); border-radius: var(--pf-radius-small); font: 800 var(--pf-text-floor)/1.15 var(--pf-label); letter-spacing: .02em; text-align: center; text-transform: uppercase; }
 .ladder-twist.is-case { border-style: solid; border-color: var(--pf-danger); }
 .ladder-stop.is-boss .ladder-label { max-width: 104px; text-wrap: balance; }
 .ladder-half { min-width: 0; margin-top: 8px; }

@@ -14,10 +14,12 @@ import { boutMerit, finishedBoutOf, noteFinishedBout } from "./finished-bouts.ts
 import { FILED_WITHOUT_ID, KIND_FILERS, type FinishedEvent } from "./match-kind-filers.ts";
 import { foughtYourself } from "./merit-split.ts";
 import { recordFiling, type SealStep } from "../career/personnel.ts";
-import { filesPersonnel, personnelFiling } from "../career/personnel-filing.ts";
+import { filesPersonnel, personnelFiling, personnelIdOf } from "../career/personnel-filing.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { knockoutHp } from "../career/spare-uniform.ts";
-import { isPractice, noteRedoResult } from "./redo.ts";
+import { noteRedoResult } from "./redo.ts";
+import { isPractice } from "./match-events.ts";
+import { legacyResultIdOf, resultIdOf } from "./result-id.ts";
 import { fileRivalryKnockouts } from "../home/rivalry-store.ts";
 import { filedEvents } from "../../engine/scoring.mjs";
 
@@ -59,11 +61,12 @@ const LEDGER_KEY = saveKey("filed-matches-v1");
 const KEEP = 30;
 const filedNow = new Map<string, FiledMatch>();
 
-/**
- * A stable id for this result of this match: a rematch with the same seed is a different result, and a practice redo
- * never shares an id with the match it was cut from.
- */
-export const resultIdOf = (session: EngineSession) => `${isPractice(session.setup) ? session.setup.event?.kind === "daily" ? "daily-practice:" : "redo:" : ""}${matchIdFor(session.setup)}:${session.decisions.length}`;
+/** The id a finished match's result goes by on its result sheet (Personnel's win, the verdicts): the one it was filed
+ * under (an old-format id for a result filed before ids told runs apart), else the one it files under. */
+export const filedResultId = (session: EngineSession, filed: FiledMatch | null) => filed?.resultId ?? resultIdOf(session);
+
+/** The id the match's Personnel entry went under (a Story bout from a position: its match id), for the sheet's banter. */
+export const filedPersonnelId = (session: EngineSession, filed: FiledMatch | null) => personnelIdOf(session.setup, filedResultId(session, filed));
 
 function readLedger(storage: Store | null): FiledMatch[] {
   try {
@@ -130,7 +133,7 @@ function finishedEvent(session: EngineSession, seat: number, resultId: string, p
 export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = browserDeps(), { pays = true }: { pays?: boolean } = {}): FiledMatch | null {
   if (!session.over || session.setup.humanSeats.length !== 1) return null;
   const resultId = resultIdOf(session);
-  const known = filedMatch(resultId, deps.storage);
+  const known = filedMatch(legacyResultIdOf(session), deps.storage) ?? filedMatch(resultId, deps.storage);
   if (known) return known;
   const { seat, assisted } = ownSeat(session);
   if (isPractice(session.setup)) return filePractice(session, resultId, seat, deps);
