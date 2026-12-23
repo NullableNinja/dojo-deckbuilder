@@ -14,7 +14,7 @@ test("the reel hands its result to the board, and Take over cancels the measures
   const takeOver = home.slice(home.indexOf("const takeOver = "), home.indexOf("const toChapters = "));
   assert.match(takeOver, /beforeOpen: \(\) => \{[^}]*dropAhead\(\);[^}]*setWatching\(null\);/s, "taking over drops the reel's measures before the mat opens");
   const play = read("app/story/story-play.tsx");
-  assert.ok(play.includes('onWatch={() => onBout(decision.bout, "watched", (result) => fileAuto(result, "watched"), { foresee })}'), "Watch passes the board's foresee");
+  assert.ok(play.includes('onWatch={() => onBout(decision.bout, "watched", (result) => fileAuto(result, "watched"), { foresee, carryOn: prefs.autoFight })}'), "Watch passes the board's foresee");
   assert.match(play, /const foresee = \(result: BoutResult\) => \{ measureAhead\(tierUpAhead\(env, run\.state, autoResultAction\(run\.state, result, "watched"\)\), sagaTable\(\)\); \};/, "foresee files on a copy and measures ahead (never shown)");
   const watch = read("app/story/story-watch.tsx");
   assert.match(watch, /useEffect\(\(\) => \{ foresee\?\.\(watched\.outcome\); \}, \[watched, foresee\]\);/, "the reel tells its result once, when it opens");

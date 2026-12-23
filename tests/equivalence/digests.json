@@ -1927,56 +1927,56 @@
     "story-chapter": {
       "cases": {
         "seed-1": {
-          "actionHash": "427ee2723dade9b0",
+          "actionHash": "9e3f2a33231a4d0a",
           "actions": 70,
           "bouts": 3,
-          "hp": 21,
-          "stateHash": "58e38bbd6ee9360e",
+          "hp": 33,
+          "stateHash": "1ce2b54e7abfa756",
           "statsHash": "77ba30655334f8a7",
           "status": "won"
         },
         "seed-13": {
-          "actionHash": "0d7d5f0e1620f8ab",
+          "actionHash": "3a7f187bfb33e83a",
           "actions": 65,
           "bouts": 3,
-          "hp": 31,
-          "stateHash": "0c49215e4f703f0c",
-          "statsHash": "8cc2b255e4af297c",
-          "status": "lost"
+          "hp": 20,
+          "stateHash": "785eeaf479fab78f",
+          "statsHash": "c00b5e71adc7c7b3",
+          "status": "won"
         },
         "seed-2": {
-          "actionHash": "6355dfa1b12cb745",
+          "actionHash": "3f681c93919514e1",
           "actions": 58,
           "bouts": 3,
-          "hp": 27,
-          "stateHash": "8fcd13df7aab75af",
+          "hp": 38,
+          "stateHash": "16b38dde0f633a6b",
           "statsHash": "9cabdfa6b080e793",
           "status": "won"
         },
         "seed-3": {
-          "actionHash": "ff99db5463fe922f",
-          "actions": 77,
-          "bouts": 4,
-          "hp": 18,
-          "stateHash": "9774ff083ce5846b",
-          "statsHash": "26985a721e7d1362",
-          "status": "lost"
+          "actionHash": "dc06ba7b3757ed54",
+          "actions": 73,
+          "bouts": 2,
+          "hp": 29,
+          "stateHash": "9f9b4ef143977872",
+          "statsHash": "32247a626bea3e9b",
+          "status": "won"
         },
         "seed-5": {
-          "actionHash": "aa5f4c4d9b5d0dda",
-          "actions": 71,
-          "bouts": 4,
-          "hp": 10,
-          "stateHash": "374d32e4bc397abe",
+          "actionHash": "9e7a5cc4e5d5a4e0",
+          "actions": 69,
+          "bouts": 3,
+          "hp": 40,
+          "stateHash": "8861d40aff23a37f",
           "statsHash": "1ef16738f5df6b40",
           "status": "won"
         },
         "seed-8": {
-          "actionHash": "06506cd7d6fb8bf0",
+          "actionHash": "904f701eea84cfb5",
           "actions": 57,
           "bouts": 4,
-          "hp": 19,
-          "stateHash": "92b579d5d4cde1eb",
+          "hp": 20,
+          "stateHash": "49e928121fb22f83",
           "statsHash": "97b1c597b51d2e13",
           "status": "won"
         }

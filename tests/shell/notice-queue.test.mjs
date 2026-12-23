@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test, { beforeEach } from "node:test";
 import { holdShell, isOverlayReason, KEPT_ASIDE_NOTE, keepNewestToasts, resetShellBusyForTests, shellCosmeticHeld, toastWaits } from "../../app/shell/shell-busy.ts";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 beforeEach(() => resetShellBusyForTests());
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -38,7 +39,7 @@ test("the kept-aside note waits out a live match and an overlay, and shows anywh
   assert.equal(toastWaits(KEPT_ASIDE_NOTE, { ...quiet, match: true }), true);
   assert.equal(toastWaits(KEPT_ASIDE_NOTE, { ...quiet, overlay: true }), true);
   assert.equal(toastWaits(KEPT_ASIDE_NOTE, { ...quiet, home: false }), false);
-  const stack = readFileSync(new URL("../../app/shell/companion-app.tsx", import.meta.url), "utf8");
+  const stack = shellAppSource();
   assert.match(stack, /\{shown\.map\([^\n]*\)\}<KeptAsideNotices held=\{keptHeld\} \/><\/aside>/, "ordered last, so the phone stack's newest-two cap never hides it");
 });
 
@@ -46,10 +47,10 @@ test("every first-visit introduction holds the shell while it is on screen", () 
   assert.match(read("app/ui/hero-card.tsx"), /useShellHold\("intro"\)/);
   assert.match(read("app/story/story-hero-card.tsx"), /<HeroCard id="story-hero"/, "Story's card is the shared HeroCard, which holds the shell");
   assert.match(read("app/ladder/ladder-floor-ui.tsx"), /useShellHold\("intro", /);
-  assert.match(read("app/shell/companion-app.tsx"), /\{lead\.intro && <ShellHold reason="intro" \/>\}/, "Orientation Day as Home's lead, on the wide stage");
+  assert.match(shellAppSource(), /\{lead\.intro && <ShellHold reason="intro" \/>\}/, "Orientation Day as Home's lead, on the wide stage");
   assert.match(read("app/home/mobile-dojo-home.tsx"), /\{lead\.intro && <ShellHold reason="intro" \/>\}/, "and on the phone card");
-  assert.match(read("app/shell/companion-app.tsx"), /const now = \{ overlay, match, cosmeticHeld, home \}, shown = toasts\.filter\(\(toast\) => !toastWaits\(toast, now\)\)/);
-  assert.match(read("app/shell/companion-app.tsx"), /<PaperToastStack toasts=\{toasts\} home=\{view === "home"\}/);
+  assert.match(shellAppSource(), /const now = \{ overlay, match, cosmeticHeld, home \}, shown = toasts\.filter\(\(toast\) => !toastWaits\(toast, now\)\)/);
+  assert.match(shellAppSource(), /<PaperToastStack toasts=\{toasts\} home=\{view === "home"\}/);
 });
 
 test("waiting cosmetic news is never pushed out by newer results", () => {
@@ -57,5 +58,5 @@ test("waiting cosmetic news is never pushed out by newer results", () => {
   const results = [1, 2, 3, 4, 5].map((id) => ({ id }));
   assert.deepEqual(keepNewestToasts([news, ...results]).map((toast) => toast.id), [0, 2, 3, 4, 5]);
   assert.deepEqual(keepNewestToasts(results).map((toast) => toast.id), [2, 3, 4, 5], "results keep the newest four");
-  assert.match(read("app/shell/companion-app.tsx"), /setToasts\(\(current\) => keepNewestToasts\(/);
+  assert.match(shellAppSource(), /setToasts\(\(current\) => keepNewestToasts\(/);
 });

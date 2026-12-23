@@ -83,11 +83,13 @@
         "DDB-CHR-CORE-006",
         "DDB-CHR-CORE-033"
       ],
-      "difficulty": "student"
+      "difficulty": "student",
+      "opponentHp": 12
     },
     "elite": {
       "opponentId": "DDB-CHR-CORE-031",
-      "difficulty": "student"
+      "difficulty": "student",
+      "opponentHp": 16
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-022",

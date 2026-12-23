@@ -29,9 +29,11 @@
 //   - a watched Auto bout speaks a few lines, not every hit, and focus is never stranded from one reel to the next
 //     (scripts/check/reel-watch.mjs).
 //   - "Not now" on a first-visit card leaves focus on the page's heading (scripts/check/route-moves.mjs).
+//   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
+//   npm run shell:check -- --part mat   (or pages: CI runs the two halves on separate runners, behind one shell-check)
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
@@ -44,12 +46,30 @@ import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
 import { checkHeroDismiss, checkRouteMoves } from "./route-moves.mjs";
+import { parseRoute } from "../../app/shell/routing.ts";
+import { until } from "./check-waits.mjs";
 import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
 import { checkReelWatch } from "./reel-watch.mjs";
+import { checkSrPath } from "./sr-path.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const args = process.argv.slice(2);
 const flag = (name) => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : null; };
+
+/**
+ * Which half runs. CI runs the two on separate runners (.github/workflows/deploy-pages.yml, shell-check-part), split
+ * by measured time: "mat" is the phone mat's standing card and idle hand, "pages" everything else. No --part runs both.
+ */
+const PART = flag("--part") ?? "all";
+if (!["all", "pages", "mat"].includes(PART)) throw new Error(`--part is pages or mat, not ${PART}`);
+const runs = (part) => PART === "all" || PART === part;
+/** Runs one phase and prints how long it took, so the halves can be rebalanced from a CI log. */
+async function timed(name, phase) {
+  const started = Date.now();
+  const result = await phase();
+  console.log(`phase ${name}: ${Math.round((Date.now() - started) / 1000)} s`);
+  return result;
+}
 
 const SIZES = [[320, 700], [390, 844], [820, 1180], [1440, 900]];
 const THEMES = ["light", "dark"];
@@ -82,6 +102,21 @@ async function serve() {
   return { base: `http://localhost:${port}${pagesBase()}`, stop: () => child.kill() };
 }
 
+/** How long a page move may take to draw its route on a busy CPU. */
+const ROUTE_DRAWN_MS = 10_000;
+
+/**
+ * Waits until the app has drawn the address it is on (`data-app-route` is the page `parseRoute` reads from the
+ * address, after any redirect), so a page move that is slow under load is not read while the last page still shows.
+ */
+async function routeDrawn(page) {
+  for (const started = Date.now(); Date.now() - started < ROUTE_DRAWN_MS; await page.waitForTimeout(50)) {
+    const { hash, drawn } = await page.evaluate(() => ({ hash: location.hash, drawn: document.documentElement.dataset.appRoute }));
+    if (drawn === parseRoute(hash).page) return true;
+  }
+  return false;
+}
+
 const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await serve();
 const failures = [];
 const browser = await chromium.launch();
@@ -95,208 +130,220 @@ let routeMoves = 0;
 let payoffReels = 0;
 let reelWatches = 0;
 let heroDismissals = 0;
+let srStops = 0;
 try {
-  for (const [width, height] of SIZES) for (const theme of THEMES) {
-    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: "block" });
-    const page = await context.newPage();
-    page.on("pageerror", (error) => failures.push(`${width} ${theme}: page error ${error.message}`));
-    for (const [hash, tab, current] of PAGES) {
-      await page.goto(server.base + hash);
-      await page.waitForSelector(".shell-top");
-      await page.waitForTimeout(250);
-      const found = await page.evaluate(() => {
-        const shown = (element) => { const box = element.getBoundingClientRect(); return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== "hidden"; };
-        const controls = [...document.querySelectorAll(".shell-top :is(a, button), .shell-bar :is(a, button)")].filter(shown);
-        return {
-          small: controls.filter((element) => { const box = element.getBoundingClientRect(); return Math.round(box.width) < 44 || Math.round(box.height) < 44; }).map((element) => `${element.className} ${Math.round(element.getBoundingClientRect().width)}x${Math.round(element.getBoundingClientRect().height)}`),
-          current: [...document.querySelectorAll(".shell-bar .shell-tab[aria-current]")].map((element) => [element.querySelector("b")?.textContent.trim(), element.getAttribute("aria-current")]),
-          sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
-          crumb: document.querySelector(".shell-title small")?.textContent.trim() ?? null,
-        };
-      });
-      const where = `${width} ${theme} ${hash}`;
-      // The breadcrumb names the tab the bar lights (design study W2-10), on every deeper page that lights one.
-      if (found.crumb !== null && found.current.length === 1 && found.crumb.toLowerCase() !== found.current[0][0].toLowerCase()) failures.push(`${where}: crumb "${found.crumb}" but the bar lights "${found.current[0][0]}"`);
-      if (found.small.length) failures.push(`${where}: controls under 44px: ${found.small.join(", ")}`);
-      if (found.sideways) failures.push(`${where}: scrolls sideways`);
-      const expected = tab ? [[tab, current]] : [];
-      if (found.current.length > 1) failures.push(`${where}: ${found.current.length} bar tabs carry aria-current, expected at most one`);
-      if (JSON.stringify(found.current) !== JSON.stringify(expected)) failures.push(`${where}: aria-current ${JSON.stringify(found.current)}, expected ${JSON.stringify(expected)}`);
-    }
-    await page.goto(server.base + "#home");
-    await page.waitForSelector(".shell-tab--desk");
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent("paper-fu-toast", { detail: { title: "Shell check note" } })));
-    await page.waitForSelector(".paper-toast");
-    const lane = await page.evaluate(() => ({ toast: document.querySelector(".paper-toast")?.getBoundingClientRect().top ?? 0, top: document.querySelector(".shell-top")?.getBoundingClientRect().bottom ?? 0 }));
-    if (lane.toast < lane.top || lane.toast > height / 2) failures.push(`${width} ${theme}: the note is not in the top lane (${JSON.stringify(lane)})`);
-    await page.locator(".shell-tab--desk").click();
-    await page.waitForSelector(".desk");
-    await page.waitForTimeout(200);
-    // Measure the Desk at rest: mid slide-in, a 44px control can read 43.99999px high.
-    await page.evaluate(() => Promise.all(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished.catch(() => null))));
-    const desk = await page.evaluate(() => ({
-      focus: document.activeElement?.id ?? "",
-      sealedTiles: document.querySelectorAll(".desk-tile--sealed, .desk-chip").length,
-      closedNamed: /Card Library|Boss Blitz|Daily Bout|Quarterly Review/.test(document.querySelector(".desk")?.textContent ?? ""),
-      bar: [...document.querySelectorAll(".shell-tab b")].map((label) => label.textContent).join(" "),
-      small: [...document.querySelectorAll(".desk :is(a, button, input)")].filter((element) => { const box = element.getBoundingClientRect(); return box.width > 0 && (Math.round(box.width) < 44 || Math.round(box.height) < 44); }).map((element) => element.className),
-      sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
-      inert: document.querySelector(".view-stage")?.inert === true,
-      // One nav bar at every width, along the foot of the screen (decision SN-10: desktop keeps the phone's shell).
-      navs: [...document.querySelectorAll("nav")].filter((nav) => ["fixed", "sticky"].includes(getComputedStyle(nav).position)).length,
-      barAtFoot: (() => { const box = document.querySelector(".shell-bar")?.getBoundingClientRect(); return Boolean(box) && box.bottom >= window.innerHeight - 2 && box.top > window.innerHeight / 2; })(),
-    }));
-    const where = `${width} ${theme} Desk`;
-    const wide = width >= 1100;
-    if (desk.focus !== (wide ? "desk-title" : "desk-drawers-tab-play")) failures.push(`${where}: focus on "${desk.focus}"`);
-    if (desk.sealedTiles) failures.push(`${where}: ${desk.sealedTiles} sealed tiles or chips`);
-    if (desk.closedNamed) failures.push(`${where}: names a mode a new player has not opened`);
-    if (desk.bar !== "Home Story Play Learn Desk") failures.push(`${where}: the bar reads "${desk.bar}"`);
-    if (desk.small.length) failures.push(`${where}: controls under 44px: ${desk.small.join(", ")}`);
-    if (desk.sideways) failures.push(`${where}: scrolls sideways`);
-    if (!desk.inert) failures.push(`${where}: the page behind is not inert`);
-    if (desk.navs !== 1) failures.push(`${where}: ${desk.navs} nav bars`);
-    if (!desk.barAtFoot) failures.push(`${where}: the Thumb Tabs bar is not along the foot of the screen`);
-    // Focus must be back on the Desk tab as soon as the Desk is gone, with no grace period.
-    await page.keyboard.press("Escape");
-    await page.waitForSelector(".desk", { state: "detached" });
-    const closed = await page.evaluate(() => ({ open: Boolean(document.querySelector(".desk")), focus: document.activeElement?.className ?? "" }));
-    if (closed.open || !closed.focus.includes("shell-tab--desk")) failures.push(`${where}: Escape left ${JSON.stringify(closed)}`);
-    // Opened with "/" while nothing has focus (the opener is the page body): Escape still lands on the Desk tab.
-    await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
-    await page.keyboard.press("/");
-    await page.waitForSelector(".desk");
-    await page.keyboard.press("Escape");
-    await page.waitForSelector(".desk", { state: "detached" });
-    const fromKey = await page.evaluate(() => document.activeElement?.className ?? "");
-    if (!fromKey.includes("shell-tab--desk")) failures.push(`${where}: after "/" and Escape, focus on "${fromKey}"`);
-    await page.locator(".agent-badge").click();
-    await page.waitForSelector("dialog.agent-card[open]");
-    await page.waitForTimeout(150);
-    const card = await page.evaluate(() => ({ focus: document.activeElement?.id ?? "", settings: Math.round(document.querySelector(".agent-card-quick button")?.getBoundingClientRect().bottom ?? 9999) }));
-    if (card.focus !== "agent-card-title") failures.push(`${width} ${theme} ID card: focus on "${card.focus}"`);
-    if (card.settings > height) failures.push(`${width} ${theme} ID card: Settings below the fold (${card.settings}px)`);
-    let leaks = 0;
-    for (let press = 0; press < 30; press += 1) { await page.keyboard.press("Tab"); if (!(await page.evaluate(() => Boolean(document.activeElement?.closest("dialog.agent-card"))))) leaks += 1; }
-    if (leaks) failures.push(`${width} ${theme} ID card: ${leaks} of 30 Tabs left the card`);
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(200);
-    const shut = await page.evaluate(() => ({ open: Boolean(document.querySelector("dialog.agent-card[open]")), badge: document.activeElement?.classList.contains("agent-badge") }));
-    if (shut.open || !shut.badge) failures.push(`${width} ${theme} ID card: Escape left ${JSON.stringify(shut)}`);
-    // A phone held upright gets the card as a bottom sheet (W2-06): a tap on its handle closes it, and so does a drag down.
-    if (width < 600) for (const how of ["tap", "drag"]) {
+  // The shell's own pages, its Desk and ID card, the folder strip and PLAY on top.
+  if (runs("pages")) {
+    const shellStarted = Date.now();
+    for (const [width, height] of SIZES) for (const theme of THEMES) {
+      const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: "block" });
+      const page = await context.newPage();
+      page.on("pageerror", (error) => failures.push(`${width} ${theme}: page error ${error.message}`));
+      for (const [hash, tab, current] of PAGES) {
+        await page.goto(server.base + hash);
+        await page.waitForSelector(".shell-top");
+        if (!(await routeDrawn(page))) failures.push(`${width} ${theme} ${hash}: the page never drew its route`);
+        await page.waitForTimeout(250);
+        const found = await page.evaluate(() => {
+          const shown = (element) => { const box = element.getBoundingClientRect(); return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== "hidden"; };
+          const controls = [...document.querySelectorAll(".shell-top :is(a, button), .shell-bar :is(a, button)")].filter(shown);
+          return {
+            small: controls.filter((element) => { const box = element.getBoundingClientRect(); return Math.round(box.width) < 44 || Math.round(box.height) < 44; }).map((element) => `${element.className} ${Math.round(element.getBoundingClientRect().width)}x${Math.round(element.getBoundingClientRect().height)}`),
+            current: [...document.querySelectorAll(".shell-bar .shell-tab[aria-current]")].map((element) => [element.querySelector("b")?.textContent.trim(), element.getAttribute("aria-current")]),
+            sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
+            crumb: document.querySelector(".shell-title small")?.textContent.trim() ?? null,
+          };
+        });
+        const where = `${width} ${theme} ${hash}`;
+        // The breadcrumb names the tab the bar lights (design study W2-10), on every deeper page that lights one.
+        if (found.crumb !== null && found.current.length === 1 && found.crumb.toLowerCase() !== found.current[0][0].toLowerCase()) failures.push(`${where}: crumb "${found.crumb}" but the bar lights "${found.current[0][0]}"`);
+        if (found.small.length) failures.push(`${where}: controls under 44px: ${found.small.join(", ")}`);
+        if (found.sideways) failures.push(`${where}: scrolls sideways`);
+        const expected = tab ? [[tab, current]] : [];
+        if (found.current.length > 1) failures.push(`${where}: ${found.current.length} bar tabs carry aria-current, expected at most one`);
+        if (JSON.stringify(found.current) !== JSON.stringify(expected)) failures.push(`${where}: aria-current ${JSON.stringify(found.current)}, expected ${JSON.stringify(expected)}`);
+      }
+      await page.goto(server.base + "#home");
+      await page.waitForSelector(".shell-tab--desk");
+      await page.evaluate(() => window.dispatchEvent(new CustomEvent("paper-fu-toast", { detail: { title: "Shell check note" } })));
+      await page.waitForSelector(".paper-toast");
+      const lane = await page.evaluate(() => ({ toast: document.querySelector(".paper-toast")?.getBoundingClientRect().top ?? 0, top: document.querySelector(".shell-top")?.getBoundingClientRect().bottom ?? 0 }));
+      if (lane.toast < lane.top || lane.toast > height / 2) failures.push(`${width} ${theme}: the note is not in the top lane (${JSON.stringify(lane)})`);
+      await page.locator(".shell-tab--desk").click();
+      await page.waitForSelector(".desk");
+      await page.waitForTimeout(200);
+      // Measure the Desk at rest: mid slide-in, a 44px control can read 43.99999px high.
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished.catch(() => null))));
+      const desk = await page.evaluate(() => ({
+        focus: document.activeElement?.id ?? "",
+        sealedTiles: document.querySelectorAll(".desk-tile--sealed, .desk-chip").length,
+        closedNamed: /Card Library|Boss Blitz|Daily Bout|Quarterly Review/.test(document.querySelector(".desk")?.textContent ?? ""),
+        bar: [...document.querySelectorAll(".shell-tab b")].map((label) => label.textContent).join(" "),
+        small: [...document.querySelectorAll(".desk :is(a, button, input)")].filter((element) => { const box = element.getBoundingClientRect(); return box.width > 0 && (Math.round(box.width) < 44 || Math.round(box.height) < 44); }).map((element) => element.className),
+        sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
+        inert: document.querySelector(".view-stage")?.inert === true,
+        // One nav bar at every width, along the foot of the screen (decision SN-10: desktop keeps the phone's shell).
+        navs: [...document.querySelectorAll("nav")].filter((nav) => ["fixed", "sticky"].includes(getComputedStyle(nav).position)).length,
+        barAtFoot: (() => { const box = document.querySelector(".shell-bar")?.getBoundingClientRect(); return Boolean(box) && box.bottom >= window.innerHeight - 2 && box.top > window.innerHeight / 2; })(),
+      }));
+      const where = `${width} ${theme} Desk`;
+      const wide = width >= 1100;
+      if (desk.focus !== (wide ? "desk-title" : "desk-drawers-tab-play")) failures.push(`${where}: focus on "${desk.focus}"`);
+      if (desk.sealedTiles) failures.push(`${where}: ${desk.sealedTiles} sealed tiles or chips`);
+      if (desk.closedNamed) failures.push(`${where}: names a mode a new player has not opened`);
+      if (desk.bar !== "Home Story Play Learn Desk") failures.push(`${where}: the bar reads "${desk.bar}"`);
+      if (desk.small.length) failures.push(`${where}: controls under 44px: ${desk.small.join(", ")}`);
+      if (desk.sideways) failures.push(`${where}: scrolls sideways`);
+      if (!desk.inert) failures.push(`${where}: the page behind is not inert`);
+      if (desk.navs !== 1) failures.push(`${where}: ${desk.navs} nav bars`);
+      if (!desk.barAtFoot) failures.push(`${where}: the Thumb Tabs bar is not along the foot of the screen`);
+      // Focus must be back on the Desk tab as soon as the Desk is gone, with no grace period.
+      await page.keyboard.press("Escape");
+      await page.waitForSelector(".desk", { state: "detached" });
+      const closed = await page.evaluate(() => ({ open: Boolean(document.querySelector(".desk")), focus: document.activeElement?.className ?? "" }));
+      if (closed.open || !closed.focus.includes("shell-tab--desk")) failures.push(`${where}: Escape left ${JSON.stringify(closed)}`);
+      // Opened with "/" while nothing has focus (the opener is the page body): Escape still lands on the Desk tab.
+      await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await page.keyboard.press("/");
+      await page.waitForSelector(".desk");
+      await page.keyboard.press("Escape");
+      await page.waitForSelector(".desk", { state: "detached" });
+      const fromKey = await page.evaluate(() => document.activeElement?.className ?? "");
+      if (!fromKey.includes("shell-tab--desk")) failures.push(`${where}: after "/" and Escape, focus on "${fromKey}"`);
       await page.locator(".agent-badge").click();
       await page.waitForSelector("dialog.agent-card[open]");
-      await page.waitForTimeout(300);
-      const handle = await page.locator(".agent-card-handle").boundingBox();
-      const sheet = await page.evaluate(() => Math.round(window.innerHeight - document.querySelector("dialog.agent-card").getBoundingClientRect().bottom));
-      if (!handle || handle.height < 44) failures.push(`${width} ${theme} ID sheet: handle ${handle ? `${Math.round(handle.width)}×${Math.round(handle.height)}` : "missing"}`);
-      if (sheet > 1) failures.push(`${width} ${theme} ID sheet: ${sheet}px above the bottom edge`);
-      const handleOut = await page.evaluate(() => { const handle = document.querySelector(".agent-card-handle"); return handle?.tabIndex === -1 && handle.getAttribute("aria-hidden") === "true"; });
-      if (!handleOut) failures.push(`${width} ${theme} ID sheet: the handle is in the tab or reading order (the × is the keyboard's close)`);
-      if (!handle) break;
-      const x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
-      if (how === "tap") await page.locator(".agent-card-handle").click();
-      else { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 60, { steps: 4 }); await page.mouse.move(x, y + 140, { steps: 4 }); await page.mouse.up(); }
-      await page.waitForTimeout(250);
-      const after = await page.evaluate(() => ({ open: Boolean(document.querySelector("dialog.agent-card[open]")), badge: document.activeElement?.classList.contains("agent-badge") }));
-      if (after.open || !after.badge) failures.push(`${width} ${theme} ID sheet: ${how} on the handle left ${JSON.stringify(after)}`);
-      if (after.open) { await page.keyboard.press("Escape"); await page.waitForTimeout(200); }
-    }
-    await context.close();
-  }
-  // The phone folder strip (PageTabs `sticky`): at 360 and 390, whichever tab is open sits whole inside the strip,
-  // clear of the ‹ › steps and of the fading trailing edge, so its label is never read cut short (decision 201).
-  let stripTurns = 0;
-  for (const [width, height] of [[360, 780], [390, 844]]) for (const theme of THEMES) {
-    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, serviceWorkers: "block" });
-    const page = await context.newPage();
-    for (const hash of STRIP_PAGES) {
-      await page.goto(server.base + hash);
-      await page.waitForSelector(".shell-top");
-      await page.waitForTimeout(300);
-      const tabs = page.locator(".page-tabs-shell.is-sticky > .page-tabs-bar [role=tab]");
-      const count = await tabs.count();
-      for (let index = 0; index < count; index += 1) {
-        await tabs.nth(index).click();
-        await page.waitForTimeout(150);
-        stripTurns += 1;
-        const fit = await page.evaluate(() => {
-          const row = document.querySelector(".page-tabs-shell.is-sticky > .page-tabs-bar > .page-tabs");
-          const open = row?.querySelector("[aria-selected=true]");
-          if (!row || !open) return null;
-          const masked = getComputedStyle(row).maskImage?.startsWith("linear-gradient") || getComputedStyle(row).getPropertyValue("-webkit-mask-image").startsWith("linear-gradient");
-          const rowBox = row.getBoundingClientRect();
-          const tab = open.getBoundingClientRect();
-          return { label: open.querySelector("b")?.textContent ?? "", left: Math.round(tab.left - rowBox.left), right: Math.round(rowBox.right - (masked ? 22 : 0) - tab.right) };
-        });
-        if (!fit || fit.left < -1 || fit.right < -1) failures.push(`${width} ${theme} ${hash}: the open tab "${fit?.label}" is cut by the strip (${JSON.stringify(fit)})`);
+      await page.waitForTimeout(150);
+      const card = await page.evaluate(() => ({ focus: document.activeElement?.id ?? "", settings: Math.round(document.querySelector(".agent-card-quick button")?.getBoundingClientRect().bottom ?? 9999) }));
+      if (card.focus !== "agent-card-title") failures.push(`${width} ${theme} ID card: focus on "${card.focus}"`);
+      if (card.settings > height) failures.push(`${width} ${theme} ID card: Settings below the fold (${card.settings}px)`);
+      let leaks = 0;
+      for (let press = 0; press < 30; press += 1) { await page.keyboard.press("Tab"); if (!(await page.evaluate(() => Boolean(document.activeElement?.closest("dialog.agent-card"))))) leaks += 1; }
+      if (leaks) failures.push(`${width} ${theme} ID card: ${leaks} of 30 Tabs left the card`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(200);
+      const shut = await page.evaluate(() => ({ open: Boolean(document.querySelector("dialog.agent-card[open]")), badge: document.activeElement?.classList.contains("agent-badge") }));
+      if (shut.open || !shut.badge) failures.push(`${width} ${theme} ID card: Escape left ${JSON.stringify(shut)}`);
+      // A phone held upright gets the card as a bottom sheet (W2-06): a tap on its handle closes it, and so does a drag down.
+      if (width < 600) for (const how of ["tap", "drag"]) {
+        await page.locator(".agent-badge").click();
+        await page.waitForSelector("dialog.agent-card[open]");
+        await page.waitForTimeout(300);
+        const handle = await page.locator(".agent-card-handle").boundingBox();
+        const sheet = await page.evaluate(() => Math.round(window.innerHeight - document.querySelector("dialog.agent-card").getBoundingClientRect().bottom));
+        if (!handle || handle.height < 44) failures.push(`${width} ${theme} ID sheet: handle ${handle ? `${Math.round(handle.width)}×${Math.round(handle.height)}` : "missing"}`);
+        if (sheet > 1) failures.push(`${width} ${theme} ID sheet: ${sheet}px above the bottom edge`);
+        const handleOut = await page.evaluate(() => { const handle = document.querySelector(".agent-card-handle"); return handle?.tabIndex === -1 && handle.getAttribute("aria-hidden") === "true"; });
+        if (!handleOut) failures.push(`${width} ${theme} ID sheet: the handle is in the tab or reading order (the × is the keyboard's close)`);
+        if (!handle) break;
+        const x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
+        if (how === "tap") await page.locator(".agent-card-handle").click();
+        else { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 60, { steps: 4 }); await page.mouse.move(x, y + 140, { steps: 4 }); await page.mouse.up(); }
+        await page.waitForTimeout(250);
+        const after = await page.evaluate(() => ({ open: Boolean(document.querySelector("dialog.agent-card[open]")), badge: document.activeElement?.classList.contains("agent-badge") }));
+        if (after.open || !after.badge) failures.push(`${width} ${theme} ID sheet: ${how} on the handle left ${JSON.stringify(after)}`);
+        if (after.open) { await page.keyboard.press("Escape"); await page.waitForTimeout(200); }
       }
+      await context.close();
     }
-    await context.close();
-  }
-  if (!stripTurns) failures.push("no sticky folder strip was found to check");
-  // Raised PLAY stays on top: sample its top edge and corners with every tab current, then with the Desk open.
-  const PLAY_ROUTES = ["#home", "#campaigns", "#play", "#cards", "#fundamentals", "#rules"];
-  for (const width of [360, 390, 430]) for (const theme of THEMES) {
-    const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: theme, serviceWorkers: "block" });
-    const page = await context.newPage();
-    const covered = () => page.evaluate(() => {
-      const play = document.querySelector(".shell-tab--play");
-      const box = play.getBoundingClientRect();
-      const points = [[box.left + box.width / 2, box.top + 2], [box.left + 4, box.top + 4], [box.right - 8, box.top + 8], [box.right - 4, box.top + box.height / 2]];
-      // A modal sheet (the first-match offer on #play) covers the whole page by design, the bar included; only the
-      // shell's own layers count. With route preloading it can open within the check's wait.
-      const coveredAt = ([x, y]) => { const hit = document.elementFromPoint(x, y); return !play.contains(hit) && !hit?.closest("dialog")?.matches(":modal"); };
-      return points.filter(coveredAt).map(([x, y]) => `${Math.round(x)},${Math.round(y)} ${document.elementFromPoint(x, y)?.className ?? "nothing"}`);
-    });
-    for (const hash of PLAY_ROUTES) {
-      await page.goto(server.base + hash);
-      await page.waitForSelector(".shell-tab--play");
-      // A new player's first visit to Play asks "First match?" in a modal sheet (app/learn/tour/guided-tours.tsx): it covers
-      // the whole page, PLAY included, as a modal should. It must be there; answer "Play normally" (filed, never asked
-      // again) and sample PLAY on the page beneath it. Waiting for it (not sampling whatever opened within 200 ms) keeps
-      // the check steady however fast the page starts, and fails if a new player is no longer offered the match.
-      if (hash === "#play") {
-        const offer = await page.waitForSelector("dialog.tour-offer[open]", { timeout: 5000 }).catch(() => null);
-        if (!offer) failures.push(`${width} ${theme} #play: a new player is not offered the first match`);
-        else {
-          await page.locator("dialog.tour-offer").getByRole("button", { name: "Play normally" }).click();
-          await page.waitForSelector("dialog.tour-offer", { state: "detached" });
+    // The phone folder strip (PageTabs `sticky`): at 360 and 390, whichever tab is open sits whole inside the strip,
+    // clear of the ‹ › steps and of the fading trailing edge, so its label is never read cut short (decision 201).
+    let stripTurns = 0;
+    for (const [width, height] of [[360, 780], [390, 844]]) for (const theme of THEMES) {
+      const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+      const page = await context.newPage();
+      for (const hash of STRIP_PAGES) {
+        await page.goto(server.base + hash);
+        await page.waitForSelector(".shell-top");
+        const tabs = page.locator(".page-tabs-shell.is-sticky > .page-tabs-bar [role=tab]");
+        // The strip draws once the page has loaded, which can take a while on a busy CPU; a page without one
+        // still counts no turns (and "no sticky folder strip" below fails if none of them has one).
+        await until(page, async () => (await tabs.count()) > 0, ROUTE_DRAWN_MS);
+        await page.waitForTimeout(300);
+        const count = await tabs.count();
+        for (let index = 0; index < count; index += 1) {
+          await tabs.nth(index).click();
+          await page.waitForTimeout(150);
+          stripTurns += 1;
+          const fit = await page.evaluate(() => {
+            const row = document.querySelector(".page-tabs-shell.is-sticky > .page-tabs-bar > .page-tabs");
+            const open = row?.querySelector("[aria-selected=true]");
+            if (!row || !open) return null;
+            const masked = getComputedStyle(row).maskImage?.startsWith("linear-gradient") || getComputedStyle(row).getPropertyValue("-webkit-mask-image").startsWith("linear-gradient");
+            const rowBox = row.getBoundingClientRect();
+            const tab = open.getBoundingClientRect();
+            return { label: open.querySelector("b")?.textContent ?? "", left: Math.round(tab.left - rowBox.left), right: Math.round(rowBox.right - (masked ? 22 : 0) - tab.right) };
+          });
+          if (!fit || fit.left < -1 || fit.right < -1) failures.push(`${width} ${theme} ${hash}: the open tab "${fit?.label}" is cut by the strip (${JSON.stringify(fit)})`);
         }
       }
-      await page.waitForTimeout(200);
-      const hits = await covered();
-      if (hits.length) failures.push(`${width} ${theme} ${hash}: PLAY covered at ${hits.join("; ")}`);
+      await context.close();
     }
-    await page.locator(".shell-tab--desk").click();
-    await page.waitForSelector(".desk");
-    await page.evaluate(() => Promise.all(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished.catch(() => null))));
-    const hits = await covered();
-    if (hits.length) failures.push(`${width} ${theme} Desk open: PLAY covered at ${hits.join("; ")}`);
-    await context.close();
+    if (!stripTurns) failures.push("no sticky folder strip was found to check");
+    // Raised PLAY stays on top: sample its top edge and corners with every tab current, then with the Desk open.
+    const PLAY_ROUTES = ["#home", "#campaigns", "#play", "#cards", "#fundamentals", "#rules"];
+    for (const width of [360, 390, 430]) for (const theme of THEMES) {
+      const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: theme, serviceWorkers: "block" });
+      const page = await context.newPage();
+      const covered = () => page.evaluate(() => {
+        const play = document.querySelector(".shell-tab--play");
+        const box = play.getBoundingClientRect();
+        const points = [[box.left + box.width / 2, box.top + 2], [box.left + 4, box.top + 4], [box.right - 8, box.top + 8], [box.right - 4, box.top + box.height / 2]];
+        // A modal sheet (the first-match offer on #play) covers the whole page by design, the bar included; only the
+        // shell's own layers count. With route preloading it can open within the check's wait.
+        const coveredAt = ([x, y]) => { const hit = document.elementFromPoint(x, y); return !play.contains(hit) && !hit?.closest("dialog")?.matches(":modal"); };
+        return points.filter(coveredAt).map(([x, y]) => `${Math.round(x)},${Math.round(y)} ${document.elementFromPoint(x, y)?.className ?? "nothing"}`);
+      });
+      for (const hash of PLAY_ROUTES) {
+        await page.goto(server.base + hash);
+        await page.waitForSelector(".shell-tab--play");
+        // A new player's first visit to Play asks "First match?" in a modal sheet (app/learn/tour/guided-tours.tsx): it covers
+        // the whole page, PLAY included, as a modal should. It must be there; answer "Play normally" (filed, never asked
+        // again) and sample PLAY on the page beneath it. Waiting for it (not sampling whatever opened within 200 ms) keeps
+        // the check steady however fast the page starts, and fails if a new player is no longer offered the match.
+        if (hash === "#play") {
+          const offer = await page.waitForSelector("dialog.tour-offer[open]", { timeout: 5000 }).catch(() => null);
+          if (!offer) failures.push(`${width} ${theme} #play: a new player is not offered the first match`);
+          else {
+            await page.locator("dialog.tour-offer").getByRole("button", { name: "Play normally" }).click();
+            await page.waitForSelector("dialog.tour-offer", { state: "detached" });
+          }
+        }
+        await page.waitForTimeout(200);
+        const hits = await covered();
+        if (hits.length) failures.push(`${width} ${theme} ${hash}: PLAY covered at ${hits.join("; ")}`);
+      }
+      await page.locator(".shell-tab--desk").click();
+      await page.waitForSelector(".desk");
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished.catch(() => null))));
+      const hits = await covered();
+      if (hits.length) failures.push(`${width} ${theme} Desk open: PLAY covered at ${hits.join("; ")}`);
+      await context.close();
+    }
+    console.log(`phase shell pages: ${Math.round((Date.now() - shellStarted) / 1000)} s`);
   }
   // A pinned dock never hides a focused control (A11Y-K1): scripts/check/pinned-docks.mjs.
-  dockControls = await checkPinnedDocks(browser, server.base, failures);
+  if (runs("pages")) dockControls = await timed("pinned docks", () => checkPinnedDocks(browser, server.base, failures));
   // The standing card never hides the hand (mat-clunky PR 1): scripts/check/mat-stand.mjs.
-  stands = await checkStandingCard(browser, server.base, failures);
+  if (runs("mat")) stands = await timed("standing card", () => checkStandingCard(browser, server.base, failures));
   // With nothing standing, every card of the hand is on screen and in reach: scripts/check/idle-hand.mjs.
-  idleHands = await checkIdleHand(browser, server.base, failures);
+  if (runs("mat")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
   // A fixed phone screen keeps its action row on screen and the page still (scripts/check/phone-screens.mjs).
-  phoneScreens = await checkPhoneScreens(browser, server.base, failures);
+  if (runs("pages")) phoneScreens = await timed("phone screens", () => checkPhoneScreens(browser, server.base, failures));
   // A sheet opened over a bout playing in the live pop-up never shuts it out: scripts/check/live-bout-over-modal.mjs.
-  liveBoutViews = await checkLiveBoutOverModal(browser, server.base, failures);
+  if (runs("pages")) liveBoutViews = await timed("live pop-up", () => checkLiveBoutOverModal(browser, server.base, failures));
   // Term chips are 44px targets that cover nothing, and their notes keep focus: scripts/check/term-info-targets.mjs.
-  termChips = await checkTermInfoTargets(browser, server.base, failures);
+  if (runs("pages")) termChips = await timed("term chips", () => checkTermInfoTargets(browser, server.base, failures));
   // Moving between pages announces the new page once and strands no focus (A11Y-D25): scripts/check/route-moves.mjs.
-  routeMoves = await checkRouteMoves(browser, server.base, failures);
+  if (runs("pages")) routeMoves = await timed("page moves", () => checkRouteMoves(browser, server.base, failures));
   // A watched reel's payoff beat moves nothing on screen when it plays: scripts/check/reel-payoff-still.mjs.
-  payoffReels = await checkReelPayoffStill(browser, server.base, failures);
-  reelWatches = await checkReelWatch(browser, server.base, failures);
-  heroDismissals = await checkHeroDismiss(browser, server.base, failures);
+  if (runs("pages")) payoffReels = await timed("reel payoff", () => checkReelPayoffStill(browser, server.base, failures));
+  if (runs("pages")) reelWatches = await timed("reel watch", () => checkReelWatch(browser, server.base, failures));
+  if (runs("pages")) heroDismissals = await timed("first-visit cards", () => checkHeroDismiss(browser, server.base, failures));
+  if (runs("pages")) srStops = await timed("screen-reader path", () => checkSrPath(browser, server.base, failures));
 } finally {
   await browser.close();
   server.stop();
 }
+// The counts first, pass or fail, so a red run still says how much it checked.
+console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept, ${srStops} Story Auto stops heard in order${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept, all clear`);

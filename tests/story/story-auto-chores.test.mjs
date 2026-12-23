@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { demoEnv, testEnv, testRaw } from "../helpers/story-fixtures.mjs";
 import { createChapterRun, legalActions, step } from "../../engine/story/chapter-run.mjs";
-import { autoAction, autoChoreStep, autoPlayStep, recommendedOption, simBout } from "../../engine/story/sim.mjs";
+import { autoAction, autoChoreStep, autoPlayStep, recommendedOption, routineEvent, simBout } from "../../engine/story/sim.mjs";
 
 const ENV = demoEnv();
 const isLegal = (env, state, action) => legalActions(env, state).some((legal) => JSON.stringify(legal) === JSON.stringify(action));
@@ -90,7 +90,7 @@ test("on Auto the player is asked only for the story: a whole chapter's stops ar
 test("the board plays Auto's chores only with Auto-continue on, says what it took, and marks Auto's answer in an event", () => {
   const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
   const play = read("app/story/story-play.tsx");
-  assert.match(play, /const played = decision\.kind === "roll" \|\| decision\.kind === "keep" \? autoPlayStep\(env, state, \{ steer: prefs\.autoSteer \}\) : null;\s*if \(played \|\| !prefs\.autoFight\) return played;\s*return autoChoreStep\(env, state\)/, "Auto-roll and Auto-path as before; the chores only on Auto-continue");
+  assert.match(play, /const played = decision\.kind === "roll" \|\| decision\.kind === "keep" \? autoPlayStep\(env, state, \{ steer: prefs\.autoSteer \}\) : null;\s*if \(played \|\| !prefs\.autoFight\) return played;\s*return autoChoreStep\(env, state, \{ events: prefs\.autoEvents \}\)/, "Auto-roll and Auto-path as before; the chores only on Auto-continue");
   assert.match(play, /const autoNext = prefs\.autoRoll && sheetsOpen && !peek && !autoHeld && !mapExpanded \? autoStepFor\(env, run\.state, decision, prefs\) : null;/, "the same gates as Auto-roll: an open sheet, no peek, no hold");
   assert.match(play, /if \(chore\.kind === "pair"\) return `Auto took: \$\{chore\.pair\.map\(names\.tray\)\.join\(" \+ "\)\}`;/);
   assert.match(play, /if \(chore\.kind === "branch"\) return `Auto took the way to \$\{names\.space\(chore\.to\)\}`;/);
@@ -128,4 +128,68 @@ test("after a boss knockdown the loss scene plays for the player; then Auto take
   assert.equal(choosing.queue[0].source, "bossLoss");
   const auto = autoChoreStep(ENV, choosing);
   assert.deepEqual(auto?.action, autoAction(ENV, choosing), "a gameplay choice: Auto takes it by the published policy");
+});
+
+// "Auto answers events too" (lead, Dec 22): opt-in, off by default. Only a routine event, judged by an ALLOW-LIST of
+// effect kinds known to be harmless, each with its own condition (lead's review of #528): a gain of XP, Receipts, HP, max
+// HP, Focus or a token; a modifier that helps; a next-bout edge for you or against the opponent; a Desk Item that is
+// not a liability; a reveal, a cleared curse, goal progress. Any other kind (a random move, a planted hazard, a shut
+// shop, a flag, a fight now, a kind added later) and any gamble keeps the event with the player. Never by an event's id.
+const routineOf = (options) => routineEvent(ENV, { kind: "choice", source: "event", options });
+const one = (effect) => routineOf([{ label: "x", effects: [effect] }]);
+
+test("a routine event offers only known-harmless effects; anything else, a new kind included, stays with the player", () => {
+  assert.equal(routineOf([{ label: "+10 XP", effects: [{ kind: "xp", amount: 10 }] }, { label: "Walk away", walkAway: true }]), true);
+  for (const kind of ["xp", "receipts", "hp", "maxHp", "focus"]) { assert.equal(one({ kind, amount: 2 }), true, kind); assert.equal(one({ kind, amount: -2 }), false, `${kind} cost`); }
+  assert.equal(one({ kind: "token.add", token: "nudge", amount: 1 }), true);
+  assert.equal(one({ kind: "token.add", token: "nudge", amount: -1 }), false, "a token taken away");
+  assert.equal(one({ kind: "modifier", stat: "xpBonus", amount: 1 }), true);
+  assert.equal(one({ kind: "modifier", stat: "xpBonus", amount: -1 }), false);
+  assert.equal(one({ kind: "modifier", stat: "opponentHp", amount: -2 }), true, "opponent HP down helps");
+  assert.equal(one({ kind: "modifier", stat: "opponentHp", amount: 2 }), false);
+  assert.equal(one({ kind: "bout.next", seat: "you", hp: 3 }), true);
+  assert.equal(one({ kind: "bout.next", seat: "you", focus: -1 }), false);
+  assert.equal(one({ kind: "bout.next", seat: "opponent", hp: -3 }), true);
+  assert.equal(one({ kind: "bout.next", seat: "opponent", hp: 3 }), false);
+  assert.equal(one({ kind: "deskItem.add" }), true, "a random Desk Item, never a liability");
+  assert.equal(one({ kind: "deskItem.add", liability: true }), false);
+  const liability = [...ENV.pkg.deskItems.values()].find((item) => item.liability);
+  if (liability) assert.equal(one({ kind: "deskItem.add", id: liability.id }), false, "a named liability");
+  for (const kind of ["board.reveal", "curse.clear", "objective.progress"]) assert.equal(one({ kind }), true, kind);
+  for (const kind of ["move", "board.plant", "board.state", "board.swap", "board.door", "card.remove", "card.add", "curse.add", "flag.set", "flag.clear", "iou", "bout.now", "event.next", "a-kind-added-later"]) assert.equal(one({ kind }), false, kind);
+  assert.equal(routineOf([{ label: "Spin", gamble: [{ share: 1, effects: [{ kind: "xp", amount: 5 }] }] }]), false, "a gamble");
+  assert.equal(routineOf([{ label: "Ask", effects: [], then: { options: [{ label: "Promise", effects: [{ kind: "flag.set", flag: "arc.promised" }] }] } }]), false, "a follow-up that marks the story");
+  assert.equal(routineOf([{ label: "Ask", effects: [], then: { options: [{ label: "Nod", effects: [{ kind: "xp", amount: 2 }] }] } }]), true);
+  assert.equal(routineEvent(ENV, { kind: "choice", source: "levelUp", options: [] }), false, "events only");
+});
+
+test("events whose gain hides a hazard, a shut shop or a random ride stay with the player (lead's review of #528)", () => {
+  for (const id of ["g16-overtime-slip", "g03-snack-fu-change", "g15-elevator"]) {
+    const event = ENV.pkg.events.get(id);
+    assert.ok(event, id);
+    assert.equal(routineEvent(ENV, { kind: "choice", source: "event", options: event.options }), false, id);
+  }
+});
+
+test("of the package's events, the routine ones are the plain gains (a count to watch, not a target)", () => {
+  const events = [...ENV.pkg.events.values()];
+  const routine = events.filter((event) => routineEvent(ENV, { kind: "choice", source: "event", options: event.options }));
+  assert.ok(routine.length > 0 && routine.length < events.length, `${routine.length} of ${events.length}`);
+});
+
+test("with events on, Auto takes a routine event by the policy and leaves every other event; off, it takes none", () => {
+  let routine = 0; let kept = 0;
+  for (const chapter of CHAPTERS) for (const seed of [1, 2, 3]) {
+    playOnAuto(ENV, { ...chapter, seed }, (state, pending) => {
+      if (pending?.kind !== "choice" || pending.source !== "event") return;
+      assert.equal(autoChoreStep(ENV, state), null, "off by default");
+      const auto = autoChoreStep(ENV, state, { events: true });
+      if (routineEvent(ENV, pending)) {
+        routine += 1;
+        assert.deepEqual(auto?.action, autoAction(ENV, state));
+        assert.deepEqual(auto.chore, { kind: "choice", source: "event", option: auto.action.option });
+      } else { kept += 1; assert.equal(auto, null, "a costly or story-marking event stays with the player"); }
+    });
+  }
+  assert.ok(routine > 0 && kept > 0, `both kinds walked (${routine} routine, ${kept} kept)`);
 });
