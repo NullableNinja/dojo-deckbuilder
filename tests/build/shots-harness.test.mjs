@@ -10,6 +10,12 @@ test("the harness shoots the definition of done's six sizes", () => {
   assert.ok(SIZES.find((size) => size.name === "phone-landscape").width > SIZES.find((size) => size.name === "phone-landscape").height, "the landscape phone is wider than tall");
 });
 
+test("two more sideways phones can be named, and stay out of the default six", () => {
+  const opts = parseArgs(["--routes", "home", "--sizes", "phone-landscape-wide,phone-landscape-short"]);
+  assert.deepEqual(opts.sizes.map(({ width, height, phone }) => `${width}x${height}${phone ? " phone" : ""}`), ["915x412 phone", "667x375 phone"]);
+  assert.equal(parseArgs(["--routes", "home"]).sizes.length, 6);
+});
+
 test("by default every size, both themes, a veteran save, at scale 2", () => {
   const opts = parseArgs(["--routes", "home,#cards"]);
   assert.deepEqual(opts.routes, ["home", "#cards"]);

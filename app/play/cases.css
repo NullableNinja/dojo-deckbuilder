@@ -58,8 +58,10 @@
 .case-file-tabs .page-tabpanel { padding: 0; background: none; border: 0; border-radius: 0; scroll-margin-top: 84px; }
 .case-file-tabs .case-briefing { border-top-left-radius: 0; }
 
-@media (max-width: 860px) {
-  .cases-panel { gap: 12px; }
+/* Compact: the panel's is-compact mark, set by the same query that switches its layout (cases-page.tsx), so a phone on
+   its side gets these styles with the layout. :where keeps their weight what the old width query gave them. */
+:where(.cases-panel.is-compact) {
+  & { gap: 12px; }
   .case-briefing { gap: 10px; min-width: 0; padding: 12px; border-left-width: 2px; }
   .case-briefing .case-title { padding-right: 0; font-size: clamp(27px, 7.5vw, 38px); text-wrap: balance; }
   .case-briefing .eyebrow { margin: 0; }
@@ -130,7 +132,7 @@
     text-align: center;
     transform: none;
   }
-  .cases-panel :is(button, summary, select):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  & :is(button, summary, select):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 }
 
 @layer components {
@@ -170,7 +172,7 @@
    the Boss art leads its body at a height taken from the body's own room (cqh, so a short phone still fits the stage
    picker), and Start is the action row, in the layout, never pinned over the art. The panel's title and picker label
    are read, not drawn (the shell bar says Boss Blitz); the closed tally stays, on one line. Unlayered, like this
-   sheet's other phone rules, which it must outrank (the 860px block pins .bout-fight). Keyed on is-screen (from
+   sheet's other phone rules, which it must outrank (the compact block pins .bout-fight). Keyed on is-screen (from
    usePfScreen), upright or on its side. */
 .cases-panel:has(.case-briefing.is-screen) :is(.cases-panel__head > div, .case-picker-label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .cases-panel:has(.case-briefing.is-screen) .cases-panel__head { justify-content: flex-end; }

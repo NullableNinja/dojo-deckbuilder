@@ -175,7 +175,7 @@ export default function CasesPanel() {
   const at = Math.max(0, CASE_FILES.findIndex((file) => file.id === chosen));
   const file = CASE_FILES[at];
   const prerequisites = at === CASE_FILES.length - 1 ? CASE_FILES.slice(0, -1) : CASE_FILES.slice(Math.max(0, at - 1), at);
-  return <section className="cases-panel" aria-labelledby="cases-title">
+  return <section className={`cases-panel${compact ? " is-compact" : ""}`} aria-labelledby="cases-title">
     <header className="cases-panel__head">
       <div><span className="eyebrow">Boss Blitz series · three Bosses per case</span><h2 id="cases-title">Department Case Files</h2>{!compact && <p>Four cases, every Boss on file. Pick a task force of three and take each ladder from Rival to Final Boss. Close the first three and the original case reopens.</p>}</div>
       <p className="cases-panel__tally"><b>{closed}</b><span>of {CASE_FILES.length} closed</span></p>

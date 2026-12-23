@@ -65,6 +65,9 @@ test("Case Files and the Pack Counter are screens on a phone: hero in the body, 
   assert.match(cases, /const compact = useMediaQuery\("\(max-width: 860px\), \(max-width: 1099px\) and \(max-height: 500px\) and \(orientation: landscape\)"\);/, "a phone on its side is compact at any width, so its briefing is a screen");
   assert.match(cases, /className=\{`bout-fight\$\{screen \? "" : " pf-pinned-cta"\}`\}/, "never pinned on a screen");
   const casesCss = read("app/play/cases.css");
+  assert.match(cases, /className=\{`cases-panel\$\{compact \? " is-compact" : ""\}`\}/, "the panel carries the compact mark its layout switches on");
+  assert.match(casesCss, /^:where\(\.cases-panel\.is-compact\) \{$/m, "the compact styles key on that mark, so a phone on its side gets them with the layout");
+  assert.doesNotMatch(casesCss, /@media \(max-width: 860px\)/, "no second, width-only switch for the compact styles");
   assert.match(casesCss, /\.case-briefing\.is-screen \.case-preview-art \{ height: clamp\(96px, 52cqh, 268px\); \}/);
   assert.match(casesCss, /\.cases-panel:has\(\.case-briefing\.is-screen\) \.cases-panel__tally \{ display: flex;/, "the closed tally stays, on one line");
   assert.doesNotMatch(casesCss, /\.cases-panel:has\(\.case-briefing\.is-screen\) :is\(\.cases-panel__head, /, "the head itself is not hidden");

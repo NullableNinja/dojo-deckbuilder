@@ -10,9 +10,9 @@
   }
   .series-screen[data-screen] .series-screen-title p { margin: 0; color: var(--pf-ink-soft); font-size: 13px; white-space: nowrap; }
   .series-screen[data-screen] .series-screen-title p b { color: var(--pf-ink); }
-  /* The four filters share one row, so the cards get the second. */
+  /* The four filters share one row, so the cards get the second; each keeps a 44px touch target. */
   .series-screen[data-screen] .ownership-filters { flex-wrap: nowrap; gap: 6px; }
-  .series-screen[data-screen] .ownership-filters button { flex: 1 1 auto; min-width: 0; padding-inline: 8px; font-size: 12px; letter-spacing: .02em; }
+  .series-screen[data-screen] .ownership-filters button { flex: 1 1 auto; min-width: 44px; padding-inline: 8px; font-size: 12px; letter-spacing: .02em; }
   /* The page is the body's whole width; its frame and top gap would only cost room the cards need. */
   .series-screen[data-screen] .series-binder.is-headless { margin-top: 0; padding: 0 2px 12px; border: 0; background: none; }
   .series-screen[data-screen] .series-binder.is-headless .series-binder-grid { padding-top: 18px; }
