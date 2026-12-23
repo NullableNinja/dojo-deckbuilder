@@ -18,7 +18,7 @@ const ZONE_LETTER: Record<string, string> = { High: "H", Mid: "M", Low: "L" };
  * A decision the engine is waiting on: a centred sheet over the mat. Zones are three big buttons with their damage
  * preview; cards show as small cards; an option with an amount is a glyph tile ("+1 Focus", then what it does: "Focus
  * 3 → 4"; app/mat/choice-glyph.ts); "skip / keep / cancel" options sit in a quieter row. Number keys pick an option and
- * Tab stays inside. It cannot be dismissed and has no Back: the engine allows no cancel, the game needs an answer.
+ * Tab stays inside; once it closes, the mat hands focus back (app/mat/mat-focus-keeper.ts). It cannot be dismissed and has no Back: the engine allows no cancel, the game needs an answer.
  * Each option carries a spotlight hook (data-tour="choice-option", its id as data-tour-value) so a guided tour can light
  * the one it asks for; outside a tour the hooks do nothing. The sheet covers the mat's AUTO button, so when Auto may take
  * the seat it offers "Let Auto play" (`onAuto`): Auto takes the seat and answers this decision with its own judgement.

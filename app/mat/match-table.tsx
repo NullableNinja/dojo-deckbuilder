@@ -89,7 +89,7 @@ import { MatSlotStrip } from "./mat-slot-strip";
 import { PhoneDesk } from "./phone-desk";
 import { matHeading, seatsInView, stageDress, turnWords } from "./mat-table-view.ts";
 import { ActionPill, BeatCue, DeskHud, EquipChoiceSheet, MatSkipLink, MatStage, MatUtilities, phoneDeskPropsFor } from "./mat-table-parts";
-import { beatReader, useBotPacing, useClashInView, useComboOfferAtOnce, useEscapeLowersHand, useHeadingFocusAfterRestart, usePreloadInspector, usePromotionCeremony } from "./mat-table-hooks.ts";
+import { beatReader, useBotPacing, useClashInView, useComboOfferAtOnce, useEscapeLowersHand, useHeadingFocusAfterRestart, useMatFocusKeeper, usePreloadInspector, usePromotionCeremony } from "./mat-table-hooks.ts";
 
 const CardInspector = lazyWithRetry(() => import("../cards/card-inspector").then((module) => ({ default: module.CardInspector })));
 
@@ -284,7 +284,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     return () => bout.matShown(false);
   }, []);
   useEffect(() => { if (auto.finished) setAwayCard(true); }, [auto.finished]);
-  const headingRef = useHeadingFocusAfterRestart(restarted, facingOff || packOpen || Boolean(sceneReveal), facingOff);
+  const headingRef = useMatFocusKeeper(useHeadingFocusAfterRestart(restarted, facingOff || packOpen || Boolean(sceneReveal), facingOff));
   // A reveal or a decision sheet covers the AUTO button, so each offers "Let Auto play" itself. Auto takes the seat in
   // the style it played last; a decision waiting on the player is then Auto's to answer, with its own judgement, so the
   // bout goes on exactly as if Auto had held the seat from the start.
