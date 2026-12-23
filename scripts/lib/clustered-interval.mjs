@@ -29,8 +29,27 @@ export function clusteredInterval(items, { keyOf, valueOf = (item) => item, t = 
   return { mean: middle, halfWidth, clusters };
 }
 
-/** Two clusterings of one measure at once (a Story bout's run and its odds seed): their half-widths in quadrature. */
-export const combinedHalfWidth = (...halfWidths) => Math.sqrt(halfWidths.reduce((sum, width) => sum + width ** 2, 0));
+/**
+ * The 95% half-width of the mean of `items` clustered two ways at once (a Story bout's run and its odds seed), by
+ * Cameron, Gelbach and Miller's rule: the two one-way variances added, less the variance clustered by their
+ * intersection, which both of them count. Adding the two alone counts that shared part twice and makes the interval too
+ * wide, so too lenient for a rule that fails only when the whole interval is past its bound. When the difference falls
+ * below the larger one-way variance (it can go negative in small samples), that one-way interval is kept, at its own
+ * Student's t. Otherwise t is Student's at the smaller cluster count − 1.
+ */
+export function twoWayHalfWidth(items, { keysOf: [firstKeyOf, secondKeyOf], valueOf = (item) => item }) {
+  const varianceBy = (keyOf) => {
+    const { halfWidth, clusters } = clusteredInterval(items, { keyOf, valueOf, t: 1 });
+    return { variance: halfWidth ** 2, clusters };
+  };
+  const first = varianceBy(firstKeyOf);
+  const second = varianceBy(secondKeyOf);
+  const both = varianceBy((item) => `${firstKeyOf(item)}|${secondKeyOf(item)}`);
+  const combined = first.variance + second.variance - both.variance;
+  const larger = first.variance >= second.variance ? first : second;
+  if (combined < larger.variance) return t95(larger.clusters - 1) * Math.sqrt(larger.variance);
+  return t95(Math.min(first.clusters, second.clusters) - 1) * Math.sqrt(combined);
+}
 
 /** Where an interval of `rate` ± `halfWidth` sits against a floor: wholly under it, under it but reaching it, or not under. */
 export function againstFloor(rate, halfWidth, floor) {

@@ -247,7 +247,7 @@ const GAME_PLAN_HABITS = /* @__PURE__ */ Object.freeze({
   /** The smallest threat worth a Reaction or an Equipment activation. */
   reactionFrom: (value) => isIntegerIn(value, 0, 6),
   practice: (value) => ["eager", "spare", "never"].includes(value),
-  spendFocus: (value) => ["all", "planned", "save-for-combo"].includes(value),
+  spendFocus: (value) => ["all", "planned"].includes(value),
   learnCombo: (value) => ["always", "leftover", "never"].includes(value),
   /** The deals a blind look-ahead averages each option over (difficulty-lookahead.mjs BLIND_REDEALS by default). */
   redeals: (value) => isIntegerIn(value, 1, 8),

@@ -87,7 +87,7 @@ const POLICIES = [
   () => coachedPolicy("certified", { market: "weighted", marketWeights: { attack: 3, guard: -1 }, spendFocus: "planned" }),
   () => coachedPolicy("student", { defenseStyle: "efficient", skipDefenseChance: 0.2, practice: "eager" }),
   () => coachedPolicy("master", { evaluation: { ownHp: 2, foeHp: 0.5 }, learnCombo: "never", useCombos: "always" }, { peeksAtHand: false }),
-  () => coachedPolicy("certified", { defendFrom: 3, reactionFrom: 2, spendFocus: "save-for-combo", learnCombo: "leftover" }),
+  () => coachedPolicy("certified", { defendFrom: 3, reactionFrom: 2, learnCombo: "leftover" }),
 ];
 
 /** Each seat's policy, with the game's state and invariants folded into one running digest before every decision. */
