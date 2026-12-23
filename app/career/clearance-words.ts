@@ -2,7 +2,7 @@
 // be prioritized for level increases"; content/packs.json earnRules.clearance). Every Merit paid is the player's to
 // keep, but only playing yourself counts in full toward the level; the payroll slip, the level meter and the "While you
 // were out" sheet say how much counted and why the rest is Spare Merit (its name is in content/player-names.json). Tiny and framework-free, so tests can read it.
-import packsJson from "../../content/packs.json" with { type: "json" };
+import packsJson from "../data/packs-rules.json" with { type: "json" };
 import playerNames from "../../content/player-names.json" with { type: "json" };
 import type { CareerProgress, CareerState, Payroll, PayrollLine } from "./career.ts";
 import { sourceLabel } from "./timesheet-words.ts";

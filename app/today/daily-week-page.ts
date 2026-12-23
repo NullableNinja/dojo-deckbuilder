@@ -2,7 +2,7 @@
 // pockets, Monday to Sunday, each filled when the career was paid that day's Daily card (the `daily-bout:<day>`
 // receipt), and what a certified page pays. Certifying itself is app/today/daily-week-certify.ts. The earn rule's
 // `enabled` is the page's switch: off, the desk mounts nothing. Loaded with the desk only. Framework-free.
-import packs from "../../content/packs.json" with { type: "json" };
+import packs from "../data/packs-rules.json" with { type: "json" };
 import { ideaPay, ideaRule } from "../../engine/economy/earn-rules.mjs";
 import { DAY_MS } from "./daily-bout.ts";
 import { dailyChallenge, dailyReceiptId, rotationSpan } from "./daily-challenge.ts";

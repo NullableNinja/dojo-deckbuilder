@@ -13,6 +13,7 @@ import { kataTally } from "../learn/kata-progress.ts";
 import { jobTally } from "../today/job-progress.ts";
 import { examsPassed } from "../learn/fundamentals-progress.ts";
 import { ModeLink } from "../play/mode-link";
+import { cosmeticBlurb } from "./cosmetic-blurbs";
 
 /** A small picture of a cosmetic: the card back itself, a mat in its frame, the board token, or the title plate. */
 export function CosmeticSwatch({ slot, item }: { slot: Slot; item: Cosmetic }) {
@@ -92,7 +93,7 @@ export function WardrobeRow({ slot, level, withPreview = false }: { slot: Slot; 
 function CosmeticContext({ slot, item }: { slot: Slot; item: Cosmetic }) {
   return <figure className={`wardrobe-context wardrobe-context--${slot}`}>
     <div className="wardrobe-context-stage"><CosmeticSwatch slot={slot} item={item} /></div>
-    <figcaption>{item.blurb ?? COSMETIC_USE[slot]}</figcaption>
+    <figcaption>{cosmeticBlurb(item.id) ?? COSMETIC_USE[slot]}</figcaption>
   </figure>;
 }
 
