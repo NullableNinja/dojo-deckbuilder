@@ -9,7 +9,10 @@
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { present, until } from "./check-waits.mjs";
 
-export const DOCK_PAGES = ["#duel", "#fundamentals", "#today/daily", "#play", "#collection"];
+// Pages that still pin a dock on a phone: Duel, Fundamentals, Daily, Play and Collection are phone screens now, their
+// action in the screen's own row (checked by phone-screens.mjs). Improve a card's Original | Improved compare pins its
+// actions at every size; the Boss preview pins Fight upright, and Case Files pins it on a phone held sideways.
+export const DOCK_PAGES = ["#forge/improve/DDB-ATK-CORE-001", "#play/boss-blitz/preview", "#play/boss-blitz/cases"];
 export const DOCK_SIZES = [[360, 800], [390, 844], [412, 915], [844, 390]];
 /** How long a page may take to draw its pinned dock. */
 const DOCK_DRAWN_MS = 10_000;
