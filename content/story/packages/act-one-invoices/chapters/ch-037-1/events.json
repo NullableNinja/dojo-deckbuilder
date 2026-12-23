@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-037-1-c01-register",
+    "title": "Four Members",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "MEMBERS JOINED MONDAY: 4. UNIFORMS ISSUED: 1. TAILS COUNTED: 3. DISCREPANCY: NOT OUR PROBLEM."
+      }
+    ],
+    "options": [
+      {
+        "label": "Circle the discrepancy",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Keep the printout for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c02-three-pencils",
+    "title": "Three Pencils",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I tallied the squirrels at the desk. It would have helped to keep three different pencils."
+      }
+    ],
+    "options": [
+      {
+        "label": "Borrow two more pencils",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Use one pencil, three colours of ink",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c03-gavel",
+    "title": "The Gavel",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Chairnut: I would make an excellent president of the arms. Is there a gavel? Minutes: There is a spoon.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Lend Chairnut the spoon",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Note the motion",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c04-rental-agent",
+    "title": "The Rental Agent",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A rental agent will collect the lower body on Friday, for a client who needs legs for a relay."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet the agent on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Book Bottom as unavailable",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c05-forwarding",
+    "title": "Forwarding Address",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Where do they live?” “They had a tree.” “And now?” “The gi. It's their forwarding address.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Write the gi down as an address",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Ask where the tree went",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c06-seconded",
+    "title": "Seconded",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On the register, three tiny paw prints and a note: MOTION TO STAY HOME. SECONDED. DO NOT COUNT THAT AS A TITLE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the note where it is",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add a fourth paw print in pencil, then rub it out",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c07-minutes",
+    "title": "Minutes of the Minutes",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes, by Minutes. Present: three. Absent: none. The gi attended and did not speak."
+      }
+    ],
+    "options": [
+      {
+        "label": "File them with the Board's minutes",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Read them aloud to the gi",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c08-auditor-squirrels",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! Four lines means four members. That's the whole point of lines. Isn't it?”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor it doesn't",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-three"
+          }
+        ]
+      },
+      {
+        "label": "Hand over the rental contract",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c09-body-chart",
+    "title": "The Body Chart",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "NOTICE: TEAM MEMBERS ARE BILLED BY SECTION. UPPER, MIDDLE, LOWER. Someone has drawn three faces on it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Draw a fourth face, then cross it out",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk the long way round the notice",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c10-veto",
+    "title": "Bottom's Veto",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Bottom: If we stack, I'm the one at the bottom. So I'd like a veto. Chairnut: Granted. Minutes: Noted.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Write the veto into the team entry",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.bottom-veto"
+          }
+        ]
+      },
+      {
+        "label": "Test it in a practice round",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c11-practice-stack",
+    "title": "A Practice Stack",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Can we spar the squirrels?” “Ask them.” “All of them?” “That's how many there are.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the pupil while they decide",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Pin the answer to the register",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c12-quiet-night",
+    "title": "Quiet Night",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Half past eleven. Three squirrels, one gi, no missing keys. Quiet night."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave them to sleep in the gi",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note when the gi stopped snoring",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-037-1-c13-the-tree",
+    "title": "The Tree",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Minutes: Our tree came down for a loading bay. Chairnut: We motioned against it. Minutes: Nobody seconded.”"
+      },
+      {
+        "delivery": "narrator_caption",
+        "text": "Bottom stays quiet. Bottom remembers the tree best."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let Bottom keep that one",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.squirrels-tree"
+          }
+        ]
+      },
+      {
+        "label": "Ask what kind of tree",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-037-1-c14-fifth-line",
+    "title": "A Fifth Line",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "The register has printed a fifth line, just in case. Minutes has written NO in it, very small."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the NO where it is",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Write it a bit bigger",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-037-1-c15-volume-discount",
+    "title": "Volume Discount",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "MEMBERSHIP, 4 MEMBERS. VOLUME DISCOUNT: NONE. NOTE: DISCOUNT AVAILABLE FROM 5 MEMBERS."
+      }
+    ],
+    "options": [
+      {
+        "label": "File it in the bin, politely",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Send it back upstairs",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-037-1-c16-one-locker",
+    "title": "One Locker",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The squirrels have one locker and one gi, and a form asking for three of each. They ask to keep it as it is."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let them keep it",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep the locker list for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-037-1-c17-relay-team",
+    "title": "The Relay Team",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The relay team that booked Bottom's legs is waiting by the lockers, holding a baton and a waiver."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet them on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Cancel the booking",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-037-1-c18-front-office",
+    "title": "One Stamp",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-037-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The rental contract carries the ordinary rubber stamp, FRONT OFFICE. Three tails, one stamp."
+      }
+    ],
+    "options": [
+      {
+        "label": "Lay it beside last season's bills",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.squirrels-plain-stamp"
+          }
+        ]
+      },
+      {
+        "label": "File it with the register",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

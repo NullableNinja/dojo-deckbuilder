@@ -1,0 +1,120 @@
+// The bout reel's finish row is always in view (the UX desk, Dec 22): when a reel ends, its row (Carry on, See the
+// report) sits fully inside the viewport at every house size and 1180x820, in light and dark, and the button focus lands
+// on can be seen. And no row of the reel draws over another, at its top or scrolled to its end (the K.O. line over the
+// payoff on a phone held sideways, Dec 23). Run by scripts/check/shell-check.mjs on a Story chapter on Auto with Ringside
+// watched (the owner's path), skipped to its end; or alone against a running preview:
+// `node scripts/check/reel-finish-check.mjs --base URL`.
+import { openStoryAuto } from "./story-auto-fixture.mjs";
+
+export const REEL_FINISH_SIZES = [
+  { name: "360x800", width: 360, height: 800, touch: true },
+  { name: "390x844", width: 390, height: 844, touch: true },
+  { name: "412x915", width: 412, height: 915, touch: true },
+  { name: "844x390", width: 844, height: 390, touch: true },
+  { name: "820x1180", width: 820, height: 1180, touch: true },
+  { name: "1180x820", width: 1180, height: 820, touch: true },
+  { name: "1440x900", width: 1440, height: 900, touch: false },
+];
+
+/** In the page: wait for the reel's finish button, then measure its row and the focused control against the viewport. */
+function measureFinish() {
+  return new Promise((resolve) => {
+    const read = () => {
+      const reel = document.querySelector("dialog.bout-reel[open]");
+      const finish = reel?.querySelector(".bout-reel__finish");
+      if (!finish) { requestAnimationFrame(read); return; }
+      requestAnimationFrame(() => {
+        const box = (element) => { const rect = element.getBoundingClientRect(); return { top: Math.round(rect.top), bottom: Math.round(rect.bottom) }; };
+        const focused = document.activeElement;
+        resolve({ row: box(finish.closest(".bout-reel__controls")), buttons: [...finish.parentElement.querySelectorAll("button")].map(box), focus: focused && reel.contains(focused) ? { name: focused.textContent.trim(), ...box(focused) } : null, height: innerHeight });
+      });
+    };
+    read();
+  });
+}
+
+const inView = (box, height) => box.top >= 0 && box.bottom <= height;
+
+/**
+ * In the page: the reel's rows beside the stage (the heading, the status strip, the K.O. line, the payoff, the notes),
+ * each measured by its drawn text, not its box, since a row squeezed shorter than its text draws over the rows below. Read at
+ * the top of the reel and scrolled to its end; the pinned footer is left out, as rows pass under it by design.
+ */
+function overlappingRows() {
+  const reel = document.querySelector("dialog.bout-reel[open]");
+  const rows = [...reel.children].filter((row) => !row.matches(".bout-reel__stage, .bout-reel__controls, .sr-only, .saga-stopbar") && row.getBoundingClientRect().height > 0);
+  // The row's drawn text: its words' line boxes, leaving out text a screen reader alone gets (.sr-only) or that is hidden.
+  const textBox = (row) => {
+    const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+    let top = Infinity, bottom = -Infinity, left = Infinity, right = -Infinity;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (!node.textContent.trim() || parent.closest(".sr-only, [hidden]") || getComputedStyle(parent).visibility === "hidden") continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const line of range.getClientRects()) if (line.width > 0 && line.height > 0) ({ top, bottom, left, right } = { top: Math.min(top, line.top), bottom: Math.max(bottom, line.bottom), left: Math.min(left, line.left), right: Math.max(right, line.right) });
+    }
+    return top === Infinity ? { top: 0, bottom: 0, left: 0, right: 0, height: 0 } : { top, bottom, left, right, height: bottom - top };
+  };
+  const clashes = [];
+  for (const scroll of [0, reel.scrollHeight]) {
+    reel.scrollTop = scroll;
+    const boxes = rows.map((row) => ({ name: row.className.split(" ")[0], box: textBox(row) })).filter(({ box }) => box.height > 0);
+    for (let first = 0; first < boxes.length; first += 1) for (let second = first + 1; second < boxes.length; second += 1) {
+      const [a, b] = [boxes[first].box, boxes[second].box];
+      const overlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (overlap > 1 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1) clashes.push(`${boxes[first].name} and ${boxes[second].name} by ${Math.round(overlap)}px`);
+    }
+  }
+  reel.scrollTop = 0;
+  return [...new Set(clashes)];
+}
+
+export async function checkReelFinish(browser, base, failures) {
+  const measured = [];
+  for (const size of REEL_FINISH_SIZES) for (const theme of ["light", "dark"]) {
+    const where = `${size.name} ${theme}`;
+    const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, isMobile: size.touch, hasTouch: size.touch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
+    try {
+      await openStoryAuto(context, 4);
+      const page = await context.newPage();
+      page.on("pageerror", (error) => failures.push(`${where}: page error ${error.message}`));
+      await page.goto(`${base}#campaigns/story/board`);
+      await page.waitForSelector("dialog.bout-reel[open] .bout-reel__skip", { timeout: 30000 });
+      await page.keyboard.press("Shift");
+      const result = page.evaluate(measureFinish);
+      await page.locator("dialog.bout-reel[open] .bout-reel__skip").click();
+      const seen = await result;
+      measured.push({ where, ...seen });
+      if (!inView(seen.row, seen.height)) failures.push(`${where}: the reel's finish row is at ${seen.row.top}-${seen.row.bottom} on a ${seen.height}px screen`);
+      for (const button of seen.buttons) if (!inView(button, seen.height)) failures.push(`${where}: a finish button is at ${button.top}-${button.bottom} on a ${seen.height}px screen`);
+      if (seen.focus && !inView(seen.focus, seen.height)) failures.push(`${where}: focus landed on "${seen.focus.name}" at ${seen.focus.top}-${seen.focus.bottom}, off a ${seen.height}px screen`);
+      // Hold the reel open (its Stay toggle) once the payoff is drawn, then read its rows at the top and scrolled.
+      const stay = page.locator("dialog.bout-reel[open] .bout-reel__stay button").first();
+      if (await stay.count()) await stay.click();
+      await page.waitForTimeout(400);
+      const clashes = await page.evaluate(overlappingRows);
+      measured.at(-1).clashes = clashes;
+      if (clashes.length) failures.push(`${where}: the reel's rows draw over each other (${clashes.join("; ")})`);
+    } catch (error) {
+      failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
+    } finally {
+      await context.close();
+    }
+  }
+  return measured;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const { createRequire } = await import("node:module");
+  const { chromium } = createRequire(import.meta.url)("playwright");
+  const base = process.argv[process.argv.indexOf("--base") + 1];
+  if (!process.argv.includes("--base") || !base) throw new Error("usage: node scripts/check/reel-finish-check.mjs --base http://localhost:4173/<site path>/");
+  const browser = await chromium.launch();
+  const failures = [];
+  const measured = await checkReelFinish(browser, base, failures);
+  for (const row of measured) console.log(`${row.where.padEnd(16)} row ${row.row.top}-${row.row.bottom} of ${row.height}${row.focus ? `, focus "${row.focus.name}" ${row.focus.top}-${row.focus.bottom}` : ""}${row.clashes?.length ? `, overlaps: ${row.clashes.join("; ")}` : ", rows clear"}`);
+  await browser.close();
+  console.log(failures.length ? `\n${failures.join("\n")}` : "\nThe finish row and its focus are in view at every size.");
+  process.exitCode = failures.length ? 1 : 0;
+}

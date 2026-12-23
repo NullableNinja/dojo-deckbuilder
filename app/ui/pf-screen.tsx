@@ -1,21 +1,39 @@
 // A phone screen (mobile app-feel #1, docs in the lane's design note): one task per screen. A head row, a body that is
 // the only thing that scrolls, and the screen's one action in a row of its own, so nothing pins over the content and
-// the page itself never scrolls. Phones held upright only; wider screens and short landscape lay the same children out
-// as before (the wrapper is display: contents there), so a route opts in without changing its desktop look.
+// the page itself never scrolls. Phones, held upright or on their side; tablets and desktops lay the same children out
+// as before (the wrapper is display: contents there), so a route opts in without changing its wide look.
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { useMediaQuery } from "./use-media-query";
 import "./pf-screen.css";
 
-/** Where a route is a fixed screen: phones held upright. Short landscape keeps the page flow (and its two-column heroes). */
-export const PF_SCREEN_QUERY = "(max-width: 760px) and (min-height: 501px)";
+/**
+ * Where a route is a fixed screen: a phone held upright, or the same phone on its side (short and wide). The one place
+ * this is decided: the screen marks itself `data-screen` while it is one, and every screen rule keys on that mark (or
+ * on a route's own `is-screen`, set from usePfScreen), never on a copy of this query.
+ */
+export const PF_SCREEN_QUERY = "(max-width: 760px) and (min-height: 501px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)";
+
+/** A phone on its side (short and wide): the half of PF_SCREEN_QUERY that a route whose screen cannot fit sideways leaves out. */
+export const SIDEWAYS_PHONE_QUERY = "(max-width: 1099px) and (max-height: 500px) and (orientation: landscape)";
+
+/**
+ * A phone's layout, upright (any height, short ones included) or on its side: every screen is inside it. One query,
+ * evaluated once, for controls that switch to their phone form wherever a screen can be (a pair of hooks flips one
+ * after the other on a turn, and the render between them unmounts what the turn should keep).
+ */
+export const PHONE_LAYOUT_QUERY = "(max-width: 760px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)";
 
 /** True where routes that opt in render as fixed screens. For DOM order only; styling belongs in pf-screen.css. */
 export function usePfScreen(): boolean {
   return useMediaQuery(PF_SCREEN_QUERY);
 }
 
-/** The least room a screen's body needs to be worth scrolling; below it the screen falls back to the page flow. */
-const MIN_BODY = 140;
+/**
+ * The least room a screen's body needs to be worth scrolling; below it the screen falls back to the page flow. A phone
+ * on its side has about 300px between its bars, so its body may be smaller and still scroll usefully.
+ */
+const MIN_BODY = 140, MIN_BODY_SIDEWAYS = 96;
+const minBody = () => (window.innerWidth > window.innerHeight ? MIN_BODY_SIDEWAYS : MIN_BODY);
 
 /**
  * Sizes the screen to the room left between what sits above it and the page's foot (the thumb bar, PLAY and any
@@ -27,7 +45,7 @@ function useFitToViewport(screen: RefObject<HTMLDivElement | null>, active: bool
   useLayoutEffect(() => {
     const element = screen.current;
     if (!element) return;
-    // Not a phone screen right now (a phone turned sideways, a wider window): the wrappers pass through, nothing to fit.
+    // Not a phone screen right now (a tablet, a wider window): the wrappers pass through, nothing to fit.
     if (!active) { element.style.removeProperty("--pf-screen-height"); delete element.dataset.fit; return; }
     let frame = 0;
     const fit = () => {
@@ -48,7 +66,7 @@ function useFitToViewport(screen: RefObject<HTMLDivElement | null>, active: bool
         const height = Math.floor(window.innerHeight - top - trailing);
         delete element.dataset.measuring;
         const fixed = (element.querySelector<HTMLElement>(":scope > .pf-screen-head")?.offsetHeight ?? 0) + (element.querySelector<HTMLElement>(":scope > .pf-screen-action")?.offsetHeight ?? 0) + 20;
-        if (height - fixed < MIN_BODY) element.dataset.fit = "flow";
+        if (height - fixed < minBody()) element.dataset.fit = "flow";
         else element.style.setProperty("--pf-screen-height", `${height}px`);
         if (body) body.scrollTop = scrolled; // measuring let the body grow to its content, which reset its scroll
       });
@@ -98,7 +116,7 @@ function useScrollMemory(body: RefObject<HTMLDivElement | null>, active: boolean
 
 /**
  * One phone screen: `head` (optional), the scrolling `children`, and the screen's `action` (optional). It may stay
- * mounted when the page is not a screen (a phone turned sideways): its wrappers then pass through (display: contents)
+ * mounted when the page is not a screen (a tablet, a wider window): its wrappers then pass through (display: contents)
  * and it measures nothing, so a page that renders it in both modes keeps one tree and its state across a turn.
  */
 export function PfScreen({ head, action, children, className = "" }: { head?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
@@ -107,7 +125,7 @@ export function PfScreen({ head, action, children, className = "" }: { head?: Re
   const active = usePfScreen();
   useFitToViewport(screen, active);
   useScrollMemory(body, active);
-  return <div ref={screen} className={`pf-screen ${className}`.trim()}>
+  return <div ref={screen} className={`pf-screen ${className}`.trim()} data-screen={active ? "" : undefined}>
     {head && <div className="pf-screen-head">{head}</div>}
     <div ref={body} className="pf-screen-body">{children}</div>
     {action && <div className="pf-screen-action">{action}</div>}

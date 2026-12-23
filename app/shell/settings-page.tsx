@@ -12,6 +12,7 @@ import { CardStyleSettings } from "../cards/card-style-settings";
 import { ProfileSave } from "../platform/profile-save";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { PageTabs, usePageTab, type PageTab } from "../ui/page-tabs";
+import { SettingsScreen } from "./settings-screen";
 import { GuidedToursSettings } from "../learn/tour/guided-tours";
 
 type SettingsTab = "you" | "look" | "play" | "save";
@@ -50,6 +51,7 @@ import type { AgentIdentity } from "../platform/agent-identity.ts";
 import type { ScreenNameCheck } from "../platform/screen-name.ts";
 import { cloudEnabled } from "../platform/cloud-config";
 import { OfflineSettings } from "./offline-settings";
+import { formatAmount } from "../ui/amount.ts";
 
 type Theme = "light" | "dark";
 
@@ -146,12 +148,10 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
   // The record's two ways into the Card Library say when it opens, until it does (app/play/mode-link.tsx).
   const libraryOpensAt = useOpensAt({ page: "cards" });
   return <main className="page-shell shell settings-page" aria-labelledby="settings-title">
-    <header className="settings-hero paper-stack">
-      <div className="settings-hero-copy"><span className="eyebrow">Personal filing</span><h1 id="settings-title">Settings</h1><p>Manage your Field Agent, appearance, play preferences, and save data.</p><span className="settings-saved" role="status"><i aria-hidden="true" />{savedNotice}</span></div>
-      <div className="settings-hero-art" aria-hidden="true"><span className="settings-form-number">FORM 00·YOU</span><strong>STYLE<br />AUTHORITY</strong><b>APPROVED</b><i /></div>
-    </header>
+    <SettingsHero savedNotice={savedNotice} />
 
     <PageTabs id="settings" label="Settings" tabs={SETTINGS_TABS} value={tab} onChange={chooseTab} route={settingsRoute} sticky className="settings-sections">
+    <SettingsScreen tab={tab}>
     {/* Summary first (docs/design/pages/design.md §3): each section is one row saying where it stands; its controls
         open in a sheet. The name is the one thing on "You", so it stays on the page. */}
     {tab === "you" && <>
@@ -177,8 +177,8 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
         {libraryOpensAt === null ? <button type="button" onClick={() => navigate({ page: "cards", view: "binder" })}><strong>{record.binderCards}</strong><span>{record.binderCards === 1 ? "card" : "cards"} in the Dojo Binder</span><i aria-hidden="true">→</i></button>
           : <LockedEntry level={libraryOpensAt}><strong>{record.binderCards}</strong><span>{record.binderCards === 1 ? "card" : "cards"} in the Dojo Binder</span></LockedEntry>}
         <button type="button" onClick={() => navigate({ page: "search" })}><strong>{record.recentSearches}</strong><span>searches on file</span><i aria-hidden="true">→</i></button>
-        {career.state && career.status !== "unavailable" ? (libraryOpensAt === null ? <button type="button" onClick={() => navigate({ page: "cards" })}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {career.state.merit.toLocaleString()} Merit</span><i aria-hidden="true">→</i></button>
-          : <LockedEntry level={libraryOpensAt}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {career.state.merit.toLocaleString()} Merit</span></LockedEntry>) : <div><strong>OPEN</strong><span>Dojo: the full catalog is on loan</span></div>}
+        {career.state && career.status !== "unavailable" ? (libraryOpensAt === null ? <button type="button" onClick={() => navigate({ page: "cards" })}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {formatAmount(career.state.merit)} Merit</span><i aria-hidden="true">→</i></button>
+          : <LockedEntry level={libraryOpensAt}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {formatAmount(career.state.merit)} Merit</span></LockedEntry>) : <div><strong>OPEN</strong><span>Dojo: the full catalog is on loan</span></div>}
       </div>
         </SettingRow>
       </SettingsRows>
@@ -241,8 +241,17 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
         <SettingRow label="Career-only code" value="Dojo Record, Merit, card stamps and foils" eyebrow="Career on file"><CareerRecord onToast={onToast} /></SettingRow>
       </SettingsRows>
     </>}
+    </SettingsScreen>
     </PageTabs>
   </main>;
+}
+
+/** The page's head: its title and the "saved" status (on a phone, one strip; app/shell/settings-hero.css). */
+function SettingsHero({ savedNotice }: { savedNotice: string }) {
+  return <header className="settings-hero paper-stack">
+    <div className="settings-hero-copy"><span className="eyebrow">Personal filing</span><h1 id="settings-title">Settings</h1><p>Manage your Field Agent, appearance, play preferences, and save data.</p><span className="settings-saved" role="status"><i aria-hidden="true" />{savedNotice}</span></div>
+    <div className="settings-hero-art" aria-hidden="true"><span className="settings-form-number">FORM 00·YOU</span><strong>STYLE<br />AUTHORITY</strong><b>APPROVED</b><i /></div>
+  </header>;
 }
 
 /** Second Printing Combo offers: a Breakthrough waits as a quiet chip on the mat, or opens its sheet at once. */

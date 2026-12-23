@@ -29,14 +29,8 @@ import { playFoley } from "../ui/paper-foley";
 import "./career-payroll.css";
 import { FIGHTER_CARDS } from "../cards/card-index.ts";
 import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
-
-// Labels for the earn rules' `when` vocabulary (content/packs.json earnRules.bonuses).
-const BONUS_LABELS: Record<string, (times: number) => string> = {
-  "first-win-local-day": () => "First win of the day",
-  "every-third-consecutive-win": () => "Three wins in a row",
-  "each-in-match-belt-promotion": (times) => `Belt promotions ×${times}`,
-  "win-against-master-difficulty": () => "Beat a Master opponent",
-};
+import { formatAmount } from "../ui/amount.ts";
+import { bonusLabel, MATCH_WON } from "./payroll-bonus-words.ts";
 
 // Effort bonuses are keyed by mode or by event kind (app/result/match-events.ts names the events).
 const MODE_NAMES: Record<string, string> = { "tag-team": "Tag Team", "dojo-drama": "Boss Fight", "standard-clash": "Free-for-All" };
@@ -49,7 +43,7 @@ const lineCell = (line: PayrollLine) => { const value = lineValue(line) || "—"
 
 function lineLabel(line: PayrollLine) {
   if (line.id === "win" || line.id === "loss") {
-    const base = line.id === "win" ? "Match won" : "Match closed";
+    const base = line.id === "win" ? MATCH_WON : "Match closed";
     return line.multiplier && line.multiplier.value !== 1 ? `${base} · ${titleCase(line.multiplier.key)} ×${line.multiplier.value}` : base;
   }
   if (line.id === "contract-fee") return `Job Board contract fee · ${titleCase(line.tier ?? "")}${line.dispatched ? " · dispatched" : ""}`;
@@ -58,9 +52,10 @@ function lineLabel(line: PayrollLine) {
   if (line.id === "timesheet") return timesheetLineWords(line);
   if (line.id === "timesheet-exempt") return timesheetExemptWords();
   if (line.id === "paid-time-off") return paidTimeOffLineWords(line);
+  if (line.id === "hands-on") return "Hands-on bonus";
   if (line.id === "sparring-reports") return `Sparring reports ×${line.times ?? 0} · ${line.wins ?? 0} won`;
   // Slips filed before the Timesheet carried the old per-table cap: the same limit, so the same name.
-  if (line.id === "daily-cap") return `Timesheet full · auto battle (${line.cap ?? 0} Merit)`;
+  if (line.id === "daily-cap") return `Timesheet full · auto battle (${formatAmount(line.cap ?? 0)} Merit)`;
   if (line.id === "auto-share") return payrollSplitWords([line]) ?? "Auto played none of your turns";
   if (line.id === "story-replay") return storyReplayWords(line);
   if (line.id === "watched-time") return "Watched reel: level progress follows your time";
@@ -71,18 +66,17 @@ function lineLabel(line: PayrollLine) {
   if (line.id === "extra-opponents") return `Extra opponents ×${line.times ?? 1}`;
   // An effort bonus paid only for the turns played or watched (earnRules.autoPlay.unwatchedEffortShare) says so.
   if (line.id === "effort") return `Effort bonus · ${effortName(line.multiplier?.key ?? "")} ×${line.multiplier?.value ?? 1}${line.rate !== undefined && line.rate < 1 ? " · less for skipped Auto turns" : ""}`;
-  const when = economy.packs.earnRules.bonuses.find((bonus) => bonus.id === line.id)?.when ?? "";
-  return BONUS_LABELS[when]?.(line.times ?? 1) ?? titleCase(line.id);
+  return bonusLabel(line) ?? titleCase(line.id);
 }
 
 /** A Story bout paid less because it was played before (earnRules.storyReplay): the fight, or its whole chapter. */
 const storyReplayWords = ({ share = 1, slotPays }: PayrollLine) => `${slotPays !== undefined ? "Replayed fight" : "Replayed chapter"}: ${share <= 0 ? "no Merit" : share === 0.5 ? "half pay" : `${Math.round(share * 100)}% pay`}`;
 
 /** Escalate to HR's line (engine/economy/payroll.mjs stakeLine): won at a raised stake, or lost there and the Merit forfeited. */
-const stakeWords = ({ stake = 2, forfeited }: { stake?: number; forfeited?: number }) => (forfeited !== undefined ? `Escalated to HR · lost at ×${stake}, ${forfeited} Merit forfeited` : `Escalated to HR · won at ×${stake}`);
+const stakeWords = ({ stake = 2, forfeited }: { stake?: number; forfeited?: number }) => (forfeited !== undefined ? `Escalated to HR · lost at ×${stake}, ${formatAmount(forfeited)} Merit forfeited` : `Escalated to HR · won at ×${stake}`);
 
 function lineValue(line: PayrollLine) {
-  const merit = !line.merit ? "" : line.counted !== undefined && line.counted < line.merit ? `+${line.merit} Merit (${line.counted} toward your level)` : `+${line.merit} Merit`;
+  const merit = !line.merit ? "" : line.counted !== undefined && line.counted < line.merit ? `+${formatAmount(line.merit)} Merit (${formatAmount(line.counted)} toward your level)` : `+${formatAmount(line.merit)} Merit`;
   return [merit, line.tickets ? `+${plural(line.tickets, "Booster Ticket")}` : "", line.stubs ? `+${plural(line.stubs, "Ticket Stub")}` : ""].filter(Boolean).join(" · ");
 }
 
@@ -164,6 +158,9 @@ export function PayrollReceipt({ payroll, motion, startDelay = 450, ceremony = t
   return <FiledSlip payroll={payroll} motion={motion} startDelay={startDelay} ceremony={ceremony} />;
 }
 
+/** The career's level progress with `merit` counted toward it, held at its level floor as every meter holds it (economy.progressOf). */
+const progressAt = (state: CareerState | null, merit: number) => economy.progressOf(state ? { ...state, merit } : null);
+
 function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll; motion?: string; startDelay: number; ceremony: boolean }) {
   const state = careerStore.get().state;
   const wallet = walletOf(state);
@@ -171,8 +168,8 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
   const [still] = useState(() => cardMotionDisabled(motion));
   const input = useMemo<RevealInput>(() => {
     const meritBefore = meritAfter - levelMeritOf(payroll);
-    return { payroll, meritAfter, before: economy.levelProgress(meritBefore), after: economy.levelProgress(meritAfter) };
-  }, [payroll, meritAfter]);
+    return { payroll, meritAfter, before: progressAt(state, meritBefore), after: progressAt(state, meritAfter) };
+  }, [payroll, meritAfter]); // eslint-disable-line react-hooks/exhaustive-deps
   const beats = useMemo(() => revealBeats(input), [input]);
   const beatMs = useMemo(() => beats.map((beat) => beat.ms), [beats]);
   const { done, finished, skip } = useReveal(beatMs, still, startDelay);
@@ -184,10 +181,10 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
   useSlipFoley(beats, done, still, levelled);
 
   // The level the meter shows, read as the other meters read it: Merit into this level of the level's span (app/career/level-meter.tsx).
-  const meterLevel = shown.meter.level === input.before.level ? economy.levelProgress(input.meritAfter - levelMeritOf(payroll)) : economy.levelProgress(meritAfter);
+  const meterLevel = progressAt(state, shown.meter.level === input.before.level ? meritAfter - levelMeritOf(payroll) : meritAfter);
   const meterNext = meterLevel.next === null ? null : meterLevel.next - meterLevel.floor;
   const meterInto = Math.max(0, meterMerit - meterLevel.floor);
-  const headline = `+${payroll.merit} Merit${payroll.tickets ? ` · +${plural(payroll.tickets, "Booster Ticket")}` : ""}${payroll.stubs ? ` · +${plural(payroll.stubs, "Ticket Stub")}` : ""}`;
+  const headline = `+${formatAmount(payroll.merit)} Merit${payroll.tickets ? ` · +${plural(payroll.tickets, "Booster Ticket")}` : ""}${payroll.stubs ? ` · +${plural(payroll.stubs, "Ticket Stub")}` : ""}`;
   const skipNow = () => { skip(); headingRef.current?.focus(); };
   // New fighters and Bosses are unmasked on their own stage once the slip has filed.
   const unlocks = useMemo<Unlock[]>(() => [...payroll.unlocked.characters.map((catalogId) => ({ catalogId, kind: "fighter" as const })), ...payroll.unlocked.bosses.map((catalogId) => ({ catalogId, kind: "boss" as const }))], [payroll]);
@@ -310,7 +307,7 @@ function SlipWallet({ payroll, wallet, shown, finished, meterMerit, meterNext, m
       <span className="payroll-pips" role="img" aria-label={`${wallet.stubs} of ${rate} Ticket Stubs`}>{Array.from({ length: rate }, (_, pip) => <i key={pip} className={pip < held ? (pip >= heldBefore && !finished ? "is-new" : "is-held") : ""} />)}</span>
       <small aria-hidden="true">{held}/{rate} Ticket Stubs</small>
     </span>
-    <span className="payroll-level">Clearance Level {shown.meter.level}{meterNext !== null && <> · {meterMerit.toLocaleString()} / {meterNext.toLocaleString()} Merit</>}</span>
+    <span className="payroll-level">Clearance Level {shown.meter.level}{meterNext !== null && <> · {formatAmount(meterMerit)} / {formatAmount(meterNext)} Merit</>}</span>
     <span className="payroll-meter" aria-hidden="true"><i className={shown.meter.reset ? "is-reset" : ""} style={{ width: `${shown.meter.pct}%` }} />{marks.map((mark) => <span key={mark.quarter} className={`payroll-meter-mark${mark.claimed ? " is-paid" : ""}`} style={{ left: `${mark.quarter}%` }} />)}</span>
   </div>;
 }

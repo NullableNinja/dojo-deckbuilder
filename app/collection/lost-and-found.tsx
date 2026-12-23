@@ -2,7 +2,7 @@
 // blind pick, then the pick plays the real pack opening (PackCeremony) and the rest of the tray turns face up.
 // Hidden while packs.json earnRules.lostAndFound is off, and for a read-only record or Open Dojo (nothing is filed).
 import { useMemo, useRef, useState } from "react";
-import packsJson from "../../content/packs.json" with { type: "json" };
+import packsJson from "../data/packs-rules.json" with { type: "json" };
 import { careerStore, economy, type CareerState } from "../career/career";
 import { saveStorage } from "../platform/save-store.ts";
 import { usePaperToast } from "../ui/paper-toast-context";

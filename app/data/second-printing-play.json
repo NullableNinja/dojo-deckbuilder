@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "edition": "second-printing",
-  "source": "70474cfe20ecaa805958beb8a2927c97d4cfad106a2b936b950a4b46b1dade7b",
+  "source": "0a158e818eb7bbd755a31297cfaf7dc17c1ca717b59fab6491702671ccd6d856",
   "cards": [
     {
       "catalogId": "DDB-ATK-CORE-001",
@@ -36875,7 +36875,7 @@
           "barrier": 3,
           "nextPlayedDefenseGuard": 2,
           "expires": "nextHide",
-          "wearAfterWholeAction": true
+          "wearAfterWholeAction": false
         },
         "id": "core-043-effectProgram-1"
       }
@@ -37111,12 +37111,12 @@
           "handsEach": 1,
           "requireReady": true,
           "discardDefenses": {
-            "min": 1,
+            "min": 0,
             "max": 2
           },
           "nextPlayedDefenseGuard": 1,
           "expires": "nextHide",
-          "wearEachBoundItemOnce": true
+          "wearEachBoundItemOnce": false
         },
         "id": "core-051-effectProgram-1"
       }
@@ -37133,7 +37133,7 @@
           "heal": 3,
           "barrier": 2,
           "endAttacksThisYell": true,
-          "wearAfterWholeAction": true
+          "wearAfterWholeAction": false
         },
         "id": "core-052-effectProgram-1"
       }
@@ -37332,6 +37332,25 @@
       }
     ],
     "DDB-CMB-PPR-004": [
+      {
+        "trigger": "activate",
+        "action": "choice",
+        "target": "self",
+        "nativeEffect": "core.choice",
+        "options": {
+          "operation": "select",
+          "bind": "target",
+          "owner": "opponent",
+          "from": "activeFighters",
+          "min": 1,
+          "max": 1,
+          "filter": {
+            "conscious": true,
+            "legallyTargetable": true
+          },
+          "distinctInstances": true
+        }
+      },
       {
         "trigger": "activate",
         "action": "applyStatus",

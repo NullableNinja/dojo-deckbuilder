@@ -9,7 +9,8 @@ const read = (path) => readFileSync(path, "utf8");
 
 test("the pick is a screen on an upright phone, with Clock in as its action row", () => {
   const pick = read("app/ladder/ladder-fighter-pick.tsx");
-  assert.match(pick, /if \(screen\) return <section className="field-pick is-screen" aria-labelledby="field-pick-title"><PfScreen head=\{heading\} action=\{clockInRow\}>\{pick\}<\/PfScreen><\/section>;/);
+  assert.match(pick, /<PfScreen head=\{screen \? heading : undefined\} action=\{screen \? clockInRow : undefined\}>\{pick\}<\/PfScreen>/, "one tree in both layouts");
+  assert.doesNotMatch(pick, /if \(screen\) return/, "the roster never remounts when the window changes");
   assert.match(pick, /className=\{`field-clock-in\$\{chosen && !screen \? " pf-pinned-cta" : ""\}`\}/, "pinned elsewhere only once a fighter is chosen");
   assert.match(pick, /\{!screen && heading\}/, "the heading heads the screen, and keeps its place elsewhere");
   assert.match(read("app/ladder/ladder.css"), /\.field-pick\.is-screen h2 \{ margin: 0; \}/);
@@ -21,6 +22,7 @@ test("too short for a screen, the greyed Clock in stays in the page until a figh
 
 test("Top never floats over a screen's action row, fallback included, and the check tests the whole row", () => {
   assert.match(read("app/ui/pf-screen.css"), /body\[data-shows-pf-screen\] \.back-to-top \{ display: none; \}/);
+  assert.match(read("app/shell/page-flags.ts"), /"pf-screen": "\.pf-screen\[data-screen\]",/, "the flag is up only while a screen is one, upright or on its side");
   const check = read("scripts/check/phone-screens.mjs");
   assert.match(check, /const points = \[\[box\.left \+ 2, box\.top \+ 2\], \[box\.right - 2, box\.top \+ 2\], \[box\.left \+ 2, box\.bottom - 2\], \[box\.right - 2, box\.bottom - 2\], \[box\.left \+ box\.width \/ 2, box\.top \+ box\.height \/ 2\]\];/);
   assert.match(check, /something covers the action row at \$\{fit\.covered\.join\(" "\)\}/);

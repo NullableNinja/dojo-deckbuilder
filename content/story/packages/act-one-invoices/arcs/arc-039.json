@@ -7,19 +7,21 @@
   ],
   "act": "III",
   "cover": "covers/arc-039",
-  "tease": "Ms. Val has three bookings for one room, and a Tuesday with no date.",
+  "tease": "Venue Val keeps the hall's booking ledger. It holds three copies of one Saturday, and one Tuesday too many.",
   "opensAfter": {
     "arcComplete": "arc-028"
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-039-1",
-    "ch-039-2",
-    "ch-039-3",
-    "ch-039-4"
+    "ch-039-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-025",
+      "tease": "A magician has been booked into the hall, paid in an envelope with no name on it."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -33,5 +35,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

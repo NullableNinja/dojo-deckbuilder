@@ -3,7 +3,7 @@
 // own archive (no Gold Stars, no World Changes, no arc progress).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demoEnv } from "../helpers/story-fixtures.mjs";
+import { demoEnv, CLASSIC } from "../helpers/story-fixtures.mjs";
 import { emptySaga, parseSaga } from "../../engine/story/saga.mjs";
 import { fileNight, nightRota, nightShiftFor, nightsOf } from "../../engine/story/night-shift.mjs";
 import { finishRun, playChapter, readSaga, reconcileSaga, runState, sagaProgress, startNight, startRun, unfinishedNights, withActions, withBoutOut } from "../../app/story/story-store.ts";
@@ -28,7 +28,7 @@ test("filing a night counts it once and keeps its first result; the record survi
   let saga = emptySaga(ENV.pkg);
   saga = fileNight(saga, { day: "2026-12-11", chapterId: "parry-1", won: true, rolls: 15, level: 6 });
   saga = fileNight(saga, { day: "2026-12-11", chapterId: "parry-1", won: false, rolls: 30, level: 2 });
-  saga = fileNight(saga, { day: "2026-12-09", chapterId: "ch-037-2", won: false, rolls: 19, level: 4 });
+  saga = fileNight(saga, { day: "2026-12-09", chapterId: CLASSIC.chapters[1], won: false, rolls: 19, level: 4 });
   const nights = nightsOf(parseSaga(JSON.stringify(saga)));
   assert.equal(nights.worked, 2);
   assert.deepEqual(nights.archive.map((entry) => [entry.day, entry.won]), [["2026-12-09", false], ["2026-12-11", true]]);

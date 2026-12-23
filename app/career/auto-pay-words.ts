@@ -1,13 +1,7 @@
-// What a bout pays on Auto, in plain words (owner priority B; lead, Dec 22): every number read from the Auto pay rules
-// (content/packs.json earnRules.autoPlay and the watched level weight). Shown before Fight by app/career/auto-pay-line.tsx.
-import packsJson from "../../content/packs.json" with { type: "json" };
-
-type AutoRules = { allAutoMeritShare: number; ticketsNeedSelfShare: number };
-type Weights = { watched?: number };
-const RULES = (packsJson.earnRules as unknown as { autoPlay: AutoRules }).autoPlay;
-const WATCHED = (packsJson.earnRules as unknown as { clearance?: { weights?: Weights } }).clearance?.weights?.watched ?? 1;
-
-const share = (value: number) => (value === 0.5 ? "half the turns" : `${Math.round(value * 100)}% of the turns`);
+// What a bout pays on Auto, in plain words (owner priority B; lead, Dec 22): Auto you watch pays as by hand, and Auto
+// you skip still earns its Merit (content/packs.json earnRules.fullPay). Shown before Fight by
+// app/career/auto-pay-line.tsx, in the modes bounded by their content (the Daily Bout, the Job Board), which always pay
+// Auto in full: no allowance to tell.
 
 type Styles = { default: string; styles: { id: string; name: string }[] };
 
@@ -18,8 +12,7 @@ export function dailyAutoNote(styles: Styles) {
   return `Auto aims for today's challenge. ${best} is best at it.`;
 }
 
-/** "80% Merit, no Booster Ticket unless you play half the turns. Watch it for full level credit." */
-export function autoPayWords(rules: AutoRules = RULES, watched = WATCHED) {
-  const credit = watched >= 1 ? "full level credit" : `${Math.round(watched * 100)}% level credit`;
-  return `${Math.round(rules.allAutoMeritShare * 100)}% Merit, no Booster Ticket unless you play ${share(rules.ticketsNeedSelfShare)}. Watch it for ${credit}.`;
+/** "Watch it and Auto earns the bout's full pay: …". Told positively (the owner found "Auto pays X%" demeaning). */
+export function autoPayWords() {
+  return "Watch it and Auto earns the bout's full pay: Merit, Booster Tickets and full level credit. Play it yourself for a Hands-on bonus on top. Skipped, it still earns its Merit.";
 }

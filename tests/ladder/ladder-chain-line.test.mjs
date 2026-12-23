@@ -20,7 +20,7 @@ test("the first press starts on the saved or recommended orders; the sheet opens
 
 test("the bar's line: the run's total from the orders' log, and the orders in play with Edit", () => {
   const split = noComments(read("app/ladder/ladder-chain-split.tsx"));
-  assert.match(split, /<p className="chain-split__total"><b>\+\{chainTally\(run\)\.merit\.toLocaleString\("en-US"\)\} Merit<\/b> this run<\/p>/);
+  assert.match(split, /<p className="chain-split__total"><b>\+\{formatAmount\(chainTally\(run\)\.merit\)\} Merit<\/b> this run<\/p>/);
   assert.match(split, /<button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick=\{onEditOrders\}>Orders: <b>\{autoStyleById\(orders\.style\)\.name\}<\/b> <span aria-hidden="true">·<\/span> <span className="chain-split__edit">edit<\/span><\/button>/);
   assert.match(split, /<ChainLine run=\{run\} orders=\{chain\.orders\} onEditOrders=\{chain\.editOrders\} \/>/, "the orders the sheet opens on");
   assert.match(split, /<button type="button" className="button ghost chain-split__log-orders" aria-haspopup="dialog" onClick=\{onEditOrders\}>Edit orders<\/button>/, "and Edit in the Log drawer, on every screen");
