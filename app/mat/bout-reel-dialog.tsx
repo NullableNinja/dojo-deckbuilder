@@ -364,7 +364,8 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
 /**
  * The watched bout's status strip (Story Mode's Ringside, SM2-132): the round, both fighters' HP, Belt and training
  * stripes, Momentum where the printing has it, the location in play and how many cards the opponent holds. It follows
- * the beat on screen; a screen reader reads it as one line per change.
+ * the beat on screen; a screen reader reads it as one line per change. The group, its name and its tab stop sit on a
+ * wrapper: a role on the <dl> would replace the list and orphan its label and value pairs.
  */
 function ReelStatusStrip({ status, round, hp, fighters }: { status: ReelStatus; round: number; hp: [number, number]; fighters: [Fighter, Fighter] }) {
   const pips = (count: number) => (count > 0 ? ` ${"●".repeat(Math.min(count, 5))}` : "");
@@ -376,11 +377,13 @@ function ReelStatusStrip({ status, round, hp, fighters }: { status: ReelStatus; 
     ["location", "Location", status.location ?? "None in play"],
     ["hand", `${fighters[1].name.split(",")[0]}'s hand`, `${status.hands[1]} card${status.hands[1] === 1 ? "" : "s"}`],
   ];
-  const strip = useRef<HTMLDListElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const edges = useScrollEdges(strip);
-  return <dl ref={strip} className={`reel-status${edges.start ? " has-more-before" : ""}${edges.end ? " has-more-after" : ""}`} role="group" aria-label="Bout status" tabIndex={edges.start || edges.end ? 0 : undefined}>
-    {facts.map(([fact, label, value]) => <div key={fact} data-fact={fact}><dt>{label}</dt><dd>{value}</dd></div>)}
-  </dl>;
+  return <div ref={strip} className={`reel-status${edges.start ? " has-more-before" : ""}${edges.end ? " has-more-after" : ""}`} role="group" aria-label="Bout status" tabIndex={edges.start || edges.end ? 0 : undefined}>
+    <dl className="reel-status__facts">
+      {facts.map(([fact, label, value]) => <div key={fact} data-fact={fact}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+  </div>;
 }
 
 /**
