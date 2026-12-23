@@ -5,6 +5,7 @@
 import { calendarDay, filedDate } from "./filed-day.ts";
 import { careerStore, economy, type CareerState } from "./career.ts";
 import { boundedByContent } from "../../engine/economy/full-pay.mjs";
+import { formatAmount } from "../ui/amount.ts";
 
 export type FullPayStatus = { allowance: number; used: number; left: number; spent: boolean; ticketsLeft: number; ticketsSpent: boolean };
 type FullPayReader = { fullPay?: (state: CareerState, day: string | null) => FullPayStatus };
@@ -23,7 +24,7 @@ export function fullPayToday(now: () => Date = () => new Date()): FullPayStatus 
 export function fullPayWords(status: FullPayStatus | null) {
   if (!status) return null;
   if (status.spent) return "Bonus pay used up for today — still earning Merit.";
-  const merit = `${status.left.toLocaleString("en-US")} Merit`;
+  const merit = `${formatAmount(status.left)} Merit`;
   return status.ticketsSpent ? `Full pay today: ${merit} left` : `Full pay today: ${merit} · ${status.ticketsLeft} ${status.ticketsLeft === 1 ? "ticket" : "tickets"} left`;
 }
 

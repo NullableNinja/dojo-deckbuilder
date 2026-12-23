@@ -17,6 +17,7 @@ import autoStylesJson from "../../content/auto-styles.json" with { type: "json" 
 import modesJson from "../../content/modes.json" with { type: "json" };
 import definitionJson from "../data/game-definition.json" with { type: "json" };
 import { slugOf } from "../platform/slug.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 export type ManualTab = "terms" | "house" | "rulings" | "rewards" | "mat" | "modes";
 export const MANUAL_TABS = manualJson.tabs as { id: ManualTab; label: string }[];
@@ -113,15 +114,15 @@ export const FACTS: Readonly<Record<string, string>> = {
   awayShare: percent(awayWeight),
   skippedShare: percent(fullPayWeights.unwatched),
   skippedReelShare: percent(fullPayWeights["ladder-auto"]),
-  fullPayMerit: earn.fullPay.dayMerit.toLocaleString("en-US"),
+  fullPayMerit: formatAmount(earn.fullPay.dayMerit),
   fullPayTickets: String(earn.fullPay.dayTickets),
   handsOnShare: percent(earn.handsOn.meritShare),
-  timesheetLadder: roomOf("ladder-auto").toLocaleString("en-US"),
-  timesheetSkipped: roomOf("unwatched").toLocaleString("en-US"),
-  timesheetOffline: roomOf("offline").toLocaleString("en-US"),
-  timesheetCoaching: roomOf("quarterly-review").toLocaleString("en-US"),
+  timesheetLadder: formatAmount(roomOf("ladder-auto")),
+  timesheetSkipped: formatAmount(roomOf("unwatched")),
+  timesheetOffline: formatAmount(roomOf("offline")),
+  timesheetCoaching: formatAmount(roomOf("quarterly-review")),
   ptoPerHour: String(earn.paidTimeOff.perHour),
-  ptoBank: earn.paidTimeOff.bank.toLocaleString("en-US"),
+  ptoBank: formatAmount(earn.paidTimeOff.bank),
   ptoBonus: percent(earn.paidTimeOff.bonus),
   ladderMultiplier: times(earn.eventMeritMultipliers["field-test"] ?? 1),
   blitzEffort: times(earn.modes.find((mode) => mode.mode === "dojo-drama")?.effortMeritMultiplier ?? 1),

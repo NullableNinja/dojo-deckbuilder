@@ -15,6 +15,7 @@ import { FLOORS, type FieldRun } from "./ladder-run";
 import { TimesheetGauge } from "../career/timesheet-meter";
 import { FinishPromptsOption } from "./ladder-finish-it";
 import "./ladder-orders.css";
+import { formatAmount } from "../ui/amount.ts";
 
 /** "Floors 1-3" or "Floor 1", or none yet. */
 const floorsWords = (handFloor: number) => handFloor <= 0 ? "no floors yet" : handFloor === 1 ? "Floor 1" : `Floors 1-${Math.min(handFloor, FLOORS.length)}`;
@@ -108,7 +109,7 @@ function StopToggle({ row, on, onToggle }: { row: (typeof AUTO_CONTINUE.stops)[n
 
 /** One line of the log: the stop number, what was done, and a bout's Merit. */
 function LogLine({ entry }: { entry: OrderLogEntry }) {
-  const pay = entry.kind !== "fight" ? null : entry.unpaid ? "unpaid" : entry.merit === null || entry.merit === undefined ? null : `+${entry.merit} Merit`;
+  const pay = entry.kind !== "fight" ? null : entry.unpaid ? "unpaid" : entry.merit === null || entry.merit === undefined ? null : `+${formatAmount(entry.merit)} Merit`;
   return <li className={`orders-log__line is-${entry.kind}${entry.kind === "fight" ? (entry.won ? " is-won" : " is-lost") : ""}`}>
     <span className="orders-log__stop">{logStopLabel(entry)}</span><span>{entry.text}</span>{pay && <small className="orders-log__pay">{pay}</small>}
   </li>;
@@ -121,7 +122,7 @@ export function OrdersLog({ entries, limit = 8, label = "Auto-continue log" }: {
 }
 
 /** What is said to a screen reader as each step lands (polite: it never interrupts). */
-export const liveLine = (entry: OrderLogEntry | undefined) => entry ? `${logStopLabel(entry)}: ${entry.text}${entry.kind === "fight" && entry.unpaid ? " Unpaid." : entry.kind === "fight" && typeof entry.merit === "number" ? ` ${entry.merit} Merit.` : ""}` : "";
+export const liveLine = (entry: OrderLogEntry | undefined) => entry ? `${logStopLabel(entry)}: ${entry.text}${entry.kind === "fight" && entry.unpaid ? " Unpaid." : entry.kind === "fight" && typeof entry.merit === "number" ? ` ${formatAmount(entry.merit)} Merit.` : ""}` : "";
 
 /**
  * Stop reasons that wait for a choice made by hand (auto-continue picks up again once it is made): no Auto-continue
@@ -160,7 +161,7 @@ export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, ch
 export function runMeritLine(run: FieldRun) {
   const tally = chainTally(run);
   const unpaid = tally.unpaid ? ` ${tally.unpaid} bout${tally.unpaid === 1 ? "" : "s"} played unpaid.` : "";
-  return `+${tally.merit.toLocaleString("en-US")} Merit this run.${unpaid}`;
+  return `+${formatAmount(tally.merit)} Merit this run.${unpaid}`;
 }
 
 /** The orders' part of the Run Report: what auto-continue played, the run's Merit as one total, and every line. */

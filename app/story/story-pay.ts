@@ -8,6 +8,7 @@ import type { AutoReceipt } from "./story-bout-play.ts";
 import { timesheetExemptWords } from "../career/timesheet-words.ts";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
 import { replayMeritLine } from "../replay/replay-merit.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 /** Story Mode v2's match event kind (app/story/story-launch.ts SAGA_EVENT). */
 const SAGA_EVENT = "saga";
@@ -36,7 +37,7 @@ const NO_MERIT: Partial<Record<NonNullable<BoutMerit["reason"]>, string>> = {
 /** Words for the actual payout, including a zero with its cause. */
 export function meritNote(pay: BoutMerit | undefined) {
   if (!pay) return null;
-  if (pay.merit > 0) return `+${pay.merit} Merit${pay.timesheetExempt ? ` · ${timesheetExemptWords()}` : ""}`;
+  if (pay.merit > 0) return `+${formatAmount(pay.merit)} Merit${pay.timesheetExempt ? ` · ${timesheetExemptWords()}` : ""}`;
   if (pay.replay) return "0 Merit · replay allowance used";
   return NO_MERIT[pay.reason ?? "open-dojo"] ?? "0 Merit for this bout";
 }

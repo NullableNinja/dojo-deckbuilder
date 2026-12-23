@@ -6,15 +6,16 @@ import { useCareerSummary } from "./career-ui";
 import { navigate, type SiteRoute } from "../shell/routing";
 import { useOpensAt } from "../play/mode-link";
 import "./career-stamp.css";
+import { formatAmount } from "../ui/amount";
 
 /** Where the one Dojo Record lives: the Collection's Record tab. */
 export const DOJO_RECORD_ROUTE: SiteRoute = { page: "collection", tab: "record" };
 
 /** "4,200 Merit · 175 to Clearance Level 15", or the last line once the track ends. */
 function stampLine(summary: Pick<CareerSummary, "merit" | "level" | "progress" | "nextLevel">) {
-  const merit = `${summary.merit.toLocaleString()} Merit`;
+  const merit = `${formatAmount(summary.merit)} Merit`;
   if (!summary.nextLevel || summary.progress.next === null) return merit;
-  return `${merit} · ${(summary.progress.next - summary.merit).toLocaleString()} to Clearance Level ${summary.nextLevel.level}`;
+  return `${merit} · ${formatAmount(summary.progress.next - summary.merit)} to Clearance Level ${summary.nextLevel.level}`;
 }
 
 /**

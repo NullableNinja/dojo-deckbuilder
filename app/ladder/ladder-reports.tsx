@@ -24,6 +24,7 @@ import { filedMeritStamp, reelStampChanged } from "./ladder-merit-stamp";
 import { runMeritFiled } from "./ladder-run-merit";
 import { FloorMap } from "./ladder-floor-map";
 import { LadderObjectiveAwards } from "./ladder-objective-preview";
+import { formatAmount } from "../ui/amount.ts";
 
 /** An auto-battled bout, filed: its finished session (the result page reads the match from it), pay and what comes next.
  *  A grudge match (Ladder v2, off the clock) keeps its own short result: who won, the rounds and the HP left. */
@@ -56,7 +57,7 @@ function BoutReport({ report, onContinue }: { report: Report; onContinue: () => 
   const changed = reelStampChanged(report.promised, merit);
   return <MatchResult game={session.game} session={session} human={0} saved={saved} filed={{ resultId: matchIdFor(session.setup), payroll: report.payroll, forge: report.forge }}
     story={story} matchId={matchIdFor(session.setup)} banterMode="match" personnelId="" reportable reviewable={false} autoPlayed
-    arrivedFinished={report.watched} still={cardMotionDisabled()} verdict={<>{merit !== null && <p className="ladder-merit-stamp"><b>+{merit.toLocaleString("en-US")}</b> Merit<span className="sr-only"> filed for this bout</span></p>}{changed && <p className="ladder-merit-changed">{changed}</p>}<LeadOn label={next} onPress={onContinue} /></>}
+    arrivedFinished={report.watched} still={cardMotionDisabled()} verdict={<>{merit !== null && <p className="ladder-merit-stamp"><b>+{formatAmount(merit)}</b> Merit<span className="sr-only"> filed for this bout</span></p>}{changed && <p className="ladder-merit-changed">{changed}</p>}<LeadOn label={next} onPress={onContinue} /></>}
     onRematch={onContinue} onExit={onContinue} />;
 }
 
@@ -135,7 +136,7 @@ export function RunReport({ run, best, commendation, onNew, onRunItBack, compact
     {won ? <RunBadge id="hired-stamp" /> : <span className="field-stamp">Failed</span>}
     <h2>{won ? "You made it to the top of the Corporate Ladder." : `The run ends on ${endedOn}.`}</h2>
     {merit !== null
-      ? <p className="field-end-merit"><b>+{merit.toLocaleString("en-US")}</b> Merit filed this run</p>
+      ? <p className="field-end-merit"><b>+{formatAmount(merit)}</b> Merit filed this run</p>
       : <p className="field-pay-note">Guest result saved on this device. Career Merit requires a Field Agent profile.</p>}
     <dl className="field-end-stats">
       <div><dt>Floors cleared</dt><dd>{floorsCleared(run)}/{FLOORS.length}</dd></div>

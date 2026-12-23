@@ -33,7 +33,7 @@ test("the words: the total, then the fee and the bout's own pay", () => {
   assert.equal(winPayWords({ merit: 148, fee: 50 }), "about 148 Merit (50 fee + 98 bout pay)");
   assert.equal(winPayWords({ merit: 148, fee: 50 }, false), "148 Merit (50 fee + 98 bout pay)");
   assert.equal(winPayWords({ merit: 1240, fee: 0 }), "about 1,240 Merit");
-  assert.deepEqual(winPayOf(null, { eligible: false, merit: 50 }), { merit: 0, fee: 0 }, "a fee not paid is not counted");
+  assert.deepEqual(winPayOf(null, { eligible: false, merit: 50 }), { merit: 0, fee: 0, handsOn: 0 }, "a fee not paid is not counted");
 });
 
 test("a Job Board win: the forecast before Fight is what filing that win pays, by hand and watched on Auto", () => {
@@ -45,8 +45,14 @@ test("a Job Board win: the forecast before Fight is what filing that win pays, b
     const filed = fileWin(store, jobLaunch(), control);
     assert.deepEqual(winPayOf(filed.match, filed.fee), forecast, `${JSON.stringify(control)}: the result adds up to the forecast`);
   }
-  const line = winPayLine(jobLaunch(), fee, careerOn());
-  assert.match(line, /^A win pays about [\d,]+ Merit \([\d,]+ fee \+ [\d,]+ bout pay\) by hand(, or about [\d,]+ watched on Auto)?\.$/);
+  // The full pay first, as Auto you watch earns it; playing it yourself is the Hands-on bonus on top (owner: Auto never
+  // reads as second-class).
+  const store = careerOn();
+  const watched = forecastWinPay(jobLaunch(), fee, { turns: 8, autoTurns: 8 }, store);
+  const hand = forecastWinPay(jobLaunch(), fee, null, store);
+  assert.ok(hand.handsOn > 0 && watched.handsOn === 0, "the bonus is the hand win's own Hands-on line");
+  assert.equal(winPayLine(jobLaunch(), fee, store), `A win pays ${winPayWords(watched)}. Play it yourself for a Hands-on bonus of about +${hand.handsOn.toLocaleString("en-US")}.`);
+  assert.match(winPayLine(jobLaunch(), fee, store), /^A win pays about [\d,]+ Merit \([\d,]+ fee \+ [\d,]+ bout pay\)\. Play it yourself for a Hands-on bonus of about \+[\d,]+\.$/);
 });
 
 test("the Daily Bout: no fee, the match's own pay, and nothing without a career", () => {
@@ -55,7 +61,7 @@ test("the Daily Bout: no fee, the match's own pay, and nothing without a career"
   const forecast = forecastWinPay(launch, null, null, store);
   assert.ok(forecast.merit > 0);
   assert.equal(forecast.fee, 0);
-  assert.match(winPayLine(launch, null, store), /^A win pays about [\d,]+ Merit by hand/);
+  assert.match(winPayLine(launch, null, store), /^A win pays about [\d,]+ Merit\. Play it yourself for a Hands-on bonus of about \+[\d,]+\.$/);
   const noCareer = { get: () => ({ status: "unavailable", state: null }), forecastResult: () => assert.fail("no door is asked without a career") };
   assert.equal(winPayLine(launch, null, noCareer), null);
 });

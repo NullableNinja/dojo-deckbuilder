@@ -26,15 +26,15 @@ The fitted player (`scripts/measure/progression-measure.mjs`) plays 60 minutes a
 | Typical, before (main) | 2.0 h | 7.5 h | 27.9 h | 48.2 h | 59 |
 | **Typical, after** | 2.5 h | 8.9 h | 29.3 h | 50.1 h | 68 |
 | All by hand, before | 2.0 h | 7.4 h | 27.4 h | 47.2 h | 56 |
-| **All by hand, after** | 2.7 h | 9.1 h | 29.1 h | 50.3 h | 77 |
+| **All by hand, after** | 2.6 h | 9.1 h | 29.1 h | 50.3 h | 77 |
 | All Auto watched at 2x, before | 2.2 h | 8.9 h | 34.7 h | 60.4 h | 40 |
-| **All Auto watched at 2x, after** | 2.6 h | 9.0 h | 28.7 h | 49.0 h | 78 |
+| **All Auto watched at 2x, after** | 2.6 h | 9.2 h | 29.1 h | 49.9 h | 78 |
 | **All Auto watched at 4x, after** | 1.6 h | 5.4 h | 17.7 h | 30.4 h | 104 |
 
 The owner's targets are 2.5 / 9 / 30 / 50 hours.
 
-- **Hand against Auto at 2x:** 1.03 on hours and 0.99 on tickets.
-- **Against typical play:** hand is 1.00 on hours and 1.13 on tickets; Auto at 2x is 0.98 on hours and 1.15 on tickets.
+- **Auto at 2x against hand:** 0.99 on hours and 1.01 on tickets.
+- **Against typical play:** hand is 1.00 on hours and 1.13 on tickets; Auto at 2x is 1.00 on hours and 1.15 on tickets (78 / 68 = 1.147, inside the bound).
 - **4x is about 40% faster.** It is bounded in the open-ended modes by the daily allowances, but Story and the other bounded modes pay it in full.
 - **Skipping every bout on Auto** (handed off at once, never away) reaches Level 30 in 226 h. Its Merit is paid in full inside the rooms, but it counts its everyday weight toward the level (AFP-2). Counted in full, it reached Level 30 in 19.6 h, so this weight is the guard.
 

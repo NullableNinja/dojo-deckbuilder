@@ -7,6 +7,7 @@ import playerNames from "../../content/player-names.json" with { type: "json" };
 import type { CareerProgress, CareerState, Payroll, PayrollLine } from "./career.ts";
 import { sourceLabel } from "./timesheet-words.ts";
 import { fullPayEarnRules } from "../../engine/economy/full-pay.mjs";
+import { formatAmount } from "../ui/amount.ts";
 
 type ClearanceRules = { weights: Record<string, number>; watchedBySpeed?: Record<string, number>; handOffFullCreditShare?: number };
 const RULES = (packsJson.earnRules as { clearance?: ClearanceRules }).clearance ?? null;
@@ -69,12 +70,12 @@ export function clearanceSplitWords(payroll: Pick<Payroll, "merit" | "counted" |
   if (!payroll.merit) return null;
   const meritOnly = payroll.meritOnly ?? 0;
   const counted = payroll.counted ?? payroll.merit;
-  if (meritOnly <= 0) return { counted, meritOnly: 0, title: `All ${payroll.merit} Merit counts toward your level`, detail: "It all counts in full, played yourself or watched on Auto." };
+  if (meritOnly <= 0) return { counted, meritOnly: 0, title: `All ${formatAmount(payroll.merit)} Merit counts toward your level`, detail: "It all counts in full, played yourself or watched on Auto." };
   const reasons = meritOnlyReasons(payroll.lines);
   const why = reasons.length ? `Counted for less than playing yourself: ${list(reasons)}.` : "Some of it was earned without you playing.";
   return {
     counted, meritOnly,
-    title: `${counted} toward your level · ${meritOnly} ${SPARE}`,
+    title: `${formatAmount(counted)} toward your level · ${formatAmount(meritOnly)} ${SPARE}`,
     detail: `${why} ${SPARE} is still yours (it fills Petty Cash); it just does not move your Clearance Level.`,
   };
 }
@@ -86,7 +87,7 @@ export function clearanceSplitWords(payroll: Pick<Payroll, "merit" | "counted" |
 export function meritOnlyNote(state: Pick<CareerState, "meritOnly"> | null, short = false) {
   const meritOnly = state?.meritOnly ?? 0;
   if (meritOnly <= 0) return null;
-  const amount = `+${meritOnly.toLocaleString("en-US")} ${SPARE}`;
+  const amount = `+${formatAmount(meritOnly)} ${SPARE}`;
   return short ? `${amount}, not counted toward your level` : `${amount}: yours to spend, not counted toward your level.`;
 }
 
