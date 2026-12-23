@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
-import { fileFinishedMatch, filedMatch } from "../../app/result/match-filing.ts";
+import { fileFinishedMatch, filedMatch, resultIdOf } from "../../app/result/match-filing.ts";
 import { readFinishedBouts } from "../../app/result/finished-bouts.ts";
 
 EngineSession.cardPoolSource = () => null;
@@ -98,5 +98,17 @@ test("only a Story bout the player did not fight is noted as watched", () => {
   assert.equal(readFinishedBouts(foughtStory).at(-1)?.how, undefined, "fought by hand: not watched");
   const autoContract = memoryStorage();
   fileFinishedMatch(finished(2, { event: { kind: "jobs", id: "contract-test" }, auto: true }), recordingDeps(autoContract).deps);
+  assert.equal(readFinishedBouts(autoContract).at(-1)?.kind, "jobs", "the contract filed its own bout");
   assert.equal(readFinishedBouts(autoContract).at(-1)?.how, undefined, "an Auto bout outside Story is not marked watched");
+});
+
+// The filing is kept once per result id, in memory and in the ledger, so two runs that shared one would file only the
+// first: a second Auto Story bout on the same seed, or a contract played after a Story bout with the same deal.
+test("every run files under its own result id, and a saved run keeps its id after a reload", () => {
+  const story = { kind: "saga", id: "parry-1:test", chapter: "parry-1" };
+  const contract = { kind: "jobs", id: "contract-test" };
+  const runs = { hand: finished(8, { event: contract }), auto: finished(8, { event: contract, auto: true }), storyAuto: finished(8, { event: story, auto: true }), plain: finished(8) };
+  const ids = Object.values(runs).map(resultIdOf);
+  assert.equal(new Set(ids).size, ids.length, `one id per run: ${ids.join(", ")}`);
+  for (const [name, session] of Object.entries(runs)) assert.equal(resultIdOf(EngineSession.restore(session.save())), resultIdOf(session), `${name}: the same id once saved and restored`);
 });

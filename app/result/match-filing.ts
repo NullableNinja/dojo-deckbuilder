@@ -15,7 +15,7 @@ import { FILED_WITHOUT_ID, KIND_FILERS, type FinishedEvent } from "./match-kind-
 import { foughtYourself } from "./merit-split.ts";
 import { recordFiling, type SealStep } from "../career/personnel.ts";
 import { filesPersonnel, personnelFiling } from "../career/personnel-filing.ts";
-import { saveStorage } from "../platform/save-store.ts";
+import { fingerprint, saveStorage } from "../platform/save-store.ts";
 import { knockoutHp } from "../career/spare-uniform.ts";
 import { isPractice, noteRedoResult } from "./redo.ts";
 import { fileRivalryKnockouts } from "../home/rivalry-store.ts";
@@ -61,9 +61,16 @@ const filedNow = new Map<string, FiledMatch>();
 
 /**
  * A stable id for this result of this match: a rematch with the same seed is a different result, and a practice redo
- * never shares an id with the match it was cut from.
+ * never shares an id with the match it was cut from. Two runs of one match are told apart by what they file as (a Story
+ * bout and a contract can share a seed and fighters) and by the decisions they took, not only how many: a bout handed
+ * to Auto can take as many decisions as one fought by hand. Setup and decisions are what a saved session restores, so a
+ * reload keeps the id; who made each decision is left out, as a restore does not always bring that back.
  */
-export const resultIdOf = (session: EngineSession) => `${isPractice(session.setup) ? session.setup.event?.kind === "daily" ? "daily-practice:" : "redo:" : ""}${matchIdFor(session.setup)}:${session.decisions.length}`;
+export const resultIdOf = (session: EngineSession) => {
+  const practice = isPractice(session.setup) ? session.setup.event?.kind === "daily" ? "daily-practice:" : "redo:" : "";
+  const event = session.setup.event?.kind ? `:${session.setup.event.kind}:${session.setup.event.id ?? ""}` : "";
+  return `${practice}${matchIdFor(session.setup)}${event}:${session.decisions.length}:${fingerprint(JSON.stringify(session.decisions))}`;
+};
 
 function readLedger(storage: Store | null): FiledMatch[] {
   try {
