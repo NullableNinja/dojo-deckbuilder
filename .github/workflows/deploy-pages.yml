@@ -27,7 +27,13 @@ jobs:
   # the converted tree. If main moved meanwhile the push-back is refused and this run stops cleanly: the run for the
   # newer push does the intake again. Never a force push.
   art-intake:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_owner == 'NullableNinja'
+    # Only when the push brings a master to convert (an added or changed .png, .jpg or .jpeg: contains() ignores case), or
+    # on a manual run of main: otherwise it is skipped, which takes no runner, so the deploy does not queue for one.
+    if: >-
+      github.ref == 'refs/heads/main' && github.repository_owner == 'NullableNinja' && (github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'push' && (contains(toJSON(github.event.commits.*.added), '.png') || contains(toJSON(github.event.commits.*.added), '.jpg')
+      || contains(toJSON(github.event.commits.*.added), '.jpeg') || contains(toJSON(github.event.commits.*.modified), '.png')
+      || contains(toJSON(github.event.commits.*.modified), '.jpg') || contains(toJSON(github.event.commits.*.modified), '.jpeg'))))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
