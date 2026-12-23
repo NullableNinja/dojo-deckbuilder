@@ -1,0 +1,11 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/fa-before shots/fa-after
+
+✗ fundamentals-veteran-phone-360-dark.png: 94995 of 1152000 pixels differ, in 620x198 at 54,1242
+✗ fundamentals-veteran-phone-360-light.png: 90801 of 1152000 pixels differ, in 620x192 at 54,1248
+✗ fundamentals-veteran-phone-390-dark.png: 99154 of 1316640 pixels differ, in 680x198 at 54,1330
+✗ fundamentals-veteran-phone-390-light.png: 94617 of 1316640 pixels differ, in 680x192 at 54,1336
+✗ fundamentals-veteran-phone-412-dark.png: 104526 of 1507920 pixels differ, in 724x198 at 54,1472
+✗ fundamentals-veteran-phone-412-light.png: 99721 of 1507920 pixels differ, in 724x192 at 54,1478
+6 identical, 6 different; diff images in /home/user/dojo-deckbuilder/shots/fa-after-diff
