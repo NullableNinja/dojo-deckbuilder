@@ -62,7 +62,7 @@ test("Personnel Files is one folder: Your files (one sideways strip), Seals said
   assert.match(page, /\{ id: "files", label: "Your files"/);
   assert.match(page, /\{ id: "seals", label: "Seals"/);
   assert.match(page, /\{ id: "archive", label: "Archive"/);
-  assert.match(page, /<RosterStrip label=/);
+  assert.match(read("app/career/personnel-files-tab.tsx"), /<RosterStrip label=/);
   // The repeated "win all of any one of these fighters' chapters" line is said once, in the Archive's header.
   assert.equal(page.match(/Win all of any one of/g)?.length, 1);
   assert.match(page, /<details className="archive-sealed" open=\{focusSealed \|\| undefined\}>/);
@@ -160,7 +160,7 @@ test("Collection's Series and Wardrobe show eight or fewer inline and open the r
   assert.match(wardrobe, /role="radiogroup" aria-label=\{SLOT_TITLE\[slot\]\} onKeyDown=\{move\} data-pager-ignore=""/);
   const page = read("app/collection/collection-page.tsx");
   assert.match(page, /state=\{state\} preview \/>/);
-  assert.match(page, /<DiplomaWall level=\{summary\.level\} inSheet \/>/);
+  assert.match(read("app/collection/wardrobe-screen.tsx"), /<DiplomaWall level=\{diplomaLevel\} inSheet \/>/, "the Wardrobe tab keeps the Diploma wall in its sheet");
 });
 
 test("mobile audit batch 5: Duel and Replay fit a phone, a watched replay can be left, two tags readable", () => {
@@ -244,7 +244,7 @@ test("mobile audit batch 10: pinned tools are one slim strip and the Library rea
   const pages = read("app/shell/mobile-pages.css");
   assert.match(pages, /\.rules-tools:has\(\.mobile-chapter-picker\) \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/, "search and chapter on one row (reference-2)");
   const exhibit = read("app/learn/fundamentals-page.tsx");
-  assert.ok(exhibit.indexOf('className="exhibit-facts"') < exhibit.indexOf('className="exhibit-action pf-pinned-cta"'), "the facts sit above the pinned box (reference-3)");
+  assert.ok(exhibit.indexOf('className="exhibit-facts"') < exhibit.indexOf("{actionInto ? createPortal(action, actionInto) : action}"), "the facts sit above the pinned box (reference-3)");
   assert.match(read("app/cards/printing-page.tsx"), /<details className="sp-two-prices sp-about"><summary>[^\n]*About[^\n]*<\/summary>[\s\S]*Weapons and Armor print two prices/, "the two-prices note folds, now inside the one ⓘ fold (collection-3, W1-22)");
 });
 
@@ -356,9 +356,10 @@ test("mobile-fix-21 (Job Board Phase 2): compact contract rows, 44px Manual chip
 
 test("mobile-fix-22: Fight a Friend tabs, compact Forge home, short hub hero tallies", () => {
   const friends = read("app/play/friends-page.tsx");
-  assert.match(friends, /\{phone && <FriendWays value=\{way\} onChange=\{setWay\} \/>\}/, "phones show one way to play a friend at a time (owner call LP-8)");
+  assert.match(friends, /\{phone && <FriendSlot to="head"><FriendWays value=\{way\} onChange=\{chooseWay\} \/><\/FriendSlot>\}/, "phones show one way to play a friend at a time (owner call LP-8); upright, the tabs head the screen");
   assert.match(friends, /role="tablist" aria-label="Ways to play a friend"/);
-  assert.match(friends, /\{shows\("open"\) && <form className="replay-paste"/);
+  assert.match(friends, /\{shows\("open"\) && <OpenInvite phone=\{phone\} paste=\{paste\} setPaste=\{setPaste\} \/>\}/);
+  assert.match(friends, /<form className="replay-paste" \{\.\.\.wayPanel\(phone, "open"\)\}/);
   assert.match(read("app/play/friends.css"), /\.friend-ways button\[aria-selected="true"\] \{ color: var\(--pf-canvas\); background: var\(--pf-ink\); \}/);
   assert.match(read("app/forge/forge-home.tsx"), /<ul className="forge-recipes is-compact" data-pager-ignore="">/, "all Forge recipes share a compact shelf on phones");
   assert.match(read("app/forge/card-forge.css"), /\.forge-recipes\.is-compact \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
@@ -427,7 +428,7 @@ test("UX-05: the phone Play ticket shows a two-line power with a labelled 44px c
 
 test("UX-10: the Quarterly Review sums up its rules above Start, keeps the score in the coaching call, names the skip", () => {
   const panel = read("app/today/quarterly-review-panel.tsx");
-  assert.match(panel, /<p className="qr-rules">Coach every \{COACHING\.every\} rounds · score = damage<\/p>\n\s*\{record\.active && [^\n]+Resuming uses no extra attempt\.<\/p>\}\n\s*\{\(record\.active \|\| left > 0\) && <button[^\n]+onClick=\{start\}[^\n]+Resume on the mat/);
+  assert.match(panel, /<p className="qr-rules">Coach every \{COACHING\.every\} rounds · score = damage<\/p>\n\s*\{record\.active && [^\n]+Resuming uses no extra attempt\.<\/p>\}\n\s*<HostPortal host=\{actionRow\}>\n\s*\{\(record\.active \|\| left > 0\) && <button[^\n]+onClick=\{start\}[^\n]+Resume on the mat/);
   assert.match(panel, /\{record\.active && <button[^\n]+onClick=\{abandon\}/);
   assert.match(read("app/today/quarterly-coaching-fan.tsx"), /<dl className="qr-call-score"[^>]*><div><dt>Round<\/dt>.*<dt>\{names\[0\]\}<\/dt>.*<dt>\{names\[1\]\}<\/dt>/);
   assert.match(read("app/mat/bout-reel-dialog.tsx"), /"Skip to coaching break"\s*:\s*"Skip to the end"/);
@@ -437,7 +438,8 @@ test("UX-11: a Job Board row names who you fight, opens with Read brief, and sta
   const page = read("app/today/job-board-page.tsx");
   assert.match(page, /<span className="job-vs">vs \{shortName\(contract\.opponent\)\}<\/span>/);
   assert.match(page, /\{open \? "Hide brief" : "Read brief"\}/);
-  assert.match(page, /<\/ul>\n\s*<button type="button" className="button primary job-start" \{\.\.\.WARM_ON_INTENT\} \{\.\.\.launch\.buttonProps\} onClick=\{needsFighter \? chooseFighter : launch\.press\}/);
+  assert.match(page, /const start = <button type="button" className="button primary job-start" \{\.\.\.WARM_ON_INTENT\} \{\.\.\.launch\.buttonProps\} onClick=\{needsFighter \? chooseFighter : launch\.press\}>/);
+  assert.match(page, /<\/ul>\n\s*\{!asSheet && start\}<\/div>/, "beside its terms; on an upright phone it is the contract sheet's foot instead");
   const css = read("app/today/job-board.css");
   assert.match(css, /\.job-more \{[^}]*min-height: 44px;/);
   assert.match(css, /\.job-start \{ min-height: 44px; \}/);

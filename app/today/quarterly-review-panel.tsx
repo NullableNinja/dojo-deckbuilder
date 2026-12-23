@@ -39,6 +39,7 @@ import { openActivityBout } from "./event-handoff";
 import { activityHandoff } from "../result/match-events.ts";
 import { duelSlotOccupied, readSavedMatch } from "../mat/saved-match";
 import { saveStorage } from "../platform/save-store.ts";
+import { HostPortal } from "../ui/host-portal";
 
 type Card = { catalogId: string; name: string; cardType: string };
 const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
@@ -101,7 +102,8 @@ function weeklyAttempt(week: string, lead: string | undefined, roster: IndexedFi
   return { owned, setup, bench: setup?.rosters?.[0].slice(1) ?? [] };
 }
 
-export function QuarterlyReview() {
+/** `actionRow`: on a phone screen, the row Start (and what it costs and pays) moves into; in place elsewhere. */
+export function QuarterlyReview({ actionRow = null }: { actionRow?: HTMLElement | null } = {}) {
   const [week] = useState(weekKey);
   const edition = useMatchEdition("weekly");
   const review = reviewFor(week, edition);
@@ -144,10 +146,12 @@ export function QuarterlyReview() {
         </div>
         <p className="qr-rules">Coach every {COACHING.every} rounds · score = damage</p>
         {record.active && <p className="qr-rules qr-checkpoint" role="status">{record.active.handoff ? "Saved on the mat. Finish this review by hand." : `Review paused. ${record.active.plans.length} coaching ${record.active.plans.length === 1 ? "call" : "calls"} saved.`} Resuming uses no extra attempt.</p>}
+        <HostPortal host={actionRow}>
         {(record.active || left > 0) && <button type="button" ref={startButton} className="bout-fight qr-start" aria-describedby={!record.active ? "qr-attempt-cost" : undefined} onClick={start} disabled={!record.active && !setup}>{record.active?.handoff ? "Resume on the mat" : record.active ? "Resume your review" : "Start the review"} <span aria-hidden="true">→</span></button>}
         {(record.active || left > 0) && <p className="qr-next-pay">{nextPayWords(nextMilestone(week, record.best, attemptMilestones(edition, record.active)))}</p>}
         {!record.active && <p className="qr-rules" id="qr-attempt-cost">{left ? "Uses one attempt." : nextReset()}</p>}
         {record.active && <button type="button" className="button ghost" onClick={abandon}>Abandon this attempt</button>}
+        </HostPortal>
       </div>
       {issue && <p className="qr-save-trouble" role="alert">{issue}</p>}{report && <ReviewReport report={report} week={week} />}
       <div className="qr-scorecard">

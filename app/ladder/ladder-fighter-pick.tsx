@@ -73,7 +73,7 @@ export function FighterPick({ best, onStart, compact }: RunStartProps) {
     </button>;
   }} /></div>;
   const face = chosen ? portrait(chosen.catalogId) : undefined;
-  // On a phone held upright the pick is a screen (mobile app-feel #1): the heading heads it, the roster and its notes
+  // On a phone, upright or on its side, the pick is a screen (mobile app-feel #1): the heading heads it, the roster and its notes
   // scroll in its body, and Clock in is the action row. Pinned elsewhere only once a fighter is chosen: before that the
   // greyed bar would float over the references note (ladder-8).
   const screen = usePfScreen();
@@ -91,10 +91,13 @@ export function FighterPick({ best, onStart, compact }: RunStartProps) {
     {compact ? <>{strip}{finders}</> : <>{finders}{strip}</>}
     <ReferencesNote best={best} compact={compact} />
   </>;
-  if (screen) return <section className="field-pick is-screen" aria-labelledby="field-pick-title"><PfScreen head={heading} action={clockInRow}>{pick}</PfScreen></section>;
+  // One tree in both layouts (PfScreen passes through off a screen), so the roster and its finders keep their state
+  // when the window changes; only the heading and Clock in move between the screen's rows and the page.
   return <>
-    <section className="field-pick" aria-labelledby="field-pick-title">{pick}</section>
-    {clockInRow}
+    <section className={`field-pick${screen ? " is-screen" : ""}`} aria-labelledby="field-pick-title">
+      <PfScreen head={screen ? heading : undefined} action={screen ? clockInRow : undefined}>{pick}</PfScreen>
+    </section>
+    {!screen && clockInRow}
   </>;
 }
 

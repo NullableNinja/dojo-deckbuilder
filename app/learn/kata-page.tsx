@@ -10,6 +10,7 @@ import { formNumeral, formOpen, kataSet, type KataForm, type KataSet } from "./k
 import { readKataProgress, tallyFor, tallyKata, type KataProgress } from "./kata-progress.ts";
 import { KATA_REWARDS, SLOT_NAME, isUnlocked, requirementLabel } from "../collection/cosmetics";
 import { CosmeticSwatch } from "../collection/wardrobe";
+import { PfScreen } from "../ui/pf-screen";
 import { launchKata } from "./kata-launch.ts";
 import { navigate, replaceRoute } from "../shell/routing";
 import { defaultMatchEdition } from "../play/edition-policy.ts";
@@ -149,10 +150,10 @@ export default function KataPage({ edition, routeTab, routeProblem }: { edition?
   const tally = setTally(shown, progress);
   // The tally says what the next solves earn (W2-22): the first reward on the ladder not yet unlocked.
   const nextUnlock = KATA_REWARDS.find(({ item }) => !isUnlocked(item, 0, tallyKata(progress)));
-  return <main className="page-shell shell kata-page" aria-labelledby="kata-title">
+  return <main className="page-shell shell kata-page" aria-labelledby="kata-title"><PfScreen key={shown.edition}>
     <header className="page-hero"><div><span className="eyebrow">Practice forms</span><h1 id="kata-title">Kata Problems</h1><HeroIntro>Short puzzles on the real engine. Each one drops you into the middle of a fight at the start of your Yell with one goal: the knockout, this turn. The defender's HP is exactly the most damage the position can deal, so only the best order wins. Solve on your first try without the hint for a clean stamp.</HeroIntro></div><div className="page-hero-tally"><b>{tally.solved}</b><span>of {shown.problems.length} solved · {tally.clean} clean</span>{nextUnlock && <span className="kata-tally-next">Next unlock: <b>{nextUnlock.item.name}</b></span>}</div></header>
 
     {retiredSet && <p className="kata-printing-note">First Printing exercises have retired. These are the Second Printing puzzles. Earlier solves still count toward rewards.</p>}
     <SetFolder key={shown.edition} set={shown} progress={progress} routeTab={routeTab} routeProblem={routeProblem} />
-  </main>;
+  </PfScreen></main>;
 }

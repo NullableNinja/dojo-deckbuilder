@@ -12,12 +12,21 @@ import { baseRosterData } from "../fixtures/base-roster.mjs";
 // Recorded Dec 12 on sp-retire (from sp-switch 87896e89). Re-recorded Dec 18 (mat-clunky PR 3) for logging only: a
 // card's "no more Attacks" restriction now logs fighter-restricted and Stapled's status event names its zone. With
 // those two lines switched off the Dec 12 digests come back byte-identical, so no move or outcome changed. The
-// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does.
+// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does. Re-recorded Dec 22 (CARDS W1):
+// Emergency Exit Elbow and Slip Sweep no longer take their own "next Attack this turn" bonus, and these games play them
+// (docs/decisions/cards-printed-text-wins.md CARDS-W1). Re-recorded Dec 23 (CARDS W2):
+// "put the rest on the bottom in your choice of order" now asks for that order, the card taken is revealed, and Archive
+// Basement asks how many to inspect (a bot keeps the order seen), and these games play those cards (docs/decisions/cards-printed-text-wins.md CARDS-W2). Re-recorded Dec 23 (CARDS W4):
+// Paper Trail chooses its target, Two Sticks may return no Defense and the Rooftop's Speed stays with its fighter
+// (docs/decisions/cards-printed-text-wins.md CARDS-W4). Re-recorded Dec 22 for the attack event's breakdown only: its
+// parts now add up to the totals (DEF change, Piercing, minimums and the Second Printing's Attack Power parts); with
+// breakdowns stripped every decision, event and winner is byte-identical. Re-recorded Dec 23 for the rules-and-cards
+// batch, which lands CARDS W1, W2 and W4 and the breakdown together; these are those changes combined, nothing new.
 const GOLDEN = {
-  "quick-duel": "ed22a37f5253e3defeef5074",
-  "tag-team": "cea32d6605203cf0c6dcaa74",
-  "standard-clash": "583ecdb4d2ab67d54bf77269",
-  "dojo-drama": "ff32023e9481b3c25148718a",
+  "quick-duel": "c20f9fc26a1fab58e5d1bf4b",
+  "tag-team": "18be2b47d1020afa0fece6f1",
+  "standard-clash": "b7b165445ad299399ff795e3",
+  "dojo-drama": "136509801ff53e1e1939fa59",
 };
 
 test("seeded Second Printing games in every mode play move for move as recorded, and every one finishes", async () => {
