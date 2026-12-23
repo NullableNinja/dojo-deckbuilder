@@ -20,22 +20,26 @@ const data = await loadSecondPrintingGameData();
  * base level, never a peek), the one the owner plays on; `memoOff` is that agent not reading the memo; `student` the floor. */
 const BALANCED = autoStyleById("balanced").habits;
 const JUDGEMENTS = {
-  auto: policyFor(watcherSpec("dojo-drama", BALANCED)),
-  memoOff: policyFor(watcherSpec("dojo-drama", { ...BALANCED, answerMemo: 0 })),
-  student: policyFor({ level: "student" }),
+  auto: watcherSpec("dojo-drama", BALANCED),
+  memoOff: watcherSpec("dojo-drama", { ...BALANCED, answerMemo: 0 }),
+  student: { level: "student" },
 };
+/** A job's judgement; a `rollKey` deals its rolls anew (the recorder's noise runs), none plays it as it always has. */
+const judgementOf = ({ judgement, rollKey }) => policyFor({ ...JUDGEMENTS[judgement], ...(rollKey ? { rollKey } : {}) });
 const MAX_STEPS = 150000;
 
-function fight({ encounters, team, seed, judgement }) {
+function fight(job) {
+  const { encounters, team, seed } = job;
   const game = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 3, bossEncounters: encounters, rosters: [team] });
-  const result = game.run({ policy: JUDGEMENTS[judgement], maxSteps: MAX_STEPS });
+  const result = game.run({ policy: judgementOf(job), maxSteps: MAX_STEPS });
   return { won: Boolean(result.boss.playersWon), damage: game.boss.maxHp - game.boss.hp };
 }
 
-function raid({ week, team, judgement }) {
+function raid(job) {
+  const { week, team } = job;
   const { fighterId: _lead, opponentId: _manager, edition: _edition, ...dealt } = weeklySetup(week, team[0], [], "second-printing", true, team);
   const { game } = new EngineSession(dealt);
-  const result = game.run({ policy: JUDGEMENTS[judgement], maxSteps: MAX_STEPS });
+  const result = game.run({ policy: judgementOf(job), maxSteps: MAX_STEPS });
   return { won: Boolean(result.boss?.playersWon), damage: game.boss.maxHp - game.boss.hp, maxHp: game.boss.maxHp };
 }
 
