@@ -23,6 +23,9 @@ test("a digital face is the whole tile: the raster name, rules, type strip and c
   for (const part of ["art-window", "kind", "fallback", "meta"]) assert.match(raster, new RegExp(`className="play-card-${part}"`), part);
   assert.match(playCard, /const offered = hint && !disabled \? hint : null;/, "the offered move is the hint of a card that can be used");
   assert.match(playCard, /\{offered && <span className="play-card-hint">\{hint\}<\/span>\}/, "a digital tile names the move it offers in words");
+  const chip = matRules.find(([selector]) => selector === ".ascend-market-grid .play-card-hint");
+  assert.ok(chip, "one rule owns the Buy chip");
+  assert.match(chip[1], /font:\s*\d+\s+var\(--pf-text-floor\)/, "the Buy chip's words sit at the text floor, never under it");
   assert.doesNotMatch(withoutComments(read("app/mat/match-hand.css")), /is-digital[^{]*play-card-(kind|fallback|meta)/, "no stylesheet has to hide raster parts under a face");
 });
 

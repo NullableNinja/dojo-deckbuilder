@@ -1498,7 +1498,7 @@
   color: var(--pf-on-action);
   background: var(--pf-action);
   box-shadow: 2px 2px 0 var(--pf-shadow-ink-color);
-  font: 800 11px/1 var(--pf-label);
+  font: 800 var(--pf-text-floor)/1 var(--pf-label);
   letter-spacing: .08em;
   text-transform: uppercase;
 }
