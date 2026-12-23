@@ -11,10 +11,11 @@ const workflows = readdirSync(DIR).filter((name) => /\.ya?ml$/.test(name)).map((
 /** A job's block: from its "  <id>:" line to the next job (or the end). */
 
 const ACTION = readFileSync(new URL("../../.github/actions/verify/action.yml", import.meta.url), "utf8");
+const PLAYWRIGHT_ACTION = readFileSync(new URL("../../.github/actions/playwright/action.yml", import.meta.url), "utf8");
 const workflowText = (file) => workflows.find(({ name }) => name === file).text;
 
 test("every action is pinned to a commit SHA, with its tag in a comment", () => {
-  for (const { name, text } of [...workflows, { name: "actions/verify", text: ACTION.replace(/uses: \.\/\S+/g, "") }]) {
+  for (const { name, text } of [...workflows, { name: "actions/verify", text: ACTION.replace(/uses: \.\/\S+/g, "") }, { name: "actions/playwright", text: PLAYWRIGHT_ACTION }]) {
     for (const [, ref, comment] of text.matchAll(/uses:\s*\S+@(\S+)(.*)/g)) {
       assert.match(ref, /^[0-9a-f]{40}$/, `${name}: ${ref}`);
       assert.match(comment, /#\s*v\d+/, `${name}: the tag beside ${ref}`);
@@ -80,7 +81,7 @@ test("the shell check runs in CI as its own job, reading only", () => {
   assert.match(part, /part: \[pages, mat\]/);
   assert.match(part, /fail-fast: false/);
   assert.match(part, /npm run shell:check -- --part \$\{\{ matrix\.part \}\}/);
-  assert.match(part, /playwright install --with-deps chromium/);
+  assert.match(part, /uses: \.\/\.github\/actions\/playwright/);
   assert.doesNotMatch(part, /:\s*write/);
   const job = workflowJob(text, "shell-check");
   assert.match(job, /needs: shell-check-part/);
