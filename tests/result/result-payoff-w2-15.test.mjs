@@ -12,7 +12,7 @@ const levelLine = page.slice(page.indexOf("function LevelLine("), page.indexOf("
 
 test("the +N tag is the filed payroll's level points, and the marker is the next unpaid milestone's reward", () => {
   assert.match(levelLine, /const gained = levelMeritOf\(pay\);/, "N comes from the payroll that was filed");
-  assert.match(levelLine, /\+\{gained\.toLocaleString\(\)\}/);
+  assert.match(levelLine, /\+\{formatAmount\(gained\)\}/);
   assert.match(levelLine, /progress\.quarters\.find\(\(mark\) => !mark\.claimed\)/, "the first milestone not yet paid");
   assert.match(levelLine, /milestone\.rewards\.map\(rewardLabel\)/, "its reward in the game's own words");
   assert.match(levelLine, /\{ at: 100, words: clearanceGoalLabel\(progress\) \}/, "else the next level, at the bar's end");

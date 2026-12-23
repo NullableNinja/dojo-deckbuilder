@@ -4,6 +4,7 @@
 // not pay. "Nearest" is the goal closest to done. Pure, for tests; app/home/home-goal.tsx draws it.
 import { economy, GOLD_STAR_REWARD, type CareerState, type Milestone } from "../career/career.ts";
 import type { SiteRoute } from "../shell/routing.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 export type HomeGoal = {
   id: string;
@@ -17,7 +18,6 @@ export type HomeGoal = {
 };
 
 const COLLECTION: SiteRoute = { page: "collection", tab: "packs" };
-const count = (value: number) => value.toLocaleString("en-US");
 /** The Gold Stars some rewards pay, named: "Gold Star", "2 Gold Stars", or "" when they pay none. */
 function goldStars(rewards: readonly { kind: string; count?: number }[]) {
   const stars = rewards.filter((reward) => reward.kind === GOLD_STAR_REWARD).reduce((sum, reward) => sum + (reward.count ?? 1), 0);
@@ -27,7 +27,7 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const WIN_MERIT = Number((economy.packs.earnRules.matchResults.win as Record<string, number>).merit) || 0;
 
 /** "about 2 wins" for this much Merit, at a won match's base pay (difficulty can pay more, hence "about"). */
-export const winsFor = (merit: number) => (WIN_MERIT > 0 ? `about ${count(Math.max(1, Math.ceil(merit / WIN_MERIT)))} ${Math.ceil(merit / WIN_MERIT) > 1 ? "wins" : "win"}` : "");
+export const winsFor = (merit: number) => (WIN_MERIT > 0 ? `about ${formatAmount(Math.max(1, Math.ceil(merit / WIN_MERIT)))} ${Math.ceil(merit / WIN_MERIT) > 1 ? "wins" : "win"}` : "");
 
 /** Every milestone of the level track in order (a career at 0 Merit has them all ahead). */
 const TRACK = economy.upcomingMilestones({ merit: 0, claimedQuarters: [] } as unknown as CareerState, 10_000);
@@ -42,7 +42,7 @@ function goldStarGoals(state: CareerState, limit: number): HomeGoal[] {
   return ahead.map((milestone, index) => {
     const before = index > 0 ? ahead[index - 1].merit : Math.max(0, ...TRACK.filter((entry) => paysStar(entry) && entry.merit <= state.merit).map((entry) => entry.merit));
     const remaining = milestone.merit - state.merit;
-    return { id: `track:${milestone.key}`, label: `${goldStars(milestone.rewards)} · ${count(remaining)} Merit`, detail: winsFor(remaining), fraction: clamp((state.merit - before) / Math.max(1, milestone.merit - before)), route: { page: "collection", tab: "record" } };
+    return { id: `track:${milestone.key}`, label: `${goldStars(milestone.rewards)} · ${formatAmount(remaining)} Merit`, detail: winsFor(remaining), fraction: clamp((state.merit - before) / Math.max(1, milestone.merit - before)), route: { page: "collection", tab: "record" } };
   });
 }
 
@@ -50,8 +50,8 @@ function goldStarGoals(state: CareerState, limit: number): HomeGoal[] {
 function seriesGoals(state: CareerState): HomeGoal[] {
   return economy.seriesStatus(state).filter((series) => series.unlocked && !series.complete && !series.retired && series.total > 0 && goldStars(series.rewards)).map((series) => ({
     id: `series:${series.id}`,
-    label: `${goldStars(series.rewards)} · ${series.name} ${count(series.owned)}/${count(series.total)}`,
-    detail: `${count(series.total - series.owned)} ${series.total - series.owned === 1 ? "card" : "cards"} to go`,
+    label: `${goldStars(series.rewards)} · ${series.name} ${formatAmount(series.owned)}/${formatAmount(series.total)}`,
+    detail: `${formatAmount(series.total - series.owned)} ${series.total - series.owned === 1 ? "card" : "cards"} to go`,
     fraction: clamp(series.owned / series.total),
     route: { ...COLLECTION, seriesId: series.id },
   }));

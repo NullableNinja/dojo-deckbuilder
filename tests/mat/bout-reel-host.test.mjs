@@ -36,6 +36,8 @@ const STUBS = {
   // The real auto-close (Stay, the one-time notice): the behaviour under test (A11Y-D26).
   "./reel-auto-close": transpiledStub(join(root, "app/mat/reel-auto-close.tsx")),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
+  // Records the shell holds the reel takes while it is mounted (app/shell/shell-busy.ts): the sign-in memo waits on them.
+  "../shell/shell-busy-hooks": stub(`import { useEffect } from '${REACT}'; export const useShellHold = (reason, active = true) => useEffect(() => { if (!active) return undefined; globalThis.__holds.push(reason); return () => { globalThis.__holds.splice(globalThis.__holds.indexOf(reason), 1); }; }, [reason, active]);`),
 };
 
 async function loadReel() {
@@ -88,6 +90,7 @@ after(async () => { for (const unmount of [...live]) await unmount(); });
 /** Mounts a reel (and an outside button, standing in for a control beside an inline reel); resolves to handles once rendered. */
 async function mount(props) {
   globalThis.__modal = [];
+  globalThis.__holds = [];
   const container = dom.document.body.appendChild(dom.document.createElement("div"));
   const outside = dom.document.body.appendChild(dom.document.createElement("button"));
   const calls = { close: 0, skip: 0 };
@@ -156,7 +159,9 @@ test("host=\"inline\" plays the same reel in the page: a <section>, never opened
   assert.ok(reel.getAttribute("class").split(" ").includes("bout-reel--inline"));
   assert.notEqual(reel.getAttribute("aria-labelledby"), "bout-reel-title", "an inline reel never clashes with a pop-up's title id");
   assert.ok(reel.findAll((node) => node.tagName === "H2" && node.getAttribute("id") === reel.getAttribute("aria-labelledby")).length === 1);
+  assert.deepEqual(globalThis.__holds, ["reel"], "a bout playing in the page holds the shell, so the sign-in memo waits");
   await view.unmount();
+  assert.deepEqual(globalThis.__holds, [], "and lets go when it leaves");
   assert.deepEqual(globalThis.__modal, [], "modal-dialog is never asked to open or close it");
 });
 

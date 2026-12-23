@@ -44,7 +44,7 @@ test("the card is one renderer swap away from the owner's pick, and Settings is 
   assert.match(card, /useModalDialog\(ref, props\.open\)/, "a modal dialog: focus kept inside, Escape closes, focus back on the badge");
   assert.match(card, /<b>Settings<\/b>/);
   assert.match(card, /role="radiogroup"/);
-  assert.match(card, /props\.extras && <div className="agent-card-extras">/, "room for the Timesheet, Before you go and While you were out");
+  assert.match(card, /<div className="agent-card-extras"><WhatsNewRow whatsNew=\{props\.whatsNew\} \/>\{props\.extras\}<\/div>/, "What's new heads the rows, with room for the Timesheet, Before you go and While you were out");
   assert.match(card, /<summary>Change your name<\/summary>\{props\.nameForm\}/, "the card hosts the change-name form");
   assert.match(card, /discriminatorFor\(agent\.agentSeed\)/, "the dealt handle's number");
   assert.doesNotMatch(card, /Accent/, "the read-only Accent row is gone");
@@ -57,11 +57,11 @@ test("the card is one renderer swap away from the owner's pick, and Settings is 
 test("the card's level block is the bar, \"265 / 450 Merit to Level 3\" and the next reward; Spare Merit lives in the Merit slip", () => {
   const meter = readFileSync(new URL("../../app/career/level-meter.tsx", import.meta.url), "utf8");
   const simple = meter.slice(meter.indexOf("if (simple) return"), meter.indexOf("return <div className={`level-meter${compact"));
-  assert.match(simple, /<Term id="merit">\{progress\.into\.toLocaleString\(\)\} \/ \{progress\.span\.toLocaleString\(\)\} Merit to \{shortGoal\}<\/Term>/, "the Merit ⓘ ends the line (A11Y-D24)");
+  assert.match(simple, /<Term id="merit">\{formatAmount\(progress\.into\)\} \/ \{formatAmount\(progress\.span\)\} Merit to \{shortGoal\}<\/Term>/, "the Merit ⓘ ends the line (A11Y-D24)");
   assert.doesNotMatch(simple, /meritOnlyNote|level-meter-only|toward level/, "no standing Merit-only line");
   assert.match(simple, /Next reward/);
   const manual = JSON.parse(readFileSync(new URL("../../content/field-manual.json", import.meta.url), "utf8"));
   const merit = JSON.stringify(manual).match(/"id":"merit","term":"Merit"[^}]*"meaning":"([^"]+)"/)[1];
-  assert.match(merit, /The rest is Spare Merit/);
+  assert.match(merit, /Merit that does not count is Spare Merit/);
   assert.match(merit, /All your Merit fills Petty Cash/, "Spare Merit is still yours: every Merit fills Petty Cash (wallet.mjs), Spare Merit just does not move the level");
 });

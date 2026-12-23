@@ -1,6 +1,7 @@
 // Format the result only on a battle surface that displays it.
 import type { SavedSession } from "./engine-session.ts";
 import { payrollSplitWords } from "../result/merit-split.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 export type FinishedFacts = { won: boolean; round: number; hp: number; maxHp: number; merit: number | null; split: string | null };
 
@@ -21,7 +22,7 @@ export function finishedFacts(game: FinishedTable, seat: number, payroll?: Payro
   };
 }
 
-export const finishedSummary = (facts: FinishedFacts) => `${facts.won ? "Won" : "Lost"} in round ${facts.round}, ${facts.hp} of ${facts.maxHp} HP left${facts.merit !== null ? `, ${facts.merit} Merit` : ""}.`;
+export const finishedSummary = (facts: FinishedFacts) => `${facts.won ? "Won" : "Lost"} in round ${facts.round}, ${facts.hp} of ${facts.maxHp} HP left${facts.merit !== null ? `, ${formatAmount(facts.merit)} Merit` : ""}.`;
 
 /** Whether a finished match can be watched back as a bout reel (one on one; a crowd has no reel). */
 export const reelable = (saved: Pick<SavedSession, "setup">) => saved.setup.fighters.length === 2 && !saved.setup.rosters;

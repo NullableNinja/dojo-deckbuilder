@@ -11,7 +11,7 @@
 //   - with motion on (390, light), the dock neither rides the card's opening animation nor blinks as it moves, and a new
 //     bout moving into the pop-up afterwards gets its slide-in back.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
-import { REPRINT_NOTE_READ } from "../probes/shots.mjs";
+import { notesFiledAsRead } from "../probes/shots.mjs";
 import { newMatSession } from "../../app/mat/mat-session.ts";
 import { handToAuto } from "../../app/mat/auto-battle-controls.ts";
 import { LIVE_BOUT_EVENT } from "../../app/mat/auto-finished.ts";
@@ -60,7 +60,7 @@ async function closeArrivalNotices(page) {
 /** A page with a bout playing in the open pop-up (expanded), arrival notices closed. */
 async function openWithBout(browser, base, hash, { width, height, theme, motion = "reduce" }) {
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: width < 600, hasTouch: width < 600, reducedMotion: motion, serviceWorkers: "block" });
-  await context.addInitScript((entries) => { for (const { key, value } of entries) localStorage.setItem(key, value); }, [...saveEntries(veteranSave()), REPRINT_NOTE_READ, playingInPopup()]);
+  await context.addInitScript((entries) => { for (const { key, value } of entries) localStorage.setItem(key, value); }, [...saveEntries(veteranSave()), ...notesFiledAsRead(), playingInPopup()]);
   const page = await context.newPage();
   await page.goto(`${base}${hash}`);
   await page.waitForSelector(".live-dock", { timeout: 20_000 });

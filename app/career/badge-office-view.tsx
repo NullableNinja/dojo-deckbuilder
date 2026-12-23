@@ -166,6 +166,7 @@ function Account({ title, busy, error, run, status, onAction }: StepProps) {
       <div><dt>Signed in with</dt><dd>{status.provider ? PROVIDER_NAMES[status.provider] ?? status.provider : "An e-mail link"}{status.email ? ` · ${maskedEmail(status.email)}` : ""}</dd></div>
       <div><dt>Your data</dt><dd>A copy of everything we keep <button type="button" className="office-quiet" disabled={busy} onClick={() => void run(async () => saveJson(await downloadCloudData(), cloudDataFileName()))}>Download</button></dd></div>
     </dl>
+    <p className="office-fine">Signed in, the game also sends anonymous crash reports (no email or account details) so we can fix errors.</p>
     {error && <p className="office-error" role="alert">{error}</p>}
     <button type="button" className="office-quiet office-danger" onClick={() => onAction("delete")}>Delete my account…</button>
   </>;

@@ -41,7 +41,7 @@ export function createShop(shop, economy) {
 
   /** The balance: what lifetime Merit has filled, what receipts have spent, and what is left (negative means owed). */
   function balance(state) {
-    const earned = Math.floor((state.merit + (Number(state.meritOnly) || 0)) * shop.currency.perMerit);
+    const earned = Math.floor(economy.lifetimeMerit(state) * shop.currency.perMerit);
     const spent = (state.purchases ?? []).reduce((sum, receipt) => sum + receipt.price, 0);
     return { earned, spent, left: earned - spent, owed: Math.max(0, spent - earned) };
   }
