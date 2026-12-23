@@ -1,5 +1,6 @@
 // CI runs the axe accessibility check (scripts/probes/a11y-axe.mjs, docs/qa/accessibility-2026-12.md) on every pull
-// request and push, and the Pages deploy waits for it, so a contrast or keyboard regression fails like a health rise.
+// request and push (.github/workflows/ci.yml): a required check on pull requests, so a contrast or keyboard regression
+// fails like a health rise. On main it reports beside the deploy rather than holding it back (the lead's call, Dec 23).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -7,7 +8,8 @@ import { deployNeeds, workflowJob } from "../helpers/workflow-jobs.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const scripts = JSON.parse(read("package.json")).scripts;
-const workflow = read(".github/workflows/deploy-pages.yml");
+const workflow = read(".github/workflows/ci.yml");
+const deploy = read(".github/workflows/deploy-pages.yml");
 
 const job = (name) => workflowJob(workflow, name);
 
@@ -34,10 +36,10 @@ test("CI builds the site and runs the accessibility check", () => {
   assert.doesNotMatch(steps, /continue-on-error/, "a finding fails the job");
 });
 
-test("the Pages deploy waits for the accessibility check", () => {
-  const needs = deployNeeds(workflow);
-  // The deploy waits for verify and the accessibility check (and any other gate, e.g. shell-check since #235).
-  assert.ok(needs.includes("verify") && needs.includes("accessibility"), `deploy needs: ${needs.join(", ")}`);
+test("the accessibility check runs on every pull request and push to main, beside the deploy", () => {
+  assert.match(workflow, /\non:\n  push:\n    branches: \[main\]\n  pull_request:\n    branches: \[main\]\n/);
+  assert.doesNotMatch(job("accessibility"), /\n    if: /, "it runs on every event of the workflow");
+  assert.ok(!deployNeeds(deploy).includes("accessibility"), `deploy needs: ${deployNeeds(deploy).join(", ")}`);
 });
 
 test("CI runs the probe at the smallest and widest house sizes (360 and 1440), and others on request", () => {
