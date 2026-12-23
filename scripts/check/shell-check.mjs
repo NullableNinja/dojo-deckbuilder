@@ -49,6 +49,7 @@ import { parseRoute } from "../../app/shell/routing.ts";
 import { until } from "./check-waits.mjs";
 import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
 import { checkReelWatch } from "./reel-watch.mjs";
+import { checkMatchDesk } from "./match-desk.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const args = process.argv.slice(2);
@@ -121,6 +122,7 @@ const browser = await chromium.launch();
 let dockControls = 0;
 let stands = 0;
 let idleHands = 0;
+let deskReturns = 0;
 let phoneScreens = 0;
 let liveBoutViews = 0;
 let termChips = 0;
@@ -322,6 +324,8 @@ try {
   if (runs("pages")) dockControls = await timed("pinned docks", () => checkPinnedDocks(browser, server.base, failures));
   // The standing card never hides the hand (mat-clunky PR 1): scripts/check/mat-stand.mjs.
   if (runs("mat")) stands = await timed("standing card", () => checkStandingCard(browser, server.base, failures));
+  // The live match's DESK tab gets focus back when the Desk closes: scripts/check/match-desk.mjs.
+  if (runs("mat")) deskReturns = await timed("match desk", () => checkMatchDesk(browser, server.base, failures));
   // With nothing standing, every card of the hand is on screen and in reach: scripts/check/idle-hand.mjs.
   if (runs("mat")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
   // A fixed phone screen keeps its action row on screen and the page still (scripts/check/phone-screens.mjs).
@@ -341,5 +345,5 @@ try {
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${deskReturns} match Desk closes with focus back on its tab, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }

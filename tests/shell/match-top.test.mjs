@@ -16,7 +16,16 @@ test("the match bar takes no height: the tab hangs over the mat's edge, no strip
 });
 
 test("under a dialog over the mat the tab steps aside and is inert; the Desk it opens keeps it", () => {
-  assert.match(top, /const underDialog = useShellOverlay\(\) && !deskOpen;/, "an overlay holding the shell, or any aria-modal element (the decision sheet), counts");
+  assert.match(top, /const underDialog = useUnderOtherDialog\(deskOpen\);/);
+  assert.match(top, /const overlay = useShellOverlay\(\);/, "an overlay holding the shell, or any aria-modal element (the decision sheet), counts");
   assert.match(top, /className=\{`shell-top shell-top--match\$\{underDialog \? " is-under-dialog" : ""\}`\} inert=\{underDialog\}/);
   assert.match(css, /\.shell-top--match\.is-under-dialog \.shell-match-tab \{ visibility: hidden; \}/);
+});
+
+test("the overlay the Desk raised stays the Desk's until it drops, so its close hands focus back to a live tab", () => {
+  assert.match(top, /if \(deskOpen && !deskOwnsOverlay\) setDeskOwnsOverlay\(true\);/);
+  assert.match(top, /if \(!deskOpen && !overlay && deskOwnsOverlay\) setDeskOwnsOverlay\(false\);/);
+  assert.match(top, /return overlay && !deskOpen && !deskOwnsOverlay;/);
+  const shellCheck = read("scripts/check/shell-check.mjs");
+  assert.match(shellCheck, /checkMatchDesk\(browser, server\.base, failures\)/, "the browser check opens the Desk, presses Escape and finds focus on the tab");
 });

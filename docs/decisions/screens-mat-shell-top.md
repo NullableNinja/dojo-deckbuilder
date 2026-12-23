@@ -43,10 +43,19 @@ the mat's layout to fit. It is for the mat lane.
 Home's first paint is 242.7 KB against main's 242.6 KB: +59 bytes gzip, the `MatchTop` component in the shell, where
 the top bar has to live.
 
+## Focus back to the tab (the review of #549)
+
+The shell's overlay signal outlives the Desk's close by a frame or so (the DOM check is coalesced to one per frame).
+Counting that tail as "a dialog over the mat" made the tab inert just as the closing Desk handed focus back to it, so
+focus fell to the page. The overlay the Desk raised now stays the Desk's until it drops (`useUnderOtherDialog`); only an
+overlay raised while the Desk is shut sends the tab aside.
+
 ## Checks
 
 `tests/shell/match-top.test.mjs` covers the bar's zero height, the tab still hanging from the edge, and the tab
-stepping aside (hidden and inert) under a dialog.
+stepping aside (hidden and inert) under a dialog. `scripts/check/match-desk.mjs` (shell check, mat part) opens the Desk
+from the tab on a seeded duel at 820x1180 and 1180x820 (touch) and 1440x900, light and dark, presses Escape, and finds
+focus on the tab, live. It fails on the first version of this branch at 1180 and 1440.
 
 ## Questions for the owner
 

@@ -1,7 +1,7 @@
 // The top bar (docs/design/nav-shell/plan.md, M3): the brand on a tab's own page or a back arrow to the tab that owns
 // a deeper page, the page's one name with its crumb, search (at every width), and the
 // Field Agent badge. In a live match it folds to one pull tab that opens the Desk over the paused match.
-import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
+import { useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { serializeRoute, type SiteRoute } from "./routing";
 import { DESK_ID, routeClick } from "./shell-bar";
 import { ShellIcon } from "./shell-icons";
@@ -33,10 +33,23 @@ export const screenTitle = (route: SiteRoute) => (route.page === "playtest" && r
  * own dialogs or their close buttons. The Desk it opens keeps it, lit.
  */
 function MatchTop({ deskOpen, onDesk }: Pick<Props, "deskOpen" | "onDesk">) {
-  const underDialog = useShellOverlay() && !deskOpen;
+  const underDialog = useUnderOtherDialog(deskOpen);
   return <header className={`shell-top shell-top--match${underDialog ? " is-under-dialog" : ""}`} inert={underDialog}>
     <button type="button" className="shell-match-tab" onClick={onDesk} aria-haspopup="dialog" aria-expanded={deskOpen} aria-controls={DESK_ID}><ShellIcon name="desk" size={16} /><b>Desk</b></button>
   </header>;
+}
+
+/**
+ * Whether a dialog other than the Desk holds the shell. The overlay signal outlives the Desk's close by a frame or so;
+ * counting that tail would make the tab inert just as the closing Desk hands focus back to it, dropping focus to the
+ * page. So the overlay the Desk raised is its own until it drops.
+ */
+function useUnderOtherDialog(deskOpen: boolean): boolean {
+  const overlay = useShellOverlay();
+  const [deskOwnsOverlay, setDeskOwnsOverlay] = useState(false);
+  if (deskOpen && !deskOwnsOverlay) setDeskOwnsOverlay(true);
+  if (!deskOpen && !overlay && deskOwnsOverlay) setDeskOwnsOverlay(false);
+  return overlay && !deskOpen && !deskOwnsOverlay;
 }
 
 export function ShellTop({ route, match, deskOpen, brand, badge, onNavigate, onDesk, onSearch, sealed = () => false }: Props) {
