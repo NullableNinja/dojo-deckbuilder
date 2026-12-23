@@ -335,6 +335,12 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 
 **The teaser line is the target case's own tease.** No `next.tease` is written, so the hand-off falls back to the arc's tease (`arcHandoff`). That keeps one line per case: nothing new can spoil a reveal, break canon order (each tease names only its own case) or repeat a line from another case. The teasers stay behind flags as AT3-6 asks, because the "flag" is the target case being unfiled.
 
+**One answer to "what's next"** (the UX desk's block on batch #618). After Glitterpunch's or Wynn's case, the receipt's "Next on the docket", the arc-complete screen's "Next lead" and the case the map opened on named different cases, because each read its own rule. Now one engine function, `nextOnDocket`, decides:
+- the hand-off of the arc completed last (the Saga keeps `lastComplete`), when it has one open;
+- otherwise, the first open chapter in the Saga's order.
+
+The receipt and Home read it, the map opens on it (when no run is under way), and the arc-complete screen's Next lead is that same hand-off. A test walks both rings from every side case and checks that the three agree. The act pages now say "Four key cases closed": each closes its act's key line, while the side cases may still be open.
+
 **Key line untouched.** Clip still hands off to the Baron first and Bobby second. Act III's key line still runs Baron → Pete → Val → Miss Direction → nothing.
 
 **Home's first paint.** The hand-off lists pushed Home's first-paint JavaScript over its 250 KB budget (250.1 KB): Home's Story gate (`app/story/story-live.ts`) bundled every arc file in full. It now reads a generated `arc-index.json` per package (id, fighter, act and status only), written by `npm run story:import` and kept current by the package test. The arc files stay in Story's own chunks, and Home's first paint is 245.2 KB.

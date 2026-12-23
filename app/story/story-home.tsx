@@ -339,7 +339,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
 
   return <main className="saga-page">
     <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the chapter picker…</p>}>
-      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} fresh={!saga.run && !sagaProgress(saga).won.length} notice={<ClosedRunNotice env={env} saga={saga} />} />
+      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId ?? nextOnDocket(env.pkg, saga).arcId ?? undefined} onPlay={play} fresh={!saga.run && !sagaProgress(saga).won.length} notice={<ClosedRunNotice env={env} saga={saga} />} />
     </Suspense>
     <PickerFooter />
   </main>;
