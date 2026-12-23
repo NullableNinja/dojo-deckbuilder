@@ -13,20 +13,41 @@ const scripts = JSON.parse(read("package.json")).scripts;
 const workflow = read(".github/workflows/ci.yml");
 const deploy = read(".github/workflows/deploy-pages.yml");
 const steps = (script) => script.split("&&").map((step) => step.trim());
+/** Every step a script runs, its own `npm run <script>` steps opened up (verify:fast → verify:structure → health, …). */
+const allSteps = (name) => steps(scripts[name]).flatMap((step) => {
+  const nested = step.match(/^npm run ([\w:-]+)$/)?.[1];
+  return nested && /^verify:/.test(nested) ? allSteps(nested) : [step];
+});
+/** verify:structure, step by step: the quick checks both verify jobs run before the build (the generated-data diff too). */
+const STRUCTURE = ["npm run check:node", "npm run health", "npm run game:generate", "npm run game:check", "npm run content:check", "git diff --exit-code -- content/card-effects.json app/data", "npm run workflow:check"];
+
+test("verify:structure is exactly the quick checks, the generated-data drift check included", () => {
+  assert.deepEqual(steps(scripts["verify:structure"]), STRUCTURE);
+});
 
 test("verify:fast is verify without the slow tier, and verify is verify:fast then the slow tier", () => {
   assert.equal(scripts.verify, "npm run verify:fast && npm run test:slow");
-  assert.ok(!steps(scripts["verify:fast"]).includes("npm run test:slow"), `verify:fast is: ${scripts["verify:fast"]}`);
-  for (const step of ["npm run health", "npm test", "npm run workflow:check", "npm run build"]) assert.ok(steps(scripts["verify:fast"]).includes(step), `verify:fast runs ${step}`);
+  assert.ok(!allSteps("verify:fast").includes("npm run test:slow"), `verify:fast is: ${scripts["verify:fast"]}`);
+  for (const step of [...STRUCTURE, "npm test", "npm run build"]) assert.ok(allSteps("verify:fast").includes(step), `verify:fast runs ${step}`);
 });
 
-test("both verify jobs run verify:fast from one shared action, so the slow tier is not on their critical path", () => {
+test("the deploy's verify:deploy keeps the structural checks and the build (budgets included), and drops only the fast tier", () => {
+  for (const step of [...STRUCTURE, "npm run build"]) assert.ok(allSteps("verify:deploy").includes(step), `verify:deploy runs ${step}`);
+  assert.deepEqual(allSteps("verify:deploy").filter((step) => !allSteps("verify:fast").includes(step)), [], "nothing verify:fast lacks");
+  assert.deepEqual(allSteps("verify:fast").filter((step) => !allSteps("verify:deploy").includes(step)), ["npm test"], "the fast tier is the only difference");
+  // The build is where the budgets live: the type check, the bundle budget and the layer order.
+  for (const check of ["tsc --noEmit", "vite build", "scripts/check/check-bundle-budget.mjs", "scripts/check/check-layer-order.mjs"]) assert.ok(scripts.build.includes(check), `npm run build runs ${check}`);
+});
+
+test("both verify jobs use the shared action: ci.yml runs verify:fast, the Pages deploy verify:deploy", () => {
   const action = read(".github/actions/verify/action.yml");
-  assert.match(action, /run: npm run verify:fast\n/);
-  assert.doesNotMatch(action, /test:slow|run: npm run verify\n/);
-  for (const [name, text] of [["ci.yml", workflow], ["deploy-pages.yml", deploy]]) {
-    assert.match(workflowJob(text, "verify"), /uses: \.\/\.github\/actions\/verify\n/, `${name}: verify uses the shared action`);
-  }
+  assert.match(action, /\n    default: verify:fast\n/);
+  assert.match(action, /run: npm run "\$VERIFY_SCRIPT"\n      env:\n        VERIFY_SCRIPT: \$\{\{ inputs\.script \}\}\n/);
+  assert.doesNotMatch(action, /test:slow/);
+  const ci = workflowJob(workflow, "verify");
+  assert.match(ci, /uses: \.\/\.github\/actions\/verify\n/);
+  assert.doesNotMatch(ci, /script:/, "ci.yml's verify runs the default, verify:fast, with the fast tier");
+  assert.match(workflowJob(deploy, "verify"), /uses: \.\/\.github\/actions\/verify\n        with:\n          script: verify:deploy\n/);
 });
 
 test("the test-slow job: beside verify, the slow tier with the full suite, and not a deploy gate", () => {
