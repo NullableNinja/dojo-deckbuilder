@@ -8,6 +8,8 @@
  *   was won, so Story pays for its content once over. Wins and losses keep separate counts, so a loss never uses up
  *   the win's pay (a boss lost, then won on a Spare Uniform, pays the win in full). A win that has paid before pays no
  *   Tickets or Stubs.
+ * And the act's pay scale (earnRules.storyActs, economy-story-curve.md): every Story bout's Merit is scaled by its
+ * chapter's act (`receipt.act`), so an act is priced to its share of the level curve as data. Every act is at 1 today.
  * Part of createEconomy (collection.mjs): a function that takes `e` reads the economy context. Pure.
  */
 
@@ -38,6 +40,13 @@ export function replayShare(e, state, receipt) {
 export function chapterReplayShare(e, state, event, chapter, finishedBefore = 0, slot = undefined) {
   const { replayShare } = e;
   return replayShare(state, { event, chapter, finishedBefore, result: "win", ...(slot ? { slot } : {}) }).share;
+}
+
+/** The Merit scale of a story bout's act (earnRules.storyActs.acts[act].payScale); 1 for any other match or act. */
+export function storyActScale(e, receipt) {
+  if (!e.earn.storyReplay?.events?.includes(receipt.event) || typeof receipt.act !== "string") return 1;
+  const scale = Number(e.earn.storyActs?.acts?.[receipt.act]?.payScale);
+  return Number.isFinite(scale) && scale >= 0 ? scale : 1;
 }
 
 /** The career's fight pays with one more for `slotKey`. */

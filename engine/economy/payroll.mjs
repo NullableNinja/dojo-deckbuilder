@@ -8,7 +8,7 @@ import { firstWinBonusDay, streakStamp, streakWithWinDays } from "./career-schem
 import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { autoMeritShare, autoPaysAsHand, effortAttendance, effortParts } from "./effort.mjs";
 import { watchedSourceWeight } from "./watched-source.mjs";
-import { chapterReplayShare, countSlotPay, replayShare } from "./story-replay.mjs";
+import { chapterReplayShare, countSlotPay, replayShare, storyActScale } from "./story-replay.mjs";
 import { handsOnLine } from "./hands-on.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, bookReceipt, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
@@ -280,7 +280,7 @@ function stakeLine(earn, receipt, result) {
 }
 
 export function applyMatchResult(e, state, receipt) {
-  const { autoPlayShare, chargeLines, controlShares, countLines, earn, levelOf, modeRule, paidTimeOffLine, qualifyingBonuses, replayShare, settle, stampPlays, tableEntry, tableRule, tableShare, timesheetRules, unattendedSource, unlockEverything, unlockedRoster } = e;
+  const { autoPlayShare, chargeLines, controlShares, countLines, earn, levelOf, modeRule, paidTimeOffLine, qualifyingBonuses, replayShare, settle, stampPlays, storyActScale, tableEntry, tableRule, tableShare, timesheetRules, unattendedSource, unlockEverything, unlockedRoster } = e;
   const tableRewards = tableRule(receipt.table);
   const none = (reason) => ({ state, payroll: { eligible: false, reason, lines: [], merit: 0, counted: 0, meritOnly: 0, tickets: 0, stubs: 0, levelBefore: levelOf(state), levelAfter: levelOf(state), levels: [], stubsExchanged: 0, ticketsConverted: 0, meritFromTickets: 0, unlocked: { characters: [], bosses: [] } } });
   if (unlockEverything) return none("unlock-everything");
@@ -325,8 +325,9 @@ export function applyMatchResult(e, state, receipt) {
   if (quota) lines.push(quota);
   const meritOnly = tableRewards === "merit-only" || !autoShare.ticketsPaid || (Boolean(unattended) && !(watchedReel && timesheetRules.watchedTickets !== false));
   if (meritOnly) for (const line of lines) { line.tickets = 0; line.stubs = 0; }
-  const share = tableShare(receipt.table) * autoShare.rate;
-  if (share < 1) for (const line of lines) line.merit = wholeMerit(line.merit * share);
+  // A Story bout is also priced by its act's share of the level curve (earnRules.storyActs; 1 for every act today).
+  const share = tableShare(receipt.table) * autoShare.rate * storyActScale(receipt);
+  if (share !== 1) for (const line of lines) line.merit = wholeMerit(line.merit * share);
   // A story chapter's bout replayed (earnRules.storyReplay, engine/economy/story-replay.mjs): Merit at the share its
   // chapter's finishes and the fight's own pays so far allow. A line notes it, so the payroll can say why.
   const replay = replayShare(state, receipt);
@@ -487,4 +488,4 @@ export function applySparringSheet(e, state, { sheetId, reports, difficulty = "c
 }
 
 /** The functions here that read the economy context, for createEconomy to bind. */
-export const payrollOps = { tableRule, tableEntry, tableShare, timesheet, chargeLines, modeRule, qualifyingBonuses, autoPlayShare, autoMeritShare, controlShares, clearanceWeight, watchedWeightAt, watchedTurnsWeight, countLines, paidTimeOff, applyPaidTimeOffHours, paidTimeOffLine, unattendedSource, replayShare, chapterReplayShare, applyMatchResult, applyFieldTestRun, applySparringSheet };
+export const payrollOps = { tableRule, tableEntry, tableShare, timesheet, chargeLines, modeRule, qualifyingBonuses, autoPlayShare, autoMeritShare, controlShares, clearanceWeight, watchedWeightAt, watchedTurnsWeight, countLines, paidTimeOff, applyPaidTimeOffHours, paidTimeOffLine, unattendedSource, replayShare, storyActScale, chapterReplayShare, applyMatchResult, applyFieldTestRun, applySparringSheet };
