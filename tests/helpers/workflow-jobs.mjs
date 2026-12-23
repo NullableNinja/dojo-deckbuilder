@@ -47,3 +47,33 @@ export function jobRuns(workflow, name, { event, headRef = "", labels = [] }) {
   assert.match(js, /^[\s"\w/().!=&|-]*$/, `${name}: an if: form the helper does not know: ${condition}`);
   return Function(`return (${js});`)();
 }
+
+/**
+ * A dry run of a job's "Decide whether … in play" step (`id: paths`) for a made-up pull request or push: the step's own
+ * shell, run by bash -e as Actions runs it, with `git` stubbed to report `changed` as the diff, and the step's
+ * `${{ }}` values filled in as GitHub would (the event, and FULL for a batch/ branch or the full-ci label). Whether the
+ * job would play (`run=true` in its outputs) and what it printed.
+ */
+export async function dryRunPaths(workflow, name, { event, headRef = "", labels = [], changed = [] }) {
+  const { execFileSync } = await import("node:child_process");
+  const { mkdtempSync, readFileSync, rmSync, writeFileSync, chmodSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const step = workflowJob(workflow, name).split("\n      - name: ").find((text) => text.includes("\n        id: paths\n"));
+  assert.ok(step, `${name}: a step with id: paths`);
+  const body = step.slice(step.indexOf("        run: |\n") + "        run: |\n".length).split("\n").filter((line) => line.startsWith("          ") || line === "").map((line) => line.slice(10)).join("\n");
+  const full = /\n {10}FULL: \$\{\{ startsWith\(github\.head_ref, 'batch\/'\) \|\| contains\(github\.event\.pull_request\.labels\.\*\.name, 'full-ci'\) \}\}\n/.test(step);
+  const script = body.replace(/\$\{\{ github\.event_name \}\}/g, event);
+  assert.doesNotMatch(script, /\$\{\{/, `${name}: a \${{ }} form the dry run does not fill in`);
+  const dir = mkdtempSync(join(tmpdir(), "ci-paths-"));
+  try {
+    writeFileSync(join(dir, "changed"), changed.join("\n") + "\n");
+    writeFileSync(join(dir, "git"), `#!/bin/sh\nif [ "$1" = diff ]; then cat "${join(dir, "changed")}"; fi\n`);
+    chmodSync(join(dir, "git"), 0o755);
+    writeFileSync(join(dir, "output"), "");
+    const env = { PATH: `${dir}:${process.env.PATH}`, GITHUB_OUTPUT: join(dir, "output"), BASE_SHA: "base", FULL: full ? String(headRef.startsWith("batch/") || labels.includes("full-ci")) : "" };
+    const printed = execFileSync("bash", ["-e", "-c", script], { env, encoding: "utf8" });
+    const outputs = Object.fromEntries(readFileSync(join(dir, "output"), "utf8").trim().split("\n").filter(Boolean).map((line) => line.split("=")));
+    return { plays: outputs.run === "true", printed };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}

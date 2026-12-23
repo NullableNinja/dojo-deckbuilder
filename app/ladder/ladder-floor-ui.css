@@ -1,7 +1,7 @@
 /* The Ladder's floor copy (app/ladder/ladder-floor-ui.tsx): badges, the Floor 1 briefing, the boss dossier, the cleared note. */
 @layer components {
   .ladder-badge { display: block; width: 72px; height: 72px; object-fit: contain; flex: none; }
-  .ladder-badge.is-words { display: grid; place-items: center; color: var(--pf-action-text); border: 2px solid currentColor; font: 800 11px/1.1 var(--pf-mono); text-transform: uppercase; text-align: center; rotate: -6deg; }
+  .ladder-badge.is-words { display: grid; place-items: center; color: var(--pf-action-text); border: 2px solid currentColor; font: 800 var(--pf-text-floor)/1.1 var(--pf-mono); text-transform: uppercase; text-align: center; rotate: -6deg; }
   :root[data-theme="dark"] .ladder-badge:not(.is-words) { filter: drop-shadow(0 0 1px var(--pf-surface-raised)) brightness(1.08); }
 
   .ladder-floor-rules { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: .92rem; }

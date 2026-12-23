@@ -79,7 +79,8 @@ const BEHIND_LIFT = { standing: -20, notNow: 14 };
 const LONG_PRESS_MS = 480;
 const SWIPE_BROWSE = 44;
 
-export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspect, onList, auto }: { hand: PhoneHand; onList: () => void; why: HandWhy; still: boolean; deck: number; discard: number; riffle?: ReactNode; onInspect: (card: MatCard) => void; auto: { pickId: string | null } | null }) {
+/** `listButton`: Hand list sits in the hand's top row. Held sideways it is the dock's instead (phone-mat.tsx). */
+export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspect, onList, listButton, auto }: { hand: PhoneHand; onList: () => void; listButton: boolean; why: HandWhy; still: boolean; deck: number; discard: number; riffle?: ReactNode; onInspect: (card: MatCard) => void; auto: { pickId: string | null } | null }) {
   const { cards, hint, preview, play } = hand;
   // While Auto plays, the hand is only to look at: nothing is playable, a tap reads the card, and the card Auto is
   // about to play stands up out of the fan instead of a card you picked.
@@ -149,7 +150,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   return <section className="pm-hand" data-hand={layout} data-fit={loose ? "loose" : undefined} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
     {!auto && !hand.answering && <LockTab reasons={cards.map((card) => why(card.instanceId))} onList={onList} />}
     <p className="pm-piles"><span>Deck {deck}{riffle}</span><span>Discard {discard}</span></p>
-    <button type="button" className="pm-hand-list-trigger" aria-haspopup="dialog" onClick={onList}>Hand list</button>
+    {listButton && <button type="button" className="pm-hand-list-trigger" aria-haspopup="dialog" onClick={onList}>Hand list</button>}
     <ol ref={fanRef} className="pm-fan pf-fan" data-pager-ignore="" aria-label={`Your hand, ${cards.length} card${cards.length === 1 ? "" : "s"}. ${auto ? "Auto is playing it; tap a card to read it." : hand.heading}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey}>
       {cards.map((card, index) => {
         const playable = enabled(card);

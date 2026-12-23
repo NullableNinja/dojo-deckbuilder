@@ -8,7 +8,7 @@ import { firstWinBonusDay, streakStamp, streakWithWinDays } from "./career-schem
 import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { autoMeritShare, autoPaysAsHand, effortAttendance, effortParts } from "./effort.mjs";
 import { watchedSourceWeight } from "./watched-source.mjs";
-import { chapterReplayShare, countSlotPay, replayShare } from "./story-replay.mjs";
+import { chapterReplayShare, countSlotPay, replayShare, storyActScale, storyBoutShare } from "./story-replay.mjs";
 import { handsOnLine } from "./hands-on.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, bookReceipt, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
@@ -280,7 +280,7 @@ function stakeLine(earn, receipt, result) {
 }
 
 export function applyMatchResult(e, state, receipt) {
-  const { autoPlayShare, chargeLines, controlShares, countLines, earn, levelOf, modeRule, paidTimeOffLine, qualifyingBonuses, replayShare, settle, stampPlays, tableEntry, tableRule, tableShare, timesheetRules, unattendedSource, unlockEverything, unlockedRoster } = e;
+  const { autoPlayShare, chargeLines, controlShares, countLines, earn, levelOf, modeRule, paidTimeOffLine, qualifyingBonuses, replayShare, settle, stampPlays, storyActScale, tableEntry, tableRule, tableShare, timesheetRules, unattendedSource, unlockEverything, unlockedRoster } = e;
   const tableRewards = tableRule(receipt.table);
   const none = (reason) => ({ state, payroll: { eligible: false, reason, lines: [], merit: 0, counted: 0, meritOnly: 0, tickets: 0, stubs: 0, levelBefore: levelOf(state), levelAfter: levelOf(state), levels: [], stubsExchanged: 0, ticketsConverted: 0, meritFromTickets: 0, unlocked: { characters: [], bosses: [] } } });
   if (unlockEverything) return none("unlock-everything");
@@ -311,8 +311,10 @@ export function applyMatchResult(e, state, receipt) {
   // A table without bonuses (auto-battles: the computer played your seat) pays the result alone.
   // A match played wholly without its player pays the same way, whatever table it names: no bonuses, only Merit.
   // Full pay (earnRules.fullPay): a reel watched to its end is attended play, and unattended play keeps its bonuses.
+  // "Keep going unpaid" (an unattended bout filed unpaid) pays 0 Merit and carries no extras: no streak, no bonuses.
   const watchedReel = Boolean(unattended && timesheetRules?.watchedIsAttended && timesheetRules.sources?.[unattended]?.free);
-  const extras = tableEntry(receipt.table).bonuses !== false && (!unattended || watchedReel || Boolean(timesheetRules?.unattendedBonuses));
+  const unpaid = Boolean(unattended && receipt.timesheet?.unpaid);
+  const extras = !unpaid && tableEntry(receipt.table).bonuses !== false && (!unattended || watchedReel || Boolean(timesheetRules?.unattendedBonuses));
   const effort = extras ? Math.max(1, mode.effortMeritMultiplier ?? 1) * Math.max(1, earn.eventMeritMultipliers?.[receipt.event] ?? 1) : 1;
   const autoShare = autoPlayShare(receipt.control, { asHand: autoPaysAsHand(e, receipt.event) }), attended = effortAttendance(e, autoShare);
   if (effort > 1) lines.push({ id: "effort", merit: wholeMerit(lines[0].merit * (effort - 1) * attended), tickets: 0, stubs: 0, multiplier: { kind: "effort", key: receipt.event && earn.eventMeritMultipliers?.[receipt.event] ? receipt.event : receipt.mode, value: effort }, ...(attended < 1 ? { rate: attended } : {}) });
@@ -325,8 +327,9 @@ export function applyMatchResult(e, state, receipt) {
   if (quota) lines.push(quota);
   const meritOnly = tableRewards === "merit-only" || !autoShare.ticketsPaid || (Boolean(unattended) && !(watchedReel && timesheetRules.watchedTickets !== false));
   if (meritOnly) for (const line of lines) { line.tickets = 0; line.stubs = 0; }
-  const share = tableShare(receipt.table) * autoShare.rate;
-  if (share < 1) for (const line of lines) line.merit = wholeMerit(line.merit * share);
+  // A Story bout is also priced by its act's share of the level curve (earnRules.storyActs; 1 for every act today).
+  const share = tableShare(receipt.table) * autoShare.rate * storyActScale(receipt);
+  if (share !== 1) for (const line of lines) line.merit = wholeMerit(line.merit * share);
   // A story chapter's bout replayed (earnRules.storyReplay, engine/economy/story-replay.mjs): Merit at the share its
   // chapter's finishes and the fight's own pays so far allow. A line notes it, so the payroll can say why.
   const replay = replayShare(state, receipt);
@@ -345,7 +348,7 @@ export function applyMatchResult(e, state, receipt) {
   // An exempt event (earnRules.timesheet.exempt, Story Mode) pays every line in full and leaves the Timesheet alone;
   // what was earned without the player still counts toward the level at its source's weight (countLines).
   const exempt = timesheetExempt(timesheetRules, receipt.event);
-  const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid: Boolean(unattended && receipt.timesheet?.unpaid) });
+  const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid });
   countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelSeconds));
   // The Hands-on bonus (hands-on.mjs) for the turns played by hand, from the bout's own lines; then Paid Time Off
   // (paid-time-off.mjs), scaled the same way, so neither pays on the other. Play wholly without the player gets neither.
@@ -487,4 +490,4 @@ export function applySparringSheet(e, state, { sheetId, reports, difficulty = "c
 }
 
 /** The functions here that read the economy context, for createEconomy to bind. */
-export const payrollOps = { tableRule, tableEntry, tableShare, timesheet, chargeLines, modeRule, qualifyingBonuses, autoPlayShare, autoMeritShare, controlShares, clearanceWeight, watchedWeightAt, watchedTurnsWeight, countLines, paidTimeOff, applyPaidTimeOffHours, paidTimeOffLine, unattendedSource, replayShare, chapterReplayShare, applyMatchResult, applyFieldTestRun, applySparringSheet };
+export const payrollOps = { tableRule, tableEntry, tableShare, timesheet, chargeLines, modeRule, qualifyingBonuses, autoPlayShare, autoMeritShare, controlShares, clearanceWeight, watchedWeightAt, watchedTurnsWeight, countLines, paidTimeOff, applyPaidTimeOffHours, paidTimeOffLine, unattendedSource, replayShare, storyActScale, storyBoutShare, chapterReplayShare, applyMatchResult, applyFieldTestRun, applySparringSheet };

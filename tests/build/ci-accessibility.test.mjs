@@ -30,7 +30,7 @@ test("npm run a11y:check also checks that card names are read once, as the plain
 
 test("CI builds the site and runs the accessibility check", () => {
   const steps = job("accessibility");
-  assert.match(steps, /playwright install --with-deps chromium/);
+  assert.match(steps, /uses: \.\/\.github\/actions\/playwright/);
   assert.match(steps, /run: npx --no-install vite build/);
   assert.match(steps, /run: npm run a11y:check/);
   assert.doesNotMatch(steps, /continue-on-error/, "a finding fails the job");

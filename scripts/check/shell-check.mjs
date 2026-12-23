@@ -21,6 +21,8 @@
 //   - a sheet opened over a bout playing in the live pop-up never shuts the pop-up out (scripts/check/live-bout-over-modal.mjs).
 //   - with nothing standing, every card of the phone hand is on screen and in reach, and Orientation's hand step lights
 //     a card a tap at its centre stands up (scripts/check/idle-hand.mjs).
+//   - held sideways, every card of a hand of 5 or 8 is in reach (idle and with a card standing), Hand list is under the
+//     right thumb, and every sheet's answers are on screen without a scroll (scripts/check/sideways-mat.mjs).
 //   - a watched reel's payoff beat moves nothing on screen when it plays (scripts/check/reel-payoff-still.mjs).
 //   - every term ⓘ is a 44px target that covers no other control, and opens and closes its note with focus kept
 //     (scripts/check/term-info-targets.mjs).
@@ -32,31 +34,34 @@
 //     every house size and 1180x820, light and dark (scripts/check/reel-finish-check.mjs).
 //   - "Not now" on a first-visit card leaves focus on the page's heading, and a Personnel file closed by Back or Escape
 //     gives focus back to its folder (scripts/check/route-moves.mjs).
-//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, and each
-//     inspect control is a 44px target in its own card (scripts/check/desk-market.mjs).
+//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, each
+//     inspect control is a 44px target in its own card, no tile keeps a band of bare paper, and Escape in a card's
+//     inspector closes only the inspector (scripts/check/desk-market.mjs).
 //   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //   - Take over, the Ladder's "Finish it?", pausing a Quarterly Review and a Job Board face-off keep focus off <body>
 //     (scripts/check/watched-focus.mjs).
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
-//   npm run shell:check -- --part mat   (or pages: CI runs the two halves on separate runners, behind one shell-check)
+//   npm run shell:check -- --part reach   (or pages, stand: CI runs the three parts on separate runners, behind one shell-check)
+//   PAPER_FU_LOCAL_FONTS=1 npm run shell:check   (this machine's own fonts; by default a local run takes CI's, ci-fonts.mjs)
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { pagesBase } from "../lib/pages-base.mjs";
+import { ciFontEnv, fontNotice } from "./ci-fonts.mjs";
 
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
 import { checkIdleHand } from "./idle-hand.mjs";
+import { checkSidewaysMat } from "./sideways-mat.mjs";
 import { checkDeskMarket } from "./desk-market.mjs";
 import { checkPlayDrawsNothing } from "./play-draws-nothing.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
 import { checkFileBack, checkHeroDismiss, checkRouteMoves } from "./route-moves.mjs";
-import { parseRoute } from "../../app/shell/routing.ts";
-import { until } from "./check-waits.mjs";
+import { ROUTE_DRAWN_MS, routeDrawn, until } from "./check-waits.mjs";
 import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
 import { checkReelWatch } from "./reel-watch.mjs";
 import { checkReelFinish } from "./reel-finish-check.mjs";
@@ -69,14 +74,17 @@ const args = process.argv.slice(2);
 const flag = (name) => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : null; };
 
 /**
- * Which half runs. CI runs the two on separate runners (.github/workflows/ci.yml, shell-check-part), split
- * by measured time: "mat" is the phone mat's standing card and idle hand and the Acquisition Desk's Market, "pages"
- * everything else. No --part runs both.
+ * Which part runs. CI runs the three on separate runners (.github/workflows/ci.yml, shell-check-part), split
+ * by measured time (about 9 to 10 minutes of checks each on a CI runner, measured on #590's run): "pages" is the shell's
+ * own pages and the phone screens; "reach" is what must stay in reach (the idle hand, the Acquisition Desk's Market,
+ * controls clear of pinned docks, term chips); "stand" is the standing card, the match Desk, the live pop-up, page
+ * moves, the reels and first-visit cards. No --part runs all three.
  */
+const PARTS = ["pages", "reach", "stand"];
 const PART = flag("--part") ?? "all";
-if (!["all", "pages", "mat"].includes(PART)) throw new Error(`--part is pages or mat, not ${PART}`);
+if (PART !== "all" && !PARTS.includes(PART)) throw new Error(`--part is ${PARTS.join(", ")}, not ${PART}`);
 const runs = (part) => PART === "all" || PART === part;
-/** Runs one phase and prints how long it took, so the halves can be rebalanced from a CI log. */
+/** Runs one phase and prints how long it took, so the parts can be rebalanced from a CI log. */
 async function timed(name, phase) {
   const started = Date.now();
   const result = await phase();
@@ -115,27 +123,16 @@ async function serve() {
   return { base: `http://localhost:${port}${pagesBase()}`, stop: () => child.kill() };
 }
 
-/** How long a page move may take to draw its route on a busy CPU. */
-const ROUTE_DRAWN_MS = 10_000;
-
-/**
- * Waits until the app has drawn the address it is on (`data-app-route` is the page `parseRoute` reads from the
- * address, after any redirect), so a page move that is slow under load is not read while the last page still shows.
- */
-async function routeDrawn(page) {
-  for (const started = Date.now(); Date.now() - started < ROUTE_DRAWN_MS; await page.waitForTimeout(50)) {
-    const { hash, drawn } = await page.evaluate(() => ({ hash: location.hash, drawn: document.documentElement.dataset.appRoute }));
-    if (drawn === parseRoute(hash).page) return true;
-  }
-  return false;
-}
-
 const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await serve();
 const failures = [];
-const browser = await chromium.launch();
-let dockControls = 0;
+// The fonts CI's runner gives the app's system fallbacks (scripts/check/ci-fonts.mjs): a local run lays out as CI does.
+const fonts = ciFontEnv();
+console.log(fontNotice(fonts));
+const browser = await chromium.launch({ env: fonts.env });
+let dockControls = { checked: 0, tooTall: [] };
 let stands = 0;
 let idleHands = 0;
+let sidewaysHands = 0;
 let deskReturns = 0;
 let playViews = 0;
 let phoneScreens = 0;
@@ -273,6 +270,7 @@ try {
       for (const hash of STRIP_PAGES) {
         await page.goto(server.base + hash);
         await page.waitForSelector(".shell-top");
+        if (!(await routeDrawn(page))) failures.push(`${width} ${theme} ${hash}: the page never drew its route`);
         const tabs = page.locator(".page-tabs-shell.is-sticky > .page-tabs-bar [role=tab]");
         // The strip draws once the page has loaded, which can take a while on a busy CPU; a page without one
         // still counts no turns (and "no sticky folder strip" below fails if none of them has one).
@@ -341,38 +339,48 @@ try {
     console.log(`phase shell pages: ${Math.round((Date.now() - shellStarted) / 1000)} s`);
   }
   // A pinned dock never hides a focused control (A11Y-K1): scripts/check/pinned-docks.mjs.
-  if (runs("pages")) dockControls = await timed("pinned docks", () => checkPinnedDocks(browser, server.base, failures));
+  if (runs("reach")) dockControls = await timed("pinned docks", () => checkPinnedDocks(browser, server.base, failures));
   // The standing card never hides the hand (mat-clunky PR 1): scripts/check/mat-stand.mjs.
-  if (runs("mat")) stands = await timed("standing card", () => checkStandingCard(browser, server.base, failures));
+  if (runs("stand")) stands = await timed("standing card", () => checkStandingCard(browser, server.base, failures));
   // The live match's DESK tab gets focus back when the Desk closes: scripts/check/match-desk.mjs.
-  if (runs("mat")) deskReturns = await timed("match desk", () => checkMatchDesk(browser, server.base, failures));
+  if (runs("stand")) deskReturns = await timed("match desk", () => checkMatchDesk(browser, server.base, failures));
   // With nothing standing, every card of the hand is on screen and in reach: scripts/check/idle-hand.mjs.
-  if (runs("mat")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
+  if (runs("reach")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
+  // Held sideways, the hand is in reach and every sheet's answers are on screen: scripts/check/sideways-mat.mjs.
+  if (runs("reach")) sidewaysHands = await timed("sideways mat", () => checkSidewaysMat(browser, server.base, failures));
   // The Acquisition Desk's Market cards read cleanly and their inspect controls are 44px: scripts/check/desk-market.mjs.
-  if (runs("mat")) marketCards = await timed("desk market", () => checkDeskMarket(browser, server.base, failures));
+  if (runs("reach")) marketCards = await timed("desk market", () => checkDeskMarket(browser, server.base, failures));
   // The Play setup draws no random number on the way to a duel, so a seeded deal stays the same: scripts/check/play-draws-nothing.mjs.
-  if (runs("mat")) playViews = await timed("Play draws nothing", () => checkPlayDrawsNothing(browser, server.base, failures));
+  if (runs("reach")) playViews = await timed("Play draws nothing", () => checkPlayDrawsNothing(browser, server.base, failures));
   // A fixed phone screen keeps its action row on screen and the page still (scripts/check/phone-screens.mjs).
   if (runs("pages")) phoneScreens = await timed("phone screens", () => checkPhoneScreens(browser, server.base, failures));
   // A sheet opened over a bout playing in the live pop-up never shuts it out: scripts/check/live-bout-over-modal.mjs.
-  if (runs("pages")) liveBoutViews = await timed("live pop-up", () => checkLiveBoutOverModal(browser, server.base, failures));
+  if (runs("stand")) liveBoutViews = await timed("live pop-up", () => checkLiveBoutOverModal(browser, server.base, failures));
   // Term chips are 44px targets that cover nothing, and their notes keep focus: scripts/check/term-info-targets.mjs.
-  if (runs("pages")) termChips = await timed("term chips", () => checkTermInfoTargets(browser, server.base, failures));
+  if (runs("reach")) termChips = await timed("term chips", () => checkTermInfoTargets(browser, server.base, failures));
   // Moving between pages announces the new page once and strands no focus (A11Y-D25): scripts/check/route-moves.mjs.
-  if (runs("pages")) routeMoves = await timed("page moves", () => checkRouteMoves(browser, server.base, failures));
+  if (runs("stand")) routeMoves = await timed("page moves", () => checkRouteMoves(browser, server.base, failures));
   // A watched reel's payoff beat moves nothing on screen when it plays: scripts/check/reel-payoff-still.mjs.
-  if (runs("pages")) payoffReels = await timed("reel payoff", () => checkReelPayoffStill(browser, server.base, failures));
-  if (runs("pages")) reelWatches = await timed("reel watch", () => checkReelWatch(browser, server.base, failures));
+  if (runs("stand")) payoffReels = await timed("reel payoff", () => checkReelPayoffStill(browser, server.base, failures));
+  if (runs("stand")) reelWatches = await timed("reel watch", () => checkReelWatch(browser, server.base, failures));
   // A reel's finish row, and the button focus lands on, are in view at every size: scripts/check/reel-finish-check.mjs.
-  if (runs("pages")) reelFinishes = (await timed("reel finish", () => checkReelFinish(browser, server.base, failures))).length;
-  if (runs("pages")) heroDismissals = await timed("first-visit cards", () => checkHeroDismiss(browser, server.base, failures));
+  if (runs("stand")) reelFinishes = (await timed("reel finish", () => checkReelFinish(browser, server.base, failures))).filter((row) => !("offerBeat" in row)).length;
+  if (runs("stand")) heroDismissals = await timed("first-visit cards", () => checkHeroDismiss(browser, server.base, failures));
   if (runs("pages")) srStops = await timed("screen-reader path", () => checkSrPath(browser, server.base, failures));
-  if (runs("pages")) handOffs = await timed("watched-bout hand-offs", () => checkWatchedFocus(browser, server.base, failures));
-  if (runs("pages")) fileCloses = await timed("file closed by Back", () => checkFileBack(browser, server.base, failures));
+  if (runs("stand")) handOffs = await timed("watched-bout hand-offs", () => checkWatchedFocus(browser, server.base, failures));
+  if (runs("stand")) fileCloses = await timed("file closed by Back", () => checkFileBack(browser, server.base, failures));
 } finally {
   await browser.close();
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${marketCards} Market cards readable with 44px inspect targets, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${playViews} Play setups drawing no random number, ${deskReturns} match Desk closes with focus back on its tab, ${reelWatches} watched Auto chain spoken briefly, ${reelFinishes} reel finish rows in view, ${heroDismissals} first-visit cards set aside with focus kept, ${fileCloses} file closes with focus back, ${srStops} Story Auto stops heard in order, ${handOffs} watched-bout hand-offs with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+// Each part reports only what it ran: a part that printed another's counts would claim checks it never made.
+const PART_COUNTS = {
+  pages: () => [`${SIZES.length * THEMES.length * PAGES.length} page views`, `${SIZES.length * THEMES.length} Desk and ID card openings`, "PLAY on top at 3 phone widths", `${phoneScreens} phone screens whole`, `${srStops} Story Auto stops heard in order`],
+  reach: () => [`${idleHands} idle hands in reach`, `${sidewaysHands} sideways hands in reach with their sheets`, `${playViews} Play setups drawing no random number`, `${dockControls.checked} controls clear of pinned docks`, `${termChips} term chips clear`, `${marketCards} Market cards readable with 44px inspect targets and Escape closing the inner dialog`],
+  stand: () => [`${stands} standing cards clear of the hand`, `${deskReturns} match Desk closes with focus back on its tab`, `the live pop-up usable under a sheet in ${liveBoutViews} views`, `${routeMoves} page moves announced once`, `${payoffReels} reel payoffs still`, `${reelWatches} watched Auto chain spoken briefly`, `${reelFinishes} reel finish rows in view`, `${heroDismissals} first-visit cards set aside with focus kept`, `${fileCloses} file closes with focus back`, `${handOffs} watched-bout hand-offs with focus kept`],
+};
+const ranCounts = Object.entries(PART_COUNTS).filter(([part]) => runs(part)).flatMap(([, counts]) => counts());
+console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${ranCounts.join(", ")}${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+if (dockControls.tooTall.length) console.log(`pinned docks: ${dockControls.tooTall.length} focused controls are taller than the room between the top bar and a dock (reported, not failed):\n  ${dockControls.tooTall.join("\n  ")}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }

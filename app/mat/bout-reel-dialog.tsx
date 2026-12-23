@@ -12,8 +12,9 @@
 // `host="inline"` plays the same reel in the page instead of a pop-up (a <section>, not a modal <dialog>): nothing is
 // made inert, Escape works only while focus is inside it, and the finish button takes focus only from inside the reel.
 import { closeModal, openModal } from "../ui/modal-dialog";
+import { useMediaQuery } from "../ui/use-media-query";
 import { useShellHold } from "../shell/shell-busy-hooks";
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
 import { blockedRun, spokenLine, type ReelBeat, type ReelStatus } from "./bout-reel";
@@ -103,6 +104,11 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   useShellHold("reel");
   const dialogRef = useRef<HTMLElement>(null);
   const inline = host === "inline";
+  useStageRoom(dialogRef, !inline);
+  // On an upright phone or a short screen, Stay and the ticker sit under the controls, and sideways the strip does too,
+  // so they come after them in the DOM as well: Tab reaches what is on screen first.
+  const trailing = useMediaQuery(`${SHORT_UPRIGHT}, ${SHORT_SIDEWAYS}`) && !inline;
+  const sideways = useMediaQuery(SHORT_SIDEWAYS) && !inline;
   const inlineTitleId = useId();
   const titleId = inline ? inlineTitleId : "bout-reel-title";
   const [still] = useState(() => cardMotionDisabled());
@@ -160,14 +166,18 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
 
   // The big moments Ringside nudges you at (SM2-139), without moving focus or timing you out: your fighter at 30% HP or
   // less, or the opponent at 25% or less.
-  const bigMoment = onTakeOver && !finished && index >= 0 ? (hp[0] <= fighters[0].maxHp * 0.3 ? "yours" : hp[1] <= fighters[1].maxHp * 0.25 ? "theirs" : null) : null;
+  const momentAt = (at: readonly [number, number]) => onTakeOver && !finished && index >= 0 ? bigMomentFor(at, fighters) : null;
+  const bigMoment = momentAt(hp);
   /** The event index of the beat on screen (the opening face-off is before the first). */
   const takeOverAt = () => onTakeOver?.(beat && "at" in beat ? beat.at : -1);
   const skip = () => { if (index < last) onSkip?.((last - Math.max(index, 0)) / Math.max(1, beats.length)); cutHold(); setImpact(false); setIndex(last); };
   const stepOn = () => { played(holdMs(beats, index, fighters, false, false) * scale); setImpact(false); setIndex((now) => Math.min(last, now + 1)); };
   // A screen reader hears one line a bout, not a hit (A11Y-D26): only Step, where the player asks for each beat, reads it.
   const stepping = speeds && rate === 0;
-  const spoken = useSpokenLine(beats, index, fighters, cardName, resumedAt, inline);
+  // The spoken line's offer comes from the beat's own HP (the round's end, as spokenLine reads it), not the plates on screen,
+  // which catch up a moment later: the line is decided once a beat, so it is never said again with the offer added.
+  const beatHp = beats[index] && "hp" in beats[index] ? beats[index].hp : null;
+  const spoken = useSpokenLine(beats, index, fighters, cardName, resumedAt, inline, beatHp ? offerWords(momentAt(beatHp), fighters) : null);
   const finishRef = useRef<HTMLButtonElement>(null);
   // Inline, the finish button takes focus only from inside the reel (or the page body): never from a control beside it.
   useEffect(() => { if (finished && !onBreak && (!inline || focusIsWithin(dialogRef.current))) finishRef.current?.focus(); }, [finished, onBreak]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -186,6 +196,14 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const hostProps = inline
     ? { onKeyDown: (event: KeyboardEvent) => { if (event.key === "Escape" && onEscape()) { event.preventDefault(); event.stopPropagation(); } } }
     : { onCancel: (event: { preventDefault(): void }) => { event.preventDefault(); onEscape(); }, onClick: onDismiss ? (event: { target: unknown; currentTarget: unknown }) => { if (event.target === event.currentTarget) onDismiss(); } : undefined };
+  const strip = (beat?.status ?? startStatus) && <ReelStatusStrip key="strip" status={(beat?.status ?? startStatus)!} round={beat?.round ?? 1} hp={hp} fighters={fighters} />;
+  const after = <Fragment key="after">
+    {closeAfterMs !== undefined && !onBreak && <AutoCloseBar {...autoClose} finishLabel={finishLabel} />}
+    {ticker && <div className="bout-reel__ticker">{ticker}</div>}
+  </Fragment>;
+  const controls = <ReelControls key="controls" finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} aside={aside} onClose={onClose}
+    speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
+    onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />;
   return <Host ref={dialogRef as never} className={className} style={style} aria-labelledby={titleId} {...hostProps}>
     <header className="bout-reel__head">
       <span className="eyebrow">{eyebrow ?? `Auto-battle · ${place}`}</span>
@@ -199,7 +217,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
         <img src={AVATAR_IMAGES[ANNOUNCERS[line.voice].avatar as AvatarKey]} alt="" /><span><b>{ANNOUNCERS[line.voice].name}</b>{line.text}</span>
       </p>)}</div>}
     </BoutReel>
-    {(beat?.status ?? startStatus) && <ReelStatusStrip status={(beat?.status ?? startStatus)!} round={beat?.round ?? 1} hp={hp} fighters={fighters} />}
+    {!sideways && strip}
     <p className="sr-only" aria-live="polite">{stepping ? "" : spoken}</p>
     <p className="bout-reel__caption" aria-live={stepping ? "polite" : "off"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))}
       {talk && <span className="sr-only">{talk.map((line, side) => line ? ` ${fighters[side].name}: “${line}”` : "").join("")}</span>}
@@ -207,25 +225,30 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
     <p className="sr-only" aria-live="polite">{stamped && !onBreak ? [stampSaid, paidOff && payoffSentence(paidOff)].filter(Boolean).join(" ") : ""}</p>
     {finished && !onBreak && payoff && <ReelPayoff payoff={payoff} waiting={!stamped} />}
-    {closeAfterMs !== undefined && !onBreak && <AutoCloseBar {...autoClose} finishLabel={finishLabel} />}
-    {ticker && <div className="bout-reel__ticker">{ticker}</div>}
-    <ReelControls finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} aside={aside} onClose={onClose}
-      speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
-      onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />
+    {trailing ? [controls, sideways && strip, after] : [after, controls]}
   </Host>;
 }
+
+/** The big moments Ringside nudges you at (SM2-139): your fighter at 30% HP or less, or the opponent at 25% or less. */
+const bigMomentFor = (at: readonly [number, number], fighters: readonly [ReelFighter, ReelFighter]): "yours" | "theirs" | null =>
+  at[0] <= fighters[0].maxHp * 0.3 ? "yours" : at[1] <= fighters[1].maxHp * 0.25 ? "theirs" : null;
+
+/** The words of a big moment's offer (Take over, or finish it yourself), or null when there is none. */
+const offerWords = (bigMoment: "yours" | "theirs" | null, fighters: readonly [ReelFighter, ReelFighter]) =>
+  bigMoment && (bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`);
 
 /**
  * The reel's one spoken line (app/mat/bout-reel.ts spokenLine), kept between the moments it changes so nothing is said
  * twice. A modal reel's heading already names the bout when it takes focus, so the opening line is only an inline
  * reel's; it is set a moment after the reel appears, because a live region says nothing it was born with.
  */
-function useSpokenLine(beats: readonly ReelBeat[], index: number, fighters: readonly [ReelFighter, ReelFighter], cardName: (id: string) => string, resumedAt: number | undefined, inline: boolean) {
+function useSpokenLine(beats: readonly ReelBeat[], index: number, fighters: readonly [ReelFighter, ReelFighter], cardName: (id: string) => string, resumedAt: number | undefined, inline: boolean, offer: string | null) {
   const [ready, setReady] = useState(false);
   useEffect(() => { const timer = window.setTimeout(() => setReady(true), 120); return () => window.clearTimeout(timer); }, []);
   const said = useRef("");
   const line = index < 0 && !inline ? "" : spokenLine(beats, index, fighters, cardName, resumedAt);
-  if (line !== null) said.current = line;
+  // A big moment's offer joins the line it comes with (the end of the round), one announcement, not one more line a bout.
+  if (line !== null) said.current = offer ? `${line} ${offer}` : line;
   return ready ? said.current : "";
 }
 
@@ -236,6 +259,48 @@ const playbackScale = (speeds: boolean, rate: ReelSpeed, fast: boolean) => speed
 function holdMs(beats: ReelBeat[], index: number, fighters: [Fighter, Fighter], talking: boolean, called: boolean) {
   if (index < 0) return talking ? TALKING_REEL_OPENING_MS : REEL_OPENING_MS;
   return reelBeatMs(beats[index], beats[index + 1], [fighters[0].maxHp, fighters[1].maxHp]) + (called ? CALL_MS : 0);
+}
+
+/** Upright phones and short upright screens, where the pop-up reel is one column that fits the screen (bout-reel-dialog.css). */
+const SHORT_UPRIGHT = "(orientation: portrait) and (max-height: 720px), (orientation: portrait) and (max-width: 600px)";
+/** A phone held sideways: the stage beside the heading, caption and controls, the strip under both. */
+const SHORT_SIDEWAYS = "(orientation: landscape) and (max-height: 420px)";
+
+/**
+ * On an upright phone or short screen the pop-up reel shows its heading, stage, status strip, caption and controls at
+ * once, the stage taking whatever the others leave of the reel's height. Sideways the stage is the reel's height less
+ * the strip, whatever the column beside it holds, and that column's controls scroll on their own when a beat adds to
+ * them (the finish-it offer). This keeps `--reel-stage-room` (and sideways `--reel-controls-room`) at that, as the
+ * caption, the controls (Step adds a row) or the screen change. What follows the controls (Stay, the ticker) scrolls.
+ */
+function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) {
+  useEffect(() => {
+    const reel = reelRef.current;
+    if (!reel || !popUp || typeof ResizeObserver === "undefined" || typeof matchMedia === "undefined") return;
+    const upright = matchMedia(SHORT_UPRIGHT), sideways = matchMedia(SHORT_SIDEWAYS);
+    const measure = () => {
+      const part = (name: string) => reel.querySelector<HTMLElement>(`:scope > .${name}`);
+      const [stage, controls, strip, head] = [part("bout-reel__stage"), part("bout-reel__controls"), part("reel-status"), part("bout-reel__head")];
+      if (upright.matches && stage && controls) {
+        const spare = reel.clientHeight - (controls.offsetTop + controls.offsetHeight);
+        reel.style.setProperty("--reel-stage-room", `${Math.max(0, stage.offsetHeight + spare)}px`);
+      } else if (sideways.matches && controls && strip && head) {
+        const room = Math.max(0, reel.clientHeight - strip.offsetHeight);
+        reel.style.setProperty("--reel-stage-room", `${room}px`);
+        reel.style.setProperty("--reel-controls-room", `${Math.max(0, room - (controls.offsetTop - head.offsetTop))}px`);
+      } else {
+        reel.style.removeProperty("--reel-stage-room");
+        reel.style.removeProperty("--reel-controls-room");
+      }
+    };
+    const resized = new ResizeObserver(measure);
+    const watch = () => { resized.disconnect(); resized.observe(reel); for (const row of reel.children) if (!row.classList.contains("bout-reel__stage")) resized.observe(row); };
+    const rows = new MutationObserver(() => { watch(); measure(); });
+    watch();
+    rows.observe(reel, { childList: true });
+    for (const query of [upright, sideways]) query.addEventListener("change", measure);
+    return () => { resized.disconnect(); rows.disconnect(); for (const query of [upright, sideways]) query.removeEventListener("change", measure); };
+  }, [popUp]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /** The reel's clock of time played on screen: `played(ms)` adds a beat that played out and reports the total in seconds. */
@@ -274,15 +339,31 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
   speeds: boolean; rate: ReelSpeed; pickRate: (next: ReelSpeed) => void; stepOn: () => void; fast: boolean; toggleFast: () => void;
   onTakeOver?: () => void; bigMoment: "yours" | "theirs" | null; fighters: [Fighter, Fighter]; skip: () => void; skipLabel: string;
 }) {
-  return <footer className="bout-reel__controls">
+  const footer = useRef<HTMLElement>(null);
+  const more = useScrollEdges(footer, "block");
+  const offer = offerWords(bigMoment, fighters);
+  const playback = <Fragment key="playback">
     {!finished && !speeds && <button type="button" className="button ghost" aria-pressed={fast} onClick={toggleFast}>{fast ? "Normal speed" : "2× speed"}</button>}
     {!finished && speeds && <div className="bout-reel__speeds" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}>
       {REEL_SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={rate === value} tabIndex={rate === value ? 0 : -1} className="button ghost" onClick={() => pickRate(value)}>{SPEED_WORDS[value]}</button>)}
     </div>}
     {!finished && speeds && rate === 0 && <button type="button" className="button primary" onClick={stepOn}>Next beat</button>}
+  </Fragment>;
+  // The choice comes first while the offer is up (Tab reaches it as it is seen), after the playback row otherwise. It moves,
+  // the playback row never does: React refocuses a focused node it moves (Next beat, in Step), and a browser scrolls every
+  // box to a refocused node it cannot see whole, the reel itself included, which took the stage and heading off its top.
+  const choiceRow = (key: string) => <Fragment key={key}>
+    {offer && <p className="bout-reel__nudge" aria-hidden="true">{offer}</p>}
     {!finished && onTakeOver && <button type="button" className={`button ${bigMoment ? "primary" : "ghost"} bout-reel__takeover`} onClick={onTakeOver}>Take over</button>}
-    {bigMoment && <p className="bout-reel__nudge">{bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`}</p>}
     {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{skipLabel}</button>}
+  </Fragment>;
+  return <footer ref={footer} className={`bout-reel__controls${more.end ? " has-more-after" : ""}`}>
+    {/* The offer is never announced by moving focus. While the reel plays, it is said with the round-end line (the reel's
+        one spoken line, useSpokenLine); in Step, where that line is silent and the caption reads each beat, it is said
+        here as it fires. The line on screen is the same words, read once. */}
+    <p className="sr-only" aria-live="polite">{speeds && rate === 0 ? offer || "" : ""}</p>
+    {/* While the offer is up it comes first, with its choice (Take over, Skip) right under it, in the order Tab reaches them. */}
+    {[offer ? choiceRow("choice-first") : null, playback, offer ? null : choiceRow("choice-last")]}
     {onBreak && between}
     {finished && !onBreak && <button type="button" ref={finishRef} className="button primary bout-reel__finish" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
     {finished && !onBreak && aside && <button type="button" className="button ghost bout-reel__aside" onClick={aside.onPress}>{aside.label}</button>}
@@ -292,17 +373,51 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
 /**
  * The watched bout's status strip (Story Mode's Ringside, SM2-132): the round, both fighters' HP, Belt and training
  * stripes, Momentum where the printing has it, the location in play and how many cards the opponent holds. It follows
- * the beat on screen; a screen reader reads it as one line per change.
+ * the beat on screen; a screen reader reads it as one line per change. The group, its name and its tab stop sit on a
+ * wrapper: a role on the <dl> would replace the list and orphan its label and value pairs.
  */
 function ReelStatusStrip({ status, round, hp, fighters }: { status: ReelStatus; round: number; hp: [number, number]; fighters: [Fighter, Fighter] }) {
   const pips = (count: number) => (count > 0 ? ` ${"●".repeat(Math.min(count, 5))}` : "");
-  const facts: [string, string][] = [
-    ["Round", String(round)],
-    ["HP", `${hp[0]} · ${hp[1]}`],
-    ["Belt", `${status.belts[0]}${pips(status.stripes[0])} · ${status.belts[1]}${pips(status.stripes[1])}`],
-    ...(status.momentum ? [["Momentum", `${status.momentum[0]} · ${status.momentum[1]}${status.momentumCap ? ` / ${status.momentumCap}` : ""}`] as [string, string]] : []),
-    ["Location", status.location ?? "None in play"],
-    [`${fighters[1].name.split(",")[0]}'s hand`, `${status.hands[1]} card${status.hands[1] === 1 ? "" : "s"}`],
+  const facts: [fact: string, label: string, value: string][] = [
+    ["round", "Round", String(round)],
+    ["hp", "HP", `${hp[0]} · ${hp[1]}`],
+    ["belt", "Belt", `${status.belts[0]}${pips(status.stripes[0])} · ${status.belts[1]}${pips(status.stripes[1])}`],
+    ...(status.momentum ? [["momentum", "Momentum", `${status.momentum[0]} · ${status.momentum[1]}${status.momentumCap ? ` / ${status.momentumCap}` : ""}`] as [string, string, string]] : []),
+    ["location", "Location", status.location ?? "None in play"],
+    ["hand", `${fighters[1].name.split(",")[0]}'s hand`, `${status.hands[1]} card${status.hands[1] === 1 ? "" : "s"}`],
   ];
-  return <dl className="reel-status" aria-label="Bout status">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+  const strip = useRef<HTMLDivElement>(null);
+  const edges = useScrollEdges(strip);
+  return <div ref={strip} className={`reel-status${edges.start ? " has-more-before" : ""}${edges.end ? " has-more-after" : ""}`} role="group" aria-label="Bout status" tabIndex={edges.start || edges.end ? 0 : undefined}>
+    <dl className="reel-status__facts">
+      {facts.map(([fact, label, value]) => <div key={fact} data-fact={fact}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+  </div>;
+}
+
+/**
+ * Whether a box that scrolls has more to show before or after what is in view, along `axis` (the strip's one line on
+ * the shortest phones, sideways; the controls beside a sideways stage, down): its edge fades on that side. The strip
+ * also takes a tab stop only while there is more, so a keyboard can scroll it.
+ */
+function useScrollEdges(boxRef: { current: HTMLElement | null }, axis: "inline" | "block" = "inline") {
+  const [edges, setEdges] = useState({ start: false, end: false });
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const [scrolled, shown, whole] = axis === "inline" ? [box.scrollLeft, box.clientWidth, box.scrollWidth] : [box.scrollTop, box.clientHeight, box.scrollHeight];
+      const start = scrolled > 1, end = scrolled + shown < whole - 1;
+      setEdges((was) => (was.start === start && was.end === end ? was : { start, end }));
+    };
+    const resized = new ResizeObserver(measure);
+    const watch = () => { resized.disconnect(); resized.observe(box); for (const part of box.children) resized.observe(part); };
+    const parts = typeof MutationObserver === "undefined" ? null : new MutationObserver(() => { watch(); measure(); });
+    watch();
+    parts?.observe(box, { childList: true });
+    box.addEventListener("scroll", measure, { passive: true });
+    measure();
+    return () => { resized.disconnect(); parts?.disconnect(); box.removeEventListener("scroll", measure); };
+  }, [axis]); // eslint-disable-line react-hooks/exhaustive-deps
+  return edges;
 }

@@ -50,7 +50,7 @@ jobs:
               exit 1
             fi
             trusted=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '
-              .path == ".github/workflows/deploy-pages.yml" and .event == "push" and .head_branch == "main"
+              .path == ".github/workflows/deploy-pages.yml" and (.event == "push" or .event == "workflow_dispatch") and .head_branch == "main"
               and .repository.full_name == .head_repository.full_name')
             deployed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs" --jq 'any(.jobs[]; .name == "deploy" and .conclusion == "success")')
             if [[ "$trusted" != true || "$deployed" != true ]]; then
@@ -95,11 +95,11 @@ jobs:
           npm ci --no-audit --no-fund
           npx --no-install vite build --outDir "$RUNNER_TEMP/mobile-dist"
 
-      - name: Install probe dependencies and Chromium
-        run: |
-          npm ci --no-audit --no-fund
-          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
-          npx --no-install playwright install --with-deps chromium
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Playwright and Chromium (cached, .github/actions/playwright)
+        uses: ./.github/actions/playwright
 
       - name: Run cold phone samples
         run: |

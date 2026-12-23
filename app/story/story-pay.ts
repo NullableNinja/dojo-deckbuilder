@@ -7,8 +7,9 @@ import { careerStore, economy, type CareerStore, type Payroll } from "../career/
 import type { AutoReceipt } from "./story-bout-play.ts";
 import { timesheetExemptWords } from "../career/timesheet-words.ts";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
-import { replayMeritLine } from "../replay/replay-merit.ts";
+import { storyMeritForecast } from "../replay/replay-merit.ts";
 import { formatAmount } from "../ui/amount.ts";
+import { refusalWords } from "../career/payroll-refusals.ts";
 
 /** Story Mode v2's match event kind (app/story/story-launch.ts SAGA_EVENT). */
 const SAGA_EVENT = "saga";
@@ -35,6 +36,17 @@ const NO_MERIT: Partial<Record<NonNullable<BoutMerit["reason"]>, string>> = {
 };
 
 /** Words for the actual payout, including a zero with its cause. */
+/**
+ * What the reel says a bout paid, as it is filed (a screen reader hears it while the reel is open; every bout says it,
+ * scripts/check/sr-path.mjs): "68 Merit filed.", or, when it paid nothing, why in the payroll's own words ("Quick K.O.: no
+ * Merit filed.", the stamp the result's receipt shows), so no one is left wondering.
+ */
+export function filedWords(payroll: Payroll): string {
+  if (payroll.merit > 0) return `${formatAmount(payroll.merit)} Merit filed.`;
+  if (boutMerit(payroll)?.replay) return "Replay allowance used: no Merit filed.";
+  return payroll.reason ? `${refusalWords(payroll.reason).stamp}: no Merit filed.` : "No Merit filed.";
+}
+
 export function meritNote(pay: BoutMerit | undefined) {
   if (!pay) return null;
   if (pay.merit > 0) return `+${formatAmount(pay.merit)} Merit${pay.timesheetExempt ? ` · ${timesheetExemptWords()}` : ""}`;
@@ -62,12 +74,18 @@ function autoRateWords(share: number) {
   return { autoRate: `Hand play earns the full rate. Watch and Quick-file start at the ${percent}% Auto rate. Take over to raise it for the turns you play.`, autoWay: `${percent}% Auto rate` };
 }
 
-export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean, slot?: string) {
+/**
+ * The bout card's pay terms. `replay` and `act` come from the economy's forecast for this fight (its replay share and
+ * its act's pay scale, earnRules.storyActs), the same rules its receipt is paid by.
+ */
+export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean, slot?: string, act?: string | null) {
   const rules = economy.packs.earnRules;
+  const forecast = chapterId ? storyMeritForecast(SAGA_EVENT, chapterId, chapterWon ? 1 : 0, slot, act ?? undefined) : { replay: null, act: null };
   return {
     minRounds: Number(rules.eligibility.minimumCompletedRounds),
     ...autoRateWords(economy.autoMeritShare(SAGA_EVENT)),
     payLine: storyAutoPayLine(),
-    replay: chapterId ? replayMeritLine(SAGA_EVENT, chapterId, chapterWon ? 1 : 0, slot) : null,
+    replay: forecast.replay,
+    act: forecast.act,
   };
 }

@@ -3,7 +3,8 @@
 // exchanges, the fighter's chapters in Story Mode (app/career/personnel-story.tsx: read-only, they are played on the Story Mode
 // board), classified records (sealed until every chapter is won, then the Gold Seal), and the cases and
 // cards that mention them. Under the cabinet sits the Investigation Archive. Dossiers load
-// when a file is opened; locked text is never put on the page, so it cannot be found by search or hover.
+// when a file is opened; locked text is never put on the page, so it cannot be found by search or hover. On a phone
+// the page is one screen (app/ui/pf-screen.tsx).
 import { PagerSteps, PageTabs, usePager, usePageTab, type PageTab } from "../ui/page-tabs";
 import { jobsByFighter, jobsForClient, readJobProgress, trusts, TRUST_JOBS, type JobProgress } from "../today/job-progress";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -38,7 +39,7 @@ import { useShellHold } from "../shell/shell-busy-hooks";
 import { LAYER, TopLayer } from "../shell/top-layer";
 import { FileNav, SealRow, trapTab, useEscapeUnlessScene } from "./personnel-file-parts";
 import { PersonnelFilesTab } from "./personnel-files-tab";
-import { usePfScreen } from "../ui/pf-screen";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
 
 type Fighter = { catalogId: string; name: string; cardType: string; flavorText?: string | null; rulesText?: string | null; image?: string | null; stats?: Record<string, string | number> };
 const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
@@ -477,9 +478,10 @@ export default function PersonnelPage({ fighterId, routeTab }: { fighterId?: str
     if (from) { const rect = from.getBoundingClientRect(); setOrigin({ left: rect.left, top: rect.top, width: rect.width, height: rect.height }); returnTo.current = from; }
     (from ? navigate : replaceRoute)({ page: "personnel", fighterId: id });
   };
-  // On a phone held upright the Files tab is a screen (app/career/personnel-files-tab.tsx); its head carries the tally.
+  // On a phone the whole page is one screen, every tab scrolling in its body; on the Files tab the tab's own count line
+  // (app/career/personnel-files-tab.tsx) stands in for the hero's tally.
   const filesScreen = usePfScreen() && tab === "files";
-  return <main className={`page-shell shell personnel-page${filesScreen ? " is-files-screen" : ""}`} aria-labelledby="personnel-title">
+  return <main className={`page-shell shell personnel-page${filesScreen ? " is-files-screen" : ""}`} aria-labelledby="personnel-title"><PfScreen>
     <header className="page-hero personnel-hero"><div><span className="eyebrow"><span className="personnel-eyebrow-full">Human resources · strictly confidential</span><span className="personnel-eyebrow-short">Human resources</span></span><h1 id="personnel-title">Personnel Files</h1>{!filesScreen && <HeroIntro>Every fighter has a file: who they are, who they argue with, and three chapters of their own in Story Mode. Play them to build their record and earn Bronze, Silver and Gold seals. Win all of their chapters to open the classified pages.</HeroIntro>}</div><dl className="page-hero-tally"><div><dt>Stories completed</dt><dd>{campaigns}/{FIGHTERS.length}</dd></div><div><dt>Fighters played</dt><dd>{played.length}</dd></div><div><dt>Seals earned</dt><dd>{sealsEarned}</dd></div></dl></header>
     {chosen && <FileModal key={origin ? `${origin.left}:${origin.top}` : "file"} fighter={chosen} origin={origin} onClose={() => { replaceRoute({ page: "personnel", tab }); setOrigin(null); }}>{(close) =>
       <FileDetail key={chosen.catalogId} {...neighbours(chosen.catalogId)} fighter={chosen} record={personnel.fighters[chosen.catalogId]} save={save} facts={facts} onClose={close} onOpen={(id) => openFile(id)} onOpenCase={(id) => { close(); setCaseFocus(null); window.setTimeout(() => setCaseFocus(id), CLOSE_MS + 40); }} />}
@@ -489,5 +491,5 @@ export default function PersonnelPage({ fighterId, routeTab }: { fighterId?: str
       {tab === "seals" && <SealsGuide personnel={personnel} onOpen={(id, from) => openFile(id, from)} />}
       {tab === "archive" && <InvestigationArchive archive={archive} facts={facts} focus={caseFocus} />}
     </PageTabs>
-  </main>;
+  </PfScreen></main>;
 }

@@ -32,15 +32,18 @@ test("card lore only links cards that exist under that name, and junior pair tal
   // is the same card or its reprint under a new name (content/editions/second-printing/reprints.json).
   const dealt = new Map(JSON.parse(readFileSync(new URL("../../content/editions/second-printing/cards.json", import.meta.url), "utf8")).cards.map((card) => [card.catalogId, card.name]));
   const reprints = JSON.parse(readFileSync(new URL("../../content/editions/second-printing/reprints.json", import.meta.url), "utf8")).cards;
+  let lines = 0;
   for (const { id } of index.fighters) {
     const file = dossier(id);
     for (const lore of file.cardLore) {
+      lines += 1;
       assert.ok(dealt.has(lore.cardCatalogId), `${lore.cardCatalogId} is a card the Library opens`);
       const reprint = reprints[lore.cardCatalogId];
       assert.ok(dealt.get(lore.cardCatalogId) === lore.cardName || (reprint?.from === lore.cardName && reprint.to === dealt.get(lore.cardCatalogId)), `${lore.cardCatalogId} is ${lore.cardName}, or its reprint`);
     }
     if (file.junior) assert.equal(file.conversations.length === 0 || file.conversations.every((talk) => talk.fighters.includes(id)), true);
   }
+  assert.ok(lines > 0, "the dossiers carry card lore, so the links were checked");
 });
 
 test("chapters are recorded once and the campaign completes on the last one", () => {
