@@ -50,3 +50,8 @@ The rates reproduce DB-8's figures exactly. Clustering by attempt (seed) is weak
 ## Method
 
 Both measures were rerun as scratch copies that kept every try: the Story runs exactly as `scripts/story/auto-floor.mjs` plays them, and the Daily tries exactly as `build-daily-rotation.mjs --rates` picks them. Each cluster-robust standard error was corrected for its number of clusters. For Story, the run and odds-seed parts were added in quadrature. Seeded and deterministic: the same build gives the same numbers.
+
+## Outcome (lead, Dec 23)
+
+- **Story:** recommendations 1 and 2 are adopted (SAF-7 in `docs/decisions/story-auto-floor.md`); 3 is not, for now. The mean rule fails only when the clustered interval is wholly under the floor, with a "near floor" notice otherwise, and min failures name the most-lost seed. The interval helper is shared: `scripts/lib/clustered-interval.mjs`, also used by the Job Board floor and the Auto styles report.
+- **Daily:** the Daily lane samples more of The Closer's cards and states DB-8's bar as a card-clustered interval.

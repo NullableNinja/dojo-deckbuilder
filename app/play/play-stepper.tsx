@@ -80,9 +80,10 @@ export function ModeBoard({ formats, value, onChoose, specials }: { formats: For
 }
 
 /** The sticky bar along the bottom of the desk: what is chosen, and the button that starts the match. */
-export function ReadyBar({ summary, label, disabled, onLaunch }: { summary: string; label: string; disabled: boolean; onLaunch: () => void }) {
+/** `note`: a line under the summary, such as what a win pays (app/result/win-pay.ts). */
+export function ReadyBar({ summary, label, disabled, onLaunch, note = null }: { summary: string; label: string; disabled: boolean; onLaunch: () => void; note?: string | null }) {
   return <div className="play-ready" role="region" aria-label="Ready to fight">
-    <p className="play-ready__summary"><span>Ready</span><b>{summary}</b></p>
+    <p className="play-ready__summary"><span>Ready</span><b>{summary}</b>{note && <small className="play-ready__note">{note}</small>}</p>
     <ModeButton route={{ page: "replay" }} className="text-link play-ready__replays" lockedClassName="play-ready__replays">Your replays</ModeButton>
     <button type="button" className="button primary play-ready__go" disabled={disabled} onClick={onLaunch}>{label} <span aria-hidden="true">→</span></button>
   </div>;

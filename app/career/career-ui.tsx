@@ -83,8 +83,8 @@ export function setupMeritPreview(mode: string, difficulty: string) {
   return { win, loss, stages, multiplier, winMerit: Math.round((win.merit ?? 0) * multiplier), lossMerit: Math.round((loss.merit ?? 0) * multiplier) };
 }
 
-/** Setup: what this table pays, before you sit down. */
-export function SetupPayroll({ mode, difficulty }: { mode: string; difficulty: string }) {
+/** Setup: what this table pays, before you sit down. `winLine`: what a win pays, in the result's own numbers (app/result/win-pay.ts). */
+export function SetupPayroll({ mode, difficulty, winLine = null }: { mode: string; difficulty: string; winLine?: string | null }) {
   const summary = useCareerSummary();
   if (!summary) return null;
   const { win, loss, stages, multiplier, winMerit, lossMerit } = setupMeritPreview(mode, difficulty);
@@ -96,9 +96,10 @@ export function SetupPayroll({ mode, difficulty }: { mode: string; difficulty: s
   return <div className="setup-payroll">
     <div className="setup-payroll-head"><b>Payroll for this match</b><span>Clearance Level {summary.level}</span></div>
     <ul>
-      <li><span>Win</span><b>+{winMerit} Merit · {plural(win["booster-ticket"] ?? 0, "Booster Ticket")}</b></li>
-      <li><span>Match closed</span><b>+{lossMerit} Merit · {plural(loss["ticket-stub"] ?? 0, "Ticket Stub")}</b></li>
+      <li><span>Win</span><b>+{formatAmount(winMerit)} Merit · {plural(win["booster-ticket"] ?? 0, "Booster Ticket")}</b></li>
+      <li><span>Match closed</span><b>+{formatAmount(lossMerit)} Merit · {plural(loss["ticket-stub"] ?? 0, "Ticket Stub")}</b></li>
     </ul>
+    {winLine && <p className="setup-payroll-win">{winLine}</p>}
     <p>{stages ? "Merit scales with the Boss stage you reach. " : multiplier !== 1 ? `${difficulty[0].toUpperCase()}${difficulty.slice(1)} filings pay ×${multiplier}. ` : ""}{winLevel > summary.level ? <b>A win would take you to Level {winLevel}.</b> : progress.next !== null ? (
       afterWin >= progress.next ? <b>A win would earn {goal}.</b> : <>A win leaves you {formatAmount(progress.next - afterWin)} Merit from {goal}.</>
     ) : null}</p>

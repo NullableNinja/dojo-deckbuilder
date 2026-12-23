@@ -30,3 +30,28 @@ The report's "first" printing does not play First Printing. Its table names no p
 1. **Decide Combo-hunter's signature.** Either keep 1.5× and give Combo-hunter a stronger Combo habit (data in `content/auto-styles.json`, no code), or restate the signature as "the most Combos of every style, at least 1.1× Balanced". That is what holds at 40 games.
 2. **Size the win-rate checks for their noise.** Use more games, or #526's clustered-interval form, before reading a window failure as a style problem.
 3. **Fix or drop the "first" printing leg** of the styles report and its test.
+
+## Outcome (lead, Dec 23)
+
+- **(a) Combo-hunter keeps a real signature, by data.** Each style must feel distinct when watched. Its habits in `content/auto-styles.json` now:
+  - block every window it can (`defendFrom` 1 → 0);
+  - keep Defense cards for blocking instead of practising them away (`practice` eager → spare);
+  - buy Kata (`marketWeights` attack 2 → 1, kata 4);
+  - weigh Momentum higher in the look-ahead (2 → 3).
+
+  The check is now the pair the lead set: the top Combo style, and at least 1.3× Balanced.
+- **(b) The win-rate windows take #526's rule.** One fails only when the whole 95% interval of its gap is outside it. The gap is the style's result less Balanced's on the same game. The helper is the shared `scripts/lib/clustered-interval.mjs`. A new check holds Combo-hunter's overall win rate within 5 points of Balanced's.
+- **(c) The first-printing leg is dropped** from the report and from `tests/mat/auto-styles.test.mjs`.
+
+At 80 games a cell (`npm run auto:styles -- 80`), all 24 checks pass:
+
+| Combos a game | Balanced | Offensive | Defensive | Initiative | Combo-hunter |
+|---|---|---|---|---|---|
+| Before | 1.04 | 0.83 | 1.11 | 0.99 | 1.24 (1.19×) |
+| **After** | 1.04 | 0.83 | 1.11 | 0.99 | **1.35 (1.30×)** |
+
+| Wins, Combo-hunter / Balanced | Student | Certified | Master | Overall gap |
+|---|---|---|---|---|
+| After | 64% / 61% | 56% / 46% | 49% / 53% | +3 points (−4 to +9) |
+
+Balanced, and every other style, is unchanged: only Combo-hunter's habits moved.

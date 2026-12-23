@@ -40,11 +40,18 @@ export function winPayWords({ merit, fee }: Pick<WinPay, "merit" | "fee">, about
   return fee > 0 && fee < merit ? `${amount} (${formatAmount(fee)} fee + ${formatAmount(merit - fee)} bout pay)` : amount;
 }
 
+/**
+ * A match to forecast: the mat's launch, and `career` for an ordinary career table (a Quick Duel, whose session is
+ * marked a career table only once it opens; an event's own launch needs none).
+ */
+export type ForecastLaunch = MatLaunch & { career?: boolean };
+
 /** What winning `launch` would pay now, by hand or with `control`; null without a career. Nothing is written. */
-export function forecastWinPay(launch: MatLaunch, fee: ContractFee | null = null, control: Control | null = null, store: Door = careerStore): WinPay | null {
+export function forecastWinPay(launch: ForecastLaunch, fee: ContractFee | null = null, control: Control | null = null, store: Door = careerStore): WinPay | null {
   const state = store.get().state;
   if (!state) return null;
-  const setup = matSetup(launch, { rulesVersion: "", table: {}, difficulty: launch.difficulty ?? "" });
+  // A career in Open Dojo plays the full catalog on loan, which pays nothing: its table is no career table.
+  const setup = { ...matSetup(launch, { rulesVersion: "", table: {}, difficulty: launch.difficulty ?? "" }), ...(launch.career && !state.openDojo ? { career: true } : {}) };
   const receipt = { ...setupReceipt(setup), played: {}, ...(control ? { control } : {}), result: "win" as const, rounds: PAID_ROUNDS, promotions: 0, opponents: 1 };
   const match = store.forecastResult(receipt);
   return winPayOf(match.eligible ? match : null, fee ? forecastContractPay(state, { ...fee, ...(control ? { control } : {}) }) : null);
@@ -55,7 +62,7 @@ export function forecastWinPay(launch: MatLaunch, fee: ContractFee | null = null
  * it yourself is a bonus on top (owner: Auto must never read as second-class): "A win pays about 150 Merit. Play it
  * yourself for a Hands-on bonus of about +135." Where Auto would not be paid, the win by hand alone.
  */
-export function winPayLine(launch: MatLaunch, fee: ContractFee | null = null, store: Door = careerStore): string | null {
+export function winPayLine(launch: ForecastLaunch, fee: ContractFee | null = null, store: Door = careerStore): string | null {
   const hand = forecastWinPay(launch, fee, null, store);
   if (!hand || hand.merit <= 0) return null;
   const watched = forecastWinPay(launch, fee, WATCHED_AUTO, store);
@@ -63,3 +70,7 @@ export function winPayLine(launch: MatLaunch, fee: ContractFee | null = null, st
   const bonus = hand.handsOn > 0 ? ` Play it yourself for a Hands-on bonus of about +${formatAmount(hand.handsOn)}.` : "";
   return `A win pays ${winPayWords(watched)}.${bonus}`;
 }
+
+/** Quick Duel's line at its setup: the player's fighter at `difficulty`, on their own career table. */
+export const quickDuelWinLine = (fighterId: string, difficulty: string, store: Door = careerStore) =>
+  winPayLine({ mode: "quick-duel", fighterId, opponentId: fighterId, difficulty, career: true }, null, store);
