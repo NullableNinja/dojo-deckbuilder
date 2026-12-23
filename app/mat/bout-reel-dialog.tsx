@@ -161,14 +161,18 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
 
   // The big moments Ringside nudges you at (SM2-139), without moving focus or timing you out: your fighter at 30% HP or
   // less, or the opponent at 25% or less.
-  const bigMoment = onTakeOver && !finished && index >= 0 ? (hp[0] <= fighters[0].maxHp * 0.3 ? "yours" : hp[1] <= fighters[1].maxHp * 0.25 ? "theirs" : null) : null;
+  const momentAt = (at: readonly [number, number]) => onTakeOver && !finished && index >= 0 ? bigMomentFor(at, fighters) : null;
+  const bigMoment = momentAt(hp);
   /** The event index of the beat on screen (the opening face-off is before the first). */
   const takeOverAt = () => onTakeOver?.(beat && "at" in beat ? beat.at : -1);
   const skip = () => { if (index < last) onSkip?.((last - Math.max(index, 0)) / Math.max(1, beats.length)); cutHold(); setImpact(false); setIndex(last); };
   const stepOn = () => { played(holdMs(beats, index, fighters, false, false) * scale); setImpact(false); setIndex((now) => Math.min(last, now + 1)); };
   // A screen reader hears one line a bout, not a hit (A11Y-D26): only Step, where the player asks for each beat, reads it.
   const stepping = speeds && rate === 0;
-  const spoken = useSpokenLine(beats, index, fighters, cardName, resumedAt, inline, offerWords(bigMoment, fighters));
+  // The spoken line's offer comes from the beat's own HP (the round's end, as spokenLine reads it), not the plates on screen,
+  // which catch up a moment later: the line is decided once a beat, so it is never said again with the offer added.
+  const beatHp = beats[index] && "hp" in beats[index] ? beats[index].hp : null;
+  const spoken = useSpokenLine(beats, index, fighters, cardName, resumedAt, inline, beatHp ? offerWords(momentAt(beatHp), fighters) : null);
   const finishRef = useRef<HTMLButtonElement>(null);
   // Inline, the finish button takes focus only from inside the reel (or the page body): never from a control beside it.
   useEffect(() => { if (finished && !onBreak && (!inline || focusIsWithin(dialogRef.current))) finishRef.current?.focus(); }, [finished, onBreak]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -215,6 +219,10 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />
   </Host>;
 }
+
+/** The big moments Ringside nudges you at (SM2-139): your fighter at 30% HP or less, or the opponent at 25% or less. */
+const bigMomentFor = (at: readonly [number, number], fighters: readonly [ReelFighter, ReelFighter]): "yours" | "theirs" | null =>
+  at[0] <= fighters[0].maxHp * 0.3 ? "yours" : at[1] <= fighters[1].maxHp * 0.25 ? "theirs" : null;
 
 /** The words of a big moment's offer (Take over, or finish it yourself), or null when there is none. */
 const offerWords = (bigMoment: "yours" | "theirs" | null, fighters: readonly [ReelFighter, ReelFighter]) =>
