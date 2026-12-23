@@ -64,11 +64,17 @@ export function winPayWords({ merit, fee }: Pick<WinPay, "merit" | "fee">, about
 export type ForecastLaunch = MatLaunch & { career?: boolean };
 
 /** What winning `launch` would pay now, by hand or with `control`; null without a career. Nothing is written. */
+/** The seed a forecast's setup carries when its launch names none: any fixed number does, the pay never reads it. */
+const FORECAST_SEED = 0;
+
 export function forecastWinPay(launch: ForecastLaunch, fee: ContractFee | null = null, control: Control | null = null, store: Door = careerStore): WinPay | null {
   const state = store.get().state;
   if (!state) return null;
   // A career in Open Dojo plays the full catalog on loan, which pays nothing: its table is no career table.
-  const setup = { ...matSetup(launch, { rulesVersion: "", table: {}, difficulty: launch.difficulty ?? "" }), ...(launch.career && !state.openDojo ? { career: true } : {}) };
+  // A forecast deals nothing: a fixed seed, never a fresh draw, so showing a win's pay (on the Play page, as it renders)
+  // takes no number from Math.random, which the duel that follows deals from. What a win pays does not depend on it.
+  const dealt = { ...launch, seed: launch.seed ?? FORECAST_SEED };
+  const setup = { ...matSetup(dealt, { rulesVersion: "", table: {}, difficulty: launch.difficulty ?? "" }), ...(launch.career && !state.openDojo ? { career: true } : {}) };
   const receipt = { ...setupReceipt(setup), played: {}, ...(control ? { control } : {}), result: "win" as const, rounds: PAID_ROUNDS, promotions: 0, opponents: 1 };
   const match = store.forecastResult(receipt);
   return winPayOf(match.eligible ? match : null, fee ? forecastContractPay(state, { ...fee, ...(control ? { control } : {}) }) : null);
