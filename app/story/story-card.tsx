@@ -60,6 +60,9 @@ export function SagaCardPages({ offers, label, autoFocus = false }: { offers: Ca
     row.current?.scrollTo({ left: target ? target.offsetLeft - row.current.offsetLeft : 0, behavior: "auto" });
   };
   const inspected = offers.find((offer) => offer.cardId === inspect);
+  // First focus goes to the first card the player can take: a choice, never Inspect (A11Y-D27). Inspect only when no
+  // card offers a Take.
+  const firstTake = offers.findIndex((offer) => offer.take && !offer.take.disabled);
   return <section className="saga-card-pages" aria-label={label}>
     <div className="saga-card-row" ref={row} onScroll={(event) => {
       const box = event.currentTarget;
@@ -69,11 +72,11 @@ export function SagaCardPages({ offers, label, autoFocus = false }: { offers: Ca
       {offers.map((offer, at) => {
         const facts = sagaCardFacts(offer.cardId);
         return <article key={offer.key} className="saga-card-page" aria-label={`${facts.name}, card ${at + 1} of ${offers.length}`}>
-          <button type="button" className="saga-card-look" onClick={() => setInspect(offer.cardId)} aria-label={`Inspect ${facts.name}`} data-autofocus={autoFocus && at === 0 ? "" : undefined}>
+          <button type="button" className="saga-card-look" onClick={() => setInspect(offer.cardId)} aria-label={`Inspect ${facts.name}`} data-autofocus={autoFocus && firstTake < 0 && at === 0 ? "" : undefined}>
             <SagaCardPicture id={offer.cardId} facts={facts} />
           </button>
           <SagaCardText facts={facts} />
-          {offer.take && <button type="button" className="saga-primary saga-card-take" disabled={Boolean(offer.take.disabled)} onClick={offer.take.onTake}>
+          {offer.take && <button type="button" className="saga-primary saga-card-take" disabled={Boolean(offer.take.disabled)} onClick={offer.take.onTake} data-autofocus={autoFocus && at === firstTake ? "" : undefined}>
             <span>{offer.take.label}</span>
             {(offer.take.terms?.length || offer.take.disabled) && <small>{offer.take.disabled ?? offer.take.terms!.join(" · ")}</small>}
           </button>}
@@ -82,7 +85,7 @@ export function SagaCardPages({ offers, label, autoFocus = false }: { offers: Ca
     </div>
     {offers.length > 1 && <nav className="saga-card-nav" aria-label="Cards">
       <button type="button" className="saga-ghost" onClick={() => go(page - 1)} disabled={page === 0} aria-label="Previous card">‹</button>
-      <span aria-live="polite">{page + 1} of {offers.length}</span>
+      <span aria-live="polite"><span className="sr-only">Card </span>{page + 1} of {offers.length}</span>
       <button type="button" className="saga-ghost" onClick={() => go(page + 1)} disabled={page === offers.length - 1} aria-label="Next card">›</button>
     </nav>}
     {inspected && <SagaCardInspect id={inspected.cardId} onClose={() => setInspect(null)}>
