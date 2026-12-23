@@ -267,6 +267,7 @@ async function incomingProblems(browser, base, save, [width, height], theme = "l
   if (!came) return [`${where}: the computer's strike never showed its incoming panel`];
   const problems = overlap ? [`${where}: the incoming panel covers ${overlap}px² of your fighter's head`] : [];
   if (!answer) problems.push(`${where}: no guard could stand to answer the strike`);
+  else if (answer.left) problems.push(`${where}: the incoming panel left when the guard stood`);
   else {
     if (answer.cover > MAX_INCOMING_COVER) problems.push(`${where}: the stood guard covers ${Math.round(answer.cover * 100)}% of the incoming panel`);
     if (answer.arena < MIN_ANSWER_ARENA) problems.push(`${where}: answering the strike squeezes the arena to ${answer.arena}px (needs ${MIN_ANSWER_ARENA})`);
@@ -275,7 +276,7 @@ async function incomingProblems(browser, base, save, [width, height], theme = "l
 }
 
 /** Stands the first card the hand can answer the strike with and measures, at rest, how much of the incoming panel it
- *  covers (a share) and the arena's height; null when none could stand. */
+ *  covers (a share) and the arena's height; `left` when the panel is gone once it stands; null when none could stand. */
 async function standAGuard(page) {
   await until(page, present(page, ".phone-mat .pm-fan .pm-slot.is-playable"), YELL_READY_MS);
   const picked = await page.evaluate(() => { const card = document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card"); card?.click(); return Boolean(card); });
@@ -284,7 +285,7 @@ async function standAGuard(page) {
   return page.evaluate(() => {
     const panel = document.querySelector(".phone-mat .pm-incoming")?.getBoundingClientRect(), stand = document.querySelector(".phone-mat .pm-hand > .pm-stand").getBoundingClientRect();
     const arena = Math.round(document.querySelector(".phone-mat .pm-arena").getBoundingClientRect().height);
-    if (!panel) return { cover: 0, arena };
+    if (!panel) return { cover: 0, arena, left: true };
     const width = Math.min(panel.right, stand.right) - Math.max(panel.left, stand.left), height = Math.min(panel.bottom, stand.bottom) - Math.max(panel.top, stand.top);
     return { cover: width > 0 && height > 0 ? (width * height) / (panel.width * panel.height) : 0, arena };
   });
