@@ -155,6 +155,11 @@ export const REPRINT_NOTE_READ = { key: "paper-fu:paper-fu-reprints-seen-v1", va
  * pixels when an entry is added; --whats-new-unseen leaves it off for a shot of the dot itself.
  */
 export const WHATS_NEW_READ = { key: "paper-fu:paper-fu-whats-new-seen-v1", value: JSON.stringify(newestKey(JSON.parse(readFileSync(new URL("../../content/whats-new.json", import.meta.url), "utf8")).entries)) };
+/**
+ * The one-time notes every probe files as read before the page loads (the reprint note, What's new), so no probe's
+ * pixels or focus depend on them. Every probe takes this list; a new note is added here once.
+ */
+export const notesFiledAsRead = ({ whatsNewUnseen = false } = {}) => [REPRINT_NOTE_READ, ...(whatsNewUnseen ? [] : [WHATS_NEW_READ])];
 
 /** The page is on screen: the stage has words and no loading card, fonts are in, and a frame has painted. */
 export async function settle(page) {
@@ -310,7 +315,7 @@ export async function shotContext(browser, { size, theme, saved, opts }) {
   }
   await context.addInitScript(watchMedia, WATCHED_MEDIA);
   if (opts.markLandscape) await context.addInitScript(([landscape, touch, colors]) => addEventListener("DOMContentLoaded", () => { const style = document.createElement("style"); style.textContent = `html::before, html::after { content: ""; position: absolute; top: 0; width: 24px; height: 24px; z-index: 2147483647; } html::after { left: 0; } html::before { left: 32px; } @media ${landscape} { html::after { background: ${colors.landscape}; } } @media ${touch} { html::before { background: ${colors.touch}; } }`; document.head.append(style); }), [LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA.coarsePointer, MARK_COLORS]);
-  const records = [REPRINT_NOTE_READ, ...(opts.whatsNewUnseen ? [] : [WHATS_NEW_READ]), ...saveEntries(saved)];
+  const records = [...notesFiledAsRead({ whatsNewUnseen: opts.whatsNewUnseen }), ...saveEntries(saved)];
   await context.addInitScript((entries) => { try { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch (error) { console.warn("shots: storage blocked, the shot shows a new player", error); } }, records);
   // The launch request is queued once per page (the queue clears it when #play takes it).
   if (opts.launch) await context.addInitScript((request) => { try { if (!sessionStorage.getItem("shots:launched")) { sessionStorage.setItem("paper-fu:paper-fu-launch-v1", request); sessionStorage.setItem("shots:launched", "1"); } } catch (error) { console.warn("shots: storage blocked, no launch", error); } }, JSON.stringify(opts.launch));
