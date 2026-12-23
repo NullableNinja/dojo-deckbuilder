@@ -939,25 +939,6 @@
 .play-card-meta small { display: block; color: #777263; font-size: 4px; }
 .play-card-meta em { overflow: hidden; color: #6d746c; font-size: 5px; font-style: normal; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 
-.play-card-inspect {
-  position: absolute;
-  z-index: 5;
-  top: 6px;
-  right: 6px;
-  width: auto;
-  height: auto;
-  border: 1px solid rgba(255, 255, 255, .82);
-  border-radius: 999px;
-  padding: 4px 6px;
-  color: #fff;
-  background: rgba(23, 42, 33, .86);
-  font-size: 5px;
-  font-weight: 950;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
 /* Ascend, inspector, coach, and explicit-choice paperwork. */
 .ascend-guide {
   display: grid;
@@ -1480,35 +1461,65 @@
   line-height: 1 !important;
 }
 
-/* The old text pill fought with the card art and looked like another card tag.
-   Keep the same accessible button and aria-label, but render it as a distinct
-   inspect/magnifier control. */
+/* The inspect control: a compact ink-blue lens drawn inside a 44px tap target (AGENTS.md). The 44px square is the
+   button and stays clear; the lens is its child, so the visible mark stays small while the hit area is a full 44px.
+   The square sits in its own card's corner, inside the tile, so it never reaches a neighbouring card. Ink-panel is
+   the ink-blue structure surface that reads as ink in both themes; green is kept for guard and safety. This is the
+   only rule that styles the control, so it needs no !important (docs/decisions/desk-names-magnifier.md). */
 .ascend-market-grid .play-card-inspect {
-  position: absolute !important;
-  z-index: 12 !important;
-  top: 9px !important;
-  right: 9px !important;
-  width: 28px !important;
-  min-width: 28px !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  display: block !important;
-  overflow: hidden !important;
-  margin: 0 !important;
-  border: 1px solid rgba(255, 244, 211, .78) !important;
-  border-radius: 50% !important;
-  padding: 0 !important;
-  color: #fff7dc !important;
-  background: rgba(25, 55, 44, .94) !important;
-  box-shadow: 2px 3px 0 rgba(35, 24, 15, .34), inset 0 0 0 1px rgba(255,255,255,.08) !important;
-  font-size: 0 !important;
-  line-height: 0 !important;
-  text-indent: -9999px !important;
-  cursor: pointer !important;
-  transform: none !important;
+  position: absolute;
+  z-index: 12;
+  top: 1px;
+  right: 1px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  color: var(--pf-on-ink);
+  background: transparent;
+  cursor: pointer;
 }
 
-.ascend-market-grid .play-card-inspect::before {
+/* A digital face prints its own type, so its tile names only the move it offers ("Buy") in words: in the free foot
+   under the face, level with the inspect lens, so a card's reach never rests on the border's colour alone. */
+.ascend-market-grid .play-card-hint {
+  position: absolute;
+  left: 9px;
+  bottom: 12px;
+  min-height: 22px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--pf-radius-small);
+  padding: 0 10px;
+  color: var(--pf-on-action);
+  background: var(--pf-action);
+  box-shadow: 2px 2px 0 var(--pf-shadow-ink-color);
+  font: 800 var(--pf-text-floor)/1 var(--pf-label);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* A digital face prints its price tag in that corner, so its control stands in the tile's free foot under the face. */
+.ascend-market-grid .play-card.is-digital .play-card-inspect {
+  top: auto;
+  bottom: 1px;
+}
+
+.play-card-inspect-lens {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--pf-on-ink);
+  border-radius: 50%;
+  background: var(--pf-ink-panel);
+  box-shadow: 2px 3px 0 var(--pf-shadow-ink-color);
+}
+
+.play-card-inspect-lens::before {
   content: "";
   position: absolute;
   top: 7px;
@@ -1520,7 +1531,7 @@
   box-sizing: border-box;
 }
 
-.ascend-market-grid .play-card-inspect::after {
+.play-card-inspect-lens::after {
   content: "";
   position: absolute;
   top: 16px;
@@ -1533,13 +1544,10 @@
   transform-origin: left center;
 }
 
-.ascend-market-grid .play-card-inspect:hover,
-.ascend-market-grid .play-card-inspect:focus-visible {
-  border-color: #f5cc55 !important;
-  color: #fff !important;
-  background: #315c48 !important;
-  box-shadow: 0 0 0 2px rgba(245, 204, 85, .28), 2px 3px 0 rgba(35, 24, 15, .34) !important;
-  transform: translateY(-1px) scale(1.05) !important;
+.ascend-market-grid .play-card-inspect:is(:hover, :focus-visible) .play-card-inspect-lens {
+  border-color: var(--pf-brass);
+  background: var(--pf-blue-fill);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pf-brass) 28%, transparent), 2px 3px 0 var(--pf-shadow-ink-color);
 }
 
 /* Keep the fixed 350px Market silhouette. We spend 28px on an honest,
@@ -1559,15 +1567,6 @@
   .ascend-market-grid .play-card-kind {
     min-width: 56px !important;
     font-size: 8px !important;
-  }
-
-  .ascend-market-grid .play-card-inspect {
-    top: 7px !important;
-    right: 7px !important;
-    width: 26px !important;
-    min-width: 26px !important;
-    height: 26px !important;
-    min-height: 26px !important;
   }
 }
 
@@ -1862,17 +1861,8 @@ body[data-shows-match-result] { overflow: hidden; }
 .playtest-shell--live .fighter-status-tray,
 .playtest-shell--live .fighter-panel.is-enemy .fighter-status-tray { position: static; grid-area: status; width: 100%; max-width: 100%; height: 28px; min-height: 28px; align-self: stretch; justify-self: stretch; justify-content: flex-start; align-items: center; flex-wrap: nowrap; gap: 4px; overflow-x: auto; overflow-y: hidden; }
 .playtest-shell--live .fighter-status-tray span { flex: 0 0 auto; padding: 4px 7px; font-size: 7px; line-height: 1; }
-.playtest-shell--live .fighter-card-illustration > span:last-child,
-.playtest-shell--live .play-card-inspect { border: 1px solid #8e7b57; border-radius: 5px 2px 6px 3px; padding: 4px 7px; color: #26352d; background: #f2dfb8; box-shadow: 2px 2px 0 rgba(71, 50, 25, .24); font-size: 7px; font-weight: 950; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
+.playtest-shell--live .fighter-card-illustration > span:last-child { border: 1px solid #8e7b57; border-radius: 5px 2px 6px 3px; padding: 4px 7px; color: #26352d; background: #f2dfb8; box-shadow: 2px 2px 0 rgba(71, 50, 25, .24); font-size: 7px; font-weight: 950; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
 .playtest-shell--live .fighter-card-illustration > span:last-child { right: 7px; bottom: 7px; }
-.playtest-shell--live .play-card-inspect {
-  top: 7px;
-  right: 7px;
-  /* The hovered card face becomes a floating stacking context. Keep the
-     sibling Inspect control above it so entering the card cannot cover the
-     only route to the inspector. */
-  z-index: calc(var(--layer-floating) + 1);
-}
 
 /* Hand final presentation -------------------------------------------------- */
 
@@ -2820,7 +2810,6 @@ body[data-shows-match-result] { overflow: hidden; }
 .playtest-shell--live .ascend-market-grid .play-card-fallback small,
 .playtest-shell--live .ascend-market-grid .play-card-fallback em { color: var(--mat-ink-soft) !important; }
 .playtest-shell--live .ascend-market-grid .play-card-meta { color: var(--mat-ink) !important; border-color: var(--mat-line) !important; background: var(--mat-dim) !important; }
-.playtest-shell--live .ascend-market-grid .play-card-inspect { color: #fffaf0 !important; border-color: var(--mat-line-strong) !important; background: var(--mat-charcoal) !important; }
 
 /* Training Stripes are rendered by React alongside the Belt ledger. Keeping
    this rack in the component tree prevents the old document-wide decorator

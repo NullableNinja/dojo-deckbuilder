@@ -29,6 +29,8 @@
 //   - a watched Auto bout speaks a few lines, not every hit, and focus is never stranded from one reel to the next
 //     (scripts/check/reel-watch.mjs).
 //   - "Not now" on a first-visit card leaves focus on the page's heading (scripts/check/route-moves.mjs).
+//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, and each
+//     inspect control is a 44px target in its own card (scripts/check/desk-market.mjs).
 //   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
@@ -42,6 +44,7 @@ import { pagesBase } from "../lib/pages-base.mjs";
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
 import { checkIdleHand } from "./idle-hand.mjs";
+import { checkDeskMarket } from "./desk-market.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
@@ -59,7 +62,8 @@ const flag = (name) => { const index = args.indexOf(name); return index >= 0 ? a
 
 /**
  * Which half runs. CI runs the two on separate runners (.github/workflows/deploy-pages.yml, shell-check-part), split
- * by measured time: "mat" is the phone mat's standing card and idle hand, "pages" everything else. No --part runs both.
+ * by measured time: "mat" is the phone mat's standing card and idle hand and the Acquisition Desk's Market, "pages"
+ * everything else. No --part runs both.
  */
 const PART = flag("--part") ?? "all";
 if (!["all", "pages", "mat"].includes(PART)) throw new Error(`--part is pages or mat, not ${PART}`);
@@ -132,6 +136,7 @@ let routeMoves = 0;
 let payoffReels = 0;
 let reelWatches = 0;
 let heroDismissals = 0;
+let marketCards = 0;
 let srStops = 0;
 try {
   // The shell's own pages, its Desk and ID card, the folder strip and PLAY on top.
@@ -331,6 +336,8 @@ try {
   if (runs("mat")) deskReturns = await timed("match desk", () => checkMatchDesk(browser, server.base, failures));
   // With nothing standing, every card of the hand is on screen and in reach: scripts/check/idle-hand.mjs.
   if (runs("mat")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
+  // The Acquisition Desk's Market cards read cleanly and their inspect controls are 44px: scripts/check/desk-market.mjs.
+  if (runs("mat")) marketCards = await timed("desk market", () => checkDeskMarket(browser, server.base, failures));
   // A fixed phone screen keeps its action row on screen and the page still (scripts/check/phone-screens.mjs).
   if (runs("pages")) phoneScreens = await timed("phone screens", () => checkPhoneScreens(browser, server.base, failures));
   // A sheet opened over a bout playing in the live pop-up never shuts it out: scripts/check/live-bout-over-modal.mjs.
@@ -349,5 +356,5 @@ try {
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${deskReturns} match Desk closes with focus back on its tab, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept, ${srStops} Story Auto stops heard in order${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${marketCards} Market cards readable with 44px inspect targets, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${deskReturns} match Desk closes with focus back on its tab, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept, ${srStops} Story Auto stops heard in order${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
