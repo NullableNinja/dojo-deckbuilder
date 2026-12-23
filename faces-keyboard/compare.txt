@@ -1,0 +1,37 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/before shots/after
+
+✗ cards-veteran-phone-360-dark.png: 128314 of 1152000 pixels differ, in 660x597 at 30,815
+✗ cards-veteran-phone-360-light.png: 128399 of 1152000 pixels differ, in 660x597 at 30,815
+✗ cards-veteran-phone-390-dark.png: 151850 of 1316640 pixels differ, in 720x662 at 30,816
+✗ cards-veteran-phone-390-light.png: 152003 of 1316640 pixels differ, in 720x662 at 30,816
+✗ cards-veteran-phone-412-dark.png: 176054 of 1507920 pixels differ, in 764x815 at 30,827
+✗ cards-veteran-phone-412-light.png: 176188 of 1507920 pixels differ, in 764x815 at 30,827
+✗ collection-cards-veteran-desktop-dark.png: 233500 of 12130560 pixels differ, in 2100x862 at 388,2092
+✗ collection-cards-veteran-desktop-light.png: 233950 of 12130560 pixels differ, in 2100x862 at 388,2092
+✗ collection-cards-veteran-phone-360-dark.png: 65379 of 1152000 pixels differ, in 532x481 at 92,806
+✗ collection-cards-veteran-phone-360-light.png: 65479 of 1152000 pixels differ, in 532x481 at 92,806
+✗ collection-cards-veteran-phone-390-dark.png: 61536 of 1316640 pixels differ, in 588x494 at 94,886
+✗ collection-cards-veteran-phone-390-light.png: 61790 of 1316640 pixels differ, in 588x494 at 94,886
+✗ collection-cards-veteran-phone-412-dark.png: 103878 of 1507920 pixels differ, in 632x636 at 94,886
+✗ collection-cards-veteran-phone-412-light.png: 104179 of 1507920 pixels differ, in 632x636 at 94,886
+✗ collection-cards-veteran-phone-landscape-dark.png: 323840 of 8173296 pixels differ, in 1132x1526 at 276,2462
+✗ collection-cards-veteran-phone-landscape-light.png: 324748 of 8173296 pixels differ, in 1132x1526 at 276,2462
+✗ collection-cards-veteran-tablet-dark.png: 345607 of 8337760 pixels differ, in 1132x1528 at 252,2644
+✗ collection-cards-veteran-tablet-light.png: 347283 of 8337760 pixels differ, in 1132x1528 at 252,2644
+✗ home-new-phone-landscape-dark.png: 32652 of 3588688 pixels differ, in 280x298 at 296,1646
+✗ home-new-phone-landscape-light.png: 32683 of 3588688 pixels differ, in 280x298 at 296,1646
+✗ home-new-tablet-dark.png: 32652 of 4372240 pixels differ, in 280x298 at 272,2126
+✗ home-new-tablet-light.png: 32683 of 4372240 pixels differ, in 280x298 at 272,2126
+✗ home-veteran-phone-landscape-dark.png: 32652 of 3615696 pixels differ, in 280x298 at 296,1650
+✗ home-veteran-phone-landscape-light.png: 32683 of 3615696 pixels differ, in 280x298 at 296,1650
+✗ home-veteran-tablet-dark.png: 32652 of 4611680 pixels differ, in 280x298 at 272,2260
+✗ home-veteran-tablet-light.png: 32683 of 4611680 pixels differ, in 280x298 at 272,2260
+✗ today-veteran-desktop-dark.png: 43867 of 9181440 pixels differ, in 321x349 at 724,1084
+✗ today-veteran-desktop-light.png: 44116 of 9181440 pixels differ, in 321x349 at 724,1084
+✗ today-veteran-phone-landscape-dark.png: 43868 of 4331408 pixels differ, in 321x349 at 272,850
+✗ today-veteran-phone-landscape-light.png: 44117 of 4331408 pixels differ, in 321x349 at 272,850
+✗ today-veteran-tablet-dark.png: 43867 of 4559200 pixels differ, in 321x349 at 248,1004
+✗ today-veteran-tablet-light.png: 44116 of 4559200 pixels differ, in 321x349 at 248,1004
+112 identical, 32 different; diff images in /home/user/w26a/shots/after-diff
