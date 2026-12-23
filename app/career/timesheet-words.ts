@@ -1,7 +1,7 @@
 // The Timesheet in words (docs/proposals/progression-plan.md §3.4): the brass meter's line, "Timesheet 310 / 750 today
 // (+2 days banked)", and the payroll's "timesheet" line. One wording for the Ladder, the Standing Orders sheet, the
 // "While you were out" slip and the payroll. Tiny and framework-free, so tests and any page can use it.
-import packsJson from "../../content/packs.json" with { type: "json" };
+import packsJson from "../data/packs-rules.json" with { type: "json" };
 import type { PayrollLine, TimesheetStatus } from "./career.ts";
 import { formatAmount } from "../ui/amount.ts";
 

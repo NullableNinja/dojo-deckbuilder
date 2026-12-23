@@ -7,7 +7,7 @@
   ],
   "act": "II",
   "cover": "covers/arc-018",
-  "tease": "A child in a dinosaur costume has been classified as an exotic animal. I have objected on behalf of dinosaurs.",
+  "tease": "A kid in a dinosaur costume has been licensed as an unauthorized exotic animal. I have objected on behalf of dinosaurs.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,12 +25,9 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-018-1",
-    "ch-018-2",
-    "ch-018-3",
-    "ch-018-4"
+    "ch-018-1"
   ],
   "next": [],
   "keepsake": {
@@ -41,10 +38,11 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 4,
+        "amount": 6,
         "for": "protagonist"
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

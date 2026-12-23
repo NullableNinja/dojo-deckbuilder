@@ -27,8 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 10.57,
-      "y": 83.4,
-      "objective": true
+      "y": 83.4
     },
     {
       "id": "t04",
@@ -48,7 +47,7 @@
       "kind": "event",
       "x": 9.05,
       "y": 50.79,
-      "label": "Rehearsal Call Sheet",
+      "label": "Rehearsal call sheet",
       "passing": [
         {
           "kind": "event.draw"
@@ -74,7 +73,7 @@
       "y": 17.4,
       "exit": "t14",
       "cost": 3,
-      "label": "Pneumatic tube"
+      "label": "Trapdoor"
     },
     {
       "id": "t10",
@@ -105,8 +104,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 82.83,
-      "y": 8.87,
-      "objective": true
+      "y": 8.87
     },
     {
       "id": "t15",
@@ -120,7 +118,7 @@
       "kind": "event",
       "x": 86.67,
       "y": 27.92,
-      "label": "Vanishing Cue Notes",
+      "label": "Vanishing cue notes",
       "passing": [
         {
           "kind": "event.draw"
@@ -189,8 +187,7 @@
       "kind": "witness",
       "x": 41.91,
       "y": 40.06,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",
@@ -210,7 +207,7 @@
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "Backstage"
     }
   },
   "edges": [

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createCareerStore } from "../../app/career/career.ts";
-import { forecastWinPay, winPayLine, winPayOf, winPayWords } from "../../app/result/win-pay.ts";
+import { forecastWinPay, quickDuelWin, winPartsWords, winPayLine, winPayOf, winPayWords } from "../../app/result/win-pay.ts";
 import { setupReceipt } from "../../app/career/career-match.ts";
 import { matSetup } from "../../app/mat/mat-session.ts";
 import { contractSetup } from "../../app/today/job-bout.ts";
@@ -25,15 +25,16 @@ const jobLaunch = () => ({ mode: "quick-duel", ...contractSetup(DAY, contract, "
 const fee = { day: DAY, contractId: contract.id, tier: contract.tier };
 /** The win the forecast assumes, filed for real: the same receipt the mat files, then the fee as the board files it. */
 function fileWin(store, launch, control = null) {
-  const receipt = { ...setupReceipt(matSetup(launch, { rulesVersion: "", table: {}, difficulty: launch.difficulty })), played: {}, ...(control ? { control } : {}), result: "win", rounds: packs.earnRules.eligibility.minimumCompletedRounds, promotions: 0, opponents: 1 };
-  return { match: store.fileResult(receipt), fee: store.recordContract({ ...fee, ...(control ? { control } : {}) }) };
+  const setup = { ...matSetup(launch, { rulesVersion: "", table: {}, difficulty: launch.difficulty }), ...(launch.career ? { career: true } : {}) };
+  const receipt = { ...setupReceipt(setup), played: {}, ...(control ? { control } : {}), result: "win", rounds: packs.earnRules.eligibility.minimumCompletedRounds, promotions: 0, opponents: 1 };
+  return { match: store.fileResult(receipt), fee: launch.event?.kind === "contract" ? store.recordContract({ ...fee, ...(control ? { control } : {}) }) : null };
 }
 
 test("the words: the total, then the fee and the bout's own pay", () => {
   assert.equal(winPayWords({ merit: 148, fee: 50 }), "about 148 Merit (50 fee + 98 bout pay)");
   assert.equal(winPayWords({ merit: 148, fee: 50 }, false), "148 Merit (50 fee + 98 bout pay)");
   assert.equal(winPayWords({ merit: 1240, fee: 0 }), "about 1,240 Merit");
-  assert.deepEqual(winPayOf(null, { eligible: false, merit: 50 }), { merit: 0, fee: 0, handsOn: 0 }, "a fee not paid is not counted");
+  assert.deepEqual(winPayOf(null, { eligible: false, merit: 50 }), { merit: 0, fee: 0, handsOn: 0, parts: [] }, "a fee not paid is not counted");
 });
 
 test("a Job Board win: the forecast before Fight is what filing that win pays, by hand and watched on Auto", () => {
@@ -64,4 +65,44 @@ test("the Daily Bout: no fee, the match's own pay, and nothing without a career"
   assert.match(winPayLine(launch, null, store), /^A win pays about [\d,]+ Merit\. Play it yourself for a Hands-on bonus of about \+[\d,]+\.$/);
   const noCareer = { get: () => ({ status: "unavailable", state: null }), forecastResult: () => assert.fail("no door is asked without a career") };
   assert.equal(winPayLine(launch, null, noCareer), null);
+});
+
+test("Quick Duel's setup: an ordinary career table's win, forecast as the result files it; Open Dojo forecasts nothing", () => {
+  const launch = { mode: "quick-duel", fighterId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-006", difficulty: "certified", career: true };
+  for (const control of [null, { turns: 8, autoTurns: 8 }]) {
+    const store = careerOn();
+    const forecast = forecastWinPay(launch, null, control, store);
+    assert.ok(forecast.merit > 0 && forecast.fee === 0);
+    const filed = fileWin(store, launch, control);
+    assert.deepEqual(winPayOf(filed.match, null), forecast, `${JSON.stringify(control)}: the result adds up to the forecast`);
+  }
+  assert.match(winPayLine(launch, null, careerOn()), /^A win pays about [\d,]+ Merit\. Play it yourself for a Hands-on bonus of about \+[\d,]+\.$/);
+  assert.equal(winPayLine({ ...launch, career: false }, null, careerOn()), null, "a table that is not a career's pays nothing, so says nothing");
+});
+
+// The UX desk on #603 (lead, Dec 23): one number for a win. The setup's Win row shows the figure its line names, with
+// the parts it adds up from in small words.
+test("Quick Duel's setup names one figure for a win, and the parts it adds up from", () => {
+  const win = quickDuelWin("DDB-CHR-CORE-001", "certified", careerOn());
+  assert.match(win.line, new RegExp(`^A win pays about ${win.pay.merit.toLocaleString("en-US")} Merit\\.`), "the line names the pay the row shows");
+  assert.equal(win.pay.parts.reduce((sum, part) => sum + part.merit, 0), win.pay.merit - win.pay.handsOn);
+  assert.equal(win.pay.parts[0].label, "Match won", "the result slip's name for the win");
+  assert.equal(win.parts, win.pay.parts.length > 1 ? win.pay.parts.map((part) => `${part.merit.toLocaleString("en-US")} ${part.label[0].toLowerCase()}${part.label.slice(1)}`).join(" + ") : null);
+  assert.equal(winPartsWords({ merit: 150, handsOn: 0, parts: [{ label: "Match won", merit: 100 }, { label: "First win of the day", merit: 50 }] }), "100 match won + 50 first win of the day");
+  assert.equal(winPartsWords({ merit: 120, handsOn: 0, parts: [{ label: "Match won", merit: 100 }, { label: "First win of the day", merit: 50 }] }), null, "parts that do not add up to the pay are not named");
+  assert.equal(winPartsWords({ merit: 100, handsOn: 0, parts: [{ label: "Match won", merit: 100 }] }), null, "one part needs no sum");
+});
+
+test("a win's forecast draws no random number (the Play page shows it as it renders, before the duel deals)", () => {
+  const store = careerOn();
+  const random = Math.random;
+  let draws = 0;
+  Math.random = () => { draws += 1; return random(); };
+  try {
+    quickDuelWin("DDB-CHR-CORE-001", "certified", store);
+    forecastWinPay(jobLaunch(), fee, null, store);
+  } finally {
+    Math.random = random;
+  }
+  assert.equal(draws, 0, "forecasting a win's pay drew from Math.random");
 });

@@ -19,6 +19,6 @@
     { "id": "tempo", "name": "Initiative", "formerly": ["Tempo"], "line": "Races to go first, buys every card its Focus allows, keeps the hand moving.", "gauges": {"attack": 2, "guard": 1, "focus": 3},
       "habits": { "market": "weighted", "marketWeights": { "speed": 2, "focus": 4, "cost": -2 }, "spendFocus": "all", "practice": "eager", "evaluation": { "speed": 1 } } },
     { "id": "combo-hunter", "name": "Combo-hunter", "line": "Learns Combos, sets them up and cashes them in.", "gauges": {"attack": 2, "guard": 2, "focus": 3},
-      "habits": { "market": "weighted", "marketWeights": { "attack": 2, "focus": 1 }, "defendFrom": 1, "learnCombo": "always", "useCombos": "always", "practice": "eager", "evaluation": { "momentum": 2, "focus": 2 } } }
+      "habits": { "market": "weighted", "marketWeights": { "attack": 1, "focus": 1, "kata": 4 }, "defendFrom": 0, "learnCombo": "always", "useCombos": "always", "practice": "spare", "evaluation": { "momentum": 3, "focus": 2 } } }
   ]
 }

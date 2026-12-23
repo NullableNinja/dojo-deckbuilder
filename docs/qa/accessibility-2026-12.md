@@ -78,13 +78,13 @@ without a `main` landmark (M-1, Story lane).
   shape, the active tab and page carry `aria-current` / `aria-selected` and a shape change.
 - **Reflow**: no route scrolls sideways at 320px.
 
-### axe results that are not findings
+### Card badges and axe
 
 The fighter card's HP badge (`.cf-badge .cf-num`) and the standard face's cost badge (`.sf-badge .sf-num`) are
-painted by a CSS mask, which axe cannot see through, so it reports the text against the wrong colour (#9b9498 or the
-card back). The painted pixels are `--pf-type-*-on` on `--pf-type-*`: 6.8:1 (character, dark), 9.4:1 (character,
-light), 7.7:1 and 12.6:1 (item). The probe lists these two nodes in `MEASURED_BY_HAND` with this reason; nothing
-else is excluded.
+painted by a CSS mask, which axe cannot see through. They used to be excluded here as measured by hand. Since
+A11Y-D30 each number carries the badge's own fill (`background: var(--fill)`) under it: the same pixels, and axe
+measures the painted pair, `--pf-type-*-on` on `--pf-type-*` (6.8:1 character dark, 9.4:1 light). Nothing is
+excluded from the run.
 
 ## Automated guard
 

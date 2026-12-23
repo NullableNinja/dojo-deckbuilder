@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-028-1-c01-call-sheet",
+    "title": "Call Sheet",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "CALL SHEET. GUEST: FIELD CLERK. ARRIVAL: 7 P.M. LENGTH: ONE HOUR. BILLED: YES. ASKED: —"
+      }
+    ],
+    "options": [
+      {
+        "label": "Write “asked: no” in the gap",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "File the call sheet with the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c02-two-capes",
+    "title": "Two Capes",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The Baron and I both wear capes. We've agreed mine is for comedy and his is for structural reasons.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Settle it with a cape-off",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Measure both capes for the file",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c03-applause-sign",
+    "title": "The Applause Sign",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Taped under the studio's APPLAUSE light: “ONLY IF THEY MEAN IT. —P.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Unplug the sign",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Add “AND ONLY IF ASKED”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c04-studio-booked",
+    "title": "Studio Booked",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Studio booking: one host, eleven guests, one microphone. Guests' answers: supplied in advance."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait out the booking",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the floor manager for the hour",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c05-warm-up",
+    "title": "Warm-Up Act",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Is he funny?” “He's nervous.” “Is that funny?” “On him, a bit.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Bring Pete a glass of water",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the warm-up for the file",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c06-first-gig",
+    "title": "First Gig",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My first gig was announcing a man who juggled forms. I got his name wrong. He kept juggling.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask who the juggler was",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Practise the Agent's name with Pete",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c07-two-chairs",
+    "title": "Two Chairs",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Two chairs in the studio tonight: HOST and GUEST. The guest's has a cushion. The host's has instructions."
+      }
+    ],
+    "options": [
+      {
+        "label": "Swap the labels",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave them for the morning",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c08-auditor-guest",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! A guest who must come is still a guest. A guest who must answer is... also a guest? I'm checking.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor a must isn't a guest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-guest"
+          }
+        ]
+      },
+      {
+        "label": "Hand over the call sheet",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c09-tonight-live",
+    "title": "Tonight, Live",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "TONIGHT, LIVE: THE HEARING AS YOU'VE NEVER HEARD IT. ANSWERS GUARANTEED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “not guaranteed” across it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the green room",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c10-eleven-guests",
+    "title": "Eleven Guests",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Compulsory interviews requested: eleven. Interviews requested by the guests: none."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board who requested them",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-who-booked"
+          }
+        ]
+      },
+      {
+        "label": "Read the count aloud before the bout",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c11-warm-up-spar",
+    "title": "Warm-Up Spar",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Pete asks for a warm-up round. “If I stand next to somebody all night, I'd like to know how they move.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar a warm-up round",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the guests' names on the board",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c12-red-light",
+    "title": "The Red Light",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Eleven at night. The studio's red light was on and nobody was in the studio. I turned it off. It felt like an answer."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it off",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the light for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-028-1-c13-first-microphone",
+    "title": "The First Microphone",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Twenty years I've held a microphone. Nobody has once asked me what I'd say into it.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "Pete taps it twice and lets that be the answer."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let the pause stand",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.pete-first-microphone"
+          }
+        ]
+      },
+      {
+        "label": "Ask him now",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-028-1-c14-blank-cards",
+    "title": "Blank Cue Cards",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A stack of cue cards, all blank, and one note: “FOR GUESTS. WRITE YOUR OWN. —P.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Take a card",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Book yourself a line",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-028-1-c15-host-pen",
+    "title": "The Host's Pen",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Pete lent me a pen. It says PROPERTY OF THE HOST. He says that's a joke about pens. I added it to my tally."
+      }
+    ],
+    "options": [
+      {
+        "label": "Mark it lent, not given",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Give it back with a note",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-028-1-c16-invoiced-hour",
+    "title": "One Hour Invoiced",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "INVOICE: GUEST APPEARANCE (FIELD CLERK), 60 MIN. PAYABLE BY: THE GUEST."
+      }
+    ],
+    "options": [
+      {
+        "label": "Write “refused” across it",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-028-1-c17-producer",
+    "title": "The Producer",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The producer has come to discuss the running order. He has brought the running order, laminated."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the producer's stand-in",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Unlaminate it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-028-1-c18-laugh-track",
+    "title": "The Laugh Track",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-028-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The studio has a laugh track. I played it once, alone. It laughed at all the right times for a different show."
+      }
+    ],
+    "options": [
+      {
+        "label": "Unplug the tape deck",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.laugh-track-off"
+          }
+        ]
+      },
+      {
+        "label": "File the tape",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

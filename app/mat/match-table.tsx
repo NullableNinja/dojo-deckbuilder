@@ -28,10 +28,10 @@ import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
 import { meritSplitWords } from "../result/merit-split.ts";
 import { banterMode, useMatchCue } from "./banter-runtime";
-import { careerStore } from "../career/career";
+import { careerStore, matchIdFor } from "../career/career";
 import { autoMeritShareNow } from "../career/full-pay-meter";
 import { useWornTitle } from "./worn-title";
-import { matchIdFor } from "../career/career";
+import { RevealFlash } from "./reveal-flash";
 import type { CommentaryLine } from "./commentary";
 import { CommentaryDesk, CommentaryTranscript } from "./commentary-desk";
 import { commentaryEnabled } from "../platform/local-toggle";
@@ -284,7 +284,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     return () => bout.matShown(false);
   }, []);
   useEffect(() => { if (auto.finished) setAwayCard(true); }, [auto.finished]);
-  const headingRef = useHeadingFocusAfterRestart(restarted, facingOff || packOpen || Boolean(sceneReveal));
+  const headingRef = useHeadingFocusAfterRestart(restarted, facingOff || packOpen || Boolean(sceneReveal), facingOff);
   // A reveal or a decision sheet covers the AUTO button, so each offers "Let Auto play" itself. Auto takes the seat in
   // the style it played last; a decision waiting on the player is then Auto's to answer, with its own judgement, so the
   // bout goes on exactly as if Auto had held the seat from the start.
@@ -442,7 +442,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {awayCard && auto.finished && over && <AutoFinishedCard facts={finishedFacts(game, HUMAN, filed?.payroll)} placement="mat" onSee={() => { setSawEnding(true); setAwayCard(false); auto.dismissFinished(); }}
       onWatch={finished && reelable(finished) ? () => setWatching(finished) : undefined} />}
     <AutoReelLayer saved={watching} onClose={() => setWatching(null)} />
-    {phone ? <PhoneMat {...phoneProps} /> : <>
+    <RevealFlash game={game} viewer={HUMAN} still={reducedMotion} hold={facingOff || packOpen || Boolean(sceneReveal) || modalOpen} />{phone ? <PhoneMat {...phoneProps} /> : <>
       {briefing}{bossProgress}
       <DeskHud game={game} seat={HUMAN} opponent={computer} agentName={agentName} kicker={friendly ? undefined : wornTitle} opponentTitle={opponentTitle} crowd={crowd} targetSeat={targetSeat}
         incomingAttacker={incomingAttacker} onTarget={(seat) => setTargetPick(seat)} wearOn={wearTable === "on"} assisted={assisted} still={reducedMotion} />

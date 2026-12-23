@@ -27,8 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 12.48,
-      "y": 82.84,
-      "objective": true
+      "y": 82.84
     },
     {
       "id": "t04",
@@ -48,7 +47,6 @@
       "kind": "event",
       "x": 11.66,
       "y": 49.7,
-      "label": "Witness noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -80,8 +78,7 @@
       "id": "t10",
       "kind": "hazard",
       "x": 16.53,
-      "y": 8.81,
-      "label": "Wet floor"
+      "y": 8.81
     },
     {
       "id": "t11",
@@ -105,8 +102,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 83.33,
-      "y": 9.3,
-      "objective": true
+      "y": 9.3
     },
     {
       "id": "t15",
@@ -120,7 +116,6 @@
       "kind": "event",
       "x": 87.27,
       "y": 28.56,
-      "label": "Witness noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -189,8 +184,7 @@
       "kind": "witness",
       "x": 46.3,
       "y": 40.13,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",

@@ -89,7 +89,9 @@
 .sf-badge-shape, .sf-badge-shape::after { position: absolute; mask: var(--sf-badge) center / 100% 100% no-repeat; }
 .sf-badge-shape { inset: 0; background: var(--pf-type-edge); }
 .sf-badge-shape::after { content: ""; inset: 1.6px; background: var(--fill); }
-.sf-num { position: relative; font-family: var(--pf-display); font-size: var(--num); font-weight: 400; letter-spacing: -.01em; }
+/* The number carries the badge's own fill under it: the same pixels, and a contrast checker that cannot see through the
+   badge's mask (.sf-badge-shape) measures --on on --fill, the colours that are painted (A11Y-D30). */
+.sf-num { position: relative; font-family: var(--pf-display); font-size: var(--num); font-weight: 400; letter-spacing: -.01em; background: var(--fill); }
 .sf-icon { position: relative; width: 48%; aspect-ratio: 1; background: var(--on); mask: var(--sf-icon) center / contain no-repeat; }
 .pf-face[data-badge="shield"] :is(.sf-num, .sf-icon) { margin-top: -14%; }
 .pf-face[data-badge="ribbon"] :is(.sf-num, .sf-icon) { margin-top: -16%; }

@@ -12,6 +12,7 @@
 // `host="inline"` plays the same reel in the page instead of a pop-up (a <section>, not a modal <dialog>): nothing is
 // made inert, Escape works only while focus is inside it, and the finish button takes focus only from inside the reel.
 import { closeModal, openModal } from "../ui/modal-dialog";
+import { useShellHold } from "../shell/shell-busy-hooks";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
@@ -97,6 +98,9 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   /** Seconds the reel has played on screen so far, each time a beat plays out (not Step's wait, nothing after Skip). */
   onWatched?: (seconds: number) => void;
 }) {
+  // A bout playing out has the player's attention, in a dialog or in the page: the sign-in memo waits (app/shell/shell-busy.ts).
+  // "reel", not "match": only a live mat folds the shell's top bar (useShellMatch).
+  useShellHold("reel");
   const dialogRef = useRef<HTMLElement>(null);
   const inline = host === "inline";
   const inlineTitleId = useId();
