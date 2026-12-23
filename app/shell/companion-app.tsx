@@ -1,8 +1,7 @@
 "use client";
 
-import { haptic } from "../ui/haptics.ts";
-import { CoffeeLink, CoffeeSlip } from "../platform/support-links";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ComponentType, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { CoffeeSlip } from "../platform/support-links";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ComponentType, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { lazyWithRetry } from "./lazy-with-retry";
 import { mayPrefetch } from "./prefetch-network";
 import { PageGuard } from "./page-guard";
@@ -12,24 +11,20 @@ import { pictureUrl, type AvatarPicture } from "../platform/avatar-picture";
 import { pictureStore, usePicture } from "../platform/picture-store";
 import { AVATAR_IMAGES } from "../platform/avatar-catalog";
 import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index.ts";
-import { PAPER_FU_TOAST_EVENT, type PaperFuToastDetail } from "../platform/paper-fu-events";
 import { paperScrollBehavior, ToastContext, usePaperToast, type ToastInput, type ToastKind } from "../ui/paper-toast-context";
 import { LeadActions, MobileDojoHome } from "../home/mobile-dojo-home";
 import { NextGoal } from "../home/home-goal";
 import { homeLead, type GuestFighter, type OrientationOffer } from "../home/home-lead";
 import { ModeGate, packsLockedAt, useModeAccess } from "../play/mode-gate";
-import { awaitingReveal } from "../play/mode-reveal";
-import { ModeRevealMount, useRevealRecord } from "../play/mode-reveal-stage";
+import { ModeRevealMount } from "../play/mode-reveal-stage";
 import { reprintNoteMayBeOwed } from "../cards/reprinted-cards-gate";
 import { DeferredCeremonyMount } from "../collection/deferred-ceremony-mount";
-import type { ModeAccess } from "../play/mode-unlocks";
 import { facingProps } from "../mat/fighter-art";
 import { TodayChecklist } from "../today/today-checklist";
 import "./shell.css";
 import { PageFlags } from "./page-flags.ts";
 import { AgentNameForm } from "../platform/agent-name-form";
-import { generatedIdentity, renamedIdentity, type AgentIdentity } from "../platform/agent-identity.ts";
-import { newAgentSeed } from "../platform/agent-name.ts";
+import { type AgentIdentity } from "../platform/agent-identity.ts";
 import { homeHero } from "../home/home-hero";
 import { usePersonnel } from "../career/personnel";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
@@ -40,48 +35,40 @@ import "../collection/cosmetics.css";
 import { launchOrientation, needsOrientation, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
 import { CareerBand, useCareerSummary } from "../career/career-ui";
 import { navigate, readRoute, replaceRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
-import { backRoute, COLOPHON, isTabRoot, ownerOfPage, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
+import { backRoute, isTabRoot, placeById, SHELL_DESKTOP_QUERY } from "./site-navigation";
 import { TaskDotsContext, useShellOpenTasks } from "../today/use-open-tasks";
-import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
+import { routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
 import type { DeskLive } from "./desk";
-import { applyThemeToDocument, presentationOf, readUserPreferences, readUserProfileText, resolveTheme, saveThemeChoice, storedThemeChoice, updateUserPreferences, watchThemeChoice, watchUserProfile, type AccentKey, type AvatarKey, type PresentationPreferences, type ThemeChoice } from "../platform/user-preferences";
+import { presentationOf, readUserPreferences, readUserProfileText, resolveTheme, saveThemeChoice, storedThemeChoice, updateUserPreferences, watchThemeChoice, watchUserProfile, type AccentKey, type AvatarKey, type PresentationPreferences, type ThemeChoice } from "../platform/user-preferences";
 import { useMediaQuery } from "../ui/use-media-query";
 import { useNearViewport } from "../ui/use-near-viewport";
 import { skipStaleOverlayEntries, useBackCloses } from "./use-back-closes";
-import { saveStorage } from "../platform/save-store.ts";
 import { SaveTroubleNotices } from "../platform/save-trouble";
 import { KeptAsideNotices } from "../platform/unreadable-notice";
 import { readSavedMatch } from "../mat/saved-match.ts";
 import { AUTO_FINISHED_EVENT, LIVE_BOUT_EVENT } from "../mat/auto-finished.ts";
-import { startCloud } from "../platform/cloud-runtime.ts";
-import { promptInstall, useInstallOffer } from "./install-app.ts";
-import { KEPT_ASIDE_NOTE, keepNewestToasts, ShellHold, toastWaits, useShellCosmeticHeld, useShellHold, useShellMatch, useShellOverlay } from "./shell-busy-hooks";
+import { KEPT_ASIDE_NOTE, ShellHold, toastWaits, useShellCosmeticHeld, useShellHold, useShellMatch, useShellOverlay } from "./shell-busy-hooks";
 import { StillBehindOverlay } from "./still-behind-overlay.ts";
-import { arriveOnPage } from "./route-focus";
 import { ShellBar } from "./shell-bar";
-import { screenTitle, ShellTop } from "./shell-top";
+import { ShellTop } from "./shell-top";
 import { CARD_VARIANT } from "../platform/agent-card-model";
 import { badgeAccount } from "../platform/agent-badge";
-import { OFFICE_STAMP, reopenedAction, type OfficeAction, type OfficeStep } from "../career/badge-office";
-import { OPEN_ID_CARD_EVENT, type OpenIdCardDetail } from "../career/id-card-events";
-import { TimesheetMeter } from "../career/timesheet-meter";
+import { OFFICE_STAMP } from "../career/badge-office";
 import { cloudEnabled, framedPage } from "../platform/cloud-config";
-import { onCloudArrival, useCloudStatus } from "../platform/cloud-runtime";
+import { useCloudStatus } from "../platform/cloud-runtime";
 import { snoozeAfterSignInClosed } from "../platform/signin-reminder.tsx";
 import { SignInReminder } from "../platform/signin-reminder.tsx";
 import { useCareer } from "../career/use-career";
 import { AgentBadge } from "../platform/agent-badge-button";
 import { LiveBoutMount } from "../mat/live-bout-mount";
-import { openBeforeYouGo } from "../career/away-events";
-import { prefetchMatchTables } from "../result/match-tables";
 import { softFailure } from "../platform/soft-failure.ts";
 
-import { saveKey } from "../platform/save-manifest.ts";
-import { onPageScroll, pageScroll, scrollPageTo } from "../ui/page-scroll";
-import { useFootRoomTrim } from "./foot-room";
+import { scrollPageTo } from "../ui/page-scroll";
 import { useRouteMoves } from "./route-motion";
 import { useEdgeSwipeBack } from "./edge-swipe";
 import { ForgeLoading, MatLoading, PageLoading } from "./route-loading";
+import { AgentCardExtras, BackToTop, BrandMark, SiteFooter } from "./companion-parts";
+import { useAgentNaming, useIdCardEvents, useIdCardState, useModeSeals, useDeskControl, useDeskSearchShortcut, useDocumentPaint, usePageArrival, usePressHaptic, useScrollProgress, useShellStartup, useStoryPrefetch, useToastEvents, useToasts, type PaperToast } from "./companion-hooks";
 // An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
 // lazyWithRetry and offer recovery when their files cannot be loaded.
 function lazyOptional<Props>(label: string, load: () => Promise<ComponentType<Props>>) {
@@ -98,7 +85,6 @@ function lazyOptional<Props>(label: string, load: () => Promise<ComponentType<Pr
 // "While you were out" and "Before you go" (docs/offline-play.md) load after the page paints.
 const AwayLane = lazyOptional("away-reports-load", async () => (await import("../career/away-lane")).default);
 /** The Saga's save record (engine/story/saga.mjs SAGA_KEY), read only to see whether a run is waiting. */
-const SAGA_SAVE_KEY = saveKey("paper-fu-story-saga-v1");
 // Home's two card panels sit below the fold and draw card faces (the face renderer, the Forge's art): their own chunks.
 const HomeCardOfTheDay = lazyWithRetry(() => import("../home/home-card-of-the-day").then((module) => ({ default: module.HomeCardOfTheDay })));
 const HomeForgeFive = lazyWithRetry(() => import("../forge/forge-showcase").then((module) => ({ default: module.HomeForgeFive })));
@@ -153,10 +139,7 @@ function ReprintedCardsMount({ route }: ComponentProps<typeof LazyReprintedCards
 type ViewId = Exclude<SitePage, "search">;
 type Theme = "light" | "dark";
 export type { ToastKind, ToastInput };
-type PaperToast = ToastInput & { id: number };
 
-let toastSequence = 0;
-const paperHaptic = (pattern: number | number[] = 8) => { haptic(pattern); };
 
 /* An internal route (gate "dev" in app/shell/routes.ts, the Design Lab: AGENTS.md) is never rendered or named by a
    production build, so its address opens Home there, with Home's title, tab, route attribute and aria-current. */
@@ -183,10 +166,6 @@ function useStoredProfile() {
   return useMemo(() => readUserPreferences(), [text]);
 }
 
-function BrandMark() {
-  // Origami shuriken: the same mark as public/favicon.svg.
-  return <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#0e2943"/><path transform="translate(3 4)" fill="#050d17" opacity=".65" d="M21 21h22V3Zm22 0v22h18ZM43 43H21v18ZM21 43V21H3Z"/><g stroke="#17263a" strokeWidth="2.4" strokeLinejoin="round"><path d="M21 21h22L43 3Z" fill="#c84c35"/><path d="M43 21v22h18Z" fill="#fffaf0"/><path d="M43 43H21v18Z" fill="#c84c35"/><path d="M21 43V21H3Z" fill="#fffaf0"/><path d="M21 21h22v22H21Z" fill="#f0dca9"/><path d="M21 21 43 43M43 21 21 43" strokeWidth="1.6" opacity=".55"/></g></svg></span>;
-}
 
 function PaperToastItem({ toast, onDismiss }: { toast: PaperToast; onDismiss: (id: number) => void }) {
   const [hovered, setHovered] = useState(false);
@@ -369,41 +348,13 @@ const settingsFiling = (pushToast: (toast: ToastInput) => void): Pick<RouteShell
   onAvatarChange: (next) => { updateUserPreferences({ avatar: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: "Avatar filed", message: "The new field agent has been cleared for the dojo.", duration: 2800 }); },
 });
 
-/** "Install the app" on the Field Agent ID card: the browser's prompt where there is one, the Home Screen steps on iOS. */
-function InstallAppRow() {
-  const offer = useInstallOffer();
-  if (offer === "prompt") return <button type="button" className="agent-card-link" onClick={() => { void promptInstall(); }}>Install the app <small>Its own icon and window</small> <span aria-hidden="true">↓</span></button>;
-  if (offer === "ios") return <p className="agent-card-note">Install the app: tap Share, then <b>Add to Home Screen</b>.</p>;
-  return null;
-}
-
-/**
- * The control focus returns to when the Desk closes: the one that opened it, when that can hold focus (not the page body,
- * as after "/" with nothing focused, and not something hidden); else the Desk tab that is on screen (the bar's or the
- * rail's, or the pull tab in a match).
- */
-function deskReturnTarget(opener: HTMLElement | null): HTMLElement | null {
-  const shown = (element: HTMLElement | null) => Boolean(element && element.isConnected && element !== document.body && element.getClientRects().length > 0);
-  if (shown(opener)) return opener;
-  return [...document.querySelectorAll<HTMLElement>(".shell-tab--desk, .shell-match-tab")].find(shown) ?? null;
-}
 
 export default function CompanionApp() {
   const [route, setRoute] = useState<SiteRoute>(() => publicRoute(readRoute()));
-  // A Story Mode run is waiting (Home's Continue): once the site is idle, fetch its screens, so the board opens at
-  // once (SM2-009).
-  useEffect(() => {
-    const run = () => {
-      if (/"run":\{/.test(saveStorage.getItem(SAGA_SAVE_KEY) ?? "")) import("../story/story-home").catch((error) => softFailure("story-home-prefetch", error));
-    };
-    const idle = (window as Window & { requestIdleCallback?: (callback: () => void) => number }).requestIdleCallback;
-    const handle = idle ? idle(run) : window.setTimeout(run, 3000);
-    return () => { if (!idle) window.clearTimeout(handle); };
-  }, []);
+  useStoryPrefetch();
   // The Desk (app/shell/desk.tsx): closed, or open with the drawers or with the search focused.
   const [desk, setDesk] = useState<{ search: boolean } | null>(null);
   const deskOpen = desk !== null;
-  const deskOpenerRef = useRef<HTMLElement | null>(null);
   // One theme record (UX review, point 7): the player's choice, or "system" (the default) to follow the device.
   const themeChoice = useSyncExternalStore(watchThemeChoice, storedThemeChoice, storedThemeChoice);
   const systemDark = useMediaQuery("(prefers-color-scheme: dark)");
@@ -426,173 +377,38 @@ export default function CompanionApp() {
   useEffect(() => { applyCosmetics(equipped(), careerSummary?.position ?? 1); }, [careerSummary?.position, held, equippedNow]);
   const wornNow = worn(equippedNow, careerSummary?.position ?? 1);
   const wornTitle = wornNow.title === "title:none" ? null : COSMETICS.title.find((entry) => entry.id === wornNow.title)?.name ?? null;
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [toasts, setToasts] = useState<PaperToast[]>([]);
   const userMenuButtonRef = useRef<HTMLButtonElement>(null);
   const view = route.page;
   useShellHold("desk", deskOpen);
   useShellHold("agent-card", userMenuOpen);
   const shellMatch = useShellMatch();
 
-  const pushToast = useCallback((input: ToastInput) => {
-    toastSequence += 1;
-    const toast = { ...input, duration: input.duration ?? Number(presentationPreferences.toastDuration), id: toastSequence };
-    const replaces = (entry: PaperToast) => entry.title === toast.title || (toast.group !== undefined && entry.group === toast.group);
-    setToasts((current) => keepNewestToasts([...current.filter((entry) => !replaces(entry)), toast]));
-  }, [presentationPreferences.toastDuration]);
-  const dismissToast = useCallback((id: number) => setToasts((current) => current.filter((toast) => toast.id !== id)), []);
+  const { toasts, pushToast, dismissToast } = useToasts(presentationPreferences.toastDuration);
   // Booster Tickets waiting are lasting state, not an event (docs/design/pages/design.md, B10): no toast over the first
   // screen. The CARDS tab counts them, the ID card says how many, and Home shows the note.
   const ticketsWaiting = careerSummary?.tickets ?? 0;
-  // Start cloud sync (inert unless this build has sign-in settings) and say once that the card faces changed.
-  useEffect(() => {
-    startCloud(pushToast);
-    // Home's launch buttons build their match table at the tap; fetch the builder once the page is idle.
-    prefetchMatchTables();
-    prefetchShellMenus();
-    // The shape-language card face became standard (docs/card-faces-plan.md, 4.3): once, point players who had the
-    // old face to it. Settings keeps the way back; the toast is never the only route.
-    // card-style.ts carries the face rules and the stamp ladder: read the one-time notice once the page is up.
-    void import("../cards/card-style").then(({ takeCaseFileNotice }) => { if (takeCaseFileNotice()) pushToast({ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces", message: "Prefer the old look? Settings → Card style → Case File.", action: { label: "Settings", onAct: () => navigate({ page: "settings" }) }, duration: 9000 }); }).catch((error) => softFailure("card-style-notice-load", error));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const handlePaperFuToast = (event: Event) => {
-      const detail = (event as CustomEvent<PaperFuToastDetail>).detail;
-      if (!detail || typeof detail.title !== "string") return;
-      pushToast(detail);
-    };
-    window.addEventListener(PAPER_FU_TOAST_EVENT, handlePaperFuToast);
-    return () => window.removeEventListener(PAPER_FU_TOAST_EVENT, handlePaperFuToast);
-  }, [pushToast]);
-  // The Field Agent ID card (variant C, the owner's pick): its face, and on the back what the player last did there.
-  const [cardFace, setCardFace] = useState<"front" | "back">("front");
-  const [officeAction, setOfficeAction] = useState<OfficeAction>(null);
-  const [officeStep, setOfficeStep] = useState<OfficeStep>("pitch");
-  const cardFromReminder = useRef(false);
-  const [cardHoldsBack, setCardHoldsBack] = useState(true); // Not when a sign-in's arrival opened it: no tap, so an entry Chrome may skip.
-  const closeUserMenu = useCallback(() => setUserMenuOpen(false), []);
-  const openCard = useCallback((face: "front" | "back", action?: OfficeAction) => {
-    setCardFace(face);
-    setOfficeAction((last) => reopenedAction(last, action));
-    setCardHoldsBack(!action); setUserMenuOpen(true);
-  }, []);
-  // Where focus goes when the Desk closes: set by closeDesk, taken by the effect below once the Desk has left the page
-  // (the same commit, never a later frame, so no check or slow phone sees focus stranded on the page body).
-  const deskFocusReturn = useRef<HTMLElement | null>(null);
-  const closeDesk = useCallback((restoreFocus = true) => {
-    setDesk(null);
-    const opener = deskOpenerRef.current;
-    deskOpenerRef.current = null;
-    deskFocusReturn.current = restoreFocus ? deskReturnTarget(opener) : null;
-  }, []);
-  useLayoutEffect(() => {
-    if (desk || !deskFocusReturn.current) return;
-    const target = deskFocusReturn.current.isConnected ? deskFocusReturn.current : deskReturnTarget(null);
-    deskFocusReturn.current = null;
-    target?.focus({ preventScroll: true });
-  }, [desk]);
-  const openDesk = useCallback((opener: HTMLElement | null, search: boolean) => {
-    if (!deskOpenerRef.current) deskOpenerRef.current = opener;
-    setUserMenuOpen(false);
-    setDesk({ search });
-  }, []);
+  useShellStartup(pushToast, prefetchShellMenus);
+  useToastEvents(pushToast);
+  const { cardFace, setCardFace, officeAction, setOfficeAction, officeStep, setOfficeStep, cardFromReminder, cardHoldsBack, closeUserMenu, openCard } = useIdCardState(setUserMenuOpen);
+  const { closeDesk, openDesk } = useDeskControl(desk, setDesk, closeUserMenu);
   useBackCloses("desk", deskOpen, closeDesk);
   useEffect(() => skipStaleOverlayEntries(), []);
   const toggleDesk = (event: ReactMouseEvent<HTMLButtonElement>) => { if (deskOpen) closeDesk(); else openDesk(event.currentTarget, false); };
   const openDeskSearch = (event: ReactMouseEvent<HTMLElement>) => openDesk(event.currentTarget, true);
 
   useRouteMoves(setRoute, (next) => { const shown = publicRoute(next); if (shown !== next) replaceRoute(shown); return shown; });
-  // A new page starts at its top, whichever way it was reached (menu, a button on another page, a link, Back).
-  // Changes within a page (a card, a rules section, a search term) keep their place; those pages scroll themselves.
-  const shownPage = useRef(samePage(route.page));
-  useEffect(() => {
-    if (shownPage.current === samePage(route.page)) return;
-    shownPage.current = samePage(route.page);
-    if (route.page === "rules" && route.sectionId) return;
-    scrollPageTo(0);
-  }, [route]);
-  // A move from the page hands focus to the new heading if it went with the old page; else a new page is named aloud.
-  const movedByPage = useRef(false);
-  const stageRef = useRef<HTMLDivElement>(null);
-  // A page that already fits the screen drops its sheet's foot margin rather than scroll for it (app/shell/foot-room.ts).
-  useFootRoomTrim(stageRef, route);
-  useEffect(() => {
-    const byPage = movedByPage.current;
-    movedByPage.current = false;
-    return arriveOnPage(stageRef.current, samePage(route.page), byPage, screenTitle(route));
-  }, [route]);
+  const { stageRef, movedByPage } = usePageArrival(route);
 
-  useEffect(() => { applyThemeToDocument(theme); }, [theme]);
-
-  // Effects only paint the stored choices; a choice is filed by its handler, never from an effect (decision 307).
-  useEffect(() => { document.documentElement.dataset.accent = accent; }, [accent]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.appRoute = view; root.dataset.routeOwner = ownerOfPage(view);
-    root.dataset.density = presentationPreferences.density;
-    root.dataset.motion = presentationPreferences.reducedMotion ? "reduced" : "full";
-    root.dataset.effectIntensity = presentationPreferences.effectIntensity;
-    root.dataset.displayFace = presentationPreferences.displayFace;
-  }, [presentationPreferences, view]);
-
-  useEffect(() => {
-    document.title = documentTitle(view);
-  }, [view]);
+  useDocumentPaint(theme, accent, view, presentationPreferences);
 
   const changePresentationPreferences = useCallback((update: Partial<PresentationPreferences>) => { updateUserPreferences(update); }, []);
-  const fileAgent = useCallback(({ displayName, nameSource, agentSeed }: AgentIdentity) => { updateUserPreferences({ displayName, nameSource, agentSeed }); }, []);
-  const renameAgent = useCallback((typed: string) => {
-    const { identity, check } = renamedIdentity(agent, typed);
-    if (check.ok) {
-      fileAgent(identity);
-      pushToast({ kind: "stamp", eyebrow: "Personal settings", title: "Name filed", message: `The dojo now knows you as ${identity.displayName}.`, duration: 2800 });
-    }
-    return check;
-  }, [agent, fileAgent, pushToast]);
-  const rollAgentName = useCallback(() => {
-    const identity = generatedIdentity(newAgentSeed());
-    fileAgent(identity);
-    return identity;
-  }, [fileAgent]);
+  const { renameAgent, rollAgentName } = useAgentNaming(agent, pushToast);
 
-  useEffect(() => {
-    const press = (event: PointerEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("button, [role='button'], select")) paperHaptic(7);
-    };
-    document.addEventListener("pointerdown", press, { passive: true });
-    return () => document.removeEventListener("pointerdown", press);
-  }, []);
+  usePressHaptic();
 
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const { top, range } = pageScroll();
-        setScrollProgress(range > 0 ? Math.min(1, Math.max(0, top / range)) : 0);
-      });
-    };
-    update();
-    const stopListening = onPageScroll(update);
-    window.addEventListener("resize", update);
-    return () => { cancelAnimationFrame(frame); stopListening(); window.removeEventListener("resize", update); };
-  }, [view]);
+  const scrollProgress = useScrollProgress(view);
 
-  // "/" and Ctrl/Cmd+K open the Desk with its search focused (never while typing, and never over a dialog).
-  useEffect(() => {
-    const openSearch = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      const isTyping = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.tagName === "SELECT" || target?.isContentEditable;
-      const shortcut = ((event.ctrlKey || event.metaKey) && event.key.toLocaleLowerCase() === "k") || (!isTyping && event.key === "/");
-      if (!shortcut || document.querySelector("dialog[open]")) return;
-      event.preventDefault();
-      openDesk(document.activeElement instanceof HTMLElement ? document.activeElement : null, true);
-    };
-    window.addEventListener("keydown", openSearch);
-    return () => window.removeEventListener("keydown", openSearch);
-  }, [openDesk]);
+  useDeskSearchShortcut(openDesk);
 
   const goRoute = (next: SiteRoute) => {
     movedByPage.current = true;
@@ -617,7 +433,6 @@ export default function CompanionApp() {
   // A page listed on two floors (Story Mode is in Play and Story) is "here" only on the first, so the Index has one
   // aria-current="page" and one "You are here".
   const modeAccessNow = useModeAccess();
-  // Sign-in opens in one place. Until the Field Agent ID card carries the Badge Office (M6), that is Settings › Your saves.
   // Sign-in opens in one place: the back of the ID card. From the reminder, closing the card unfinished counts as Not now.
   const openSignIn = () => { cardFromReminder.current = true; openCard("back"); };
   const cloud = useCloudStatus();
@@ -631,19 +446,10 @@ export default function CompanionApp() {
     window.requestAnimationFrame(() => userMenuButtonRef.current?.focus({ preventScroll: true }));
   };
   useBackCloses("agent-card", userMenuOpen && cardHoldsBack, closeCard);
-  useEffect(() => {
-    const open = (event: Event) => openCard((event as CustomEvent<OpenIdCardDetail>).detail?.face ?? "front");
-    window.addEventListener(OPEN_ID_CARD_EVENT, open);
-    const stop = onCloudArrival((arrival) => openCard("back", arrival));
-    return () => { window.removeEventListener(OPEN_ID_CARD_EVENT, open); stop(); };
-  }, [openCard]);
+  useIdCardEvents(openCard);
   const careerNow = useCareer();
   const reminderProgress = careerSummary && careerNow.state ? { level: careerSummary.level, cards: careerSummary.owned, finishedMatches: careerNow.state.stats.wins + careerNow.state.stats.losses } : null;
-  // A mode is out of view while it is closed, and also while it is open but its unlock reveal has not played yet: it
-  // appears in the bar, the Desk and search as its tile lands (app/play/mode-reveal-stage.tsx).
-  const revealRecord = useRevealRecord();
-  const hidden = useCallback((lock: ModeAccess | null) => Boolean(lock && (!lock.open || awaitingReveal(revealRecord, lock))), [revealRecord]);
-  const sealOf = useCallback((place: Place) => { const lock = place.mode ? modeAccessNow.forMode(place.mode) : null; return lock && hidden(lock) ? { level: lock.level } : null; }, [modeAccessNow, hidden]);
+  const { hidden, sealOf } = useModeSeals(modeAccessNow);
   const deskLive = desk ? deskLiveStrip() : null, openWork = useShellOpenTasks(sealOf); // openWork: the notification dots
   // The footer is drawn only at desktop width. On phones and tablets the Thumb Tabs bar is the page's foot, and the Desk
   // closes with the footer's lines (decision 271).
@@ -662,7 +468,7 @@ export default function CompanionApp() {
           onSettings={() => goTo("settings")} onPacks={() => goTo("collection")} onSaves={() => goTo("save")}
           onAccount={() => setCardFace("back")}
           nameForm={<AgentNameForm agent={agent} onRename={renameAgent} onRoll={rollAgentName} compact />}
-          extras={<><TimesheetMeter className="agent-card-timesheet" /><a className="agent-card-link" href="#today/schedule/rewards" onClick={closeCard}>Reward history <span aria-hidden="true">›</span></a><button type="button" className="agent-card-link" onClick={() => { closeCard(); openBeforeYouGo(); }}>Before you go <small>Set up sparring while you're away</small> <span aria-hidden="true">›</span></button><InstallAppRow /><CoffeeLink variant="card" /></>}
+          extras={<AgentCardExtras onClose={closeCard} />}
           face={cardFace} onFront={() => setCardFace("front")} backStamp={OFFICE_STAMP[officeStep]}
           back={<BadgeOffice configured={cloudEnabled} framed={cloudEnabled && framedPage()} status={cloud} signedIn={cloudSignedIn} action={officeAction} onAction={setOfficeAction} onStep={setOfficeStep}
             progress={reminderProgress && reminderProgress.finishedMatches > 0 ? { level: reminderProgress.level, cards: reminderProgress.cards } : null} onSaves={() => goTo("save")} onDone={closeCard} />} />
@@ -681,8 +487,8 @@ export default function CompanionApp() {
     {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} dots={openWork.at} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
     <TaskDotsContext.Provider value={openWork.at}><div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div></TaskDotsContext.Provider>
     {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} dots={openWork.at} packs={{ tab: placeById("collection")?.owner ?? "", count: ticketsWaiting }} onNavigate={goRoute} onDesk={toggleDesk} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
-    {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
-    {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => scrollPageTo(0, paperScrollBehavior())} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
+    {footer && <SiteFooter />}
+    {scrollProgress > .2 && route.page !== "campaigns" && <BackToTop />}
     <PaperToastStack toasts={toasts} home={view === "home"} onDismiss={dismissToast} />
     <SeriesCelebrationHost />
   </div></ToastContext.Provider>;
