@@ -4,6 +4,7 @@ import "../helpers/tsx-hooks.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { tableMatSource } from "../helpers/mat-source.mjs";
 
 const { actionHint, dockButtons, dockExtras } = await import("../../app/mat/mat-parts.tsx");
 const { phoneDecision } = await import("../../app/mat/phone-decisions.ts");
@@ -34,7 +35,7 @@ test("the dock offers one brass chip that cashes a Bad Habit in one press, named
   assert.equal(yell(HABITS).buttons.some((button) => /Bad Habit/.test(button.label)), false, "a chip beside the dock's buttons, not one of them");
   const parts = readFileSync(new URL("../../app/mat/mat-parts.tsx", import.meta.url), "utf8");
   assert.match(parts, /className="is-habit" data-tour="dock-bad-habit"[^>]*aria-label=\{`\$\{chip\.kicker\} for \$\{chip\.label\}`\}/, "a real button: Enter and Space work, and it reads as one sentence");
-  for (const mat of ["phone-mat.tsx", "match-table.tsx"]) assert.match(readFileSync(new URL(`../../app/mat/${mat}`, import.meta.url), "utf8"), /extras\.habits\.map\(\(chip\) => <HabitChip key=\{chip\.id\} chip=\{chip\} \/>\)/, `${mat} shows it`);
+  for (const [mat, source] of [["phone-mat.tsx", readFileSync(new URL("../../app/mat/phone-mat.tsx", import.meta.url), "utf8")], ["the table mat", tableMatSource()]]) assert.match(source, /extras\.habits\.map\(\(chip\) => <HabitChip key=\{chip\.id\} chip=\{chip\} \/>\)/, `${mat} shows it`);
 });
 
 test("a standing Bad Habit commits with Discard for +1 Focus, and the decision line says so", () => {

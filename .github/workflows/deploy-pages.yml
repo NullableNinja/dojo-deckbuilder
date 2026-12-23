@@ -106,8 +106,8 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Verify canonical JSON, runtime, and production build
-        run: npm run verify
+      - name: Verify canonical JSON, runtime, the fast test tier, and production build (the slow tier is test-slow)
+        run: npm run verify:fast
         env:
           # Sign-in (docs/supabase-setup.md). Repository variables, not secrets: both values are public by design and
           # end up in the page. Absent by default, which leaves sign-in off and the site making no cloud requests.
@@ -169,12 +169,19 @@ jobs:
   # The app shell in a real browser (scripts/check/shell-check.mjs): aria-current on the bar, 44px controls, no sideways
   # scroll, the Desk and the Field Agent card's focus and Escape, PLAY never covered, at 320/390/820/1440 in light and
   # dark. Its own job, beside verify. In deploy's needs since it had three green runs on main (the lead's call, Dec 18),
-  # so a shell regression stops the deploy like a health rise does.
-  shell-check:
+  # so a shell regression stops the deploy like a health rise does. It runs as two halves on separate runners, split by
+  # measured time (scripts/check/shell-check.mjs --part: the phone mat's standing card and idle hand, and everything
+  # else); the shell-check job below passes only when both did, so the required check keeps its one name.
+  shell-check-part:
     needs: art-intake
     if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [pages, mat]
+    name: shell-check (${{ matrix.part }})
     steps:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -196,8 +203,52 @@ jobs:
       - name: Build the site
         run: npx --no-install vite build
 
-      - name: Run the shell check
-        run: npm run shell:check
+      - name: Run the shell check (${{ matrix.part }})
+        run: npm run shell:check -- --part ${{ matrix.part }}
+
+  # The one required check: both halves passed. Skipped when they were (art-intake stopped the run), like before.
+  shell-check:
+    needs: shell-check-part
+    if: ${{ always() && needs.shell-check-part.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Both halves of the shell check passed
+        run: test "${{ needs.shell-check-part.result }}" = success
+
+  # The slow test tier (npm run test:slow, tests/slow-tests.json): long simulations and sweeps. Its own job beside verify,
+  # so verify (checks, the fast tier, the build) fits its limit: run back to back in one job they took 11 to over 20
+  # minutes and verify was cancelled at its limit. On its own on one runner the tier still took 17 minutes (it is about
+  # 2,200 CPU-seconds), so it plays as two parts in parallel, balanced by each file's measured seconds (`--part k/2`);
+  # together they are the whole tier. In deploy's needs (both parts), so a slow-tier failure stops the deploy as it did
+  # inside verify. It runs on every pull request and every push to main.
+  test-slow:
+    name: test-slow (${{ matrix.part }} of 2)
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    needs: art-intake
+    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.art-intake.outputs.sha || '' }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run part ${{ matrix.part }} of 2 of the slow test tier
+        run: npm run test:slow -- --part ${{ matrix.part }}/2
 
   # Auto's real-engine floors: every live Story chapter played on Auto against the package's floors, with the Story
   # simulator's calibration checked for drift (docs/decisions/story-auto-floor.md), and every Job Board contract against
@@ -299,7 +350,7 @@ jobs:
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [verify, accessibility, shell-check]
+    needs: [verify, test-slow, accessibility, shell-check]
     permissions:
       pages: write
       id-token: write

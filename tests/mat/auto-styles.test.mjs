@@ -27,8 +27,10 @@ test("the styles file validates: five styles, a default, gauges and habits a gam
 });
 
 test("Ladder habits are laid over a style's own on the Corporate Ladder only, and validate like habits", () => {
+  // Every style's Ladder bout is played whole before its reel, on screen: its blind look-ahead weighs one deal there.
+  assert.deepEqual(AUTO_STYLES.ladderHabits, { redeals: 1 });
   for (const style of AUTO_STYLES.styles) {
-    assert.deepEqual(ladderHabitsOf(style), { ...style.habits, ...style.ladderHabits }, style.id);
+    assert.deepEqual(ladderHabitsOf(style), { ...style.habits, ...AUTO_STYLES.ladderHabits, ...style.ladderHabits }, style.id);
     assert.deepEqual(validateGamePlan(ladderHabitsOf(style)), [], style.id);
   }
   // Defensive keeps its own Market off the Ladder (npm run auto:styles); on the Ladder it buys armour first, guard light.

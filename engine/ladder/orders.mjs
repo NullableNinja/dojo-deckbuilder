@@ -11,19 +11,19 @@
 import config from "../../content/field-test.json" with { type: "json" };
 import { cardScore } from "../bots/bots.mjs";
 import autoStylesData from "../../content/auto-styles.json" with { type: "json" };
-import { autoStyle, validateAutoStyles } from "../seat-control.mjs";
+import { autoStyle, styleLadderHabits, validateAutoStyles } from "../seat-control.mjs";
 import { runPolicy } from "../run/policy.mjs";
 import { runCard, takeOfferInto } from "./kit.mjs";
 import { chooseCorridor, corridorFor, corridorStepWords } from "./corridor.mjs";
 import { afterBuying, BOONS, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, currentStop, FLOORS, forkFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, outcomesOf, passStop, recordBout, rerollOffers, rerollsLeft, resolverOf, shopFor, spendsCash, takeOffer } from "./run.mjs";
 // The Auto styles (content/auto-styles.json, validated at load by app/mat/auto-styles.ts): a style by id, or the default
-// for an id no longer on file, and the habits it plays by on the Ladder (its own, with its `ladderHabits` laid over).
+// for an id no longer on file, and the habits it plays by on the Ladder (engine/seat-control.mjs styleLadderHabits).
 const AUTO_STYLES = autoStylesData;
 const STYLE_ERRORS = validateAutoStyles(AUTO_STYLES);
 if (STYLE_ERRORS.length)
     throw new Error(STYLE_ERRORS.join("; "));
 const autoStyleById = (id) => (id && autoStyle(AUTO_STYLES, id)) || autoStyle(AUTO_STYLES, AUTO_STYLES.default);
-const ladderHabitsOf = (style) => ({ ...style.habits, ...style.ladderHabits });
+const ladderHabitsOf = (style) => styleLadderHabits(AUTO_STYLES, style);
 export const AUTO_CONTINUE = config.autoContinue;
 /** The stop number a log line shows: the stage's "Stop N" (a line logged before `place` keeps its walk number). */
 export const logStopNumber = (entry) => entry.place ?? entry.stop + 1;
