@@ -10,7 +10,8 @@ import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { LiveBout } from "../../app/mat/live-bout.ts";
 import { DUEL_SAVE_KEY, finishSavedDuel } from "../../app/mat/auto-runner.ts";
-import { fileFinishedMatch, resultIdOf } from "../../app/result/match-filing.ts";
+import { fileFinishedMatch } from "../../app/result/match-filing.ts";
+import { resultIdOf } from "../../app/result/result-id.ts";
 import { matchReceipt } from "../../app/career/career-match.ts";
 import { accrueNow, sheetToPlay, AWAY_RULES } from "../../app/career/away.ts";
 

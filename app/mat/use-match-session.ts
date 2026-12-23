@@ -12,7 +12,7 @@ import { liveBout, type LiveOrigin, type ReleaseMode } from "./live-bout.ts";
 import { browserDeps, fileFinishedMatch } from "../result/match-filing";
 import { recordForgeMatch } from "../forge/forge-ledger-record";
 import { eventReturn } from "../result/match-events";
-import { isPractice } from "../result/redo.ts";
+import { isPractice } from "../result/match-events.ts";
 import { matchReceipt } from "../career/career-match";
 import { navigate } from "../shell/routing";
 import { usePaperToast } from "../ui/paper-toast-context";

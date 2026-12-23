@@ -15,6 +15,7 @@
 import { useModalDialog } from "../ui/modal-dialog";
 import { useBackCloses } from "../shell/use-back-closes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { plural } from "../career/career-labels";
 import { artistUrl, facingProps, fighterIllustrationUrl, presentationSlug } from "../cards/card-art";
 import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
@@ -327,7 +328,7 @@ function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, i
       <b>{decision.title}</b>
       {decision.detail && <p>{decision.detail}</p>}
       {inspectHint && <p className="pm-decision-guide">{inspectHint}</p>}
-      {more > 0 && <small className="pm-chips-more">{more} more actions →</small>}
+      {more > 0 && <small className="pm-chips-more">{plural(more, "more action")} →</small>}
     </div>
     <DockRow shown={shown} waiting={decision.priority === "wait"} stand={stand} />
     <PhoneLineup seat={seat} tags={tags} tag={tag} game={game} />

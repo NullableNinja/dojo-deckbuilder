@@ -6,6 +6,7 @@
 
 import { formatTitle, isPlayFormat } from "../play/play-formats.ts";
 import type { SessionSetup } from "../mat/engine-session.ts";
+import { earnGate } from "../../engine/economy/earn-rules.mjs";
 
 type EventSpec = {
   /** What the payroll and other labels call it. */
@@ -125,3 +126,9 @@ export const matchBanterMode = (event: { kind?: string; carbon?: boolean } | und
 
 /** Modes where the mat says nothing generic: a chapter's script, or a Carbon's invoice, speaks instead. */
 export const isScriptedBanter = (mode: string) => mode === "campaign" || mode === "carbon";
+
+/** Whether a match is practice (a redo): the earn gate files nothing for it. */
+export function isPractice(setup: Pick<SessionSetup, "event"> | null | undefined): boolean {
+  const event = setup?.event;
+  return !earnGate({ practice: event?.practice === true || eventIsPractice(event?.kind) }).records;
+}

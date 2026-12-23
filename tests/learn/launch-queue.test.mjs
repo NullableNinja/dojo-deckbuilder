@@ -86,3 +86,25 @@ test("a campaign saves its handoff only after approval, and the exact bout resum
   assert.equal(openActivityBout(request, { resumeSaved: false }), true);
   assert.deepEqual(takeLaunch(), request);
 });
+
+// The deal-order flake in Mat-2's screenshots (PR #610, Dec 23): #play's first render was set aside and run again
+// before it showed, each run read the queued request afresh, and a launch the mat deals its own seed for (one refused
+// here, so its chosen seed is dropped) was dealt twice, so a seeded run showed one of two hands.
+test("the same queued request reads back as the same object, so a render run again deals the same bout", async () => {
+  const { newMatSession } = await import("../../app/mat/mat-session.ts");
+  const defaults = { rulesVersion: "test", table: {}, difficulty: "certified", player: "" };
+  const refused = { ...good, event: { kind: "no-such-kind" } };
+  data.set(KEY, JSON.stringify(refused)); // queued by the page before, as a reload or another page leaves it
+  const real = Math.random;
+  let draws = 0;
+  Math.random = () => { draws += 1; return (draws * 0.137) % 1; };
+  try {
+    const first = peekLaunch(), again = peekLaunch();
+    assert.equal(again, first, "both runs of the render get the same request");
+    assert.equal(newMatSession(again, defaults).setup.seed, newMatSession(first, defaults).setup.seed);
+    assert.equal(draws, 1, "the seed is drawn once");
+    takeLaunch();
+    queueLaunch({ ...refused });
+    assert.notEqual(peekLaunch(), first, "a request queued again is a new match");
+  } finally { Math.random = real; takeLaunch(); }
+});

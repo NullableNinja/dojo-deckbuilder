@@ -60,8 +60,11 @@ export function validateAutoContinue(data = AUTO_CONTINUE) {
             errors.push(`autoContinue.stops: no "${needed}" row`);
     // A "Your call" row holds the chain at every stop of one kind; only a free offer stop has a pick to hand back.
     for (const row of data.stops)
-        if (row.askAt !== undefined && (resolverOf(row.askAt) !== "offers" || spendsCash(row.askAt)))
-            errors.push(`autoContinue.stops ${row.id}: askAt "${row.askAt}" is not a free offer stop`);
+        for (const field of ["askAt", "offersAt"])
+            if (row[field] !== undefined && (resolverOf(row[field]) !== "offers" || spendsCash(row[field])))
+                errors.push(`autoContinue.stops ${row.id}: ${field} "${row[field]}" is not a free offer stop`);
+    if (typeof data.decideAll?.label !== "string" || typeof data.decideAll?.default !== "boolean")
+        errors.push("autoContinue.decideAll needs a label and a boolean default");
     for (const [key, value] of Object.entries(data.findValue))
         if (typeof value !== "number" || !Number.isFinite(value))
             errors.push(`autoContinue.findValue.${key} must be a number`);
@@ -76,6 +79,7 @@ export function defaultOrders(style = AUTO_STYLES.default) {
         style: autoStyleById(style).id,
         choices: Object.fromEntries(AUTO_CONTINUE.orders.map((row) => [row.id, row.default])),
         stops: Object.fromEntries(AUTO_CONTINUE.stops.map((row) => [row.id, row.default])),
+        decideAll: AUTO_CONTINUE.decideAll.default,
     };
 }
 /** Orders read from storage or a run: unknown rows and options fall back to their defaults. */
@@ -92,6 +96,8 @@ export function readOrders(raw) {
         if (typeof on === "boolean")
             base.stops[row.id] = on;
     }
+    if (typeof saved.decideAll === "boolean")
+        base.decideAll = saved.decideAll;
     return base;
 }
 const EQUIPMENT = new Set(["Weapon", "Gear", "Defense Equipment"]);
@@ -244,12 +250,16 @@ function pickInfirmary(run, orders) {
     const rest = orders.choices.infirmary === "rest" || run.hp < (AUTO_CONTINUE.infirmaryRestBelow ?? 0.7) * run.maxHp;
     return (rest ? best(scored, (entry) => entry.heal, (entry) => entry.value) : best(scored, (entry) => entry.value))?.index ?? null;
 }
+/** Whether these orders hand the run back at this optional stop: never while they decide everything. */
+export const stopOn = (orders, id) => !orders.decideAll && Boolean(orders.stops[id]);
 /** The "Your call" stops: rows of autoContinue.stops with an `askAt` stop kind, which hold the chain at every such stop. */
 const ASK_STOPS = AUTO_CONTINUE.stops.filter((row) => row.askAt !== undefined);
 /** The "Your call" stop these orders hold at this kind of stop, or null. */
-const askStopAt = (kind, orders) => ASK_STOPS.find((row) => row.askAt === kind && orders.stops[row.id])?.id ?? null;
+const askStopAt = (kind, orders) => ASK_STOPS.find((row) => row.askAt === kind && stopOn(orders, row.id))?.id ?? null;
 /** The kind of stop a "Your call" reason holds at (the boon for "ask-boon"), or null for any other reason. */
 export const askStopKind = (reason) => ASK_STOPS.find((row) => row.id === reason)?.askAt ?? null;
+/** The kind of free offer stop whose offers a hand-back for this reason holds (a "Your call" stop's, or a rare find's), or null. */
+export const offersHandedBackAt = (reason) => { const row = AUTO_CONTINUE.stops.find((entry) => entry.id === reason); return row?.askAt ?? row?.offersAt ?? null; };
 /** Whether a find on offer here is rare (its kind is dealt at the rarest weight or below). */
 const rareOnOffer = (run) => offersFor(run).some((offer) => (BOONS.find((boon) => boon.id === offer.boon)?.weight ?? Infinity) <= AUTO_CONTINUE.rareWeight);
 /**
@@ -271,7 +281,7 @@ const FIGHT_RULES = Object.freeze([
 const fightFacts = (run, orders, context, stop, asked) => ({
     rival: stop.kind === "rival", boss: stop.kind === "boss", elite: stop.kind === "elite", asked,
     timesheetFull: Boolean(context.timesheetFull), unpaid: Boolean(context.unpaid), belowLine: belowLine(run),
-    ...Object.fromEntries(Object.entries(orders.stops).map(([id, on]) => [`stop:${id}`, Boolean(on)])),
+    ...Object.fromEntries(Object.keys(orders.stops).map((id) => [`stop:${id}`, stopOn(orders, id)])),
 });
 /** The next automatic step on these orders. Pure: the same run, orders and context always give the same step. */
 export function decide(run, orders, context) {
@@ -287,7 +297,7 @@ export function decide(run, orders, context) {
         case "fight":
             return { ...runPolicy(FIGHT_RULES, fightFacts(run, orders, context, stop, asked)) };
         case "route": {
-            if (!asked && orders.stops.fork)
+            if (!asked && stopOn(orders, "fork"))
                 return { kind: "stop", reason: "fork" };
             const lane = pickLane(run, orders);
             return lane ? { kind: "lane", lane } : { kind: "stop", reason: "fork" };
@@ -320,7 +330,7 @@ export function decide(run, orders, context) {
             const yourCall = askStopAt(stop.kind, orders);
             if (yourCall)
                 return { kind: "stop", reason: yourCall };
-            if (!asked && stop.kind === "boon" && orders.stops["rare-find"] && rareOnOffer(run))
+            if (!asked && stop.kind === "boon" && stopOn(orders, "rare-find") && rareOnOffer(run))
                 return { kind: "stop", reason: "rare-find" };
             const chosen = pickOffer(run, orders, stop.kind);
             if (!chosen && orders.choices.reroll === "nothing-scores" && rerollsLeft(run) > 0)

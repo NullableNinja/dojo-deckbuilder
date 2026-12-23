@@ -2,9 +2,10 @@
 // step, file a bout, log it, and say when to stop. Framework-free: the page hands in how a bout is played and filed
 // and what the Timesheet says, so tests run whole runs in Node. The page paces the steps (Watch or Brief view) and
 // stops when the player leaves; the run is saved after every step, so the loop resumes from the saved run.
-import { applyStep, decide, stepWords, type OrderContext, type OrderLogEntry, type OrderStep, type StandingOrders, type StopReason } from "../ladder/ladder-orders.ts";
+import { applyStep, decide, stepWords, stopOn, type OrderContext, type OrderLogEntry, type OrderStep, type StandingOrders, type StopReason } from "../ladder/ladder-orders.ts";
 import { currentStop, isFight, offTheClock, placeWords, walkPlace, type FieldRun } from "../ladder/ladder-run.ts";
-import { matchIdFor, type FilingOptions, type MatchReceipt, type ResultSource } from "../career/career.ts";
+import type { FilingOptions, MatchReceipt, ResultSource } from "../career/career.ts";
+import { resultIdOf } from "../result/result-id.ts";
 import type { AutoBout } from "../ladder/ladder-bout.ts";
 import { ladderFiling, type ReelSeen } from "../ladder/ladder-merit-stamp.ts";
 
@@ -43,7 +44,7 @@ export function chainStep(run: FieldRun, context: Omit<OrderContext, "timesheetF
     const entry: OrderLogEntry = { stop: run.stop, place: walkPlace(run).at, where: placeWords(run), kind: "fight", text: bout.text, won: bout.won, merit: bout.merit, ...(unpaid ? { unpaid: true } : {}) };
     // A lost bout that leaves the run on the same stop spent the Spare Uniform.
     const spareSpent = next.status === "active" && next.stop === run.stop && !bout.won;
-    return { run: log(entry, next), step, entry, stop: spareSpent && orders.stops["spare-used"] ? "spare-used" : next.status !== "active" ? "run-over" : null, bout };
+    return { run: log(entry, next), step, entry, stop: spareSpent && stopOn(orders, "spare-used") ? "spare-used" : next.status !== "active" ? "run-over" : null, bout };
   }
   const next = applyStep(run, step);
   const entry: OrderLogEntry = { stop: run.stop, place: walkPlace(run).at, where: placeWords(run), kind: step.kind, text: stepWords(run, step), ...("index" in step ? { index: step.index } : {}), ...("lane" in step ? { lane: step.lane } : {}) };
@@ -104,7 +105,7 @@ export function chainFiling(bout: Pick<AutoBout, "receipt" | "session">, unpaid:
   const { source, ...filing } = ladderFiling(seen, "auto-continue");
   const saved = bout.session.save();
   const game = bout.session.game;
-  const personnel: PersonnelEntry | null = unpaid ? null : { id: `${matchIdFor(bout.session.setup)}:${saved.decisions.length}`, saved, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at };
+  const personnel: PersonnelEntry | null = unpaid ? null : { id: resultIdOf(bout.session), saved, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at };
   return { receipt: bout.receipt, source, options: { unpaid, ...filing } as FilingOptions, personnel };
 }
 

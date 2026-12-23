@@ -62,7 +62,7 @@
 .auto-style-text span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.3; }
 .auto-gauges { display: grid; gap: 3px; }
 .auto-gauge { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: end; gap: 6px; }
-.auto-gauge small { color: var(--pf-muted); font: 800 9px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+.auto-gauge small { color: var(--pf-muted); font: 800 var(--pf-text-floor)/1 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
 .auto-gauge-pips { display: flex; gap: 2px; }
 .auto-gauge-pips i { width: 9px; height: 9px; background: var(--pf-surface-dim); border: 1.5px solid var(--pf-line-strong); transform: skewX(-12deg); }
 .auto-gauge-pips i.is-on { background: var(--pf-auto-tape); border-color: var(--pf-auto-tape); }
@@ -72,9 +72,12 @@
   .auto-sheet--desk .auto-styles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .auto-sheet--desk .auto-style:first-child { grid-column: 1 / -1; }
 }
-@media (max-width: 380px) {
+@media (max-width: 430px) {
   .auto-style { grid-template-columns: 22px minmax(0, 1fr); }
-  .auto-gauges { grid-column: 2; grid-auto-flow: column; justify-content: start; gap: 10px; }
+  /* Phones: the three gauges in a row under the style's words. At 12px "Attack · Medium" wrapped to three lines, so the
+     level word steps aside: the filled pips show the level, and the hidden line still reads "Attack 2 of 3". */
+  .auto-gauges { grid-column: 2; grid-auto-flow: column; justify-content: start; gap: 12px; }
+  .auto-gauge-level { display: none; }
 }
 
 /* ---------- While Auto plays: the Take over bar ---------- */
