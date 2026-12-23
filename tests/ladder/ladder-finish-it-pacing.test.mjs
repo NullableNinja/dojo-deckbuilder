@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../helpers/tsx-hooks.mjs";
 import { hostHook } from "../helpers/hook-host.mjs";
+import { autoContinueSource } from "../helpers/mat-source.mjs";
 
 const { setSaveBackend } = await import("../../app/platform/save-store.ts");
 const memory = () => { const data = new Map(); return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key), key: (index) => [...data.keys()][index] ?? null, get length() { return data.size; } }; };
@@ -51,7 +52,7 @@ test("once a floor: a floor stop's offer uses the floor's one; the next floor ha
 test("both hosts ask before searching and note the offer after", () => {
   const single = read("app/ladder/ladder-auto-battle.ts");
   assert.match(single, /finishChance: finishChanceDue\(run, watched\), finishLimit: finishSearchLimit\(\) \}\);\n\s+noteFloorOffer\(run, bout\.reel\);/);
-  const chain = read("app/mat/use-auto-continue.ts");
+  const chain = autoContinueSource();
   assert.match(chain, /finishChance: finishChanceDue\(battleRun, view === "watch"\), finishLimit: finishSearchLimit\(\) \}\);\n\s+noteFloorOffer\(battleRun, played\.reel\);/);
 });
 
@@ -75,7 +76,7 @@ test("the offer is announced politely, and Skip runs to the knockout, not a coac
   assert.equal(host.current.beats.at(-1).skipLabel, "Skip to the knockout");
   const prompt = read("app/ladder/ladder-finish-it.tsx");
   assert.match(prompt, /<p className="sr-only" role="status" aria-live="polite">\{announced\}<\/p>/);
-  assert.match(prompt, /setAnnounced\("Knockout on the table\. Finish it\?"\)/, "filled after mounting, so it is read out");
+  assert.match(prompt, /setAnnounced\(countdown === null \? "Knockout on the table\. Finish it\?" : /, "filled after mounting, so it is read out");
   const dialog = read("app/mat/bout-reel-dialog.tsx");
   assert.match(dialog, /last\?\.kind === "break" \? last\.skipLabel \?\? "Skip to coaching break" : "Skip to the end"/);
 });

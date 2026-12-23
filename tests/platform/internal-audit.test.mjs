@@ -9,6 +9,7 @@ import { AUDIT_RULES, reportAudit, watchAudit } from "../../app/platform/interna
 import { auditNoticeFor, auditToast } from "../../app/platform/audit-notice.ts";
 import { contractDayForged } from "../../app/result/match-kind-filers.ts";
 import { auditRuleForLaunch } from "../../app/play/launch-guard.ts";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 
@@ -83,5 +84,5 @@ test("the copy stays out of Home's first paint and reaches the page through its 
   assert.match(bus, /import\("\.\/audit-notice\.ts"\)/, "loaded only when a notice shows");
   assert.doesNotMatch(bus, /^import .*(audit-notice|audit-notices\.json)/m);
   assert.match(bus, /new CustomEvent\(PAPER_FU_TOAST_EVENT/);
-  assert.match(read("app/shell/companion-app.tsx"), /addEventListener\(PAPER_FU_TOAST_EVENT/, "the shell shows what the event carries");
+  assert.match(shellAppSource(), /addEventListener\(PAPER_FU_TOAST_EVENT/, "the shell shows what the event carries");
 });

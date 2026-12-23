@@ -17,10 +17,10 @@ test("a level's progress is Merit into the level, of the level's span", () => {
 });
 
 test("Home, the match result and the payroll slip all print into / span", () => {
-  assert.match(read("app/career/level-meter.tsx"), /\{progress\.into\.toLocaleString\(\)\} \/ \{progress\.span\.toLocaleString\(\)\}/);
+  assert.match(read("app/career/level-meter.tsx"), /\{formatAmount\(progress\.into\)\} \/ \{formatAmount\(progress\.span\)\}/);
   const result = read("app/result/match-result.tsx");
-  assert.match(result, /\{\(now - progress\.floor\)\.toLocaleString\(\)\} \/ \{progress\.span\.toLocaleString\(\)\}/);
-  assert.doesNotMatch(result, /\{now\.toLocaleString\(\)\} \/ \{progress\.next/, "no total-against-total line");
+  assert.match(result, /\{formatAmount\(now - progress\.floor\)\} \/ \{formatAmount\(progress\.span\)\}/);
+  assert.doesNotMatch(result, /\{formatAmount\(now\)\} \/ \{formatAmount\(progress\.next/, "no total-against-total line");
   assert.doesNotMatch(result, /points to \{clearanceGoalLabel/, "the unit is Merit everywhere");
   const slip = read("app/career/career-payroll.tsx");
   assert.match(slip, /const meterNext = meterLevel\.next === null \? null : meterLevel\.next - meterLevel\.floor;/);

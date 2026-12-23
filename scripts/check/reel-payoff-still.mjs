@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { saveEntries } from "../measure/perf-audit.mjs";
-import { REPRINT_NOTE_READ } from "../probes/shots.mjs";
+import { notesFiledAsRead } from "../probes/shots.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const SIZES = [[390, 844], [1440, 900]];
@@ -27,7 +27,7 @@ const moved = (before, after) => ["reel", "stage", "finish"].filter((part) => !b
 async function checkOne(browser, base, { width, height, theme, save }, failures) {
   const label = `${width} ${theme} Ladder reel payoff`;
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: width < 600, hasTouch: width < 600, serviceWorkers: "block" });
-  await context.addInitScript((entries) => { for (const { key, value } of entries) localStorage.setItem(key, value); }, [...saveEntries(save), REPRINT_NOTE_READ]);
+  await context.addInitScript((entries) => { for (const { key, value } of entries) localStorage.setItem(key, value); }, [...saveEntries(save), ...notesFiledAsRead()]);
   const page = await context.newPage();
   try {
     await page.goto(`${base}#ladder`);

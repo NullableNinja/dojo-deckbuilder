@@ -12,8 +12,8 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 test("payroll lines name Booster Tickets and Ticket Stubs in full, and the old daily cap is the Timesheet", () => {
   const payroll = read("app/career/career-payroll.tsx");
   assert.match(payroll, /plural\(line\.tickets, "Booster Ticket"\).*plural\(line\.stubs, "Ticket Stub"\)/);
-  assert.match(payroll, /\(\$\{line\.counted\} toward your level\)/);
-  assert.match(payroll, /`Timesheet full · auto battle \(\$\{line\.cap \?\? 0\} Merit\)`/);
+  assert.match(payroll, /\(\$\{formatAmount\(line\.counted\)\} toward your level\)/);
+  assert.match(payroll, /`Timesheet full · auto battle \(\$\{formatAmount\(line\.cap \?\? 0\)\} Merit\)`/);
   assert.match(payroll, /\{held\}\/\{rate\} Ticket Stubs/);
   assert.doesNotMatch(payroll, /"ticket"\)|"stub"\)|Daily auto-battle limit|toward level\)/);
 });
