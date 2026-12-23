@@ -241,31 +241,43 @@ function holdMs(beats: ReelBeat[], index: number, fighters: [Fighter, Fighter], 
 
 /** Upright phones and short upright screens, where the pop-up reel is one column that fits the screen (bout-reel-dialog.css). */
 const SHORT_UPRIGHT = "(orientation: portrait) and (max-height: 720px), (orientation: portrait) and (max-width: 600px)";
+/** A phone held sideways: the stage beside the heading, caption and controls, the strip under both. */
+const SHORT_SIDEWAYS = "(orientation: landscape) and (max-height: 420px)";
 
 /**
- * On an upright phone or short screen the pop-up reel shows its heading, stage, status strip, caption and controls at once, the
- * stage taking whatever the others leave of the reel's height; this keeps `--reel-stage-room` at that, as the caption,
- * the controls (Step adds a row) or the screen change. What follows the controls (Stay, the ticker) scrolls.
+ * On an upright phone or short screen the pop-up reel shows its heading, stage, status strip, caption and controls at
+ * once, the stage taking whatever the others leave of the reel's height. Sideways the stage is the reel's height less
+ * the strip, whatever the column beside it holds, and that column's controls scroll on their own when a beat adds to
+ * them (the finish-it offer). This keeps `--reel-stage-room` (and sideways `--reel-controls-room`) at that, as the
+ * caption, the controls (Step adds a row) or the screen change. What follows the controls (Stay, the ticker) scrolls.
  */
 function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) {
   useEffect(() => {
     const reel = reelRef.current;
     if (!reel || !popUp || typeof ResizeObserver === "undefined" || typeof matchMedia === "undefined") return;
-    const short = matchMedia(SHORT_UPRIGHT);
+    const upright = matchMedia(SHORT_UPRIGHT), sideways = matchMedia(SHORT_SIDEWAYS);
     const measure = () => {
-      const stage = reel.querySelector<HTMLElement>(".bout-reel__stage");
-      const controls = reel.querySelector<HTMLElement>(".bout-reel__controls");
-      if (!short.matches || !stage || !controls) { reel.style.removeProperty("--reel-stage-room"); return; }
-      const spare = reel.clientHeight - (controls.offsetTop + controls.offsetHeight);
-      reel.style.setProperty("--reel-stage-room", `${Math.max(0, stage.offsetHeight + spare)}px`);
+      const part = (name: string) => reel.querySelector<HTMLElement>(`:scope > .${name}`);
+      const [stage, controls, strip, head] = [part("bout-reel__stage"), part("bout-reel__controls"), part("reel-status"), part("bout-reel__head")];
+      if (upright.matches && stage && controls) {
+        const spare = reel.clientHeight - (controls.offsetTop + controls.offsetHeight);
+        reel.style.setProperty("--reel-stage-room", `${Math.max(0, stage.offsetHeight + spare)}px`);
+      } else if (sideways.matches && controls && strip && head) {
+        const room = Math.max(0, reel.clientHeight - strip.offsetHeight);
+        reel.style.setProperty("--reel-stage-room", `${room}px`);
+        reel.style.setProperty("--reel-controls-room", `${Math.max(0, room - (controls.offsetTop - head.offsetTop))}px`);
+      } else {
+        reel.style.removeProperty("--reel-stage-room");
+        reel.style.removeProperty("--reel-controls-room");
+      }
     };
     const resized = new ResizeObserver(measure);
     const watch = () => { resized.disconnect(); resized.observe(reel); for (const row of reel.children) if (!row.classList.contains("bout-reel__stage")) resized.observe(row); };
     const rows = new MutationObserver(() => { watch(); measure(); });
     watch();
     rows.observe(reel, { childList: true });
-    short.addEventListener("change", measure);
-    return () => { resized.disconnect(); rows.disconnect(); short.removeEventListener("change", measure); };
+    for (const query of [upright, sideways]) query.addEventListener("change", measure);
+    return () => { resized.disconnect(); rows.disconnect(); for (const query of [upright, sideways]) query.removeEventListener("change", measure); };
   }, [popUp]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 

@@ -12,7 +12,7 @@ export const REEL_FINISH_SIZES = [
   { name: "360x800", width: 360, height: 800, touch: true },
   { name: "390x844", width: 390, height: 844, touch: true },
   { name: "412x915", width: 412, height: 915, touch: true },
-  { name: "844x390", width: 844, height: 390, touch: true, short: true },
+  { name: "844x390", width: 844, height: 390, touch: true, short: true, offer: true },
   { name: "820x1180", width: 820, height: 1180, touch: true },
   { name: "1180x820", width: 1180, height: 820, touch: true },
   { name: "1440x900", width: 1440, height: 900, touch: false },
@@ -196,7 +196,69 @@ export async function checkReelFinish(browser, base, failures) {
       await context.close();
     }
   }
+  for (const size of REEL_FINISH_SIZES.filter((candidate) => candidate.offer)) for (const theme of ["light", "dark"]) {
+    measured.push(await checkFinishItOffer(browser, base, size, theme, failures));
+  }
   return measured;
+}
+
+/**
+ * The finish-it offer (the UX desk, Dec 23: sideways, "… is nearly down: finish it yourself?" grew the column beside the
+ * stage, the stage grew with it and the fighters and the strip went below the fold). Stepped from the first beat to the
+ * offer: the stage keeps the height it had, every watched part still fits, and the offer and each control can be
+ * scrolled into view inside the controls, each button at least 44px tall.
+ */
+async function checkFinishItOffer(browser, base, size, theme, failures) {
+  const where = `${size.name} ${theme} offer`;
+  const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, isMobile: size.touch, hasTouch: size.touch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
+  try {
+    await openStoryAuto(context, 1);
+    const page = await context.newPage();
+    page.on("pageerror", (error) => failures.push(`${where}: page error ${error.message}`));
+    await page.goto(`${base}#campaigns/story/board`);
+    await page.waitForSelector("dialog.bout-reel[open] .bout-reel__skip", { timeout: 30000 });
+    await page.locator("dialog.bout-reel[open] .bout-reel__speeds [role=radio]", { hasText: "Step" }).click();
+    await drawn(page);
+    const stageHeight = () => page.evaluate(() => Math.round(document.querySelector("dialog.bout-reel[open] .bout-reel__stage").getBoundingClientRect().height));
+    const before = await stageHeight();
+    // The offer follows the HP bars, which drop once the hit lands, a moment after the beat is drawn.
+    const offered = () => page.locator("dialog.bout-reel[open] .bout-reel__nudge").waitFor({ timeout: 1_500 }).then(() => true, () => false);
+    let beat = 1;
+    for (; beat < 300 && !(await offered()); beat += 1) {
+      const next = page.locator("dialog.bout-reel[open] .bout-reel__controls button", { hasText: "Next beat" });
+      if (!(await next.count())) { failures.push(`${where}: the reel ended without the finish-it offer`); return { where, offerBeat: 0 }; }
+      const width = await page.evaluate(progressNow);
+      await next.click();
+      await page.waitForFunction((was) => (document.querySelector("dialog.bout-reel[open] .bout-reel__progress i")?.style.width ?? "") !== was, width, { timeout: 5_000 });
+      await drawn(page);
+    }
+    await drawn(page);
+    const after = await stageHeight();
+    if (Math.abs(after - before) > 1) failures.push(`${where}: at beat ${beat} the stage went from ${before}px to ${after}px`);
+    for (const problem of (await page.evaluate(watchedParts)).problems) failures.push(`${where}: at beat ${beat}, ${problem}`);
+    for (const problem of await page.evaluate(offerReachable)) failures.push(`${where}: at beat ${beat}, ${problem}`);
+    return { where, offerBeat: beat, stageHeight: after };
+  } catch (error) {
+    failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
+    return { where, offerBeat: 0 };
+  } finally {
+    await context.close();
+  }
+}
+
+/** In the page: the offer and each control, scrolled into view in turn, sit inside the controls and the screen; buttons are 44px or taller. */
+function offerReachable() {
+  const controls = document.querySelector("dialog.bout-reel[open] .bout-reel__controls");
+  const problems = [];
+  for (const part of controls.querySelectorAll(".bout-reel__nudge, button")) {
+    part.scrollIntoView({ block: "nearest" });
+    const [box, room] = [part.getBoundingClientRect(), controls.getBoundingClientRect()];
+    const name = part.textContent.trim().slice(0, 40);
+    if (box.top < room.top - 1 || box.bottom > room.bottom + 1 || box.bottom > innerHeight) problems.push(`"${name}" cannot be scrolled into view (${Math.round(box.top)}-${Math.round(box.bottom)}, controls ${Math.round(room.top)}-${Math.round(room.bottom)})`);
+    if (part.matches("button") && box.height < 44) problems.push(`"${name}" is ${Math.round(box.height)}px tall, under 44px`);
+  }
+  controls.scrollTop = 0;
+  return problems;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -207,7 +269,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const browser = await chromium.launch();
   const failures = [];
   const measured = await checkReelFinish(browser, base, failures);
-  for (const row of measured) console.log(`${row.where.padEnd(16)} row ${row.row.top}-${row.row.bottom} of ${row.height}, ${row.beats} beats stepped, fighters ${row.shortestFighter}px or taller${row.focus ? `, focus "${row.focus.name}" ${row.focus.top}-${row.focus.bottom}` : ""}${row.clashes?.length ? `, overlaps: ${row.clashes.join("; ")}` : ", rows clear"}`);
+  for (const row of measured.filter((entry) => "offerBeat" in entry)) console.log(`${row.where.padEnd(22)} offer at beat ${row.offerBeat}, stage held at ${row.stageHeight}px`);
+  for (const row of measured.filter((entry) => !("offerBeat" in entry))) console.log(`${row.where.padEnd(16)} row ${row.row.top}-${row.row.bottom} of ${row.height}, ${row.beats} beats stepped, fighters ${row.shortestFighter}px or taller${row.focus ? `, focus "${row.focus.name}" ${row.focus.top}-${row.focus.bottom}` : ""}${row.clashes?.length ? `, overlaps: ${row.clashes.join("; ")}` : ", rows clear"}`);
   await browser.close();
   console.log(failures.length ? `\n${failures.join("\n")}` : "\nThe finish row and its focus are in view at every size.");
   process.exitCode = failures.length ? 1 : 0;

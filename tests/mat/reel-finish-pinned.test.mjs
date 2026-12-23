@@ -43,6 +43,23 @@ test("an upright phone or short screen fits the heading, both fighters, the stat
   assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.short).map((size) => size.name), ["320x568", "360x640", "844x390"], "page scroll is 0 at the three short sizes");
 });
 
+// The UX desk (Dec 23): sideways, the finish-it offer grew the column beside the stage and the stage with it, so the
+// fighters and the strip went below the fold. The stage keeps the reel's height less the strip; the controls scroll.
+test("sideways, the finish-it offer leaves the stage its height and the controls scroll to reach it", () => {
+  const css = read("app/mat/bout-reel-dialog.css");
+  const sideways = css.slice(css.indexOf("@media (orientation: landscape) and (max-height: 420px) {\n  .bout-reel[open] { grid-template-rows: none;"));
+  assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__stage \{ grid-area: stage; position: relative; height: var\(--reel-stage-room, auto\);[^}]*align-self: start; \}/);
+  assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__controls \{ grid-area: controls;[^}]*max-height: var\(--reel-controls-room, none\);[^}]*overflow-y: auto;/);
+  const hook = read("app/mat/bout-reel-dialog.tsx");
+  assert.match(hook, /const room = Math\.max\(0, reel\.clientHeight - strip\.offsetHeight\);/, "the stage's height comes from the reel, not the column beside it");
+  const check = read("scripts/check/reel-finish-check.mjs");
+  assert.ok(REEL_FINISH_SIZES.find((size) => size.name === "844x390").offer, "the offer is stepped to at 844x390");
+  assert.match(check, /the stage went from \$\{before\}px to \$\{after\}px/);
+  assert.match(check, /cannot be scrolled into view/);
+  assert.match(check, /is \$\{Math\.round\(box\.height\)\}px tall, under 44px/);
+  assert.match(check, /the reel ended without the finish-it offer/, "a run that never reaches the offer fails, never passes as clear");
+});
+
 // The shortest phones (the lead, Dec 23): the strip is one line that scrolls on its own, the facts that matter most
 // first, a fade on the side with more, a tab stop while there is more, and every fact still read out.
 test("on the shortest phones the strip is one sideways line, most important facts first", () => {
@@ -61,7 +78,7 @@ test("on the shortest phones the strip is one sideways line, most important fact
 test("the shell check measures the finish row at the six house sizes, 1180x820 and the two shortest phones", () => {
   assert.deepEqual(REEL_FINISH_SIZES.map((size) => size.name), ["320x568", "360x640", "360x800", "390x844", "412x915", "844x390", "820x1180", "1180x820", "1440x900"]);
   const shell = read("scripts/check/shell-check.mjs");
-  assert.match(shell, /reelFinishes = \(await timed\("reel finish", \(\) => checkReelFinish\(browser, server\.base, failures\)\)\)\.length;/);
+  assert.match(shell, /reelFinishes = \(await timed\("reel finish", \(\) => checkReelFinish\(browser, server\.base, failures\)\)\)\.filter\(\(row\) => !\("offerBeat" in row\)\)\.length;/);
   const check = read("scripts/check/reel-finish-check.mjs");
   for (const theme of ['"light"', '"dark"']) assert.ok(check.includes(theme), `both themes: ${theme}`);
   assert.match(check, /focus landed on/, "the focused button must be in view too");

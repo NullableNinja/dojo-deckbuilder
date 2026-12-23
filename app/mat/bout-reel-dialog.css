@@ -271,11 +271,12 @@
 /* Sideways: the stage beside the heading, caption and controls, the strip across both under them. */
 @media (orientation: landscape) and (max-height: 420px) {
   .bout-reel[open] { grid-template-rows: none; grid-template-areas: "stage head" "stage caption" "stage progress" "stage controls" "strip strip"; }
-  .bout-reel[open] > .bout-reel__stage { grid-area: stage; position: relative; height: auto; min-height: 0; contain: size; align-self: stretch; }
+  .bout-reel[open] > .bout-reel__stage { grid-area: stage; position: relative; height: var(--reel-stage-room, auto); min-height: 0; contain: size; align-self: start; }
   .bout-reel[open] > .bout-reel__head { grid-area: head; }
   .bout-reel[open] > .bout-reel__caption { grid-area: caption; }
   .bout-reel[open] > .bout-reel__progress { grid-area: progress; align-self: end; }
-  .bout-reel[open] > .bout-reel__controls { grid-area: controls; padding-block: 5px; }
+  /* The stage keeps the reel's height less the strip; when a beat adds to the controls (the finish-it offer), they scroll on their own. */
+  .bout-reel[open] > .bout-reel__controls { grid-area: controls; align-content: start; max-height: var(--reel-controls-room, none); padding-block: 5px; overflow-y: auto; overscroll-behavior-y: contain; }
   .bout-reel[open] > .reel-status { grid-area: strip; }
   .bout-reel[open] > :is(.bout-reel__stay, .bout-reel__ticker, .saga-stopbar) { grid-column: 1 / -1; }
 }
