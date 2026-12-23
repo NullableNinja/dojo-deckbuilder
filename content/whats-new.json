@@ -3,6 +3,27 @@
   "entries": [
     {
       "date": "2026-12-23",
+      "title": "Personnel and Search fit your phone, and sideways gets more room",
+      "body": "On a phone, Personnel and Search each fit one screen, and the tab bar steps aside when the keyboard opens. Held sideways, headings fit on one line, and the mat gets a wider hand. When a card asks you to put things in order, the mat names the card that is asking.",
+      "tryIt": "#personnel",
+      "prs": [630]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Ladder: Auto's pay, said exactly",
+      "body": "On the Ladder, the Auto pay chip now shows exactly what a watched fight pays at 1x, 2x and 4x. With Watch off, it names the switch that turns watching back on, and a few rules lines now read correctly.",
+      "tryIt": "#ladder",
+      "prs": [658]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Story: Act IV opens",
+      "body": "Act IV's key cases are live after Miss Direction: Panda's case, \"The Holy Grail Is a Yogurt Cup\", then the Belt Collector's, \"Mint Condition, Morally Damaged\". Act IV's side cases and Act V are coming soon.",
+      "tryIt": "#campaigns",
+      "prs": [650]
+    },
+    {
+      "date": "2026-12-23",
       "title": "Ladder: switch between Watch and Brief mid-run",
       "body": "During a Ladder Auto run, the chain bar offers \"Brief from here\" while you watch and \"Watch from here\" while on Brief, and it remembers your choice. Ladder text is never smaller than 12px, and screen readers and the Tab key go through the fight reel's status strip in the order you see it.",
       "tryIt": "#ladder",
