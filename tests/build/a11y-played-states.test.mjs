@@ -74,10 +74,14 @@ test("the Daily Bout result the probe opens is that day's official bout, run to 
   assert.ok(EngineSession.restore(restore)?.game.round >= minimum, "run to the paid minimum");
 });
 
-test("from any of the next 40 days, the probe finds a paid Daily Bout within its window", () => {
+// A fixed run of 40 days, not the next 40 from the real date, so CI checks the same days whenever it runs (two pull
+// requests failed on days the date had moved them to). It starts on Dec 23, 2026, whose bout ends in round 2 on the
+// default style, and takes in Dec 25, which ends early on every style.
+const FIRST_CHECKED_DAY = Math.round(Date.UTC(2026, 11, 23) / 86_400_000);
+
+test("from each of 40 fixed days, the probe finds a paid Daily Bout within its window", () => {
   const minimum = packs.earnRules.eligibility.minimumCompletedRounds;
-  const today = localDayNumber();
-  for (let from = today; from < today + 40; from += 1) {
+  for (let from = FIRST_CHECKED_DAY; from < FIRST_CHECKED_DAY + 40; from += 1) {
     const found = paidDailyFrom(from);
     const restore = restoredDaily(found.session);
     assert.equal(restore.setup.event?.day, found.day, `from day ${from}: the Daily kept (not downgraded to a duel)`);

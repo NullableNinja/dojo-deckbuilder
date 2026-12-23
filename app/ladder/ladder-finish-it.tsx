@@ -140,11 +140,15 @@ export function useFinishPrompt(reel: Reel | null, { finish, onBeat, inChain, re
   return { beats, between, onBeat: quietOnPause, initialBeat: resumedPast ? resumeAt + 1 : resumeAt };
 }
 
+/** Focus the player did not put on a control beside the reel: nowhere, inside the reel, or a spot the page parked it
+ *  on (`tabindex="-1"`: the chain's controls bar, a heading). A control the player chose keeps it (A11Y-D29). */
+const focusIsParked = (active: Element | null, reel: Element | null) => !active || active === document.body || Boolean(reel?.contains(active)) || active.getAttribute("tabindex") === "-1";
+
 /**
- * The brass prompt: two equal choices. It takes focus only from inside the reel or from nowhere. `countdown`: during
- * Auto-continue, the seconds before an unanswered offer lets the bout play (null: it waits, as it always does by hand).
- * Any tap, key or focus on the prompt stops the count for good; the prompt's own focus does not. The count is plain
- * text, hidden from screen readers, which hear it once in the offer's status instead.
+ * The brass prompt: two equal choices. It takes focus only from inside the reel, from nowhere, or from where the page
+ * parked it. `countdown`: during Auto-continue, the seconds before an unanswered offer lets the bout play (null: it
+ * waits, as it always does by hand). Any tap, key or focus on the prompt stops the count for good; the prompt's own
+ * focus does not. The count is plain text, hidden from screen readers, which hear it once in the offer's status instead.
  */
 function FinishPrompt({ onFinish, onLetItPlay, countdown }: { onFinish: () => void; onLetItPlay: () => void; countdown: number | null }) {
   const first = useRef<HTMLButtonElement>(null);
@@ -155,12 +159,9 @@ function FinishPrompt({ onFinish, onLetItPlay, countdown }: { onFinish: () => vo
   const [announced, setAnnounced] = useState("");
   useEffect(() => {
     setAnnounced(countdown === null ? "Knockout on the table. Finish it?" : `Knockout on the table. Finish it? Letting it play in ${countdown} seconds unless you choose.`);
-    const at = document.activeElement;
-    if (!at || at === document.body || first.current?.closest(".bout-reel")?.contains(at)) {
-      focusingMyself.current = true;
-      first.current?.focus({ preventScroll: true });
-      focusingMyself.current = false;
-    }
+    focusingMyself.current = true;
+    if (focusIsParked(document.activeElement, first.current?.closest(".bout-reel") ?? null)) first.current?.focus({ preventScroll: true });
+    focusingMyself.current = false;
     // In a short pane the choices may sit below its fold: bring them whole into view.
     first.current?.closest(".finish-it")?.querySelector(".finish-it__choices")?.scrollIntoView({ block: "nearest" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, when the offer opens
