@@ -235,7 +235,6 @@
   .bout-reel[open] { display: flex; flex-direction: column; height: 100dvh; }
   .bout-reel[open] > * { flex: none; }
   .bout-reel[open] > .bout-reel__stage { height: var(--reel-stage-room, auto); min-height: 0; }
-  .bout-reel[open] > :is(.bout-reel__stay, .bout-reel__ticker, .saga-stopbar) { order: 1; }
 }
 @media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {
   .bout-reel__head .eyebrow { display: none; }

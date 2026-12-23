@@ -101,6 +101,24 @@ const progressNow = () => document.querySelector("dialog.bout-reel[open] .bout-r
 /** Beats a Step run may take before the check calls the reel stuck: a bout is a few dozen at most. */
 const MAX_BEATS = 300;
 
+/**
+ * In the page: the reel's Tab stops in the order they are seen (WCAG 2.4.3). A stop that comes earlier in the DOM must
+ * not sit wholly below a later one (Stay and the ticker once came before the controls they sit under, sideways). A bar
+ * pinned to the screen (Story's Stop autopilot, position: fixed) is outside the reel's flow and left out.
+ */
+function tabOrderProblems() {
+  const reel = document.querySelector("dialog.bout-reel[open]");
+  const pinned = (element) => { for (let at = element; at && at !== reel; at = at.parentElement) if (getComputedStyle(at).position === "fixed") return true; return false; };
+  const stops = [...reel.querySelectorAll("button, [href], input, select, textarea, [tabindex]")]
+    .filter((element) => element.tabIndex >= 0 && !element.disabled && element.getClientRects().length > 0 && !pinned(element));
+  const problems = [];
+  for (let first = 0; first < stops.length; first += 1) for (let second = first + 1; second < stops.length; second += 1) {
+    const [early, late] = [stops[first].getBoundingClientRect(), stops[second].getBoundingClientRect()];
+    if (early.top >= late.bottom) problems.push(`Tab reaches "${stops[first].textContent.trim().slice(0, 30)}" before "${stops[second].textContent.trim().slice(0, 30)}", which sits above it`);
+  }
+  return problems;
+}
+
 /** Two frames on, so a resize the beat set off (the stage's room follows the caption and controls) has been drawn. */
 const drawn = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
@@ -112,6 +130,7 @@ async function checkWhileWatching(page, where, size, failures) {
   const decoded = await page.waitForFunction(() => [...document.querySelectorAll("dialog.bout-reel[open] .reel-standee img")].every((image) => image.complete && image.naturalHeight > 0), null, { timeout: 10_000 }).then(() => true, () => false);
   if (!decoded) failures.push(`${where}: the fighters' images did not load within 10 s`);
   const playing = await page.evaluate(watchedParts);
+  for (const problem of [...new Set(await page.evaluate(tabOrderProblems))]) failures.push(`${where}: while it plays, ${problem}`);
   for (const problem of playing.problems) failures.push(`${where}: while it plays, ${problem}`);
   if (size.short && playing.pageScroll > 0) failures.push(`${where}: the page scrolls ${playing.pageScroll}px behind the reel`);
   const step = page.locator("dialog.bout-reel[open] .bout-reel__speeds [role=radio]", { hasText: "Step" });
