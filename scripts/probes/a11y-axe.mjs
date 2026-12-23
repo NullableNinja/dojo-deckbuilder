@@ -24,20 +24,6 @@ const AXE_SOURCE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const FAILING = new Set(["serious", "critical"]);
 
-/**
- * Nodes axe cannot measure, each checked by hand. Keep this short and give the measured reason; a new entry needs the
- * same proof in docs/qa/accessibility-2026-12.md.
- */
-const MEASURED_BY_HAND = [
-  // The fighter card's HP badge is painted by a CSS mask (.cf-badge-shape); axe reads the masked box as #9b9498. The
-  // painted pixels are --pf-type-character-on (#fffaf0) on --pf-type-character: 6.8:1 in dark, 9.4:1 in light.
-  { rule: "color-contrast", target: /\.cf-badge\b.*\.cf-num/ },
-  // The standard card face's cost badge, the same mask: --pf-type-*-on on --pf-type-* (item: 7.7:1 light, 12.6:1 dark).
-  { rule: "color-contrast", target: /\.sf-badge\b.*\.sf-num/ },
-];
-
-const measuredByHand = (rule, target) => MEASURED_BY_HAND.some((entry) => entry.rule === rule && entry.target.test(target));
-
 /** Every main screen. `ready` is a selector that is on the page once its data is in. */
 export const A11Y_ROUTES = [
   { key: "home", hash: "#home", ready: "h1, h2" },
@@ -100,9 +86,7 @@ async function runAxe(page) {
       id: violation.id, impact: violation.impact, help: violation.help,
       nodes: violation.nodes.map((node) => ({ target: node.target.join(" "), summary: node.failureSummary?.split("\n").slice(1, 3).join(" ") ?? "" })),
     }));
-  }, TAGS).then((violations) => violations
-    .map((violation) => ({ ...violation, nodes: violation.nodes.filter((node) => !measuredByHand(violation.id, node.target)) }))
-    .filter((violation) => violation.nodes.length));
+  }, TAGS);
 }
 
 /** Presses Escape until no modal dialog is open. Returns whether one was open. */
