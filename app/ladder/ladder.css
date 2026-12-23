@@ -465,3 +465,11 @@ html[data-shows-chain-split] { overflow-anchor: none; }
      the greyed "Pick a fighter to clock in" stays in the page. */
   .field-pick.is-screen .pf-screen[data-fit="flow"] > .pf-screen-action:has(.field-clock-in > button:disabled) { position: static; }
 }
+/* The Ladder pins its calls to action up to 860px and Clock in at every width, past the 760px where the shell's pinned
+   call to action sets its height: give each dock its height there too, so focus lands clear of it (A11Y-K1). */
+@media (min-width: 761px) and (max-width: 860px) {
+  :root[data-shows-field-pinned-cta] { --pf-pinned-dock-height: 96px; }
+}
+@media (min-width: 861px) {
+  :root[data-shows-clock-in-pinned] { --pf-pinned-dock-height: 72px; }
+}

@@ -64,6 +64,7 @@
   .play-ready__summary span { color: var(--pf-ink-soft); font: 700 12px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
   .play-ready__summary b { overflow: hidden; font: 600 15px/1.25 var(--pf-sans); text-overflow: ellipsis; white-space: nowrap; }
   .play-ready__replays { min-height: 44px; }
+  :root[data-shows-play-ready] { --pf-pinned-dock-height: 80px; } /* fixed at every width: focus lands clear of it (A11Y-K1) */
   .play-ready__go { min-height: 48px; white-space: nowrap; }
   /* The ready bar owns the bottom edge at every width: the Top button steps aside so it never covers Fight. */
   body[data-shows-play-ready] .back-to-top { display: none; }

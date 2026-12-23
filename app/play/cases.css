@@ -187,3 +187,8 @@
   .case-briefing.is-screen .pf-screen-head .eyebrow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .case-briefing.is-screen .pf-screen-head .case-title { overflow: hidden; font-size: 22px; white-space: nowrap; text-overflow: ellipsis; }
 }
+/* A Case File's and the Boss preview's fight button pin up to 860px (above), past the 760px where the shell's pinned
+   call to action sets its height: give the dock its height there too, so focus lands clear of it (A11Y-K1). */
+@media (min-width: 761px) and (max-width: 860px) {
+  :root[data-shows-pinned-fight] { --pf-pinned-dock-height: 56px; }
+}
