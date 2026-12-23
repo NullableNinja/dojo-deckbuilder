@@ -1,0 +1,4074 @@
+{
+ "hand-5-667x375-light": {
+  "cardWidth": "124px",
+  "cards": [
+   {
+    "x": 254,
+    "y": 195,
+    "w": 124,
+    "h": 174,
+    "tap": 21576
+   },
+   {
+    "x": 334,
+    "y": 217,
+    "w": 87,
+    "h": 122,
+    "tap": 5124
+   },
+   {
+    "x": 359,
+    "y": 227,
+    "w": 87,
+    "h": 122,
+    "tap": 3368
+   },
+   {
+    "x": 383,
+    "y": 237,
+    "w": 87,
+    "h": 122,
+    "tap": 3412
+   },
+   {
+    "x": 408,
+    "y": 247,
+    "w": 87,
+    "h": 122,
+    "tap": 3412
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "hand-8-667x375-light": {
+  "cardWidth": "97px",
+  "cards": [
+   {
+    "x": 250,
+    "y": 233,
+    "w": 97,
+    "h": 136,
+    "tap": 13056
+   },
+   {
+    "x": 313,
+    "y": 214,
+    "w": 68,
+    "h": 95,
+    "tap": 3808
+   },
+   {
+    "x": 332,
+    "y": 224,
+    "w": 68,
+    "h": 95,
+    "tap": 2220
+   },
+   {
+    "x": 351,
+    "y": 234,
+    "w": 68,
+    "h": 95,
+    "tap": 2496
+   },
+   {
+    "x": 370,
+    "y": 244,
+    "w": 68,
+    "h": 95,
+    "tap": 2380
+   },
+   {
+    "x": 389,
+    "y": 254,
+    "w": 68,
+    "h": 95,
+    "tap": 2084
+   },
+   {
+    "x": 408,
+    "y": 264,
+    "w": 68,
+    "h": 95,
+    "tap": 2360
+   },
+   {
+    "x": 427,
+    "y": 274,
+    "w": 68,
+    "h": 95,
+    "tap": 2360
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "stand-8-667x375-light": {
+  "cardWidth": "102px",
+  "cards": [
+   {
+    "x": 231,
+    "y": 261,
+    "w": 76,
+    "h": 103,
+    "tap": 2600
+   },
+   {
+    "x": 257,
+    "y": 261,
+    "w": 75,
+    "h": 102,
+    "tap": 4404
+   },
+   {
+    "x": 296,
+    "y": 281,
+    "w": 64,
+    "h": 88,
+    "tap": 5632
+   },
+   {
+    "x": 324,
+    "y": 261,
+    "w": 75,
+    "h": 102,
+    "tap": 4472
+   },
+   {
+    "x": 349,
+    "y": 261,
+    "w": 76,
+    "h": 103,
+    "tap": 2584
+   },
+   {
+    "x": 374,
+    "y": 262,
+    "w": 77,
+    "h": 104,
+    "tap": 2556
+   },
+   {
+    "x": 399,
+    "y": 263,
+    "w": 78,
+    "h": 104,
+    "tap": 2584
+   },
+   {
+    "x": 424,
+    "y": 264,
+    "w": 79,
+    "h": 105,
+    "tap": 2596
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "choice-8-667x375-light": {
+  "cardWidth": "97px",
+  "cards": [
+   {
+    "x": 250,
+    "y": 233,
+    "w": 97,
+    "h": 136,
+    "tap": 0
+   },
+   {
+    "x": 313,
+    "y": 214,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 332,
+    "y": 224,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 351,
+    "y": 234,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 370,
+    "y": 244,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 389,
+    "y": 254,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 408,
+    "y": 264,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 427,
+    "y": 274,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": {
+   "x": 267,
+   "y": 0,
+   "w": 400,
+   "h": 375,
+   "scrollHeight": 375,
+   "clientHeight": 375,
+   "belowFold": []
+  },
+  "sheetButtons": [
+   {
+    "label": "HHigh0 damage if unblock",
+    "x": 291,
+    "y": 69,
+    "w": 360,
+    "h": 64
+   },
+   {
+    "label": "MMid0 damage if unblocke",
+    "x": 291,
+    "y": 141,
+    "w": 360,
+    "h": 64
+   },
+   {
+    "label": "LLow0 damage if unblocke",
+    "x": 291,
+    "y": 213,
+    "w": 360,
+    "h": 64
+   },
+   {
+    "label": "Let Auto playAuto decide",
+    "x": 291,
+    "y": 321,
+    "w": 196,
+    "h": 44
+   }
+  ],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "menu-5-667x375-light": {
+  "cardWidth": "124px",
+  "cards": [
+   {
+    "x": 254,
+    "y": 195,
+    "w": 124,
+    "h": 174,
+    "tap": 0
+   },
+   {
+    "x": 334,
+    "y": 217,
+    "w": 87,
+    "h": 122,
+    "tap": 0
+   },
+   {
+    "x": 359,
+    "y": 227,
+    "w": 87,
+    "h": 122,
+    "tap": 0
+   },
+   {
+    "x": 383,
+    "y": 237,
+    "w": 87,
+    "h": 122,
+    "tap": 0
+   },
+   {
+    "x": 408,
+    "y": 247,
+    "w": 87,
+    "h": 122,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": {
+    "x": 443,
+    "y": 317,
+    "w": 208,
+    "h": 48
+   },
+   "leave": {
+    "x": 287,
+    "y": 317,
+    "w": 148,
+    "h": 48
+   }
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "read-5-667x375-light": {
+  "cardWidth": "102px",
+  "cards": [
+   {
+    "x": 237,
+    "y": 281,
+    "w": 64,
+    "h": 88,
+    "tap": 0
+   },
+   {
+    "x": 265,
+    "y": 261,
+    "w": 75,
+    "h": 102,
+    "tap": 0
+   },
+   {
+    "x": 308,
+    "y": 261,
+    "w": 76,
+    "h": 103,
+    "tap": 0
+   },
+   {
+    "x": 351,
+    "y": 262,
+    "w": 77,
+    "h": 104,
+    "tap": 0
+   },
+   {
+    "x": 394,
+    "y": 263,
+    "w": 78,
+    "h": 104,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": {
+    "x": 263,
+    "y": 325,
+    "w": 121,
+    "h": 44
+   },
+   "next": {
+    "x": 392,
+    "y": 325,
+    "w": 79,
+    "h": 44
+   },
+   "close": {
+    "x": 609,
+    "y": 319,
+    "w": 48,
+    "h": 48
+   }
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "hand-5-667x375-dark": {
+  "cardWidth": "124px",
+  "cards": [
+   {
+    "x": 254,
+    "y": 195,
+    "w": 124,
+    "h": 174,
+    "tap": 21576
+   },
+   {
+    "x": 334,
+    "y": 217,
+    "w": 87,
+    "h": 122,
+    "tap": 5124
+   },
+   {
+    "x": 359,
+    "y": 227,
+    "w": 87,
+    "h": 122,
+    "tap": 3368
+   },
+   {
+    "x": 383,
+    "y": 237,
+    "w": 87,
+    "h": 122,
+    "tap": 3412
+   },
+   {
+    "x": 408,
+    "y": 247,
+    "w": 87,
+    "h": 122,
+    "tap": 3412
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "hand-8-667x375-dark": {
+  "cardWidth": "97px",
+  "cards": [
+   {
+    "x": 250,
+    "y": 233,
+    "w": 97,
+    "h": 136,
+    "tap": 13056
+   },
+   {
+    "x": 313,
+    "y": 214,
+    "w": 68,
+    "h": 95,
+    "tap": 3808
+   },
+   {
+    "x": 332,
+    "y": 224,
+    "w": 68,
+    "h": 95,
+    "tap": 2220
+   },
+   {
+    "x": 351,
+    "y": 234,
+    "w": 68,
+    "h": 95,
+    "tap": 2496
+   },
+   {
+    "x": 370,
+    "y": 244,
+    "w": 68,
+    "h": 95,
+    "tap": 2380
+   },
+   {
+    "x": 389,
+    "y": 254,
+    "w": 68,
+    "h": 95,
+    "tap": 2084
+   },
+   {
+    "x": 408,
+    "y": 264,
+    "w": 68,
+    "h": 95,
+    "tap": 2360
+   },
+   {
+    "x": 427,
+    "y": 274,
+    "w": 68,
+    "h": 95,
+    "tap": 2360
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "stand-8-667x375-dark": {
+  "cardWidth": "115px",
+  "cards": [
+   {
+    "x": 230,
+    "y": 249,
+    "w": 85,
+    "h": 116,
+    "tap": 2688
+   },
+   {
+    "x": 254,
+    "y": 248,
+    "w": 84,
+    "h": 115,
+    "tap": 5560
+   },
+   {
+    "x": 298,
+    "y": 281,
+    "w": 64,
+    "h": 88,
+    "tap": 5632
+   },
+   {
+    "x": 322,
+    "y": 248,
+    "w": 84,
+    "h": 115,
+    "tap": 6152
+   },
+   {
+    "x": 345,
+    "y": 249,
+    "w": 85,
+    "h": 116,
+    "tap": 2744
+   },
+   {
+    "x": 368,
+    "y": 249,
+    "w": 86,
+    "h": 117,
+    "tap": 2684
+   },
+   {
+    "x": 391,
+    "y": 250,
+    "w": 87,
+    "h": 118,
+    "tap": 2700
+   },
+   {
+    "x": 414,
+    "y": 251,
+    "w": 89,
+    "h": 118,
+    "tap": 2708
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "choice-8-667x375-dark": {
+  "cardWidth": "97px",
+  "cards": [
+   {
+    "x": 250,
+    "y": 233,
+    "w": 97,
+    "h": 136,
+    "tap": 0
+   },
+   {
+    "x": 313,
+    "y": 214,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 332,
+    "y": 224,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 351,
+    "y": 234,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 370,
+    "y": 244,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 389,
+    "y": 254,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 408,
+    "y": 264,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   },
+   {
+    "x": 427,
+    "y": 274,
+    "w": 68,
+    "h": 95,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": {
+   "x": 267,
+   "y": 0,
+   "w": 400,
+   "h": 375,
+   "scrollHeight": 375,
+   "clientHeight": 375,
+   "belowFold": []
+  },
+  "sheetButtons": [
+   {
+    "label": "HHigh0 damage if unblock",
+    "x": 291,
+    "y": 69,
+    "w": 360,
+    "h": 64
+   },
+   {
+    "label": "MMid0 damage if unblocke",
+    "x": 291,
+    "y": 141,
+    "w": 360,
+    "h": 64
+   },
+   {
+    "label": "LLow0 damage if unblocke",
+    "x": 291,
+    "y": 213,
+    "w": 360,
+    "h": 64
+   },
+   {
+    "label": "Let Auto playAuto decide",
+    "x": 291,
+    "y": 321,
+    "w": 196,
+    "h": 44
+   }
+  ],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "menu-5-667x375-dark": {
+  "cardWidth": "124px",
+  "cards": [
+   {
+    "x": 254,
+    "y": 195,
+    "w": 124,
+    "h": 174,
+    "tap": 0
+   },
+   {
+    "x": 334,
+    "y": 217,
+    "w": 87,
+    "h": 122,
+    "tap": 0
+   },
+   {
+    "x": 359,
+    "y": 227,
+    "w": 87,
+    "h": 122,
+    "tap": 0
+   },
+   {
+    "x": 383,
+    "y": 237,
+    "w": 87,
+    "h": 122,
+    "tap": 0
+   },
+   {
+    "x": 408,
+    "y": 247,
+    "w": 87,
+    "h": 122,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": {
+    "x": 443,
+    "y": 317,
+    "w": 208,
+    "h": 48
+   },
+   "leave": {
+    "x": 287,
+    "y": 317,
+    "w": 148,
+    "h": 48
+   }
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "read-5-667x375-dark": {
+  "cardWidth": "102px",
+  "cards": [
+   {
+    "x": 237,
+    "y": 281,
+    "w": 64,
+    "h": 88,
+    "tap": 0
+   },
+   {
+    "x": 265,
+    "y": 261,
+    "w": 75,
+    "h": 102,
+    "tap": 0
+   },
+   {
+    "x": 308,
+    "y": 261,
+    "w": 76,
+    "h": 103,
+    "tap": 0
+   },
+   {
+    "x": 351,
+    "y": 262,
+    "w": 77,
+    "h": 104,
+    "tap": 0
+   },
+   {
+    "x": 394,
+    "y": 263,
+    "w": 78,
+    "h": 104,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": {
+    "x": 263,
+    "y": 325,
+    "w": 121,
+    "h": 44
+   },
+   "next": {
+    "x": 392,
+    "y": 325,
+    "w": 79,
+    "h": 44
+   },
+   "close": {
+    "x": 609,
+    "y": 319,
+    "w": 48,
+    "h": 48
+   }
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 2,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 2,
+    "cut": false
+   }
+  ]
+ },
+ "hand-5-844x390-light": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 348,
+    "y": 205,
+    "w": 128,
+    "h": 179,
+    "tap": 23040
+   },
+   {
+    "x": 431,
+    "y": 229,
+    "w": 90,
+    "h": 125,
+    "tap": 5796
+   },
+   {
+    "x": 481,
+    "y": 239,
+    "w": 90,
+    "h": 125,
+    "tap": 6700
+   },
+   {
+    "x": 532,
+    "y": 249,
+    "w": 90,
+    "h": 125,
+    "tap": 6612
+   },
+   {
+    "x": 582,
+    "y": 259,
+    "w": 90,
+    "h": 125,
+    "tap": 6612
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "hand-8-844x390-light": {
+  "cardWidth": "122px",
+  "cards": [
+   {
+    "x": 365,
+    "y": 213,
+    "w": 122,
+    "h": 171,
+    "tap": 20740
+   },
+   {
+    "x": 444,
+    "y": 204,
+    "w": 85,
+    "h": 120,
+    "tap": 5616
+   },
+   {
+    "x": 468,
+    "y": 214,
+    "w": 85,
+    "h": 120,
+    "tap": 3320
+   },
+   {
+    "x": 492,
+    "y": 224,
+    "w": 85,
+    "h": 120,
+    "tap": 3500
+   },
+   {
+    "x": 515,
+    "y": 234,
+    "w": 85,
+    "h": 120,
+    "tap": 3368
+   },
+   {
+    "x": 539,
+    "y": 244,
+    "w": 85,
+    "h": 120,
+    "tap": 3368
+   },
+   {
+    "x": 563,
+    "y": 254,
+    "w": 85,
+    "h": 120,
+    "tap": 3500
+   },
+   {
+    "x": 586,
+    "y": 264,
+    "w": 85,
+    "h": 120,
+    "tap": 3500
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "stand-8-844x390-light": {
+  "cardWidth": "112px",
+  "cards": [
+   {
+    "x": 341,
+    "y": 266,
+    "w": 83,
+    "h": 113,
+    "tap": 4132
+   },
+   {
+    "x": 379,
+    "y": 266,
+    "w": 82,
+    "h": 112,
+    "tap": 5404
+   },
+   {
+    "x": 422,
+    "y": 296,
+    "w": 64,
+    "h": 88,
+    "tap": 5632
+   },
+   {
+    "x": 447,
+    "y": 266,
+    "w": 82,
+    "h": 112,
+    "tap": 5672
+   },
+   {
+    "x": 483,
+    "y": 266,
+    "w": 83,
+    "h": 113,
+    "tap": 4168
+   },
+   {
+    "x": 520,
+    "y": 267,
+    "w": 84,
+    "h": 114,
+    "tap": 4116
+   },
+   {
+    "x": 557,
+    "y": 268,
+    "w": 85,
+    "h": 114,
+    "tap": 4164
+   },
+   {
+    "x": 594,
+    "y": 269,
+    "w": 86,
+    "h": 115,
+    "tap": 4172
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "choice-8-844x390-light": {
+  "cardWidth": "122px",
+  "cards": [
+   {
+    "x": 365,
+    "y": 213,
+    "w": 122,
+    "h": 171,
+    "tap": 0
+   },
+   {
+    "x": 444,
+    "y": 204,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 468,
+    "y": 214,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 492,
+    "y": 224,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 515,
+    "y": 234,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 539,
+    "y": 244,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 563,
+    "y": 254,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 586,
+    "y": 264,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": {
+   "x": 338,
+   "y": 0,
+   "w": 506,
+   "h": 390,
+   "scrollHeight": 390,
+   "clientHeight": 390,
+   "belowFold": []
+  },
+  "sheetButtons": [
+   {
+    "label": "HHigh0 damage if unblock",
+    "x": 362,
+    "y": 67,
+    "w": 466,
+    "h": 64
+   },
+   {
+    "label": "MMid0 damage if unblocke",
+    "x": 362,
+    "y": 141,
+    "w": 466,
+    "h": 64
+   },
+   {
+    "label": "LLow0 damage if unblocke",
+    "x": 362,
+    "y": 213,
+    "w": 466,
+    "h": 64
+   },
+   {
+    "label": "Let Auto playAuto decide",
+    "x": 362,
+    "y": 336,
+    "w": 196,
+    "h": 44
+   }
+  ],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "menu-5-844x390-light": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 348,
+    "y": 205,
+    "w": 128,
+    "h": 179,
+    "tap": 0
+   },
+   {
+    "x": 431,
+    "y": 229,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 481,
+    "y": 239,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 532,
+    "y": 249,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 582,
+    "y": 259,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": {
+    "x": 558,
+    "y": 332,
+    "w": 270,
+    "h": 48
+   },
+   "leave": {
+    "x": 358,
+    "y": 332,
+    "w": 193,
+    "h": 48
+   }
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "read-5-844x390-light": {
+  "cardWidth": "112px",
+  "cards": [
+   {
+    "x": 348,
+    "y": 296,
+    "w": 64,
+    "h": 88,
+    "tap": 0
+   },
+   {
+    "x": 373,
+    "y": 266,
+    "w": 82,
+    "h": 112,
+    "tap": 0
+   },
+   {
+    "x": 420,
+    "y": 266,
+    "w": 83,
+    "h": 113,
+    "tap": 0
+   },
+   {
+    "x": 467,
+    "y": 267,
+    "w": 84,
+    "h": 114,
+    "tap": 0
+   },
+   {
+    "x": 514,
+    "y": 268,
+    "w": 85,
+    "h": 114,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": {
+    "x": 331,
+    "y": 335,
+    "w": 159,
+    "h": 48
+   },
+   "next": {
+    "x": 498,
+    "y": 335,
+    "w": 110,
+    "h": 48
+   },
+   "close": {
+    "x": 785,
+    "y": 333,
+    "w": 48,
+    "h": 48
+   }
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "hand-5-844x390-dark": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 348,
+    "y": 205,
+    "w": 128,
+    "h": 179,
+    "tap": 23040
+   },
+   {
+    "x": 431,
+    "y": 229,
+    "w": 90,
+    "h": 125,
+    "tap": 5796
+   },
+   {
+    "x": 481,
+    "y": 239,
+    "w": 90,
+    "h": 125,
+    "tap": 6700
+   },
+   {
+    "x": 532,
+    "y": 249,
+    "w": 90,
+    "h": 125,
+    "tap": 6612
+   },
+   {
+    "x": 582,
+    "y": 259,
+    "w": 90,
+    "h": 125,
+    "tap": 6612
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "hand-8-844x390-dark": {
+  "cardWidth": "122px",
+  "cards": [
+   {
+    "x": 365,
+    "y": 213,
+    "w": 122,
+    "h": 171,
+    "tap": 20740
+   },
+   {
+    "x": 444,
+    "y": 204,
+    "w": 85,
+    "h": 120,
+    "tap": 5616
+   },
+   {
+    "x": 468,
+    "y": 214,
+    "w": 85,
+    "h": 120,
+    "tap": 3320
+   },
+   {
+    "x": 492,
+    "y": 224,
+    "w": 85,
+    "h": 120,
+    "tap": 3500
+   },
+   {
+    "x": 515,
+    "y": 234,
+    "w": 85,
+    "h": 120,
+    "tap": 3368
+   },
+   {
+    "x": 539,
+    "y": 244,
+    "w": 85,
+    "h": 120,
+    "tap": 3368
+   },
+   {
+    "x": 563,
+    "y": 254,
+    "w": 85,
+    "h": 120,
+    "tap": 3500
+   },
+   {
+    "x": 586,
+    "y": 264,
+    "w": 85,
+    "h": 120,
+    "tap": 3500
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "stand-8-844x390-dark": {
+  "cardWidth": "112px",
+  "cards": [
+   {
+    "x": 341,
+    "y": 266,
+    "w": 83,
+    "h": 113,
+    "tap": 4132
+   },
+   {
+    "x": 379,
+    "y": 266,
+    "w": 82,
+    "h": 112,
+    "tap": 5404
+   },
+   {
+    "x": 422,
+    "y": 296,
+    "w": 64,
+    "h": 88,
+    "tap": 5632
+   },
+   {
+    "x": 447,
+    "y": 266,
+    "w": 82,
+    "h": 112,
+    "tap": 5672
+   },
+   {
+    "x": 483,
+    "y": 266,
+    "w": 83,
+    "h": 113,
+    "tap": 4168
+   },
+   {
+    "x": 520,
+    "y": 267,
+    "w": 84,
+    "h": 114,
+    "tap": 4116
+   },
+   {
+    "x": 557,
+    "y": 268,
+    "w": 85,
+    "h": 114,
+    "tap": 4164
+   },
+   {
+    "x": 594,
+    "y": 269,
+    "w": 86,
+    "h": 115,
+    "tap": 4172
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "choice-8-844x390-dark": {
+  "cardWidth": "122px",
+  "cards": [
+   {
+    "x": 365,
+    "y": 213,
+    "w": 122,
+    "h": 171,
+    "tap": 0
+   },
+   {
+    "x": 444,
+    "y": 204,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 468,
+    "y": 214,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 492,
+    "y": 224,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 515,
+    "y": 234,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 539,
+    "y": 244,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 563,
+    "y": 254,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   },
+   {
+    "x": 586,
+    "y": 264,
+    "w": 85,
+    "h": 120,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": {
+   "x": 338,
+   "y": 0,
+   "w": 506,
+   "h": 390,
+   "scrollHeight": 390,
+   "clientHeight": 390,
+   "belowFold": []
+  },
+  "sheetButtons": [
+   {
+    "label": "HHigh0 damage if unblock",
+    "x": 362,
+    "y": 67,
+    "w": 466,
+    "h": 64
+   },
+   {
+    "label": "MMid0 damage if unblocke",
+    "x": 362,
+    "y": 141,
+    "w": 466,
+    "h": 64
+   },
+   {
+    "label": "LLow0 damage if unblocke",
+    "x": 362,
+    "y": 213,
+    "w": 466,
+    "h": 64
+   },
+   {
+    "label": "Let Auto playAuto decide",
+    "x": 362,
+    "y": 336,
+    "w": 196,
+    "h": 44
+   }
+  ],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "menu-5-844x390-dark": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 348,
+    "y": 205,
+    "w": 128,
+    "h": 179,
+    "tap": 0
+   },
+   {
+    "x": 431,
+    "y": 229,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 481,
+    "y": 239,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 532,
+    "y": 249,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 582,
+    "y": 259,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": {
+    "x": 558,
+    "y": 332,
+    "w": 270,
+    "h": 48
+   },
+   "leave": {
+    "x": 358,
+    "y": 332,
+    "w": 193,
+    "h": 48
+   }
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "read-5-844x390-dark": {
+  "cardWidth": "112px",
+  "cards": [
+   {
+    "x": 348,
+    "y": 296,
+    "w": 64,
+    "h": 88,
+    "tap": 0
+   },
+   {
+    "x": 373,
+    "y": 266,
+    "w": 82,
+    "h": 112,
+    "tap": 0
+   },
+   {
+    "x": 420,
+    "y": 266,
+    "w": 83,
+    "h": 113,
+    "tap": 0
+   },
+   {
+    "x": 467,
+    "y": 267,
+    "w": 84,
+    "h": 114,
+    "tap": 0
+   },
+   {
+    "x": 514,
+    "y": 268,
+    "w": 85,
+    "h": 114,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": {
+    "x": 331,
+    "y": 335,
+    "w": 159,
+    "h": 48
+   },
+   "next": {
+    "x": 498,
+    "y": 335,
+    "w": 110,
+    "h": 48
+   },
+   "close": {
+    "x": 785,
+    "y": 333,
+    "w": 48,
+    "h": 48
+   }
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "hand-5-915x412-light": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 376,
+    "y": 227,
+    "w": 128,
+    "h": 179,
+    "tap": 23040
+   },
+   {
+    "x": 459,
+    "y": 251,
+    "w": 90,
+    "h": 125,
+    "tap": 5796
+   },
+   {
+    "x": 513,
+    "y": 261,
+    "w": 90,
+    "h": 125,
+    "tap": 7164
+   },
+   {
+    "x": 567,
+    "y": 271,
+    "w": 90,
+    "h": 125,
+    "tap": 7080
+   },
+   {
+    "x": 620,
+    "y": 281,
+    "w": 90,
+    "h": 125,
+    "tap": 7080
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "hand-8-915x412-light": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 389,
+    "y": 227,
+    "w": 128,
+    "h": 179,
+    "tap": 23040
+   },
+   {
+    "x": 472,
+    "y": 221,
+    "w": 90,
+    "h": 125,
+    "tap": 6060
+   },
+   {
+    "x": 502,
+    "y": 231,
+    "w": 90,
+    "h": 125,
+    "tap": 4240
+   },
+   {
+    "x": 532,
+    "y": 241,
+    "w": 90,
+    "h": 125,
+    "tap": 4380
+   },
+   {
+    "x": 563,
+    "y": 251,
+    "w": 90,
+    "h": 125,
+    "tap": 4252
+   },
+   {
+    "x": 593,
+    "y": 261,
+    "w": 90,
+    "h": 125,
+    "tap": 4252
+   },
+   {
+    "x": 623,
+    "y": 271,
+    "w": 90,
+    "h": 125,
+    "tap": 4380
+   },
+   {
+    "x": 653,
+    "y": 281,
+    "w": 90,
+    "h": 125,
+    "tap": 4380
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "stand-8-915x412-light": {
+  "cardWidth": "122px",
+  "cards": [
+   {
+    "x": 369,
+    "y": 279,
+    "w": 90,
+    "h": 123,
+    "tap": 5376
+   },
+   {
+    "x": 414,
+    "y": 278,
+    "w": 89,
+    "h": 122,
+    "tap": 6356
+   },
+   {
+    "x": 461,
+    "y": 318,
+    "w": 64,
+    "h": 88,
+    "tap": 5632
+   },
+   {
+    "x": 482,
+    "y": 278,
+    "w": 89,
+    "h": 122,
+    "tap": 7184
+   },
+   {
+    "x": 526,
+    "y": 279,
+    "w": 90,
+    "h": 123,
+    "tap": 5512
+   },
+   {
+    "x": 570,
+    "y": 279,
+    "w": 92,
+    "h": 124,
+    "tap": 5360
+   },
+   {
+    "x": 614,
+    "y": 280,
+    "w": 93,
+    "h": 125,
+    "tap": 5396
+   },
+   {
+    "x": 658,
+    "y": 281,
+    "w": 94,
+    "h": 125,
+    "tap": 5404
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "choice-8-915x412-light": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 389,
+    "y": 227,
+    "w": 128,
+    "h": 179,
+    "tap": 0
+   },
+   {
+    "x": 472,
+    "y": 221,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 502,
+    "y": 231,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 532,
+    "y": 241,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 563,
+    "y": 251,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 593,
+    "y": 261,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 623,
+    "y": 271,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 653,
+    "y": 281,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": {
+   "x": 366,
+   "y": 0,
+   "w": 549,
+   "h": 412,
+   "scrollHeight": 412,
+   "clientHeight": 412,
+   "belowFold": []
+  },
+  "sheetButtons": [
+   {
+    "label": "HHigh0 damage if unblock",
+    "x": 390,
+    "y": 67,
+    "w": 509,
+    "h": 64
+   },
+   {
+    "label": "MMid0 damage if unblocke",
+    "x": 390,
+    "y": 141,
+    "w": 509,
+    "h": 64
+   },
+   {
+    "label": "LLow0 damage if unblocke",
+    "x": 390,
+    "y": 213,
+    "w": 509,
+    "h": 64
+   },
+   {
+    "label": "Let Auto playAuto decide",
+    "x": 390,
+    "y": 358,
+    "w": 196,
+    "h": 44
+   }
+  ],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "menu-5-915x412-light": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 376,
+    "y": 227,
+    "w": 128,
+    "h": 179,
+    "tap": 0
+   },
+   {
+    "x": 459,
+    "y": 251,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 513,
+    "y": 261,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 567,
+    "y": 271,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 620,
+    "y": 281,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": {
+    "x": 604,
+    "y": 354,
+    "w": 295,
+    "h": 48
+   },
+   "leave": {
+    "x": 386,
+    "y": 354,
+    "w": 210,
+    "h": 48
+   }
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "read-5-915x412-light": {
+  "cardWidth": "122px",
+  "cards": [
+   {
+    "x": 376,
+    "y": 318,
+    "w": 64,
+    "h": 88,
+    "tap": 0
+   },
+   {
+    "x": 397,
+    "y": 278,
+    "w": 89,
+    "h": 122,
+    "tap": 0
+   },
+   {
+    "x": 449,
+    "y": 279,
+    "w": 90,
+    "h": 123,
+    "tap": 0
+   },
+   {
+    "x": 500,
+    "y": 279,
+    "w": 92,
+    "h": 124,
+    "tap": 0
+   },
+   {
+    "x": 551,
+    "y": 280,
+    "w": 93,
+    "h": 125,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": {
+    "x": 358,
+    "y": 357,
+    "w": 181,
+    "h": 48
+   },
+   "next": {
+    "x": 547,
+    "y": 357,
+    "w": 110,
+    "h": 48
+   },
+   "close": {
+    "x": 856,
+    "y": 355,
+    "w": 48,
+    "h": 48
+   }
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "hand-5-915x412-dark": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 376,
+    "y": 227,
+    "w": 128,
+    "h": 179,
+    "tap": 23040
+   },
+   {
+    "x": 459,
+    "y": 251,
+    "w": 90,
+    "h": 125,
+    "tap": 5796
+   },
+   {
+    "x": 513,
+    "y": 261,
+    "w": 90,
+    "h": 125,
+    "tap": 7164
+   },
+   {
+    "x": 567,
+    "y": 271,
+    "w": 90,
+    "h": 125,
+    "tap": 7080
+   },
+   {
+    "x": 620,
+    "y": 281,
+    "w": 90,
+    "h": 125,
+    "tap": 7080
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "hand-8-915x412-dark": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 389,
+    "y": 227,
+    "w": 128,
+    "h": 179,
+    "tap": 23040
+   },
+   {
+    "x": 472,
+    "y": 221,
+    "w": 90,
+    "h": 125,
+    "tap": 6060
+   },
+   {
+    "x": 502,
+    "y": 231,
+    "w": 90,
+    "h": 125,
+    "tap": 4240
+   },
+   {
+    "x": 532,
+    "y": 241,
+    "w": 90,
+    "h": 125,
+    "tap": 4380
+   },
+   {
+    "x": 563,
+    "y": 251,
+    "w": 90,
+    "h": 125,
+    "tap": 4252
+   },
+   {
+    "x": 593,
+    "y": 261,
+    "w": 90,
+    "h": 125,
+    "tap": 4252
+   },
+   {
+    "x": 623,
+    "y": 271,
+    "w": 90,
+    "h": 125,
+    "tap": 4380
+   },
+   {
+    "x": 653,
+    "y": 281,
+    "w": 90,
+    "h": 125,
+    "tap": 4380
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "stand-8-915x412-dark": {
+  "cardWidth": "122px",
+  "cards": [
+   {
+    "x": 369,
+    "y": 279,
+    "w": 90,
+    "h": 123,
+    "tap": 5376
+   },
+   {
+    "x": 414,
+    "y": 278,
+    "w": 89,
+    "h": 122,
+    "tap": 6356
+   },
+   {
+    "x": 461,
+    "y": 318,
+    "w": 64,
+    "h": 88,
+    "tap": 5632
+   },
+   {
+    "x": 482,
+    "y": 278,
+    "w": 89,
+    "h": 122,
+    "tap": 7184
+   },
+   {
+    "x": 526,
+    "y": 279,
+    "w": 90,
+    "h": 123,
+    "tap": 5512
+   },
+   {
+    "x": 570,
+    "y": 279,
+    "w": 92,
+    "h": 124,
+    "tap": 5360
+   },
+   {
+    "x": 614,
+    "y": 280,
+    "w": 93,
+    "h": 125,
+    "tap": 5396
+   },
+   {
+    "x": 658,
+    "y": 281,
+    "w": 94,
+    "h": 125,
+    "tap": 5404
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "choice-8-915x412-dark": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 389,
+    "y": 227,
+    "w": 128,
+    "h": 179,
+    "tap": 0
+   },
+   {
+    "x": 472,
+    "y": 221,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 502,
+    "y": 231,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 532,
+    "y": 241,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 563,
+    "y": 251,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 593,
+    "y": 261,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 623,
+    "y": 271,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 653,
+    "y": 281,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": {
+   "x": 366,
+   "y": 0,
+   "w": 549,
+   "h": 412,
+   "scrollHeight": 412,
+   "clientHeight": 412,
+   "belowFold": []
+  },
+  "sheetButtons": [
+   {
+    "label": "HHigh0 damage if unblock",
+    "x": 390,
+    "y": 67,
+    "w": 509,
+    "h": 64
+   },
+   {
+    "label": "MMid0 damage if unblocke",
+    "x": 390,
+    "y": 141,
+    "w": 509,
+    "h": 64
+   },
+   {
+    "label": "LLow0 damage if unblocke",
+    "x": 390,
+    "y": 213,
+    "w": 509,
+    "h": 64
+   },
+   {
+    "label": "Let Auto playAuto decide",
+    "x": 390,
+    "y": 358,
+    "w": 196,
+    "h": 44
+   }
+  ],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "menu-5-915x412-dark": {
+  "cardWidth": "128px",
+  "cards": [
+   {
+    "x": 376,
+    "y": 227,
+    "w": 128,
+    "h": 179,
+    "tap": 0
+   },
+   {
+    "x": 459,
+    "y": 251,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 513,
+    "y": 261,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 567,
+    "y": 271,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   },
+   {
+    "x": 620,
+    "y": 281,
+    "w": 90,
+    "h": 125,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": {
+    "x": 604,
+    "y": 354,
+    "w": 295,
+    "h": 48
+   },
+   "leave": {
+    "x": 386,
+    "y": 354,
+    "w": 210,
+    "h": 48
+   }
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "read-5-915x412-dark": {
+  "cardWidth": "122px",
+  "cards": [
+   {
+    "x": 376,
+    "y": 318,
+    "w": 64,
+    "h": 88,
+    "tap": 0
+   },
+   {
+    "x": 397,
+    "y": 278,
+    "w": 89,
+    "h": 122,
+    "tap": 0
+   },
+   {
+    "x": 449,
+    "y": 279,
+    "w": 90,
+    "h": 123,
+    "tap": 0
+   },
+   {
+    "x": 500,
+    "y": 279,
+    "w": 92,
+    "h": 124,
+    "tap": 0
+   },
+   {
+    "x": 551,
+    "y": 280,
+    "w": 93,
+    "h": 125,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": {
+    "x": 358,
+    "y": 357,
+    "w": 181,
+    "h": 48
+   },
+   "next": {
+    "x": 547,
+    "y": 357,
+    "w": 110,
+    "h": 48
+   },
+   "close": {
+    "x": 856,
+    "y": 355,
+    "w": 48,
+    "h": 48
+   }
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "hand-5-932x430-light": {
+  "cardWidth": "140px",
+  "cards": [
+   {
+    "x": 383,
+    "y": 228,
+    "w": 140,
+    "h": 196,
+    "tap": 27440
+   },
+   {
+    "x": 474,
+    "y": 257,
+    "w": 98,
+    "h": 137,
+    "tap": 6900
+   },
+   {
+    "x": 533,
+    "y": 267,
+    "w": 98,
+    "h": 137,
+    "tap": 8660
+   },
+   {
+    "x": 592,
+    "y": 277,
+    "w": 98,
+    "h": 137,
+    "tap": 8568
+   },
+   {
+    "x": 650,
+    "y": 287,
+    "w": 98,
+    "h": 137,
+    "tap": 8568
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "hand-8-932x430-light": {
+  "cardWidth": "140px",
+  "cards": [
+   {
+    "x": 402,
+    "y": 228,
+    "w": 140,
+    "h": 196,
+    "tap": 27440
+   },
+   {
+    "x": 493,
+    "y": 227,
+    "w": 98,
+    "h": 137,
+    "tap": 6624
+   },
+   {
+    "x": 521,
+    "y": 237,
+    "w": 98,
+    "h": 137,
+    "tap": 4364
+   },
+   {
+    "x": 549,
+    "y": 247,
+    "w": 98,
+    "h": 137,
+    "tap": 4564
+   },
+   {
+    "x": 577,
+    "y": 257,
+    "w": 98,
+    "h": 137,
+    "tap": 4416
+   },
+   {
+    "x": 606,
+    "y": 267,
+    "w": 98,
+    "h": 137,
+    "tap": 4416
+   },
+   {
+    "x": 634,
+    "y": 277,
+    "w": 98,
+    "h": 137,
+    "tap": 4564
+   },
+   {
+    "x": 662,
+    "y": 287,
+    "w": 98,
+    "h": 137,
+    "tap": 4564
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "stand-8-932x430-light": {
+  "cardWidth": "132px",
+  "cards": [
+   {
+    "x": 376,
+    "y": 287,
+    "w": 98,
+    "h": 133,
+    "tap": 5864
+   },
+   {
+    "x": 421,
+    "y": 286,
+    "w": 96,
+    "h": 132,
+    "tap": 7416
+   },
+   {
+    "x": 472,
+    "y": 336,
+    "w": 64,
+    "h": 88,
+    "tap": 5632
+   },
+   {
+    "x": 489,
+    "y": 286,
+    "w": 96,
+    "h": 132,
+    "tap": 8552
+   },
+   {
+    "x": 534,
+    "y": 287,
+    "w": 98,
+    "h": 133,
+    "tap": 6052
+   },
+   {
+    "x": 579,
+    "y": 287,
+    "w": 99,
+    "h": 134,
+    "tap": 5872
+   },
+   {
+    "x": 623,
+    "y": 288,
+    "w": 100,
+    "h": 135,
+    "tap": 5932
+   },
+   {
+    "x": 668,
+    "y": 289,
+    "w": 102,
+    "h": 136,
+    "tap": 5972
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "choice-8-932x430-light": {
+  "cardWidth": "140px",
+  "cards": [
+   {
+    "x": 402,
+    "y": 228,
+    "w": 140,
+    "h": 196,
+    "tap": 0
+   },
+   {
+    "x": 493,
+    "y": 227,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 521,
+    "y": 237,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 549,
+    "y": 247,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 577,
+    "y": 257,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 606,
+    "y": 267,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 634,
+    "y": 277,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 662,
+    "y": 287,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": {
+   "x": 373,
+   "y": 0,
+   "w": 559,
+   "h": 430,
+   "scrollHeight": 430,
+   "clientHeight": 430,
+   "belowFold": []
+  },
+  "sheetButtons": [
+   {
+    "label": "HHigh0 damage if unblock",
+    "x": 397,
+    "y": 67,
+    "w": 519,
+    "h": 64
+   },
+   {
+    "label": "MMid0 damage if unblocke",
+    "x": 397,
+    "y": 141,
+    "w": 519,
+    "h": 64
+   },
+   {
+    "label": "LLow0 damage if unblocke",
+    "x": 397,
+    "y": 213,
+    "w": 519,
+    "h": 64
+   },
+   {
+    "label": "Let Auto playAuto decide",
+    "x": 397,
+    "y": 376,
+    "w": 196,
+    "h": 44
+   }
+  ],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "menu-5-932x430-light": {
+  "cardWidth": "140px",
+  "cards": [
+   {
+    "x": 383,
+    "y": 228,
+    "w": 140,
+    "h": 196,
+    "tap": 0
+   },
+   {
+    "x": 474,
+    "y": 257,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 533,
+    "y": 267,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 592,
+    "y": 277,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 650,
+    "y": 287,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": {
+    "x": 615,
+    "y": 372,
+    "w": 301,
+    "h": 48
+   },
+   "leave": {
+    "x": 393,
+    "y": 372,
+    "w": 215,
+    "h": 48
+   }
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "read-5-932x430-light": {
+  "cardWidth": "132px",
+  "cards": [
+   {
+    "x": 383,
+    "y": 336,
+    "w": 64,
+    "h": 88,
+    "tap": 0
+   },
+   {
+    "x": 401,
+    "y": 286,
+    "w": 96,
+    "h": 132,
+    "tap": 0
+   },
+   {
+    "x": 456,
+    "y": 287,
+    "w": 98,
+    "h": 133,
+    "tap": 0
+   },
+   {
+    "x": 512,
+    "y": 287,
+    "w": 99,
+    "h": 134,
+    "tap": 0
+   },
+   {
+    "x": 567,
+    "y": 288,
+    "w": 100,
+    "h": 135,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": {
+    "x": 364,
+    "y": 375,
+    "w": 186,
+    "h": 48
+   },
+   "next": {
+    "x": 559,
+    "y": 375,
+    "w": 110,
+    "h": 48
+   },
+   "close": {
+    "x": 873,
+    "y": 373,
+    "w": 48,
+    "h": 48
+   }
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "hand-5-932x430-dark": {
+  "cardWidth": "140px",
+  "cards": [
+   {
+    "x": 383,
+    "y": 228,
+    "w": 140,
+    "h": 196,
+    "tap": 27440
+   },
+   {
+    "x": 474,
+    "y": 257,
+    "w": 98,
+    "h": 137,
+    "tap": 6900
+   },
+   {
+    "x": 533,
+    "y": 267,
+    "w": 98,
+    "h": 137,
+    "tap": 8660
+   },
+   {
+    "x": 592,
+    "y": 277,
+    "w": 98,
+    "h": 137,
+    "tap": 8568
+   },
+   {
+    "x": 650,
+    "y": 287,
+    "w": 98,
+    "h": 137,
+    "tap": 8568
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "hand-8-932x430-dark": {
+  "cardWidth": "140px",
+  "cards": [
+   {
+    "x": 402,
+    "y": 228,
+    "w": 140,
+    "h": 196,
+    "tap": 27440
+   },
+   {
+    "x": 493,
+    "y": 227,
+    "w": 98,
+    "h": 137,
+    "tap": 6624
+   },
+   {
+    "x": 521,
+    "y": 237,
+    "w": 98,
+    "h": 137,
+    "tap": 4364
+   },
+   {
+    "x": 549,
+    "y": 247,
+    "w": 98,
+    "h": 137,
+    "tap": 4564
+   },
+   {
+    "x": 577,
+    "y": 257,
+    "w": 98,
+    "h": 137,
+    "tap": 4416
+   },
+   {
+    "x": 606,
+    "y": 267,
+    "w": 98,
+    "h": 137,
+    "tap": 4416
+   },
+   {
+    "x": 634,
+    "y": 277,
+    "w": 98,
+    "h": 137,
+    "tap": 4564
+   },
+   {
+    "x": 662,
+    "y": 287,
+    "w": 98,
+    "h": 137,
+    "tap": 4564
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "stand-8-932x430-dark": {
+  "cardWidth": "132px",
+  "cards": [
+   {
+    "x": 376,
+    "y": 287,
+    "w": 98,
+    "h": 133,
+    "tap": 5864
+   },
+   {
+    "x": 421,
+    "y": 286,
+    "w": 96,
+    "h": 132,
+    "tap": 7416
+   },
+   {
+    "x": 472,
+    "y": 336,
+    "w": 64,
+    "h": 88,
+    "tap": 5632
+   },
+   {
+    "x": 489,
+    "y": 286,
+    "w": 96,
+    "h": 132,
+    "tap": 8552
+   },
+   {
+    "x": 534,
+    "y": 287,
+    "w": 98,
+    "h": 133,
+    "tap": 6052
+   },
+   {
+    "x": 579,
+    "y": 287,
+    "w": 99,
+    "h": 134,
+    "tap": 5872
+   },
+   {
+    "x": 623,
+    "y": 288,
+    "w": 100,
+    "h": 135,
+    "tap": 5932
+   },
+   {
+    "x": 668,
+    "y": 289,
+    "w": 102,
+    "h": 136,
+    "tap": 5972
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "choice-8-932x430-dark": {
+  "cardWidth": "140px",
+  "cards": [
+   {
+    "x": 402,
+    "y": 228,
+    "w": 140,
+    "h": 196,
+    "tap": 0
+   },
+   {
+    "x": 493,
+    "y": 227,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 521,
+    "y": 237,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 549,
+    "y": 247,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 577,
+    "y": 257,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 606,
+    "y": 267,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 634,
+    "y": 277,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 662,
+    "y": 287,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": {
+   "x": 373,
+   "y": 0,
+   "w": 559,
+   "h": 430,
+   "scrollHeight": 430,
+   "clientHeight": 430,
+   "belowFold": []
+  },
+  "sheetButtons": [
+   {
+    "label": "HHigh0 damage if unblock",
+    "x": 397,
+    "y": 67,
+    "w": 519,
+    "h": 64
+   },
+   {
+    "label": "MMid0 damage if unblocke",
+    "x": 397,
+    "y": 141,
+    "w": 519,
+    "h": 64
+   },
+   {
+    "label": "LLow0 damage if unblocke",
+    "x": 397,
+    "y": 213,
+    "w": 519,
+    "h": 64
+   },
+   {
+    "label": "Let Auto playAuto decide",
+    "x": 397,
+    "y": 376,
+    "w": 196,
+    "h": 44
+   }
+  ],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "menu-5-932x430-dark": {
+  "cardWidth": "140px",
+  "cards": [
+   {
+    "x": 383,
+    "y": 228,
+    "w": 140,
+    "h": 196,
+    "tap": 0
+   },
+   {
+    "x": 474,
+    "y": 257,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 533,
+    "y": 267,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 592,
+    "y": 277,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   },
+   {
+    "x": 650,
+    "y": 287,
+    "w": 98,
+    "h": 137,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": {
+    "x": 615,
+    "y": 372,
+    "w": 301,
+    "h": 48
+   },
+   "leave": {
+    "x": 393,
+    "y": 372,
+    "w": 215,
+    "h": 48
+   }
+  },
+  "detail": {
+   "previous": null,
+   "next": null,
+   "close": null
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ },
+ "read-5-932x430-dark": {
+  "cardWidth": "132px",
+  "cards": [
+   {
+    "x": 383,
+    "y": 336,
+    "w": 64,
+    "h": 88,
+    "tap": 0
+   },
+   {
+    "x": 401,
+    "y": 286,
+    "w": 96,
+    "h": 132,
+    "tap": 0
+   },
+   {
+    "x": 456,
+    "y": 287,
+    "w": 98,
+    "h": 133,
+    "tap": 0
+   },
+   {
+    "x": 512,
+    "y": 287,
+    "w": 99,
+    "h": 134,
+    "tap": 0
+   },
+   {
+    "x": 567,
+    "y": 288,
+    "w": 100,
+    "h": 135,
+    "tap": 0
+   }
+  ],
+  "handList": null,
+  "sheet": null,
+  "sheetButtons": [],
+  "menu": {
+   "back": null,
+   "leave": null
+  },
+  "detail": {
+   "previous": {
+    "x": 364,
+    "y": 375,
+    "w": 186,
+    "h": 48
+   },
+   "next": {
+    "x": 559,
+    "y": 375,
+    "w": 110,
+    "h": 48
+   },
+   "close": {
+    "x": 873,
+    "y": 373,
+    "w": 48,
+    "h": 48
+   }
+  },
+  "names": [
+   {
+    "text": "Gramma Uppercut",
+    "lines": 1,
+    "cut": false
+   },
+   {
+    "text": "Sentry Bobby",
+    "lines": 1,
+    "cut": false
+   }
+  ]
+ }
+}

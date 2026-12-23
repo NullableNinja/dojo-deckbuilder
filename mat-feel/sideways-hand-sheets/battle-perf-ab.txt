@@ -1,0 +1,3 @@
+Tap to next frame, interleaved: base 48 taps p50 45.2 ms, head 48 taps p50 49.9 ms (0%), one-sided p 0.5029.
+Raw taps: /tmp/claude-0/s/323206770752/scratchpad/swa/battle-perf-ab.json
+exit 0
