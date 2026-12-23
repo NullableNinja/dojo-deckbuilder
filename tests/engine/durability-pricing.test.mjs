@@ -51,13 +51,16 @@ test("every Weapon and Armor prints the permanent price and carries the Wear pri
 });
 
 test("the permanent price uses the lifetime rates; the Wear price is the Quality-based price capped at them", () => {
+  assert.ok(wearing.length > 0, "cards that wear, to price");
+  let riders = 0;
   for (const card of wearing) {
     const coverage = coverageOf(card), permanent = permanentPrice(card), wear = wearPrice(card);
     assert.equal(permanent.statPerPoint, model.rates.statPerPoint[coverage], card.catalogId);
-    for (const ability of permanent.effects.filter((entry) => ["onHit", "onBlock"].includes(entry.when) && entry.lifetimeFactor)) assert.equal(ability.lifetimeFactor, model.rates.riderFactor[coverage], card.catalogId);
+    for (const ability of permanent.effects.filter((entry) => ["onHit", "onBlock"].includes(entry.when) && entry.lifetimeFactor)) { riders += 1; assert.equal(ability.lifetimeFactor, model.rates.riderFactor[coverage], card.catalogId); }
     assert.ok(wear.statPerPoint <= model.rates.statPerPoint[coverage], `${card.catalogId}: never dearer because it can break`);
     assert.equal(wear.qualityMultiplier, model.wearPrice.qualityMultiplier[card.stats.Quality]);
   }
+  assert.ok(riders > 0, "some worn card has an onHit or onBlock rider, so the rider rate was checked");
 });
 
 test("the edition pack deals the permanent price and the Wear price wherever the two differ", () => {

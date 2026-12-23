@@ -2,8 +2,9 @@
 // by playing. Each starts from a save made here with the engine's own seeded players, so the page opens straight onto
 // it: a Story chapter mid-board, a case's receipt (won and lost), the arc-complete screen after a won arc, a Corporate
 // Ladder run's report (passed and out), a finished match's result, today's Daily Bout result, the Quarterly Review's
-// coaching call and the pack ceremony's summary. A route-only probe missed a light-mode regression on the Story receipt
-// (#236, fixed in #257).
+// coaching call, the pack ceremony's summary and a watched bout's reel playing in Story Mode. A route-only probe missed
+// a light-mode regression on the Story receipt (#236, fixed in #257), and the reel's status strip lost its list
+// semantics with CI green (#624).
 import { loadCatalog, loadPackage } from "../lib/story-package-fs.mjs";
 import { indexPackage } from "../../engine/story/package.mjs";
 import { createChapterRun, step } from "../../engine/story/chapter-run.mjs";
@@ -19,6 +20,7 @@ import { autoStyles } from "../../app/mat/auto-styles.ts";
 import packs from "../../content/packs.json" with { type: "json" };
 import { keepingDayState, localDayNumber } from "../../app/today/local-day.ts";
 import gameDefinition from "../../app/data/game-definition.json" with { type: "json" };
+import { storyAutoStorage } from "../check/story-auto-fixture.mjs";
 
 /** Where #play takes a queued launch from (app/play/launch-queue.ts). */
 const LAUNCH_KEY = "paper-fu:paper-fu-launch-v1";
@@ -169,6 +171,11 @@ async function openPackToSummary(page) {
   await button(page, "Done").waitFor({ timeout: 15_000 });
 }
 
+/** Story's Auto-continue plays the next fight in Ringside (watched at 1x, so it stays up); waits for its status strip. */
+async function watchReel(page) {
+  await page.locator("dialog.bout-reel[open] .reel-status").waitFor({ state: "visible", timeout: 60_000 });
+}
+
 /**
  * Each state: where it opens, what shows once it is ready, the storage it starts from (made when the state is audited;
  * `local` beside the career, `session` for a queued launch) and what to do on the page to reach it.
@@ -184,4 +191,5 @@ export const PLAYED_STATES = [
   { key: "daily-result", hash: "#play", ready: ".mr", session: () => dailyResult().session, clock: () => dailyResult().clock },
   { key: "review-coaching-call", hash: "#review", ready: ".qr-start", act: openCoachingCall },
   { key: "pack-summary", hash: "#collection/packs", ready: ".pack-counter-open", act: openPackToSummary },
+  { key: "story-reel", hash: "#campaigns/story/board", ready: ".saga-screen", local: () => storyAutoStorage(1), act: watchReel },
 ];
