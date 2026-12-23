@@ -6,8 +6,9 @@
 // so every number is the same on every run. The gate is a ratchet, like npm run health: the bands are the targets, and
 // tests/engine/boss-v3-balance.baseline.json records how far each check misses today. A change may only bring a check
 // nearer its band; a check that holds must keep holding. A change that adds an event re-deals the bots' rolls, so the
-// baseline also records each check's noise (its spread over runs with the rolls dealt anew), and a check may drift
-// within twice that, never 5 points. Only the Student checks have any; every other check is exact. Record lower
+// baseline also records each check's noise (its spread over runs with the rolls dealt anew), and a check that has any
+// may drift 4.5 points, so a 5-point regression still fails. Only the Student checks have any; every other check is
+// exact. Record lower
 // misses with `node scripts/measure/boss-v3-sim.mjs --bands --record`, and only after the numbers improve.
 import assert from "node:assert/strict";
 import test from "node:test";

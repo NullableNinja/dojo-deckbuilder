@@ -13,8 +13,11 @@
 // five ways, Certified Auto, memo off, the ladders, the Cases and the Regional Manager came out identical, while a
 // Student number at 96 seeds moved with an SD of 3.3 points (ranges up to 12). So the Student checks read more seeds,
 // and the recorder measures every check's noise: it plays the whole measurement again with its rolls dealt anew
-// (ROLL_KEYS, a policy's rollKey) and keeps each check's mean miss and its spread. The ratchet allows a check twice
-// its recorded noise, never 5 points; a check whose rolls change nothing records none and stays exact.
+// (ROLL_KEYS, a policy's rollKey) and keeps each check's mean miss and its spread. A check that records any spread may
+// move NOISE_CAP points from its recorded miss; one whose rolls change nothing records none and stays exact. The cap
+// is flat, not a multiple of the spread: re-dealt runs move the Student checks together (one run moved six of eight
+// down at once), so a per-check multiple still tripped one fresh run in three, while 4.5 points held all six and
+// still fails a 5-point regression.
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
@@ -26,9 +29,7 @@ export const SEEDS = 96;
 export const STUDENT_SEEDS = 480;
 /** The recorder's re-dealt runs: each plays the whole measurement with every judgement's rolls keyed anew. */
 export const ROLL_KEYS = Object.freeze(Array.from({ length: 8 }, (_, at) => `noise-${at + 1}`));
-/** A check may move this many recorded standard deviations from its recorded miss... */
-export const NOISE_SPREAD = 2;
-/** ...and never this far: a real 5-point regression on any check still fails. */
+/** How far a noisy check may move from its recorded miss: under 5, so a real 5-point regression still fails. */
 export const NOISE_CAP = 4.5;
 /** Four fixed teams by stat shape (never by who they are): defensive, heavy hitters, even, fast and fragile. */
 export const TEAMS = Object.freeze([
@@ -182,9 +183,9 @@ export const bandChecks = (report) => [...rosterChecks(report), ...runChecks(rep
 /** Every band the measurement misses (empty when all hold), each as one readable line. */
 export const bandProblems = (report) => bandChecks(report).filter((check) => check.miss !== 0).map((check) => check.text);
 
-/** How far a check may move from its recorded miss before it counts as a regression: twice its recorded noise (the
- * spread of its miss over the re-dealt runs), capped so a 5-point move always counts. */
-export const allowance = (noise) => Math.min(NOISE_SPREAD * (noise ?? 0), NOISE_CAP);
+/** How far a check may move from its recorded miss before it counts as a regression: NOISE_CAP for a check that
+ * recorded any spread over the re-dealt runs (`noise`, its SD, marks it noisy), 0 for an exact one. */
+export const allowance = (noise) => (noise > 0 ? NOISE_CAP : 0);
 
 /** The ratchet (like npm run health): each check's miss may only shrink toward its band, on the side it was recorded
  * (`baseline`: { misses: { key: signed miss }, noise?: { key: SD } }). Crossing the band to miss on the other side is
