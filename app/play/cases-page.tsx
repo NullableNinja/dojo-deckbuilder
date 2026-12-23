@@ -12,7 +12,7 @@ import { matchTable } from "../result/match-edition";
 import { newSeed } from "../mat/engine-session.ts";
 import { openActivityBout } from "../today/event-handoff.ts";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
-import { BossRunBrief } from "./boss-run-brief";
+import { BossRunBrief, TeamPressureNote } from "./boss-run-brief";
 import { caseBossRule, caseBossRules, caseBriefing, caseLineup } from "./boss-rules";
 import "./cases.css";
 import { useMediaQuery } from "../ui/use-media-query";
@@ -111,7 +111,7 @@ function Briefing({ file, record, compact }: { file: CaseFile; record: CaseRecor
   const [team, setTeam] = useState<string[]>(file.team);
   const changeFighter = (slot: number, id: string) => setTeam((current) => current.includes(id) && current[slot] !== id ? current : current.map((entry, index) => index === slot ? id : entry));
   const rival = secondBosses.get(caseLineup(file)[0]);
-  const picker = <CaseTeamPicker team={team} onPick={changeFighter} />;
+  const picker = <><CaseTeamPicker team={team} onPick={changeFighter} /><TeamPressureNote fighters={team.map((id) => FIGHTERS_BY_ID.get(id))} /></>;
   const screen = usePfScreen() && compact;
   const head = <><span className="eyebrow">Case {file.number} · {caseStatus(true, record)}</span>
     <h3 id="case-briefing-title" className="case-title">{file.title}</h3></>;

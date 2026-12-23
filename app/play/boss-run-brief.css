@@ -16,3 +16,7 @@
 .phone-mat .boss-run-brief ol { margin: 0; }
 .phone-mat .boss-run-brief li { gap: 0; padding: 2px 4px; }
 .phone-mat .boss-run-brief li span, .phone-mat .boss-run-brief li small { overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+/* The pre-run "folds under pressure" note (TeamPressureNote): an ember-edged paper line. Empty, it takes no room,
+   so the status region is already in place when its text arrives. */
+.team-pressure { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; color: var(--pf-ink); }
+.team-pressure:not(:empty) { margin-top: 6px; padding: 6px 9px; border: 1px solid var(--pf-line-strong); border-inline-start: 3px solid var(--pf-action); border-radius: 4px; background: var(--pf-surface-raised); }

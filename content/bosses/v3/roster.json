@@ -1,10 +1,15 @@
 {
-  "$comment": "Bosses V3 (docs/bosses-v3.md \u00a75): the nine Boss Blitz Bosses, one stage each, and the revision 3 summary the mat and dossier show (the Profile card's printed text stays the original while Story deals it on the original rules). rotation: random Boss Blitz ladders may draw it. betweenStages.heal: what every living fighter heals between Boss Blitz stages. live: whether a new Your ladder or Case deals these rules (app/play/boss-rules.ts); off until the whole V3 stack is reviewed, while the Preview tab deals them regardless.",
+  "$comment": "Bosses V3 (docs/bosses-v3.md \u00a75): the nine Boss Blitz Bosses, one stage each, and the revision 3 summary the mat and dossier show (the Profile card's printed text stays the original while Story deals it on the original rules). rotation: random Boss Blitz ladders may draw it. betweenStages.heal: what every living fighter heals between Boss Blitz stages. live: whether a new Your ladder or Case deals these rules (app/play/boss-rules.ts); on since the V3 stack review (docs/decisions/bosses-v3-flip.md). pressureWarning: the pre-run line a Boss Blitz team gets when its fighters' DEF adds up to teamDefenseAtMost or less.",
   "revision": 3,
-  "live": false,
+  "live": true,
   "betweenStages": {
     "$comment": "Boss Blitz ladders and Cases (owner decision Dec 21): when a Boss falls before the last stage, every living fighter heals this much (engine/bosses/boss-v3-game.mjs healAfterStage), in place of the printed Stage heal. The mat shows it as a between-stage beat and a fight-log line.",
     "heal": 25
+  },
+  "pressureWarning": {
+    "$comment": "Measured on 96 seeded random teams x 24 ladders with Balanced Auto (flip PR): teams whose DEF adds up to 7 or less clear the ladder about 17% of the time (median), and 5 of those 11 teams under 15%; at 9 or more, none of 61 teams do. Read from the fighters' printed DEF, never who they are (app/play/team-pressure.ts).",
+    "teamDefenseAtMost": 7,
+    "line": "This team folds under pressure; mix in a sturdier fighter."
   },
   "roster": [
     {

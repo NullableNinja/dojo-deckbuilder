@@ -27,6 +27,8 @@ type FighterStepProps = {
   onStarter: (id: string) => void;
   fighterById: (id: string) => SetupFighter | undefined;
   savedTeams: ReactNode;
+  /** A note about the picked team, under its slots (Boss Blitz: the folds-under-pressure line). */
+  teamNote?: ReactNode;
   onNext: () => void;
 };
 
@@ -52,6 +54,7 @@ export function FighterStep(props: FighterStepProps) {
   return <section className={`play-desk__grid${tagMode ? " is-team" : ""}`} aria-label={`${props.formatTitle} fighters`}>
     <div className="play-roster">
       {tagMode && <TeamSlots team={team} fighterById={props.fighterById} onStarter={props.onStarter} onPick={props.onPick} />}
+      {tagMode && props.teamNote}
       <div className="play-roster__tools">
         <RandomButton label={tagMode ? "Random team" : "Random fighter"} hint={tagMode ? "Roll three fighters" : "Let the dice decide"} onRoll={props.onRoll} motion={props.motion} />
         <label className="play-search"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Find a fighter or power" aria-label="Search fighters" /></label>

@@ -1,5 +1,6 @@
 import definition from "../data/game-definition.json";
 import type { EngineGame, SessionSetup } from "../mat/engine-session";
+import { teamPressureLine } from "./team-pressure";
 import "./boss-run-brief.css";
 
 type Stage = { id: string; title: string; hp: number };
@@ -50,4 +51,10 @@ export function LiveBossRun({ game, setup, human, finished = false }: { game: En
   const cleared = finished && game.winner === human ? boss.stages.length : current;
   const names = boss.bossProfiles?.map((profile, index) => style === "random" && index > current ? "" : profile.name.split(/[,:]/)[0]);
   return <BossRunBrief style={style} stages={boss.stages} names={names} current={current} cleared={cleared} finished={finished} />;
+}
+
+/** The pre-run "folds under pressure" line (app/play/team-pressure.ts) as a polite status, so a screen reader hears it
+ * when the team turns fragile; the region stays in place, empty, while the team holds up. */
+export function TeamPressureNote({ fighters }: { fighters: Parameters<typeof teamPressureLine>[0] }) {
+  return <p className="team-pressure" role="status">{teamPressureLine(fighters)}</p>;
 }

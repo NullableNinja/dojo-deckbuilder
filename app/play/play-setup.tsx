@@ -29,7 +29,7 @@ import { useCareer } from "../career/use-career";
 import { FirstMatchOffer } from "../learn/tour/guided-tours";
 import { PlayPhone } from "./play-phone";
 import { useMediaQuery } from "../ui/use-media-query";
-import { BossRunBrief } from "./boss-run-brief";
+import { BossRunBrief, TeamPressureNote } from "./boss-run-brief";
 import { useModeAccess } from "./mode-gate";
 import { SavedTeams } from "./play-setup-parts";
 import { FighterStep } from "./play-setup-fighter-step";
@@ -223,11 +223,12 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const modeName = plainModeName(mode, selectedMode.title);
   // The printing is never named here: there is only one to deal.
   const readySummary = `${modeName} · ${fighterSummary}`;
+  const teamNote = bossMode ? <TeamPressureNote fighters={team.map((id) => cardFor(id) as never)} /> : null;
   const loadTeam = (fighters: string[]) => { setTeam(fighters); setSelectedId(fighters[0]); };
   const savedTeams = tagMode ? <SavedTeams team={team} fighterById={(id) => cardFor(id) as never} available={(id) => allowed.has(id)} onLoad={loadTeam} /> : null;
   const fighterStep = <FighterStep formatTitle={selectedMode.title} tagMode={tagMode} team={team} selected={selected as never} fighters={filteredCharacters as never} mystery={mystery as never}
     hiddenCount={cleared ? characters.length - roster.length : null} query={query} onQuery={setQuery} onRoll={roll} motion={settings.motion}
-    isPicked={isPicked} onPick={chooseCharacter} onStarter={(id) => { makeStarter(id); setSelectedId(id); }} fighterById={(id) => cardFor(id) as never} savedTeams={savedTeams} onNext={() => setStep(3)} />;
+    isPicked={isPicked} onPick={chooseCharacter} onStarter={(id) => { makeStarter(id); setSelectedId(id); }} fighterById={(id) => cardFor(id) as never} savedTeams={savedTeams} teamNote={teamNote} onNext={() => setStep(3)} />;
   const opponentCount = clashMode ? { value: opponents, onChange: setOpponents } : null;
   const settingsPanel = <RulesStep mode={mode} sessionMode={sessionMode} edition={edition} fighterId={selected.catalogId} format={selectedMode} about={formatBrief}
     settings={settings} onSettings={setSettings} onReset={resetSettings} onRules={() => goTo("rules")}
@@ -239,7 +240,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     const ticket = <PlayPhone formats={formats} mode={mode} onMode={chooseMode} specials={specials}
       fighters={filteredCharacters as never} roster={roster as never} mysteryCount={mystery.length} nextUnlock={mystery[0]?.hint.replace(/^Unlocks at /, "") ?? null} selected={selected as never} tagMode={tagMode} team={team} isPicked={isPicked} onPick={chooseCharacter} onRoll={roll} onMove={moveTeamMember}
       fighterById={(id) => cardFor(id) as never} query={query} onQuery={setQuery} savedTeams={savedTeams} notes={null}
-      matchBrief={bossMode ? <BossRunBrief style="random" /> : undefined}
+      matchBrief={bossMode ? <><BossRunBrief style="random" />{teamNote}</> : undefined}
       rulesChanged={changed} difficulty={bossMode ? null : basicTableDifficulty(settings, basicOn)}
       opponents={opponentCount} settingsPanel={settingsPanel} startLabel={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} motion={settings.motion} />;
     return <><FirstMatchOffer /><SavedMatchRow />{bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab} phone>{ticket}</BossSeriesTabs> : ticket}</>;
