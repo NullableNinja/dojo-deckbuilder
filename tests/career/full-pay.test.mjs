@@ -105,13 +105,13 @@ test("a Ladder run's commendation pays its watched bouts in full, Tickets includ
 
 test("the meter says the Merit and tickets left positively (lead, Dec 22: honest, never a clock), and once it is used up that Auto is still earning", () => {
   assert.equal(earn.fullPay.dayMerit, 6000);
-  assert.equal(earn.fullPay.dayTickets, 6);
+  assert.equal(earn.fullPay.dayTickets, 2);
   assert.equal(fullPayWords({ allowance: 6000, used: 1830, left: 4170, spent: false, ticketsLeft: 9, ticketsSpent: false }), "Full pay today: 4,170 Merit · 9 tickets left");
   assert.equal(fullPayWords({ allowance: 6000, used: 1830, left: 4170, spent: false, ticketsLeft: 1, ticketsSpent: false }), "Full pay today: 4,170 Merit · 1 ticket left");
   assert.equal(fullPayWords({ allowance: 6000, used: 1830, left: 4170, spent: false, ticketsLeft: 0, ticketsSpent: true }), "Full pay today: 4,170 Merit left");
   assert.equal(fullPayWords({ allowance: 6000, used: 6000, left: 0, spent: true, ticketsLeft: 0, ticketsSpent: true }), "Bonus pay used up for today — still earning Merit.");
   assert.equal(fullPayWords(null), null);
-  assert.deepEqual(economy.fullPay(fresh(), DAY), { allowance: 6000, used: 0, left: 6000, spent: false, ticketsLeft: 6, ticketsSpent: false });
+  assert.deepEqual(economy.fullPay(fresh(), DAY), { allowance: 6000, used: 0, left: 6000, spent: false, ticketsLeft: earn.fullPay.dayTickets, ticketsSpent: false });
 });
 
 test("Auto's tickets in the Ladder, Quick Duel and Boss Blitz draw a daily allowance of their own; past it, Merit and level go on in full", () => {
