@@ -14,13 +14,13 @@ import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { SEEDED_RANDOM } from "../probes/shots.mjs";
 
 const STORY = { packageId: "act-one-invoices", arcId: "arc-006", chapterId: "ch-006-1" };
-const PREFS = { key: "paper-fu:paper-fu-story-play-v1", value: JSON.stringify({ autoRoll: true, autoSteer: true, autoFight: true, fightView: "watch", fast: false, speeds: { fight: 4, elite: 4, boss: 4, carbon: 4 }, version: 2 }) };
+export const PREFS = { key: "paper-fu:paper-fu-story-play-v1", value: JSON.stringify({ autoRoll: true, autoSteer: true, autoFight: true, fightView: "watch", fast: false, speeds: { fight: 4, elite: 4, boss: 4, carbon: 4 }, version: 2 }) };
 const BODY_GRACE_MS = 150;
 // The notice is written 300ms after the stamp and the reel closes 1400ms after it: a held-open reel misses this.
 const CLOSES_WITHIN_MS = 2000;
 
 /** A Story save stopped just before the chapter's second fight, so the check watches one bout chain into the next. */
-function storySave() {
+export function storySave() {
   const env = { pkg: indexPackage(loadPackage(STORY.packageId)), catalog: loadCatalog() };
   const saga = emptySaga(env.pkg);
   const carry = { ...carryFor(env.pkg, saga, STORY.arcId, undefined, STORY.chapterId), outcomeScenes: true };

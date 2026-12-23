@@ -28,6 +28,8 @@
 //     (scripts/check/route-moves.mjs).
 //   - a watched Auto bout speaks a few lines, not every hit, and focus is never stranded from one reel to the next
 //     (scripts/check/reel-watch.mjs).
+//   - a reel's finish row (Carry on, See the report) and the button focus lands on are in view when the reel ends, at
+//     every house size and 1180x820, light and dark (scripts/check/reel-finish-check.mjs).
 //   - "Not now" on a first-visit card leaves focus on the page's heading (scripts/check/route-moves.mjs).
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
@@ -48,6 +50,7 @@ import { parseRoute } from "../../app/shell/routing.ts";
 import { until } from "./check-waits.mjs";
 import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
 import { checkReelWatch } from "./reel-watch.mjs";
+import { checkReelFinish } from "./reel-finish-check.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const args = process.argv.slice(2);
@@ -111,6 +114,7 @@ let termChips = 0;
 let routeMoves = 0;
 let payoffReels = 0;
 let reelWatches = 0;
+let reelFinishes = 0;
 let heroDismissals = 0;
 try {
   for (const [width, height] of SIZES) for (const theme of THEMES) {
@@ -314,11 +318,13 @@ try {
   // A watched reel's payoff beat moves nothing on screen when it plays: scripts/check/reel-payoff-still.mjs.
   payoffReels = await checkReelPayoffStill(browser, server.base, failures);
   reelWatches = await checkReelWatch(browser, server.base, failures);
+  // A reel's finish row, and the button focus lands on, are in view at every size: scripts/check/reel-finish-check.mjs.
+  reelFinishes = (await checkReelFinish(browser, server.base, failures)).length;
   heroDismissals = await checkHeroDismiss(browser, server.base, failures);
 } finally {
   await browser.close();
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${reelFinishes} reel finish rows in view, ${heroDismissals} first-visit cards set aside with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
