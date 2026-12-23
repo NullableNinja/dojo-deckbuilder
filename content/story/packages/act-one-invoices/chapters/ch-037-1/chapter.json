@@ -1,19 +1,19 @@
 {
   "id": "ch-037-1",
-  "title": "One Membership, Three Citizens",
-  "source": "classic",
+  "title": "Motion Carried, Bottom Carried Harder",
   "livingDojoNode": "037-chapter-1",
   "canonId": "ch-037-1",
-  "location": "elevator-of-poor-decisions",
+  "location": "night-shift-reception-kiosk",
   "titleCard": "campaigns/037/037-chapter-1",
   "board": {
     "topology": "ring-wings",
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "Collect 3 witness statements for the register",
+    "kind": "deliver",
+    "pickup": "a3",
+    "dropoff": "t00",
+    "label": "Carry the shared gi from the Lost Property hook to the register at the front desk; a lost fight drops it",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "A hazard beside the registration desk",
+        "label": "The register prints a fifth line, just in case",
         "effects": [
           {
             "kind": "board.plant",
@@ -57,7 +57,7 @@
   "storyStops": [
     {
       "scene": "ch-037-1.open",
-      "opensOnLap": 1
+      "atStart": true
     },
     {
       "scene": "ch-037-1.mid",
@@ -72,33 +72,36 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-040",
-        "DDB-CHR-CORE-007"
+        "DDB-CHR-CORE-001",
+        "DDB-CHR-CORE-023"
       ],
-      "difficulty": "student"
+      "difficulty": "student",
+      "opponentHp": 8
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-012",
+      "opponentId": "DDB-CHR-CORE-006",
       "difficultySteps": 1
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-031",
+      "opponentId": "DDB-CHR-CORE-014",
       "difficulty": "student",
       "scene": "ch-037-1.vs",
       "onWin": "ch-037-1.won",
-      "onLoss": "ch-037-1.lost"
+      "onLoss": "ch-037-1.lost",
+      "opponentHp": 12
     },
     "carbons": [
-      "DDB-CHR-CORE-040",
-      "DDB-CHR-CORE-007"
+      "DDB-CHR-CORE-001",
+      "DDB-CHR-CORE-023"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "II",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-037-1",
-      "title": "Three Memberships",
-      "text": "I have three registration sheets and one signature line. I asked them to send the next page with the signatures showing."
+      "title": "Four Lines, One Gi",
+      "text": "Four lines on the register, three squirrels, one gi on a hook. I left the fourth line blank for the Agent to count."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "037-chapter-1",
+    "037-chapter-2",
+    "037-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-037-1.pre-boss",
+    "label": "Three squirrels climb into one gi"
+  }
 }
