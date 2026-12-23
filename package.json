@@ -46,6 +46,7 @@
     "story:check": "node scripts/story/check-story-mode.mjs",
     "story:auto-floor": "node scripts/story/check-auto-floor.mjs",
     "jobs:floor": "node scripts/today/check-job-floor.mjs",
+    "whats-new:check": "node scripts/check/check-whats-new-prs.mjs",
     "daily:build": "node --experimental-strip-types --no-warnings scripts/build/build-daily-rotation.mjs",
     "daily:check": "node --experimental-strip-types --no-warnings scripts/build/build-daily-rotation.mjs --check",
     "daily:rates": "node --experimental-strip-types --no-warnings scripts/build/build-daily-rotation.mjs --rates",
