@@ -2,6 +2,27 @@
   "$comment": "What's new: changes a player can see on main now, one entry per change, newest first, in words a player uses. Each body is 1 to 3 plain sentences. prs lists the merged pull requests the entry describes (add an entry only once its PR has merged). tryIt is an optional route hash (#cards) the entry's Try it link opens. Shown from the Field Agent card (app/platform/whats-new.ts, docs/decisions/whats-new/).",
   "entries": [
     {
+      "date": "2026-12-23",
+      "title": "Story: Act II finished, Act III opens",
+      "body": "Act II's last four side cases are open once Act I is filed: the squirrels, Mr. Broski, Knuckleton and Karatesaurus. All four of Act III's key cases follow, from Baron von Backflip to the finale with Miss Direction.",
+      "tryIt": "#campaigns",
+      "prs": [601]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Fights start faster, and watched fights flow",
+      "body": "Fights from the Daily Bout and the Job Board start much sooner, with a note while the mat sets up. The sign-in reminder waits until a watched fight is over, and the fight's last row stays in view on every screen. \"Finish it?\" in Auto-continue counts down and lets the bout play if you don't choose.",
+      "tryIt": "#today/daily",
+      "prs": [595]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Auto earns full pay",
+      "body": "Watch Auto play and it earns the bout's full pay: Merit, Booster Tickets and full credit toward your level. Play a turn yourself and a Hands-on bonus is added on top. The Ladder, Quick Duel and Boss Blitz give Auto a full-pay allowance each day, and after it Auto still earns Merit.",
+      "tryIt": "#ladder",
+      "prs": [544]
+    },
+    {
       "date": "2026-12-22",
       "title": "Story: Auto can answer the easy events",
       "body": "Auto-continue has a new option, off unless you turn it on: Auto answers events that only help you, and the dock tells you what it took. Anything risky still waits for you, and a watched fight now ends on Carry on, so one tap takes you back to the board.",
