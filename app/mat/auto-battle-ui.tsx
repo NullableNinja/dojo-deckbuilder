@@ -36,13 +36,16 @@ const NEEDS_YOU = [
   ".qd-choice__sheet button", ".pm-slot.is-answer .pm-card", ".qd-hand-slot.is-answer .qd-hand-card-face",
   ".pm-dock-primary", ".qd-pill-primary", ".pm-slot.is-playable .pm-card", ".qd-hand-slot.is-playable .qd-hand-card-face", ".pm-card", ".qd-hand-card-face",
 ];
-function focusWhatNeedsYou(root: HTMLElement | null) {
+/** What needs the player on the mat now, by that order; null when nothing does. */
+export function whatNeedsYou(root: HTMLElement | null): HTMLElement | null {
   const scope = root ?? (typeof document === "undefined" ? null : document.body);
   for (const selector of NEEDS_YOU) {
     const target = scope?.querySelector<HTMLElement>(selector) ?? null;
-    if (target && !target.closest("[inert], [hidden]")) { target.focus(); return; }
+    if (target && !target.closest("[inert], [hidden]")) return target;
   }
+  return null;
 }
+const focusWhatNeedsYou = (root: HTMLElement | null) => whatNeedsYou(root)?.focus();
 
 // ---------- The mat's Auto state ----------
 

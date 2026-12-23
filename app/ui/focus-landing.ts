@@ -6,9 +6,17 @@
 
 import { useEffect, type RefObject } from "react";
 
+// "Used" means a real key, pointer or click: NVDA in browse mode and other screen readers activate a control with a
+// click event alone, with no key or pointer event before it (A11Y-D28). Clicks the app makes itself are not counted.
+const USED_BY = ["pointerdown", "keydown", "click"] as const;
 let touched = false;
 if (typeof window !== "undefined") {
-  for (const type of ["pointerdown", "keydown"]) window.addEventListener(type, () => { touched = true; }, { capture: true, once: true });
+  const used = (event: Event) => {
+    if (!event.isTrusted) return;
+    touched = true;
+    for (const type of USED_BY) window.removeEventListener(type, used, true);
+  };
+  for (const type of USED_BY) window.addEventListener(type, used, true);
 }
 
 /** Whether the page has lost its focus: nothing has it, or it fell back to <body>. */
