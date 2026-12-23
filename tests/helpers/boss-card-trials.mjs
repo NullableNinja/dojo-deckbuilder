@@ -22,8 +22,8 @@ const STEP_BUDGET = 6000;
 const STACKED_COPIES = 6;
 const ladder = (await loadGameData()).definition.modes.find((mode) => mode.id === "dojo-drama").boss;
 
-/** The Profile and stage a card's fight uses. */
-function fightFor(data, card) {
+/** The Profile and stage a card's fight uses; null when no Boss Blitz stage fits it (a Boss of another table). */
+export function fightFor(data, card) {
   // A Profile plays on its own Boss rules revision; the other cards on the original rules, with an original Profile.
   const profiles = data.cards.filter((entry) => entry.designType === "Boss Profile" && (entry.bossRevision ?? 1) === 1);
   const fitting = (stage) => profiles.find((profile) => stageFits(profile, stage));

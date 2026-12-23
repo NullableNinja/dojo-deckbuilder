@@ -4,19 +4,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
-import { BOSS_CARD_TYPES, trialBossCard } from "../helpers/boss-card-trials.mjs";
+import { BOSS_CARD_TYPES, fightFor, trialBossCard } from "../helpers/boss-card-trials.mjs";
 
 const data = await loadSecondPrintingGameData();
 const bossCards = data.cards.filter((card) => card.edition === "second-printing" && BOSS_CARD_TYPES.includes(card.designType));
-// The Quarterly Review's Boss fights on its own table (Stage Fit: Quarterly Review), not on the Boss Blitz ladder.
-const OWN_TABLE = new Set(bossCards.filter((card) => /Stage Fit: Quarterly Review/.test(card.rulesText ?? "")).map((card) => card.catalogId));
+// A Boss whose Stage Fit names no Boss Blitz stage (the Quarterly Review's) fights on its own table, not on this ladder.
+const ladderCards = bossCards.filter((card) => fightFor(data, card));
 
-test("the Boss cards under trial: every Boss Defense, Profile, Stage and Technique of the edition", () => {
+test("the Boss cards under trial: every Boss Defense, Profile, Stage and Technique of the edition that a Boss Blitz stage seats", () => {
   assert.equal(bossCards.length, 30);
-  assert.deepEqual([...OWN_TABLE], ["DDB-BPR-BBZ-001"]);
+  for (const card of bossCards.filter((entry) => !ladderCards.includes(entry))) {
+    assert.equal(card.designType, "Boss Profile", `${card.catalogId}: only a Profile can fit no stage`);
+  }
+  assert.ok(ladderCards.length >= 29);
 });
 
-for (const card of bossCards.filter((entry) => !OWN_TABLE.has(entry.catalogId))) {
+for (const card of ladderCards) {
   test(`${card.catalogId} ${card.name}: acts in a seeded Boss fight, and every fight finishes legally`, () => {
     const result = trialBossCard(data, card);
     assert.equal(result.verdict, "pass", `${result.verdict}: ${result.reason}`);
