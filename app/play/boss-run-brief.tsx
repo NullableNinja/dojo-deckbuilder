@@ -1,5 +1,6 @@
 import definition from "../data/game-definition.json";
 import type { EngineGame, SessionSetup } from "../mat/engine-session";
+import { V3_LIVE } from "./boss-rules-switch";
 import { teamPressureLine } from "./team-pressure";
 import "./boss-run-brief.css";
 
@@ -12,6 +13,8 @@ type BossStageState = {
 type RunStyle = "case" | "preview" | "random";
 
 const stagePlan = definition.modes.find((mode) => mode.id === "dojo-drama")?.boss?.stages ?? [];
+// A V3 ladder draws each stage's Boss, and with it the HP, when the run starts; the printed stage HP is V2's.
+const UNDRAWN = "Drawn when you start";
 const RUN: Record<RunStyle, { title: string; filing: string }> = {
   case: { title: "Department Case · fixed lineup", filing: "Stage clears go on the Case File. Defeat all three to close it." },
   preview: { title: "Boss Preview · practice", filing: "Practice run. No Merit or Case File progress." },
@@ -33,7 +36,7 @@ export function BossRunBrief({ style, names = [], stages = stagePlan, current, c
       const active = !finished && current === index;
       return <li key={stage.id} aria-current={active ? "step" : undefined} className={done ? "is-cleared" : active ? "is-current" : undefined}>
         <span>{stage.title}</span>
-        <small>{[names[index] || (current === undefined ? `${stage.hp} HP` : ""), done ? "Cleared" : active ? "Current" : ""].filter(Boolean).join(" · ")}</small>
+        <small>{[names[index] || (current === undefined ? (style === "random" && V3_LIVE ? UNDRAWN : `${stage.hp} HP`) : ""), done ? "Cleared" : active ? "Current" : ""].filter(Boolean).join(" · ")}</small>
       </li>;
     })}</ol>
     <p>{finished ? `Stages cleared: ${cleared} of ${stages.length}.` : RUN[style].filing}</p>
