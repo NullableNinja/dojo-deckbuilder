@@ -1,0 +1,20 @@
+// Ladder run view at clock-in (seeded): the status strip, map, bout panel and pay chips, full page. For before/after.
+import { chromium } from "/opt/node-tools/node_modules/playwright/index.mjs";
+import { veteranSave } from "/home/user/dojo-deckbuilder/scripts/measure/perf-audit.mjs";
+const [theme, size, out] = process.argv.slice(2);
+const [W, H] = size.split("x").map(Number);
+const records = veteranSave();
+const browser = await chromium.launch();
+const touch = W < 1000 || H <= 500;
+const c = await browser.newContext({ viewport: { width: W, height: H }, isMobile: touch, hasTouch: touch, colorScheme: theme, reducedMotion: "reduce", deviceScaleFactor: 2 });
+await c.addInitScript(({ records }) => { if (sessionStorage.getItem("s")) return; sessionStorage.setItem("s", "1"); for (const [k, v] of Object.entries(records)) localStorage.setItem(k, v); localStorage.setItem("paper-fu:paper-fu-field-test-v1", JSON.stringify({ run: null, best: { floors: 3, wins: 14, runsWon: 1, byFighter: {} } })); }, { records });
+await c.addInitScript(() => { let a = 7; Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; Date.now = () => 1797415200000; });
+const p = await c.newPage(); p.on("pageerror", (e) => console.log("PAGEERR " + e.message));
+await p.goto(process.env.BASE + "#ladder");
+await p.locator(".field-pick-roster button").first().waitFor({ timeout: 15000 });
+await p.locator(".field-pick-roster button").nth(3).click();
+await p.locator(".field-clock-in button").click(); await p.waitForTimeout(2000);
+await p.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}" });
+await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
+await p.screenshot({ path: `${out}/run-${theme}-${size}.png`, fullPage: true });
+await browser.close();
