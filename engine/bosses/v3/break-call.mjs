@@ -53,7 +53,8 @@ export function breakCallChoice(player, { heal, patch }) {
   const down = knockedOut(player);
   if (!patch || !down.length) return null;
   const teamBreak = effectiveHp(player, heal, patch.bodyWorth);
-  const patched = effectiveHp(player, patch.othersHeal, patch.bodyWorth, patch.hp + patch.bodyWorth);
+  // The patched fighter comes back at patch.hp, never past its own max HP: count it as the resolve will set it.
+  const patched = effectiveHp(player, patch.othersHeal, patch.bodyWorth, Math.min(patch.hp, player.roster[down[0]].maxHp) + patch.bodyWorth);
   const recommended = patched > teamBreak ? `${PATCH_PREFIX}${down[0]}` : TEAM_BREAK;
   const options = [
     { id: TEAM_BREAK, label: fill(patch.teamBreakLabel, { heal }) },

@@ -36,6 +36,17 @@ test("with two fighters hurt and one down, Team break is recommended when it hea
   assert.equal(call.options[0].label, "Team break: everyone heals 25");
 });
 
+test("the recommendation counts a patched fighter at its own max HP, never past it", () => {
+  // Team break heals B (2 → 22): 22 + body 10 = 32. Patch up A, max 8: B heals 0 → 2 + 10, A back at 8 + 10 = 30, so
+  // Team break; counting A at the uncapped 20 (2 + 10 + 20 + 10 = 42) would wrongly pick Patch up.
+  const terms = { heal: 20, patch: { ...PATCH, hp: 20, othersHeal: 0, bodyWorth: 10 } };
+  const lowMax = { ...fighter("A", 0, true), maxHp: 8 };
+  const call = breakCallChoice(player([lowMax, fighter("B", 2)], 1), terms);
+  assert.equal(call.recommended, "team-break");
+  const event = resolveBreakCall(player([{ ...lowMax }, fighter("B", 2)], 1), call, "patch:0", terms);
+  assert.equal(event.hp, 8, "and the patch itself stops at max HP");
+});
+
 test("each call does what its label says", () => {
   const terms = { heal: 25, patch: PATCH };
   const patched = player([fighter("A", 0, true), fighter("B", 4), fighter("C", 12)], 1);
