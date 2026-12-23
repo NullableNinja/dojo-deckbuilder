@@ -353,6 +353,8 @@ export async function answerGuestOffer(bring: boolean) {
 }
 /** Whether a session is kept on this device (the panel shows the account view at once, before any request). */
 export const signedInHere = () => Boolean(cloudConfig) && hasSession();
+/** The signed-in player's access token, refreshed when due, or null when signed out (community rows, crash reports). */
+export const cloudAccessToken = async () => (hasSession() ? (await (await cloud()).session())?.accessToken ?? null : null);
 
 // ---------- Community rows (docs/supabase-setup.md, step 2c) ----------
 
@@ -364,7 +366,7 @@ let communityService: Promise<CommunityCloud> | null = null;
 export function communityCloud(): Promise<CommunityCloud> {
   communityService ??= import("./cloud-community.ts").then(({ createCommunityCloud }) => createCommunityCloud(cloudConfig, {
     fetch: (...args) => window.fetch(...args),
-    accessToken: async () => (hasSession() ? (await (await cloud()).session())?.accessToken ?? null : null),
+    accessToken: cloudAccessToken,
   }));
   return communityService;
 }

@@ -456,57 +456,55 @@
       "welcomeMerit": 100
     },
     "weeklyBoss": {
-      "summary": "The Quarterly Review: each week's damage milestones pay once, the first time your damage that week reaches them. The bout itself is paid as a match on top, as a Quick Duel (MATCH_EVENTS.weekly.paysAs). milestonesByBossRevision: Bosses V3's Regional Manager raid deals more damage (median 53 against today's 20, scripts/measure/bosses-v3-economy.mjs), so its thresholds sit where V3 players reach them as often as today's players reach today's, keeping a week's expected milestone pay within 1% (lead, Dec 18: V3 is economy-neutral; docs/decisions/bosses-v3-quarterly.md). Re-measure when the Manager's agenda is retuned.",
+      "summary": "The Quarterly Review: each week's damage milestones pay once, the first time your damage that week reaches them. The bout itself is paid as a match on top, as a Quick Duel (MATCH_EVENTS.weekly.paysAs). milestonesByBossRevision: Bosses V3's Regional Manager raid deals more damage (median 53 against today's 20, scripts/measure/bosses-v3-economy.mjs), so its thresholds sit where V3 players reach them as often as today's players reach today's, keeping a week's expected milestone pay within 1% (lead, Dec 18: V3 is economy-neutral; docs/decisions/bosses-v3-quarterly.md). Re-measure when the Manager's agenda is retuned. Dec 22 (lead): the review is always Auto, so today's milestones sit where Auto reaches them (first milestone 65% of reviews with no call, content/quarterly-review.json milestoneFloors; docs/decisions/daily/quarterly-milestones.md), with payouts scaled so a week's expected Merit rises at most 20% and item rewards (a Ticket Stub as a third of a Booster Ticket) at most 20% too (Economy: a stub on the third and fourth milestones, a Booster Ticket on the fifth); the V3 table was re-fitted to the new reach the same way.",
       "milestones": [
         {
-          "damage": 20,
+          "damage": 12,
+          "merit": 25
+        },
+        {
+          "damage": 25,
           "merit": 40
         },
         {
           "damage": 40,
-          "merit": 60,
+          "merit": 55,
           "ticket-stub": 1
         },
         {
           "damage": 60,
-          "merit": 80,
+          "merit": 65,
           "ticket-stub": 1
         },
         {
           "damage": 90,
           "merit": 100,
           "booster-ticket": 1
-        },
-        {
-          "damage": 120,
-          "merit": 150,
-          "booster-ticket": 1
         }
       ],
       "milestonesByBossRevision": {
         "3": [
           {
-            "damage": 52,
+            "damage": 46,
+            "merit": 25
+          },
+          {
+            "damage": 54,
             "merit": 40
           },
           {
-            "damage": 65,
-            "merit": 60,
+            "damage": 68,
+            "merit": 55,
             "ticket-stub": 1
           },
           {
-            "damage": 95,
-            "merit": 80,
+            "damage": 78,
+            "merit": 65,
             "ticket-stub": 1
           },
           {
             "damage": 100,
             "merit": 100,
-            "booster-ticket": 1
-          },
-          {
-            "damage": 130,
-            "merit": 150,
             "booster-ticket": 1
           }
         ]
