@@ -346,7 +346,7 @@ export function decide(run, orders, context) {
  */
 export function applyStep(run, step, bout) {
     switch (step.kind) {
-        case "fight": return bout ? recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.opponentId, auto: true }) : run;
+        case "fight": return bout ? recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.opponentId, auto: true, chain: true }) : run;
         case "take": {
             const offer = offersFor(run)[step.index];
             return offer ? takeOffer(run, offer) : run;
