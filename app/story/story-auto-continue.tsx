@@ -9,6 +9,7 @@ import { radioArrowKeys } from "../ui/radio-keys";
 import type { FightView } from "./story-prefs";
 import type { Decision, RunAction } from "./story-view.ts";
 import "./story-auto-continue.css";
+import { formatAmount } from "../ui/amount.ts";
 
 type Bout = Extract<Decision, { kind: "bout" }>["bout"];
 
@@ -93,6 +94,6 @@ export function AutoContinueBar({ view, onView, merit, events, onEvents }: { vie
     </div>
     <StopAfterToggle />
     <button type="button" className="saga-ghost saga-continue-events" aria-pressed={events} onClick={() => onEvents(!events)}>Auto answers events too</button>
-    <p className="saga-continue-total"><b>+{merit.toLocaleString("en-US")} Merit</b> this run</p>
+    <p className="saga-continue-total"><b>+{formatAmount(merit)} Merit</b> this run</p>
   </div>;
 }

@@ -4,6 +4,7 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { facingProps } from "../cards/card-art";
 import { economy } from "../career/career";
+import { fullPayToday, fullPayWords } from "../career/full-pay-meter";
 import { opponentHpWords } from "../career/spare-uniform";
 import { useFaceOffBanter } from "../mat/banter-runtime";
 import { FormerEmployeeTag } from "./former-employees.tsx";
@@ -21,13 +22,11 @@ import { BY_ID, portrait, shortName } from "./ladder-fighters";
 import { PaperDie } from "../story/story-die";
 // The corridor rides in the Ladder's own lazy route chunk: a chunk of its own would add its name to Home's preload map.
 import CorridorPanel from "./ladder-corridor";
+import { formatAmount } from "../ui/amount.ts";
 
-const AUTO_TABLE = economy.packs.earnRules.tables.find((table) => table.id === "auto-battle");
-const AUTO_SHARE = AUTO_TABLE?.meritShare ?? 0;
 const LADDER_SOURCE = economy.timesheetRules?.sources["ladder-auto"];
 /** The Ladder's Timesheet room a day: its dayMerit, else its dayShare of the allowance. */
 const LADDER_ROOM = LADDER_SOURCE?.dayMerit ?? Math.floor((economy.timesheetRules?.dailyMerit ?? 0) * (LADDER_SOURCE?.dayShare ?? 1));
-const WATCHED_FREE = Boolean(economy.timesheetRules?.sources["ladder-watched"]?.free);
 
 type ChainAfter = ReturnType<typeof useChainAfter>;
 
@@ -92,7 +91,7 @@ export type BoutControls = {
 function BoutNotes({ run, rival, handFloor }: { run: FieldRun; rival: boolean; handFloor: number }) {
   return <>
     <p className="field-chain-note" id="field-chain-note">Auto-continue plays stop after stop on your Standing Orders and hands the run back when one of your stops comes up. {handFloorNote(shortName(run.fighterId), handFloor)}</p>
-    <small className="field-pay-note">{rival ? `A grudge match pays Per Diem and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself pays full Merit and stamps the cards you play. An auto-battle is quick, so it pays {Math.round(AUTO_SHARE * 100)}% of the Merit, with no bonuses or tickets.{WATCHED_FREE ? " Watch its reel and level progress follows your time, with no Timesheet. Skipped or unwatched, it" : " It"} draws on the Ladder's Timesheet: {LADDER_ROOM} Merit a day, shared with auto-continue. Both count as a match for {shortName(run.fighterId)}.</>}</small>
+    <small className="field-pay-note">{rival ? `A grudge match pays Per Diem and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself stamps the cards you play. Watch its auto-battle and it earns the bout's full pay: Merit, bonuses, tickets and level. Fighting it yourself adds a Hands-on bonus. Skipped, it still earns its Merit, from the Ladder's room on your Timesheet ({formatAmount(LADDER_ROOM)} Merit a day, shared with auto-continue), and part of its level credit. Both count as a match for {shortName(run.fighterId)}. <span className="field-pay-meter">{fullPayWords(fullPayToday())}</span></>}</small>
   </>;
 }
 
