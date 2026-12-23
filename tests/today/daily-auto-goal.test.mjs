@@ -14,9 +14,11 @@ import { challengeSetup } from "../../scripts/lib/daily-proof.ts";
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;
 
-// A Closer day (cycle 0, entry 100): Balanced Auto wins it but spends the card early, unless it plays to the goal. (Entry
-// 24 was the example until Auto weighed two deals: Balanced then met that one by itself; docs/decisions/auto-rewards/auto-lookahead.md.)
-const [catalogId, typeId, attempt] = rotation.cycles[0][100];
+// A Closer day (cycle 0, entry 116): Balanced Auto wins it but spends the card early, unless it plays to the goal. (Entry
+// 24 was the example until Auto weighed two deals: Balanced then met that one by itself; docs/decisions/auto-rewards/auto-lookahead.md.
+// Entry 100, Emergency Exit Elbow, was the example until that card stopped taking its own "next Attack" +1:
+// docs/decisions/cards-printed-text-wins.md CARDS-W1.)
+const [catalogId, typeId, attempt] = rotation.cycles[0][116];
 const challenge = challengeAt(0, 24, catalogId, typeId, attempt);
 const goal = { seat: 0, goal: challenge.type.goal, card: challenge.card.catalogId };
 

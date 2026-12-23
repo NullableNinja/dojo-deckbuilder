@@ -154,8 +154,14 @@ test("Learned Combos: Questionable Geometry's Spin Attack may use any zone; afte
   assert.equal(look?.kind, "sp-program", "the look waits for its player");
   assert.deepEqual(look.options.map((option) => option.label), ["Basic Jab", "Done"], "only the Attack may be taken");
   assert.ok(game.resolveChoice({ optionId: look.options[0].id }));
+  // "Bottom the rest in any order": the controller names the deepest card (of the two left, the other goes above it).
+  const order = game.pendingChoice;
+  assert.equal(order?.prompt.replace(/^.*?: /, ""), "Card to put on the very bottom");
+  const deepest = order.options[1].id;
+  assert.ok(game.resolveChoice({ optionId: deepest }));
   assert.ok(me.hand.some((card) => card.catalogId === JAB));
   assert.deepEqual(me.deck.slice(0, 2).map((card) => card.catalogId), [CENTER_GUARD, CENTER_GUARD], "the rest go to the bottom");
+  assert.equal(me.deck[0].instanceId, deepest, "in the order chosen");
 });
 
 test("Learned Combos: Curriculum Vitae takes up to 3 of the top 6 with different card types, and bottoms the rest", () => {

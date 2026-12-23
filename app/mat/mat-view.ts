@@ -452,13 +452,15 @@ type MatPreviews = {
 type Part = { label: string; value: number };
 const partsText = (parts: Part[] = []) => parts.map((part) => `${part.label} ${part.value > 0 ? "+" : ""}${part.value}`).join(" · ");
 
-function breakdownText(strike: { attackParts?: Part[]; blockParts?: Part[]; prevented?: number; lastStand?: number }) {
+function breakdownText(strike: { attackParts?: Part[]; blockParts?: Part[]; prevented?: number; lastStand?: number; status?: { bonus?: number } }) {
   const attack = partsText(strike.attackParts);
   const block = partsText(strike.blockParts);
   const prevented = strike.prevented ? ` · prevents ${strike.prevented}` : "";
+  // Crumpled and a Laminate tear add damage after the Defense (engine noteStatusDamage), so the line still adds up.
+  const statusBonus = strike.status?.bonus ? ` · statuses +${strike.status.bonus} damage` : "";
   // Last Stand's saved damage is its own line, never counted as damage the Defense prevented.
   const lastStand = strike.lastStand ? ` · Last Stand saves ${strike.lastStand}` : "";
-  return `${attack || "no Attack"} vs ${block || "no Defense"}${prevented}${lastStand}`;
+  return `${attack || "no Attack"} vs ${block || "no Defense"}${prevented}${statusBonus}${lastStand}`;
 }
 
 function attackLine(preview: any): PreviewLine {
