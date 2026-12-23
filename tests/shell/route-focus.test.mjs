@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { arriveOnPage, focusNewPage } from "../../app/shell/route-focus.ts";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 /** A page stage whose heading may arrive later (a lazy page), and a MutationObserver the test triggers by hand. */
 function setup({ heading = true } = {}) {
@@ -106,7 +107,7 @@ test("a page left before its name was said is never named after it (Codex P2 on 
 });
 
 test("the shell runs it after every route change", () => {
-  const source = readFileSync(new URL("../../app/shell/companion-app.tsx", import.meta.url), "utf8");
+  const source = shellAppSource();
   assert.match(source, /const goRoute = \(next: SiteRoute\) => \{\n\s*movedByPage\.current = true;/);
   assert.match(source, /return arriveOnPage\(stageRef\.current, samePage\(route\.page\), byPage, screenTitle\(route\)\);/);
   assert.match(source, /<div key=\{routeKey\} ref=\{stageRef\} className="view-stage">/);

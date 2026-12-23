@@ -15,6 +15,8 @@ import { newMatSession } from "../../app/mat/mat-session.ts";
 import { handToAuto, skipToResult } from "../../app/mat/auto-battle-controls.ts";
 import { challengeStart, challengeTable, dailyChallenge } from "../../app/today/daily-challenge.ts";
 import { DAILY_DIFFICULTY } from "../../app/today/daily-bout.ts";
+import { autoStyles } from "../../app/mat/auto-styles.ts";
+import packs from "../../content/packs.json" with { type: "json" };
 import { localDayNumber } from "../../app/today/local-day.ts";
 import gameDefinition from "../../app/data/game-definition.json" with { type: "json" };
 
@@ -61,24 +63,37 @@ function finishedMatchLaunch() {
   throw new Error(`no seed under ${MAX_SEED} wins the probe's Quick Duel`);
 }
 
+/** The fewest completed rounds a bout must reach to be paid (content/packs.json): a shorter one files no payroll. */
+const PAID_ROUNDS = packs.earnRules.eligibility.minimumCompletedRounds;
+
 /** Today's Daily Bout (app/today/daily-launch.ts), played to its end by the engine's bot, queued to open on its result.
  *  The day is the probe's own, so the page reads it as today's official bout. */
-function finishedDailyLaunch() {
-  const bout = dailyChallenge(localDayNumber());
-  const launch = finishedLaunch({ mode: "quick-duel", fighterId: bout.fighterId, opponentId: bout.opponentId, seed: bout.seed, table: challengeTable(bout), position: challengeStart(bout), difficulty: DAILY_DIFFICULTY, event: { kind: "daily", day: bout.day, from: "#today/daily" } }, { wonOnly: false });
-  if (!launch) throw new Error(`the probe's Daily Bout for day ${bout.day} did not finish`);
-  return launch;
+const finishedDailyLaunch = () => dailyResultLaunch(localDayNumber());
+
+/**
+ * A day's Daily Bout played to a paid end: on the first Auto style (content/auto-styles.json order) whose bout runs to
+ * the paid minimum of rounds. The check reads the result's pay terms, and some days' bout, on some styles, ends sooner
+ * (Dec 23 on the default style, in round 2) with no payroll to read.
+ */
+export function dailyResultLaunch(day) {
+  const bout = dailyChallenge(day);
+  const start = { mode: "quick-duel", fighterId: bout.fighterId, opponentId: bout.opponentId, seed: bout.seed, table: challengeTable(bout), position: challengeStart(bout), difficulty: DAILY_DIFFICULTY, event: { kind: "daily", day: bout.day, from: "#today/daily" } };
+  for (const style of autoStyles()) {
+    const launch = finishedLaunch(start, { wonOnly: false, style: style.id, minRounds: PAID_ROUNDS });
+    if (launch) return launch;
+  }
+  throw new Error(`no Auto style plays day ${bout.day}'s Daily Bout to the paid minimum of ${PAID_ROUNDS} rounds`);
 }
 
-/** `start` played to its end by the engine's bot for the player's seat, as a queued launch that opens on the result; null
- *  when it does not finish, or (with `wonOnly`) when the player's seat lost. */
-function finishedLaunch(start, { wonOnly = true } = {}) {
+/** `start` played to its end by the engine's bot (Auto `style`) for the player's seat, as a queued launch that opens on
+ *  the result; null when it does not finish, ends before `minRounds`, or (with `wonOnly`) when the player's seat lost. */
+function finishedLaunch(start, { wonOnly = true, style = "balanced", minRounds = 0 } = {}) {
   const session = newMatSession(start, { rulesVersion: gameDefinition.rulesRevision, table: {}, difficulty: start.difficulty, player: "" });
-  handToAuto(session, 0, "balanced");
+  handToAuto(session, 0, style);
   skipToResult(session);
   // Handed back once over, so the result reads as the player's own match.
   session.setController(0, { kind: "person" });
-  if (!session.over || (wonOnly && session.game.winner !== 0)) return null;
+  if (!session.over || session.game.round < minRounds || (wonOnly && session.game.winner !== 0)) return null;
   return { [LAUNCH_KEY]: JSON.stringify({ ...start, restore: session.save() }) };
 }
 

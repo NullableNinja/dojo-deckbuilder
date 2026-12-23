@@ -8,6 +8,7 @@ import test from "node:test";
 import { COFFEE_AFTER_MATCHES, COFFEE_GAP_DAYS, SUPPORT_URL, coffeeSlipDue, coffeeUrl, parseCoffeeRecord } from "../../app/platform/support.ts";
 import { recordSpec } from "../../app/platform/save-manifest.ts";
 import { contentSecurityPolicy } from "../../scripts/lib/app-shell.mjs";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const DAY = 86_400_000;
@@ -29,8 +30,8 @@ test("every entry is gated on the support page: the Desk, the ID card, the Field
   assert.match(links, /if \(!SUPPORT_URL\) return;/);
   assert.match(links, /if \(!shown \|\| !SUPPORT_URL\) return null;/, "the Home slip too");
   assert.match(read("app/shell/desk.tsx"), /\{!searching && <CoffeeLink variant="desk" \/>\}/, "a permanent row at the foot of the Desk");
-  assert.match(read("app/shell/companion-app.tsx"), /<InstallAppRow \/><CoffeeLink variant="card" \/>/, "a small line on the ID card");
-  assert.match(read("app/shell/companion-app.tsx"), /<CoffeeSlip \/>/);
+  assert.match(shellAppSource(), /<InstallAppRow \/><CoffeeLink variant="card" \/>/, "a small line on the ID card");
+  assert.match(shellAppSource(), /<CoffeeSlip \/>/);
   assert.match(read("app/learn/field-manual-page.tsx"), /\{SUPPORT_URL && <aside className="manual-about"/, "the Field Manual's About note");
   const search = read("app/shell/search.ts");
   assert.match(search, /\.\.\.\(SUPPORT_URL \? \[\{ title: "Buy the dojo a coffee"/);
@@ -64,7 +65,7 @@ test("the Home slip: never in the first visit, only after a few matches, at most
   const links = read("app/platform/support-links.tsx");
   assert.match(links, /writeCoffee\(\{ \.\.\.record, lastShown: now \}\); \/\/ shown once/, "showing it counts, so it never comes back the same fortnight");
   assert.match(links, /onClick=\{\(\) => setShown\(false\)\}>Not now<\/button>/, "one tap puts it away");
-  assert.match(read("app/shell/companion-app.tsx").slice(read("app/shell/companion-app.tsx").indexOf("function HomeView")), /<CoffeeSlip \/>/, "on Home, never on the mat or the result page");
+  assert.match(shellAppSource().slice(shellAppSource().indexOf("function HomeView")), /<CoffeeSlip \/>/, "on Home, never on the mat or the result page");
 });
 
 test("its memory is a device record and a visit record, both listed", () => {
