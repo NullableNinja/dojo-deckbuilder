@@ -1,0 +1,19 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/before shots/after
+
+✗ cards-veteran-desktop-dark.png: 22518 of 23074560 pixels differ, in 1772x4117 at 306,2554
+✗ cards-veteran-desktop-light.png: 22566 of 23074560 pixels differ, in 1772x4117 at 306,2554
+✗ cards-veteran-tablet-dark.png: 2478981 of 22717280 pixels differ, in 1336x11433 at 148,1720
+✗ cards-veteran-tablet-light.png: 2499809 of 22717280 pixels differ, in 1336x11433 at 148,1720
+✗ home-new-desktop-dark.png: 130911 of 16001280 pixels differ, in 599x749 at 327,3398
+✗ home-new-desktop-light.png: 131991 of 16001280 pixels differ, in 599x749 at 327,3398
+✗ home-veteran-desktop-dark.png: 130910 of 19330560 pixels differ, in 599x749 at 327,3692
+✗ home-veteran-desktop-light.png: 131991 of 19330560 pixels differ, in 599x749 at 327,3692
+✗ today-veteran-phone-360-dark.png: 1078 of 1152000 pixels differ, in 26x82 at 149,1036
+✗ today-veteran-phone-360-light.png: 1103 of 1152000 pixels differ, in 26x85 at 149,1033
+✗ today-veteran-phone-390-dark.png: 1078 of 1316640 pixels differ, in 26x82 at 179,968
+✗ today-veteran-phone-390-light.png: 1104 of 1316640 pixels differ, in 26x85 at 179,965
+✗ today-veteran-phone-412-dark.png: 1078 of 1507920 pixels differ, in 26x82 at 201,968
+✗ today-veteran-phone-412-light.png: 1103 of 1507920 pixels differ, in 26x85 at 201,965
+82 identical, 14 different; diff images in /home/user/w28a/shots/after-diff
