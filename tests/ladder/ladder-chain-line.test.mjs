@@ -21,9 +21,9 @@ test("the first press starts on the saved or recommended orders; the sheet opens
 test("the bar's line: the run's total from the orders' log, and the orders in play with Edit", () => {
   const split = noComments(read("app/ladder/ladder-chain-split.tsx"));
   assert.match(split, /<p className="chain-split__total"><b>\+\{formatAmount\(chainTally\(run\)\.merit\)\} Merit<\/b> this run<\/p>/);
-  assert.match(split, /<button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick=\{onEditOrders\}>Orders: <b>\{autoStyleById\(orders\.style\)\.name\}<\/b> <span aria-hidden="true">·<\/span> <span className="chain-split__edit">edit<\/span><\/button>/);
-  assert.match(split, /<ChainLine run=\{run\} orders=\{chain\.orders\} onEditOrders=\{chain\.editOrders\} \/>/, "the orders the sheet opens on");
-  assert.match(split, /<button type="button" className="button ghost chain-split__log-orders" aria-haspopup="dialog" onClick=\{onEditOrders\}>Edit orders<\/button>/, "and Edit in the Log drawer, on every screen");
+  assert.match(split, /<button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick=\{chain\.editOrders\}>Orders: <b>\{autoStyleById\(chain\.orders\.style\)\.name\}<\/b> <span aria-hidden="true">·<\/span> <span className="chain-split__edit">edit<\/span><\/button>/);
+  assert.match(split, /<ChainLine run=\{run\} chain=\{chain\} \/>/, "the orders the sheet opens on (chain.orders, chain.editOrders)");
+  assert.match(split, /<button type="button" className="button ghost chain-split__log-orders" aria-haspopup="dialog" onClick=\{chain\.editOrders\}>Edit orders<\/button>/, "and Edit in the Log drawer, on every screen");
 });
 
 test("one total on screen at a time; the line's 44px come from the pane, not the page's fit; tokens only", () => {
@@ -82,7 +82,7 @@ test("the bar ends where it did, or higher by exactly what the one-line run head
 test("Edit mid-chain: the loop holds while the sheet is open, and new orders take over from the next bout", () => {
   const hook = noComments(autoContinueSource());
   assert.match(hook, /if \(!run \|\| !running \|\| reel \|\| !visible \|\| failed \|\| sheetOpen\) return;/, "the loop waits on the open sheet");
-  assert.match(hook, /\}, \[run, running, reel, visible, failed, handBack, sheetOpen\]\);/);
+  assert.match(hook, /\}, \[run, running, reel, visible, failed, handBack, sheetOpen, view\]\);/, "and restarts a waiting step in a new view (Brief or Watch from here)");
   assert.match(hook, /if \(!running\) begin\(run, orders\);\n\s*else if \(pendingStep\.current\) ordersNext\.current = orders;\n\s*else save\(withOrders\(run, orders\)\);/, "a bout in its reel is never dropped");
   assert.match(hook, /if \(ordersNext\.current\) \{ finished = withOrders\(finished, ordersNext\.current\); ordersNext\.current = null; \}/, "applied once that bout is filed");
   assert.match(hook, /orders: \(running && \(ordersNext\.current \?\? run\?\.orders\)\) \|\| preference\.orders,/, "the sheet opens on the running chain's orders");

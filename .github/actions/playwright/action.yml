@@ -1,0 +1,33 @@
+# Playwright and Chromium for a job that drives the built site (the accessibility probe, the shell check, battle-perf,
+# the mobile samples, the Auto soak). The caller runs npm ci first. Chromium and the system packages it needs are kept
+# in a cache keyed on the Playwright version and the runner image, so a slow Ubuntu mirror cannot add minutes: on
+# #532's run one shell-check part spent 5.5 minutes fetching fonts that another part fetched in seconds. On a cache
+# hit the packages are installed from the kept .deb files with dpkg, offline; on a miss they come from apt as before
+# and are kept for the next run. Decision B42.
+name: Playwright and Chromium
+description: Installs playwright (the version pinned here) and Chromium with its system packages, from a cache when it can.
+runs:
+  using: composite
+  steps:
+    - name: Install Playwright
+      shell: bash
+      run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
+
+    # The runner image's name and version are variables of the runner process, which the env context does not hold:
+    # read them in a shell, so a new image gets a fresh cache.
+    - name: Name the runner image
+      id: image
+      shell: bash
+      run: echo "id=${ImageOS:-unknown-image}-${ImageVersion:-unknown-version}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Chromium and its system packages
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/.cache/playwright-debs
+        key: playwright-1.66.0-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.id }}
+
+    - name: Install Chromium and its system packages
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/install-chromium.sh"

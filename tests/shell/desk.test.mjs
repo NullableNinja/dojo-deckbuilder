@@ -16,12 +16,14 @@ const sealsAt = (level) => (place) => { const opens = place.mode ? modeOpensAt(m
 
 test("a Level 1 Desk shows no closed mode at all: no sealed tiles, no chips, no levels", () => {
   const sealOf = sealsAt(1);
+  let open = 0;
   for (const { id } of DESK_DRAWERS) {
     const content = drawerContent(id, sealOf);
     assert.deepEqual(Object.keys(content).sort(), ["open", "reference"], id);
-    for (const place of content.open) assert.equal(sealOf(place), null, `${id}: ${place.label} is open`);
+    for (const place of content.open) { open += 1; assert.equal(sealOf(place), null, `${id}: ${place.label} is open`); }
     assert.doesNotMatch(drawerHint(id, content), /Lv|Level|sealed|opens/i, `${id}'s hint promises nothing`);
   }
+  assert.ok(open > 0, "a Level 1 Desk opens some places, so the check read them");
 });
 
 test("every open place is a tile and every closed one is left out, at every level", () => {

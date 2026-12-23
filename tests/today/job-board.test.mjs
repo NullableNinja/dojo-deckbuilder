@@ -37,6 +37,7 @@ test("every contract names real fighters and cards, and a known tier", () => {
     for (const id of [...(contract.twist?.opponentEquipment ?? []), ...(contract.twist?.yourEquipment ?? [])]) assert.ok(ids.has(id), `${contract.id}: ${id}`);
     for (const key of Object.keys(contract.twist ?? {})) assert.ok(["opponentHp", "yourHp", "yourFocus", "opponentEquipment", "yourEquipment"].includes(key), `${contract.id}: twist ${key}`);
   }
+  assert.ok(board.contracts.some((contract) => contract.twist && Object.keys(contract.twist).length), "some contract has a twist, so its keys were checked");
 });
 
 test("each day posts three contracts, one per tier, the same for everyone", () => {

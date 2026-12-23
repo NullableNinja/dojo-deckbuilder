@@ -21,7 +21,7 @@
 .field-versus figure { display: grid; justify-items: center; gap: 4px; margin: 0; }
 .field-versus figcaption { display: grid; justify-items: center; gap: 1px; text-align: center; }
 .field-versus figcaption b { color: var(--pf-ink); font: 800 14px/1.1 var(--pf-mono); white-space: nowrap; }
-.field-versus figcaption > span { color: var(--pf-ink-soft); font: 800 11px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+.field-versus figcaption > span { color: var(--pf-ink-soft); font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
 .field-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .field-offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px 0; padding: 0; list-style: none; }
 .field-offer { display: grid; gap: 6px; align-content: start; width: 100%; height: 100%; min-height: 44px; padding: 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-top: 4px solid var(--pf-action); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); cursor: pointer; font: inherit; text-align: left; transition: transform .15s ease; }
