@@ -140,9 +140,13 @@ export function grantReroll(run) {
 }
 /** Whether the run can pay for an offer (a vending machine never takes your last HP). */
 export const canAfford = (run, offer) => kitCanAfford(run, offer);
-/** Take one of the offers at this stop. */
+/**
+ * Take one of the offers at this stop: only on a live run, at a stop that deals offers. A finished run never moves
+ * again, and a fight is never walked past (as passStop and rerollOffers already refuse).
+ */
 export function takeOffer(run, offer) {
-    if (!canAfford(run, offer))
+    const stop = currentStop(run);
+    if (run.status !== "active" || !stop || !dealsOffers(stop.kind) || !canAfford(run, offer))
         return run;
     return advance(takeOfferInto(run, offer));
 }
