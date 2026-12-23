@@ -37,6 +37,8 @@ test("a contract fails only when its day-clustered 95% interval is wholly under 
   const floors = { routine: 0.85, hazardous: 0.4 };
   assert.deepEqual(floorFailures(rates, floors).map((failure) => [failure.contractId, failure.floor]), [["under", 0.85]]);
   assert.deepEqual(nearFloor(rates, floors).map((rate) => rate.contractId), ["swingy"]);
+  const unplayed = contractRates([], [{ id: "unplayed", tier: "routine" }]);
+  assert.deepEqual(floorFailures(unplayed, floors).map((failure) => failure.contractId), ["unplayed"], "a contract with no bouts fails: nothing shows it meets its floor");
 });
 
 test("the ratchet names new and cleared contracts, and a shard clears only the listed contracts it played", () => {
