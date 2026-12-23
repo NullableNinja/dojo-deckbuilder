@@ -12,11 +12,13 @@ import { baseRosterData } from "../fixtures/base-roster.mjs";
 // Recorded Dec 12 on sp-retire (from sp-switch 87896e89). Re-recorded Dec 18 (mat-clunky PR 3) for logging only: a
 // card's "no more Attacks" restriction now logs fighter-restricted and Stapled's status event names its zone. With
 // those two lines switched off the Dec 12 digests come back byte-identical, so no move or outcome changed. The
-// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does.
+// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does. Re-recorded Dec 22 (CARDS W1):
+// Emergency Exit Elbow and Slip Sweep no longer take their own "next Attack this turn" bonus, and these games play them
+// (docs/decisions/cards-printed-text-wins.md CARDS-W1); the Dojo Drama digest is unchanged.
 const GOLDEN = {
-  "quick-duel": "ed22a37f5253e3defeef5074",
-  "tag-team": "cea32d6605203cf0c6dcaa74",
-  "standard-clash": "583ecdb4d2ab67d54bf77269",
+  "quick-duel": "3aea0fbb2df4d4b3d1570653",
+  "tag-team": "e311a23adeb9a9d95f55181c",
+  "standard-clash": "d504d21f2f98c9bea2abbdb0",
   "dojo-drama": "ff32023e9481b3c25148718a",
 };
 
