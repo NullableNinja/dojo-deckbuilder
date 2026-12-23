@@ -7,7 +7,7 @@ import { eventPays, eventPaysAs } from "../result/match-events.ts";
 import { forgedCardIds, marketForged } from "../forge/forge-five.ts";
 import { CARE_PACKAGE, carePackageUsed, loanedInstanceIds } from "../play/care-package.ts";
 import { QUOTA_RULE_ID, quotaReceipt } from "../../engine/table-rules/quota.mjs";
-import { isPractice } from "../result/redo.ts";
+import { isPractice } from "../result/match-events.ts";
 
 type SeatFacts = { id: number; team?: number | string; isBoss?: boolean };
 type BossFacts = { stageIndex?: number; stages?: { id: string }[]; bossRules?: { stages: { id: string }[] } };

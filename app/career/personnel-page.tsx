@@ -14,7 +14,8 @@ import cardsJson from "../data/cards.json";
 import secondPrintingPack from "../../content/editions/second-printing/runtime.json";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { CharacterCard } from "../cards/character-card";
-import { closestToSeal, favouriteCards, sealsFor, sealTitle, usePersonnel, type FighterRecord, type Personnel, type Seal } from "./personnel.ts";
+import { closestToSeal, favouriteCards, sealsFor, sealTitle, type FighterRecord, type Personnel, type Seal } from "./personnel.ts";
+import { usePersonnel } from "./use-personnel.ts";
 import { TOP_GRADE, UNLOCK_SEAL } from "../../engine/ladder/pay-grades.mjs";
 
 /** The record sheet's Pay grade row: the highest grade cleared, Grade 1 waiting once the seal is earned, else what opens it. */

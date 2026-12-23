@@ -4,7 +4,7 @@
 // §4): taking over files nothing here, and the mat files the bout into the run when it ends.
 import { useEffect, useRef, useState } from "react";
 import { careerStore } from "../career/career";
-import { resultIdOf } from "../result/match-filing";
+import { resultIdOf } from "../result/result-id";
 import { recordPersonnel } from "../career/personnel";
 import { forecastPayoff, previewSealStep } from "../mat/reel-payoff";
 import type { Payoff } from "../career/reel-payoff-model";

@@ -5,7 +5,7 @@
 import { applyStep, decide, stepWords, type OrderContext, type OrderLogEntry, type OrderStep, type StandingOrders, type StopReason } from "../ladder/ladder-orders.ts";
 import { currentStop, isFight, offTheClock, placeWords, walkPlace, type FieldRun } from "../ladder/ladder-run.ts";
 import type { FilingOptions, MatchReceipt, ResultSource } from "../career/career.ts";
-import { resultIdOf } from "../result/match-filing.ts";
+import { resultIdOf } from "../result/result-id.ts";
 import type { AutoBout } from "../ladder/ladder-bout.ts";
 import { ladderFiling, type ReelSeen } from "../ladder/ladder-merit-stamp.ts";
 

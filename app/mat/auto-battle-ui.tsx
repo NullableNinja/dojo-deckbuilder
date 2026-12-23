@@ -11,7 +11,7 @@ import { careerStore, economy } from "../career/career";
 import { isTestBench } from "../career/career-match";
 import type { SessionSetup } from "./engine-session";
 import { eventOffClock, eventPays } from "../result/match-events";
-import { isPractice } from "../result/redo";
+import { isPractice } from "../result/match-events";
 import {
   AUTO_SPEEDS, AUTO_STAND_MS, AUTO_WORDS, autoAllowed, autoButtonName, autoHasSeat, handOffNote, autoNextCard, autoStyleById, autoStyleOf, autoStyles, autoWait,
   eventCounts, handToAuto, isAutoController, personToAct, readAutoSpeed, readAutoStyle, skipToResult, speedWords, stepPaced,
