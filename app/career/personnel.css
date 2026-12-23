@@ -7,7 +7,7 @@
   .personnel-eyebrow-short { display: none; }
   .personnel-page { display: grid; align-content: start; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
   /* Grid children may shrink below their content (the tab strip scrolls inside the file instead of widening it). */
-  .personnel-page > *, .pf-open > *, .pf-open-spread > *, .pf-sheet, .personnel-panel-grid > * { min-width: 0; }
+  .personnel-page > *, .personnel-page .pf-screen-body > *, .pf-open > *, .pf-open-spread > *, .pf-sheet, .personnel-panel-grid > * { min-width: 0; }
   .personnel-seals { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .personnel-seals li { display: grid; place-items: center; width: 22px; height: 22px; border: 2px dashed color-mix(in srgb, var(--pf-manila-ink) 45%, transparent); border-radius: 50%; font-size: 12px; }
   .personnel-seals li.is-earned { border-style: solid; color: #17263a; }
