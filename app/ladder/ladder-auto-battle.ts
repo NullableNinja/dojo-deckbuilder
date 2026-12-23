@@ -15,7 +15,7 @@ import type { useChainAfter } from "./ladder-chain-after";
 import { takeOverOnMat } from "./ladder-launch";
 import { finishChanceDue, finishSearchLimit, noteFloorOffer } from "./ladder-finish-it";
 import { placeLine } from "./ladder-map";
-import { currentStop, fieldRunIsCurrent, recordBout, type FieldRun } from "./ladder-run";
+import { currentStop, fieldRunIsCurrent, offTheClockStop, recordBout, stopDefaultView, type FieldRun } from "./ladder-run";
 import { shortName, TABLE } from "./ladder-fighters";
 import type { Report } from "./ladder-reports";
 import { reelWatch } from "./ladder-reel-watch";
@@ -38,17 +38,18 @@ type AutoBattleDeps = { run: FieldRun; watch: boolean; after: ReturnType<typeof 
 export function settleAutoBout(run: FieldRun, bout: AutoBout, seen: ReelSeen, save: AutoBattleDeps["save"]): { next: FieldRun; report: Report } | null {
   const { watched } = seen;
   const { source, ...filing } = ladderFiling(seen);
-  // A grudge match is off the clock: no Merit, never charged to the Timesheet, and no Forge ledger line.
-  const rival = currentStop(run)?.kind === "rival";
+  // An off-the-clock stop (stopKinds offTheClock: the grudge match): no Merit, never charged to the Timesheet, and no
+  // Forge ledger line.
+  const offClock = offTheClockStop(currentStop(run)?.kind);
   const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true, watched, pace: watchPace(seen) });
   if (next === run) return null;
   recordPersonnel(personnelMatch(bout));
-  const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, source, filing) : null;
+  const payroll = !offClock && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, source, filing) : null;
   // Your agent's use of the Forge Five counts in the Forge's ledger, as auto-battles.
-  const forge: ForgeMatchRecord = rival ? { lines: [], awarded: [] } : recordForgeMatch(bout.session, { auto: true });
+  const forge: ForgeMatchRecord = offClock ? { lines: [], awarded: [] } : recordForgeMatch(bout.session, { auto: true });
   save(next);
   const outcome = next.status === "won" ? "over" : next.status === "lost" ? "lost" : bout.won ? "advanced" : "spare";
-  return { next, report: { session: bout.session, watched, won: bout.won, hpAfter: rival ? next.hp : bout.hpAfter, rounds: bout.rounds, rival, opponentId: bout.setup.opponentId, payroll, forge, outcome } };
+  return { next, report: { session: bout.session, watched, won: bout.won, hpAfter: offClock ? next.hp : bout.hpAfter, rounds: bout.rounds, rival: offClock, opponentId: bout.setup.opponentId, payroll, forge, outcome } };
 }
 
 /** The bout as it files in your fighter's Personnel record (once per match id and decision count). */
@@ -148,13 +149,13 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
       try {
         if (!fieldRunIsCurrent(run)) return;
         // Your agent is your own Auto style (the one the mat's Auto plays), on its Ladder habits.
-        // A grudge match plays as a reel by default ("Watch the reel"), whatever the Watch switch says.
-        const watched = watch || stop.kind === "rival";
+        // A stop kind with defaultView "reel" (the grudge match: "Watch the reel") plays in the reel, whatever the switch says.
+        const watched = watch || stopDefaultView(stop.kind) === "reel";
         const bout = autoBattle(run, { table: TABLE(run), style: readAutoStyle(careerStore.get().state?.profileId ?? "").id, names: shortName, finishChance: finishChanceDue(run, watched), finishLimit: finishSearchLimit() });
         noteFloorOffer(run, bout.reel);
         setReelPlace(placeLine(run));
         // A watched bout is filed when its reel closes: until then the player may take it over (docs/auto-play.md §4).
-        if (watched) { reelSeen.current.start(pageIsHidden()); reelSeen.current.pace(readLadderReelSpeed()); inReel.current = { bout, rival: stop.kind === "rival", file: (seen, promised) => fileBout(bout, seen, promised) }; setReel(bout.reel); } else fileBout(bout, NOT_WATCHED);
+        if (watched) { reelSeen.current.start(pageIsHidden()); reelSeen.current.pace(readLadderReelSpeed()); inReel.current = { bout, rival: offTheClockStop(stop.kind), file: (seen, promised) => fileBout(bout, seen, promised) }; setReel(bout.reel); } else fileBout(bout, NOT_WATCHED);
         setAutoError(false);
       } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
       finally { setBattling(false); }
