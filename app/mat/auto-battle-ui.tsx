@@ -396,6 +396,8 @@ function TakeOverDialog({ open, variant, style, position, onHere, onRestart, onC
   const onBrowserClose = useBrowserClose(open, onClose);
   useModalDialog(ref, open);
   useEffect(() => { if (open) setConfirming(false); }, [open]);
+  // `autoFocus={open}`: a choice mounted while the sheet is open (Start over, Back) takes focus; the mat's own mount, with
+  // the sheet closed, focuses nothing (a closed dialog cannot take focus, and trying forced a whole-mat layout on entry).
   return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant} auto-takeover-sheet`} aria-labelledby={titleId} onClose={onBrowserClose} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="auto-sheet-paper">
       <header className="auto-sheet-head">
@@ -405,10 +407,10 @@ function TakeOverDialog({ open, variant, style, position, onHere, onRestart, onC
           : position && <p>Round {position.round} · {position.fighter} · {position.hp} HP<br />{position.prompt}</p>}
       </header>
       {confirming ? <div className="auto-choices">
-        <button type="button" className="auto-choice is-primary" autoFocus onClick={onRestart ?? undefined}><b>Start over</b><span>{AUTO_WORDS.fromStartNote}</span></button>
+        <button type="button" className="auto-choice is-primary" autoFocus={open} onClick={onRestart ?? undefined}><b>Start over</b><span>{AUTO_WORDS.fromStartNote}</span></button>
         <button type="button" className="auto-choice" onClick={() => setConfirming(false)}><b>Back</b><span>Keep this bout.</span></button>
       </div> : <div className="auto-choices">
-        <button type="button" className="auto-choice is-primary" autoFocus onClick={onHere}><b>{AUTO_WORDS.fromHere}</b><span>{AUTO_WORDS.fromHereNote}</span></button>
+        <button type="button" className="auto-choice is-primary" autoFocus={open} onClick={onHere}><b>{AUTO_WORDS.fromHere}</b><span>{AUTO_WORDS.fromHereNote}</span></button>
         {onRestart && <button type="button" className="auto-choice" onClick={() => setConfirming(true)}><b>{AUTO_WORDS.fromStart}</b><span>{AUTO_WORDS.fromStartNote}</span></button>}
       </div>}
       <footer className="auto-sheet-foot"><button type="button" className="auto-cancel" onClick={onClose}>Let Auto play on</button></footer>
@@ -430,6 +432,7 @@ export function LeaveMatSheet({ open, variant, auto, onKeep, onAbandon, onClose 
   useModalDialog(ref, open);
   useBackCloses("mat-leave", open, onClose);
   const handOff = auto.handOff;
+  // `autoFocus={open}`, as in the take-over sheet above: no focus attempt while the mat mounts with this sheet closed.
   return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant} auto-leave-sheet`} aria-labelledby={titleId} onClose={onBrowserClose} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="auto-sheet-paper">
       <header className="auto-sheet-head">
@@ -437,8 +440,8 @@ export function LeaveMatSheet({ open, variant, auto, onKeep, onAbandon, onClose 
         <h2 id={titleId}>{AUTO_WORDS.leaveTitle}</h2>
       </header>
       <div className="auto-choices">
-        {handOff && <button type="button" className="auto-choice is-primary" autoFocus onClick={() => { onClose(); handOff(); }}><b>{AUTO_WORDS.leaveHandOff}</b><span>{handOffNote(auto.style)}</span></button>}
-        <button type="button" className="auto-choice" autoFocus={!handOff} onClick={onKeep}><b>{AUTO_WORDS.leaveKeep}</b><span>{AUTO_WORDS.leaveKeepNote}</span></button>
+        {handOff && <button type="button" className="auto-choice is-primary" autoFocus={open} onClick={() => { onClose(); handOff(); }}><b>{AUTO_WORDS.leaveHandOff}</b><span>{handOffNote(auto.style)}</span></button>}
+        <button type="button" className="auto-choice" autoFocus={open && !handOff} onClick={onKeep}><b>{AUTO_WORDS.leaveKeep}</b><span>{AUTO_WORDS.leaveKeepNote}</span></button>
         <button type="button" className="auto-choice is-quiet" onClick={onAbandon}><b>{AUTO_WORDS.leaveAbandon}</b><span>{AUTO_WORDS.leaveAbandonNote}</span></button>
       </div>
       <footer className="auto-sheet-foot auto-sheet-foot--single"><button type="button" className="auto-cancel" onClick={onClose}>{AUTO_WORDS.leaveStay}</button></footer>
