@@ -238,7 +238,8 @@ chip. Fixed here:
   words in its text (axe read "TortoiseCL 30Saved"): axe is clean on it at 390 and 1440 (A11Y-D35).
 - A locked Story cover said "locked" before the title it shows. The title comes first now (A11Y-D35).
 - On the mat, focus fell to `<body>` whenever its control left: a card played, a decision sheet answered, "Put these
-  in order" done. It now goes back to the control a sheet opened over, or to the mat's turn heading (A11Y-D36).
+  in order" done. It now goes back to the control a sheet opened over; after a play on your turn, to the next card in
+  the hand; otherwise to the mat's turn heading (A11Y-D36).
 - Earlier in this PR: Tab stays inside the mat's Auto sheets, the desk mat opens with a "Skip to mat menu" link (A11Y-D32),
   and Boss Blitz's Cases and Preview tabs have a main landmark on a phone (A11Y-D33).
 
