@@ -340,7 +340,10 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
     </div>}
     {!finished && speeds && rate === 0 && <button type="button" className="button primary" onClick={stepOn}>Next beat</button>}
   </Fragment>;
-  const choice = <Fragment key="choice">
+  // The choice comes first while the offer is up (Tab reaches it as it is seen), after the playback row otherwise. It moves,
+  // the playback row never does: React refocuses a focused node it moves (Next beat, in Step), and a browser scrolls every
+  // box to a refocused node it cannot see whole, the reel itself included, which took the stage and heading off its top.
+  const choiceRow = (key: string) => <Fragment key={key}>
     {offer && <p className="bout-reel__nudge" aria-hidden="true">{offer}</p>}
     {!finished && onTakeOver && <button type="button" className={`button ${bigMoment ? "primary" : "ghost"} bout-reel__takeover`} onClick={onTakeOver}>Take over</button>}
     {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{skipLabel}</button>}
@@ -351,7 +354,7 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
         here as it fires. The line on screen is the same words, read once. */}
     <p className="sr-only" aria-live="polite">{speeds && rate === 0 ? offer || "" : ""}</p>
     {/* While the offer is up it comes first, with its choice (Take over, Skip) right under it, in the order Tab reaches them. */}
-    {offer ? [choice, playback] : [playback, choice]}
+    {[offer ? choiceRow("choice-first") : null, playback, offer ? null : choiceRow("choice-last")]}
     {onBreak && between}
     {finished && !onBreak && <button type="button" ref={finishRef} className="button primary bout-reel__finish" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
     {finished && !onBreak && aside && <button type="button" className="button ghost bout-reel__aside" onClick={aside.onPress}>{aside.label}</button>}

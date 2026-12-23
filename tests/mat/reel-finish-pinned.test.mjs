@@ -64,7 +64,7 @@ test("sideways, the finish-it offer leaves the stage its height and the controls
   assert.match(check, /before Take over/, "the browser check reads the tab order while the offer is up");
   assert.match(check, /no finish-it offer within \$\{MAX_BEATS\} beats/);
   assert.match(check, /the reel was still going after \$\{MAX_BEATS\} beats in Step mode/, "a run that never ends fails, never passes as clear");
-  assert.match(hook, /\{offer \? \[choice, playback\] : \[playback, choice\]\}/, "the offer and its choice come first in the DOM, so Tab reaches them in the order they are seen");
+  assert.match(hook, /\{\[offer \? choiceRow\("choice-first"\) : null, playback, offer \? null : choiceRow\("choice-last"\)\]\}/, "the offer and its choice come first in the DOM, so Tab reaches them in the order they are seen; the playback row never moves (React would refocus a moved Next beat and scroll the reel)");
   assert.doesNotMatch(css, /\.bout-reel__nudge[^{]*\{[^}]*order:/, "no CSS order: what is seen first is what Tab reaches first");
   assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__controls\.has-more-after \{ mask-image: linear-gradient\(to bottom,/, "a fade marks more below");
   // Politely and without moving focus: with the round-end line while the reel plays, on its own in Step (reel-offer-spoken.test.mjs).

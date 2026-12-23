@@ -286,10 +286,15 @@
   /* The finish-it offer adds its line and its choice above the playback row: the heading keeps to one line, the offer
      sits a size smaller and the rows closer, so Step, the speeds and Next beat stay whole beside the stage. */
   .bout-reel__head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bout-reel[open] > .bout-reel__controls { gap: 4px; padding-block: 3px; }
+  /* The controls fill their room and sit at its foot: the offer's line and choice come in above the playback row, which
+     stays where it was, so Next beat never jumps under a thumb as the offer fires (nor does a beat's longer line move it). */
+  .bout-reel[open] > .bout-reel__controls { gap: 4px; padding-block: 3px; min-height: var(--reel-controls-room, 0); align-content: end; }
   .bout-reel[open] > .bout-reel__head { padding-block: 6px 4px; }
   .bout-reel__caption { font-size: 14px; }
   .bout-reel__controls .bout-reel__nudge { font-size: var(--pf-text-floor); line-height: 1.2; }
+  /* While the offer is up, the beat's line keeps to two (a long one ends in "…"; Step's caption is a live region, so it is
+     still read whole): the offer, its choice and the playback row stay whole beside the stage, even after a long line. */
+  .bout-reel[open]:has(.bout-reel__nudge) > .bout-reel__caption { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   /* The column fades at its foot while it has more below (the finish-it offer, first in it, adds a row). */
   .bout-reel[open] > .bout-reel__controls.has-more-after { mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
   .bout-reel[open] > .reel-status { grid-area: strip; }
