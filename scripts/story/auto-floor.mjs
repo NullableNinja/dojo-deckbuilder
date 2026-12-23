@@ -1,13 +1,17 @@
 // Story Auto's real-engine floor (docs/decisions/story-auto-floor.md): how often Auto wins each kind of bout in every
 // live chapter, measured as the odds sheet measures it, against the floors in the package's rules. One Auto run is
 // driven by autoAction, and each bout is settled by the real engine from its own seed. At each first attempt, the bout
-// is played from the 8 ODDS_SEEDS. Failures that are known today are listed in data that may only shrink (the
-// ratchet), so main stays green while a new chapter, or a bout that gets harder, fails by chapter, kind and opponent.
+// is played from the 8 ODDS_SEEDS. Those seeds are shared by every bout and the bouts of a run share its HP, so a
+// kind's average fails only when its 95% interval, clustered by run and by odds seed, is wholly under the floor; under
+// it but reaching it is a "near floor" notice (#526's rule; docs/qa/seed-clustering-2026-12-23.md). Failures that are
+// known today are listed in data that may only shrink (the ratchet), so main stays green while a new chapter, or a
+// bout that gets harder, fails by chapter, kind and opponent.
 // Pure apart from the bouts it plays; the pool that spreads the runs over workers is check-auto-floor.mjs.
 import { readFileSync } from "node:fs";
 import { boutSetup, createChapterRun, step } from "../../engine/story/chapter-run.mjs";
 import { autoAction } from "../../engine/story/sim.mjs";
-import { boutOdds } from "../../engine/story/odds.mjs";
+import { ODDS_SEEDS } from "../../engine/story/odds.mjs";
+import { againstFloor, clusteredInterval, combinedHalfWidth } from "../lib/clustered-interval.mjs";
 
 /** The run seeds of every chapter (the #472 method: 14 Auto runs). */
 export const FLOOR_RUN_SEEDS = Object.freeze(Array.from({ length: 14 }, (_, at) => at + 1));
@@ -21,7 +25,8 @@ function ownResult(run, outcome) {
   return { type: "boutResult", how: "watched", won: outcome.won, hpAfter: outcome.won ? Math.max(1, hpAfter) : hpAfter, ...opponentHp };
 }
 
-/** One Auto run of a chapter: every first-attempt bout's win odds, and whether the run won the chapter. */
+/** One Auto run of a chapter: every first-attempt bout's win odds (the share of the ODDS_SEEDS it wins, as
+ *  engine/story/odds.mjs boutOdds measures them) with each seed's result, and whether the run won the chapter. */
 export function measureRun(env, { arcId, chapterId, seed }, playBout) {
   const bouts = [];
   let run = createChapterRun(env, { arcId, chapterId, seed });
@@ -29,7 +34,10 @@ export function measureRun(env, { arcId, chapterId, seed }, playBout) {
     const setup = boutSetup(env, run);
     if (!setup) { run = step(env, run, autoAction(env, run)).state; continue; }
     // A boss retried on a Spare Uniform is the same bout again, hurt: the floor reads the first try.
-    if (!setup.attempt) bouts.push({ chapterId, kind: setup.kind, protagonistId: setup.protagonistId, opponentId: setup.opponentId, level: run.level, margin: run.hp - setup.opponentHp, win: boutOdds(setup, playBout).win });
+    if (!setup.attempt) {
+      const perSeed = ODDS_SEEDS.map((oddsSeed) => (playBout({ ...setup, seed: oddsSeed }).won ? 1 : 0));
+      bouts.push({ chapterId, runSeed: seed, kind: setup.kind, protagonistId: setup.protagonistId, opponentId: setup.opponentId, level: run.level, margin: run.hp - setup.opponentHp, win: mean(perSeed), perSeed });
+    }
     run = step(env, run, ownResult(run, playBout(setup))).state;
   }
   return { chapterId, seed, bouts, won: run.status === "won" };
@@ -54,24 +62,58 @@ const groupBy = (items, keyOf) => items.reduce((groups, item) => groups.set(keyO
 export const cellKey = ({ chapterId, kind, opponentId, rule }) => `${chapterId} ${kind} ${opponentId} ${rule}`;
 
 /**
- * The cells under their floor. `mean`: a kind's average over the chapter (opponent "all"; its weakest opponents are
- * named). `min`: any single bout under the kind's per-bout floor, by opponent (Quick-file needs 75%).
+ * A kind's average over a chapter and the half-width of its 95% interval: clustered by run (a run's bouts share its HP
+ * and level) and by odds seed (every bout plays the same ODDS_SEEDS), the two in quadrature.
+ */
+export function kindInterval(group) {
+  const byRun = clusteredInterval(group, { keyOf: (bout) => bout.runSeed, valueOf: (bout) => bout.win }).halfWidth;
+  const seedResults = group.flatMap((bout) => (bout.perSeed ?? []).map((won, at) => ({ at, won })));
+  const bySeed = clusteredInterval(seedResults, { keyOf: (result) => result.at, valueOf: (result) => result.won }).halfWidth;
+  return { average: mean(group.map((bout) => bout.win)), halfWidth: combinedHalfWidth(byRun, bySeed) };
+}
+
+/** The odds seed (an index into ODDS_SEEDS) the bouts lose on most often: one shared seed can sink every bout's odds. */
+export function mostLostSeed(bouts) {
+  const losses = ODDS_SEEDS.map((_, at) => bouts.filter((bout) => bout.perSeed?.[at] === 0).length);
+  return losses.indexOf(Math.max(...losses));
+}
+
+/** Each chapter's kinds with a floor, by the kind's own floor. */
+function floorGroups(bouts, floorsOf) {
+  return [...groupBy(bouts, (bout) => `${bout.chapterId} ${bout.kind}`).values()]
+    .map((group) => ({ group, floor: floorsOf(group[0].chapterId)[group[0].kind] }))
+    .filter(({ floor }) => floor);
+}
+
+/**
+ * The cells under their floor. `mean`: a kind's average over the chapter whose whole 95% interval (kindInterval) is
+ * under the floor (opponent "all"; its weakest opponents are named). `min`: any single bout under the kind's per-bout
+ * floor, by opponent (Quick-file needs 75%), saying how many of those bouts lose on the most-lost odds seed.
  */
 export function floorFailures(bouts, floorsOf) {
   const failures = [];
-  for (const [, group] of groupBy(bouts, (bout) => `${bout.chapterId} ${bout.kind}`)) {
+  const dominant = mostLostSeed(bouts);
+  for (const { group, floor } of floorGroups(bouts, floorsOf)) {
     const { chapterId, kind } = group[0];
-    const floor = floorsOf(chapterId)[kind];
-    if (!floor) continue;
-    const average = mean(group.map((bout) => bout.win));
-    if (floor.mean !== undefined && average < floor.mean) failures.push({ chapterId, kind, opponentId: "all", rule: "mean", value: average, floor: floor.mean, weakest: weakest(group) });
+    if (floor.mean !== undefined) {
+      const { average, halfWidth } = kindInterval(group);
+      if (againstFloor(average, halfWidth, floor.mean) === "under") failures.push({ chapterId, kind, opponentId: "all", rule: "mean", value: average, halfWidth, floor: floor.mean, weakest: weakest(group) });
+    }
     if (floor.min === undefined) continue;
     for (const [opponentId, faced] of groupBy(group, (bout) => bout.opponentId)) {
       const under = faced.filter((bout) => bout.win < floor.min);
-      if (under.length) failures.push({ chapterId, kind, opponentId, rule: "min", value: Math.min(...under.map((bout) => bout.win)), floor: floor.min, under: under.length, of: faced.length });
+      if (under.length) failures.push({ chapterId, kind, opponentId, rule: "min", value: Math.min(...under.map((bout) => bout.win)), floor: floor.min, under: under.length, of: faced.length, onMostLostSeed: under.filter((bout) => bout.perSeed?.[dominant] === 0).length, mostLostSeed: ODDS_SEEDS[dominant] });
     }
   }
   return failures.sort((a, b) => cellKey(a).localeCompare(cellKey(b)));
+}
+
+/** Kinds whose average is under the floor but whose interval still reaches it: reported, never failed (the seeds can't tell). */
+export function nearFloor(bouts, floorsOf) {
+  return floorGroups(bouts, floorsOf).filter(({ floor }) => floor.mean !== undefined).flatMap(({ group, floor }) => {
+    const { average, halfWidth } = kindInterval(group);
+    return againstFloor(average, halfWidth, floor.mean) === "near" ? [{ chapterId: group[0].chapterId, kind: group[0].kind, opponentId: "all", rule: "mean", value: average, halfWidth, floor: floor.mean }] : [];
+  }).sort((a, b) => cellKey(a).localeCompare(cellKey(b)));
 }
 
 /** A kind's opponents in the chapter, weakest first, with their average odds. */
