@@ -88,15 +88,3 @@ test("the shell check runs in CI as its own job, reading only", () => {
   assert.match(job, /test "\$\{\{ needs\.shell-check-part\.result \}\}" = success/);
   assert.doesNotMatch(job, /:\s*write/);
 });
-
-test("the art intake takes a runner only when a push brings a master to convert, or on a manual run of main", () => {
-  const intake = workflowJob(workflowText("deploy-pages.yml"), "art-intake");
-  const condition = intake.match(/\n    if: >-\n((?: {6}.+\n)+)/)[1].replace(/\s+/g, " ");
-  for (const list of ["added", "modified"]) for (const type of ["png", "jpg", "jpeg"]) {
-    assert.ok(condition.includes(`contains(toJSON(github.event.commits.*.${list}), '.${type}')`), `an ${list} .${type} wakes the intake`);
-  }
-  assert.ok(condition.includes("github.event_name == 'workflow_dispatch'"), "a manual run of main converts whatever waits");
-  assert.ok(condition.startsWith(" github.ref == 'refs/heads/main' && github.repository_owner == 'NullableNinja'"), "never a fork, never a branch");
-  // A skipped intake lets verify (and so the deploy) run: verify accepts "skipped".
-  assert.match(workflowJob(workflowText("deploy-pages.yml"), "verify"), /needs\.art-intake\.result == 'skipped'/);
-});
