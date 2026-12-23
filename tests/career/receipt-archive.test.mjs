@@ -1,7 +1,7 @@
 // The receipt archive (engine/economy/receipt-ledger.mjs; RS-1, the lead's review of #407): the newest receipt sources
 // stay live, older ones fold into one archive that remembers the last day it holds. Folding keeps the balance, a merge
 // never counts a receipt twice (it can under-count after a long unsynced gap, never mint), and a heavy year stays far
-// under the cloud save's limit with filing as fast as on a fresh career.
+// under the cloud save's limit with filing no costlier (in ledger reads) than just past the cap.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { economy } from "../../app/career/career.ts";
@@ -76,16 +76,21 @@ function careerWith(count) {
   return { base, held, settled: file({ ...base, ledger, wallet: { ...base.wallet, [TICKET]: held } }, "settle", 400) };
 }
 
-/** The median time of 21 filings on a career, in milliseconds. */
-function filingTime(state) {
-  const times = [];
+/**
+ * What 21 filings in a row read of the career's ledger: every key looked up, listed or copied, counted by a Proxy.
+ * A filing's cost is its ledger work, and counting it is exact on any machine, where its milliseconds were not (13.9 ms
+ * against a 7.4 ms limit on one CI run, the same build passing the next: the test-integrity lane, Dec 23).
+ */
+function filingReads(state) {
+  let reads = 0;
+  const counted = (ledger) => new Proxy(ledger, {
+    get: (target, key, receiver) => { reads += 1; return Reflect.get(target, key, receiver); },
+    ownKeys: (target) => { const keys = Reflect.ownKeys(target); reads += keys.length; return keys; },
+    getOwnPropertyDescriptor: (target, key) => { reads += 1; return Reflect.getOwnPropertyDescriptor(target, key); },
+  });
   let next = state;
-  for (let index = 0; index < 21; index += 1) {
-    const begun = performance.now();
-    next = file(next, `timed-${index}`, 401);
-    times.push(performance.now() - begun);
-  }
-  return times.sort((left, right) => left - right)[10];
+  for (let index = 0; index < 21; index += 1) next = file({ ...next, ledger: counted(next.ledger) }, `filed-${index}`, 401);
+  return reads;
 }
 
 test("a heavy year (11,000 receipts) stays far under the cloud save's limit, and filing costs no more than just past the cap", () => {
@@ -94,10 +99,12 @@ test("a heavy year (11,000 receipts) stays far under the cloud save's limit, and
   assert.equal(tickets(heavy.settled), heavy.held + 1, "folding keeps every ticket");
   const bytes = JSON.stringify(heavy.settled).length;
   assert.ok(bytes < CLOUD_SAVE_MAX_BYTES / 4, `the career is ${bytes} bytes`);
-  // Flat: the time a filing takes is bounded by the cap, not by how long the career has played.
-  const justPast = filingTime(careerWith(RECEIPT_SOURCE_CAP + 50).settled);
-  const heavyTime = filingTime(heavy.settled);
-  assert.ok(heavyTime <= justPast * 1.5 + 1, `a filing takes ${heavyTime.toFixed(2)} ms after 11,000 receipts against ${justPast.toFixed(2)} ms just past the cap`);
+  // Flat: what a filing reads is bounded by the cap, not by how long the career has played. (A ledger that never
+  // folded reads about seven times as much after 11,000 receipts: 88,009 reads against 13,171.)
+  const justPast = filingReads(careerWith(RECEIPT_SOURCE_CAP + 50).settled);
+  const heavyReads = filingReads(heavy.settled);
+  assert.ok(justPast > 0, "the filings read the ledger, so the count measured something");
+  assert.ok(heavyReads <= justPast * 1.05, `21 filings read the ledger ${heavyReads} times after 11,000 receipts against ${justPast} just past the cap`);
 });
 
 test("one receipt filed on two devices on different days by their own clocks merges once: across midnight and a day of skew", () => {
