@@ -3,6 +3,34 @@
   "entries": [
     {
       "date": "2026-12-23",
+      "title": "Cards do what they say",
+      "body": "Every card now plays the way its printed text reads. When a card says \"in your choice of order\" you choose the order, a card taken from you is shown, and a Reversal only works if the attack ends blocked. Ties are broken the way the rules say.",
+      "tryIt": "#rules",
+      "prs": [602]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Revealed cards show on the mat",
+      "body": "When a card reveals other cards, they flash face up over the fighter for a moment, labelled with the card that revealed them. The Fight Log says so too, and screen readers hear it.",
+      "tryIt": "#play",
+      "prs": [610]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Phone dock buttons answer to what they say",
+      "body": "On the phone mat, the Declare attack and To hand buttons are named by the words they show, so voice control and screen readers find them by those words.",
+      "tryIt": "#play",
+      "prs": [612]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Quick Duel says what a win pays",
+      "body": "Quick Duel's setup shows what a win pays before you start, with each part of the pay listed.",
+      "tryIt": "#play",
+      "prs": [603]
+    },
+    {
+      "date": "2026-12-23",
       "title": "Story: Act II finished, Act III opens",
       "body": "Act II's last four side cases are open once Act I is filed: the squirrels, Mr. Broski, Knuckleton and Karatesaurus. All four of Act III's key cases follow, from Baron von Backflip to the finale with Miss Direction.",
       "tryIt": "#campaigns",
