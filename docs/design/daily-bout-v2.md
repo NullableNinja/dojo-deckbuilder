@@ -89,7 +89,8 @@ Numbers 173. The Closer and One-Trick fit Attacks only (84 cards), so about 20 d
 try per seed): Field Test 65%, Double Shift 59%, The Closer 40%, Hostile Takeover 52%, Hold the Line 83%, One-Trick
 62%, Kata Drill 66%, Hit Your Numbers 65%. One-Trick (5% as first drafted) and The Closer (about 29%) were eased with
 more copies of the card and an opponent 8 HP down, so neither is a trap: One-Trick sits at the median, The Closer
-stays the spice type above 35%.
+stays the spice type above 35%. That bar is read at the lower end of a 95% interval clustered by card: on all 83 fitting
+Attacks, twelve seeds each, The Closer clears 42.3% (38.2–46.4%; docs/decisions/daily-bout.md DB-16).
 
 ## Reward: one door
 

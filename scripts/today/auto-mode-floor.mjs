@@ -6,6 +6,7 @@
 // shrink (the ratchet). The bouts themselves are auto-mode-floor-bout.mjs; check-auto-mode-floor.mjs spreads
 // them over workers.
 import { readFileSync } from "node:fs";
+import { clusteredInterval } from "../lib/clustered-interval.mjs";
 
 export const FLOORS_FILE = "content/auto-mode-floors.json";
 export const KNOWN_FILE = "content/auto-mode-floors-known.json";
@@ -26,17 +27,11 @@ export function floorJobs(cells, styles, defaultStyle, { withStyles = false, soa
   return cells.flatMap((cell) => cellStyles(cell, styles, defaultStyle, withStyles).flatMap((style) => Array.from({ length: soak ? cell.soakBouts : cell.bouts }, (_, index) => ({ cellId: cell.id, style, index }))));
 }
 
-/** The 95% interval's half-width in standard errors (the Job Board floor's rule). */
-const T95 = 2;
-
-/** A share of results won, with the count and its 95% interval (each bout is its own seed, so bouts are the samples). */
+/** A share of results won, with the count and its 95% interval (each bout is its own seed, so its own cluster). */
 function rateOf(results) {
   const wins = results.filter((result) => result.won).length;
-  const count = results.length;
-  if (count < 2) return { wins, bouts: count, win: count ? wins / count : 0, low: 0, high: 1 };
-  const win = wins / count;
-  const halfWidth = T95 * Math.sqrt((win * (1 - win) * count) / (count - 1) / count);
-  return { wins, bouts: count, win, low: Math.max(0, win - halfWidth), high: Math.min(1, win + halfWidth) };
+  const { low, high } = clusteredInterval(results.map((result) => [result.won ? 1 : 0]));
+  return { wins, bouts: results.length, win: results.length ? wins / results.length : 0, low, high };
 }
 
 /**

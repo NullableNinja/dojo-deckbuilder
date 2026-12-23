@@ -3,7 +3,10 @@
 //   node --experimental-strip-types scripts/build/build-daily-rotation.mjs           build (all cores) and write
 //   node --experimental-strip-types scripts/build/build-daily-rotation.mjs --check   replay every entry; exit 1 if any fails
 //   node --experimental-strip-types scripts/build/build-daily-rotation.mjs --rates   each type's clear rate at Certified:
-//     a spread of up to RATE_SAMPLE fitting cards, the first four seeds each, cycle 0 (how often one try meets it)
+//     a spread of up to RATE_SAMPLE fitting cards, the first four seeds each, cycle 0 (how often one try meets it), with
+//     its 95% interval clustered by card (a card's tries share its deck, so cards, not tries, are the samples)
+//     [--type=<id>] one type only   [--sample=<n>] up to n cards per type (--sample=all: every fitting card)
+//     [--attempts=<n>] seeds per card (default RATE_ATTEMPTS)
 //
 // The pool is every collectible Second Printing card the browser deals. Each cycle is a seeded shuffle of the pool.
 // For each card, the challenge types that fit it are tried in a rotating order (so the mix stays even) and each type
@@ -15,6 +18,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { cycleOrder, typeFits } from "../../engine/daily/challenge.mjs";
+import { clusteredInterval } from "../lib/clustered-interval.mjs";
 
 const ROOT = new URL("../../", import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
@@ -79,21 +83,28 @@ function formatRotation({ cycles, ...head }) {
 async function attempt(items) {
   const { challengeAt } = await import("../../app/today/daily-challenge.ts");
   const { proveChallenge } = await import("../lib/daily-proof.ts");
-  return items.map((item) => ({ typeId: item.typeId, met: proveChallenge(challengeAt(0, 0, item.catalogId, item.typeId, item.attempt)).met }));
+  return items.map((item) => ({ typeId: item.typeId, catalogId: item.catalogId, met: proveChallenge(challengeAt(0, 0, item.catalogId, item.typeId, item.attempt)).met }));
 }
 
 const RATE_SAMPLE = 40;
 const RATE_ATTEMPTS = 4;
-
-/** Each type's tries: a spread of the fitting dealt cards, the first seeds each. */
-function rateJobs(pool) {
-  return config.types.flatMap((type) => {
+/** Each type's tries: a spread of up to `sample` fitting dealt cards (every one when Infinity), the first `attempts` seeds each. */
+function rateJobs(pool, types = config.types, sample = RATE_SAMPLE, attempts = RATE_ATTEMPTS) {
+  return types.flatMap((type) => {
     const fitting = pool.filter((id) => typeFits(type, dealt.get(id)));
-    const step = Math.max(1, Math.floor(fitting.length / RATE_SAMPLE));
-    return fitting.filter((_, at) => at % step === 0).slice(0, RATE_SAMPLE)
-      .flatMap((catalogId) => Array.from({ length: RATE_ATTEMPTS }, (_, attempt) => ({ typeId: type.id, catalogId, attempt })));
+    const step = Math.max(1, Math.floor(fitting.length / Math.min(sample, fitting.length)));
+    return fitting.filter((_, at) => at % step === 0).slice(0, sample)
+      .flatMap((catalogId) => Array.from({ length: attempts }, (_, attempt) => ({ typeId: type.id, catalogId, attempt })));
   });
 }
+
+/** A type's clear rate over its tries, and its 95% interval clustered by card (a card's tries share its deck). */
+function cardClusteredRate(tries) {
+  const { low, high, clusters } = clusteredInterval([...Map.groupBy(tries, (entry) => entry.catalogId).values()].map((card) => card.map((entry) => (entry.met ? 1 : 0))));
+  return { rate: tries.filter((entry) => entry.met).length / Math.max(1, tries.length), low, high, cards: clusters };
+}
+
+const option = (name) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.split("=")[1];
 
 /** Split jobs over every core; each child process proves its share and sends it back. */
 function inParallel(task, items) {
@@ -115,11 +126,14 @@ if (process.argv[2] === "--child") {
     process.send(result, () => process.exit(0));
   });
 } else if (process.argv.includes("--rates")) {
-  const tries = await inParallel("rates", rateJobs(poolOf().pool));
-  for (const type of config.types) {
+  const types = config.types.filter((type) => !option("type") || type.id === option("type"));
+  const sample = option("sample") === "all" ? Infinity : Number(option("sample") ?? RATE_SAMPLE);
+  const tries = await inParallel("rates", rateJobs(poolOf().pool, types, sample, Number(option("attempts") ?? RATE_ATTEMPTS)));
+  const pct = (share) => `${(100 * share).toFixed(1)}%`;
+  for (const type of types) {
     const mine = tries.filter((entry) => entry.typeId === type.id);
-    const met = mine.filter((entry) => entry.met).length;
-    console.log(`${type.id.padEnd(18)} ${String(Math.round((100 * met) / Math.max(1, mine.length))).padStart(3)}%  (${met}/${mine.length} tries)`);
+    const { rate, low, high, cards } = cardClusteredRate(mine);
+    console.log(`${type.id.padEnd(18)} ${pct(rate).padStart(6)}  (${mine.filter((entry) => entry.met).length}/${mine.length} tries, ${cards} cards; 95% by card ${pct(low)}–${pct(high)})`);
   }
 } else if (process.argv.includes("--check")) {
   const rotation = read("content/daily-bout-rotation.json");
