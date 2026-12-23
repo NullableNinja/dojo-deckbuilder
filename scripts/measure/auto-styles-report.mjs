@@ -86,7 +86,7 @@ export function matchFacts({ session, watch }) {
 
 const ratio = (top, bottom) => (bottom ? top / bottom : 0);
 
-/** One row per style and opponent level: the averages the acceptance table reads, and each game's result in order. */
+/** One row per style and opponent level: the averages the acceptance table reads, and each game's result (with its fighter pair) in order. */
 export function measureStyles({ seeds = 60, levels = LEVELS, styles = AUTO_STYLES.styles.map((style) => style.id) } = {}) {
   const pairs = fighterPairs();
   const rows = [];
@@ -96,7 +96,7 @@ export function measureStyles({ seeds = 60, levels = LEVELS, styles = AUTO_STYLE
     for (let index = 0; index < seeds; index += 1) {
       const facts = matchFacts(playStyle({ style, level, seed: 1000 + index * 7919, fighters: pairs[index % pairs.length] }));
       total.games += 1;
-      games.push(facts.won);
+      games.push({ won: facts.won, pair: index % pairs.length });
       for (const key of Object.keys(facts)) total[key] += facts[key];
     }
     rows.push({
@@ -137,12 +137,15 @@ function comboSignature(combos, styles, more) {
 
 /**
  * A style's win rate against Balanced's on the same games (the same seeds and fighters), as a gap with its 95%
- * interval: each game is its own cluster, the style's result less Balanced's.
+ * interval: each game's gap is the style's result less Balanced's, and the gaps are clustered by fighter pair, since
+ * the games of one pair share its matchup.
  */
 function winGap(style, balanced) {
-  const gaps = style.games.map((won, at) => won - (balanced.games[at] ?? 0));
-  return clusteredInterval(gaps.map((gap, at) => ({ at, gap })), { keyOf: (entry) => entry.at, valueOf: (entry) => entry.gap });
+  const gaps = style.games.map((game, at) => ({ pair: game.pair, gap: game.won - (balanced.games[at]?.won ?? 0) }));
+  return clusteredInterval(gaps, { keyOf: byPair, valueOf: (entry) => entry.gap });
 }
+
+const byPair = (entry) => entry.pair;
 
 /** The win-rate windows: each style within [Balanced − 15, Balanced + 5] at every level, and Combo-hunter within 5 overall. */
 function winChecks(rows, add) {
@@ -155,7 +158,7 @@ function winChecks(rows, add) {
       const gap = winGap(row, balanced);
       add(`vs ${level}: ${row.style} win rate within [Balanced − 15, Balanced + 5]`, !whollyOutside(gap.mean, gap.halfWidth, [-0.15, 0.05]), `${pct(row.win)} vs ${pct(balanced.win)}, gap ${range(gap)}`);
       if (level === "certified") {
-        const own = clusteredInterval(row.games.map((won, at) => ({ at, won })), { keyOf: (entry) => entry.at, valueOf: (entry) => entry.won });
+        const own = clusteredInterval(row.games, { keyOf: byPair, valueOf: (game) => game.won });
         add(`vs certified: ${row.style} wins at least 25%`, own.mean + own.halfWidth >= 0.25, pct(row.win));
       }
     }
