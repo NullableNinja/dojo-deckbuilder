@@ -1,5 +1,6 @@
 /* Phone screens (app/ui/pf-screen.tsx, mobile app-feel #1): head | body | action, only the body scrolls. Tokens only,
-   both themes; the rows draw no surface of their own, so each route keeps its paper. */
+   both themes; the rows draw no surface of their own, so each route keeps its paper. Every rule keys on the screen's
+   own mark, [data-screen], which pf-screen.tsx sets from PF_SCREEN_QUERY: one decision, made once, upright or sideways. */
 @layer components {
   /* --pf-screen-height is measured by the screen itself (pf-screen.tsx); until then the screen takes its content's height. */
   .pf-screen { --pf-screen-gap: 10px; --pf-screen-height: auto; }
@@ -7,34 +8,48 @@
 }
 
 @layer responsive {
-  @media (max-width: 760px) and (min-height: 501px) {
-    .pf-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--pf-screen-gap); height: var(--pf-screen-height); min-height: 0; }
-    /* One column the screen's width: a wide child (a sideways roster) scrolls in it, never widens it. */
-    .pf-screen-head, .pf-screen-body, .pf-screen-action { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--pf-screen-gap); min-width: 0; }
-    /* Each part keeps its own row, so a screen without a head still gives the body the stretching row. */
-    .pf-screen-head { grid-row: 1; }
-    /* The body is a size container, so a screen's hero sizes itself from the room the body really has (cqh). */
-    .pf-screen-body { grid-row: 2; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 12px; container: pf-screen-body / size; }
-    .pf-screen-action { grid-row: 3; }
-    /* The action is part of the layout: a hairline over it says the body scrolls beneath, never a floating bar. */
-    .pf-screen-action { padding-top: 10px; border-top: 1px solid var(--pf-line); }
-    .pf-screen-action > :is(button, a, .button) { width: 100%; }
-    /* The page's own foot room (a page shell's bottom padding and margin) is dead space under a screen. */
-    .page-shell:has(.pf-screen) { min-height: 0; padding-bottom: 0; margin-bottom: 0; }
-    /* A page's grid rows keep their own height above a screen; the screen takes the room that is left. */
-    :is(.page-shell, .page-tabs-shell, .page-tabpanel):has(.pf-screen) { align-content: start; }
-    .page-tabpanel:has(> .pack-counter > .pf-screen, > .pf-screen) { padding-bottom: 0; }
-    /* While the screen measures itself, the body takes its content's height (no size containment), and at least the
-       window's, so the page is longer than any frame's min-height and no min-height gap reads as room below the
-       screen. A body still loading its content (the Card Library's cards) measured short and left the screen short. */
-    .pf-screen[data-measuring] .pf-screen-body { container-type: normal; min-height: 100vh; }
-    /* Too short for a screen (a small phone with its browser bars showing; pf-screen.tsx decides): the page flows and
-       the action pins above the bar as it did before screens, so it is always on screen. */
-    .pf-screen[data-fit="flow"] { display: block; height: auto; }
-    .pf-screen[data-fit="flow"] .pf-screen-body { display: grid; overflow: visible; container-type: normal; }
-    .pf-screen[data-fit="flow"] .pf-screen-action { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; margin-top: var(--pf-screen-gap); padding-top: 0; border-top: 0; }
-    :root[data-shows-flow-screen] { --pf-pinned-dock-height: 96px; }
-    /* A fixed screen has nothing to scroll back to the top of. */
-    body[data-shows-pf-screen] .back-to-top { display: none; } /* fallback too: Top floated over the action row's right end */
+  .pf-screen[data-screen] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--pf-screen-gap); height: var(--pf-screen-height); min-height: 0; }
+  /* One column the screen's width: a wide child (a sideways roster) scrolls in it, never widens it. */
+  .pf-screen[data-screen] > :is(.pf-screen-head, .pf-screen-body, .pf-screen-action) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--pf-screen-gap); min-width: 0; }
+  /* Each part keeps its own row, so a screen without a head still gives the body the stretching row. */
+  .pf-screen[data-screen] > .pf-screen-head { grid-row: 1; }
+  /* The body is a size container, so a screen's hero sizes itself from the room the body really has (cqh). */
+  .pf-screen[data-screen] > .pf-screen-body { grid-row: 2; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 12px; container: pf-screen-body / size; }
+  .pf-screen[data-screen] > .pf-screen-action { grid-row: 3; }
+  /* The action is part of the layout: a hairline over it says the body scrolls beneath, never a floating bar. */
+  .pf-screen[data-screen] > .pf-screen-action { padding-top: 10px; border-top: 1px solid var(--pf-line); }
+  .pf-screen[data-screen] > .pf-screen-action > :is(button, a, .button) { width: 100%; }
+  /* The page's own foot room (a page shell's bottom padding and margin) is dead space under a screen. */
+  .page-shell:has(.pf-screen[data-screen]) { min-height: 0; padding-bottom: 0; margin-bottom: 0; }
+  /* A page's grid rows keep their own height above a screen; the screen takes the room that is left. */
+  :is(.page-shell, .page-tabs-shell, .page-tabpanel):has(.pf-screen[data-screen]) { align-content: start; }
+  .page-tabpanel:has(> .pack-counter > .pf-screen[data-screen], > .pf-screen[data-screen]) { padding-bottom: 0; }
+  /* While the screen measures itself, the body takes its content's height (no size containment), and at least the
+     window's, so the page is longer than any frame's min-height and no min-height gap reads as room below the
+     screen. A body still loading its content (the Card Library's cards) measured short and left the screen short. */
+  .pf-screen[data-screen][data-measuring] > .pf-screen-body { container-type: normal; min-height: 100vh; }
+  /* Too short for a screen (a small phone with its browser bars showing; pf-screen.tsx decides): the page flows and
+     the action pins above the bar as it did before screens, so it is always on screen. */
+  .pf-screen[data-screen][data-fit="flow"] { display: block; height: auto; }
+  .pf-screen[data-screen][data-fit="flow"] > .pf-screen-body { display: grid; overflow: visible; container-type: normal; }
+  .pf-screen[data-screen][data-fit="flow"] > .pf-screen-action { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; margin-top: var(--pf-screen-gap); padding-top: 0; border-top: 0; }
+  :root[data-shows-flow-screen] { --pf-pinned-dock-height: 96px; }
+  /* A fixed screen has nothing to scroll back to the top of. */
+  body[data-shows-pf-screen] .back-to-top { display: none; } /* fallback too: Top floated over the action row's right end */
+
+  /* A phone on its side: little height, plenty of width. The head's parts share a line (a title beside its tabs or
+     its count) and wrap only when they must; the gaps tighten so the body keeps the room; the action row stays whole
+     and 44px. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .pf-screen[data-screen] { --pf-screen-gap: 6px; }
+    .pf-screen[data-screen] > .pf-screen-head { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+    .pf-screen[data-screen] > .pf-screen-head > * { min-width: 0; }
+    .pf-screen[data-screen] > .pf-screen-action { padding-top: 6px; }
+    .pf-screen[data-screen] > .pf-screen-action :is(button, a, .button) { min-height: 44px; }
+    /* The page around the screen gives it room: little top room, the pager's "2 of 6" line steps aside (its arrows
+       stay), and a folder panel's own top padding tightens. */
+    main.page-shell:has(.pf-screen[data-screen]) { margin-top: 4px; padding-top: 4px; }
+    .page-tabs-shell:has(.pf-screen[data-screen]) .page-tabs-count { display: none; }
+    .page-tabs-shell:has(.pf-screen[data-screen]) .page-tabpanel { padding-top: 6px; }
   }
 }
