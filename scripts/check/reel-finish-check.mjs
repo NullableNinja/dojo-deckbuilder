@@ -4,7 +4,7 @@
 // payoff on a phone held sideways, Dec 23). Run by scripts/check/shell-check.mjs on a Story chapter on Auto with Ringside
 // watched (the owner's path), skipped to its end; or alone against a running preview:
 // `node scripts/check/reel-finish-check.mjs --base URL`.
-import { openStoryAuto } from "./story-auto-fixture.mjs";
+import { openStoryAuto, openStoryChapter } from "./story-auto-fixture.mjs";
 
 export const REEL_FINISH_SIZES = [
   { name: "320x568", width: 320, height: 568, touch: true, short: true },
@@ -169,40 +169,59 @@ function overlappingRows() {
   return [...new Set(clashes)];
 }
 
+/** The Story deal the reel is also stepped through at a sideways and a tall phone: chapter ch-006-1 dealt on seed 5, a long
+ *  bout (sixteen beats in Step) whose finish-it offer comes late and whose lines run long, the worst a sweep of seeds
+ *  1-20 found for a reel that scrolls late in a bout (#637). The shots' own deal plays fourteen beats. */
+const LONG_DEAL = { arcId: "arc-006", chapterId: "ch-006-1", seed: 5 };
+const LONG_DEAL_SIZES = ["844x390", "412x915"];
+
+/** One reel stepped to its end at `size` and `theme` (the Story opened by `open`), its finish row and rows read. */
+async function finishCase(browser, base, size, theme, { open, label }, failures) {
+  const where = `${size.name} ${theme}${label}`;
+  const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, isMobile: size.touch, hasTouch: size.touch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
+  try {
+    await open(context);
+    const page = await context.newPage();
+    page.on("pageerror", (error) => failures.push(`${where}: page error ${error.message}`));
+    await page.goto(`${base}#campaigns/story/board`);
+    await page.waitForSelector("dialog.bout-reel[open] .bout-reel__skip", { timeout: 30000 });
+    await page.keyboard.press("Shift");
+    const { playing, beats, shortestFighter } = await checkWhileWatching(page, where, size, failures);
+    // Stepped to its end, the reel has finished; the finish row and focus are read as after a Skip.
+    const result = page.evaluate(measureFinish);
+    const skip = page.locator("dialog.bout-reel[open] .bout-reel__skip");
+    if (await skip.count()) await skip.click();
+    const seen = await result;
+    const row = { where, ...seen, playing, beats, shortestFighter };
+    if (!inView(seen.row, seen.height)) failures.push(`${where}: the reel's finish row is at ${seen.row.top}-${seen.row.bottom} on a ${seen.height}px screen`);
+    for (const button of seen.buttons) if (!inView(button, seen.height)) failures.push(`${where}: a finish button is at ${button.top}-${button.bottom} on a ${seen.height}px screen`);
+    if (seen.focus && !inView(seen.focus, seen.height)) failures.push(`${where}: focus landed on "${seen.focus.name}" at ${seen.focus.top}-${seen.focus.bottom}, off a ${seen.height}px screen`);
+    // Hold the reel open (its Stay toggle) once the payoff is drawn, then read its rows at the top and scrolled.
+    const stay = page.locator("dialog.bout-reel[open] .bout-reel__stay button").first();
+    if (await stay.count()) await stay.click();
+    await page.waitForTimeout(400);
+    row.clashes = await page.evaluate(overlappingRows);
+    if (row.clashes.length) failures.push(`${where}: the reel's rows draw over each other (${row.clashes.join("; ")})`);
+    return row;
+  } catch (error) {
+    failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
+    return null;
+  } finally {
+    await context.close();
+  }
+}
+
 export async function checkReelFinish(browser, base, failures) {
   const measured = [];
+  const shots = { open: (context) => openStoryAuto(context, 4), label: "" };
+  const long = { open: (context) => openStoryChapter(context, 4, LONG_DEAL), label: " long deal" };
   for (const size of REEL_FINISH_SIZES) for (const theme of ["light", "dark"]) {
-    const where = `${size.name} ${theme}`;
-    const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, isMobile: size.touch, hasTouch: size.touch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
-    try {
-      await openStoryAuto(context, 4);
-      const page = await context.newPage();
-      page.on("pageerror", (error) => failures.push(`${where}: page error ${error.message}`));
-      await page.goto(`${base}#campaigns/story/board`);
-      await page.waitForSelector("dialog.bout-reel[open] .bout-reel__skip", { timeout: 30000 });
-      await page.keyboard.press("Shift");
-      const { playing, beats, shortestFighter } = await checkWhileWatching(page, where, size, failures);
-      // Stepped to its end, the reel has finished; the finish row and focus are read as after a Skip.
-      const result = page.evaluate(measureFinish);
-      const skip = page.locator("dialog.bout-reel[open] .bout-reel__skip");
-      if (await skip.count()) await skip.click();
-      const seen = await result;
-      measured.push({ where, ...seen, playing, beats, shortestFighter });
-      if (!inView(seen.row, seen.height)) failures.push(`${where}: the reel's finish row is at ${seen.row.top}-${seen.row.bottom} on a ${seen.height}px screen`);
-      for (const button of seen.buttons) if (!inView(button, seen.height)) failures.push(`${where}: a finish button is at ${button.top}-${button.bottom} on a ${seen.height}px screen`);
-      if (seen.focus && !inView(seen.focus, seen.height)) failures.push(`${where}: focus landed on "${seen.focus.name}" at ${seen.focus.top}-${seen.focus.bottom}, off a ${seen.height}px screen`);
-      // Hold the reel open (its Stay toggle) once the payoff is drawn, then read its rows at the top and scrolled.
-      const stay = page.locator("dialog.bout-reel[open] .bout-reel__stay button").first();
-      if (await stay.count()) await stay.click();
-      await page.waitForTimeout(400);
-      const clashes = await page.evaluate(overlappingRows);
-      measured.at(-1).clashes = clashes;
-      if (clashes.length) failures.push(`${where}: the reel's rows draw over each other (${clashes.join("; ")})`);
-    } catch (error) {
-      failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
-    } finally {
-      await context.close();
-    }
+    const row = await finishCase(browser, base, size, theme, shots, failures);
+    if (row) measured.push(row);
+  }
+  for (const size of REEL_FINISH_SIZES.filter((candidate) => LONG_DEAL_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
+    const row = await finishCase(browser, base, size, theme, long, failures);
+    if (row) measured.push(row);
   }
   for (const size of REEL_FINISH_SIZES.filter((candidate) => candidate.offer)) for (const theme of ["light", "dark"]) {
     measured.push(await checkFinishItOffer(browser, base, size, theme, failures));
@@ -265,6 +284,11 @@ function offerReachable() {
   // The offer is on screen the moment it fires, before anything is scrolled.
   const offer = controls.querySelector(".bout-reel__nudge"), shown = offer.getBoundingClientRect(), frame = controls.getBoundingClientRect();
   if (shown.top < frame.top - 1 || shown.bottom > frame.bottom + 1 || shown.bottom > innerHeight) problems.push(`the offer (${Math.round(shown.top)}-${Math.round(shown.bottom)}) is not in view without scrolling (controls ${Math.round(frame.top)}-${Math.round(frame.bottom)})`);
+  // Every control whole as the offer fires, the playback row (Step, the speeds, Next beat) included: nothing to scroll to.
+  for (const part of controls.querySelectorAll(".bout-reel__nudge, button")) {
+    const seen = part.getBoundingClientRect();
+    if (seen.top < frame.top - 1 || seen.bottom > frame.bottom + 1) problems.push(`"${part.textContent.trim().slice(0, 40)}" shows ${Math.max(0, Math.round(Math.min(seen.bottom, frame.bottom) - Math.max(seen.top, frame.top)))} of its ${Math.round(seen.height)}px until the controls are scrolled`);
+  }
   for (const part of controls.querySelectorAll(".bout-reel__nudge, button")) {
     part.scrollIntoView({ block: "nearest" });
     const [box, room] = [part.getBoundingClientRect(), controls.getBoundingClientRect()];

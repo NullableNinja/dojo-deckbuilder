@@ -9,7 +9,9 @@ import test from "node:test";
 const dialog = readFileSync(new URL("../../app/mat/bout-reel-dialog.tsx", import.meta.url), "utf8");
 
 test("while the reel plays, the offer joins the round-end line it comes with", () => {
-  assert.match(dialog, /const spoken = useSpokenLine\(beats, index, fighters, cardName, resumedAt, inline, offerWords\(bigMoment, fighters\)\);/);
+  // From the beat's own HP, so the line is decided once a beat and never said again with the offer added.
+  assert.match(dialog, /const beatHp = beats\[index\] && "hp" in beats\[index\] \? beats\[index\]\.hp : null;/);
+  assert.match(dialog, /const spoken = useSpokenLine\(beats, index, fighters, cardName, resumedAt, inline, beatHp \? offerWords\(momentAt\(beatHp\), fighters\) : null\);/);
   assert.match(dialog, /if \(line !== null\) said\.current = offer \? `\$\{line\} \$\{offer\}` : line;/, "added only when the line is written, never as a line of its own");
 });
 
