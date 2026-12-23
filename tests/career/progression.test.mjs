@@ -10,6 +10,7 @@ import { MODES, isAbsorbedMode, modeAccess, modeById, modeOfRoute, modeOpensAt, 
 import { parseRoute } from "../../app/shell/routing.ts";
 import { SAVE_PREFIX } from "../../app/platform/save-manifest.ts";
 import { FIT_AWAY, targetHours, typicalHoursToLevels } from "../../scripts/measure/progression-measure.mjs";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const packs = readJson("../../content/packs.json");
@@ -385,8 +386,8 @@ test("a player below a mode's level is never offered a plain link into it after 
   // The Field Agent menu became the ID card (docs/design/nav-shell/plan.md, M5): while the Collection is closed it has
   // no Packs button at all (the owner, Dec 12: closed modes are never shown; they arrive with the unlock reveal).
   assert.match(source("../../app/platform/agent-card.tsx"), /\{packs && <button type="button" onClick=\{props\.onPacks\}>/, "the ID card shows Packs only when open");
-  assert.match(source("../../app/shell/companion-app.tsx"), /packsOpen=\{packsLockedAt\(\) === null\}/, "from the Collection's lock");
-  const shell = source("../../app/shell/companion-app.tsx");
+  assert.match(shellAppSource(), /packsOpen=\{packsLockedAt\(\) === null\}/, "from the Collection's lock");
+  const shell = shellAppSource();
   // Replays and Personnel Files moved from the Field Agent menu to the Desk (docs/design/nav-shell/plan.md, M4): the
   // menu no longer links to them, and the Desk leaves a closed mode out altogether.
   for (const page of ["replay", "personnel"]) assert.doesNotMatch(shell, new RegExp(`goTo\\("${page}"\\)`), `the Field Agent menu has no plain link to ${page}`);
