@@ -10,7 +10,8 @@ export function workflowJob(workflow, name) {
   return next < 0 ? workflow.slice(start) : workflow.slice(start, start + 1 + next);
 }
 
-/** The jobs the deploy waits for, by name. */
+/** The jobs the deploy waits for, by name (`needs: verify` or `needs: [verify, …]`). */
 export function deployNeeds(workflow) {
-  return workflowJob(workflow, "deploy").match(/needs: \[([^\]]*)\]/)?.[1].split(",").map((name) => name.trim()) ?? [];
+  const needs = workflowJob(workflow, "deploy").match(/needs: (\[[^\]]*\]|[\w-]+)/)?.[1] ?? "";
+  return needs.replace(/^\[|\]$/g, "").split(",").map((name) => name.trim()).filter(Boolean);
 }
