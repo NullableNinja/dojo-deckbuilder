@@ -84,36 +84,9 @@
     "setting": "theater",
     "layout": "north",
     "landmarks": [
-      "Twin interview stools",
+      "Two interview chairs",
       "Idle microphone stand",
-      "Host contract folder"
-    ]
-  },
-  "ch-028-2": {
-    "setting": "theater",
-    "layout": "west",
-    "landmarks": [
-      "Turntable lid",
-      "Marked rest cue",
-      "Script cabinet door"
-    ]
-  },
-  "ch-028-3": {
-    "setting": "hearing",
-    "layout": "south",
-    "landmarks": [
-      "Script lectern",
-      "Silent guest stool",
-      "Witness benches"
-    ]
-  },
-  "ch-028-4": {
-    "setting": "theater",
-    "layout": "center",
-    "landmarks": [
-      "Host microphone stand",
-      "Wynn's cue mark",
-      "Squirting pen"
+      "Press release page"
     ]
   },
   "ch-013-1": {

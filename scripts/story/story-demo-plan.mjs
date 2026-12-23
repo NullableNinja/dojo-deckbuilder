@@ -65,7 +65,7 @@ export const DEMO = {
     // Act II, case by case (S3): each goes live as it ships; the rest of the act stays coming soon.
     caseArc("arc-040", "DDB-CHR-CORE-040"), caseArc("arc-007", "DDB-CHR-CORE-007"), caseArc("arc-036", "DDB-CHR-CORE-036"), caseArc("arc-026", "DDB-CHR-CORE-026"),
     // Act III's key line comes before Act II's unplayed side cases (S4-1), as Act II's did after Act I (S3-7).
-    caseArc("arc-002", "DDB-CHR-CORE-002"),
+    caseArc("arc-002", "DDB-CHR-CORE-002"), caseArc("arc-028", "DDB-CHR-CORE-028"),
     caseArc("arc-031", "DDB-CHR-CORE-031"), caseArc("arc-037", "DDB-CHR-CORE-037"), caseArc("arc-012", "DDB-CHR-CORE-012"), caseArc("arc-019", "DDB-CHR-CORE-019"), caseArc("arc-018", "DDB-CHR-CORE-018"),
   ],
 };

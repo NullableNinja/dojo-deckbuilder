@@ -372,7 +372,9 @@ test("Act II's key line hands off case by case into Act III, and never into a ca
   assert.equal(arcHandoff(PKG, bobbyFiled, "arc-031"), null, "Bobby's side case hands off to nothing");
   assert.deepEqual(actsOpened(PKG, rebooterFiled, clipFiled), [{ act: "III", arcs: 1, comingSoon: false }], "Clip's case closes Act II and opens Act III on the Baron's case");
   const baronFiled = win(clipFiled, "arc-002", "ch-002-1");
-  assert.equal(arcHandoff(PKG, baronFiled, "arc-002"), null, "the Baron's case names Pete's, which is still coming soon, so it hands off to nothing");
+  assert.equal(arcHandoff(PKG, baronFiled, "arc-002")?.arcId, "arc-028", "the Baron's case hands off to Pete's");
+  const peteFiled = win(baronFiled, "arc-028", "ch-028-1");
+  assert.equal(arcHandoff(PKG, peteFiled, "arc-028"), null, "Pete's case names Val's, which is still coming soon, so it hands off to nothing");
 });
 
 test("retention: every Act I case names the next lead when it completes, and the last one opens Act II", () => {
