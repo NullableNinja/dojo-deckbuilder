@@ -15,11 +15,17 @@ import "./ladder-finish-it.css";
 
 // ---------- The switch (a setting) and the measure (this device's own count) ----------
 
-/** The Standing Orders switch: written only when the player changes it, so a device that never does keeps no record. */
-const switchRecord = defineRecord<{ prompts: boolean }>({
-  label: "Finish it setting", key: saveKey("paper-fu-ladder-finish-it-v1"), version: 1, empty: () => ({ prompts: true }),
-  parse: (stored: any) => (stored && typeof stored === "object" ? { prompts: stored.prompts !== false } : null),
+/**
+ * The Standing Orders switches: written only when the player changes one, so a device that never does keeps no record.
+ * `prompts`: offer the knockout at all. `letPlayUnanswered`: during Auto-continue, an offer nobody answers lets the
+ * bout play after a countdown (lead, Dec 22: a phone left on Auto must not wait forever).
+ */
+type Switches = { prompts: boolean; letPlayUnanswered: boolean };
+const switchRecord = defineRecord<Switches>({
+  label: "Finish it setting", key: saveKey("paper-fu-ladder-finish-it-v1"), version: 1, empty: () => ({ prompts: true, letPlayUnanswered: true }),
+  parse: (stored: any) => (stored && typeof stored === "object" ? { prompts: stored.prompts !== false, letPlayUnanswered: stored.letPlayUnanswered !== false } : null),
 });
+const writeSwitch = (change: Partial<Switches>) => { switchRecord.write({ ...switchRecord.read(), ...change }); listeners.forEach((listener) => listener()); };
 /**
  * The local measure: chains run, chains with a Finish it, offers and takes. This device's bookkeeping, never sent or
  * saved out. `offeredFloor`: the run and floor the last floor-stop offer was made on (the once-a-floor rule).
@@ -38,6 +44,10 @@ const measureRecord = defineRecord<Measure>({
 const listeners = new Set<() => void>();
 const measure = (change: (now: Measure) => Measure) => { measureRecord.write(change(measureRecord.read())); };
 
+/** How long an unanswered offer waits during Auto-continue before it lets the bout play. */
+export const LET_PLAY_SECONDS = 10;
+/** Whether an unanswered offer during Auto-continue lets the bout play by itself (the Standing Orders switch; on until turned off). */
+export const letPlayUnansweredOn = () => switchRecord.read().letPlayUnanswered;
 /** Whether "Finish it" prompts are on (the Standing Orders switch; on until turned off). */
 export const finishPromptsOn = () => switchRecord.read().prompts;
 // ---------- How often: once a floor, and always at its big stops ----------
@@ -81,11 +91,19 @@ function noteTaken(inChain: boolean) {
 
 /** The Standing Orders switch: one line, saved as soon as it changes. */
 export function FinishPromptsOption() {
-  const on = useSyncExternalStore((listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; }, finishPromptsOn, finishPromptsOn);
-  return <label className="orders-option">
-    <input type="checkbox" checked={on} onChange={(event) => { switchRecord.write({ prompts: event.target.checked }); listeners.forEach((listener) => listener()); }} />
-    <span><b>Offer the knockout</b><small>Pause the reel when your hand can finish the rival: Finish it yourself, or let it play.</small></span>
-  </label>;
+  const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+  const on = useSyncExternalStore(subscribe, finishPromptsOn, finishPromptsOn);
+  const letPlay = useSyncExternalStore(subscribe, letPlayUnansweredOn, letPlayUnansweredOn);
+  return <>
+    <label className="orders-option">
+      <input type="checkbox" checked={on} onChange={(event) => writeSwitch({ prompts: event.target.checked })} />
+      <span><b>Offer the knockout</b><small>Pause the reel when your hand can finish the rival: Finish it yourself, or let it play.</small></span>
+    </label>
+    <label className="orders-option">
+      <input type="checkbox" checked={letPlay} disabled={!on} onChange={(event) => writeSwitch({ letPlayUnanswered: event.target.checked })} />
+      <span><b>Let it play if I don't answer</b><small>During Auto-continue, an offer counts down {LET_PLAY_SECONDS} seconds, then lets the bout play. Any tap on it stops the count.</small></span>
+    </label>
+  </>;
 }
 
 // ---------- The reel's pause ----------
@@ -118,7 +136,7 @@ export function useFinishPrompt(reel: Reel | null, { finish, onBeat, inChain, re
   const quietOnPause = onBeat ? (index: number) => { if (letPlay || index !== at) onBeat(letPlay && index > at ? index - 1 : index); } : undefined;
   const between = letPlay ? undefined : <FinishPrompt
     onFinish={() => { noteTaken(inChain); armFinish(reel.finish!.matchId); finish(reel.finish!.eventIndex); }}
-    onLetItPlay={() => setLetPlay(true)} />;
+    onLetItPlay={() => setLetPlay(true)} countdown={inChain && letPlayUnansweredOn() ? LET_PLAY_SECONDS : null} />;
   return { beats, between, onBeat: quietOnPause, initialBeat: resumedPast ? resumeAt + 1 : resumeAt };
 }
 
@@ -126,18 +144,37 @@ export function useFinishPrompt(reel: Reel | null, { finish, onBeat, inChain, re
  *  on (`tabindex="-1"`: the chain's controls bar, a heading). A control the player chose keeps it (A11Y-D29). */
 const focusIsParked = (active: Element | null, reel: Element | null) => !active || active === document.body || Boolean(reel?.contains(active)) || active.getAttribute("tabindex") === "-1";
 
-/** The brass prompt: two equal choices and no countdown. It takes focus only from inside the reel, from nowhere, or
- *  from where the page parked it. */
-function FinishPrompt({ onFinish, onLetItPlay }: { onFinish: () => void; onLetItPlay: () => void }) {
+/**
+ * The brass prompt: two equal choices. It takes focus only from inside the reel, from nowhere, or from where the page
+ * parked it. `countdown`: during Auto-continue, the seconds before an unanswered offer lets the bout play (null: it
+ * waits, as it always does by hand). Any tap, key or focus on the prompt stops the count for good; the prompt's own
+ * focus does not. The count is plain text, hidden from screen readers, which hear it once in the offer's status instead.
+ */
+function FinishPrompt({ onFinish, onLetItPlay, countdown }: { onFinish: () => void; onLetItPlay: () => void; countdown: number | null }) {
   const first = useRef<HTMLButtonElement>(null);
+  const focusingMyself = useRef(false);
+  const [left, setLeft] = useState(countdown);
   // The reel's caption is not announced at speed and focus is only taken from inside the reel, so the offer has its
   // own polite status. It is filled after mounting: a live region announces what changes in it, not what it starts with.
   const [announced, setAnnounced] = useState("");
   useEffect(() => {
-    setAnnounced("Knockout on the table. Finish it?");
-    if (focusIsParked(document.activeElement, first.current?.closest(".bout-reel") ?? null)) first.current?.focus({ preventScroll: true });
-  }, []);
-  return <div className="finish-it" role="group" aria-labelledby="finish-it-title">
+    setAnnounced(countdown === null ? "Knockout on the table. Finish it?" : `Knockout on the table. Finish it? Letting it play in ${countdown} seconds unless you choose.`);
+    if (focusIsParked(document.activeElement, first.current?.closest(".bout-reel") ?? null)) {
+      focusingMyself.current = true;
+      first.current?.focus({ preventScroll: true });
+      focusingMyself.current = false;
+    }
+    // In a short pane the choices may sit below its fold: bring them whole into view.
+    first.current?.closest(".finish-it")?.querySelector(".finish-it__choices")?.scrollIntoView({ block: "nearest" });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, when the offer opens
+  useEffect(() => {
+    if (left === null) return;
+    if (left <= 0) { onLetItPlay(); return; }
+    const timer = setTimeout(() => setLeft((now) => (now === null ? null : now - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [left]); // eslint-disable-line react-hooks/exhaustive-deps -- the count drives itself
+  const stopCount = () => { if (!focusingMyself.current) setLeft(null); };
+  return <div className="finish-it" role="group" aria-labelledby="finish-it-title" onPointerDown={stopCount} onKeyDown={stopCount} onFocus={stopCount}>
     <p className="sr-only" role="status" aria-live="polite">{announced}</p>
     <p className="finish-it__title" id="finish-it-title"><span className="finish-it__stamp" aria-hidden="true">K.O.</span> Knockout on the table. Finish it?</p>
     <p className="finish-it__note">Take this one turn on the mat and land it yourself, or let Auto play on. Nothing is lost either way.</p>
@@ -145,5 +182,6 @@ function FinishPrompt({ onFinish, onLetItPlay }: { onFinish: () => void; onLetIt
       <button type="button" ref={first} className="button finish-it__choice" onClick={onFinish}>Finish it</button>
       <button type="button" className="button finish-it__choice" onClick={onLetItPlay}>Let it play</button>
     </div>
+    {left !== null && left > 0 && <p className="finish-it__countdown" aria-hidden="true">Letting it play in {left}…</p>}
   </div>;
 }
