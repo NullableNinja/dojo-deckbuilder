@@ -22,7 +22,8 @@ test("two columns tighten the challenge column by spacing only, scoped to the Da
   assert.match(block, /\.daily-hero-challenge \{ column-gap: 16px; \}/);
   assert.match(block, /\.daily-hero \.daily-challenge \{ gap: 4px; \}/);
   assert.match(block, /\.daily-hero \.daily-challenge-reward \{ padding-block: 6px; \}/);
-  assert.match(block, /\.daily-win-pay \{ margin-top: -10px; \}/, "the pay line sits close under the button");
+  assert.match(block, /\.daily-win-pay \{ margin-top: var\(--pf-pinned-collar\); \}/, "the pay line clears the bar's collar, never drawn under it");
+  assert.doesNotMatch(block, /daily-win-pay \{ margin-top: -/, "no negative pull under the bar's backing");
   assert.doesNotMatch(block, /daily-hero-card|cotd-print|[;{]\s*width:/, "no card-face size changes");
 });
 
@@ -34,5 +35,6 @@ test("two columns size the heading from its own column, so THE DAILY BOUT sits o
   assert.match(check, /DAILY_FIGHT_SIZES = \[\[1180, 820\], \[1280, 800\], \[1440, 900\]\]/);
   assert.match(check, /for \(const theme of \["light", "dark"\]\)/);
   assert.match(check, /fight > room/, "Fight's bottom at or above the Thumb Tabs bar");
+  assert.match(check, /the pay line is drawn over by/, "the pay line is unobstructed at its centre points");
   assert.match(readFileSync(new URL("../../scripts/check/shell-check.mjs", import.meta.url), "utf8"), /if \(runs\("reach"\)\) dailyFights = await timed\("daily fight", \(\) => checkDailyFightReach\(browser, server\.base, failures\)\);/);
 });

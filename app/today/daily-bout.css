@@ -209,13 +209,14 @@
   @media (min-width: 861px) {
     /* Fight clear of the Thumb Tabs bar at 1180x820 and 1280x800 (Mobile-124): the heading is sized from its own column
        so THE DAILY BOUT sits on one line (it wrapped to two), the challenge column is tightened by spacing, never its type
-       or the card face, and the pay line sits close under the button it belongs to. */
+       or the card face, and the pay line sits under the button it belongs to, clear of the bar's collar, which paints past
+       the bar's box (a line pulled up into it was cut through the middle). */
     .daily-hero-heading { container-type: inline-size; }
     .daily-hero h1 { font-size: clamp(38px, 13.5cqi, 76px); }
     .daily-hero { row-gap: 8px; padding-top: 20px; }
     .daily-hero-challenge { column-gap: 16px; }
     .daily-hero .daily-challenge { gap: 4px; }
     .daily-hero .daily-challenge-reward { padding-block: 6px; }
-    .daily-win-pay { margin-top: -10px; }
+    .daily-win-pay { margin-top: var(--pf-pinned-collar); }
   }
 }
