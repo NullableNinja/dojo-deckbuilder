@@ -251,9 +251,10 @@ export function boutSetup(run) {
     const reputation = reputationHp(config, stop.floor, run.maxHp - (run.startMaxHp ?? run.maxHp));
     const baseHp = floor.opponentHp + (boss || variant?.bossHp ? floor.bossHpBonus : 0) + (elite ? config.eliteHpBonus : 0) + reputation;
     const tries = run.bouts.filter((bout) => bout.stop === run.stop);
-    // An elite plays one difficulty above its floor unless its twist says otherwise; a grudge match by its variant.
+    // An elite plays one difficulty above its floor unless its twist says otherwise; a grudge match by its variant, unless
+    // it carries a twist that sets its own step (the twist route's elite twist: The Union Rep plays at the floor's level).
     // A Pay Grade (engine/ladder/pay-grades.mjs) steps every bout up on top.
-    const step = (elite ? named?.difficultyStep ?? 1 : rival ? variant?.difficultyStep ?? 1 : 0) + gradeDifficultySteps(run.payGrade);
+    const step = (elite ? named?.difficultyStep ?? 1 : rival ? named?.difficultyStep ?? variant?.difficultyStep ?? 1 : 0) + gradeDifficultySteps(run.payGrade);
     const equipmentRng = rngFor(run, 20 + tries.length);
     const [you, them] = applyTwist([seatPosition(secondPrintingKit(run)), { maxHp: baseHp, hp: baseHp }], boutTwist(run, stop), { dealEquipment: () => equipmentRng.pick(RUN_EQUIPMENT).catalogId });
     // Floor staffing (engine/ladder/floor-staffing.mjs) may seat someone else at the stop, such as a former employee.
