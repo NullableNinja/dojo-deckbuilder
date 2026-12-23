@@ -376,3 +376,39 @@ The receipt and Home read it, the map opens on it (when no run is under way), an
 3. **The board ticker over Here / Ahead.** While any sheet is up (a choice, the Tier pick, a branch, a bout, a scene, a space or the menu), the ticker steps out of sight. Its words still go to a polite live line, so a screen reader hears them once.
 
 **Home's first paint.** See S4-10: the arc index keeps it at 245.2 KB.
+
+## S4-12. Auto heals before a boss and values card choices (the boss tail at its source)
+
+**The cause.** S4-11's boss tail was one run shape across cases, not one boss: run 31 reached the boss low on HP (33 of 50) with Opening Move. Every "choose a card" option scored the same to Auto, so it took the first one. With Opening Move that copied Bad Habit (DDB-STA-CORE-001, a junk starter) into its opening hand. Cause tag: low HP at boss, Opening Move run shape, seed 31. Without that card, Dan's run 31 goes from 20/40 to 38/40.
+
+**The fix, generic (engine/story/sim.mjs, the lead's decision (b)).**
+- **Card choices read the card's worth.** `storyCatalog` (engine/story/catalog.mjs) gives each starter and market card its worth from the bots' own `cardScore`. Auto adds or copies a card by its worth, never a junk card, and removes the worst card first.
+- **HP before an open boss gate.** When the boss gate is open, or opens as this lap ends, and HP is under 75%, a rest space ranks with a story space. A shop ranks just under it when Auto can pay for a meal. An event's heal counts in full under 85% HP.
+- **Why Pete's case went down first.** With cards alone Pete read 28/40, and with rests alone 32/40. Combined, it fell to 25/40: the gate opens at the end of the first lap, and run 15 reached the boss at 71% HP with 26 receipts unspent, because the gate was not yet open when it passed the shop. The look-ahead (the gate opens when this lap ends) fixed it. Reading card worth in hundredths instead of thirds left the Baron's run 28 at 27/40, so it stays in thirds.
+- **Outside Story.** The Ladder and Field Test already choose cards by `styleCardScore` → `cardScore`, so nothing moved there: the Ladder tests and every non-Story equivalence digest are unchanged. Only the `story-chapter` runner's six cases were re-recorded, because Auto now plays the board differently.
+
+**The boss tail, 40 seeds, before (S4-11) and after.** The 80 runs are the floor check's own loop; each first-attempt boss bout is read over the 8 shared odds seeds plus 32 more.
+
+| Case | Boss | Mean before → after | Worst bout before → after | Under 75% after |
+|---|---|---|---|---|
+| The Baron (ch-002-1) | Dan | 96.5% → 97.4% | 24/40 → 34/40 | 0 |
+| Pete (ch-028-1) | the Baron | 95.8% → 97.0% | 28/40 → 35/40 | 0 |
+| Val (ch-039-1) | Pete | 97.2% → 98.1% | 34/40 → 34/40 | 0 |
+| Miss Direction (ch-025-1) | Val | 97.6% → 98.4% | 27/40 → 33/40 | 0 |
+| Dan (ch-009-1) | Bento | 97.0% → 98.6% | 20/40 → 36/40 | 0 |
+| Wynn (ch-041-1) | Karen | 97.9% → 98.6% | 27/40 → 36/40 | 0 |
+| Glitterpunch (ch-013-1) | Parry | 96.2% → 97.1% | 32/40 → 33/40 | 0 |
+| Mimen (ch-024-1) | Steve | 98.3% → 98.4% | 34/40 → 36/40 | 0 |
+
+No case's worst bout got worse. **The named-miss list is now empty:** no boss bout is under 75%, and S4-3, S4-6, S4-7, S4-8 and S4-11's named misses no longer occur.
+
+**Act II elites (the lead's decision (a): the smallest fixed `opponentHp` that puts the elite's 40-seed Auto average at 75% or more).** Before, both scaled with level; the before column is the new Auto policy on the old data.
+
+| Case | Elite | Before | Tried | Chosen | Auto after (worst bout) | Blind agent after |
+|---|---|---|---|---|---|---|
+| ch-037-1 | Coupon Carl | 70.3% (scaled, 24–29 HP by level) | 28 64.8%, 26 69.3%, 24 73.2%, 20 83.3% | **22** | 78.6% (24/40) | 75.1% |
+| ch-026-1 | Davey | 61.5% (scaled) | 24 64.3%, 22 66.6%, 20 70.2%, 18 73.8%, 14 81.1% | **16** | 77.1% (22/40) | 79.1% |
+
+The hand-play check (the fight must stay under 95%): Story's watcher is already Master, the top level (content/auto-styles.json `watchers.story`), so a Master "hand bot" is the Auto reading itself. The blind agent (the styles' base level, no peek) stands in for a player by hand. Both are under 95%.
+
+**The Steve fight in ch-026-1 (no data change, the lead's decision).** Under the new policy the floor check flags one fight against Steve at 63% (5 of 8 CI seeds). It is a single bout (floor run 11: Clip at 25 of 25 HP, Steve at 14, lap 2), the same setup the 40-seed reading plays. Over seeds 1–600 it wins 579 (96.5%); the 8 CI seeds simply hold three of its rare close losses (Steve left on 4, 5 and 1 HP). That is about a 0.3% draw for one bout, which turns up somewhere among the check's ~1,250 bouts. Cutting Steve's HP would only dodge that seed luck, so the data stays. The floor check's confirmation step (a cell that misses on the 8 CI seeds is re-read on 40 and fails only if it still misses) belongs to the Test integrity lane and lands first; this cell passes once it does.
