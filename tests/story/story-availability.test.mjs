@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { demoEnv, demoRaw } from "../helpers/story-fixtures.mjs";
+import { demoEnv, demoRaw, CLASSIC } from "../helpers/story-fixtures.mjs";
 import { arcIsLive, arcLive, comingSoonNotice, nextComingSoonAct, noticeShown } from "../../engine/story/availability.mjs";
 import { nightRota, nightShiftFor } from "../../engine/story/night-shift.mjs";
 import { liveAssetReport } from "../../engine/story/asset-check.mjs";
@@ -56,9 +56,9 @@ test("one gate over the data: Act I's and Act II's cases and Act III's shipped c
 
 test("a coming-soon case can't be launched: the store refuses it, the spine never opens it, and the picker has no way in", () => {
   const saga = emptySaga(PKG);
-  assert.throws(() => startRun(ENV, saga, "arc-013", "ch-013-1", 7), /not live/);
+  assert.throws(() => startRun(ENV, saga, CLASSIC.arcId, CLASSIC.chapters[0], 7), /not live/);
   assert.throws(() => startChapter(ENV, saga, "arc-hearing", PKG.arcs.get("arc-hearing").chapters[0], 7), /not live/);
-  assert.throws(() => startRun(ENV, saga, "arc-parry", "ch-013-1", 7), /not live/, "a live arc cannot smuggle in a locked chapter");
+  assert.throws(() => startRun(ENV, saga, "arc-parry", CLASSIC.chapters[0], 7), /not live/, "a live arc cannot smuggle in a locked chapter");
   // Even with every gate met (Act I filed), Act II stays shut and reads as coming soon.
   let filed = saga;
   for (const arcId of LIVE) filed = { ...filed, arcs: { ...filed.arcs, [arcId]: { chapters: Object.fromEntries(PKG.arcs.get(arcId).chapters.map((id) => [id, { won: true }])), complete: true, flags: [] } } };
@@ -85,7 +85,7 @@ test("nothing points into a coming-soon case: the docket, hand-offs, the ledger,
   }
   assert.equal(docketFor(PKG, JSON.stringify(saga)).line, "Act III: coming soon");
   // A run saved in a case now coming soon is never offered to continue.
-  const stale = { ...emptySaga(PKG), run: { arcId: "arc-013", chapterId: "ch-013-1", seed: 3, actions: [], carry: {}, snapshot: null, bout: null } };
+  const stale = { ...emptySaga(PKG), run: { arcId: CLASSIC.arcId, chapterId: CLASSIC.chapters[0], seed: 3, actions: [], carry: {}, snapshot: null, bout: null } };
   assert.notEqual(nextOnDocket(PKG, stale).kind, "run");
   // The ledger says so on the arc card a deep link lands on; search indexes no Story chapter.
   assert.match(read("app/story/story-ledger.tsx"), /arc\.comingSoon \? "Coming soon" : "Locked"/);
@@ -139,7 +139,7 @@ test("the Night Shift deals only live cases: every day of a year, and startNight
 });
 
 test("a save inside a coming-soon case is closed when Story opens, nothing offers to continue it, and the notice shows once", () => {
-  const act2 = (extra) => ({ arcId: "arc-013", chapterId: "ch-013-1", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3 }, bout: null, ...extra });
+  const act2 = (extra) => ({ arcId: CLASSIC.arcId, chapterId: CLASSIC.chapters[0], seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3 }, bout: null, ...extra });
   const stored = { ...emptySaga(PKG), run: act2({ night: "2026-12-12" }), parkedRun: act2(), parkedNights: { "2026-12-05": act2({ night: "2026-12-05" }) } };
   assert.equal(sagaStatusFrom(JSON.stringify(stored), (arcId) => arcLive(PKG, arcId)).active, null, "Home, Today and Play say nothing about continuing it");
   assert.ok(sagaStatusFrom(JSON.stringify({ ...stored, run: { ...stored.run, arcId: "arc-006", chapterId: "ch-006-1" } }), (arcId) => arcLive(PKG, arcId)).active, "a live case's run still shows");
@@ -150,7 +150,7 @@ test("a save inside a coming-soon case is closed when Story opens, nothing offer
   assert.deepEqual(reconciled.parkedNights, {});
   assert.ok(reconciled.receipts.every((receipt) => receipt.kind === "case-reassigned" && receipt.comingSoon));
   const notice = comingSoonNotice(reconciled);
-  assert.equal(notice.arcId, "arc-013");
+  assert.equal(notice.arcId, CLASSIC.arcId);
   assert.equal(comingSoonNotice(noticeShown(reconciled)), null, "once shown, it is not shown again");
   assert.equal(reconcileSaga(ENV, noticeShown(reconciled)).receipts.length, reconciled.receipts.length, "a second reconcile adds nothing");
   const words = read("app/story/story-closed-notice.tsx");

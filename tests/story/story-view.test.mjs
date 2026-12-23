@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { demoEnv } from "../helpers/story-fixtures.mjs";
+import { demoEnv, CLASSIC } from "../helpers/story-fixtures.mjs";
 import { createChapterRun, step } from "../../engine/story/chapter-run.mjs";
 import { autoAction, simBout } from "../../engine/story/sim.mjs";
 import { ROLL_MS, arcChapters, decisionOf, goldStarsOf, logNotes, optionView, receiptView, stageScene, travelOf, travelTimes } from "../../app/story/story-view.ts";
@@ -174,7 +174,7 @@ test("the receipt says Gold Stars on a win, and the chapter list reads the data"
   assert.ok(stars > 0);
   assert.equal(receipt.goldStars, state.status === "won" ? stars : 0);
   assert.equal(receipt.number, 1);
-  const chapters = arcChapters(env, "arc-013", { won: ["ch-013-1"], current: "ch-013-2" });
+  const chapters = arcChapters(env, CLASSIC.arcId, { won: [CLASSIC.chapters[0]], current: CLASSIC.chapters[1] });
   assert.equal(chapters[0].won, true);
   assert.equal(chapters[1].current, true);
   assert.ok(chapters.every((chapter) => chapter.number >= 1 && typeof chapter.playable === "boolean"));
