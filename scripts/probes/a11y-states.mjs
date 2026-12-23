@@ -66,14 +66,43 @@ function finishedMatchLaunch() {
 /** The fewest completed rounds a bout must reach to be paid (content/packs.json): a shorter one files no payroll. */
 const PAID_ROUNDS = packs.earnRules.eligibility.minimumCompletedRounds;
 
-/** Today's Daily Bout (app/today/daily-launch.ts), played to its end by the engine's bot, queued to open on its result.
- *  The day is the probe's own, so the page reads it as today's official bout. */
-const finishedDailyLaunch = () => dailyResultLaunch(localDayNumber());
+/** How many days on from today the probe looks for a Daily Bout that runs to a paid end (about 1 day in 7 has none). */
+const PAID_DAILY_WITHIN = 30;
+const DAY_MS = 86_400_000;
+/** Noon on a day count, on this machine's clock: the day's Daily is current all that day. */
+const noonOf = (day) => { const date = new Date(day * DAY_MS); return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12).getTime(); };
+
+/** Runs `build` with this process's clock reading `time`, as the launch guard keeps a Daily only on its own day. */
+function atTime(time, build) {
+  const RealDate = globalThis.Date;
+  globalThis.Date = class extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [time])); }
+    static now() { return time; }
+  };
+  try { return build(); } finally { globalThis.Date = RealDate; }
+}
+
+/**
+ * The first day from `from` on whose Daily Bout runs to a paid end, played and queued to open on its result, with the
+ * clock (noon that day) a page must read for the bout to be that day's official one. Forward only: the game's clock
+ * never goes back before the latest day already filed.
+ */
+export function paidDailyFrom(from) {
+  for (let day = from; day < from + PAID_DAILY_WITHIN; day += 1) {
+    const clock = noonOf(day);
+    const session = atTime(clock, () => dailyResultLaunch(day));
+    if (session) return { day, clock, session };
+  }
+  throw new Error(`no Daily Bout from day ${from} runs to the paid minimum of ${PAID_ROUNDS} rounds within ${PAID_DAILY_WITHIN} days`);
+}
+let paidDaily = null;
+/** The Daily Bout result the probe opens: the first paid one from today, built once per run. */
+const dailyResult = () => (paidDaily ??= paidDailyFrom(localDayNumber()));
 
 /**
  * A day's Daily Bout played to a paid end: on the first Auto style (content/auto-styles.json order) whose bout runs to
- * the paid minimum of rounds. The check reads the result's pay terms, and some days' bout, on some styles, ends sooner
- * (Dec 23 on the default style, in round 2) with no payroll to read.
+ * the paid minimum of rounds; null when none does. The check reads the result's pay terms, and some days' bout ends
+ * sooner (Dec 23 on the default style, in round 2; Dec 25 on every style) with no payroll to read.
  */
 export function dailyResultLaunch(day) {
   const bout = dailyChallenge(day);
@@ -82,7 +111,7 @@ export function dailyResultLaunch(day) {
     const launch = finishedLaunch(start, { wonOnly: false, style: style.id, minRounds: PAID_ROUNDS });
     if (launch) return launch;
   }
-  throw new Error(`no Auto style plays day ${bout.day}'s Daily Bout to the paid minimum of ${PAID_ROUNDS} rounds`);
+  return null;
 }
 
 /** `start` played to its end by the engine's bot (Auto `style`) for the player's seat, as a queued launch that opens on
@@ -149,7 +178,7 @@ export const PLAYED_STATES = [
   { key: "ladder-run-passed", hash: "#ladder", ready: ".field-end.is-won", local: () => ladderSaveEndingIn("won") },
   { key: "ladder-run-out", hash: "#ladder", ready: ".field-end.is-lost", local: () => ladderSaveEndingIn("lost") },
   { key: "match-result", hash: "#play", ready: ".mr", session: finishedMatchLaunch },
-  { key: "daily-result", hash: "#play", ready: ".mr", session: finishedDailyLaunch },
+  { key: "daily-result", hash: "#play", ready: ".mr", session: () => dailyResult().session, clock: () => dailyResult().clock },
   { key: "review-coaching-call", hash: "#review", ready: ".qr-start", act: openCoachingCall },
   { key: "pack-summary", hash: "#collection/packs", ready: ".pack-counter-open", act: openPackToSummary },
 ];

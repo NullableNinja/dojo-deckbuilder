@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PLAYED_STATES, dailyResultLaunch } from "../../scripts/probes/a11y-states.mjs";
+import { PLAYED_STATES, paidDailyFrom } from "../../scripts/probes/a11y-states.mjs";
 import { loadCatalog, loadPackage } from "../../scripts/lib/story-package-fs.mjs";
 import { indexPackage } from "../../engine/story/package.mjs";
 import { createChapterRun, replay } from "../../engine/story/chapter-run.mjs";
@@ -46,9 +46,9 @@ test("the match result opens from a finished match on the launch queue, won by t
   assert.equal(session.game.winner, 0);
 });
 
-test("the Daily Bout result opens from today's challenge, kept as a daily bout (its event, seed and position survive the launch guard)", () => {
+test("the Daily Bout result opens from its day's challenge, kept as a daily bout (its event, seed and position survive the launch guard)", () => {
   const launch = JSON.parse(Object.values(state("daily-result").session())[0]);
-  const today = dailyChallenge(localDayNumber());
+  const today = dailyChallenge(launch.restore.setup.event.day);
   const session = EngineSession.restore(launch.restore) ?? assert.fail("the saved Daily Bout restores");
   assert.ok(session.over, "the bout is over, so #play opens on its result");
   assert.equal(launch.restore.setup.event?.kind, "daily", "the saved bout is still a daily bout, not an ordinary duel");
@@ -57,14 +57,32 @@ test("the Daily Bout result opens from today's challenge, kept as a daily bout (
 
 // The check reads the result's pay terms (scripts/check/term-info-targets.mjs), and a bout that ends before the paid
 // minimum of rounds files no payroll and shows none: Dec 23's bout ended in round 2 on the default style and turned
-// main's shell-check red. The probe plays the day's bout on each Auto style until one runs long enough to be paid.
-test("the Daily Bout result the probe opens is a paid one, whatever the day deals", () => {
+// main's shell-check red, and Dec 25's does on every style. The probe opens the first day from today whose bout, on
+// some Auto style, runs to a paid end, and the checks read that day's clock.
+const restoredDaily = (launch) => JSON.parse(Object.values(launch)[0]).restore;
+const dayOfClock = (clock) => { const date = new Date(clock); return Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000); };
+
+test("the Daily Bout result the probe opens is that day's official bout, run to a paid end, with the day's clock", () => {
   const minimum = packs.earnRules.eligibility.minimumCompletedRounds;
-  const launch = JSON.parse(Object.values(state("daily-result").session())[0]);
-  assert.ok((EngineSession.restore(launch.restore)?.game.round ?? 0) >= minimum, "today's bout runs to the paid minimum");
-  for (let day = 20790; day < 20830; day += 1) {
-    const session = EngineSession.restore(JSON.parse(Object.values(dailyResultLaunch(day))[0]).restore);
-    assert.ok(session?.over && session.game.round >= minimum, `day ${day}: a paid result`);
+  const daily = state("daily-result");
+  const restore = restoredDaily(daily.session());
+  const day = dayOfClock(daily.clock());
+  assert.ok(day >= localDayNumber(), "today or later: the game's clock never goes back before a filed day");
+  assert.equal(restore.setup.event?.kind, "daily");
+  assert.equal(restore.setup.event.day, day, "the bout is the clock's day's Daily");
+  assert.equal(restore.setup.seed, dailyChallenge(day).seed, "with that day's deal");
+  assert.ok(EngineSession.restore(restore)?.game.round >= minimum, "run to the paid minimum");
+});
+
+test("from any of the next 40 days, the probe finds a paid Daily Bout within its window", () => {
+  const minimum = packs.earnRules.eligibility.minimumCompletedRounds;
+  const today = localDayNumber();
+  for (let from = today; from < today + 40; from += 1) {
+    const found = paidDailyFrom(from);
+    const restore = restoredDaily(found.session);
+    assert.equal(restore.setup.event?.day, found.day, `from day ${from}: the Daily kept (not downgraded to a duel)`);
+    assert.equal(restore.setup.seed, dailyChallenge(found.day).seed, `from day ${from}: day ${found.day}'s deal`);
+    assert.ok(EngineSession.restore(restore)?.game.round >= minimum, `from day ${from}: a paid end on day ${found.day}`);
   }
 });
 
