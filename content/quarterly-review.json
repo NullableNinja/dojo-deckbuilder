@@ -15,8 +15,13 @@
     "The Regional Manager does not lose reviews. They merely conclude them. Show the Department what you are worth before yours concludes.",
     "Your quarterly review is scheduled for now. Bring your best work, your best moves and, ideally, a second set of teeth."
   ],
+  "milestoneFloors": {
+    "$comment": "What the review's damage milestones (content/packs.json earnRules.weeklyBoss) must give Auto, which plays every review (lead, Dec 22; docs/decisions/daily/quarterly-milestones.md). firstUncoached: the share of reviews that reach the first milestone with no call made. ticketUncoached: the share that reach the first milestone paying a Booster Ticket with no call made. No call may lower the share reaching any milestone against no call beyond the samples' noise. Checked on today's Boss rules by tests/today/quarterly-milestone-floors.test.mjs (slow tier) over scripts/measure/quarterly-milestones.mjs samples.",
+    "firstUncoached": 0.6,
+    "ticketUncoached": 0.02
+  },
   "coaching": {
-    "$comment": "Coaching calls: the bout pauses at the start of every `every`-th round from `firstRound`, at most `calls` times. Each plan's habits are a game plan for coachedPolicy (only skipDefenseChance, reactionChance, defenseStyle and market). Your agent starts on `opening`.",
+    "$comment": "Coaching calls: the bout pauses at the start of every `every`-th round from `firstRound`, at most `calls` times. Each plan's habits are a game plan for coachedPolicy (engine/bots/difficulty.mjs GAME_PLAN_HABITS). Your agent starts on `opening`. The two calls are built on the Combo hunter style's habits (content/auto-styles.json), leaning to attack or to guard, because a call must never lower the chance of reaching any damage milestone against making no call (lead, Dec 22; tests/today/quarterly-milestone-floors.test.mjs, scripts/measure/quarterly-milestones.mjs). Under today's Boss rules coaching hardly moves the score; Bosses V3's raid and agenda are where it is meant to matter (docs/decisions/daily/quarterly-milestones.md).",
     "opening": "by-the-book",
     "firstRound": 3,
     "every": 2,
@@ -31,17 +36,29 @@
       {
         "id": "all-out",
         "name": "All-out offense",
-        "call": "Spend everything on hitting power. Make every Attack count.",
+        "call": "Buy hitting power and chain every Combo. Make every Attack count.",
         "habits": {
-          "market": "power"
+          "market": "weighted",
+          "marketWeights": { "attack": 3, "focus": 1 },
+          "defendFrom": 1,
+          "learnCombo": "always",
+          "useCombos": "always",
+          "practice": "eager",
+          "evaluation": { "foeHp": 1.2, "momentum": 2, "focus": 2 }
         }
       },
       {
         "id": "cover-up",
         "name": "Cover up",
-        "call": "Buy armour, not swings. Outlast them and chip away.",
+        "call": "Block everything and buy armour with your swings. Outlast them and chip away.",
         "habits": {
-          "market": "guard"
+          "market": "weighted",
+          "marketWeights": { "attack": 2, "focus": 1, "guard": 2 },
+          "defendFrom": 0,
+          "learnCombo": "always",
+          "useCombos": "always",
+          "practice": "eager",
+          "evaluation": { "ownHp": 1.3, "momentum": 2, "focus": 2 }
         }
       }
     ]

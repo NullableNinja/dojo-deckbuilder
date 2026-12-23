@@ -288,7 +288,7 @@
         ]
       },
       {
-        "label": "Note the time for the Board",
+        "label": "Note when his hand moved away",
         "effects": [
           {
             "kind": "deskItem.add",
@@ -314,7 +314,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Just reconciling! If an item is reset, it hasn't really testified, has it? I'd love someone to tell me it has.”"
+        "text": "“Just reconciling! If an item is reset, it hasn't really testified. That seems tidy. Is tidy allowed?”"
       }
     ],
     "options": [
@@ -511,7 +511,7 @@
         ]
       },
       {
-        "label": "Note the time for the Board",
+        "label": "Note when the fan went quiet",
         "effects": [
           {
             "kind": "xp",
@@ -541,7 +541,7 @@
       },
       {
         "delivery": "cast",
-        "text": "He won't say more. Not yet."
+        "text": "He looks at the restart key instead of answering."
       }
     ],
     "options": [
@@ -717,7 +717,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "The installer would like a word with the equipment. It has brought its own power cable."
+        "text": "The installer is waiting at the terminal with its own power cable and a very patient progress bar."
       }
     ],
     "options": [
@@ -748,7 +748,7 @@
   },
   {
     "id": "ch-036-1-c18-staple-holes",
-    "title": "Three Small Holes",
+    "title": "The Same Three Holes",
     "rarity": "rare",
     "kind": "choice",
     "tags": [

@@ -29,6 +29,8 @@ import { currentWorldFlags } from "../story/world-state.ts";
 import { DetailModal } from "../ui/detail-modal";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { AutoPayLine } from "../career/auto-pay-line";
+import { useWarmMat, WARM_ON_INTENT } from "../mat/warm-mat";
+import { LaunchNote, LaunchStatus, useLaunchPress } from "../ui/launch-press";
 
 type Card = { catalogId: string; name: string };
 const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
@@ -121,6 +123,7 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
   const endsToday = carried && !isEpilogue(contract) && !done && shiftDay(day, IN_TRAY_DAYS) === today;
   const take = () => openActivityBout({ mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TABLE(setup.houseRules), difficulty: setup.difficulty, event, position: setup.position, auto: OFFERS_AUTO }, { fighterName: shortName(fighterId) });
   const needsFighter = !resume && (!fighterId || againstSelf);
+  const launch = useLaunchPress(take);
   const titleId = titleIdOf(posting);
   const swapIn = reroll ? rerollFor(today, contract.id) : undefined;
   const [open, setOpen] = useState(Boolean(expanded));
@@ -147,10 +150,10 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
         </button>
       </div>
       <div className={`job-row-actions${needsFighter ? " is-choosing" : ""}`}>
-        <button type="button" className={`button job-take ${done || needsFighter ? "ghost" : "primary"}`} onClick={needsFighter ? chooseFighter : take}
+        <button type="button" className={`button job-take ${done || needsFighter ? "ghost" : "primary"}`} {...WARM_ON_INTENT} {...launch.buttonProps} onClick={needsFighter ? chooseFighter : launch.press}
           aria-label={needsFighter ? `Choose another fighter for ${contract.title}` : `${action}: ${contract.title}`}>
-          {needsFighter ? "Choose another fighter" : action}
-        </button>
+          {needsFighter ? "Choose another fighter" : action}<LaunchNote shown={launch.settingUp} />
+        </button><LaunchStatus shown={launch.settingUp} />
         {reroll && swapIn && <button type="button" className="job-swap" onClick={reroll} aria-label={`Swap ${contract.title}`}>Swap</button>}
       </div>
     </div>
@@ -175,7 +178,7 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
           {carried && !isEpilogue(contract) && !done && <li>Expires after {weekdayOf(shiftDay(day, IN_TRAY_DAYS))}</li>}
           {isEpilogue(contract) && <li>A Story follow-up: it stays on the board until you finish it once</li>}
         </ul>
-        <button type="button" className="button primary job-start" onClick={needsFighter ? chooseFighter : take}>{needsFighter ? "Choose another fighter" : action}</button></div>
+        <button type="button" className="button primary job-start" {...WARM_ON_INTENT} {...launch.buttonProps} onClick={needsFighter ? chooseFighter : launch.press}>{needsFighter ? "Choose another fighter" : action}</button></div>
         <FeeForecast posting={posting} />
         {!posting.done && <AutoPayLine className="job-auto-pay" />}
       </div>}
@@ -225,6 +228,7 @@ function JobRecords({ progress }: { progress: JobProgress }) {
 }
 
 export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: string; contractId: string } } = {}) {
+  useWarmMat();
   const today = boardDay();
   const [progress, setProgress] = useState(openJobBoard);
   const [backupPosting, setBackupPosting] = useState<Posting | null>(null);

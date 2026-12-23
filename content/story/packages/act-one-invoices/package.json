@@ -22,19 +22,19 @@
       "arc-007",
       "arc-036",
       "arc-026",
+      "arc-002",
+      "arc-028",
+      "arc-039",
+      "arc-025",
       "arc-031",
       "arc-037",
       "arc-012",
       "arc-019",
       "arc-018",
       "arc-009",
-      "arc-002",
       "arc-041",
-      "arc-028",
       "arc-013",
-      "arc-039",
       "arc-024",
-      "arc-025",
       "arc-015",
       "arc-034",
       "arc-032",
@@ -59,7 +59,7 @@
     "actStatus": {
       "I": "live",
       "II": "live",
-      "III": "coming-soon",
+      "III": "live",
       "IV": "coming-soon",
       "V": "coming-soon",
       "VI": "coming-soon"
@@ -81,6 +81,15 @@
           "Kept for the Board: Davey's own word, C-07's stop card, the Rebooter's backup, and the paragraph Clip carried sealed all week.",
           "Sensei stood up and said he signed a roof agreement, unread. The front office says it has no original.",
           "Next: the slip upstairs that signs for the copier. I will start at the locked door at the top of our stairs."
+        ]
+      },
+      "III": {
+        "title": "Act III filed",
+        "lines": [
+          "Entry. Four cases closed. One Saturday was sold three times, and the crews who swept up after it were never paid.",
+          "Kept for the Board: a coat-check ticket, the last page of Pete's script, Val's dated counterfoil and a magician's envelope.",
+          "The recording secretary walked out of the Tuesday with no date, read the Minutes, and told me to keep writing.",
+          "Next: three staple holes on three papers, and no name under any of them. I will start with who buys what we file."
         ]
       }
     }
