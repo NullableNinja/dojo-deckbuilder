@@ -7,6 +7,7 @@
     { "file": "tests/engine/card-trials-shard-2.test.mjs", "seconds": 147 },
     { "file": "tests/engine/card-trials-shard-3.test.mjs", "seconds": 140 },
     { "file": "tests/engine/boss-v3-balance.test.mjs", "seconds": 330 },
+    { "file": "tests/career/hand-auto-parity.test.mjs", "seconds": 91 },
     { "file": "tests/career/receipt-archive.test.mjs", "seconds": 13 },
     { "file": "tests/today/daily-proof.test.mjs", "seconds": 10 },
     { "file": "tests/career/streak-sync-property.test.mjs", "seconds": 13 },
@@ -34,7 +35,8 @@
     { "file": "tests/engine/boss-modes.test.mjs", "seconds": 9 }
   ],
   "jobs": {
-    "$comment": "Test files that run in a CI job of their own (.github/workflows/deploy-pages.yml), in neither tier: npm run test:<job>.",
-    "auto-floors": [{ "file": "tests/story/story-auto-floor.test.mjs", "seconds": 444 }, { "file": "tests/today/job-board-floor.test.mjs", "seconds": 150 }]
+    "$comment": "Test files that run in a CI job of their own (.github/workflows/ci.yml), in neither tier: npm run test:<job>.",
+    "auto-floors": [{ "file": "tests/story/story-auto-floor.test.mjs", "seconds": 444 }],
+    "job-floor": [{ "file": "tests/today/job-board-floor.test.mjs", "seconds": 1044 }]
   }
 }

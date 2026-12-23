@@ -9,8 +9,9 @@ import { boutSetup, type FieldRun } from "./ladder-run";
 import { TABLE } from "./ladder-fighters";
 import { ladderPayPreview, meritRange } from "./ladder-pay-preview";
 import "./ladder-objective-preview.css";
+import { formatAmount } from "../ui/amount";
 
-const range = (left: number, right: number) => left === right ? String(left) : `${Math.min(left, right)}–${Math.max(left, right)}`;
+const range = (left: number, right: number) => left === right ? formatAmount(left) : `${formatAmount(Math.min(left, right))}–${formatAmount(Math.max(left, right))}`;
 type Estimate = NonNullable<ReturnType<typeof ladderPayPreview>>["hand"];
 
 /**
@@ -55,7 +56,7 @@ export function LadderObjectiveProgress({ run }: { run: FieldRun }) {
   if (!progress) return null;
   const remaining = Math.max(0, progress.requiredChoices - progress.choices);
   if (progress.claimed && progress.passClaimed && !progress.repeat) return null;
-  const award = !progress.claimed ? `+${progress.merit} Merit · +${progress.merit} toward your level`
+  const award = !progress.claimed ? `+${formatAmount(progress.merit)} Merit · +${formatAmount(progress.merit)} toward your level`
     : progress.repeat?.firstClearsReady ? `Repeat · ${Math.min(progress.repeat.decisionsMade, progress.repeat.choices)}/${progress.repeat.choices} choices`
     : "First clear paid";
   return <details className="ladder-objective-preview">

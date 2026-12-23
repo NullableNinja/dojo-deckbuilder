@@ -224,7 +224,7 @@ export const autoTape = (style: AutoStyle) => `Auto · ${style.name}`;
 
 // ---------- The Merit split (§3.8): app/result/merit-split.ts, so the payroll can word it without loading the mat ----------
 
-export { meritRate, meritSplitWords, percentWords } from "../result/merit-split.ts";
+export { meritRate, meritSplitWords } from "../result/merit-split.ts";
 
 // ---------- Who held the seat when (the fight log's Auto marks) ----------
 

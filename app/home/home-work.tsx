@@ -23,6 +23,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { CutoutArt, DESK_FACES, deskFace, fighterArtUrl } from "./home-fighter-art";
 import { dailyState, jobsState, reviewState } from "./home-lobby-words";
 import "./home-work.css";
+import { formatAmount } from "../ui/amount.ts";
 
 /**
  * The Saga's "Next on the docket" (app/story/story-docket.ts), loaded after Home has painted so Home's own bundle carries none
@@ -64,7 +65,7 @@ function OpensAtStamp() {
   if (!opensAt) return null;
   const openingLevel = economy.levels.find(({ level }) => level === opensAt);
   const meritLeft = openingLevel && summary ? Math.max(0, openingLevel.meritTotal - summary.merit) : null;
-  return <small className="mobile-dojo-opens">Daily Bout at L{opensAt}{meritLeft !== null && <span>{meritLeft.toLocaleString()} Merit to go</span>}</small>;
+  return <small className="mobile-dojo-opens">Daily Bout at L{opensAt}{meritLeft !== null && <span>{formatAmount(meritLeft)} Merit to go</span>}</small>;
 }
 
 /** What Today's work shows, read once by Home (app/home/mobile-dojo-home.tsx), which also picks every face on the screen. */
