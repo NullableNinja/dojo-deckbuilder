@@ -61,7 +61,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { newestKey } from "../../app/platform/whats-new-key.ts";
 import { loadPlaywright, saveEntries, serveDist, veteranSave } from "../measure/perf-audit.mjs";
-import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, captureWholePage, clearMediaFlips, fontsSettled, readWindow, relayTextOut, watchMedia, windowProblems } from "./shots-capture.mjs";
+import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, captureWholePage, clearMediaFlips, fontsSettled, readWindow, relayTextOut, watchMedia, windowProblems, duelLine, readDuel } from "./shots-capture.mjs";
 
 export { LANDSCAPE_PHONE_QUERY, windowProblems };
 
@@ -362,6 +362,7 @@ async function capture(page, shot, { size, path, opts }) {
   await page.waitForTimeout(50);
   shot.window = await readWindow(page);
   shot.problems.push(...windowProblems(size, shot.window));
+  shot.duel = await readDuel(page);
 }
 
 /** Everything between opening the page and the capture; `shot.step` names where it is, for a stuck page's report. */
@@ -402,8 +403,13 @@ export const MARK_COLORS = { landscape: "#ff00ff", touch: "#00ffff" };
 
 function writeIndex(opts, shots) {
   const lines = [`# Screenshots`, "", `${shots.length} shots: ${opts.routes.join(", ")}; ${opts.saves.join(" and ")} save; ${opts.sizes.map((size) => `${size.name} ${size.width}x${size.height}`).join(", ")}; ${opts.themes.join(" and ")}; scale ${opts.scale}${opts.live ? "; live clock and randomness" : `; seed ${opts.seed}, clock ${opts.date}${opts.motion ? ", full motion" : ", reduced motion"}`}.`, ""];
-  for (const shot of shots) lines.push(`- [${shot.file}](${shot.file})${[...shot.problems, ...shot.warnings].length ? `: ${[...shot.problems, ...shot.warnings].join("; ")}` : ""}`);
+  for (const shot of shots) {
+    const notes = [...shot.problems, ...shot.warnings, duelLine(shot.duel)].filter(Boolean);
+    lines.push(`- [${shot.file}](${shot.file})${notes.length ? `: ${notes.join("; ")}` : ""}`);
+  }
   writeFileSync(join(opts.out, "index.md"), `${lines.join("\n")}\n`);
+  // The same, read by shots:compare: a shot that differs because its duel dealt differently says so.
+  writeFileSync(join(opts.out, "shots.json"), `${JSON.stringify(shots.map(({ file, duel, problems, warnings }) => ({ file, duel: duel ?? null, problems, warnings })), null, 2)}\n`);
 }
 
 async function main() {
@@ -420,7 +426,7 @@ async function main() {
     for (const entry of opts.routes) for (const save of opts.saves) for (const size of opts.sizes) for (const theme of opts.themes) {
       const shot = await shoot(browser, origin, { route: routeOf(entry), size, theme, save, saved: saves[save], opts });
       shots.push(shot);
-      const notes = [...shot.problems, ...shot.warnings.map((warning) => `warning: ${warning}`), ...(shot.closedNotes?.length ? [`closed note: ${shot.closedNotes.join(", ")}`] : [])];
+      const notes = [...shot.problems, ...shot.warnings.map((warning) => `warning: ${warning}`), ...(shot.closedNotes?.length ? [`closed note: ${shot.closedNotes.join(", ")}`] : []), duelLine(shot.duel)].filter(Boolean);
       console.log(`${shot.problems.length ? "✗" : "✓"} ${shot.file}${notes.length ? `: ${notes.join("; ")}` : ""}`);
     }
   } finally {
