@@ -69,9 +69,11 @@ test("Ringside files through the rule at the last beat, and the report button on
   assert.match(home, /popUpHold=\{popUpHold \?\? \(watching \? "ringside" : null\)\}/, "the board's sheets (a level-up) wait until the reel closes, so the win is not covered");
 });
 
-test("the reel says what it paid only when it paid: a quick K.O. under the minimum rounds says no '0 Merit filed'", () => {
-  // The board's pay note shows nothing for 0 Merit (app/story/story-pay.ts payNote); the spoken line follows it, so a
-  // screen-reader player hears what a sighted one sees, and the reel keeps to its few lines a bout (scripts/check/reel-watch.mjs).
-  const watch = read("app/story/story-watch.tsx");
-  assert.match(watch, /aria-live="polite">\{filed\?\.payroll && filed\.payroll\.merit > 0 \? `\$\{formatAmount\(filed\.payroll\.merit\)\} Merit filed\.` : ""\}/);
+test("the reel says what every bout paid, and when it paid nothing, why in the payroll's own words", async () => {
+  // Every bout says it (sr-path: winner, then pay, then the next fight); a quick K.O. under the minimum rounds says why.
+  const { filedWords } = await import("../../app/story/story-pay.ts");
+  assert.equal(filedWords({ merit: 68, reason: null, lines: [] }), "68 Merit filed.");
+  assert.equal(filedWords({ merit: 0, reason: "too-short", lines: [] }), "Quick K.O.: no Merit filed.");
+  assert.equal(filedWords({ merit: 0, reason: null, lines: [{ id: "story-replay", merit: 0 }] }), "Replay allowance used: no Merit filed.");
+  assert.match(read("app/story/story-watch.tsx"), /aria-live="polite">\{filed\?\.payroll \? filedWords\(filed\.payroll\) : ""\}/);
 });

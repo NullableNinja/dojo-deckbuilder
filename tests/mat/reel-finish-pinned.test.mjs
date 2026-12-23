@@ -67,7 +67,8 @@ test("sideways, the finish-it offer leaves the stage its height and the controls
   assert.match(hook, /\{offer \? \[choice, playback\] : \[playback, choice\]\}/, "the offer and its choice come first in the DOM, so Tab reaches them in the order they are seen");
   assert.doesNotMatch(css, /\.bout-reel__nudge[^{]*\{[^}]*order:/, "no CSS order: what is seen first is what Tab reaches first");
   assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__controls\.has-more-after \{ mask-image: linear-gradient\(to bottom,/, "a fade marks more below");
-  assert.match(hook, /<p className="sr-only" aria-live="polite">\{offer \|\| ""\}<\/p>/, "the offer is announced politely, focus stays put");
+  // Politely and without moving focus: with the round-end line while the reel plays, on its own in Step (reel-offer-spoken.test.mjs).
+  assert.match(hook, /<p className="sr-only" aria-live="polite">\{speeds && rate === 0 \? offer \|\| "" : ""\}<\/p>/, "the offer is announced politely, focus stays put");
 });
 
 // The shortest phones (the lead, Dec 23): the strip is one line that scrolls on its own, the facts that matter most

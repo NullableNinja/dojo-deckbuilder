@@ -168,7 +168,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const stepOn = () => { played(holdMs(beats, index, fighters, false, false) * scale); setImpact(false); setIndex((now) => Math.min(last, now + 1)); };
   // A screen reader hears one line a bout, not a hit (A11Y-D26): only Step, where the player asks for each beat, reads it.
   const stepping = speeds && rate === 0;
-  const spoken = useSpokenLine(beats, index, fighters, cardName, resumedAt, inline);
+  const spoken = useSpokenLine(beats, index, fighters, cardName, resumedAt, inline, offerWords(bigMoment, fighters));
   const finishRef = useRef<HTMLButtonElement>(null);
   // Inline, the finish button takes focus only from inside the reel (or the page body): never from a control beside it.
   useEffect(() => { if (finished && !onBreak && (!inline || focusIsWithin(dialogRef.current))) finishRef.current?.focus(); }, [finished, onBreak]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -216,17 +216,22 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   </Host>;
 }
 
+/** The words of a big moment's offer (Take over, or finish it yourself), or null when there is none. */
+const offerWords = (bigMoment: "yours" | "theirs" | null, fighters: readonly [ReelFighter, ReelFighter]) =>
+  bigMoment && (bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`);
+
 /**
  * The reel's one spoken line (app/mat/bout-reel.ts spokenLine), kept between the moments it changes so nothing is said
  * twice. A modal reel's heading already names the bout when it takes focus, so the opening line is only an inline
  * reel's; it is set a moment after the reel appears, because a live region says nothing it was born with.
  */
-function useSpokenLine(beats: readonly ReelBeat[], index: number, fighters: readonly [ReelFighter, ReelFighter], cardName: (id: string) => string, resumedAt: number | undefined, inline: boolean) {
+function useSpokenLine(beats: readonly ReelBeat[], index: number, fighters: readonly [ReelFighter, ReelFighter], cardName: (id: string) => string, resumedAt: number | undefined, inline: boolean, offer: string | null) {
   const [ready, setReady] = useState(false);
   useEffect(() => { const timer = window.setTimeout(() => setReady(true), 120); return () => window.clearTimeout(timer); }, []);
   const said = useRef("");
   const line = index < 0 && !inline ? "" : spokenLine(beats, index, fighters, cardName, resumedAt);
-  if (line !== null) said.current = line;
+  // A big moment's offer joins the line it comes with (the end of the round), one announcement, not one more line a bout.
+  if (line !== null) said.current = offer ? `${line} ${offer}` : line;
   return ready ? said.current : "";
 }
 
@@ -319,7 +324,7 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
 }) {
   const footer = useRef<HTMLElement>(null);
   const more = useScrollEdges(footer, "block");
-  const offer = bigMoment && (bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`);
+  const offer = offerWords(bigMoment, fighters);
   const playback = <Fragment key="playback">
     {!finished && !speeds && <button type="button" className="button ghost" aria-pressed={fast} onClick={toggleFast}>{fast ? "Normal speed" : "2× speed"}</button>}
     {!finished && speeds && <div className="bout-reel__speeds" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}>
@@ -333,8 +338,10 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
     {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{skipLabel}</button>}
   </Fragment>;
   return <footer ref={footer} className={`bout-reel__controls${more.end ? " has-more-after" : ""}`}>
-    {/* The offer is announced as it fires, never by moving focus; the line on screen is the same words, read once. */}
-    <p className="sr-only" aria-live="polite">{offer || ""}</p>
+    {/* The offer is never announced by moving focus. While the reel plays, it is said with the round-end line (the reel's
+        one spoken line, useSpokenLine); in Step, where that line is silent and the caption reads each beat, it is said
+        here as it fires. The line on screen is the same words, read once. */}
+    <p className="sr-only" aria-live="polite">{speeds && rate === 0 ? offer || "" : ""}</p>
     {/* While the offer is up it comes first, with its choice (Take over, Skip) right under it, in the order Tab reaches them. */}
     {offer ? [choice, playback] : [playback, choice]}
     {onBreak && between}
