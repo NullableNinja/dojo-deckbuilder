@@ -44,7 +44,9 @@ test("every bout names its fight, the same fight on every run whatever the seed"
   const runs = [1, 2, 3, 4, 5].map(runBouts);
   for (const bouts of runs) for (const setup of bouts) assert.match(setup.slot, /^(fight\d+|elite\d+|boss|lap\d+:carbon\d+|event:[\w.-]+)$/);
   assert.ok(runs.every((bouts) => bouts.some((setup) => setup.slot === "boss")), "the boss is one fight on every run");
-  assert.ok(runs.every((bouts) => bouts.filter((setup) => setup.kind === "fight" && !setup.slot.startsWith("event:")).every((setup, index) => setup.slot === `fight${index + 1}`)), "docket fights by their order, not their tile");
+  const docketFights = (bouts) => bouts.filter((setup) => setup.kind === "fight" && !setup.slot.startsWith("event:"));
+  assert.ok(runs.some((bouts) => docketFights(bouts).length > 1), "some run fights docket fights in turn, so their order was checked");
+  assert.ok(runs.every((bouts) => docketFights(bouts).every((setup, index) => setup.slot === `fight${index + 1}`)), "docket fights by their order, not their tile");
   assert.deepEqual(boutChapter(runs[0][0]).slot, runs[0][0].slot, "the receipt carries it");
 });
 

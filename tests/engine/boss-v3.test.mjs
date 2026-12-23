@@ -120,7 +120,7 @@ test("every Boss Turn plays its announced plan, in order (wind-up landings inclu
 });
 
 test("a Block of a posted strike is an answer; a Flustered Boss loses its next turn, then acts and refills", () => {
-  let blocks = 0; let lostTurns = 0;
+  let blocks = 0; let lostTurns = 0; let watchedTurns = 0;
   for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
     const game = fight(RIVAL, seed);
     const { events } = game.run({ policy: baselinePolicy, maxSteps: 60000 });
@@ -133,11 +133,15 @@ test("a Block of a posted strike is an answer; a Flustered Boss loses its next t
       if (event.type !== "boss-flustered-turn") return;
       lostTurns += 1;
       const next = events.slice(at + 1).findIndex((entry) => entry.type === "boss-plan");
-      assert.ok(!events.slice(at + 1, at + 1 + next).some((entry) => entry.type === "attack" && entry.attacker === game.boss.id), "no Boss strike on a lost turn");
+      // No later plan: the lost turn runs to the end of the bout, so the rest of it is checked rather than nothing.
+      const end = next < 0 ? events.length : at + 1 + next;
+      if (end > at + 1) watchedTurns += 1;
+      assert.ok(!events.slice(at + 1, end).some((entry) => entry.type === "attack" && entry.attacker === game.boss.id), "no Boss strike on a lost turn");
     });
   }
   assert.ok(blocks > 0, "the sweep saw Blocks answer");
   assert.ok(lostTurns > 0, "the sweep saw Flustered turns");
+  assert.ok(watchedTurns > 0, "and some lost turn had play after it to check for a Boss strike");
 });
 
 test("Flustered drops the Guard and the wind-up, tears up the next turn, and the Boss acts on the turn after", () => {
