@@ -179,33 +179,6 @@
       "Vanishing curtain"
     ]
   },
-  "ch-025-2": {
-    "setting": "workshop",
-    "layout": "north",
-    "landmarks": [
-      "Prop ink pad",
-      "Old act contract",
-      "Prop cabinet door"
-    ]
-  },
-  "ch-025-3": {
-    "setting": "hearing",
-    "layout": "east",
-    "landmarks": [
-      "Board exhibit table",
-      "Hearing noticeboard",
-      "Magician's silk"
-    ]
-  },
-  "ch-025-4": {
-    "setting": "hearing",
-    "layout": "west",
-    "landmarks": [
-      "Empty staple envelope",
-      "Cleared exhibit counter",
-      "Curtain-side clipboard"
-    ]
-  },
   "ch-015-1": {
     "setting": "warehouse",
     "layout": "west",

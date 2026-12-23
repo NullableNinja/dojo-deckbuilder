@@ -19,7 +19,7 @@ import { docketFor } from "../../app/story/story-docket-words.ts";
 
 const ENV = demoEnv();
 const PKG = ENV.pkg;
-const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031", "arc-037", "arc-012", "arc-019", "arc-018", "arc-002", "arc-028", "arc-039"];
+const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031", "arc-037", "arc-012", "arc-019", "arc-018", "arc-002", "arc-028", "arc-039", "arc-025"];
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const FALLBACKS = JSON.parse(read("content/story/asset-fallbacks.json")).fallbacks;
 

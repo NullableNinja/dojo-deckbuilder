@@ -38,6 +38,15 @@ export const DEMO = {
             "Next: the slip upstairs that signs for the copier. I will start at the locked door at the top of our stairs.",
           ],
         },
+        III: {
+          title: "Act III filed",
+          lines: [
+            "Entry. Four cases closed. One Saturday was sold three times, and the crews who swept up after it were never paid.",
+            "Kept for the Board: a coat-check ticket, the last page of Pete's script, Val's dated counterfoil and a magician's envelope.",
+            "The recording secretary walked out of the Tuesday with no date, read the Minutes, and told me to keep writing.",
+            "Next: three staple holes on three papers, and no name under any of them. I will start with who buys what we file.",
+          ],
+        },
       },
     },
     credits: "Cut from the Act I campaign scripts (content/story/campaigns). Events, perks and Desk Items: first drafts for the owner.",
@@ -65,7 +74,7 @@ export const DEMO = {
     // Act II, case by case (S3): each goes live as it ships; the rest of the act stays coming soon.
     caseArc("arc-040", "DDB-CHR-CORE-040"), caseArc("arc-007", "DDB-CHR-CORE-007"), caseArc("arc-036", "DDB-CHR-CORE-036"), caseArc("arc-026", "DDB-CHR-CORE-026"),
     // Act III's key line comes before Act II's unplayed side cases (S4-1), as Act II's did after Act I (S3-7).
-    caseArc("arc-002", "DDB-CHR-CORE-002"), caseArc("arc-028", "DDB-CHR-CORE-028"), caseArc("arc-039", "DDB-CHR-CORE-039"),
+    caseArc("arc-002", "DDB-CHR-CORE-002"), caseArc("arc-028", "DDB-CHR-CORE-028"), caseArc("arc-039", "DDB-CHR-CORE-039"), caseArc("arc-025", "DDB-CHR-CORE-025"),
     caseArc("arc-031", "DDB-CHR-CORE-031"), caseArc("arc-037", "DDB-CHR-CORE-037"), caseArc("arc-012", "DDB-CHR-CORE-012"), caseArc("arc-019", "DDB-CHR-CORE-019"), caseArc("arc-018", "DDB-CHR-CORE-018"),
   ],
 };

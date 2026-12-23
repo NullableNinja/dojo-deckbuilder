@@ -1,33 +1,4 @@
 {
-  "ch-025-4": {
-    "ch-025-4.pre-boss": {
-      "lines": {
-        "b3": "Miss Direction holds the envelope by one corner. You show her the empty evidence sleeve. She nods and sets the envelope in view."
-      },
-      "before": [],
-      "after": []
-    },
-    "ch-025-4.vs": {
-      "lines": {
-        "b1": "Ms. Wynn gives the first cue. Miss Direction stays on her mark. The envelope lies flat on an empty chair."
-      },
-      "before": [],
-      "after": []
-    },
-    "ch-025-4.won": {
-      "lines": {
-        "b2": "The next morning Miss Direction puts the empty envelope on the night desk. The Receptionist counts three holes in the flap."
-      },
-      "after": [
-        {
-          "id": "v05-iii-envelope-filed",
-          "kind": "action",
-          "text": "You hold the sleeve open. Miss Direction slides in the empty envelope and waits for the receipt."
-        }
-      ],
-      "before": []
-    }
-  },
   "ch-015-2": {
     "ch-015-2.mid": {
       "lines": {

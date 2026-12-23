@@ -128,3 +128,34 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 **Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 17 chapters and 398 slots: first play 7,803 (18.7%), ceiling 135,201.
 
 **Art.** The recording secretary (`STORY-RECORDING-SECRETARY`) has no portrait yet, so the fallback shows (for ChatGPT).
+
+## S4-4. Miss Direction's case, "Now You See the Evidence" (ch-025-1): the end of Act III's key line
+
+**Live after Val's.** Val's case hands off to Miss Direction's, which closes Act III's key line and hands off to nothing. Filing it opens Act IV, which is coming soon.
+- The **Act III filed** page has four of Ida's lines, each from the act's own cases and none naming an act, then "Act IV: coming soon". It is tested as Act I's and Act II's pages are.
+- The Classic chapters 2–4 are archived, and their overlays, board designs and boards are removed.
+
+**The story. No new name, and Boo-Fu is never named (AT3-3).**
+- **The opener.** An envelope too thick for its sleeve comes for Miss Direction, a stage magician who makes things vanish for a living. Its job sheet reads "one original to disappear before the hearing. Copies permitted. Fee enclosed."
+  - The choice: keep the envelope on the stage in plain sight, or seal it in the docket. Each sets a world flag.
+- **The mid stop.** The sheet names no original, only "the oldest in the building", and everyone looks at the damp cabinet. That is a pointer, not a name.
+  - One line from Val, behind its flag, answers her own case's choice (`world.val-voided-saturdays` or `world.val-saturdays-on-file`).
+- **The set piece.** The copy vanishes, and the original stays in the light.
+- **The bout.** Val, now an ally: "Agent, you're in Miss Direction's place tonight. Watch the paper, not me."
+- **The reveal at the fight.** The envelope's flap has three staple holes and a countersignature: "Engagement commissioned by the front office. Countersigned: the Administrator."
+  - Ida lays it beside Davey's clamp order and C-07's sale page, which have the same three holes. She resolves nothing.
+  - The Board receives the fee and the engagement as evidence of tampering.
+  - The motive stays locked for Act V. The case shows tampering, not why.
+
+**The goal: `hold`.** Keep your eyes on the original: don't fall below 22 HP before Val's bout. The goal is done 56% on the simulator (20 HP gave 71%, 23 gave 43%).
+
+**The fights (Act III's floors and the ceilings, S3-28b).**
+- The fights and Carbons are Carl and Steve at `opponentHp` 11.
+- The elite is Disco Dojo Dan at 30 HP.
+- The boss, Val, is at 18 HP.
+- On the floor check (14 runs): boss 98% (worst bout 88%), elite 94%, fights 99–100%, Carbons 100%, 14 of 14 won. No new cell joins the known list.
+- On a full sample (80 runs, at the lead's request for elites): elite 76% over 29 bouts (inside 70–95%); boss 98% over 79 bouts, worst bout 75% from a badly hurt arrival; 79 of 80 runs won.
+
+**Events.** 18 of the case's own: 12 first-run and 6 replay-only. No first-run event says the reveal. Miss Direction's vanished pen goes on Ida's tally.
+
+**Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 18 chapters and 419 slots: first play 8,262 (19.8%), ceiling 142,428.
