@@ -3,7 +3,8 @@
 // the Forge ledger). A watched bout is filed when its reel closes, so the reel can offer Take over (docs/auto-play.md
 // §4): taking over files nothing here, and the mat files the bout into the run when it ends.
 import { useEffect, useRef, useState } from "react";
-import { careerStore, matchIdFor } from "../career/career";
+import { careerStore } from "../career/career";
+import { resultIdOf } from "../result/match-filing";
 import { recordPersonnel } from "../career/personnel";
 import { forecastPayoff, previewSealStep } from "../mat/reel-payoff";
 import type { Payoff } from "../career/reel-payoff-model";
@@ -54,7 +55,7 @@ export function settleAutoBout(run: FieldRun, bout: AutoBout, seen: ReelSeen, sa
 export function personnelMatch(bout: AutoBout) {
   const finished = bout.session.save();
   const game = bout.session.game;
-  return { id: `${matchIdFor(bout.session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() };
+  return { id: resultIdOf(bout.session), saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() };
 }
 
 /**

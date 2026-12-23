@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
-import { fileFinishedMatch, filedMatch, resultIdOf } from "../../app/result/match-filing.ts";
+import { fileFinishedMatch, filedMatch, filedResultId, resultIdOf } from "../../app/result/match-filing.ts";
 import { readFinishedBouts } from "../../app/result/finished-bouts.ts";
 import { readFileSync } from "node:fs";
 import { tableMatSource } from "../helpers/mat-source.mjs";
@@ -133,9 +133,17 @@ test("a result filed under the old id (match and decision count) is not filed ag
   assert.deepEqual(calls.events, [], "the contract is not settled again");
 });
 
-test("resultIdOf is the one builder of a result id: the mat's verdicts get the filed id, not one of their own", () => {
+test("resultIdOf is the one builder of a result id: the mat's verdicts and banter get the filed id, not one of their own", () => {
   const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-  assert.match(tableMatSource(), /<EventVerdict [^>]*resultId=\{finished \? resultIdOf\(session\) : ""\}/);
+  assert.match(tableMatSource(), /<EventVerdict [^>]*resultId=\{finished \? filedResultId\(session, filed\) : ""\}/);
+  assert.match(tableMatSource(), /personnelId=\{finished \? filedResultId\(session, filed\) : ""\}/, "banter finds the win Personnel filed");
+  assert.doesNotMatch(tableMatSource(), /`\$\{matchIdFor\(session\.setup\)\}:\$\{finished\.decisions\.length\}`/, "no old-format id is built on the mat");
   assert.doesNotMatch(read("app/result/match-verdicts.tsx"), /matchIdFor|decisions/, "the verdicts build no id");
   assert.match(read("app/result/match-verdicts.tsx"), /verdict\(\{ game, setup, human, resultId, id,/);
+});
+
+test("the result sheet goes by the id the match was filed under, old format or new", () => {
+  const session = finished(8, { event: { kind: "jobs", id: "contract-test" } });
+  assert.equal(filedResultId(session, null), resultIdOf(session), "not filed yet: the id it files under");
+  assert.equal(filedResultId(session, { resultId: "quick-duel:8:old:234" }), "quick-duel:8:old:234", "filed: the id it was filed under");
 });

@@ -83,6 +83,10 @@ const legacyResultIdOf = (session: EngineSession) => {
   return `${practicePrefix(session)}${matchIdFor(session.setup)}:${session.decisions.length}`;
 };
 
+/** The id a finished match's result goes by on its result sheet (Personnel's win, the verdicts): the one it was filed
+ * under (an old-format id for a result filed before ids told runs apart), else the one it files under. */
+export const filedResultId = (session: EngineSession, filed: FiledMatch | null) => filed?.resultId ?? resultIdOf(session);
+
 function readLedger(storage: Store | null): FiledMatch[] {
   try {
     const parsed = JSON.parse(storage?.getItem(LEDGER_KEY) ?? "[]");
