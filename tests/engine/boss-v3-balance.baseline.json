@@ -1,5 +1,5 @@
 {
-  "$comment": "How far each Bosses V3 band check misses (stack review P6), signed: negative under its band or floor, positive over. Recorded by scripts/measure/boss-v3-sim.mjs --bands --record. tests/engine/boss-v3-balance.test.mjs fails if a check misses by more, or crosses to miss on the other side; a check not listed must hold. A check with recorded noise (the Student checks, on studentSeeds, the only ones that draw on the bot's rolls) may drift 4.5 points from its recorded miss; a check that held in the plain run is not listed and stays exact. Lower a number only after tuning brings the check nearer its band.",
+  "$comment": "How far each Bosses V3 band check misses (stack review P6), signed: negative under its band or floor, positive over. Recorded by scripts/measure/boss-v3-sim.mjs --bands --record. tests/engine/boss-v3-balance.test.mjs fails if a check misses by more, or crosses to miss on the other side; a check not listed must hold. A check with recorded noise (the Student checks, on studentSeeds, which draw on the bot's rolls the most, and Balanced Auto's, which draw on them a little) may drift 4.5 points from its recorded miss; a check that held in the plain run is not listed and stays exact. Lower a number only after tuning brings the check nearer its band.",
   "seeds": 96,
   "misses": {
     "clipwell-mini-boss student": -3.7,
