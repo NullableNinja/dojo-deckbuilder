@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createCareerStore } from "../../app/career/career.ts";
-import { forecastWinPay, winPayLine, winPayOf, winPayWords } from "../../app/result/win-pay.ts";
+import { forecastWinPay, quickDuelWin, winPartsWords, winPayLine, winPayOf, winPayWords } from "../../app/result/win-pay.ts";
 import { setupReceipt } from "../../app/career/career-match.ts";
 import { matSetup } from "../../app/mat/mat-session.ts";
 import { contractSetup } from "../../app/today/job-bout.ts";
@@ -34,7 +34,7 @@ test("the words: the total, then the fee and the bout's own pay", () => {
   assert.equal(winPayWords({ merit: 148, fee: 50 }), "about 148 Merit (50 fee + 98 bout pay)");
   assert.equal(winPayWords({ merit: 148, fee: 50 }, false), "148 Merit (50 fee + 98 bout pay)");
   assert.equal(winPayWords({ merit: 1240, fee: 0 }), "about 1,240 Merit");
-  assert.deepEqual(winPayOf(null, { eligible: false, merit: 50 }), { merit: 0, fee: 0, handsOn: 0 }, "a fee not paid is not counted");
+  assert.deepEqual(winPayOf(null, { eligible: false, merit: 50 }), { merit: 0, fee: 0, handsOn: 0, parts: [] }, "a fee not paid is not counted");
 });
 
 test("a Job Board win: the forecast before Fight is what filing that win pays, by hand and watched on Auto", () => {
@@ -78,4 +78,17 @@ test("Quick Duel's setup: an ordinary career table's win, forecast as the result
   }
   assert.match(winPayLine(launch, null, careerOn()), /^A win pays about [\d,]+ Merit\. Play it yourself for a Hands-on bonus of about \+[\d,]+\.$/);
   assert.equal(winPayLine({ ...launch, career: false }, null, careerOn()), null, "a table that is not a career's pays nothing, so says nothing");
+});
+
+// The UX desk on #603 (lead, Dec 23): one number for a win. The setup's Win row shows the figure its line names, with
+// the parts it adds up from in small words.
+test("Quick Duel's setup names one figure for a win, and the parts it adds up from", () => {
+  const win = quickDuelWin("DDB-CHR-CORE-001", "certified", careerOn());
+  assert.match(win.line, new RegExp(`^A win pays about ${win.pay.merit.toLocaleString("en-US")} Merit\\.`), "the line names the pay the row shows");
+  assert.equal(win.pay.parts.reduce((sum, part) => sum + part.merit, 0), win.pay.merit - win.pay.handsOn);
+  assert.equal(win.pay.parts[0].label, "bout");
+  assert.equal(win.parts, win.pay.parts.length > 1 ? win.pay.parts.map((part) => `${part.merit.toLocaleString("en-US")} ${part.label === "bout" ? "bout" : part.label[0].toLowerCase() + part.label.slice(1)}`).join(" + ") : null);
+  assert.equal(winPartsWords({ merit: 150, handsOn: 0, parts: [{ label: "bout", merit: 100 }, { label: "First win of the day", merit: 50 }] }), "100 bout + 50 first win of the day");
+  assert.equal(winPartsWords({ merit: 120, handsOn: 0, parts: [{ label: "bout", merit: 100 }, { label: "First win of the day", merit: 50 }] }), null, "parts that do not add up to the pay are not named");
+  assert.equal(winPartsWords({ merit: 100, handsOn: 0, parts: [{ label: "bout", merit: 100 }] }), null, "one part needs no sum");
 });

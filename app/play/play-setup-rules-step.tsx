@@ -6,7 +6,7 @@ import gameDefinitionJson from "../data/game-definition.json";
 import { navigate } from "../shell/routing";
 import { TermChips } from "../ui/term";
 import { setupMeritPreview, SetupPayroll, useCareerSummary } from "../career/career-ui";
-import { quickDuelWinLine } from "../result/win-pay";
+import { quickDuelWin } from "../result/win-pay";
 import { ForgeFiveRow } from "../forge/forge-five-row";
 import { UpgradesRow } from "../forge/workshop-row";
 import { QUICK_DUEL_HOUSE_RULES, houseRuleFitsEdition, houseRulesForEdition } from "./house-rules";
@@ -117,7 +117,7 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
           <div className="play-format__facts"><span><b>{selectedMode.title}</b></span><span>{selectedMode.players}</span><span>{selectedMode.win}</span></div>
           {opponents && <label className="play-inline-select"><span>Opponents</span><select value={opponents.value} onChange={(event) => opponents.onChange(Number(event.target.value))}>{[2, 3, 4, 5].map((count) => <option value={count} key={count}>{count} opponents · {count + 1} fighters</option>)}</select></label>}
         </div>
-        <SetupPayroll mode={mode} difficulty={shown.difficulty} winLine={sessionMode === "quick-duel" ? quickDuelWinLine(fighterId, shown.difficulty) : null} />
+        <SetupPayroll mode={mode} difficulty={shown.difficulty} win={sessionMode === "quick-duel" ? quickDuelWin(fighterId, shown.difficulty) : null} />
         <button type="button" className="button ghost" onClick={onReset}>Reset match rules</button>
         <small className="play-field-hint">Resets opponent difficulty, table rules, and house rules.</small>
         <button type="button" className="button primary field-test-launch play-launch" disabled={launchDisabled} onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>
