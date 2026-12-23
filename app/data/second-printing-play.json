@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "edition": "second-printing",
-  "source": "aa0c9acaea50dbe7196c1160689cd2c1461e3a7c4c9a5da7375f50f45a3aa0da",
+  "source": "70474cfe20ecaa805958beb8a2927c97d4cfad106a2b936b950a4b46b1dade7b",
   "cards": [
     {
       "catalogId": "DDB-ATK-CORE-001",
@@ -48280,10 +48280,6 @@
           },
           {
             "kind": "firstStrikeBlocked",
-            "value": true
-          },
-          {
-            "kind": "targetIsPlayerControlled",
             "value": true
           }
         ]
