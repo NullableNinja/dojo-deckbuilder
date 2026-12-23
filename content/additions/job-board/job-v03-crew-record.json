@@ -6,7 +6,7 @@
   "opponent": "DDB-CHR-CORE-024",
   "brief": "Val has the three disputed bookings, and the cleanup crew has a list of their hours. A volunteer bout will test which room the record points to.",
   "twist": {
-    "opponentHp": 14
+    "opponentHp": 12
   },
   "requires": {
     "worldFlag": "world.crew-record"

@@ -250,9 +250,9 @@ jobs:
       - name: Run part ${{ matrix.part }} of 2 of the slow test tier
         run: npm run test:slow -- --part ${{ matrix.part }}/2
 
-  # Auto's real-engine floors: every live Story chapter played on Auto against the package's floors, with the Story
-  # simulator's calibration checked for drift (docs/decisions/story-auto-floor.md), and every Job Board contract against
-  # its tier's floor (docs/decisions/job-board-floor.md), each a ratchet of known failures. About 9 min on a runner, so it is its own job beside verify rather than on its critical path (verify's 20-minute limit), and
+  # Auto's real-engine Story floor: every live Story chapter played on Auto against the package's floors, with the Story
+  # simulator's calibration checked for drift (docs/decisions/story-auto-floor.md), a ratchet of known failures. About
+  # 8 min on a runner, so it is its own job beside verify rather than on its critical path (verify's 20-minute limit), and
   # not in deploy's needs. On a pull request it plays when anything its bouts load changed: all of engine/ and content/,
   # the app modules the Story bout imports, their scripts and the floor's own files (the set measured by tracing what the
   # check loads); otherwise it reports success without playing. On main it always plays.
@@ -293,9 +293,61 @@ jobs:
         if: steps.paths.outputs.run == 'true'
         run: npm ci --no-audit --no-fund
 
-      - name: Run the Story Auto floor, its calibration's drift check, and the Job Board floor
+      - name: Run the Story Auto floor and its calibration's drift check
         if: steps.paths.outputs.run == 'true'
         run: npm run test:auto-floors
+
+  # The Job Board floor (docs/decisions/job-board-floor.md): every contract played by four base fighters on 64 days
+  # against its tier's floor, a ratchet of known failures. The board is played in two halves side by side
+  # (JOB_FLOOR_SHARD), about 9 min each on a runner. Like auto-floors it sits beside verify, not in deploy's needs, and
+  # plays on a pull request only when its path filter (the same as auto-floors') matches; on main it always plays.
+  job-floor:
+    name: job-floor (${{ matrix.shard }} of 2)
+    needs: art-intake
+    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.art-intake.outputs.sha || '' }}
+          fetch-depth: 0
+
+      - name: Decide whether the floor is in play
+        id: paths
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          changed="$(git diff --name-only "$BASE_SHA"...HEAD)"
+          if printf '%s\n' "$changed" | grep -Eq '^(engine/|content/|app/(cards|career|data|forge|mat|platform|play|replay|result|story|today)/|app/package\.json|package(-lock)?\.json|scripts/(story|today|lib|measure|drop-ins)/|tests/story/story-auto-floor|tests/today/job-board-floor|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/deploy-pages\.yml)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing the floor's bouts load changed (engine, content, the app modules they import, their scripts): not in play."
+          fi
+
+      - name: Set up Node.js
+        if: steps.paths.outputs.run == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.paths.outputs.run == 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Run the Job Board floor, shard ${{ matrix.shard }} of 2
+        if: steps.paths.outputs.run == 'true'
+        env:
+          JOB_FLOOR_SHARD: ${{ matrix.shard }}/2
+        run: npm run test:job-floor
 
   # Battle performance (scripts/measure/battle-perf.mjs): the pull request's base and head, built and measured on this one
   # runner with the same seed, so the two runs compare like for like where a stored number from another machine would
