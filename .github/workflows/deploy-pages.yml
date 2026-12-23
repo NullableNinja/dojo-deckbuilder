@@ -1,9 +1,11 @@
-name: Dojo Deckbuilder CI + Pages
+name: Dojo Deckbuilder Pages
 
+# The deploy, on its own short path: on a push to main, the art intake, verify (the checks, the fast test tier and the
+# production build, about 5 min), then Pages. The full suite (the slow tier, the shell check, accessibility, the Auto
+# floors) runs beside it in ci.yml and reports there without holding the deploy back (the lead's call, Dec 23: behind a
+# queue of pull request runs, a deploy that waited for the whole suite was superseded before it ran, merge after merge).
 on:
   push:
-    branches: [main]
-  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -13,10 +15,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: dojo-ci-${{ github.ref }}
-  # Pushes to main land every few minutes from several merge stations. Cancelling the run in progress meant no
-  # deploy ever finished; now the run in progress completes and only the newest waiting run is kept.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # One deploy at a time. The one running always completes; a newer push replaces any run still waiting, so the newest
+  # main is the next to go live.
+  group: dojo-pages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   # Art intake (scripts/build/art-intake.mjs): PNG masters uploaded to an art folder become the WebP files the game
@@ -70,9 +72,11 @@ jobs:
             echo "stopped=true" >> "$GITHUB_OUTPUT"
           fi
 
+
+  # The deploy's own verify: the same steps as ci.yml's (.github/actions/verify), then the Pages artifact.
   verify:
     needs: art-intake
-    # Runs after the intake, or without it (pull requests, other branches); not when the intake stopped or failed.
+    # Runs after the intake, or without it (a manual run); not when the intake stopped or failed.
     if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -82,6 +86,11 @@ jobs:
       pages: read
     env:
       GITHUB_PAGES: true
+      # Sign-in (docs/supabase-setup.md): public repository variables, absent by default (sign-in off, no cloud requests).
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      VITE_SUPABASE_REDIRECT_URL: ${{ vars.VITE_SUPABASE_REDIRECT_URL }}
+      VITE_AUTH_PROVIDERS: ${{ vars.VITE_AUTH_PROVIDERS }}
     steps:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -89,33 +98,8 @@ jobs:
           # The commit the art intake made, when it made one; otherwise the event's own commit.
           ref: ${{ needs.art-intake.outputs.sha || '' }}
 
-      - name: Set up Python with Pillow (tests/build/art-intake.test.mjs)
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: '3.12'
-
-      - name: Install Pillow
-        run: python -m pip install --disable-pip-version-check 'pillow==11.3.0'
-
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '24'
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
-
-      - name: Verify canonical JSON, runtime, the fast test tier, and production build (the slow tier is test-slow)
-        run: npm run verify:fast
-        env:
-          # Sign-in (docs/supabase-setup.md). Repository variables, not secrets: both values are public by design and
-          # end up in the page. Absent by default, which leaves sign-in off and the site making no cloud requests.
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_SUPABASE_REDIRECT_URL: ${{ vars.VITE_SUPABASE_REDIRECT_URL }}
-          # Social sign-ins to show besides e-mail links, e.g. "google,discord" (only once switched on in Supabase).
-          VITE_AUTH_PROVIDERS: ${{ vars.VITE_AUTH_PROVIDERS }}
+      - name: Verify and build
+        uses: ./.github/actions/verify
 
       - name: Configure GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -133,224 +117,9 @@ jobs:
         with:
           path: dist
 
-  # Accessibility (docs/qa/accessibility-2026-12.md): axe-core WCAG 2.2 AA over every main route, the mat, the Field
-  # Agent menu and the screens only play reaches (Story receipt, match result, pack summary), light and dark, at 360 and
-  # 1440. Fails on a serious or critical finding, so a contrast or keyboard regression stops the deploy like a health rise
-  # does. Its own job, beside verify, so neither waits on the other.
-  accessibility:
-    needs: art-intake
-    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ needs.art-intake.outputs.sha || '' }}
-
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '24'
-          cache: npm
-
-      - name: Install dependencies, the probe's Playwright and Chromium
-        run: |
-          npm ci --no-audit --no-fund
-          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
-          npx --no-install playwright install --with-deps chromium
-
-      - name: Build the site
-        run: npx --no-install vite build
-
-      - name: Run the accessibility check
-        run: npm run a11y:check
-
-  # The app shell in a real browser (scripts/check/shell-check.mjs): aria-current on the bar, 44px controls, no sideways
-  # scroll, the Desk and the Field Agent card's focus and Escape, PLAY never covered, at 320/390/820/1440 in light and
-  # dark. Its own job, beside verify. In deploy's needs since it had three green runs on main (the lead's call, Dec 18),
-  # so a shell regression stops the deploy like a health rise does. It runs as three parts on separate runners, split by
-  # measured time (scripts/check/shell-check.mjs --part: pages, reach, stand); the shell-check job below passes only
-  # when all three did, so the required check keeps its one name.
-  shell-check-part:
-    needs: art-intake
-    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [pages, reach, stand]
-    name: shell-check (${{ matrix.part }})
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ needs.art-intake.outputs.sha || '' }}
-
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '24'
-          cache: npm
-
-      - name: Install dependencies, the check's Playwright and Chromium
-        run: |
-          npm ci --no-audit --no-fund
-          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
-          npx --no-install playwright install --with-deps chromium
-
-      - name: Build the site
-        run: npx --no-install vite build
-
-      - name: Run the shell check (${{ matrix.part }})
-        run: npm run shell:check -- --part ${{ matrix.part }}
-
-  # The one required check: every part passed. Skipped when they were (art-intake stopped the run), like before.
-  shell-check:
-    needs: shell-check-part
-    if: ${{ always() && needs.shell-check-part.result != 'skipped' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Every part of the shell check passed
-        run: test "${{ needs.shell-check-part.result }}" = success
-
-  # The slow test tier (npm run test:slow, tests/slow-tests.json): long simulations and sweeps. Its own job beside verify,
-  # so verify (checks, the fast tier, the build) fits its limit: run back to back in one job they took 11 to over 20
-  # minutes and verify was cancelled at its limit. On its own on one runner the tier still took 17 minutes (it is about
-  # 2,200 CPU-seconds), so it plays as two parts in parallel, balanced by each file's measured seconds (`--part k/2`);
-  # together they are the whole tier. In deploy's needs (both parts), so a slow-tier failure stops the deploy as it did
-  # inside verify. It runs on every pull request and every push to main.
-  test-slow:
-    name: test-slow (${{ matrix.part }} of 2)
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2]
-    needs: art-intake
-    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ needs.art-intake.outputs.sha || '' }}
-
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '24'
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
-
-      - name: Run part ${{ matrix.part }} of 2 of the slow test tier
-        run: npm run test:slow -- --part ${{ matrix.part }}/2
-
-  # Auto's real-engine floors: every live Story chapter played on Auto against the package's floors, with the Story
-  # simulator's calibration checked for drift (docs/decisions/story-auto-floor.md), and every Job Board contract against
-  # its tier's floor (docs/decisions/job-board-floor.md), each a ratchet of known failures. About 9 min on a runner, so it is its own job beside verify rather than on its critical path (verify's 20-minute limit), and
-  # not in deploy's needs. On a pull request it plays when anything its bouts load changed: all of engine/ and content/,
-  # the app modules the Story bout imports, their scripts and the floor's own files (the set measured by tracing what the
-  # check loads); otherwise it reports success without playing. On main it always plays.
-  auto-floors:
-    needs: art-intake
-    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ needs.art-intake.outputs.sha || '' }}
-          fetch-depth: 0
-
-      - name: Decide whether the floor is in play
-        id: paths
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          changed="$(git diff --name-only "$BASE_SHA"...HEAD)"
-          if printf '%s\n' "$changed" | grep -Eq '^(engine/|content/|app/(cards|career|data|forge|mat|platform|play|replay|result|story|today)/|app/package\.json|package(-lock)?\.json|scripts/(story|today|lib|measure|drop-ins)/|tests/story/story-auto-floor|tests/today/job-board-floor|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/deploy-pages\.yml)'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Nothing the floor's bouts load changed (engine, content, the app modules they import, their scripts): not in play."
-          fi
-
-      - name: Set up Node.js
-        if: steps.paths.outputs.run == 'true'
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '24'
-          cache: npm
-
-      - name: Install dependencies
-        if: steps.paths.outputs.run == 'true'
-        run: npm ci --no-audit --no-fund
-
-      - name: Run the Story Auto floor, its calibration's drift check, and the Job Board floor
-        if: steps.paths.outputs.run == 'true'
-        run: npm run test:auto-floors
-
-  # Battle performance (scripts/measure/battle-perf.mjs): the pull request's base and head, built and measured on this one
-  # runner with the same seed, so the two runs compare like for like where a stored number from another machine would
-  # not. Reports a phone bout p95 frame or tap response p50 more than 15% worse (scripts/check/battle-perf-compare.mjs).
-  # The tap's p50 to the next frame swings a third from run to run, so it is judged on 48 taps a side from base and
-  # head interleaved on this runner, failing only when the head is more than 15% slower and beyond this job's noise.
-  # Non-blocking and not in deploy's needs until it has shown it is steady (the lead's call, Dec 18).
-  battle-perf:
-    needs: art-intake
-    if: ${{ github.event_name == 'pull_request' && !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    continue-on-error: true
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ needs.art-intake.outputs.sha || '' }}
-          fetch-depth: 0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '24'
-          cache: npm
-
-      - name: Install dependencies, the probe's Playwright and Chromium
-        run: |
-          npm ci --no-audit --no-fund
-          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
-          npx --no-install playwright install --with-deps chromium
-
-      - name: Build this change and its base
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          npx --no-install vite build --outDir "$RUNNER_TEMP/perf-head"
-          git worktree add "$RUNNER_TEMP/base-src" "$BASE_SHA"
-          ln -s "$PWD/node_modules" "$RUNNER_TEMP/base-src/node_modules"
-          (cd "$RUNNER_TEMP/base-src" && npx --no-install vite build --outDir "$RUNNER_TEMP/perf-base")
-
-      - name: Measure both (phone profile, same seed)
-        run: |
-          node scripts/measure/battle-perf.mjs --dist "$RUNNER_TEMP/perf-base" --profile phone --memory 0 --out "$RUNNER_TEMP/perf-base.json"
-          node scripts/measure/battle-perf.mjs --dist "$RUNNER_TEMP/perf-head" --profile phone --memory 0 --out "$RUNNER_TEMP/perf-head.json"
-
-      - name: Tap check (base and head interleaved, 48 taps a side)
-        run: node scripts/measure/battle-perf.mjs --ab "$RUNNER_TEMP/perf-base,$RUNNER_TEMP/perf-head" --profile phone --out "$RUNNER_TEMP/perf-taps.json"
-
-      - name: Compare (fails over +15% on p95 frame or tap response p50; the tap p50 also beyond the noise)
-        run: node scripts/check/battle-perf-compare.mjs "$RUNNER_TEMP/perf-base.json" "$RUNNER_TEMP/perf-head.json" --taps "$RUNNER_TEMP/perf-taps.json"
-
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [verify, test-slow, accessibility, shell-check]
+    needs: verify
     permissions:
       pages: write
       id-token: write

@@ -5,6 +5,9 @@
   "client": "DDB-CHR-CORE-001",
   "opponent": "DDB-CHR-CORE-023",
   "brief": "The roof is fixed and Thursday dinner is ready. Parry and Bento want an exhibition on the newly dry mat. Either way, there is enough food.",
+  "twist": {
+    "opponentHp": 22
+  },
   "requires": {
     "worldFlag": "world.roof-repaired"
   }

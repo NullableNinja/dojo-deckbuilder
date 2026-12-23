@@ -56,7 +56,7 @@ const args = process.argv.slice(2);
 const flag = (name) => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : null; };
 
 /**
- * Which part runs. CI runs the three on separate runners (.github/workflows/deploy-pages.yml, shell-check-part), split
+ * Which part runs. CI runs the three on separate runners (.github/workflows/ci.yml, shell-check-part), split
  * by measured time (each about 8 minutes on a CI runner): "pages" is the shell's own pages and the phone screens;
  * "reach" is what must stay in reach (the idle hand, controls clear of pinned docks, term chips); "stand" is the
  * standing card, the live pop-up, page moves, the reels and first-visit cards. No --part runs all three.

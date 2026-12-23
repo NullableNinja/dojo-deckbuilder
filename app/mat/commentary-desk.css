@@ -55,8 +55,10 @@
    (an empty lane between calls), so nothing jumps when a call arrives; each call is up to two lines beside its announcer
    (the whole line is in the live region and the Fight log's transcript). Only where the stage has the height to spare
    (1000px and taller): a shorter desktop's stage has no free row (its clash cards and plaque already fill it), so it keeps
-   the bubbles rather than squeezing the plaque onto the clash. */
-@media (min-width: 1101px) and (min-height: 1000px) {
+   the bubbles rather than squeezing the plaque onto the clash. An upright tablet's board has the same height to spare,
+   and its bubbles covered Current Location and the clash, so it takes the lane too (from 1100px tall: an iPad mini's
+   board has no row to spare, so it keeps the bubbles). */
+@media (min-width: 1101px) and (min-height: 1000px), (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) and (min-height: 1100px) {
   .playtest-shell--live .combat-stage-column { --commentary-lane: 54px; padding-top: var(--commentary-lane); }
   .playtest-shell--live .commentary-chyron { top: 0; left: 0; right: 0; height: var(--commentary-lane); align-items: center; gap: 8px; }
   .playtest-shell--live .commentary-line { grid-row: 1; grid-template-columns: 28px minmax(0, 1fr); align-items: center; }
@@ -66,4 +68,10 @@
   .playtest-shell--live .commentary-line b { margin-right: 6px; }
   .playtest-shell--live .commentary-line > span::before { display: none; }
   .playtest-shell--live .commentary-line > span > span { display: inline; font-size: 13px; line-height: 1.25; }
+}
+/* The upright tablet's stage is narrow: two calls side by side need four lines each (the announcer's name takes one), so
+   its lane is taller than the desktop's. */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) and (min-height: 1100px) {
+  .playtest-shell--live .combat-stage-column { --commentary-lane: 80px; }
+  .playtest-shell--live .commentary-line > span { -webkit-line-clamp: 4; line-clamp: 4; }
 }
