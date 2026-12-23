@@ -30,6 +30,10 @@ export const SCREEN_PAGES = [
   { hash: "#fundamentals/practice" },
   { hash: "#quickstart" },
   { hash: "#rules" },
+  // Personnel Files: every tab is one screen (Files already fitted; Seals and Archive scrolled the page).
+  { hash: "#personnel" },
+  { hash: "#personnel/seals" },
+  { hash: "#personnel/archive" },
 ];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
@@ -324,19 +328,22 @@ export async function checkPhoneScreens(browser, base, failures) {
 
 /**
  * Back to a screen finds its body where it was (app/ui/pf-screen.tsx useScrollMemory): scroll the body, leave for another
- * page, come Back. Some leaves go to a sub-route of the same page (#learn to an examiner's lesson, #rules to a chapter),
- * where the page stays mounted and only a screen keyed per entry starts afresh and restores on the way back. Returns how
- * many it checked.
+ * page, come Back (upright 390x844 unless a case names a size). Some leaves go to a sub-route of the same page (#learn
+ * to an examiner's lesson, #rules to a chapter), where the page stays mounted and only a screen keyed per entry starts
+ * afresh and restores on the way back. Returns how many it checked.
  */
-const SCROLL_KEPT = [["#learn", "#manual"], ["#learn", "#learn/training-alice"], ["#fundamentals", "#manual"], ["#fundamentals/practice", "#manual"], ["#quickstart", "#manual"], ["#rules", "#manual"], ["#rules", "#rules/2-components-card-types"]];
+const SCROLL_KEPT = [["#learn", "#manual"], ["#learn", "#learn/training-alice"], ["#fundamentals", "#manual"], ["#fundamentals/practice", "#manual"], ["#quickstart", "#manual"], ["#rules", "#manual"], ["#rules", "#rules/2-components-card-types"],
+  // A short phone, where the Archive tab has enough to scroll.
+  ["#personnel/archive", "#manual", [360, 640]]];
 
 async function checkScrollKept(browser, base, failures) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
   await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
   const page = await context.newPage();
   const bodyScroll = () => page.evaluate(() => document.querySelector(".pf-screen-body")?.scrollTop ?? null);
-  for (const [from, to] of SCROLL_KEPT) {
-    const where = `390x844 ${from} Back from ${to}`;
+  for (const [from, to, [width, height] = [390, 844]] of SCROLL_KEPT) {
+    await page.setViewportSize({ width, height });
+    const where = `${width}x${height} ${from} Back from ${to}`;
     await page.goto("about:blank");
     await page.goto(base + from);
     if (!(await until(page, present(page, ".pf-screen-body"), SCREEN_DRAWN_MS))) { failures.push(`${where}: no phone screen`); continue; }
