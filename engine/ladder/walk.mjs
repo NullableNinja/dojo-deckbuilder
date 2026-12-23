@@ -16,10 +16,21 @@ export const EVENTS = mergeById(ladderEvents.events, ladderEventDropIns).map((ev
 const LAYOUTS = config.halfFloorShape.layouts;
 export const HALF_FLOORS = config.halfFloors;
 const STOP_KINDS = config.stopKinds;
-/** Stops fought as a bout (a grudge match too). */
-export const isFight = (kind) => kind === "bout" || kind === "elite" || kind === "boss" || kind === "rival";
+/** Every stop kind a run can walk: the floors' plans, the half floors' head, tail and routes, and the fork between them. */
+function walkedStopKinds() {
+    const shape = config.halfFloorShape;
+    const kindOf = (stop) => (typeof stop === "string" ? stop : stop.kind);
+    return new Set([...config.floors.flatMap((floor) => floor.stops.map(kindOf)), ...[...shape.head, ...shape.tail].map(kindOf),
+        ...shape.layouts.flatMap((layout) => layout.lanes.flatMap((lane) => lane.stops.map(kindOf))), "fork"]);
+}
+// A stop kind the data walks but never declares would resolve as nothing at all (a silent "pass"): refuse to load.
+const UNDECLARED = [...walkedStopKinds()].filter((kind) => !STOP_KINDS[kind]?.resolver);
+if (UNDECLARED.length)
+    throw new Error(`content/field-test.json stopKinds: no resolver for ${UNDECLARED.join(", ")}`);
 /** The resolver a stop kind uses (content/field-test.json stopKinds): fight, offers, route, choice, incident or keep-one (the corridor). */
-export const resolverOf = (kind) => STOP_KINDS[kind ?? ""]?.resolver ?? (isFight(kind) ? "fight" : "pass");
+export const resolverOf = (kind) => STOP_KINDS[kind ?? ""]?.resolver ?? "pass";
+/** Stops fought as a bout (stopKinds resolver "fight": a bout, an elite, a floor boss, a grudge match). */
+export const isFight = (kind) => resolverOf(kind) === "fight";
 /** Whether a stop spends Per Diem (the merchant). */
 export const spendsCash = (kind) => STOP_KINDS[kind ?? ""]?.currency === "cash";
 /** Stops that deal three free offers (and can be rerolled): an "offers" stop that spends no Per Diem. */
