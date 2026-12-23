@@ -2,7 +2,8 @@
 // after painting and shows the nearest goal meanwhile. Also gives "What's ahead" its "Gold Stars to spend" row.
 import { useMemo, type ReactNode } from "react";
 import { useCareer } from "../career/use-career";
-import { sealsFor, usePersonnel, type Personnel } from "../career/personnel.ts";
+import { sealsFor, type Personnel } from "../career/personnel.ts";
+import { usePersonnel } from "../career/use-personnel.ts";
 import { stampWallet } from "../forge/workshop.ts";
 import { useWorkshop } from "../forge/workshop-store";
 import { fighterName } from "../today/daily-roster";
