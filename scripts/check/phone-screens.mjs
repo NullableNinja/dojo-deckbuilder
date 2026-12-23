@@ -33,7 +33,6 @@ export const SCREEN_PAGES = [
   { hash: "#play/friend" },
   { hash: "#today/daily", clock: "2026-12-22T10:00:00" },
   { hash: "#cards" },
-  { hash: "#quickstart" },
   { hash: "#today/schedule", clock: "2026-12-22T10:00:00" },
   { hash: "#today/review" },
   { hash: "#today/jobs" },
@@ -46,6 +45,7 @@ export const SCREEN_PAGES = [
   { hash: "#learn" },
   { hash: "#fundamentals" },
   { hash: "#fundamentals/practice" },
+  { hash: "#quickstart" },
   { hash: "#rules" },
 ];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
@@ -148,21 +148,6 @@ const SCREEN_DRAWN_MS = 10_000;
 const ACTION_DRAWN_MS = 1_500;
 
 /**
- * Today's Jobs tab is a screen too (app/today/today-page.tsx), though it has no address of its own: on a phone held upright
- * (390x844, light and dark), the page stays still and the tab's body scrolls to its end. Returns the views checked.
-async function checkTodayJobsTab(browser, base, failures) {
-  for (const theme of ["light", "dark"]) {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
-    await page.clock.setFixedTime(new Date("2026-12-22T10:00:00"));
-    await page.goto(base + "#today");
-    await page.waitForSelector(".today-tabs [role=tab]");
-    await page.locator(".today-tabs [role=tab]", { hasText: "Jobs" }).first().click();
-    const fit = await page.evaluate(measure);
-    const where = `390x844 ${theme} #today Jobs tab`;
-    checked += 1;
-    if (!fit) failures.push(`${where}: no phone screen`);
-    else if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
-    else if (fit.noAction && !fit.reachesEnd) failures.push(`${where}: the tab's body does not scroll to its end`);
  * Fight a Friend is one screen on a phone held upright (app/play/friends-screen.tsx): each way tab keeps the page still
  * with its action whole in the action row, and Open, portalled out of its form into that row, still belongs to the form
  * (its form attribute names the tab panel), so a pasted invite opens from there. Returns how many tab views it checked.
@@ -358,6 +343,32 @@ async function checkScrollKept(browser, base, failures) {
   }
   await context.close();
   return SCROLL_KEPT.length;
+}
+
+/**
+ * Today's Jobs tab is a screen too (app/today/today-page.tsx), though it has no address of its own: on a phone held upright
+ * (390x844, light and dark), the page stays still and the tab's body scrolls to its end. Returns the views checked.
+ */
+async function checkTodayJobsTab(browser, base, failures) {
+  let checked = 0;
+  for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date("2026-12-22T10:00:00"));
+    await page.goto(base + "#today");
+    await page.waitForSelector(".today-tabs [role=tab]");
+    await page.locator(".today-tabs [role=tab]", { hasText: "Jobs" }).first().click();
+    await page.waitForTimeout(700);
+    const fit = await page.evaluate(measure);
+    const where = `390x844 ${theme} #today Jobs tab`;
+    checked += 1;
+    if (!fit) failures.push(`${where}: no phone screen`);
+    else if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
+    else if (fit.noAction && !fit.reachesEnd) failures.push(`${where}: the tab's body does not scroll to its end`);
+    await context.close();
+  }
+  return checked;
 }
 
 /**
