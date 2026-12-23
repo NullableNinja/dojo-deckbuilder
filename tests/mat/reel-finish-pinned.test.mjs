@@ -14,15 +14,21 @@ test("the pop-up reel's controls (not an inline reel's) are its pinned footer, o
   assert.match(css, /\.bout-reel \{[^}]*max-height: calc\(100dvh - 24px\); padding: 0; overflow: auto;/, "the dialog is the box that scrolls, so its footer pins to it");
 });
 
-// Mobile-2 (Dec 23): on a short screen the status strip (Round, HP, Belt, Momentum, Location) scrolled under the pinned
-// controls. It pins just above them, at their measured height.
-test("the pop-up reel's status strip pins just above its controls, at their measured height", () => {
+// Mobile-2 (Dec 23): on a short phone the status strip sat under the pinned controls. On a short screen the heading, both
+// fighters, the strip and the controls now fit at once: the strip's facts flow in a row, the standees scale with the
+// height, and the browser check fails if any of them covers another or the page scrolls behind the reel.
+test("a short screen fits the heading, both fighters, the status strip and the controls at once", () => {
   const css = read("app/mat/bout-reel-dialog.css");
-  assert.match(css, /\.bout-reel:not\(\.bout-reel--inline\) \.reel-status \{ position: sticky; bottom: var\(--reel-controls-height, 0px\); z-index: 1; \}/);
-  const reel = read("app/mat/bout-reel-dialog.tsx");
-  assert.match(reel, /usePinnedControlsHeight\(dialogRef\);/);
-  assert.match(reel, /new ResizeObserver\(\(\) => reel\.style\.setProperty\("--reel-controls-height", `\$\{controls\.offsetHeight\}px`\)\)/);
-  assert.match(read("scripts/check/reel-finish-check.mjs"), /the status strip .* is not clear above the pinned controls/, "the browser check measures it while the reel plays");
+  const short = css.slice(css.indexOf("@media (orientation: portrait) and (max-height: 720px), (orientation: landscape) and (max-height: 420px) {"));
+  assert.match(short, /\.reel-status \{ display: flex; flex-wrap: wrap;/, "the strip's facts flow in a row");
+  assert.match(short, /\.reel-status > div \{ display: flex; flex: 0 1 auto; align-items: baseline;/, "each label beside its value");
+  assert.match(short, /\.reel-standee img \{ height: clamp\(64px, calc\(100dvh - 518px\), 170px\); \}/, "the standees scale with the height, never cut");
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ""), /\.reel-status dt \{[^}]*font-size: (?:[0-9]|1[01])px/, "no strip label under 12px is added here");
+  const check = read("scripts/check/reel-finish-check.mjs");
+  assert.match(check, /function watchedParts\(\)/);
+  assert.match(check, /covers the \$\{parts\[first\]\[0\]\}/, "the check fails on any overlap between heading, plates, fighters, strip and controls");
+  assert.match(check, /the page scrolls \$\{playing\.pageScroll\}px behind the reel/);
+  assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.short).map((size) => size.name), ["320x568", "360x640", "844x390"], "page scroll is 0 at the three short sizes");
 });
 
 test("the shell check measures the finish row at the six house sizes, 1180x820 and the two shortest phones", () => {

@@ -99,9 +99,6 @@
    report) and the button focus lands on are always in view (scripts/check/reel-finish-check.mjs). Not the inline
    reel's: it sits in the page, where a pinned row would cover the tab bar. */
 .bout-reel:not(.bout-reel--inline) .bout-reel__controls { position: sticky; bottom: 0; z-index: 2; background: var(--pf-surface-raised); border-top: 1px solid var(--pf-line); }
-/* The status strip (Round, HP, Belt, Momentum, Location) pins just above them, so a short screen never scrolls it out of
-   sight under the controls; the reel's height for them comes from usePinnedControlsHeight. */
-.bout-reel:not(.bout-reel--inline) .reel-status { position: sticky; bottom: var(--reel-controls-height, 0px); z-index: 1; }
 /* A host's ticker (auto-continue's Watch view) between the stage and the controls. */
 .bout-reel__ticker { padding: 10px 18px 0; }
 /* Auto-continue's Stay toggle and its "Paused" line (app/mat/reel-auto-close.tsx). */
@@ -212,4 +209,34 @@
   .bout-reel__ticker, .bout-reel__stay { padding: 6px 12px 0; }
   .bout-reel__controls { gap: 6px; padding: 8px 12px 10px; }
 }
+
+/* A short screen (Mobile-2, Dec 23): the heading, both fighters whole, the status strip and the pinned controls all fit in
+   the reel at once, nothing over anything. The strip's facts flow in a row, each label beside its value; on the shortest
+   phones the eyebrow steps aside (the page above names the chapter, the plates name the fighters); the standees scale
+   down only as far as the height asks. */
+@media (orientation: portrait) and (max-height: 720px), (orientation: landscape) and (max-height: 420px) {
+  .reel-status { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 6px 12px; }
+  .reel-status > div { display: flex; flex: 0 1 auto; align-items: baseline; gap: 6px; }
+  .bout-reel__head { padding: 8px 12px 6px; }
+  .bout-reel__head .eyebrow { margin-bottom: 2px; }
+  .bout-reel__head h2 { font-size: 17px; }
+  .bout-reel__controls { gap: 6px; padding: 8px 12px; }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .bout-reel__stage { min-height: 0; }
+  .reel-standee img { height: clamp(64px, calc(100dvh - 518px), 170px); }
+}
+@media (orientation: portrait) and (max-height: 600px), (orientation: landscape) and (max-height: 420px) {
+  .bout-reel__head .eyebrow { display: none; }
+}
+@media (orientation: portrait) and (max-height: 600px) {
+  .reel-standee img { height: clamp(56px, calc(100dvh - 500px), 170px); }
+  /* A standee this small would vanish under its effect art and the beat's notes: the effect's tab, the caption and the
+     spoken line still name them. */
+  .reel-standee-status .card-fx, .reel-notes { display: none; }
+}
+@media (orientation: portrait) and (max-height: 720px) and (max-width: 340px) {
+  .reel-status { gap: 2px 10px; padding: 6px 10px; }
+  .reel-status dt { letter-spacing: .04em; }
+  .reel-status dd { font-size: 12px; }
 }
