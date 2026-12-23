@@ -318,7 +318,7 @@ test("wave 3: Three Forms, No Refunds reserves 1 discarded Attack until after th
   assert.ok(me.hand.some((card) => card.instanceId === reserved[0].card.instanceId), "it joins the hand after the Hide draw");
 });
 
-test("wave 3: Three Breaths, One Regret draws 2, bottoms 1, costs 1 HP; the next Attack gets +2 and Flow, and its Focus and Momentum as normal (CARDS-R3)", () => {
+test("wave 3: Three Breaths, One Regret draws 2, bottoms 1, costs 1 HP; the next Attack is the Combo's (+2, Flow, no Focus)", () => {
   const game = newGame();
   const me = toYell(game); const them = game.opponentOf(me);
   game.slotLearnedCombo(me.id, data.byId.get(COMBO.threeBreaths));
@@ -330,6 +330,7 @@ test("wave 3: Three Breaths, One Regret draws 2, bottoms 1, costs 1 HP; the next
   assert.equal(me.hp, hp - 1);
   assert.equal(me.hand.length, 2, "drew 2, bottomed 1");
   const focus = me.focus;
+  const momentum = game.momentum(me);
   const [attack] = me.hand;
   assert.ok(game.applyAction({ type: "play-attack", playerId: me.id, cardId: attack.instanceId, targetId: them.id }));
   settle(game);
@@ -337,9 +338,8 @@ test("wave 3: Three Breaths, One Regret draws 2, bottoms 1, costs 1 HP; the next
   assert.ok(event.damage > 0);
   assert.equal(part(event, "Next Attack"), 2, "+2 on its first strike");
   assert.equal(me.hand.length, 2, "the other card, and its Flow draw");
-  // The card prints no "no Focus or Momentum" (Hands, Feet, Repeat does): the Attack is the player's own.
-  assert.equal(me.focus, focus + Number(attack.focusValue ?? 0), "its printed Focus");
-  assert.equal(game.sp().comboAttacks?.[attack.instanceId], undefined, "not the Combo's Attack, so its Momentum is not withheld either");
+  assert.equal(me.focus, focus, "an Attack the Combo enhanced gives no Focus");
+  assert.equal(game.momentum(me), momentum, "nor Momentum");
 });
 
 // ---------- A Combo's own choices of your cards ----------
@@ -577,7 +577,7 @@ test("wave 3: The Full Tax Audit, in the Ascend: the next purchase costs 3 less 
 
 // ---------- Combos programmed this wave from their printed text (redesign/combat-v3/combo-overrides.mjs) ----------
 
-test("wave 3: Breathe In, Violence Out bottoms a played Kata, returns a discarded Attack, and the next Attack gains Flow, with its Focus and Momentum as normal (CARDS-R3)", () => {
+test("wave 3: Breathe In, Violence Out bottoms a played Kata, returns a discarded Attack, and the next Attack is the Combo's with Flow", () => {
   const game = newGame();
   const me = toYell(game); const them = game.opponentOf(me);
   game.slotLearnedCombo(me.id, data.byId.get("DDB-CMB-CORE-008"));
@@ -591,13 +591,13 @@ test("wave 3: Breathe In, Violence Out bottoms a played Kata, returns a discarde
   settle(game);
   assert.equal(me.deck[0], kata);
   assert.deepEqual(me.hand, [jab]);
-  const focus = me.focus; const hand = me.hand.length;
+  const focus = me.focus; const momentum = game.momentum(me); const hand = me.hand.length;
   assert.ok(game.applyAction({ type: "play-attack", playerId: me.id, cardId: jab.instanceId, targetId: them.id }));
   settle(game);
   assert.ok(lastAttack(game).damage > 0);
   assert.equal(me.hand.length, hand, "the Jab left; its Flow drew 1");
-  assert.equal(me.focus, focus + Number(jab.focusValue ?? 0), "its printed Focus: the card prints no \"no Focus\"");
-  assert.equal(game.sp().comboAttacks?.[jab.instanceId], undefined, "not the Combo's Attack, so its Momentum is not withheld either");
+  assert.equal(me.focus, focus, "no Focus from the Combo's Attack");
+  assert.equal(game.momentum(me), momentum, "nor Momentum");
 });
 
 test("wave 3: Hands, Feet, Repeat needs a Hand Attack and a different Kick in the discard, and returns both", () => {

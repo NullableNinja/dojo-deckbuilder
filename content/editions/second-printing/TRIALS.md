@@ -183,7 +183,7 @@ Each card that runs plays 3 seeded full matches with copies stacked in seat 0's 
 | DDB-CMB-CORE-044 | Swan Song | Learned Combo | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 16 matches |
 | DDB-CMB-CORE-045 | Sweep Dreams | Learned Combo | 2 · 5 · 4 | — |
 | DDB-CMB-CORE-046 | The Full Tax Audit | Learned Combo | 3 · 3 · 8 | — |
-| DDB-CMB-CORE-047 | Three Breaths, One Regret | Learned Combo | 3 · 3 · 5 | — |
+| DDB-CMB-CORE-047 | Three Breaths, One Regret | Learned Combo | 3 · 4 · 5 | — |
 | DDB-CMB-CORE-048 | Three Forms, No Refunds | Learned Combo | 1 · 2 · 3 | — |
 | DDB-CMB-CORE-049 | Three-Piece & Hydration | Learned Combo | 2 · 0 · 1 | its conditions came up in 2 of 3 matches |
 | DDB-CMB-CORE-050 | Three-Piece, No Biscuit | Learned Combo | 3 · 3 · 6 | — |

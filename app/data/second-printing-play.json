@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "edition": "second-printing",
-  "source": "433e4b5435ef78b2da8fc20b8dfdc0d8c6b0194a1415ed188d28a64b550c21c5",
+  "source": "c07063cd9112079cb91e9a02da7b7197440edafdb22c16a3a8213e83569b8982",
   "cards": [
     {
       "catalogId": "DDB-ATK-CORE-001",
@@ -34304,7 +34304,8 @@
           "resolver": "nextActualAttackFlow",
           "normalSharedFlowLimit": true,
           "consumeOnAnyNextAttack": true,
-          "playerCatalogUnique": true
+          "playerCatalogUnique": true,
+          "comboRoot": true
         }
       }
     ],
@@ -36989,7 +36990,8 @@
           "powerBonus": 2,
           "flow": true,
           "firstStrikeOnly": true,
-          "expires": "thisYellEnd"
+          "expires": "thisYellEnd",
+          "comboRoot": true
         },
         "id": "core-047-effectProgram-3"
       },

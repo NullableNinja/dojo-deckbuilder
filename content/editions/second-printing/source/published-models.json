@@ -23612,7 +23612,8 @@
             "resolver": "nextActualAttackFlow",
             "normalSharedFlowLimit": true,
             "consumeOnAnyNextAttack": true,
-            "playerCatalogUnique": true
+            "playerCatalogUnique": true,
+            "comboRoot": true
           }
         }
       ],
@@ -33751,7 +33752,8 @@
             "powerBonus": 2,
             "flow": true,
             "firstStrikeOnly": true,
-            "expires": "thisYellEnd"
+            "expires": "thisYellEnd",
+            "comboRoot": true
           },
           "id": "core-047-effectProgram-3"
         },
