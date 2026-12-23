@@ -92,3 +92,17 @@ test("Quick Duel's setup names one figure for a win, and the parts it adds up fr
   assert.equal(winPartsWords({ merit: 120, handsOn: 0, parts: [{ label: "Match won", merit: 100 }, { label: "First win of the day", merit: 50 }] }), null, "parts that do not add up to the pay are not named");
   assert.equal(winPartsWords({ merit: 100, handsOn: 0, parts: [{ label: "Match won", merit: 100 }] }), null, "one part needs no sum");
 });
+
+test("a win's forecast draws no random number (the Play page shows it as it renders, before the duel deals)", () => {
+  const store = careerOn();
+  const random = Math.random;
+  let draws = 0;
+  Math.random = () => { draws += 1; return random(); };
+  try {
+    quickDuelWin("DDB-CHR-CORE-001", "certified", store);
+    forecastWinPay(jobLaunch(), fee, null, store);
+  } finally {
+    Math.random = random;
+  }
+  assert.equal(draws, 0, "forecasting a win's pay drew from Math.random");
+});
