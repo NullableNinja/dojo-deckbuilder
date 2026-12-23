@@ -1,0 +1,34 @@
+/* "Put these in order" (app/mat/mat-order-sheet.tsx): the mat's decision sheet for ordering the bottom of the deck. It
+   reuses the decision sheet's paper, band and footer (choice-dialog.css) and adds the cards to tap, each wearing its
+   place once tapped: an ink tag with its number (and "Bottom" on the first), unlike the cards' own red cost stars. Tokens only, so light and dark are both designed; every target is at
+   least 44px; unlayered like the rest of the mat's sheets. */
+.qd-order__eyebrow { display: block; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.qd-order__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.qd-order__card {
+  position: relative; display: grid; align-content: start; gap: 6px; width: 100%; min-height: 44px; padding: 6px 6px 10px;
+  border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); color: var(--pf-ink); text-align: left; cursor: pointer;
+}
+.qd-order__card b { font-size: 13px; line-height: 1.25; }
+.qd-order__art { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: var(--pf-surface-dim); }
+.qd-order__art > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.qd-order__card:hover { border-color: var(--pf-ink); }
+.qd-order__card:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+/* Placed: the ember edge and its number, so the order reads in shape and figure, not colour alone. */
+.qd-order__card[aria-pressed="true"] { border-color: var(--pf-action); box-shadow: 4px 4px 0 var(--pf-action); }
+.qd-order__badge {
+  position: absolute; top: -12px; right: -8px; display: flex; align-items: center; gap: 6px; min-width: 34px; height: 34px; padding: 0 10px;
+  border: 2px solid var(--pf-action); border-radius: 8px 3px 8px 3px; background: var(--pf-ink); color: var(--pf-canvas);
+  box-shadow: 2px 3px 0 var(--pf-action); font-style: normal; line-height: 1;
+}
+.qd-order__badge b { font-family: var(--pf-display); font-size: 20px; }
+.qd-order__badge small { font-family: var(--pf-mono); font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.qd-order__status { margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
+.qd-choice__secondary .qd-order__done { padding: 0 20px; border-color: var(--pf-action); background: var(--pf-action); color: var(--pf-on-action); }
+.qd-choice__secondary .qd-order__done:hover { border-color: var(--pf-ink); color: var(--pf-on-action); }
+.qd-choice__secondary button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 560px) {
+  .qd-order__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playtest-shell:not(.motion-off):not(.motion-reduced) .qd-order__card { transition: border-color .12s ease, box-shadow .12s ease; }
+}

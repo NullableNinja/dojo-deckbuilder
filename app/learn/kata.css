@@ -192,8 +192,14 @@
   .kata-form > header p { font-size: 13.5px; }
   .kata-list--rows b { font-size: 16px; }
 }
-/* Its foot padding is dead space under a phone screen. */
-@media (max-width: 760px) and (min-height: 501px) { .kata-page { padding-block-end: 0; } }
+/* Its foot padding is dead space under a phone screen, upright or sideways. */
+.kata-page:has(> .pf-screen[data-screen]) { padding-block-end: 0; }
+/* Sideways the screen's body is short (about 180px at 844x390): the hero lays out as one row, its copy beside the tally,
+   so the Form tabs are in view on arrival. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .kata-page .page-hero:has(> .page-hero-tally) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; padding-block: 10px; }
+  .kata-page .page-hero-tally { padding: 6px 12px; }
+}
 @media (prefers-reduced-motion: reduce) { .kata-sealed-stamp, .kata-list--rows .kata-list-stamp { transform: none; } }
 
 /* W2-22 (docs/design/design-study-2026-12.md, KATA-1). The hero tally says what unlocks next; a problem row leads with
