@@ -377,6 +377,17 @@
             "watchedReelShare": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }, "description": "By free Timesheet source: a watched reel counts min(1, this x its watched seconds / its 1x seconds) toward the level. Tuned per way of watching over seeded reels and their real gaps, so an hour at 1x counts within 5% under an hour of the Ladder by hand (engine/economy/watched-source.mjs; scripts/measure/auto-pacing-measure.mjs watchedReelShareFor)." }
           }
         },
+        "handsOn": {
+          "type": "object",
+          "description": "The Hands-on bonus (engine/economy/hands-on.mjs): a bout pays meritShare of its own Merit, and ticketShare of its Tickets' worth as Ticket Stubs, for the share of its turns played by hand.",
+          "required": ["summary", "meritShare", "ticketShare"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "meritShare": { "type": "number", "minimum": 0 },
+            "ticketShare": { "type": "number", "minimum": 0 }
+          }
+        },
         "fullPay": {
           "type": "object",
           "description": "Full pay for Auto (engine/economy/full-pay.mjs): `rules` is the hand-rate view of these earn rules that pays what Auto played, in the modes bounded by their content always and elsewhere within a daily allowance of Merit; past it, Auto pays by the rules above.",

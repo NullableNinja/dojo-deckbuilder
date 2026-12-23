@@ -7,6 +7,7 @@
     { "file": "tests/engine/card-trials-shard-2.test.mjs", "seconds": 147 },
     { "file": "tests/engine/card-trials-shard-3.test.mjs", "seconds": 140 },
     { "file": "tests/engine/boss-v3-balance.test.mjs", "seconds": 330 },
+    { "file": "tests/career/hand-auto-parity.test.mjs", "seconds": 91 },
     { "file": "tests/career/receipt-archive.test.mjs", "seconds": 13 },
     { "file": "tests/today/daily-proof.test.mjs", "seconds": 10 },
     { "file": "tests/career/streak-sync-property.test.mjs", "seconds": 13 },

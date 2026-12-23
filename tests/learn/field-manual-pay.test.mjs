@@ -6,7 +6,7 @@ import test from "node:test";
 import { economy } from "../../app/career/career.ts";
 import { FACTS, manualEntry } from "../../app/learn/field-manual.ts";
 import { fullPayEarnRules } from "../../engine/economy/full-pay.mjs";
-import { spendFullPay } from "../helpers/full-pay.mjs";
+import { beforeHandsOn, spendFullPay } from "../helpers/full-pay.mjs";
 
 const earn = economy.packs.earnRules;
 const fresh = () => economy.newCareer({ profileId: "profile-manual", createdAt: "2027-03-01T09:00:00Z", rngSeed: 7 });
@@ -16,13 +16,16 @@ const total = (pay) => pay.lines.reduce((sum, line) => sum + (line.merit ?? 0), 
 const effortOf = (pay) => pay.lines.find((line) => line.id === "effort")?.merit ?? 0;
 const ALL_AUTO = { turns: 12, autoTurns: 12 };
 
-test("Auto battle: Auto you watch pays the same as playing yourself at any speed; skipped, it earns its Merit without tickets", () => {
+test("Auto battle: Auto you watch earns a bout's full pay at any speed, hand play adds the Hands-on bonus; skipped, it earns its Merit without tickets", () => {
   const sentence = manualEntry("auto-battle").meaning;
-  assert.match(sentence, /Auto you watch pays the same as playing yourself, at any speed\./);
+  assert.match(sentence, /Auto you watch earns a bout's full pay, at any speed\./);
+  assert.match(sentence, /Turns you play yourself add a Hands-on bonus on top\./);
   assert.match(sentence, /Auto turns you skip still earn their Merit and level, from their room on the Timesheet\. They earn no tickets or stubs\./);
   // A Ladder bout on the mat (event "field-test") pays an effort bonus, so every line is checked.
-  const hand = payroll({ event: "field-test" });
+  const handPaid = payroll({ event: "field-test" });
+  const hand = beforeHandsOn(handPaid);
   assert.ok(effortOf(hand) > 0, "the bout pays an effort bonus");
+  assert.ok(handPaid.merit > hand.merit, "by hand, the Hands-on bonus is on top");
   for (const speed of [1, 2, 4]) {
     const watched = payroll({ event: "field-test", control: { ...ALL_AUTO, ...(speed > 1 ? { watchedSpeeds: { [speed]: ALL_AUTO.autoTurns } } : {}) } });
     assert.deepEqual([watched.merit, watched.tickets, watched.stubs, watched.counted, effortOf(watched)], [hand.merit, hand.tickets, hand.stubs, hand.counted, effortOf(hand)], `watched at ${speed}x`);
@@ -42,9 +45,9 @@ test("Auto battle: past the day's full pay, Auto keeps earning Merit and level a
   assert.equal(watched.tickets + watched.stubs, 0);
 });
 
-test("Auto battle: in Story Mode, Auto pays the same as playing yourself, watched or skipped, tickets included", () => {
+test("Auto battle: in Story Mode, Auto earns a bout's full pay, watched or skipped, tickets included", () => {
   assert.match(manualEntry("auto-battle").meaning, /Story Mode, the Daily Bout, the Weekly Incident, the Quarterly Review and the Job Board always pay Auto in full\. In Story Mode, even a skipped bout pays its tickets\./);
-  const hand = payroll({ event: "saga" });
+  const hand = beforeHandsOn(payroll({ event: "saga" }));
   for (const control of [ALL_AUTO, { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns }]) {
     const auto = payroll({ event: "saga", control });
     assert.deepEqual([auto.merit, auto.tickets, auto.stubs, auto.counted, effortOf(auto)], [hand.merit, hand.tickets, hand.stubs, hand.counted, effortOf(hand)]);

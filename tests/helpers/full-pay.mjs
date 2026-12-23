@@ -11,3 +11,15 @@ export function withoutFullPay(packs) {
   const { fullPay: _fullPay, ...earnRules } = packs.earnRules;
   return { ...packs, earnRules };
 }
+
+/** `packs` without the Hands-on bonus (earnRules.handsOn), for a test of a mechanism that hand pay alone shows. */
+export function withoutHandsOn(packs) {
+  const { handsOn: _handsOn, ...earnRules } = packs.earnRules;
+  return { ...packs, earnRules };
+}
+
+/** A payroll's totals before its Hands-on bonus: what the bout itself paid, to compare with the same bout on Auto. */
+export function beforeHandsOn(payroll) {
+  const bonus = payroll.lines.find((line) => line.id === "hands-on") ?? { merit: 0, counted: 0, stubs: 0 };
+  return { ...payroll, merit: payroll.merit - bonus.merit, counted: payroll.counted - bonus.counted, stubs: payroll.stubs - bonus.stubs, lines: payroll.lines.filter((line) => line !== bonus) };
+}

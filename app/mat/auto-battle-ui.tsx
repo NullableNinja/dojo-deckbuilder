@@ -355,7 +355,7 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
   const meter = boundedByContent(fullPay, event) ? null : fullPayWords(fullPayToday());
   return <details className="auto-reward-terms">
     <summary>Auto pay and Clearance{meter ? ` · ${meter}` : ""}</summary>
-    <p>Auto you watch earns the same as playing yourself, at any speed: Merit, bonuses, Tickets and full level credit.</p>
+    <p>Auto you watch earns the bout's full pay, at any speed: Merit, bonuses, Tickets and full level credit. Playing yourself adds a Hands-on bonus.</p>
     <p>{exempt ? "Skipped, it pays in full too, and Story bouts leave the Timesheet alone." : `Skipped, it still earns its Merit and level from the Timesheet (${skippedRoom} Merit left today for skipped turns), without Tickets.`}</p>
     {meter && <p>Here, full pay covers {fullPay.dayMerit.toLocaleString("en-US")} Merit and {fullPay.dayTickets} Tickets of Auto a day. After that, Auto keeps earning Merit and level at its everyday rate, without Tickets.</p>}
   </details>;

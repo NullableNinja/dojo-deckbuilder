@@ -58,6 +58,7 @@ function lineLabel(line: PayrollLine) {
   if (line.id === "timesheet") return timesheetLineWords(line);
   if (line.id === "timesheet-exempt") return timesheetExemptWords();
   if (line.id === "paid-time-off") return paidTimeOffLineWords(line);
+  if (line.id === "hands-on") return "Hands-on bonus";
   if (line.id === "sparring-reports") return `Sparring reports ×${line.times ?? 0} · ${line.wins ?? 0} won`;
   // Slips filed before the Timesheet carried the old per-table cap: the same limit, so the same name.
   if (line.id === "daily-cap") return `Timesheet full · auto battle (${line.cap ?? 0} Merit)`;

@@ -13,7 +13,7 @@ import { reelWatch } from "../../app/ladder/ladder-reel-watch.ts";
 import { reelPlannedSeconds } from "../../app/mat/reel-timing.ts";
 import { sessionYield, watchedReelShareFor } from "../../scripts/measure/auto-pacing-measure.mjs";
 import { ladderReelSeconds, reelSpread } from "../../scripts/measure/ladder-reels.mjs";
-import { spendFullPay, withoutFullPay } from "../helpers/full-pay.mjs";
+import { spendFullPay, withoutFullPay, withoutHandsOn } from "../helpers/full-pay.mjs";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
 
 const SHARES = economy.packs.earnRules.clearance.watchedReelShare;
@@ -84,7 +84,7 @@ test("the seeded reels spread like real reels, timed as the reel times itself", 
 
 test("an hour of either way at 1x counts within 5% under an hour of the Ladder by hand; 2x and 4x count less; data = calibration", () => {
   // Auto's everyday rate is the base earn rules (past full pay), so its calibration is measured on them alone.
-  const economy = loadEconomy({ packs: withoutFullPay(economyPacks) });
+  const economy = loadEconomy({ packs: withoutHandsOn(withoutFullPay(economyPacks)) });
   const hand = sessionYield(economy, "ladder-hand").counted;
   for (const [way, label] of WAYS) {
     const source = way === "ladder-watched" ? "ladder-watched" : "auto-continue-watched";

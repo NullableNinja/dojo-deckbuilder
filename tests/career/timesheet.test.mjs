@@ -10,7 +10,7 @@ import { Rng } from "../../engine/rng.mjs";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { matchReceipt } from "../../app/career/career-match.ts";
 import { meterWords, timesheetLineWords } from "../../app/career/timesheet-words.ts";
-import { spendFullPay, withoutFullPay } from "../helpers/full-pay.mjs";
+import { spendFullPay, withoutFullPay, withoutHandsOn } from "../helpers/full-pay.mjs";
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const packs = readJson("../../content/packs.json");
@@ -24,7 +24,7 @@ const rules = {
   exempt: live.exempt,
 };
 // The Timesheet's mechanics on the base earn rules; how live Auto pays inside and past full pay is the last test's.
-const withTimesheet = (timesheet) => withoutFullPay({ ...packs, earnRules: { ...packs.earnRules, timesheet } });
+const withTimesheet = (timesheet) => withoutHandsOn(withoutFullPay({ ...packs, earnRules: { ...packs.earnRules, timesheet } }));
 const economy = loadEconomy({ packs: withTimesheet(rules), stamps: null });
 const liveEconomy = loadEconomy({ packs, stamps: null });
 const fresh = () => economy.newCareer({ profileId: "timesheet", createdAt: "2026-12-11T09:00:00Z", rngSeed: 7 });

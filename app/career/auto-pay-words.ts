@@ -12,7 +12,7 @@ export function dailyAutoNote(styles: Styles) {
   return `Auto aims for today's challenge. ${best} is best at it.`;
 }
 
-/** "Watch it and Auto pays the same as playing yourself: …". Told positively (the owner found "Auto pays X%" demeaning). */
+/** "Watch it and Auto earns the bout's full pay: …". Told positively (the owner found "Auto pays X%" demeaning). */
 export function autoPayWords() {
-  return "Watch it and Auto pays the same as playing yourself: Merit, Booster Tickets and full level credit. Skipped, it still earns its Merit.";
+  return "Watch it and Auto earns the bout's full pay: Merit, Booster Tickets and full level credit. Play it yourself for a Hands-on bonus on top. Skipped, it still earns its Merit.";
 }

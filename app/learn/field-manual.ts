@@ -72,6 +72,7 @@ const earn = packsJson.earnRules as unknown as {
   paidTimeOff: { perHour: number; bank: number; bonus: number };
   eventMeritMultipliers: Record<string, number>;
   fullPay: { dayMerit: number; dayTickets: number };
+  handsOn: { meritShare: number; ticketShare: number };
   timesheet: { dailyMerit: number; carryDays: number; sources: Record<string, { dayMerit?: number; dayShare?: number; free?: boolean }> };
   clearance: { weights: Record<string, number> };
   jobBoard: { fees: Record<string, Grants> };
@@ -112,6 +113,7 @@ export const FACTS: Readonly<Record<string, string>> = {
   withoutYouShare: percent(withoutYou),
   fullPayMerit: earn.fullPay.dayMerit.toLocaleString("en-US"),
   fullPayTickets: String(earn.fullPay.dayTickets),
+  handsOnShare: percent(earn.handsOn.meritShare),
   timesheetLadder: roomOf("ladder-auto").toLocaleString("en-US"),
   timesheetSkipped: roomOf("unwatched").toLocaleString("en-US"),
   timesheetOffline: roomOf("offline").toLocaleString("en-US"),
@@ -142,7 +144,8 @@ export function matchPayRows(): { when: string; pays: string }[] {
     { when: "A win", pays: `${FACTS.winMerit} Merit + ${ticket(FACTS.winTickets)}` },
     { when: "A loss", pays: `${FACTS.lossMerit} Merit + ${stub(FACTS.lossStubs)}` },
     { when: "First win of the day", pays: `+${FACTS.firstWinMerit} Merit + ${stub(FACTS.firstWinStubs)}` },
-    { when: "On Auto, watched", pays: "The same as playing yourself, at any speed" },
+    { when: "Played by hand", pays: `+${FACTS.handsOnShare} Merit as a Hands-on bonus, and Ticket Stubs` },
+    { when: "On Auto, watched", pays: "The bout's full pay, at any speed" },
     { when: "On Auto, skipped", pays: "The Merit, without tickets" },
   ];
 }

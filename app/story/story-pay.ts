@@ -47,7 +47,7 @@ export function meritNote(pay: BoutMerit | undefined) {
  * full, level credit included). Null if the rules ever give Story's Auto a lower rate.
  */
 export function storyAutoPayLine(): string | null {
-  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Watch at any speed or Quick-file: Auto pays the same as playing yourself, level credit included." : null;
+  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Watch at any speed or Quick-file: Auto earns the bout's full pay, level credit included. Playing it yourself adds a Hands-on bonus." : null;
 }
 
 /**

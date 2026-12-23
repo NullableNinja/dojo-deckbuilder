@@ -6,11 +6,13 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createEconomy } from "../../engine/economy/collection.mjs";
 import { loadEconomyInputs } from "../../scripts/lib/economy-inputs.mjs";
-import { spendFullPay } from "../helpers/full-pay.mjs";
+import { spendFullPay, withoutHandsOn } from "../helpers/full-pay.mjs";
 import { CAREER_BACKUP_KEY, CAREER_KEY, createCareerStore, crc32, decodeCardSet, encodeCardSet, exportCode, parseCode } from "../../app/career/career.ts";
 
 // The economy as the app builds it: the fighters, the Second Printing's Boss Profiles and collectible cards, the series.
-const { packs, cards, options } = loadEconomyInputs();
+// The result and bonus pay are pinned before the Hands-on bonus (earnRules.handsOn, tests/career/full-pay.test.mjs).
+const { packs: livePacks, cards, options } = loadEconomyInputs();
+const packs = withoutHandsOn(livePacks);
 const economy = createEconomy(packs, cards, null, options);
 const earn = packs.earnRules;
 const TICKET = "booster-ticket";

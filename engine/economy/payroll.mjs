@@ -9,6 +9,7 @@ import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { autoMeritShare, autoPaysAsHand, effortAttendance, effortParts } from "./effort.mjs";
 import { watchedSourceWeight } from "./watched-source.mjs";
 import { chapterReplayShare, countSlotPay, replayShare } from "./story-replay.mjs";
+import { handsOnLine } from "./hands-on.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, bookReceipt, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
 /** `total` split over `weights` in proportion, in whole numbers that add up to it (largest remainder, ties to the earlier). */
@@ -346,10 +347,11 @@ export function applyMatchResult(e, state, receipt) {
   const exempt = timesheetExempt(timesheetRules, receipt.event);
   const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid: Boolean(unattended && receipt.timesheet?.unpaid) });
   countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelSeconds));
-  // Paid Time Off (engine/economy/paid-time-off.mjs): a match played by hand draws its bonus from the bank, scaled by the
-  // share of turns played by hand. A match played wholly without its player never touches it.
+  // The Hands-on bonus (hands-on.mjs) for the turns played by hand, from the bout's own lines; then Paid Time Off
+  // (paid-time-off.mjs), scaled the same way, so neither pays on the other. Play wholly without the player gets neither.
+  const handsOn = handsOnLine(earn.handsOn, lines, unattended ? 0 : shares.hand * autoShare.rate, e.stubRate);
   const pto = unattended ? null : paidTimeOffLine(state, lines, autoShare);
-  if (pto) lines.push(pto.line);
+  for (const extra of [pto?.line, handsOn]) if (extra) lines.push(extra);
   if (autoShare.line) lines.push(autoShare.line);
   if (charged.line) lines.push(charged.line);
   const totals = tally(lines);

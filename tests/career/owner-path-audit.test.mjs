@@ -15,7 +15,7 @@ import { ladderSession, storySession } from "../../scripts/measure/owner-path-au
 import { sessionYield } from "../../scripts/measure/auto-pacing-measure.mjs";
 import { storyCreditCeiling, storyEnv } from "../../scripts/measure/story-credit-measure.mjs";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
-import { withoutFullPay } from "../helpers/full-pay.mjs";
+import { withoutFullPay, withoutHandsOn } from "../helpers/full-pay.mjs";
 
 test("Story on Auto at 1x pays every bout exactly as by hand: Merit, level progress, Tickets; Gold Stars by chapter", () => {
   const auto = storySession(economy, "auto1");
@@ -38,7 +38,7 @@ test("Story on Auto at 2x pays the same Merit, Tickets and level progress as by 
 
 test("Story's content bound: one docket play-through and the replay ceiling, from the live chapters, are pinned", () => {
   const bound = storyCreditCeiling(economy, storyEnv());
-  assert.deepEqual({ chapters: bound.chapters, slots: bound.slots, firstPlay: bound.firstPlay, ceiling: Math.round(bound.ceiling) }, { chapters: 10, slots: 240, firstPlay: 4590, ceiling: 80982 }, "content or pay changed: restate docs/decisions/story-slot-pay.md SSP-3 and this pin");
+  assert.deepEqual({ chapters: bound.chapters, slots: bound.slots, firstPlay: bound.firstPlay, ceiling: Math.round(bound.ceiling) }, { chapters: 10, slots: 240, firstPlay: 8730, ceiling: 153855 }, "content or pay changed: restate docs/decisions/story-slot-pay.md SSP-3 and this pin");
   assert.ok(bound.firstPlay <= bound.ceiling);
   // The lead's target for a full first play-through by hand is about 70% of the curve (economy-story-curve.md).
   assert.ok(bound.firstPlayShare <= 0.7, `one docket play-through is ${(100 * bound.firstPlayShare).toFixed(1)}% of the curve`);
@@ -46,7 +46,7 @@ test("Story's content bound: one docket play-through and the replay ceiling, fro
 
 test("the Ladder's watched chain pays as by hand until the day's full pay is used, then by the minute", () => {
   const { dayMerit } = economy.packs.earnRules.fullPay;
-  const base = loadEconomy({ packs: withoutFullPay(economy.packs) });
+  const base = loadEconomy({ packs: withoutHandsOn(withoutFullPay(economy.packs)) });
   const hand = sessionYield(economy, "ladder-hand", { sessionMinutes: 30 });
   const short = ladderSession(economy, { minutes: 10 });
   assert.ok(short.merit < dayMerit, "ten minutes of the chain stay inside the day's full pay");
@@ -74,5 +74,5 @@ test("the Ladder's watched auto-battle pays Tickets on full pay; past it, Merit 
   assert.equal(economy.packs.earnRules.fullPay.rules.tables["auto-battle"].rewards, "full");
   assert.ok(ladderSession(economy).tickets > 0, "a half hour of the watched chain pays Tickets");
   assert.ok(sessionYield(economy, "ladder-hand", { sessionMinutes: 30 }).tickets > 0, "as the Ladder by hand does");
-  assert.equal(ladderSession(loadEconomy({ packs: withoutFullPay(economy.packs) })).tickets, 0, "past full pay, none");
+  assert.equal(ladderSession(loadEconomy({ packs: withoutHandsOn(withoutFullPay(economy.packs)) })).tickets, 0, "past full pay, none");
 });

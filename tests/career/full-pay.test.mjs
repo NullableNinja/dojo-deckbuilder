@@ -9,7 +9,7 @@ import { economy } from "../../app/career/career.ts";
 import { timesheetReceipt, mergeTimesheets } from "../../engine/economy/timesheet.mjs";
 import { boundedByContent, drawFullPay, FULL_PAY_LEDGER, FULL_PAY_TICKETS_LEDGER, fullPayEarnRules } from "../../engine/economy/full-pay.mjs";
 import { fullPayWords } from "../../app/career/full-pay-meter.ts";
-import { spendFullPay } from "../helpers/full-pay.mjs";
+import { beforeHandsOn, spendFullPay } from "../helpers/full-pay.mjs";
 
 const earn = economy.packs.earnRules;
 const DAY = "2027-03-02";
@@ -31,7 +31,7 @@ test("the hand-rate rules are each fullPay.rules section over the base one, a ta
 });
 
 test("a Ladder reel you watch pays what fighting it pays, Tickets and level included, at 1x and 2x", () => {
-  const byHand = economy.applyMatchResult(fresh(), bout({ event: "field-test" })).payroll;
+  const byHand = beforeHandsOn(economy.applyMatchResult(fresh(), bout({ event: "field-test" })).payroll);
   for (const options of [{ watchedSeconds: 60, reelSeconds: 60 }, { speed: 2, watchedSeconds: 30, reelSeconds: 60 }]) {
     const watched = economy.applyMatchResult(fresh(), ladderReel("ladder-watched", options)).payroll;
     assert.deepEqual([watched.merit, watched.counted, watched.tickets, watched.stubs], [byHand.merit, byHand.merit, byHand.tickets, byHand.stubs], JSON.stringify(options));
@@ -42,7 +42,7 @@ test("a Ladder reel you watch pays what fighting it pays, Tickets and level incl
 });
 
 test("Auto you skip pays hand-rate Merit, counted in full, inside its Timesheet room, and no tickets", () => {
-  const byHand = economy.applyMatchResult(fresh(), bout()).payroll;
+  const byHand = beforeHandsOn(economy.applyMatchResult(fresh(), bout()).payroll);
   const skipped = economy.applyMatchResult(fresh(), bout({ control: { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns } })).payroll;
   assert.deepEqual([skipped.merit, skipped.counted, skipped.tickets + skipped.stubs], [byHand.merit, byHand.merit, 0]);
   assert.equal(skipped.lines.find((line) => line.id === "timesheet").source, "unwatched", "charged to the unwatched room");
@@ -66,7 +66,7 @@ test("the Ladder, Quick Duel and Boss Blitz draw the day's allowance with Auto's
   assert.equal(late.tickets + late.stubs, 0, "without tickets");
   assert.equal(economy.fullPay(state, "2027-03-03").left, allowance, "a new day opens it again");
   const quick = economy.applyMatchResult(spendFullPay(fresh(), DAY), bout({ control: ALL_AUTO })).payroll;
-  assert.ok(quick.merit < economy.applyMatchResult(fresh(), bout()).payroll.merit, "Quick Duel's Auto past it: its everyday rate");
+  assert.ok(quick.merit < beforeHandsOn(economy.applyMatchResult(fresh(), bout()).payroll).merit, "Quick Duel's Auto past it: its everyday rate");
   const blitz = economy.applyMatchResult(spendFullPay(fresh(), DAY), bout({ mode: "dojo-drama", bossStage: "final-boss", control: ALL_AUTO })).payroll;
   assert.equal(blitz.autoPay, "by-the-minute");
 });
@@ -76,7 +76,7 @@ test("modes bounded by their content always pay Auto in full and draw nothing; h
     assert.ok(boundedByContent(earn.fullPay, event));
     const spent = spendFullPay(fresh(), DAY);
     const paid = economy.applyMatchResult(spent, bout({ event, control: ALL_AUTO }));
-    const byHand = economy.applyMatchResult(fresh(), bout({ event })).payroll;
+    const byHand = beforeHandsOn(economy.applyMatchResult(fresh(), bout({ event })).payroll);
     assert.deepEqual([paid.payroll.merit, paid.payroll.tickets], [byHand.merit, byHand.tickets], `${event}: full pay even with the allowance spent`);
     assert.equal(economy.fullPay(paid.state, DAY).used, economy.fullPay(spent, DAY).used, `${event} draws nothing`);
   }
@@ -84,6 +84,8 @@ test("modes bounded by their content always pay Auto in full and draw nothing; h
   const hand = economy.applyMatchResult(fresh(), bout());
   assert.equal(economy.fullPay(hand.state, DAY).used, 0);
   assert.equal(hand.payroll.autoPay, undefined, "a match played by hand says nothing about Auto's pay");
+  const bonus = hand.payroll.lines.find((line) => line.id === "hands-on");
+  assert.equal(bonus.merit, Math.round(beforeHandsOn(hand.payroll).merit * earn.handsOn.meritShare), "and pays the Hands-on bonus on top");
 });
 
 test("a Ladder run's commendation pays its watched bouts in full, Tickets included; the allowance it draws is two devices' larger", () => {
@@ -101,13 +103,13 @@ test("a Ladder run's commendation pays its watched bouts in full, Tickets includ
 
 test("the meter says the Merit and tickets left positively (lead, Dec 22: honest, never a clock), and once it is used up that Auto is still earning", () => {
   assert.equal(earn.fullPay.dayMerit, 6000);
-  assert.equal(earn.fullPay.dayTickets, 16);
+  assert.equal(earn.fullPay.dayTickets, 6);
   assert.equal(fullPayWords({ allowance: 6000, used: 1830, left: 4170, spent: false, ticketsLeft: 9, ticketsSpent: false }), "Full pay today: 4,170 Merit · 9 tickets left");
   assert.equal(fullPayWords({ allowance: 6000, used: 1830, left: 4170, spent: false, ticketsLeft: 1, ticketsSpent: false }), "Full pay today: 4,170 Merit · 1 ticket left");
   assert.equal(fullPayWords({ allowance: 6000, used: 1830, left: 4170, spent: false, ticketsLeft: 0, ticketsSpent: true }), "Full pay today: 4,170 Merit left");
   assert.equal(fullPayWords({ allowance: 6000, used: 6000, left: 0, spent: true, ticketsLeft: 0, ticketsSpent: true }), "Bonus pay used up for today — still earning Merit.");
   assert.equal(fullPayWords(null), null);
-  assert.deepEqual(economy.fullPay(fresh(), DAY), { allowance: 6000, used: 0, left: 6000, spent: false, ticketsLeft: 16, ticketsSpent: false });
+  assert.deepEqual(economy.fullPay(fresh(), DAY), { allowance: 6000, used: 0, left: 6000, spent: false, ticketsLeft: 6, ticketsSpent: false });
 });
 
 test("Auto's tickets in the Ladder, Quick Duel and Boss Blitz draw a daily allowance of their own; past it, Merit and level go on in full", () => {
@@ -121,7 +123,7 @@ test("Auto's tickets in the Ladder, Quick Duel and Boss Blitz draw a daily allow
   assert.ok(worth >= earn.fullPay.dayTickets - 1e-9 && worth < earn.fullPay.dayTickets + 2, `about the day's tickets: ${worth}`);
   assert.equal(state.timesheet.bySource[FULL_PAY_TICKETS_LEDGER] >= earn.fullPay.dayTickets * stubRate, true);
   const late = economy.applyMatchResult(state, ladderReel()).payroll;
-  const byHand = economy.applyMatchResult(fresh(), bout({ event: "field-test" })).payroll;
+  const byHand = beforeHandsOn(economy.applyMatchResult(fresh(), bout({ event: "field-test" })).payroll);
   assert.equal(late.autoPay, "full", "the Merit allowance is not spent yet");
   assert.equal(late.tickets + late.stubs, 0, "past the tickets' allowance, a watched reel pays none");
   assert.equal(late.counted, late.merit, "its Merit still counts in full");

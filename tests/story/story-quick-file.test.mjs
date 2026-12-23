@@ -41,7 +41,7 @@ test("the bout card prints Full Merit on every way in and one line on what level
   const { result } = hooksOf("BoutSheet", () => BoutSheet({ decision: firstBout(), pay: PAY, onFight: () => {}, onWatch: () => {}, onQuick: () => {} }));
   const text = flatten(result).flatMap((node) => [node.props?.children].flat()).filter((child) => typeof child === "string").join(" ");
   assert.doesNotMatch(text, /Auto rate/, "no Auto rate anywhere on the card");
-  const LINE = "Watch at any speed or Quick-file: Auto pays the same as playing yourself, level credit included.";
+  const LINE = "Watch at any speed or Quick-file: Auto earns the bout's full pay, level credit included. Playing it yourself adds a Hands-on bonus.";
   assert.equal(text.split(LINE).length - 1, 1, "the line shows once, under the ways in, even with Career Merit open");
   assert.ok(flatten(result).some((node) => node.type === "p" && node.props.children === LINE));
   // Quick-file waits for the odds here (its line says so), so the Watch button carries the rate.

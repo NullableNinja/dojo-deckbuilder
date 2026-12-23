@@ -15,13 +15,13 @@ test("the words are the live rules: the Daily Bout and the Job Board always pay 
   for (const event of ["daily", "contract"]) assert.ok(boundedEvents.includes(event), `${event} is bounded by its content`);
   assert.equal(rules.autoPlay.allAutoMeritShare, 1);
   assert.equal(rules.autoPlay.ticketsCountWatched, true, "watched turns count for the Booster Ticket");
-  assert.equal(autoPayWords(), "Watch it and Auto pays the same as playing yourself: Merit, Booster Tickets and full level credit. Skipped, it still earns its Merit.");
+  assert.equal(autoPayWords(), "Watch it and Auto earns the bout's full pay: Merit, Booster Tickets and full level credit. Play it yourself for a Hands-on bonus on top. Skipped, it still earns its Merit.");
   assert.doesNotMatch(autoPayWords(), /\d|%/, "no percentage");
 });
 
 test("its ⓘ opens a Manual entry that explains Auto's pay", () => {
   assert.match(read("app/career/auto-pay-line.tsx"), /<Term id="auto-battle"><b>On Auto<\/b><\/Term>/);
-  assert.match(manualEntry("auto-battle").meaning, /Auto you watch pays the same as playing yourself, at any speed\./);
+  assert.match(manualEntry("auto-battle").meaning, /Auto you watch earns a bout's full pay, at any speed\./);
 });
 
 test("the Daily Bout says it beside its Fight, outside the pinned bar; each open Job Board contract under its fees", () => {

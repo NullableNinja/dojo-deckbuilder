@@ -220,8 +220,8 @@ export function typicalMerit(economy, hours, { seeds = SEEDS, horizon = Math.max
 }
 
 /** Median hours of typical play to reach each level, across SEEDS. */
-export function typicalHoursToLevels(economy, { seeds = SEEDS, horizon = 120, away = null, auto = null } = {}) {
-  const runs = seeds.map((seed) => hoursToLevels(economy, simulate(economy, { hours: horizon, seed, away, auto }).trace));
+export function typicalHoursToLevels(economy, { seeds = SEEDS, horizon = 120, away = null, auto = null, session = SESSION } = {}) {
+  const runs = seeds.map((seed) => hoursToLevels(economy, simulate(economy, { hours: horizon, seed, away, auto, session }).trace));
   return economy.levels.map((entry, index) => {
     const hours = runs.map((run) => run[index].hours).filter((value) => value !== null).sort((a, b) => a - b);
     return { level: entry.level, hours: hours.length === seeds.length ? hours[Math.floor(hours.length / 2)] : null };

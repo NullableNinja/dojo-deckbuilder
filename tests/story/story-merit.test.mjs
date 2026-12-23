@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { timesheetExempt, validateTimesheetRules } from "../../engine/economy/timesheet.mjs";
 import { createCareerStore, economy } from "../../app/career/career.ts";
-import { spendFullPay } from "../helpers/full-pay.mjs";
+import { beforeHandsOn, spendFullPay } from "../helpers/full-pay.mjs";
 import { timesheetExemptWords } from "../../app/career/timesheet-words.ts";
 import { storyReceipt, playSagaBout, playToEnd, quickFileSagaBout, sagaBoutSession } from "../../app/story/story-bout-play.ts";
 import { payNote, payStoryAuto } from "../../app/story/story-pay.ts";
@@ -53,7 +53,7 @@ test("a Story bout handed wholly to Auto and skipped pays its Merit and leaves t
     assert.deepEqual(payroll.lines.find((line) => line.id === "timesheet-exempt"), { id: "timesheet-exempt", merit: 0, tickets: 0, stubs: 0, source: "unwatched", asked: payroll.merit });
     // Owner, Dec 22 (earnRules.autoPlay.handRateEvents, earnRules.fullPay): a skipped fight pays exactly what playing it
     // pays, level credit included: Story is bounded by its content, so its Auto always pays in full.
-    const byHand = economy.applyMatchResult(fresh(), receipt({ event })).payroll;
+    const byHand = beforeHandsOn(economy.applyMatchResult(fresh(), receipt({ event })).payroll);
     assert.equal(payroll.merit, byHand.merit, `${event}: the same Merit as by hand`);
     assert.equal(payroll.tickets, byHand.tickets, `${event}: the same Tickets as by hand`);
     assert.equal(payroll.stubs, byHand.stubs);
@@ -82,11 +82,11 @@ test("Story pays in full even when the Timesheet is already full; Quick Duel and
 test("a Story bout watched on Auto pays and counts exactly as by hand, keeps Story's effort bonus and adds no exempt line", () => {
   const watched = economy.applyMatchResult(fresh(), receipt({ event: "story-mode", control: ALL_AUTO_WATCHED })).payroll;
   const watchedQuick = economy.applyMatchResult(fresh(), receipt({ control: ALL_AUTO_WATCHED })).payroll;
-  const hand = economy.applyMatchResult(fresh(), receipt({ event: "story-mode" })).payroll;
+  const hand = beforeHandsOn(economy.applyMatchResult(fresh(), receipt({ event: "story-mode" })).payroll);
   const effort = watched.lines.find((line) => line.id === "effort");
   assert.ok(effort?.merit > 0, "watched Auto keeps Story's effort bonus (owner, Dec 13)");
   assert.deepEqual({ merit: watched.merit, counted: watched.counted, tickets: watched.tickets, stubs: watched.stubs }, { merit: hand.merit, counted: hand.counted, tickets: hand.tickets, stubs: hand.stubs }, "owner, Dec 22: Story's Auto pays as by hand");
-  const handQuick = economy.applyMatchResult(fresh(), receipt({})).payroll;
+  const handQuick = beforeHandsOn(economy.applyMatchResult(fresh(), receipt({})).payroll);
   assert.equal(watchedQuick.merit, handQuick.merit, "Quick Duel's watched Auto pays as by hand on full pay too");
   const lateQuick = economy.applyMatchResult(spendFullPay(fresh(), DAY), receipt({ control: ALL_AUTO_WATCHED })).payroll;
   assert.ok(lateQuick.merit < handQuick.merit, "past the day's full pay, Quick Duel's Auto pays its everyday rate");
