@@ -8,6 +8,8 @@
  *   was won, so Story pays for its content once over. Wins and losses keep separate counts, so a loss never uses up
  *   the win's pay (a boss lost, then won on a Spare Uniform, pays the win in full). A win that has paid before pays no
  *   Tickets or Stubs.
+ * And the act's pay scale (earnRules.storyActs, economy-story-curve.md): every Story bout's Merit is scaled by its
+ * chapter's act (`receipt.act`), so an act is priced to its share of the level curve as data. Every act is at 1 today.
  * Part of createEconomy (collection.mjs): a function that takes `e` reads the economy context. Pure.
  */
 
@@ -38,6 +40,25 @@ export function replayShare(e, state, receipt) {
 export function chapterReplayShare(e, state, event, chapter, finishedBefore = 0, slot = undefined) {
   const { replayShare } = e;
   return replayShare(state, { event, chapter, finishedBefore, result: "win", ...(slot ? { slot } : {}) }).share;
+}
+
+/** The Merit scale of a story bout's act (earnRules.storyActs.acts[act].payScale); 1 for any other match or act. */
+export function storyActScale(e, receipt) {
+  if (!e.earn.storyReplay?.events?.includes(receipt.event) || typeof receipt.act !== "string") return 1;
+  const scale = Number(e.earn.storyActs?.acts?.[receipt.act]?.payScale);
+  return Number.isFinite(scale) && scale >= 0 ? scale : 1;
+}
+
+/**
+ * What a story bout would pay if won, as a share of its unscaled Merit, by the same two rules the payroll applies (the
+ * replay share and the act's scale): the bout card's forecast, so it can never promise more or less than the receipt.
+ */
+export function storyBoutShare(e, state, event, chapter, finishedBefore = 0, slot = undefined, act = undefined) {
+  const { replayShare, storyActScale } = e;
+  const receipt = { event, chapter, finishedBefore, result: "win", ...(slot ? { slot } : {}), ...(act ? { act } : {}) };
+  const replay = replayShare(state, receipt).share;
+  const scale = storyActScale(receipt);
+  return { replay, act: scale, share: replay * scale };
 }
 
 /** The career's fight pays with one more for `slotKey`. */

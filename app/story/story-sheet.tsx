@@ -192,7 +192,8 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
   const yourSeat = bout.seats?.[0] ?? {};
   const { odds: [odds], failed: [failed] } = useOddsList([bout], sagaTable());
   const blocked = quickFileBlock(bout, odds, failed);
-  const merit = storyPayTerms(bout.chapterId, Boolean(bout.chapterWon), bout.slot);
+  const merit = storyPayTerms(bout.chapterId, Boolean(bout.chapterWon), bout.slot, bout.act);
+  const meritWay = (atFull: string) => (merit.replay ? "Replay Merit" : merit.act ? "Act-rate Merit" : atFull);
   const changed = (yourSeat.deck?.length ?? 0) + (yourSeat.remove?.length ?? 0) > 0;
   const deck = changed ? `run deck ${signedCount(yourSeat.deck?.length ?? 0)} / −${yourSeat.remove?.length ?? 0}` : "starter deck";
   return <Sheet label={`${BOUT_WORDS[bout.kind] ?? "Fight"}: ${you.name} against ${them.name}`} tone="bout">
@@ -214,7 +215,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     <BoutDecks decks={bout.decks} added={yourSeat.deck ?? []} you={you.name} them={them.name} />
     <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{percent(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable right now." : "Measuring the odds…"}</p>
     <details className="saga-decks">
-      <summary><b>Career Merit</b> <span>{merit.replay ?? "Paid per eligible bout"}</span></summary>
+      <summary><b>Career Merit</b> <span>{merit.replay ?? merit.act ?? "Paid per eligible bout"}</span></summary>
       <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds.{merit.autoRate ? ` ${merit.autoRate}` : ""} Story bouts are exempt from the Timesheet.</p>
     </details>
     <CampaignControlStatus className="saga-note" owner="player" next={onResume
@@ -226,11 +227,11 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     </details>}
     <div className="saga-sheet-actions is-ways">
       {onResume ? <button type="button" className="saga-primary" data-autofocus="" onClick={onResume}>Resume saved round</button>
-        : <button type="button" className="saga-primary saga-way" data-autofocus="" disabled={quickBusy} onClick={() => onFight()}><b>Fight it myself</b><small>{merit.replay ? "Replay Merit" : "Full Merit"} · {pay.fight}</small></button>}
+        : <button type="button" className="saga-primary saga-way" data-autofocus="" disabled={quickBusy} onClick={() => onFight()}><b>Fight it myself</b><small>{meritWay("Full Merit")} · {pay.fight}</small></button>}
       {onResume && onHandBack && <button type="button" className="saga-ghost" onClick={onHandBack}>Hand back to Ringside</button>}
-      {onWatch && !onResume && <button type="button" className="saga-ghost saga-way" disabled={quickBusy} onClick={onWatch}><b>Watch in Ringside</b><small>{merit.replay ? "Replay Merit" : merit.autoWay} · {pay.watch}</small></button>}
+      {onWatch && !onResume && <button type="button" className="saga-ghost saga-way" disabled={quickBusy} onClick={onWatch}><b>Watch in Ringside</b><small>{meritWay(merit.autoWay)} · {pay.watch}</small></button>}
       {!onResume && onQuick && <button type="button" className="saga-ghost saga-way" disabled={Boolean(blocked) || quickBusy} onClick={() => odds && onQuick(odds)}>
-        <b>{quickBusy ? "Filing…" : "Quick-file"}</b><small>{blocked ?? `${merit.replay ? "Replay Merit" : merit.autoWay} · ${pay.quick ?? ""}`}</small>
+        <b>{quickBusy ? "Filing…" : "Quick-file"}</b><small>{blocked ?? `${meritWay(merit.autoWay)} · ${pay.quick ?? ""}`}</small>
       </button>}
     </div>
     {merit.payLine && (onWatch || onQuick) && !onResume && <p className="saga-note">{merit.payLine}</p>}
