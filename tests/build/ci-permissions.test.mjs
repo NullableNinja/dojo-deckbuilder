@@ -7,6 +7,7 @@ import { deployNeeds, workflowJob } from "../helpers/workflow-jobs.mjs";
 import test from "node:test";
 
 const DIR = new URL("../../.github/workflows/", import.meta.url);
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const workflows = readdirSync(DIR).filter((name) => /\.ya?ml$/.test(name)).map((name) => ({ name, text: readFileSync(new URL(name, DIR), "utf8") }));
 /** A job's block: from its "  <id>:" line to the next job (or the end). */
 
@@ -95,12 +96,14 @@ test("the art intake is its own workflow: only a push to main that touches an ar
   const header = intake.slice(0, intake.indexOf("\njobs:"));
   assert.match(header, /\non:\n  push:\n    branches: \[main\]\n    paths:\n/);
   assert.doesNotMatch(header, /pull_request/);
-  // Every master the intake converts (scripts/build/art-intake.mjs DROP_ROOTS: PNG and JPEG, any case) and the fighter
-  // sprites whose phone twins it renews wake it.
-  for (const root of ["app/assets/**", "content/additions/fighters/**"]) for (const type of ["png", "PNG", "jpg", "JPG", "jpeg", "JPEG"]) {
-    assert.ok(header.includes(`- '${root}/*.${type}'`), `${root}/*.${type}`);
+  // Every master the intake converts (scripts/build/art-intake.mjs DROP_ROOTS: PNG and JPEG, matched in any case, as its
+  // MASTER pattern does) and the fighter sprites whose phone twins it renews wake it.
+  const anyCase = (extension) => [...extension].map((letter) => `[${letter}${letter.toUpperCase()}]`).join("");
+  for (const root of ["app/assets/**", "content/additions/fighters/**"]) for (const type of ["png", "jpg", "jpeg"]) {
+    assert.ok(header.includes(`- '${root}/*.${anyCase(type)}'`), `${root}/*.${type} in any case`);
   }
-  for (const sprites of ["app/assets/fighters/*/sprites/*.webp", "content/additions/fighters/*/sprites/*.webp"]) assert.ok(header.includes(`- '${sprites}'`), sprites);
+  for (const fighters of ["app/assets/fighters", "content/additions/fighters"]) assert.ok(header.includes(`- '${fighters}/*/sprites/*.${anyCase("webp")}'`), `${fighters} sprites`);
+  assert.match(read("scripts/build/art-intake.mjs"), /const MASTER = \/\\\.\(png\|jpe\?g\)\$\/i;/, "the masters the filters cover: PNG and JPEG, any case");
   assert.match(header, /permissions:\n  contents: read\n/);
   assert.match(header, /concurrency:\n(  #[^\n]*\n)*  group: dojo-art-intake\n  cancel-in-progress: false\n/);
   const job = workflowJob(intake, "art-intake");

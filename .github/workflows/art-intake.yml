@@ -9,20 +9,15 @@ on:
   push:
     branches: [main]
     paths:
-      - 'app/assets/**/*.png'
-      - 'app/assets/**/*.PNG'
-      - 'app/assets/**/*.jpg'
-      - 'app/assets/**/*.JPG'
-      - 'app/assets/**/*.jpeg'
-      - 'app/assets/**/*.JPEG'
-      - 'app/assets/fighters/*/sprites/*.webp'
-      - 'content/additions/fighters/**/*.png'
-      - 'content/additions/fighters/**/*.PNG'
-      - 'content/additions/fighters/**/*.jpg'
-      - 'content/additions/fighters/**/*.JPG'
-      - 'content/additions/fighters/**/*.jpeg'
-      - 'content/additions/fighters/**/*.JPEG'
-      - 'content/additions/fighters/*/sprites/*.webp'
+      # Every case of each master extension (art-intake.mjs reads them case-insensitively): [pP][nN][gG] and so on.
+      - 'app/assets/**/*.[pP][nN][gG]'
+      - 'app/assets/**/*.[jJ][pP][gG]'
+      - 'app/assets/**/*.[jJ][pP][eE][gG]'
+      - 'app/assets/fighters/*/sprites/*.[wW][eE][bB][pP]'
+      - 'content/additions/fighters/**/*.[pP][nN][gG]'
+      - 'content/additions/fighters/**/*.[jJ][pP][gG]'
+      - 'content/additions/fighters/**/*.[jJ][pP][eE][gG]'
+      - 'content/additions/fighters/*/sprites/*.[wW][eE][bB][pP]'
   workflow_dispatch:
 
 # Least privilege: read by default; the intake job alone may push, and start the deploy.
