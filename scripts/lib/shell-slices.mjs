@@ -50,6 +50,16 @@ export const SHELL_SLICES = [
     reader: "app/career/career.ts",
   },
   {
+    // app/collection/cosmetics.ts dresses the site from what is worn at Home's first paint and names a cosmetic reward;
+    // app/cards/card-style-rules.ts (with the mat) reads the card faces. Only the Wardrobe and the card face picker show
+    // an item's blurb, and they read it from the full file (app/collection/cosmetic-blurbs.ts).
+    source: "content/cosmetics.json",
+    path: "app/data/cosmetics-catalog.json",
+    keys: ["version", "cardBacks", "matFrames", "boardTokens", "titles", "cardFaces", "diplomas"],
+    dropEverywhere: ["blurb"],
+    reader: "app/collection/cosmetics.ts",
+  },
+  {
     // The mat plays the Second Printing runtime but never shows a card's design notes: app/mat/engine-session.ts, the run
     // kit (engine/ladder/kit.mjs) and the Quarterly Review panel read this copy. The Card Library and the Dossier
     // (app/cards/card-dossier.ts) read the notes from the full runtime, loaded with those pages.
