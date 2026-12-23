@@ -1,16 +1,18 @@
 name: Dojo Deckbuilder Pages
 
-# The deploy, on its own short path: on a push to main, the art intake, verify (the checks, the fast test tier and the
-# production build, about 5 min), then Pages. The full suite (the slow tier, the shell check, accessibility, the Auto
-# floors) runs beside it in ci.yml and reports there without holding the deploy back (the lead's call, Dec 23: behind a
-# queue of pull request runs, a deploy that waited for the whole suite was superseded before it ran, merge after merge).
+# The deploy, on its own short path: on a push to main, verify (the structural checks and the production build), then
+# Pages. The full suite (the fast and slow tiers, the shell check, accessibility, the Auto floors) runs beside it in
+# ci.yml and reports there without holding the deploy back (the lead's call, Dec 23: behind a queue of pull request
+# runs, a deploy that waited for the whole suite was superseded before it ran, merge after merge). The art intake is its
+# own workflow (art-intake.yml), run only when a push touches an art folder; it starts this one (a manual run of main)
+# once the converted art is on main.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-# Least privilege: every job reads by default. Only deploy writes to Pages and mints an OIDC token, only art intake may
-# push, and only the post-deploy notification may dispatch a workflow. Third-party actions are pinned to commit SHAs.
+# Least privilege: every job reads by default. Only deploy writes to Pages and mints an OIDC token, and only the
+# post-deploy notification may dispatch a workflow. Third-party actions are pinned to commit SHAs.
 permissions:
   contents: read
 
@@ -21,66 +23,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Art intake (scripts/build/art-intake.mjs): PNG masters uploaded to an art folder become the WebP files the game
-  # loads, and the result is committed back to main. Only on a push to main of this repository, never on a pull
-  # request or a fork. A push made with GITHUB_TOKEN starts no new run, so this same run verifies, builds and deploys
-  # the converted tree. If main moved meanwhile the push-back is refused and this run stops cleanly: the run for the
-  # newer push does the intake again. Never a force push.
-  art-intake:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_owner == 'NullableNinja'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    outputs:
-      sha: ${{ steps.intake.outputs.sha }}
-      stopped: ${{ steps.intake.outputs.stopped }}
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '24'
-
-      - name: Set up Python with Pillow (the WebP encoder)
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: '3.12'
-
-      - name: Install Pillow
-        run: python -m pip install --disable-pip-version-check 'pillow==11.3.0'
-
-      - name: Convert uploaded art and commit it back to main
-        id: intake
-        run: |
-          node scripts/build/art-intake.mjs --commit-message "$RUNNER_TEMP/art-intake-message.txt"
-          if [ -z "$(git status --porcelain -- app/assets content/additions/fighters art-sources)" ]; then
-            echo "Nothing to convert."
-            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- app/assets content/additions/fighters art-sources
-          git commit --quiet --file "$RUNNER_TEMP/art-intake-message.txt"
-          if git push origin HEAD:refs/heads/main; then
-            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::main moved while the art was converted; the run for the newer push converts it instead."
-            echo "stopped=true" >> "$GITHUB_OUTPUT"
-          fi
-
-
   # The deploy's own verify (.github/actions/verify, npm run verify:deploy): the structural checks and the production build,
   # budgets included, then the Pages artifact. Not the fast test tier: it passed on the pull request, whose head was
   # updated with main before it merged (the merge loop checks that), and ci.yml runs it again on main beside the deploy.
   # Skipping it here took about 5 of the deploy's minutes off (decision B35).
   verify:
-    needs: art-intake
-    # Runs after the intake, or without it (a manual run); not when the intake stopped or failed.
-    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Read-only: it builds and uploads the Pages artifact (configure-pages reads the site's settings), never deploys.
@@ -97,9 +44,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # The commit the art intake made, when it made one; otherwise the event's own commit.
-          ref: ${{ needs.art-intake.outputs.sha || '' }}
 
       - name: Verify and build
         uses: ./.github/actions/verify
@@ -107,23 +51,23 @@ jobs:
           script: verify:deploy
 
       - name: Configure GitHub Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
 
       - name: Stamp deployment and bust stale stylesheet caches
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         env:
-          DDB_BUILD: ${{ needs.art-intake.outputs.sha || github.sha }}
+          DDB_BUILD: ${{ github.sha }}
         run: node scripts/build/stamp-build.mjs
 
       - name: Upload GitHub Pages artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: dist
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     needs: verify
     permissions:
       pages: write
@@ -140,7 +84,7 @@ jobs:
   dispatch-performance:
     # Dispatch after Pages succeeds so benchmark setup and failures stay outside the deployment path.
     name: Queue mobile performance samples
-    if: github.repository == 'NullableNinja/dojo-deckbuilder' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.repository == 'NullableNinja/dojo-deckbuilder' && github.ref == 'refs/heads/main'
     needs: deploy
     continue-on-error: true
     runs-on: ubuntu-latest
