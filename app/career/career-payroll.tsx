@@ -30,7 +30,7 @@ import "./career-payroll.css";
 import { FIGHTER_CARDS } from "../cards/card-index.ts";
 import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
 import { formatAmount } from "../ui/amount.ts";
-import { bonusLabel } from "./payroll-bonus-words.ts";
+import { bonusLabel, MATCH_WON } from "./payroll-bonus-words.ts";
 
 // Effort bonuses are keyed by mode or by event kind (app/result/match-events.ts names the events).
 const MODE_NAMES: Record<string, string> = { "tag-team": "Tag Team", "dojo-drama": "Boss Fight", "standard-clash": "Free-for-All" };
@@ -43,7 +43,7 @@ const lineCell = (line: PayrollLine) => { const value = lineValue(line) || "—"
 
 function lineLabel(line: PayrollLine) {
   if (line.id === "win" || line.id === "loss") {
-    const base = line.id === "win" ? "Match won" : "Match closed";
+    const base = line.id === "win" ? MATCH_WON : "Match closed";
     return line.multiplier && line.multiplier.value !== 1 ? `${base} · ${titleCase(line.multiplier.key)} ×${line.multiplier.value}` : base;
   }
   if (line.id === "contract-fee") return `Job Board contract fee · ${titleCase(line.tier ?? "")}${line.dispatched ? " · dispatched" : ""}`;

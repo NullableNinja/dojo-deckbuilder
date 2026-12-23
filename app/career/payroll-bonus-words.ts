@@ -1,7 +1,10 @@
-// The names of the earn rules' match bonuses (content/packs.json earnRules.bonuses, by their `when` vocabulary), shared
-// by the result's payroll slip (app/career/career-payroll.tsx) and the pay a setup forecasts (app/result/win-pay.ts), so
-// a bonus is called the same before the fight and after it.
+// The names of a won match's payroll lines: the win itself and the earn rules' match bonuses (content/packs.json
+// earnRules.bonuses, by their `when` vocabulary). Shared by the result's payroll slip (app/career/career-payroll.tsx) and
+// the pay a setup forecasts (app/result/win-pay.ts), so a line is called the same before the fight and after it.
 import { economy, type PayrollLine } from "./career.ts";
+
+/** The win's own line (id "win"). */
+export const MATCH_WON = "Match won";
 
 const BONUS_LABELS: Record<string, (times: number) => string> = {
   "first-win-local-day": () => "First win of the day",

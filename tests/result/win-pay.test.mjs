@@ -86,9 +86,9 @@ test("Quick Duel's setup names one figure for a win, and the parts it adds up fr
   const win = quickDuelWin("DDB-CHR-CORE-001", "certified", careerOn());
   assert.match(win.line, new RegExp(`^A win pays about ${win.pay.merit.toLocaleString("en-US")} Merit\\.`), "the line names the pay the row shows");
   assert.equal(win.pay.parts.reduce((sum, part) => sum + part.merit, 0), win.pay.merit - win.pay.handsOn);
-  assert.equal(win.pay.parts[0].label, "bout");
-  assert.equal(win.parts, win.pay.parts.length > 1 ? win.pay.parts.map((part) => `${part.merit.toLocaleString("en-US")} ${part.label === "bout" ? "bout" : part.label[0].toLowerCase() + part.label.slice(1)}`).join(" + ") : null);
-  assert.equal(winPartsWords({ merit: 150, handsOn: 0, parts: [{ label: "bout", merit: 100 }, { label: "First win of the day", merit: 50 }] }), "100 bout + 50 first win of the day");
-  assert.equal(winPartsWords({ merit: 120, handsOn: 0, parts: [{ label: "bout", merit: 100 }, { label: "First win of the day", merit: 50 }] }), null, "parts that do not add up to the pay are not named");
-  assert.equal(winPartsWords({ merit: 100, handsOn: 0, parts: [{ label: "bout", merit: 100 }] }), null, "one part needs no sum");
+  assert.equal(win.pay.parts[0].label, "Match won", "the result slip's name for the win");
+  assert.equal(win.parts, win.pay.parts.length > 1 ? win.pay.parts.map((part) => `${part.merit.toLocaleString("en-US")} ${part.label[0].toLowerCase()}${part.label.slice(1)}`).join(" + ") : null);
+  assert.equal(winPartsWords({ merit: 150, handsOn: 0, parts: [{ label: "Match won", merit: 100 }, { label: "First win of the day", merit: 50 }] }), "100 match won + 50 first win of the day");
+  assert.equal(winPartsWords({ merit: 120, handsOn: 0, parts: [{ label: "Match won", merit: 100 }, { label: "First win of the day", merit: 50 }] }), null, "parts that do not add up to the pay are not named");
+  assert.equal(winPartsWords({ merit: 100, handsOn: 0, parts: [{ label: "Match won", merit: 100 }] }), null, "one part needs no sum");
 });
