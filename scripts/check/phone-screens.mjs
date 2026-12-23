@@ -15,7 +15,8 @@ import { present, until } from "./check-waits.mjs";
 // has Story open; a player without Story keeps the Daily Bout, and the screen, on weekends too, as intended).
 export const SCREEN_PAGES = [
   { hash: "#home" },
-  { hash: "#cases" },
+  // On its side Boss Blitz keeps its two-column briefing: the screen has no room there.
+  { hash: "#cases", sideways: false },
   { hash: "#collection" },
   { hash: "#collection/cards" },
   { hash: "#ladder" },
@@ -283,7 +284,8 @@ export async function checkPhoneScreens(browser, base, failures) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
     const page = await context.newPage();
-    for (const { hash, clock, screen = true } of SCREEN_PAGES) {
+    for (const { hash, clock, screen: screenAnyWay = true, sideways = true } of SCREEN_PAGES) {
+      const screen = screenAnyWay && (sideways || height > width);
       await page.clock.setFixedTime(clock ? new Date(clock) : new Date());
       // A fresh document for each entry: the same address twice is a hash change, which would keep the last day's page.
       await page.goto("about:blank");

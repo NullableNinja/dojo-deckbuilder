@@ -13,6 +13,9 @@ import "./pf-screen.css";
  */
 export const PF_SCREEN_QUERY = "(max-width: 760px) and (min-height: 501px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)";
 
+/** A phone on its side (short and wide): the half of PF_SCREEN_QUERY that a route whose screen cannot fit sideways leaves out. */
+export const SIDEWAYS_PHONE_QUERY = "(max-width: 1099px) and (max-height: 500px) and (orientation: landscape)";
+
 /**
  * A phone's layout, upright (any height, short ones included) or on its side: every screen is inside it. One query,
  * evaluated once, for controls that switch to their phone form wherever a screen can be (a pair of hooks flips one
