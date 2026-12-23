@@ -1,0 +1,5 @@
+✗ not-stored-note-desktop-dark-screen.png: 2203 of 5184000 pixels differ, in 399x17 at 1141,524
+✗ not-stored-note-desktop-dark.png: 2203 of 280560 pixels differ, in 399x17 at 121,32
+✗ not-stored-note-desktop-light-screen.png: 2213 of 5184000 pixels differ, in 399x17 at 1141,524
+✗ not-stored-note-desktop-light.png: 2213 of 280560 pixels differ, in 399x17 at 121,32
+12 identical, 4 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/shots-sync-quota/note-after-diff
