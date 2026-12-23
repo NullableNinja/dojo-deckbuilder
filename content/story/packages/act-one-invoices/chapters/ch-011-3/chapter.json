@@ -78,7 +78,54 @@
       "difficulty": "certified"
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-015",
+      "opponentId": "DDB-BPR-CORE-007",
+      "bossProfileId": "DDB-BPR-CORE-007",
+      "stage": "final-boss",
+      "encounter": {
+        "id": "story-iv-madam-misdemeanor",
+        "title": "Madam Misdemeanor",
+        "phases": [
+          {
+            "id": "checkout",
+            "name": "Checkout",
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "temporary-permit",
+            "name": "Temporary Permit",
+            "at": {
+              "hpFractionAtMost": 0.6
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "permanent-license",
+            "name": "Permanent License",
+            "at": {
+              "hpFractionAtMost": 0.3
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          }
+        ]
+      },
       "difficultySteps": 1
     },
     "boss": {

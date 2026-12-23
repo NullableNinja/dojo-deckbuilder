@@ -5,6 +5,8 @@ import { RECIPES, type ForgeRecipe } from "./forge-flow";
 import { ForgeBinderPanel } from "./forge-binder-panel";
 import { RecipeRow } from "./forge-home";
 import { navigate } from "../shell/routing";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
+import "./forge-screens-phone.css";
 
 const toBinder = () => navigate({ page: "forge", screen: "binder" });
 
@@ -15,22 +17,28 @@ export function ForgeMissingCard({ back }: { back: ReactNode }) {
 
 /** Every recipe: a finished, fairly priced card that opens on the builder's last step. */
 export function ForgeRecipesScreen({ back, pictures, onPick }: { back: ReactNode; pictures: Record<string, string>; onPick: (recipe: ForgeRecipe) => void }) {
-  return <section className="forge-screen" aria-labelledby="forge-recipes-page-title">
+  // On a phone the list is one screen (APP-FEEL): it scrolls in the body; each recipe is its own way in.
+  return <section className="forge-screen" aria-labelledby="forge-recipes-page-title"><PfScreen>
     {back}
     <span className="eyebrow">Recipes</span>
     <h1 id="forge-recipes-page-title">Ready-made cards</h1>
     <p className="forge-lead">Each one is a finished, fairly priced card. It opens on the last step: change anything, then save it.</p>
     <ul className="forge-recipes">{RECIPES.map((recipe) => <RecipeRow key={recipe.id} recipe={recipe} pictures={pictures} onPick={onPick} />)}</ul>
-  </section>;
+  </PfScreen></section>;
 }
 
 type BinderScreenProps = Omit<ComponentProps<typeof ForgeBinderPanel>, "openUid" | "empty" | "storedBytes"> & { back: ReactNode; onNew: () => void };
 
 /** My cards: every saved design, the Forge Five strip, export and import. Empty, it offers a first card or a recipe. */
 export function ForgeBinderScreen({ back, onNew, ...panel }: BinderScreenProps) {
-  return <div className="forge-screen">
-    <div className="forge-screen-bar">{back}<button type="button" className="button primary" onClick={onNew}>+ New card</button></div>
+  // On a phone My cards is one screen (APP-FEEL): the cards scroll in the body and + New card is the action row. An
+  // empty binder keeps its own Start my first card, so the row is only there when there are cards.
+  const screen = usePfScreen();
+  const pinned = screen && panel.binder.designs.length > 0;
+  const newCard = <button type="button" className="button primary" onClick={onNew}>+ New card</button>;
+  return <div className={`forge-screen${screen ? " is-screen" : ""}`}><PfScreen action={pinned ? <div className="forge-start-actions forge-screen-action">{newCard}</div> : undefined}>
+    <div className="forge-screen-bar">{back}{!pinned && newCard}</div>
     <ForgeBinderPanel {...panel} openUid={null} storedBytes={JSON.stringify(panel.binder).length}
       empty={<><p className="forge-hint">No cards yet. Make one in five short steps, or start from a recipe.</p><div className="forge-start-actions"><button type="button" className="button primary" onClick={onNew}>Start my first card</button><button type="button" className="button ghost" onClick={() => navigate({ page: "forge", screen: "recipes" })}>Recipes</button></div></>} />
-  </div>;
+  </PfScreen></div>;
 }

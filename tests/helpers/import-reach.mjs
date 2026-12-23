@@ -1,9 +1,10 @@
-// What a source file pulls in at run time: every module reached through its static imports (type-only imports left
-// out, as TypeScript erases them), and the packages among them. For pins that keep a module framework-free.
+// What a source file pulls in at run time: every module reached through its static imports and re-exports
+// (`export … from`, bare `import "x"`), type-only ones left out as TypeScript erases them, and the packages among them.
+// For pins that keep a module framework-free.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-const IMPORT = /^import\s+(type\s+)?[^;]*?from\s+["']([^"']+)["']/gm;
+const IMPORT = /^(?:import|export)\s+(type\s+)?(?:[^;]*?from\s+)?["']([^"']+)["']/gm;
 const EXTENSIONS = ["", ".ts", ".tsx", ".mjs", ".js"];
 
 /** `{ files, packages }` reached from `file` (absolute or relative to the working directory). */

@@ -1,7 +1,6 @@
 {
   "id": "ch-034-1",
-  "title": "The Dumpster of Provenance",
-  "source": "classic",
+  "title": "Mint Condition, Morally Damaged",
   "livingDojoNode": "034-chapter-1",
   "canonId": "ch-034-1",
   "location": "concrete-stairwell-between-departments",
@@ -13,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "File three named-ownership statements",
+    "label": "Collect 3 belts with a name sewn under the lot number, for the Board",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The delivery trolley rolls into the dock",
+        "label": "A second shipment of belts blocks the landing",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-032",
-        "DDB-CHR-CORE-035"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "certified"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-011",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-005",
+      "difficultySteps": 1,
+      "opponentHp": 24
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-015",
-      "difficulty": "certified",
+      "difficulty": "student",
       "scene": "ch-034-1.vs",
       "onWin": "ch-034-1.won",
-      "onLoss": "ch-034-1.lost"
+      "onLoss": "ch-034-1.lost",
+      "opponentHp": 18
     },
     "carbons": [
-      "DDB-CHR-CORE-032",
-      "DDB-CHR-CORE-035"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "IV",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-034-1",
-      "title": "Name Under the Tag",
-      "text": "The lot ticket is loose. The owner line is stitched into the cloth."
+      "title": "Knots Still In",
+      "text": "Some of the belts still had their knots in. You don't untie a belt to sell it. You untie it to take it off a person."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "034-chapter-1",
+    "034-chapter-2",
+    "034-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-034-1.pre-boss",
+    "label": "Four letterheads on the Corkboard"
+  }
 }

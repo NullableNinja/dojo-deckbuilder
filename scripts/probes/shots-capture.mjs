@@ -149,3 +149,19 @@ export const relayTextOut = (page) => page.evaluate(() => {
   root.setProperty("font-synthesis", before);
   void document.body.offsetHeight;
 });
+
+/**
+ * The duel on screen when a shot is taken, if any: its seed (from the save the mat keeps before its first move) and
+ * the hand in the order the page shows it. A seeded run must deal the same every time, so every shot records the deal:
+ * a shot that differs because the deal did can then be told apart from a change (the test-integrity lane, Dec 23).
+ */
+export const readDuel = (page) => page.evaluate(() => {
+  const key = Object.keys(localStorage).find((name) => name.endsWith("ddb-engine-duel"));
+  let seed = null;
+  try { seed = key ? JSON.parse(localStorage.getItem(key))?.setup?.seed ?? null : null; } catch (error) { seed = `unreadable (${error.message})`; }
+  const hand = [...document.querySelectorAll(".pm-card, .qd-hand-card-face")].map((card) => (card.getAttribute("aria-label") || card.textContent || "").split(".")[0].trim()).filter(Boolean);
+  return seed === null && !hand.length ? null : { seed, hand };
+});
+
+/** A shot's duel as one line for the run's report: "duel seed 123, hand Basic Jab / Cover Up / …". */
+export const duelLine = (duel) => (duel ? `duel seed ${duel.seed ?? "none"}${duel.hand.length ? `, hand ${duel.hand.join(" / ")}` : ""}` : "");

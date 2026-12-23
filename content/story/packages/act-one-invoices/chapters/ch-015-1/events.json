@@ -1,120 +1,281 @@
 [
   {
-    "id": "overhaul-ch-015-1-hem-stitch",
-    "title": "A Name Under the Tag",
-    "rarity": "uncommon",
-    "kind": "multi",
+    "id": "ch-015-1-c01-door-notice",
+    "title": "The Door Notice",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "SALVAGE REGISTER. ITEMS LISTED ARE ABANDONED. CLAIMS IN WRITING. NO CLAIMS ACCEPTED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Read the small print",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log the notice for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c02-cheek-pouch",
+    "title": "Cheek Pouch",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
     "delivery": "cast",
     "text": [
       {
         "delivery": "cast",
-        "text": "Panda finds a name sewn into the scarf that Kwon chalked for disposal. One letter was stitched twice to fix an old mistake."
+        "text": "“I only keep what fits in my cheeks. It's a rule. The rule has grown with my cheeks.”"
       }
     ],
     "options": [
       {
-        "label": "Use the name to find its owner",
+        "label": "Help sort the pouch",
         "effects": [
           {
             "kind": "hp",
-            "amount": -1
-          }
-        ],
-        "then": {
-          "title": "A scarf, dry",
-          "delivery": "overheard",
-          "text": [
-            {
-              "delivery": "overheard",
-              "text": "“She taught me that stitch,” says the owner. “I know the drycleaner's receipt is newer. This is the one I came for.”"
-            }
-          ],
-          "options": [
-            {
-              "label": "Record the return with the owner's permission",
-              "effects": [
-                {
-                  "kind": "objective.progress"
-                },
-                {
-                  "kind": "focus",
-                  "amount": 1
-                }
-              ]
-            },
-            {
-              "label": "Make room to sit down",
-              "effects": [
-                {
-                  "kind": "board.plant",
-                  "tileKind": "rest",
-                  "ahead": [
-                    2,
-                    5
-                  ]
-                },
-                {
-                  "kind": "hp",
-                  "amount": 2
-                }
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "label": "Follow the crate to the sorting bay",
-        "effects": [
-          {
-            "kind": "board.reveal",
-            "ahead": 5
-          },
-          {
-            "kind": "token.add",
-            "token": "nudge"
+            "amount": 4
           }
         ]
       },
       {
-        "label": "Keep the crate in view",
+        "label": "Count what fell out",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "tags": [
-      "ch-015-1"
     ]
   },
   {
-    "id": "overhaul-ch-015-1-tag-fee",
-    "title": "Sale Price for a Borrowed Ladle",
-    "rarity": "common",
+    "id": "ch-015-1-c03-tag-says",
+    "title": "The Tag Says",
+    "rarity": "uncommon",
     "kind": "choice",
-    "delivery": "receipt",
+    "tags": [
+      "ch-015-1"
+    ],
+    "delivery": "sticky_note",
     "text": [
       {
-        "delivery": "receipt",
-        "text": "The lot tag says ABANDONED. Beneath it the old label says PLEASE RETURN AFTER THURSDAY and, in smaller letters, I MEAN IT."
+        "delivery": "sticky_note",
+        "text": "A brown tag on a lunchbox: “ABANDONED.” Under it, in crayon: “NO. —T.P.”"
       }
     ],
     "options": [
       {
-        "label": "Pay the return fee and log the owner",
+        "label": "Add your initials",
         "effects": [
           {
-            "kind": "receipts",
-            "amount": -2
-          },
-          {
-            "kind": "objective.progress"
+            "kind": "focus",
+            "amount": 1
           }
         ]
       },
       {
-        "label": "Photograph both labels for the file",
+        "label": "Turn the tag over",
         "effects": [
           {
-            "kind": "board.reveal",
-            "ahead": 5
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c04-porter",
+    "title": "The Salvage Porter",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-015-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one porter required to move abandoned items. Must not open the items. Must not ask whose."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait for the porter to leave",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the porter for the trolley",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c05-whose-is-it",
+    "title": "Whose Is It",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Whose is it?” “Nobody's, says the list.” “Then why is there a name inside the lid?”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Read the name aloud",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the lid",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c06-still-warm",
+    "title": "Still Warm",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“A thing that's still warm was in a pocket a minute ago. You can't abandon warm.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Feel the whistle",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the warm ones",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c07-borrowed-pen",
+    "title": "A Pen on the Register",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "My pen turned up on the salvage register, listed as abandoned. I had put it down to answer the phone."
+      }
+    ],
+    "options": [
+      {
+        "label": "Claim it in writing",
+        "effects": [
+          {
+            "kind": "curse.clear"
           },
           {
             "kind": "xp",
@@ -123,68 +284,506 @@
         ]
       },
       {
-        "label": "Leave the labels where they are",
-        "walkAway": true
-      }
-    ],
-    "tags": [
-      "ch-015-1"
-    ]
-  },
-  {
-    "id": "overhaul-ch-015-1-crate-ledge",
-    "title": "A Crate That Will Wait",
-    "rarity": "common",
-    "kind": "choice",
-    "delivery": "sticky_note",
-    "text": [
-      {
-        "delivery": "sticky_note",
-        "text": "This crate waits through lunch when someone puts their name on it. There is a space to write a name and a surprisingly good pencil."
-      }
-    ],
-    "options": [
-      {
-        "label": "Volunteer to keep the crate dry",
+        "label": "Add it to the tally",
         "effects": [
           {
-            "kind": "hp",
-            "amount": -1
-          },
-          {
-            "kind": "board.plant",
-            "tileKind": "rest",
-            "ahead": [
-              2,
-              5
-            ]
-          },
-          {
-            "kind": "token.add",
-            "token": "nudge"
+            "kind": "deskItem.add",
+            "offer": 2
           }
         ]
       },
       {
-        "label": "Find the next volunteer",
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c08-auditor-lost",
+    "title": "The Auditor's Lost Property",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just tidying! If it isn't in a pocket, it's inventory. If it is, it's… also inventory. Sorry. That's the memo.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the Auditor a name in a lid",
         "effects": [
           {
-            "kind": "board.reveal",
-            "ahead": 5
+            "kind": "xp",
+            "amount": 5
           },
           {
+            "kind": "flag.set",
+            "flag": "run.auditor-shown-a-name"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a bus ticket",
+        "effects": [
+          {
             "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c09-yogurt-cup",
+    "title": "The Yogurt Cup",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "LOST PROPERTY TAG: ONE YOGURT CUP, WASHED AND LABELLED. KEPT SIX YEARS. OWNER: SEE LID. LID: SEE OWNER."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it on the shelf",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the stairs",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c10-items-count",
+    "title": "Items Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Items on the register: four hundred and six. Items with a name inside them: most."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to read the names",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-read-names"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c11-crate-guard",
+    "title": "The Crate Guard",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-015-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Nobody opens the crate until it's sold. Spar me for the lid, if you're so sure it isn't empty.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for the lid",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the owners' names on the floor",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c12-shelf-lights",
+    "title": "Shelf Lights",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At two in the morning I turned on the lost-property lights and read every name I could find inside a lid."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the lights on",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the names",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c13-first-find",
+    "title": "The First Find",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The first thing I ever found was a mitten. I waited three winters for its owner.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "Panda puts the mitten back on its hook, very carefully."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.panda-first-find"
+          }
+        ]
+      },
+      {
+        "label": "Ask if the owner came",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
             "amount": 1
           }
         ]
       },
       {
-        "label": "Let the next shift sign",
+        "label": "Walk away",
         "walkAway": true
       }
-    ],
+    ]
+  },
+  {
+    "id": "ch-015-1-c14-claim-form",
+    "title": "The Claim Form",
+    "rarity": "uncommon",
+    "kind": "choice",
     "tags": [
       "ch-015-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A blank claim form on the counter, and a note: “FILL IN. THEY WON'T READ IT. I WILL. —T.P.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fill it in",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a spare",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c15-returned-pen",
+    "title": "Returned, With a Bow",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Panda brought my pen back with a bow tied round it. I added the pen and the bow to my tally."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep the bow",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c16-register-receipt",
+    "title": "Register Received",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: ONE SALVAGE REGISTER, SURRENDERED TO THE BOARD. PAGES: MORE THAN LISTED. ONE STICKY."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c17-auction-crew",
+    "title": "The Auction Crew",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-015-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: an auction crew has been booked for the lost-property shelf. Nobody booked the shelf for an auction."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the hammer",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Hide the hammer",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-015-1-c18-orange-lid",
+    "title": "An Orange Lid",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-015-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At the back of the shelf, an orange lid. The tag says unclaimed, ten years. I know a dish it might fit. I did not say whose."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it on the shelf",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.orange-lid-seen"
+          }
+        ]
+      },
+      {
+        "label": "File the tag",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
     ]
   }
 ]

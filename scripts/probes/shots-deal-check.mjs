@@ -50,12 +50,20 @@ const PICKS = [
     },
   },
   {
-    // Desktop shows every picker's grid, so each default fighter is a checked radio.
+    // Each Friends picker is a fighter chip (app/ui/fighter-picker-chip.tsx): a button named by its label and the chosen
+    // fighter, as a screen reader reads it ("Player 1 fights as Margo"). No chip, or one that has not chosen, fails at
+    // once with what it found, rather than waiting out a timeout.
     name: "the Friends page's default fighters", route: "#play/friend", size: sized("desktop"),
     async read(page) {
-      const chosen = page.locator(".friend-picker [role=radio][aria-checked=true]");
-      await chosen.first().waitFor({ timeout: 30_000 });
-      return (await chosen.evaluateAll((radios) => radios.map((radio) => radio.id))).join(", ");
+      const chips = page.locator(".friend-picker .fighter-pick-chip");
+      await chips.first().waitFor({ timeout: 15_000 }).catch(() => {
+        throw new Error("the Friends page shows no fighter chip (.friend-picker .fighter-pick-chip) within 15s: has the picker changed again?");
+      });
+      const names = await chips.evaluateAll((buttons) => buttons.map((button) => (button.getAttribute("aria-labelledby") ?? "").split(" ")
+        .map((id) => document.getElementById(id)?.textContent?.trim() ?? "").filter(Boolean).join(" ").replace(/\s*Change\s*›?$/, "")));
+      const unchosen = names.filter((name) => !name || /Choose a fighter/.test(name));
+      if (unchosen.length) throw new Error(`the Friends page has a fighter chip with no fighter chosen (${names.join(" | ")})`);
+      return names.join(", ");
     },
   },
 ];
@@ -78,11 +86,13 @@ let failed = false;
 try {
   for (const pick of PICKS) {
     const read = [];
-    for (const theme of opts.themes) for (let run = 1; run <= runs; run += 1) {
+    // A run that cannot read the pick at all stops that pick: the other runs would only fail the same way, slowly.
+    runs: for (const theme of opts.themes) for (let run = 1; run <= runs; run += 1) {
       const settled = run % 2 === 0;
       const value = await readPick(browser, `${server.origin}${server.base}`, pick, theme, settled).catch((error) => `failed: ${String(error.message ?? error).split("\n")[0]}`);
       read.push(value);
       console.log(`  ${pick.name}, ${theme} run ${run} (${settled ? "after the page settled" : "as soon as it shows"}): ${value}`);
+      if (value.startsWith("failed:")) break runs;
     }
     const values = new Set(read);
     const ok = values.size === 1 && !read.some((value) => value.startsWith("failed:") || !value);
