@@ -1,0 +1,61 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/before shots/after
+
+✗ cards-veteran-phone-landscape-dark.png: size 1688x13592 -> 1688x780
+✗ cards-veteran-phone-landscape-light.png: size 1688x13592 -> 1688x780
+✗ cards-veteran-phone-landscape-short-dark.png: size 1334x12528 -> 1334x750
+✗ cards-veteran-phone-landscape-short-light.png: size 1334x12528 -> 1334x750
+✗ cards-veteran-phone-landscape-wide-dark.png: size 1830x8308 -> 1830x824
+✗ cards-veteran-phone-landscape-wide-light.png: size 1830x8308 -> 1830x824
+✗ cases-veteran-phone-landscape-wide-dark.png: size 1830x2224 -> 1830x1664
+✗ cases-veteran-phone-landscape-wide-light.png: size 1830x2224 -> 1830x1664
+✗ collection-cards-veteran-phone-landscape-dark.png: size 1688x4842 -> 1688x13496
+✗ collection-cards-veteran-phone-landscape-light.png: size 1688x4842 -> 1688x13496
+✗ collection-cards-veteran-phone-landscape-short-dark.png: size 1334x4824 -> 1334x12672
+✗ collection-cards-veteran-phone-landscape-short-light.png: size 1334x4824 -> 1334x12672
+✗ collection-cards-veteran-phone-landscape-wide-dark.png: size 1830x3828 -> 1830x9912
+✗ collection-cards-veteran-phone-landscape-wide-light.png: size 1830x3828 -> 1830x9912
+✗ collection-veteran-phone-landscape-dark.png: size 1688x2760 -> 1688x2274
+✗ collection-veteran-phone-landscape-light.png: size 1688x2760 -> 1688x2274
+✗ collection-veteran-phone-landscape-short-dark.png: size 1334x2680 -> 1334x2194
+✗ collection-veteran-phone-landscape-short-light.png: size 1334x2680 -> 1334x2194
+✗ collection-veteran-phone-landscape-wide-dark.png: size 1830x2810 -> 1830x2270
+✗ collection-veteran-phone-landscape-wide-light.png: size 1830x2810 -> 1830x2270
+✗ forge-fighter-veteran-phone-landscape-dark.png: size 1688x2734 -> 1688x780
+✗ forge-fighter-veteran-phone-landscape-light.png: size 1688x2734 -> 1688x780
+✗ forge-fighter-veteran-phone-landscape-short-dark.png: size 1334x2834 -> 1334x750
+✗ forge-fighter-veteran-phone-landscape-short-light.png: size 1334x2834 -> 1334x750
+✗ forge-fighter-veteran-phone-landscape-wide-dark.png: size 1830x2574 -> 1830x824
+✗ forge-fighter-veteran-phone-landscape-wide-light.png: size 1830x2574 -> 1830x824
+✗ ladder-new-phone-landscape-dark.png: size 1688x2402 -> 1688x2270
+✗ ladder-new-phone-landscape-light.png: size 1688x2402 -> 1688x2270
+✗ ladder-new-phone-landscape-short-dark.png: size 1334x2474 -> 1334x2342
+✗ ladder-new-phone-landscape-short-light.png: size 1334x2474 -> 1334x2342
+✗ ladder-new-phone-landscape-wide-dark.png: size 1830x8598 -> 1830x8418
+✗ ladder-new-phone-landscape-wide-light.png: size 1830x8598 -> 1830x8418
+✗ ladder-veteran-phone-landscape-dark.png: size 1688x2402 -> 1688x2270
+✗ ladder-veteran-phone-landscape-light.png: size 1688x2402 -> 1688x2270
+✗ ladder-veteran-phone-landscape-short-dark.png: size 1334x2474 -> 1334x2342
+✗ ladder-veteran-phone-landscape-short-light.png: size 1334x2474 -> 1334x2342
+✗ ladder-veteran-phone-landscape-wide-dark.png: size 1830x8598 -> 1830x8418
+✗ ladder-veteran-phone-landscape-wide-light.png: size 1830x8598 -> 1830x8418
+✗ play-new-phone-landscape-dark.png: size 1688x1180 -> 1688x780
+✗ play-new-phone-landscape-light.png: size 1688x1180 -> 1688x780
+✗ play-new-phone-landscape-short-dark.png: size 1334x1180 -> 1334x750
+✗ play-new-phone-landscape-short-light.png: size 1334x1180 -> 1334x750
+✗ play-new-phone-landscape-wide-dark.png: size 1830x1196 -> 1830x824
+✗ play-new-phone-landscape-wide-light.png: size 1830x1196 -> 1830x824
+✗ play-veteran-phone-landscape-dark.png: size 1688x1660 -> 1688x780
+✗ play-veteran-phone-landscape-light.png: size 1688x1660 -> 1688x780
+✗ play-veteran-phone-landscape-short-dark.png: size 1334x1660 -> 1334x750
+✗ play-veteran-phone-landscape-short-light.png: size 1334x1660 -> 1334x750
+✗ play-veteran-phone-landscape-wide-dark.png: size 1830x1676 -> 1830x824
+✗ play-veteran-phone-landscape-wide-light.png: size 1830x1676 -> 1830x824
+✗ today-veteran-phone-landscape-dark.png: size 1688x2566 -> 1688x1866
+✗ today-veteran-phone-landscape-light.png: size 1688x2566 -> 1688x1866
+✗ today-veteran-phone-landscape-short-dark.png: size 1334x2692 -> 1334x1976
+✗ today-veteran-phone-landscape-short-light.png: size 1334x2692 -> 1334x1976
+✗ today-veteran-phone-landscape-wide-dark.png: size 1830x2636 -> 1830x1776
+✗ today-veteran-phone-landscape-wide-light.png: size 1830x2636 -> 1830x1776
+200 identical, 56 different; diff images in /home/user/w23a/shots/after-diff
