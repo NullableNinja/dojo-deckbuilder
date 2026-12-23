@@ -13,6 +13,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { headroomAnnotation, recordShellSize } from "./shell-headroom.mjs";
 
 export const BUDGETS = {
   /** Home's first-paint JavaScript, gzip. See docs/performance-audit.md for the arithmetic behind the number. */
@@ -198,6 +199,9 @@ function main() {
   if (args.includes("--report")) console.log(`${report(dist, shell)}\n`);
   const { jsGzip, cssGzip, problems } = checkShell(shell, readAsset);
   console.log(`Shell (Home's first paint): ${shell.js.length} JS files, ${kb(jsGzip)} gzip (budget ${kb(BUDGETS.shellJsGzip)}); CSS ${kb(cssGzip)} gzip (budget ${kb(BUDGETS.shellCssGzip)}).`);
+  const shellSize = { jsGzip, budget: BUDGETS.shellJsGzip };
+  console.log(recordShellSize(shellSize));
+  if (process.env.GITHUB_ACTIONS) { const warning = headroomAnnotation(shellSize); if (warning) console.log(warning); }
   const assets = readdirSync(join(dist, "assets"));
   for (const result of checkStoryRoutes(shell, assets, readAsset)) {
     console.log(`${result.route.name}: ${result.files?.js.length ?? 0} more JS files, ${kb(result.jsGzip)} gzip (budget ${kb(result.route.jsGzip)}); CSS ${kb(result.cssGzip)} gzip (budget ${kb(result.route.cssGzip)}).`);
