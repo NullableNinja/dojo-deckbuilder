@@ -175,9 +175,10 @@ function latestDayOf(local, imported) {
 /** `{ merit, meritOnly, trackCredit }` of the copy with the larger lifetime Merit (the larger counted Merit on a tie). */
 function lifetimeMeritOf(local, imported) {
   const whole = (value) => Math.max(0, Number(value) || 0);
-  const pair = (state) => ({ merit: whole(state.merit), meritOnly: whole(state.meritOnly), ...(whole(state.trackCredit) ? { trackCredit: whole(state.trackCredit) } : {}) });
+  // trackCredit always travels with its pair, so the losing copy's credit never survives next to the winner's Merit.
+  const pair = (state) => ({ merit: whole(state.merit), meritOnly: whole(state.meritOnly), trackCredit: whole(state.trackCredit) });
   const [left, right] = [pair(local), pair(imported)];
-  const total = (entry) => entry.merit + entry.meritOnly - (entry.trackCredit ?? 0);
+  const total = (entry) => entry.merit + entry.meritOnly - entry.trackCredit;
   return total(right) > total(left) || (total(right) === total(left) && right.merit > left.merit) ? right : left;
 }
 
@@ -235,7 +236,9 @@ export function mergeCareers(e, localState, importedState, { source = localState
     // Every receipt id either copy was paid for (engine/economy/paid-ids.mjs), so neither pays it again.
     ...(local.paidIds === undefined && imported.paidIds === undefined ? {} : { paidIds: mergePaidIds(local.paidIds, imported.paidIds) }),
   };
-  return settle(merged).state;
+  // A career with no track credit holds no trackCredit field, as normalizeState and migrateCurve write it.
+  const { trackCredit, ...withoutCredit } = merged;
+  return settle(trackCredit ? merged : withoutCredit).state;
 }
 
 // ---- One collection (cut-over M10; run by the switch, M11) ---------------------------------

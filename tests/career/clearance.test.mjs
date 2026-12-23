@@ -216,6 +216,24 @@ test("merge rules: two devices keep the copy with the larger lifetime Merit (cou
   assert.equal(lifetime(economy.mergeCareers(phone, phone)), lifetime(phone));
 });
 
+// Code review of #544: level credit from a track move (trackCredit) travels with its copy's Merit, so a merge never
+// keeps the losing copy's credit next to the winner's Merit, which would take Petty Cash away.
+test("merge rules carry trackCredit with its copy: the merged lifetime Merit is the winner's, in either order", () => {
+  const credited = { ...fresh(31), merit: 15_000, trackCredit: 7_466 };
+  const plain = { ...fresh(31), merit: 20_000 };
+  for (const [left, right] of [[credited, plain], [plain, credited]]) {
+    const merged = economy.mergeCareers(left, right);
+    assert.equal(lifetime(merged), 20_000, "the plain copy's 20,000 wins over the credited copy's 7,534");
+    assert.equal(merged.trackCredit, undefined, "and no stale credit stays behind");
+  }
+  const richer = { ...fresh(31), merit: 30_000, trackCredit: 2_000 };
+  for (const [left, right] of [[richer, plain], [plain, richer]]) {
+    const merged = economy.mergeCareers(left, right);
+    assert.equal(lifetime(merged), 28_000, "the credited copy wins, its credit with it");
+    assert.equal(merged.trackCredit, 2_000);
+  }
+});
+
 test("Petty Cash is filled by every Merit paid, counted or not", () => {
   const shop = createShop(shopJson, economy);
   const state = { ...fresh(), merit: 1000, meritOnly: 400 };
