@@ -26,3 +26,9 @@ test("unopened What's new news is said last, after the tickets", () => {
   const label = badgeLabel({ name: "Rookie", level: 3, word: "Saved here", sentence: "Saved on this device", ticketsWaiting: 1, news: true });
   assert.match(label, /1 Booster Ticket waiting\. New updates in What's new\.$/);
 });
+
+test("the badge's lines are separate words in its text, so a tool reading it hears 'Rolling Copier CL 30', not 'CopierCL'", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../../app/platform/agent-badge-button.tsx", import.meta.url), "utf8");
+  assert.match(source, /<span className="agent-badge-name">\{name\}<\/span>\{" "\}\{level !== null && <><b>CL \{level\}<\/b>\{" "\}<\/>\}<small>\{word\}<\/small>/);
+});

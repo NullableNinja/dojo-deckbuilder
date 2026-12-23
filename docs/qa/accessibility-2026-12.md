@@ -226,3 +226,29 @@ Two more played states, from the lead's list:
 
 Both are clean at 360 and 1440 in light and dark. Still to come, once their PRs land: the Field Manual entries (#313)
 and the kept-aside save notice (#301).
+
+## Sweep 13: the integrated main, keyboard and label in name (main 9d1643ed, after the December batches)
+
+A keyboard pass over every route in `A11Y_ROUTES` at 390x844 and 1440x900, in light and dark (84 views). It records
+each Tab stop, whether it shows a focus ring, and whether its accessible name holds its visible label. A live-mat pass
+plays seeded bouts on the phone and desk mats and checks the same for the hand, the Location, the clash and the combo
+chip. Fixed here:
+- The Field Agent badge (every page) said "Your Field Agent ID card. Rolling Copier, Clearance Level 30…" for a badge
+  that shows "ROLLING COPIER CL 30 SAVED HERE". It now leads with what it shows, and its three lines are separate
+  words in its text (axe read "TortoiseCL 30Saved"): axe is clean on it at 390 and 1440 (A11Y-D35).
+- A locked Story cover said "locked" before the title it shows. The title comes first now (A11Y-D35).
+- On the mat, focus fell to `<body>` whenever its control left: a card played, a decision sheet answered, "Put these
+  in order" done. It now goes back to the control a sheet opened over, or to the mat's turn heading (A11Y-D36).
+- Earlier in this PR: Tab stays inside the mat's Auto sheets, the desk mat opens with a "Skip to mat menu" link (A11Y-D32),
+  and Boss Blitz's Cases and Preview tabs have a main landmark on a phone (A11Y-D33).
+
+Checked and passing, not changed:
+- Hand cards, the Location, clash cards, the clash result and the combo chip: each name holds the card or place name
+  it shows. axe's experimental `label-content-name-mismatch` compares all of a composite control's text (type ribbon,
+  Focus chip, rule text), which WCAG 2.5.3 does not ask for.
+- The three search boxes the pass flagged with no ring (Personnel, the Field Manual, the rules) draw it on the
+  wrapping `.search-box:focus-within`, 3px in `--pf-focus`.
+- The Card Library's and Collection's card tiles (`.sp-tile`, "Open Priority Stamp…") and the Ladder's field picks
+  ("Auntie Parry: 2 ATK…") hold the card or fighter name they show; the mismatch is axe's whole-text comparison. The
+  phone Play page's Cards row ("Cards: My Collection (earns Merit). Change in Settings") holds its label too: axe reads
+  its two spans run together ("CardsMy Collection"), as it read the badge's before the spaces this PR put between them.

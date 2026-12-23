@@ -21,6 +21,6 @@ export const AgentBadge = forwardRef<HTMLButtonElement, Props>(function AgentBad
   const label = badgeLabel({ name, level, word, sentence: badgeSentence(account, cloud.state), ticketsWaiting, news });
   return <button ref={ref} type="button" className="agent-badge" data-account={account} onClick={onToggle} aria-haspopup="dialog" aria-expanded={open} aria-controls={controls} aria-label={label}>
     <span className="agent-badge-photo"><AgentAvatar fallback={avatarSrc} picture={pictureSrc} />{news && <span className="task-dot agent-badge-news" aria-hidden="true"><span className="task-dot-mark" /></span>}</span>
-    <span className="agent-badge-text"><span className="agent-badge-name">{name}</span>{level !== null && <b>CL {level}</b>}<small>{word}</small></span>
+    <span className="agent-badge-text"><span className="agent-badge-name">{name}</span>{" "}{level !== null && <><b>CL {level}</b>{" "}</>}<small>{word}</small></span>
   </button>;
 });
