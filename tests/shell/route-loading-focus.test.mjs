@@ -29,3 +29,11 @@ test("Pause and save review lands focus on the review's Resume, never <body>", (
   assert.match(panel, /<button type="button" ref=\{startButton\} className="bout-fight qr-start"/);
   assert.match(panel, /onDismiss=\{pauseAndLand\} dismissLabel="Pause and save review"/);
 });
+
+test("a face-off with no scene card after it lands focus on what needs the player, else the mat's heading", () => {
+  const hooks = read("app/mat/mat-table-hooks.ts");
+  assert.match(hooks, /useFocusAfterFaceOff\(facingOff, headingRef\);/);
+  assert.match(hooks, /if \(document\.querySelector\("dialog:modal"\)\) return;\s*landFocus\(whatNeedsYou\(null\) \?\? heading\.current\);/, "a scene card takes focus itself");
+  assert.match(read("app/mat/auto-battle-ui.tsx"), /export function whatNeedsYou\(root: HTMLElement \| null\): HTMLElement \| null/, "one order, shared with taking the seat back from Auto");
+  assert.match(read("app/mat/match-table.tsx"), /useHeadingFocusAfterRestart\(restarted, facingOff \|\| packOpen \|\| Boolean\(sceneReveal\), facingOff\)/);
+});
