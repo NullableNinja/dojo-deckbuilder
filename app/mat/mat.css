@@ -1484,12 +1484,21 @@
   cursor: pointer;
 }
 
-/* A digital face prints its own type, so its tile names only the move it offers ("Buy") in words: in the free foot
-   under the face, level with the inspect lens, so a card's reach never rests on the border's colour alone. */
+/* A digital face is the whole tile: it spans every row of the tile's grid and stretches to its height, so the art and
+   the price take the room a raster strip would; only a raster tile draws the art-window crop and its meta line. The
+   face keeps one 44px control's height of its foot free of words (--face-foot-room, app/cards/card-face.css), and the
+   Buy chip and the inspect lens are laid in it, level with the face's own Focus pill. */
+.ascend-market-grid .play-card.is-digital { --face-foot-room: 44px; }
+.ascend-market-grid .play-card.is-digital .play-card-face { display: block; grid-row: 1 / -1; width: 100%; height: 100%; }
+.ascend-market-grid .play-card.is-digital .pf-face { height: 100%; aspect-ratio: auto; }
+
+/* A digital face prints its own type, so its tile names only the move it offers ("Buy") in words: in the face's foot,
+   just left of the inspect lens and level with it, so a card's reach never rests on the border's colour alone. */
 .ascend-market-grid .play-card-hint {
   position: absolute;
-  left: 9px;
-  bottom: 12px;
+  /* Clear of the 44px inspect target (1px in from the tile's corner) and centred on its lens. */
+  right: 49px;
+  bottom: 18px;
   min-height: 22px;
   display: inline-flex;
   align-items: center;
@@ -1503,7 +1512,7 @@
   text-transform: uppercase;
 }
 
-/* A digital face prints its price tag in that corner, so its control stands in the tile's free foot under the face. */
+/* A digital face prints its price tag in that corner, so its control stands in the face's foot, bottom right. */
 .ascend-market-grid .play-card.is-digital .play-card-inspect {
   top: auto;
   bottom: 1px;
