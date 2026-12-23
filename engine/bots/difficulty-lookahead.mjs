@@ -1,5 +1,7 @@
 // Master's look-ahead (engine/bots/difficulty.mjs): each option is tried on a copy of the table, played forward with
-// Certified judgement and scored. A copy is dealt blind (the opponent's hidden hand dealt again) unless the policy peeks.
+// Certified judgement and scored. A copy is dealt blind (the opponent's hidden hand dealt again) unless the policy peeks;
+// a blind look-ahead weighs each option over several deals, so it plays the odds instead of one imagined hand
+// (docs/decisions/auto-rewards/auto-lookahead.md).
 import { focus } from "./bots.mjs";
 import { cloneGame } from "../game-clone.mjs";
 import { chance, num, peekAtHand, sum } from "./difficulty-reading.mjs";
@@ -11,6 +13,13 @@ let simulationJudge = null;
 export function setSimulationJudge(policy) { simulationJudge = policy; }
 
 const WIN_SCORE = 1e6;
+/**
+ * The deals a blind look-ahead averages each option over (a game plan's `redeals` habit overrides it). One deal
+ * overfit a single imagined hand. Two lift Balanced Auto by about 2 points against Student, and four by about 4, but
+ * four cost a phone up to 300 ms on a move, so two is the most that fits the phone budget
+ * (docs/decisions/auto-rewards/auto-lookahead.md).
+ */
+export const BLIND_REDEALS = 2;
 
 /** Play a copy forward with Certified judgement for every seat until `done` says stop. */
 function playOut(sim, done, maxSteps = 80) {
@@ -66,39 +75,50 @@ function blindShuffle(game, cards, salt) {
 /**
  * A copy of the table as a player who does not peek can know it: each opponent's hidden hand is dealt again from the
  * cards it could be (its hand and deck together), and the player's own deck is in an order it cannot know either, both
- * seeded from the table without advancing the game's RNG. Every option is weighed on the same deal, so the look-ahead
- * plays the odds instead of reading a hand or the next draw.
+ * seeded from the table without advancing the game's RNG. Every option is weighed on the same deals (`deal` names
+ * one), so the look-ahead plays the odds instead of reading a hand or the next draw.
  */
-function blindCopy(game, seat) {
+function blindCopy(game, seat, deal = 0) {
   const sim = cloneGame(game);
   const me = sim.players[seat];
   if (!me) return sim;
-  blindShuffle(game, me.deck ?? [], `blind-deck:${seat}`);
+  // The first deal keeps the salt it always had; each further deal is its own.
+  const salt = (name) => (deal ? `${name}:${deal}` : name);
+  blindShuffle(game, me.deck ?? [], salt(`blind-deck:${seat}`));
   for (const foe of sim.players) {
     if (foe.id === seat || sameSide(sim, me, foe) || !foe.hand?.length || !foe.deck?.length) continue;
-    const unseen = blindShuffle(game, [...foe.hand, ...foe.deck], `blind:${foe.id}`);
+    const unseen = blindShuffle(game, [...foe.hand, ...foe.deck], salt(`blind:${foe.id}`));
     foe.hand.splice(0, foe.hand.length, ...unseen.slice(0, foe.hand.length));
     foe.deck.splice(0, foe.deck.length, ...unseen.slice(foe.hand.length));
   }
   return sim;
 }
 
-/** Try each option on its own copy, finish the current Yell, and score the result for `seat`. */
-export function bestBySimulation(game, seat, candidates, apply, profile) {
+/** An option's score for `seat`: the mean over the deals weighed (the real table when peeking); null when it can't be tried. */
+function scoreOf(game, seat, candidate, apply, profile) {
   const turnOwner = game.activePlayer;
+  // Only a policy that peeks (Master, decision 48) looks ahead with the opponent's real hand, so it needs one deal.
+  const deals = peekAtHand ? 1 : profile.redeals ?? BLIND_REDEALS;
+  let total = 0;
+  for (let deal = 0; deal < deals; deal += 1) {
+    try {
+      const sim = peekAtHand ? cloneGame(game) : blindCopy(game, seat, deal);
+      if (!apply(sim, candidate)) return null;
+      playOut(sim, (state) => state.activePlayer !== turnOwner || state.phase !== "Yell");
+      total += evaluate(sim, seat, evaluationOf(profile));
+    } catch {
+      return null;
+    }
+  }
+  return total / deals;
+}
+
+/** Try each option on its own copies, finish the current Yell, and keep the best scored for `seat`. */
+export function bestBySimulation(game, seat, candidates, apply, profile) {
   let best = null;
   for (const candidate of candidates) {
-    let value;
-    try {
-      // Only a policy that peeks (Master, decision 48) looks ahead with the opponent's real hand.
-      const sim = peekAtHand ? cloneGame(game) : blindCopy(game, seat);
-      if (!apply(sim, candidate)) continue;
-      playOut(sim, (state) => state.activePlayer !== turnOwner || state.phase !== "Yell");
-      value = evaluate(sim, seat, evaluationOf(profile));
-    } catch {
-      continue;
-    }
-    if (!best || value > best.value) best = { candidate, value };
+    const value = scoreOf(game, seat, candidate, apply, profile);
+    if (value !== null && (!best || value > best.value)) best = { candidate, value };
   }
   return best?.candidate ?? null;
 }

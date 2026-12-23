@@ -1188,35 +1188,6 @@
 .playtest-vfx-cue--certified { --vfx-ink: #f4d7aa; }
 .playtest-vfx-cue--summary { --vfx-ink: #fff8e2; }
 
-.playtest-vfx-banner {
-  position: fixed;
-  left: 50%;
-  top: clamp(7.5rem, 18dvh, 10.5rem);
-  min-width: min(72vw, 22rem);
-  transform: translate(-50%, -50%) rotate(-1.5deg);
-  padding: .72rem 1.2rem;
-  border: 3px solid #17211d;
-  border-radius: .4rem;
-  background: rgba(255, 246, 215, .97);
-  color: #17211d;
-  font-family: var(--pf-impact);
-  font-size: clamp(1.25rem, 3.4vw, 2.8rem);
-  font-weight: 900;
-  letter-spacing: .08em;
-  line-height: 1;
-  text-align: center;
-  text-transform: uppercase;
-  box-shadow: 7px 8px 0 rgba(23, 33, 29, .72);
-  animation-name: ddb-vfx-banner-hold;
-  animation-timing-function: cubic-bezier(.18,.86,.24,1);
-  animation-fill-mode: both;
-}
-
-.playtest-vfx-banner--ko { background: #ff9e82; font-size: clamp(2.2rem, 7vw, 5rem); }
-.playtest-vfx-banner--promotion { background: #f5dda3; }
-.playtest-vfx-banner--combo { background: #d7cbff; }
-.playtest-vfx-banner--scene { background: #d7ecd6; font-size: clamp(1rem, 2.6vw, 2rem); }
-
 .living-fighter-card.ddb-vfx-attack,
 .living-fighter-card.ddb-vfx-brace,
 .living-fighter-card.ddb-vfx-hit,
@@ -1255,14 +1226,6 @@
   22% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-.35deg); }
   78% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-.35deg); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(.98) rotate(-.35deg); }
-}
-
-@keyframes ddb-vfx-banner-hold {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.58) rotate(-5deg); }
-  14% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(1deg); }
-  24% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-1.5deg); }
-  80% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-1.5deg); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(.97) rotate(-1.5deg); }
 }
 
 @keyframes ddb-vfx-lunge-right {
@@ -1323,7 +1286,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .playtest-vfx-cue,
-  .playtest-vfx-banner,
   .living-fighter-card.ddb-vfx-attack,
   .living-fighter-card.ddb-vfx-brace,
   .living-fighter-card.ddb-vfx-hit,
@@ -1337,8 +1299,7 @@
     transform: none !important;
   }
 
-  .playtest-vfx-cue,
-  .playtest-vfx-banner {
+  .playtest-vfx-cue {
     animation-name: ddb-vfx-reduced-fade !important;
     /* Still: no pop or tilt, but keep the centring translate the positioning relies on. */
     transform: translate(-50%, -50%) !important;
@@ -2008,7 +1969,6 @@ body[data-shows-match-result] { overflow: hidden; }
 }
 
 /* Card taxonomy in dark mode uses the semantic tokens (guard / violet / brass), never ad-hoc greens. */
-:root[data-theme="dark"] .playtest-vfx-banner--combo { background: color-mix(in srgb, var(--pf-violet) 45%, var(--pf-board-charcoal)); }
 :root[data-theme="dark"] .ascend-market-grid .play-card--defense { --market-type-accent: var(--pf-guard); }
 :root[data-theme="dark"] .ascend-market-grid .play-card--kata,
 :root[data-theme="dark"] .ascend-market-grid .play-card--combo { --market-type-accent: var(--pf-violet); }

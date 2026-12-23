@@ -35,5 +35,5 @@ test("R3: no document header; the case number is one line by the Merit, and the 
 
 test("R4: on a phone the tiles are named by their titles alone", () => {
   const phone = css.slice(css.indexOf("W2-15: on a phone the Incident Report"));
-  assert.match(phone, /@media \(max-width: 899px\) \{[\s\S]*\.mr-tile small \{ display: none; \}/);
+  assert.match(phone, /@media \(max-width: 899px\), \(max-width: 1099px\) and \(max-height: 500px\) and \(orientation: landscape\) \{[\s\S]*\.mr-tile small \{ display: none; \}/);
 });
