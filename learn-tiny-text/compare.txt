@@ -1,0 +1,77 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/tiny-before shots/tiny-after
+
+✗ fundamentals-practice-second-printing-rewards-veteran-desktop-dark.png: size 2880x2688 -> 2880x2696
+✗ fundamentals-practice-second-printing-rewards-veteran-desktop-light.png: size 2880x2688 -> 2880x2696
+✗ fundamentals-practice-second-printing-rewards-veteran-phone-360-dark.png: size 720x3050 -> 720x3074
+✗ fundamentals-practice-second-printing-rewards-veteran-phone-360-light.png: size 720x3050 -> 720x3074
+✗ fundamentals-practice-second-printing-rewards-veteran-phone-390-dark.png: size 780x2944 -> 780x2966
+✗ fundamentals-practice-second-printing-rewards-veteran-phone-390-light.png: size 780x2944 -> 780x2966
+✗ fundamentals-practice-second-printing-rewards-veteran-phone-412-dark.png: size 824x2944 -> 824x2966
+✗ fundamentals-practice-second-printing-rewards-veteran-phone-412-light.png: size 824x2944 -> 824x2966
+✗ fundamentals-practice-second-printing-rewards-veteran-phone-landscape-dark.png: size 1688x2644 -> 1688x2656
+✗ fundamentals-practice-second-printing-rewards-veteran-phone-landscape-light.png: size 1688x2644 -> 1688x2656
+✗ fundamentals-practice-second-printing-rewards-veteran-tablet-dark.png: size 1640x2990 -> 1640x3002
+✗ fundamentals-practice-second-printing-rewards-veteran-tablet-light.png: size 1640x2990 -> 1640x3002
+✗ fundamentals-practice-veteran-desktop-dark.png: 16514 of 7557120 pixels differ, in 498x198 at 2032,392
+✗ fundamentals-practice-veteran-desktop-light.png: 16539 of 7557120 pixels differ, in 498x198 at 2032,392
+✗ fundamentals-practice-veteran-phone-360-dark.png: size 720x2690 -> 720x2694
+✗ fundamentals-practice-veteran-phone-360-light.png: size 720x2690 -> 720x2694
+✗ fundamentals-practice-veteran-phone-390-dark.png: size 780x2690 -> 780x2694
+✗ fundamentals-practice-veteran-phone-390-light.png: size 780x2690 -> 780x2694
+✗ fundamentals-practice-veteran-phone-412-dark.png: size 824x2690 -> 824x2694
+✗ fundamentals-practice-veteran-phone-412-light.png: size 824x2690 -> 824x2694
+✗ fundamentals-practice-veteran-phone-landscape-dark.png: size 1688x2342 -> 1688x2344
+✗ fundamentals-practice-veteran-phone-landscape-light.png: size 1688x2342 -> 1688x2344
+✗ fundamentals-practice-veteran-tablet-dark.png: size 1640x2684 -> 1640x2688
+✗ fundamentals-practice-veteran-tablet-light.png: size 1640x2684 -> 1640x2688
+✗ fundamentals-veteran-desktop-dark.png: size 2880x3568 -> 2880x3572
+✗ fundamentals-veteran-desktop-light.png: size 2880x3568 -> 2880x3572
+✗ fundamentals-veteran-phone-360-dark.png: size 720x3250 -> 720x3256
+✗ fundamentals-veteran-phone-360-light.png: size 720x3250 -> 720x3256
+✗ fundamentals-veteran-phone-390-dark.png: 8997 of 2480400 pixels differ, in 413x152 at 189,1012
+✗ fundamentals-veteran-phone-390-light.png: 8995 of 2480400 pixels differ, in 413x152 at 189,1012
+✗ fundamentals-veteran-phone-412-dark.png: 8997 of 2623616 pixels differ, in 413x152 at 189,1012
+✗ fundamentals-veteran-phone-412-light.png: 8995 of 2623616 pixels differ, in 413x152 at 189,1012
+✗ fundamentals-veteran-phone-landscape-dark.png: size 1688x2832 -> 1688x2834
+✗ fundamentals-veteran-phone-landscape-light.png: size 1688x2832 -> 1688x2834
+✗ fundamentals-veteran-tablet-dark.png: size 1640x3826 -> 1640x3832
+✗ fundamentals-veteran-tablet-light.png: size 1640x3826 -> 1640x3832
+✗ learn-veteran-desktop-dark.png: size 2880x3732 -> 2880x3752
+✗ learn-veteran-desktop-light.png: size 2880x3732 -> 2880x3752
+✗ learn-veteran-phone-360-dark.png: size 720x3806 -> 720x3826
+✗ learn-veteran-phone-360-light.png: size 720x3806 -> 720x3826
+✗ learn-veteran-phone-390-dark.png: size 780x3812 -> 780x3832
+✗ learn-veteran-phone-390-light.png: size 780x3812 -> 780x3832
+✗ learn-veteran-phone-412-dark.png: size 824x3682 -> 824x3700
+✗ learn-veteran-phone-412-light.png: size 824x3682 -> 824x3700
+✗ learn-veteran-phone-landscape-dark.png: size 1688x2640 -> 1688x2658
+✗ learn-veteran-phone-landscape-light.png: size 1688x2640 -> 1688x2658
+✗ learn-veteran-tablet-dark.png: size 1640x3292 -> 1640x3312
+✗ learn-veteran-tablet-light.png: size 1640x3292 -> 1640x3312
+✗ quickstart-setup-veteran-desktop-dark.png: 87744 of 17435520 pixels differ, in 2082x3137 at 410,1724
+✗ quickstart-setup-veteran-desktop-light.png: 87748 of 17435520 pixels differ, in 2082x3137 at 410,1724
+✗ quickstart-setup-veteran-phone-360-dark.png: size 720x6320 -> 720x6326
+✗ quickstart-setup-veteran-phone-360-light.png: size 720x6320 -> 720x6326
+✗ quickstart-setup-veteran-phone-390-dark.png: size 780x5830 -> 780x5834
+✗ quickstart-setup-veteran-phone-390-light.png: size 780x5830 -> 780x5834
+✗ quickstart-setup-veteran-phone-412-dark.png: size 824x5654 -> 824x5660
+✗ quickstart-setup-veteran-phone-412-light.png: size 824x5654 -> 824x5660
+✗ quickstart-setup-veteran-phone-landscape-dark.png: size 1688x6612 -> 1688x6620
+✗ quickstart-setup-veteran-phone-landscape-light.png: size 1688x6612 -> 1688x6620
+✗ quickstart-setup-veteran-tablet-dark.png: size 1640x7010 -> 1640x7018
+✗ quickstart-setup-veteran-tablet-light.png: size 1640x7010 -> 1640x7018
+✗ quickstart-veteran-desktop-dark.png: size 2880x3142 -> 2880x3156
+✗ quickstart-veteran-desktop-light.png: size 2880x3142 -> 2880x3156
+✗ quickstart-veteran-phone-360-dark.png: size 720x2564 -> 720x2576
+✗ quickstart-veteran-phone-360-light.png: size 720x2564 -> 720x2576
+✗ quickstart-veteran-phone-390-dark.png: size 780x2578 -> 780x2590
+✗ quickstart-veteran-phone-390-light.png: size 780x2578 -> 780x2590
+✗ quickstart-veteran-phone-412-dark.png: size 824x2590 -> 824x2602
+✗ quickstart-veteran-phone-412-light.png: size 824x2590 -> 824x2602
+✗ quickstart-veteran-phone-landscape-dark.png: size 1688x2400 -> 1688x2412
+✗ quickstart-veteran-phone-landscape-light.png: size 1688x2400 -> 1688x2412
+✗ quickstart-veteran-tablet-dark.png: size 1640x2806 -> 1640x2818
+✗ quickstart-veteran-tablet-light.png: size 1640x2806 -> 1640x2818
+0 identical, 72 different; diff images in /home/user/dojo-deckbuilder/shots/tiny-after-diff
