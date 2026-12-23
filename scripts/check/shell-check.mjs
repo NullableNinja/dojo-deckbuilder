@@ -52,7 +52,6 @@ import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
 import { checkFileBack, checkHeroDismiss, checkRouteMoves } from "./route-moves.mjs";
-import { parseRoute } from "../../app/shell/routing.ts";
 import { ROUTE_DRAWN_MS, routeDrawn, until } from "./check-waits.mjs";
 import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
 import { checkReelWatch } from "./reel-watch.mjs";
