@@ -79,7 +79,10 @@ jobs:
           fi
 
 
-  # The deploy's own verify: the same steps as ci.yml's (.github/actions/verify), then the Pages artifact.
+  # The deploy's own verify (.github/actions/verify, npm run verify:deploy): the structural checks and the production build,
+  # budgets included, then the Pages artifact. Not the fast test tier: it passed on the pull request, whose head was
+  # updated with main before it merged (the merge loop checks that), and ci.yml runs it again on main beside the deploy.
+  # Skipping it here took about 5 of the deploy's minutes off (decision B35).
   verify:
     needs: art-intake
     # Runs after the intake, or without it (a manual run); not when the intake stopped or failed.
@@ -106,6 +109,8 @@ jobs:
 
       - name: Verify and build
         uses: ./.github/actions/verify
+        with:
+          script: verify:deploy
 
       - name: Configure GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
