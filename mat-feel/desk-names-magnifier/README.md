@@ -11,11 +11,14 @@ wide/narrow/middle copies were not the cause: only one copy shows at every size 
 
 Fix (`fix/desk-names-magnifier`): `PlayCard` draws the face or a `RasterTile`, never both. The magnifier is one
 rule with no `!important`: a clear 44x44 button holding a 28px lens in `--pf-ink-panel`. On a digital tile it moved
-to the tile's free foot, because at the top right it covered the face's price tag. Decision note:
+to the tile's free foot, because at the top right it covered the face's price tag. A card the player can buy says
+"Buy" in words on its tile again (an ember chip in the same foot, level with the lens; it used to be the raster type
+strip drawn over the face), so a card in reach is never told by the top border's colour alone. Decision note:
 `docs/decisions/desk-names-magnifier.md`.
 
-Before: origin/main @ 2358bbff3. After: `fix/desk-names-magnifier` @ 6b15b8f8d (before the merge of main). Both
-built with `npx vite build`.
+Desk shots (this round): before = origin/main @ 4d55580e8, after = `fix/desk-names-magnifier` @ 239bffad0 (main
+merged in, Buy chip added). Both built with `npx vite build`. The standard-routes compare below is from the first
+round (base 2358bbff3 vs 6b15b8f8d).
 
 Shots by `script/shoot-desk.mjs` (this folder). It calls `scripts/probes/shots.mjs`'s own `shoot()` (seed 20261218,
 clock 2026-12-14T15:00:00Z, reduced motion, scale 2, `--full-page` capture) with `launch/desk.json` queued, so `#play`
@@ -35,9 +38,13 @@ not touch.
 - `desk-market-check-main.txt` / `desk-market-check-branch.txt`: `node scripts/check/desk-market.mjs` (new, in
   `shell:check`) at 768x1024, 820x1180, 1024x768, 1180x820 and 1440x900 in both themes, 70 Market cards. Main: 266
   problems (126 text blocks running into each other, 70 targets at 28x28, 70 lenses not the ink panel). Branch: none.
-- `battle-perf-ab.txt`: the interleaved tap check, phone profile, main vs the branch.
+  The check also fails a buyable card whose tile shows no word saying so: the first-round branch (no Buy chip) had
+  40 such problems; this round has none.
+- `battle-perf-ab.txt`: the interleaved tap check, phone profile, main vs the branch (first round; the Buy chip adds
+  one span per buyable Market card, so it was not rerun).
 
 Intended differences: the raster name and rules strip and its type pill are gone from over each face (so the face's
 own name, effect line and Focus pill read cleanly); the face's brass price tag is no longer hidden under the
-magnifier; the magnifier is a 28px ink-blue lens at the tile's bottom right, inside a 44x44 hit area, and the
+magnifier; the magnifier is a 28px ink-blue lens at the tile's bottom right, inside a 44x44 hit area; a buyable
+card shows a "BUY" ember chip at the tile's bottom left (light and dark); and the
 catalog number line under the face is gone with the strip. Unchanged: every phone size and every other route.

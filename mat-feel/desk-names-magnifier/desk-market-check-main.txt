@@ -1,3 +1,4 @@
+cards 70, failures 266
 768x1024 light Acquisition Desk: Form 27-B: "sf-summary" text runs into "b" text
 768x1024 light Acquisition Desk: Form 27-B: "sf-summary" text runs into "small" text
 768x1024 light Acquisition Desk: Form 27-B: inspect target 28x28, under 44x44
@@ -264,4 +265,3 @@
 1440x900 dark Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "small" text
 1440x900 dark Acquisition Desk: Reply-All Side Kick: inspect target 28x28, under 44x44
 1440x900 dark Acquisition Desk: Reply-All Side Kick: inspect lens fill null, not the ink panel rgb(29, 51, 82)
-exit 1

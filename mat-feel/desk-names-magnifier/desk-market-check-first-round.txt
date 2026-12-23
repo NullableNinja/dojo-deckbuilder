@@ -1,0 +1,41 @@
+cards 70, failures 40
+768x1024 light Acquisition Desk: Form 27-B: can be bought but the tile shows no word saying so
+768x1024 light Acquisition Desk: Herbal Carbon Tea: can be bought but the tile shows no word saying so
+768x1024 light Acquisition Desk: Emergency Exit Elbow: can be bought but the tile shows no word saying so
+768x1024 light Acquisition Desk: Reply-All Side Kick: can be bought but the tile shows no word saying so
+768x1024 dark Acquisition Desk: Form 27-B: can be bought but the tile shows no word saying so
+768x1024 dark Acquisition Desk: Herbal Carbon Tea: can be bought but the tile shows no word saying so
+768x1024 dark Acquisition Desk: Emergency Exit Elbow: can be bought but the tile shows no word saying so
+768x1024 dark Acquisition Desk: Reply-All Side Kick: can be bought but the tile shows no word saying so
+820x1180 light Acquisition Desk: Form 27-B: can be bought but the tile shows no word saying so
+820x1180 light Acquisition Desk: Herbal Carbon Tea: can be bought but the tile shows no word saying so
+820x1180 light Acquisition Desk: Emergency Exit Elbow: can be bought but the tile shows no word saying so
+820x1180 light Acquisition Desk: Reply-All Side Kick: can be bought but the tile shows no word saying so
+820x1180 dark Acquisition Desk: Form 27-B: can be bought but the tile shows no word saying so
+820x1180 dark Acquisition Desk: Herbal Carbon Tea: can be bought but the tile shows no word saying so
+820x1180 dark Acquisition Desk: Emergency Exit Elbow: can be bought but the tile shows no word saying so
+820x1180 dark Acquisition Desk: Reply-All Side Kick: can be bought but the tile shows no word saying so
+1024x768 light Acquisition Desk: Form 27-B: can be bought but the tile shows no word saying so
+1024x768 light Acquisition Desk: Herbal Carbon Tea: can be bought but the tile shows no word saying so
+1024x768 light Acquisition Desk: Emergency Exit Elbow: can be bought but the tile shows no word saying so
+1024x768 light Acquisition Desk: Reply-All Side Kick: can be bought but the tile shows no word saying so
+1024x768 dark Acquisition Desk: Form 27-B: can be bought but the tile shows no word saying so
+1024x768 dark Acquisition Desk: Herbal Carbon Tea: can be bought but the tile shows no word saying so
+1024x768 dark Acquisition Desk: Emergency Exit Elbow: can be bought but the tile shows no word saying so
+1024x768 dark Acquisition Desk: Reply-All Side Kick: can be bought but the tile shows no word saying so
+1180x820 light Acquisition Desk: Form 27-B: can be bought but the tile shows no word saying so
+1180x820 light Acquisition Desk: Herbal Carbon Tea: can be bought but the tile shows no word saying so
+1180x820 light Acquisition Desk: Emergency Exit Elbow: can be bought but the tile shows no word saying so
+1180x820 light Acquisition Desk: Reply-All Side Kick: can be bought but the tile shows no word saying so
+1180x820 dark Acquisition Desk: Form 27-B: can be bought but the tile shows no word saying so
+1180x820 dark Acquisition Desk: Herbal Carbon Tea: can be bought but the tile shows no word saying so
+1180x820 dark Acquisition Desk: Emergency Exit Elbow: can be bought but the tile shows no word saying so
+1180x820 dark Acquisition Desk: Reply-All Side Kick: can be bought but the tile shows no word saying so
+1440x900 light Acquisition Desk: Form 27-B: can be bought but the tile shows no word saying so
+1440x900 light Acquisition Desk: Herbal Carbon Tea: can be bought but the tile shows no word saying so
+1440x900 light Acquisition Desk: Emergency Exit Elbow: can be bought but the tile shows no word saying so
+1440x900 light Acquisition Desk: Reply-All Side Kick: can be bought but the tile shows no word saying so
+1440x900 dark Acquisition Desk: Form 27-B: can be bought but the tile shows no word saying so
+1440x900 dark Acquisition Desk: Herbal Carbon Tea: can be bought but the tile shows no word saying so
+1440x900 dark Acquisition Desk: Emergency Exit Elbow: can be bought but the tile shows no word saying so
+1440x900 dark Acquisition Desk: Reply-All Side Kick: can be bought but the tile shows no word saying so
