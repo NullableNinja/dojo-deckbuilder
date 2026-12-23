@@ -166,7 +166,6 @@
     }
   ],
   "startingHp": 28,
-  "infirmaryHeal": 12,
   "offers": 3,
   "boons": [
     {
@@ -1446,7 +1445,19 @@
     ]
   },
   "stopKinds": {
-    "summary": "A closed set of resolvers for an open set of stop kinds: Standing Orders and the walk switch on the resolver, never on a stop's name.",
+    "summary": "A closed set of resolvers for an open set of stop kinds: Standing Orders and the walk switch on the resolver, never on a stop's name. Fields: resolver (required); label; currency \"cash\" (the stop spends Per Diem); from (a choice stop reads its choices there); offTheClock (a fight that never pays Merit and is never charged to the Timesheet: its bouts carry the event kind ladder-grudge, app/result/match-events.ts); defaultView \"reel\" (its auto-battle always plays in the reel, whatever the Watch switch says).",
+    "boon": {
+      "resolver": "offers",
+      "label": "Lucky find"
+    },
+    "supply": {
+      "resolver": "offers",
+      "label": "Supply Closet"
+    },
+    "vending": {
+      "resolver": "offers",
+      "label": "Vending machine"
+    },
     "fork": {
       "resolver": "route",
       "label": "Fork"
@@ -1454,9 +1465,7 @@
     "rival": {
       "resolver": "fight",
       "label": "Grudge match",
-      "merit": 0,
-      "timesheet": false,
-      "lossHpShare": 0.25,
+      "offTheClock": true,
       "defaultView": "reel"
     },
     "shop": {
@@ -1662,8 +1671,6 @@
   "rival": {
     "summary": "A grudge match on the stairs: optional (it sits on one lane of the fork). Off the clock: it pays Per Diem and a reward, never Merit, and is never charged to the Timesheet. Losing it does not spend a Spare Uniform or end the run: you limp on at no more than lossHpShare of Max HP (a loss never heals you). A grudge match plays one difficulty above its floor (like an elite; on a floor already at the top level, at that level), so it is a real risk on a full tank.",
     "lossHpShare": 0.25,
-    "merit": 0,
-    "timesheet": false,
     "variants": [
       {
         "id": "grudge",
@@ -2154,7 +2161,7 @@
     ]
   },
   "infirmary": {
-    "summary": "The floor Infirmary is a choice (plan 3).",
+    "summary": "The floor Infirmary is a choice (plan 3). Each choice carries its own heal in its effects (the old flat infirmaryHeal knob, read by nothing, is gone).",
     "choices": [
       {
         "id": "rest",

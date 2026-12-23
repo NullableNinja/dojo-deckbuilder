@@ -80,11 +80,11 @@ test("plan 4: half floors count as the floor above (plan 3) and end in a corrido
     [{ kind: "hp", amount: 12 }], [{ kind: "maxHp", amount: 1 }, { kind: "hp", amount: 6 }], [{ kind: "shred", from: "starter" }, { kind: "hp", amount: 4 }],
   ]);
   assert.equal(config.rival.lossHpShare, 0.25);
-  assert.equal(config.rival.merit, 0);
-  assert.equal(config.stopKinds.rival.timesheet, false);
+  assert.equal(config.stopKinds.rival.offTheClock, true, "off the clock: no Merit, never charged to the Timesheet (one field, read by the code)");
+  assert.equal(config.stopKinds.rival.defaultView, "reel");
   assert.equal(config.bossCases.length, 5);
   assert.ok(config.bossCases.every((entry) => twistErrors(entry).length === 0));
-  for (const key of ["events", "boons", "floors", "flavor", "endings", "startingHp", "infirmaryHeal", "spareUniforms", "eliteHpBonus", "vendingHpCost"]) assert.ok(key in config, key);
+  for (const key of ["events", "boons", "floors", "flavor", "endings", "startingHp", "spareUniforms", "eliteHpBonus", "vendingHpCost"]) assert.ok(key in config, key);
   const orders = config.autoContinue.orders.map((row) => row.id);
   for (const id of ["find", "supply", "vending", "incident", "reroll", "fork", "shop", "infirmary"]) assert.ok(orders.includes(id), id);
   const stops = config.autoContinue.stops.map((row) => row.id);
