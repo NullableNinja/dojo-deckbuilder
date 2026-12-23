@@ -1,0 +1,41 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/pl-before shots/pl-after
+
+✗ personnel-archive-veteran-desktop-dark.png: 27774 of 6716160 pixels differ, in 854x146 at 1676,394
+✗ personnel-archive-veteran-desktop-light.png: 27785 of 6716160 pixels differ, in 854x146 at 1676,394
+✗ personnel-archive-veteran-phone-360-dark.png: size 720x1952 -> 720x1950
+✗ personnel-archive-veteran-phone-360-light.png: size 720x1952 -> 720x1950
+✗ personnel-archive-veteran-phone-390-dark.png: size 780x1900 -> 780x1898
+✗ personnel-archive-veteran-phone-390-light.png: size 780x1900 -> 780x1898
+✗ personnel-archive-veteran-phone-412-dark.png: 89608 of 1511216 pixels differ, in 716x1089 at 54,425
+✗ personnel-archive-veteran-phone-412-light.png: 89806 of 1511216 pixels differ, in 716x1089 at 54,425
+✗ personnel-archive-veteran-phone-landscape-dark.png: size 1688x1730 -> 1688x1734
+✗ personnel-archive-veteran-phone-landscape-light.png: size 1688x1730 -> 1688x1734
+✗ personnel-archive-veteran-tablet-dark.png: 180790 of 4172160 pixels differ, in 1276x1026 at 182,564
+✗ personnel-archive-veteran-tablet-light.png: 181035 of 4172160 pixels differ, in 1276x1026 at 182,564
+✗ personnel-seals-veteran-desktop-dark.png: 27774 of 6716160 pixels differ, in 854x146 at 1676,394
+✗ personnel-seals-veteran-desktop-light.png: 27785 of 6716160 pixels differ, in 854x146 at 1676,394
+✗ personnel-seals-veteran-phone-360-dark.png: size 720x1854 -> 720x1850
+✗ personnel-seals-veteran-phone-360-light.png: size 720x1854 -> 720x1850
+✗ personnel-seals-veteran-phone-390-dark.png: size 780x1854 -> 780x1850
+✗ personnel-seals-veteran-phone-390-light.png: size 780x1854 -> 780x1850
+✗ personnel-seals-veteran-phone-412-dark.png: 97677 of 1511216 pixels differ, in 716x1043 at 54,425
+✗ personnel-seals-veteran-phone-412-light.png: 97798 of 1511216 pixels differ, in 716x1043 at 54,425
+✗ personnel-seals-veteran-phone-landscape-dark.png: size 1688x1708 -> 1688x1712
+✗ personnel-seals-veteran-phone-landscape-light.png: size 1688x1708 -> 1688x1712
+✗ personnel-seals-veteran-tablet-dark.png: 182568 of 4172160 pixels differ, in 1276x1002 at 182,564
+✗ personnel-seals-veteran-tablet-light.png: 182702 of 4172160 pixels differ, in 1276x1002 at 182,564
+✗ personnel-veteran-desktop-dark.png: 586551 of 17884800 pixels differ, in 2125x4956 at 405,394
+✗ personnel-veteran-desktop-light.png: 587496 of 17884800 pixels differ, in 2125x4956 at 405,394
+✗ personnel-veteran-phone-360-dark.png: 84596 of 1154880 pixels differ, in 612x896 at 54,438
+✗ personnel-veteran-phone-360-light.png: 87249 of 1154880 pixels differ, in 612x896 at 54,438
+✗ personnel-veteran-phone-390-dark.png: 82016 of 1319760 pixels differ, in 672x908 at 54,438
+✗ personnel-veteran-phone-390-light.png: 85189 of 1319760 pixels differ, in 672x908 at 54,438
+✗ personnel-veteran-phone-412-dark.png: 88543 of 1511216 pixels differ, in 716x947 at 54,425
+✗ personnel-veteran-phone-412-light.png: 91606 of 1511216 pixels differ, in 716x947 at 54,425
+✗ personnel-veteran-phone-landscape-dark.png: size 1688x7520 -> 1688x7526
+✗ personnel-veteran-phone-landscape-light.png: size 1688x7520 -> 1688x7526
+✗ personnel-veteran-tablet-dark.png: size 1640x7796 -> 1640x7800
+✗ personnel-veteran-tablet-light.png: size 1640x7796 -> 1640x7800
+0 identical, 36 different; diff images in /home/user/dojo-deckbuilder/shots/pl-after-diff
