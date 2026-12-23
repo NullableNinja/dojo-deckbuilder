@@ -45,6 +45,8 @@ function runChain(run, { context = CONTEXT, deps = fakeDeps(), limit = 400 } = {
   return { run, reason };
 }
 const strip = ({ orders, orderLog, autoContinue, ...rest }) => rest;
+/** Orders with the run's big moments (a floor boss, a rare find; on by default) off: whole runs that play on through them. */
+const withoutBigMoments = (orders) => ({ ...orders, stops: { ...orders.stops, ...Object.fromEntries(AUTO_CONTINUE.stops.filter((row) => row.bigMoment).map((row) => [row.id, false])) } });
 /** A logged step made by hand, through the calls the page's buttons make. */
 function byHand(hand, entry) {
   if (entry.kind === "take") return takeOffer(hand, offersFor(hand)[entry.index]);
@@ -75,9 +77,10 @@ test("the orders are data: every row has its default among its options, and a st
   assert.equal(orders.choices.incident, "safe");
   assert.equal(orders.stops["hp-line"], true);
   assert.equal(orders.stops["spare-used"], true);
-  assert.equal(orders.stops["before-boss"], false);
+  assert.equal(orders.stops["before-boss"], true, "a big moment hands back by default (docs/decisions/ladder-big-moments.md)");
+  assert.equal(orders.stops["before-elite"], false);
   assert.equal(AUTO_CONTINUE.hpLine, 0.4);
-  assert.deepEqual(readOrders({ style: "nope", choices: { find: "cards", supply: "steal" }, stops: { "before-boss": true, "rare-find": "yes" } }), { ...orders, choices: { ...orders.choices, find: "cards" }, stops: { ...orders.stops, "before-boss": true } });
+  assert.deepEqual(readOrders({ style: "nope", choices: { find: "cards", supply: "steal" }, stops: { "before-boss": false, "rare-find": "yes" } }), { ...orders, choices: { ...orders.choices, find: "cards" }, stops: { ...orders.stops, "before-boss": false } });
   assert.ok(validateAutoContinue({ ...AUTO_CONTINUE, hpLine: 2, orders: AUTO_CONTINUE.orders.filter((row) => row.id !== "reroll") }).length >= 2);
   const store = new Map();
   const storage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
@@ -124,7 +127,7 @@ test("200 seeds: a run on orders equals the same choices made by hand, and every
 
 test("on the real engine, a run on orders equals the same bouts and choices by hand (a floor, its half floor and on)", () => {
   for (const seed of [5]) {
-    const orders = defaultOrders("defensive");
+    const orders = withoutBigMoments(defaultOrders("defensive"));
     const fight = (run, { style }) => { const bout = autoBattle(run, { table: TABLE, style, names: String }); return { won: bout.won, hpAfter: bout.hpAfter, opponentId: bout.setup.opponentId, text: "bout", merit: null, unpaid: false }; };
     const { run: auto } = runChain(startChain(newRun(FIGHTER, seed, AT), orders), { deps: fakeDeps({ fight }), limit: 28 });
     assert.ok(auto.orderLog.filter((entry) => entry.kind === "fight").length >= 5);
@@ -192,7 +195,8 @@ test("every stop fires: run over, new ground, Timesheet full, an incident to ask
   const stopsOn = { ...orders, stops: { ...orders.stops, "before-boss": true, "before-elite": true, "rare-find": true } };
   assert.equal(step(startChain(at("boss"), stopsOn)), "before-boss");
   assert.equal(step(startChain(at("elite"), stopsOn)), "before-elite");
-  assert.equal(step(at("boss")), null, "boss and elite stops are off by default");
+  assert.equal(step(at("boss")), "before-boss", "a floor boss is a big moment: it hands back by default");
+  assert.notEqual(step(at("elite")), "before-elite", "an elite's stop is off by default");
   const rareKinds = new Set(BOONS.filter((boon) => boon.weight <= AUTO_CONTINUE.rareWeight).map((boon) => boon.id));
   assert.ok(rareKinds.size > 0);
   let rare = null;
@@ -257,13 +261,13 @@ test("Brief view: the Timesheet is never exceeded: orders runs on one day pay at
     },
   });
   let stoppedFull = false;
-  for (let seed = 1; seed <= 400 && !stoppedFull; seed += 1) stoppedFull = runChain(startChain(newRun(FIGHTER, seed, AT), defaultOrders()), { deps: deps(false) }).reason === "timesheet-full";
+  for (let seed = 1; seed <= 400 && !stoppedFull; seed += 1) stoppedFull = runChain(startChain(newRun(FIGHTER, seed, AT), withoutBigMoments(defaultOrders())), { deps: deps(false) }).reason === "timesheet-full";
   assert.ok(stoppedFull, "the chain stops when the Timesheet fills");
   assert.ok(merit() - start <= allowance, `paid ${merit() - start} of ${allowance}`);
   assert.equal(economy.timesheet(state, DAY, "auto-continue").used, allowance);
   // Keep going unpaid: the run goes on, every bout files 0 Merit.
   const before = merit();
-  const { run, reason } = runChain(startChain(newRun(FIGHTER, 99, AT), defaultOrders(), true), { context: { ...CONTEXT, unpaid: true }, deps: deps(true) });
+  const { run, reason } = runChain(startChain(newRun(FIGHTER, 99, AT), withoutBigMoments(defaultOrders()), true), { context: { ...CONTEXT, unpaid: true }, deps: deps(true) });
   assert.equal(reason, "run-over");
   assert.equal(merit(), before);
   const tally = chainTally(run);

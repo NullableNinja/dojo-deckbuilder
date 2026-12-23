@@ -16,6 +16,10 @@ type StopRow = {
     default: boolean;
     /** A "Your call" stop: the kind of stop it holds the chain at, every time. */
     askAt?: string;
+    /** A big moment of the run: on by default, so it hands back even on orders. */
+    bigMoment?: boolean;
+    /** The free offer stop whose offers this stop's hand-back card holds. */
+    offersAt?: string;
 };
 type FindValue = {
     heal: number;
@@ -38,6 +42,8 @@ export declare const AUTO_CONTINUE: {
     findValue: FindValue;
     orders: OrderRow[];
     stops: StopRow[];
+    /** The one switch that skips every optional stop. */
+    decideAll: { id: string; label: string; text: string; default: boolean };
     fixedStops: string[];
     infirmary: string;
     incidentRule?: string;
@@ -48,6 +54,8 @@ export type StandingOrders = {
     style: string;
     choices: Record<string, string>;
     stops: Record<string, boolean>;
+    /** Let orders decide everything: no optional stop hands the run back. */
+    decideAll?: boolean;
 };
 /** Why auto-continue handed the run back. */
 export type StopReason = "run-over" | "new-ground" | "timesheet-full" | "ask" | "hp-line" | "spare-used" | "before-boss" | "before-elite" | "rare-find" | "ask-boon" | "you" | "fork" | "before-rival";
@@ -143,6 +151,8 @@ export type BoutResult = {
 export declare function applyStep(run: FieldRun, step: OrderStep, bout?: BoutResult): FieldRun;
 /** The kind of stop a "Your call" reason holds at (the boon for "ask-boon"), or null for any other reason. */
 export declare function askStopKind(reason: StopReason | null): string | null;
+export declare function offersHandedBackAt(reason: StopReason | null): string | null;
+export declare function stopOn(orders: StandingOrders, id: string): boolean;
 /** The stop card's heading and line, for each reason auto-continue handed the run back. */
 export declare const STOP_WORDS: Record<StopReason, {
     title: string;
