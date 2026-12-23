@@ -31,6 +31,9 @@
 .orders-option--switch:has(input:checked) .orders-switch-track i { background: var(--pf-canvas); transform: translateX(20px); }
 @media (prefers-reduced-motion: reduce) { .orders-switch-track, .orders-switch-track i { transition: none; } }
 :root[data-motion="reduced"] :is(.orders-switch-track, .orders-switch-track i) { transition: none; }
+/* "Let orders decide everything": the one switch over the stop toggles; while it is on, they are kept but greyed. */
+.orders-decide-all { border-style: dashed; }
+.orders-option:has(input:disabled) { cursor: not-allowed; color: var(--pf-muted); background: var(--pf-surface-dim); border-color: var(--pf-line); box-shadow: none; }
 .orders-fixed { margin: 0; color: var(--pf-ink-soft); font-size: 14px; }
 .orders-always { display: grid; gap: 2px; margin: 0 0 4px; padding-left: 18px; color: var(--pf-ink-soft); font-size: 13.5px; }
 .orders-always small { color: var(--pf-muted); }

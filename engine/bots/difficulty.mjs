@@ -24,7 +24,7 @@
 import { attackPower, focus, guard } from "./bots.mjs";
 import { cloneGame } from "../game-clone.mjs";
 import { DIFFICULTIES } from "./difficulty-levels.mjs";
-import { attackScore, cardWorth, defenderFor, drawsCards, isDefenseCard, legalTargets, locksOwnAttacks, maxBy, pickAtRandom, selfDamageAtHide, withPeek, withTarget } from "./difficulty-reading.mjs";
+import { attackScore, cardWorth, defenderFor, drawsCards, isDefenseCard, legalTargets, locksOwnAttacks, maxBy, pickFor, selfDamageAtHide, withPeek, withTarget } from "./difficulty-reading.mjs";
 import { choosePurchase, MARKET_FEATURES, MARKET_SCORES } from "./difficulty-market.mjs";
 import { bestBySimulation, DEFAULT_EVALUATION, setSimulationJudge } from "./difficulty-lookahead.mjs";
 import { chooseChoiceFor, optionIds } from "./difficulty-choices.mjs";
@@ -56,7 +56,7 @@ function initiateAction(game, player, legal, profile) {
   const tag = typeof game.chooseTagAction === "function" ? game.chooseTagAction(player, legal) : null;
   if (tag) return tag;
   const equips = legal.filter((action) => action.type === "play-card").map((action) => ({ action, card: cardFor(player, action) })).filter((entry) => entry.card);
-  if (equips.length) return profile.shuffledAttacks ? pickAtRandom(game, equips, "equip").action : maxBy(equips, (entry) => cardWorth(game, entry.card)).action;
+  if (equips.length) return profile.shuffledAttacks ? pickFor(profile, game, equips, "equip").action : maxBy(equips, (entry) => cardWorth(game, entry.card)).action;
   const activation = profile.activatesEquipment && legal.find((action) => action.type === "activate-equipment");
   return activation || passOrHide(legal);
 }
@@ -90,7 +90,7 @@ function practiceAction(game, player, legal, profile) {
 function attackAction(game, player, legal, profile) {
   const attacks = legal.filter((action) => action.type === "play-attack" && cardFor(player, action));
   if (!attacks.length) return null;
-  if (profile.shuffledAttacks) return pickAtRandom(game, attacks, "attack");
+  if (profile.shuffledAttacks) return pickFor(profile, game, attacks, "attack");
   if (profile.lookahead) {
     const candidates = attackCandidates(game, player, attacks, profile);
     const planned = bestBySimulation(game, player.id, candidates, (sim, action) => sim.applyAction(action), profile);
@@ -215,11 +215,14 @@ function buildPolicy(profile, { verifyChoices }) {
   });
 }
 
-/** A policy for one difficulty level: `{ chooseAction(game, legalActions), chooseChoice(game, pendingChoice) }`. */
-export function difficultyPolicy(level) {
+/**
+ * A policy for one difficulty level: `{ chooseAction(game, legalActions), chooseChoice(game, pendingChoice) }`.
+ * `rollKey` deals its rolls anew (engine/bots/difficulty-reading.mjs rollFor); without one it rolls as it always has.
+ */
+export function difficultyPolicy(level, { rollKey } = {}) {
   const profile = PROFILES[level];
   if (!profile) throw new Error(`Unknown difficulty ${level}. Choose one of: ${DIFFICULTIES.join(", ")}`);
-  return buildPolicy(profile, { verifyChoices: true });
+  return buildPolicy(rollKey ? { ...profile, rollKey } : profile, { verifyChoices: true });
 }
 
 /**
@@ -267,12 +270,12 @@ export function validateGamePlan(habits) {
  * A difficulty policy following a game plan's habits. `peeksAtHand: false` plays the level blind to the opponent's
  * hidden hand (an Auto style sees only what its player sees).
  */
-export function coachedPolicy(level, habits = {}, { peeksAtHand } = {}) {
+export function coachedPolicy(level, habits = {}, { peeksAtHand, rollKey } = {}) {
   const profile = PROFILES[level];
   if (!profile) throw new Error(`Unknown difficulty ${level}. Choose one of: ${DIFFICULTIES.join(", ")}`);
   const errors = validateGamePlan(habits);
   if (errors.length) throw new Error(errors.join("; "));
-  return buildPolicy({ ...profile, ...habits, ...(peeksAtHand === undefined ? {} : { peeksAtHand: Boolean(peeksAtHand) }) }, { verifyChoices: true });
+  return buildPolicy({ ...profile, ...habits, ...(peeksAtHand === undefined ? {} : { peeksAtHand: Boolean(peeksAtHand) }), ...(rollKey ? { rollKey } : {}) }, { verifyChoices: true });
 }
 
 // Look-ahead copies are played forward with Certified judgement (never recursive look-ahead,

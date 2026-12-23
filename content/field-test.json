@@ -878,7 +878,8 @@
       {
         "id": "before-boss",
         "label": "Before a floor boss",
-        "default": false
+        "default": true,
+        "bigMoment": true
       },
       {
         "id": "before-elite",
@@ -888,7 +889,9 @@
       {
         "id": "rare-find",
         "label": "A rare find is on offer",
-        "default": false
+        "default": true,
+        "bigMoment": true,
+        "offersAt": "boon"
       },
       {
         "id": "ask-boon",
@@ -907,6 +910,13 @@
         "default": false
       }
     ],
+    "decideAll": {
+      "id": "decide-all",
+      "label": "Let orders decide everything",
+      "text": "Never hand the run back for the stops below, the big moments included: only the ones marked always still stop it.",
+      "default": false
+    },
+    "stopsSummary": "A stop row with bigMoment is one of the run's big moments (owner-path pass #1): on by default, so the floor boss and a rare find come back to the player as one-tap choices even on orders. offersAt names the free offer stop whose offers the hand-back card holds. decideAll is the one switch that skips every optional stop, big moments included, for fully hands-off play.",
     "fixedStops": [
       "The run is over",
       "New ground: a floor this fighter has not reached in a run fought mostly by hand",
