@@ -97,10 +97,23 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   useChainLoop({ run, running, reel, visible, failed, handBack, sheetOpen, view, timer: refs.timer, steps, setFailed });
   usePickUpAfterHandBack({ stop, run, handedBackAt: refs.handedBackAt, orders: preference.orders, begin: steps.begin, setStop });
 
+  const reelApi = reelControls({ reel, refs, steps, payoff, table, isCurrent, ticker, setFailed });
   return {
     running, view, handFloor, stop, reel, handBack, failed, stopHeading, ticker, sheetOpen,
     ...orderControls({ run, running, preference, refs, steps, save, setPreference, setSheetOpen, setStop, setFailed, setHandBack }),
-    ...reelControls({ reel, refs, steps, payoff, table, isCurrent, ticker, setFailed }),
+    ...reelApi,
+    /**
+     * Brief or Watch from here (the lead's call on owner-path pass #6): the player's choice of view for the rest of the
+     * chain, kept for next time as the sheet keeps it. A reel on screen closes as Skip closes it, so its bout files once
+     * and the loop goes on in the new view.
+     */
+    viewFromHere(nextView: OrdersView) {
+      if (nextView === preference.view) return;
+      const next = { ...preference, view: nextView };
+      writeOrdersPreference(saveStorage, next);
+      setPreference(next);
+      if (reel) reelApi.reelDone();
+    },
   };
 }
 

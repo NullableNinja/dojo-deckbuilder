@@ -1,8 +1,14 @@
-# The verify steps both workflows run (.github/workflows/ci.yml on every pull request and push, deploy-pages.yml before a
-# deploy): canonical JSON, the runtime, the fast test tier and the production build (npm run verify:fast). The caller
-# checks out the commit first, and sets the build's VITE_* sign-in variables on its job.
+# The verify steps both workflows run: ci.yml on every pull request and push runs npm run verify:fast (the structural
+# checks, the fast test tier and the production build); deploy-pages.yml before a deploy runs npm run verify:deploy (the
+# same checks and build, budgets included, without the fast tier, which ran on the pull request and runs again in ci.yml
+# on main). The caller checks out the commit first, and sets the build's VITE_* sign-in variables on its job.
 name: Verify and build
-description: npm ci, then npm run verify:fast (the checks, the fast test tier and the production build in dist/).
+description: npm ci, then the given verify script (verify:fast or verify:deploy), leaving the production build in dist/.
+inputs:
+  script:
+    description: The npm script to run, verify:fast (checks, the fast tier, the build) or verify:deploy (checks and the build).
+    required: false
+    default: verify:fast
 runs:
   using: composite
   steps:
@@ -25,6 +31,8 @@ runs:
       shell: bash
       run: npm ci --no-audit --no-fund
 
-    - name: Verify canonical JSON, runtime, the fast test tier, and production build (the slow tier is test-slow)
+    - name: npm run ${{ inputs.script }} (the slow tier is test-slow, in ci.yml)
       shell: bash
-      run: npm run verify:fast
+      run: npm run "$VERIFY_SCRIPT"
+      env:
+        VERIFY_SCRIPT: ${{ inputs.script }}

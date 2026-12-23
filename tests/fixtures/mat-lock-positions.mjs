@@ -20,10 +20,14 @@ export const LOCK_POSITIONS = {
  *  position. A mode's own event would be refused on a save where that mode is still sealed, and drop the position. */
 const PRACTICE = { kind: "forge", id: "lock-position", practice: true, context: { title: "Lock position (test fixture)", badge: "Practice only", facts: [] } };
 
-/** The launch request (app/play/launch-queue.ts) that opens #play on this position. */
-export function lockLaunch(name, seed = 21) {
-  return { mode: "quick-duel", fighterId: LOCK_FIGHTERS.human, opponentId: LOCK_FIGHTERS.computer, seed, table: TABLE, difficulty: "certified", position: LOCK_POSITIONS[name], event: PRACTICE };
+/** The launch request (app/play/launch-queue.ts) that opens #play on any position (engine/positions.mjs) with these
+ *  fighters and table, as practice. */
+export function positionLaunch(position, seed = 21) {
+  return { mode: "quick-duel", fighterId: LOCK_FIGHTERS.human, opponentId: LOCK_FIGHTERS.computer, seed, table: TABLE, difficulty: "certified", position, event: PRACTICE };
 }
+
+/** The launch request that opens #play on this lock position. */
+export const lockLaunch = (name, seed = 21) => positionLaunch(LOCK_POSITIONS[name], seed);
 
 /** The same setup for an EngineSession in a test: the human is seat 0. */
 export const lockSetup = (name, seed = 21) => ({ mode: "quick-duel", seed, fighters: [LOCK_FIGHTERS.human, LOCK_FIGHTERS.computer], humanSeats: [0], table: TABLE, difficulty: "certified", position: LOCK_POSITIONS[name] });

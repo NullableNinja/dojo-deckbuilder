@@ -2,19 +2,21 @@
 // their smallest labels from one token, --pf-text-floor (app/ui/globals.css). Card faces are drawn to scale and the
 // mat (app/mat) has its own HUD rules, so neither is pinned here.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const read = (path) => readFileSync(path, "utf8");
 const FILES = ["app/home/home-strip.css", "app/home/home-folder.css", "app/home/office-pool.css", "app/play/play-phone.css", "app/play/play-setup-steps.css", "app/play/boss-run-brief.css", "app/play/cases.css", "app/story/story.css",
   // The app-feel routes (Fight a Friend, the Daily Bout, the Job Board, the Quarterly Review, the Gold Stars workshop) and the fighter chip they share.
-  "app/ui/fighter-picker-chip.css", "app/today/daily-bout.css", "app/today/daily-week-page.css", "app/today/job-board.css", "app/forge/workshop.css"];
+  "app/ui/fighter-picker-chip.css", "app/today/daily-bout.css", "app/today/daily-week-page.css", "app/today/job-board.css", "app/forge/workshop.css",
+  // The Corporate Ladder, every stylesheet: the run view, the map, the chain, the stops, the orders, hiring.
+  ...readdirSync("app/ladder", { recursive: true }).filter((name) => String(name).endsWith(".css")).map((name) => `app/ladder/${name}`)];
 
 test("one token sets the 12px text floor", () => {
   assert.match(read("app/ui/globals.css"), /--pf-text-floor: 12px;/);
 });
 
-test("Home, Play, Case Files, Story and the app-feel routes keep their text at or above the floor", () => {
+test("Home, Play, Case Files, Story, the app-feel routes and the Ladder keep their text at or above the floor", () => {
   for (const file of FILES) {
     const css = read(file).replace(/\/\*[\s\S]*?\*\//g, "");
     for (const declaration of css.match(/\bfont(-size)?\s*:[^;}]*/g) ?? []) {
@@ -33,6 +35,11 @@ test("the shared pieces read at the floor: hero tallies, the folder's page count
   assert.match(globals, /\.page-tabs-shell\.is-sticky \.page-tabs-count \{[^}]*font-size: var\(--pf-text-floor\);/);
   assert.match(globals, /\.brand em \{ color: var\(--pf-brass-on-ink\); font-size: var\(--pf-text-floor\);/, "the footer wordmark");
   assert.match(globals, /\.footer-inner > span \{ color: var\(--pf-brass-on-ink\); font-family: var\(--pf-mono\); font-size: var\(--pf-text-floor\);/, "the footer's filing line");
+  assert.match(globals, /\.settings-control > span \{ color: var\(--pf-action\); font-family: var\(--pf-mono\); font-size: var\(--pf-text-floor\);/, "Settings' control labels (Mode to download, the offline status)");
+  assert.match(read("app/learn/field-manual-page.css"), /\.manual-fold > summary small \{ margin-left: auto; color: var\(--pf-ink-soft\); font: 700 var\(--pf-text-floor\)\/1\.2 var\(--pf-mono\);/, "the Field Manual's entry counts");
+  assert.match(read("app/mat/choice-dialog.css"), /\.qd-choice__auto small \{ color: var\(--pf-ink-soft\); font-size: var\(--pf-text-floor\);/, "the mat sheets' Let Auto play note");
+  assert.match(read("app/mat/choice-dialog.css"), /\.qd-choice kbd \{[^}]*font-size: var\(--pf-text-floor\);/, "the decision sheet's 1/2/3 key hints");
+  assert.match(read("app/mat/bout-reel-dialog.css"), /\.reel-status dt \{ color: var\(--pf-brass-on-ink\); font: 800 var\(--pf-text-floor\)\/1\.3 var\(--pf-label\);/, "the bout reel's status labels (Round, HP, Belt, Momentum, Location)");
   assert.match(read("app/forge/card-forge.css"), /\.forge-recipe-price small \{ font: 800 var\(--pf-text-floor\)\/1\.2 var\(--pf-mono\);/);
 });
 

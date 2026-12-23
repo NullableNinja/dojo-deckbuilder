@@ -310,13 +310,16 @@ test("every cosmetic placed on the track is earned at its quarter, and every qua
   const cosmetics = readJson("../../content/cosmetics.json");
   const all = Object.values(cosmetics).filter(Array.isArray).flat();
   const byId = new Map(all.map((item) => [item.id, item]));
+  let placed = 0;
   for (const entry of economy.levels) for (const [quarter, rewards] of Object.entries(entry.quarters ?? {})) {
     for (const reward of rewards.filter((candidate) => candidate.kind === "title" || candidate.kind === "cosmetic")) {
       const item = byId.get(reward.id);
       assert.ok(item, `${reward.id} exists`);
       assert.equal(item.level, entry.level + Number(quarter) / 100, `${reward.id} unlocks at Level ${entry.level}, ${quarter}%`);
+      placed += 1;
     }
   }
+  assert.ok(placed > 0, "the track places titles or cosmetics at quarters, so the check above read some");
   const state = economy.settle({ ...fresh(), merit: economy.quarterThreshold(3, 75) }).state;
   assert.equal(economy.trackPosition(state), 3.75);
 });

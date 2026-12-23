@@ -111,7 +111,7 @@
 .manual-fold > summary::after { content: "›"; color: var(--pf-action-text); font-size: 22px; font-weight: 900; line-height: 1; }
 .manual-fold[open] > summary::after { transform: rotate(90deg); }
 .manual-fold > summary b { font: 400 20px/1 var(--pf-display); text-transform: uppercase; }
-.manual-fold > summary small { margin-left: auto; color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-mono); text-transform: uppercase; }
+.manual-fold > summary small { margin-left: auto; color: var(--pf-ink-soft); font: 700 var(--pf-text-floor)/1.2 var(--pf-mono); text-transform: uppercase; }
 .manual-fold > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .manual-fold > :not(summary) { margin-inline: 12px; }
 .manual-fold > :last-child:not(summary) { margin-bottom: 14px; }

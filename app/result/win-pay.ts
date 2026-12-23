@@ -63,10 +63,10 @@ export function winPayWords({ merit, fee }: Pick<WinPay, "merit" | "fee">, about
  */
 export type ForecastLaunch = MatLaunch & { career?: boolean };
 
-/** What winning `launch` would pay now, by hand or with `control`; null without a career. Nothing is written. */
 /** The seed a forecast's setup carries when its launch names none: any fixed number does, the pay never reads it. */
 const FORECAST_SEED = 0;
 
+/** What winning `launch` would pay now, by hand or with `control`; null without a career. Nothing is written. */
 export function forecastWinPay(launch: ForecastLaunch, fee: ContractFee | null = null, control: Control | null = null, store: Door = careerStore): WinPay | null {
   const state = store.get().state;
   if (!state) return null;

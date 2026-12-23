@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-015-1.open": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "015-chapter-1:preMatch"
       ],
@@ -9,86 +9,87 @@
         {
           "id": "DDB-CHR-CORE-015",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-008",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "v03-field-agent",
-          "kind": "action",
-          "text": "You take a blank return slip to the loading dock. The crate has a lot number where a person’s name should go."
-        },
-        {
-          "id": "v03-act-open",
           "kind": "caption",
+          "text": "Entry. The front office pinned a salvage register to the lost-property door tonight. Every line on it says abandoned.",
+          "id": "o1",
           "delivery": "night_book",
-          "text": "Somebody put a price on my stapler while I made tea. I brought it with me. We are both being very polite about it."
+          "onstage": []
         },
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "The Salvage register went live before anyone had put their coats on.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b2",
-          "kind": "caption",
-          "text": "Two coats, one umbrella, Bento’s ladle. The tab on each says WAITED TOO LONG.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "I checked my kettle. Seven minutes. It still needed another one.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "Stocktaking! Tell me what you want to keep so I can charge you to recover it.",
-          "speaker": "NPC-TEMP-AUDITOR"
-        },
-        {
-          "id": "b5",
           "kind": "action",
-          "text": "The auditor ties a salvage tag to Panda’s tail. Panda eats the tag carefully, clearing his throat just once."
+          "text": "Honorable Trash Panda, a raccoon who rescues whatever the building throws away, reads the list with both paws behind its back.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-015"
+          ]
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "Kind of you to provide your own receipt, sir.",
-          "speaker": "DDB-CHR-CORE-015"
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "Agent, half of this is still in people's pockets. Coach Karen's whistle is on page one. She blew it at me an hour ago.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-015"
+          ]
         },
         {
-          "id": "b7",
           "kind": "line",
-          "text": "I once picked up a sandwich while its owner was still holding the plate. I was wrong. I still think about that sandwich.",
-          "speaker": "DDB-CHR-CORE-015"
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "Everything on it says unattended. Every bit of me reads that as finders keepers. That's what frightens me.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-015"
+          ]
         },
         {
-          "id": "b8",
-          "kind": "line",
-          "text": "Agent, will you keep the return slips? I would like to come out of this room with fewer things than I entered with.",
-          "speaker": "DDB-CHR-CORE-015"
-        },
-        {
-          "id": "b9",
-          "kind": "action",
-          "text": "Kwon has chalked a cross on the salvage crate. Joe puts the bin beside it and waits."
-        },
-        {
-          "id": "b11",
-          "kind": "line",
-          "text": "The tags are multiplying. Let’s sort what belongs to somebody before the whole crate goes out.",
-          "speaker": "DDB-CHR-CORE-008"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the register?",
+          "options": [
+            {
+              "label": "Copy it out by hand, line by line",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.panda-register-copied"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.panda-register-copied"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Take it down for the Board",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.panda-register-taken"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.panda-register-taken"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-015-1.mid": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -96,27 +97,51 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-008",
+          "id": "DDB-CHR-CORE-006",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Turn the hem, Agent. A name, three stitches in navy. This looks like somebody expecting to come back.",
-          "speaker": "DDB-CHR-CORE-015"
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "Lost and found, both on one shelf. I came for the regulars' umbrellas. The register says I can buy them back at a discount.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.carl-kept-the-regulars"
+          }
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Read it and I’ll set the scarf aside. The yogurt is going straight out. It has achieved things I don’t want to discuss.",
-          "speaker": "DDB-CHR-CORE-008"
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "I came for the umbrellas of people who stopped coming. The register says I can buy them back at a discount.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.carl-found-the-lapsed"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "Nobody buys back their own umbrella, Carl. That isn't a deal. That's a ransom with a coupon on it.",
+          "id": "m2"
+        },
+        {
+          "kind": "caption",
+          "text": "I rang the number on the register's letterhead. Hold music, then a recording in a voice I knew from a cassette.",
+          "id": "m3",
+          "delivery": "night_book"
+        },
+        {
+          "kind": "caption",
+          "text": "Your call is important to the Administrator. Please hold. Your call is still important.",
+          "id": "m4",
+          "delivery": "memo"
         }
       ]
     },
     "ch-015-1.pre-boss": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -124,26 +149,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-008",
+          "id": "DDB-CHR-CORE-025",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "You put the return shelf on the left and the bin on the right. Panda bows to the mop before he bows to Kwon."
+          "text": "Panda empties both cheek pouches onto the counter: a button, a bus ticket, a spare key. It reads each owner's name off the register.",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "One round to choose the chief sorter. The labels have the final say. Shall we?",
-          "speaker": "DDB-CHR-CORE-015"
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "I kept these. I'm giving them back. It is much harder than finding them.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "I make things vanish for a living, darling. Watching someone make them come back is new. I'll be your verdict bout.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: three items returned to their owners, against the register.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
     "ch-015-1.vs": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -151,21 +188,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-008",
+          "id": "DDB-CHR-CORE-025",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Agreed. You can beat me, Panda. You still can’t put a named scarf in the bin.",
-          "speaker": "DDB-CHR-CORE-008"
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "Agent, you're in Panda's place tonight. I'll try to take your eye off the register. Don't let me.",
+          "id": "v1"
         }
       ]
     },
     "ch-015-1.won": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "015-chapter-1:victory"
       ],
@@ -175,58 +212,81 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-008",
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "How odd. I have returned an entire crate and now I need somewhere to put my pride.",
-          "speaker": "DDB-CHR-CORE-015"
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "One more page, under the last one. It's stuck. Agent, would you? My paws smell of bus ticket.",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "You lift the old towel out of the crate. Another orange lid has been wrapped at the bottom.",
+          "text": "A register page on a letterhead in a typeface Ida has seen before. One lot, and an account to pay into.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b3",
-          "kind": "action",
-          "text": "You turn the tag. “Wellness Exhibition. Unclaimed.”"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "Ten years on that shelf. Some things wait better than people.",
-          "speaker": "DDB-CHR-CORE-008"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "Will you help me read the keeper’s slip, Agent? I can leave the owner line blank without taking it personally.",
-          "speaker": "DDB-CHR-CORE-015"
-        },
-        {
-          "id": "b6",
           "kind": "caption",
-          "text": "One orange lid received, owner unknown. Leave the tag on.",
-          "delivery": "minutes"
+          "text": "Lot 14: sold. Remit to account -0606.",
+          "id": "w3",
+          "delivery": "memo"
         },
         {
-          "id": "b7",
           "kind": "caption",
-          "text": "I thought of Mrs. Parry. I wrote “unknown” because that is what we knew.",
+          "text": "-0606. The Rebooter's log in my drawer sends money to that number. A seller I never met, and an account I already have on file.",
+          "id": "w4",
           "delivery": "night_book"
+        },
+        {
+          "kind": "caption",
+          "text": "The page after it: Lot 22, one white belt, revocable. The Agent's. It was folded in the Agent's bag at the time.",
+          "id": "w5",
+          "delivery": "night_book",
+          "when": {
+            "worldFlag": "world.agent-kept-the-white-belt"
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The page after it: Lot 22, one white belt, revocable. The Agent's, the one left in the locker for the black belt line.",
+          "id": "w5b",
+          "delivery": "night_book",
+          "when": {
+            "worldFlag": "world.agent-carried-the-black-belt"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "Your mug, Panda. The cracked one. No receipt, no terms, no limit per customer. I'm told that's allowed.",
+          "id": "w6"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "Nobody has ever given me anything. I found all of it.",
+          "id": "w7"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: a thing freely given is not a cost. The register's page goes to the Board, under seal.",
+          "id": "w8",
+          "delivery": "minutes"
         }
       ]
     },
     "ch-015-1.lost": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "015-chapter-1:defeat"
       ],
@@ -236,22 +296,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-008",
+          "id": "DDB-CHR-CORE-025",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "You won the round. Would you read the names with me before you tip the crate?",
-          "speaker": "DDB-CHR-CORE-015"
+          "speaker": "DDB-CHR-CORE-015",
+          "text": "I dropped it. I'll pick it up again. That part I am very good at.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Of course. A belt result doesn’t tell me where somebody lives.",
-          "speaker": "DDB-CHR-CORE-008"
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "Again, darling. Eyes on the register this time.",
+          "id": "l2"
         }
       ]
     }

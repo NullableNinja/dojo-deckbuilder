@@ -28,7 +28,7 @@
       "kind": "witness",
       "x": 13.04,
       "y": 83.41,
-      "objective": true
+      "label": "The salvage crate (the whistle)"
     },
     {
       "id": "t04",
@@ -48,7 +48,7 @@
       "kind": "event",
       "x": 13.78,
       "y": 50.8,
-      "label": "Witness noticeboard",
+      "label": "The register's door notice",
       "passing": [
         {
           "kind": "event.draw"
@@ -74,7 +74,7 @@
       "y": 17.41,
       "exit": "t14",
       "cost": 3,
-      "label": "Pneumatic tube"
+      "label": "Laundry chute"
     },
     {
       "id": "t10",
@@ -105,8 +105,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 84.65,
-      "y": 8.89,
-      "objective": true
+      "y": 8.89
     },
     {
       "id": "t15",
@@ -120,7 +119,7 @@
       "kind": "event",
       "x": 90.32,
       "y": 27.96,
-      "label": "Witness noticeboard",
+      "label": "The auction shelf",
       "passing": [
         {
           "kind": "event.draw"
@@ -168,7 +167,8 @@
       "id": "t23",
       "kind": "event",
       "x": 68.35,
-      "y": 90.48
+      "y": 90.48,
+      "label": "Coach Karen's coat hook"
     },
     {
       "id": "a1",
@@ -189,8 +189,7 @@
       "kind": "witness",
       "x": 54.22,
       "y": 39.94,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",
@@ -210,7 +209,7 @@
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "The salvage office"
     }
   },
   "edges": [

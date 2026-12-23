@@ -9,8 +9,9 @@ import test from "node:test";
 const read = (path) => readFileSync(path, "utf8");
 const page = read("app/today/today-page.tsx"), css = read("app/today/today-page.css");
 
-test("only the Daily Bout's weekday contract is a screen, and only where screens are", () => {
-  assert.match(page, /const screen = phoneScreen && tab === "contract" && contractOfTheDay\(date, open\("campaigns"\)\) === "daily-bout";/);
+test("the Daily Bout's weekday contract is a screen (and the Jobs and Schedule tabs), only where screens are", () => {
+  assert.match(page, /const contractScreen = phoneScreen && tab === "contract" && contractOfTheDay\(date, open\("campaigns"\)\) === "daily-bout";/);
+  assert.match(page, /screen=\{contractScreen\}/, "the contract's own screen is the Daily Bout's alone");
   assert.match(page, /\? <PfScreen head=\{head\} action=\{fightRow\}>\{body\}\{actions\}\{recordFold\}\{extras\}<\/PfScreen>/);
   assert.match(page, /className=\{`today-fight\$\{screen \? "" : " pf-pinned-cta"\}`\}/, "never pinned on a screen");
 });
