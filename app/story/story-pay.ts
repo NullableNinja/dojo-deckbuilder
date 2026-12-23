@@ -44,10 +44,11 @@ export function meritNote(pay: BoutMerit | undefined) {
 /**
  * The one line Story shows where the player picks Watch, its speed or Quick-file, while Story's Auto pays as by hand
  * (earnRules.autoPlay.handRateEvents, and earnRules.fullPay: Story is bounded by its content, so its Auto always pays in
- * full, level credit included). Null if the rules ever give Story's Auto a lower rate.
+ * full). Level credit counts the time watched: a skipped bout counts at the unwatched weight. Null if the rules ever
+ * give Story's Auto a lower rate.
  */
 export function storyAutoPayLine(): string | null {
-  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Watch at any speed or Quick-file: Auto earns the bout's full pay, level credit included. Playing it yourself adds a Hands-on bonus." : null;
+  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Watch at any speed: Auto earns the bout's full pay, level credit included. Quick-file pays the same Merit, and counts the time you watched. Playing it yourself adds a Hands-on bonus." : null;
 }
 
 /**

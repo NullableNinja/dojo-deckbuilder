@@ -10,7 +10,7 @@ His standing principle is that Auto must not be penalized. His earlier rule was 
 | # | Rule | Where |
 |---|---|---|
 | AFP-1 | **Watched Auto earns a bout's full pay, per bout, at any speed.** This covers Auto on the mat watched at 1x, 2x or 4x, a Ladder reel watched to its end, and auto-continue you watch. Each pays every Merit line and bonus, Booster Tickets and Stubs, and full level credit. | `earnRules.fullPay.rules` (a hand-rate view of the earn rules); `engine/economy/full-pay.mjs` |
-| AFP-2 | **Unwatched and offline play keeps its Timesheet rooms**, and pays hand-rate Merit inside them, counted in full toward the level, with no tickets. That covers Auto turns you skip, the Ladder's auto-battle when you skip its reel, auto-continue unwatched, Quarterly Review coaching and sparring reports. Story still pays a skipped bout's tickets, because it is bounded by its content. | same; `earnRules.timesheet` |
+| AFP-2 | **Unwatched and offline play keeps its Timesheet rooms**, and pays hand-rate Merit inside them, with no tickets. That covers Auto turns you skip, the Ladder's auto-battle when you skip its reel, auto-continue unwatched, Quarterly Review coaching and sparring reports. Coaching and sparring count in full toward the level. **Skipped Auto counts its everyday weight** (10% for skipped turns, 34.6% for a skipped Ladder reel or auto-continue), and the rest is Spare Merit, so the skip button never out-levels playing (the lead's option B, kept). Story still pays a skipped bout's Merit and tickets, because it is bounded by its content; its level credit counts the time watched. | same; `earnRules.timesheet`, `fullPay.rules.clearance.weights` |
 | AFP-3 | **Modes bounded by their content always pay Auto in full**: Story, the Daily Bout, the Weekly Incident, the Quarterly Review and the Job Board. | `fullPay.boundedEvents` |
 | AFP-4 | **The open-ended modes get daily allowances** (the Corporate Ladder, Quick Duel, Boss Blitz). Auto's Merit draws on **6,000 Merit** a day, and its Tickets and Stubs draw on **6 tickets** a day, a Stub counting as its share of one. Past the ticket allowance, Auto's turns earn no tickets, but Merit and level stay at full pay. Past the Merit allowance, Auto pays the base rules by the minute: Merit and level go on, never zero, without tickets. Both allowances reset each day and merge across devices with the Timesheet ledger. | `fullPay.dayMerit`, `fullPay.dayTickets`, `fullPay.ticketsUsedUp` |
 | AFP-5 | **The Hands-on bonus.** Every bout pays extra for the turns you played yourself, pro rata; a take-over counts from the turn you took it. The bonus is **+90%** of the bout's own Merit, counted in full toward the level, plus **50%** of its tickets' worth as Ticket Stubs. It is never charged to the Timesheet, and a run commendation does not pay it. It is sized so that an hour by hand levels and earns tickets about as fast as an hour of Auto watched at 2x. | `earnRules.handsOn`; `engine/economy/hands-on.mjs` |
@@ -36,6 +36,7 @@ The owner's targets are 2.5 / 9 / 30 / 50 hours.
 - **Hand against Auto at 2x:** 1.03 on hours and 0.99 on tickets.
 - **Against typical play:** hand is 1.00 on hours and 1.13 on tickets; Auto at 2x is 0.98 on hours and 1.15 on tickets.
 - **4x is about 40% faster.** It is bounded in the open-ended modes by the daily allowances, but Story and the other bounded modes pay it in full.
+- **Skipping every bout on Auto** (handed off at once, never away) reaches Level 30 in 226 h. Its Merit is paid in full inside the rooms, but it counts its everyday weight toward the level (AFP-2). Counted in full, it reached Level 30 in 19.6 h, so this weight is the guard.
 
 ## What one session pays
 
@@ -72,5 +73,5 @@ About 45% more packs a week for the typical player. The collection is 449 cards 
 
 ## Knock-ons
 
-- **The Hiring Round** pays 145 Merit a hire, as `scripts/measure/earn-rules-measure.mjs` measures. Its rule is to lift a run to the Ladder's Merit per minute, and that rate rose. `temp-contract-measure` gives 112.
+- **The Hiring Round** pays 135 Merit a hire, as `scripts/measure/earn-rules-measure.mjs` measures. Its rule is to lift a run to the Ladder's Merit per minute, and that rate rose. `temp-contract-measure` gives 112.
 - **Story's content bound** (docs/decisions/story-slot-pay.md SSP-3): one play-through by hand is 8,730 (10.3% of the new track), and the ceiling is 153,855.

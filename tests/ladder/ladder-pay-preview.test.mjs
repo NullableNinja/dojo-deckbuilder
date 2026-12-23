@@ -18,11 +18,12 @@ test("Ladder preview shows both amounts at full, partly full, and with the Ladde
   assert.ok(full.hand.win.merit > 0);
   assert.equal(full.hand.win.clearance, full.hand.win.merit);
   const oneLeft = ladderPayPreview(timesheet(room - 1), setup, table, day);
-  assert.deepEqual(oneLeft.auto.win, { merit: 1, clearance: 1 }, "on full pay, what the room pays counts in full");
-  // An open room on full pay (earnRules.fullPay): Auto earns the bout's full pay, all of it toward the level; fighting it
-  // yourself adds the Hands-on bonus (earnRules.handsOn) on top.
+  assert.equal(oneLeft.auto.win.merit, 1, "the room's last Merit");
+  // An open room on full pay (earnRules.fullPay): the skipped auto-battle earns the bout's full Merit, counted at the
+  // Ladder's unwatched weight, so skipping never out-levels watching (lead's option B); fighting it yourself adds the
+  // Hands-on bonus (earnRules.handsOn) on top.
   const open = ladderPayPreview(timesheet(0), setup, table, day);
-  assert.equal(open.auto.win.clearance, open.auto.win.merit);
+  assert.equal(open.auto.win.clearance, Math.round(open.auto.win.merit * economy.packs.earnRules.clearance.weights["ladder-auto"]));
   assert.equal(open.hand.win.merit, open.auto.win.merit + Math.round(open.auto.win.merit * economy.packs.earnRules.handsOn.meritShare));
   // Past the day's full pay: the auto-battle table's 15% of a Certified win, 0.346 of it toward the level (owner, Dec 17).
   assert.deepEqual(ladderPayPreview(spendFullPay(timesheet(0), day), setup, table, day).auto.win, { merit: 15, clearance: 5 });

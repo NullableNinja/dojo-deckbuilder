@@ -356,7 +356,7 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
   return <details className="auto-reward-terms">
     <summary>Auto pay and Clearance{meter ? ` · ${meter}` : ""}</summary>
     <p>Auto you watch earns the bout's full pay, at any speed: Merit, bonuses, Tickets and full level credit. Playing yourself adds a Hands-on bonus.</p>
-    <p>{exempt ? "Skipped, it pays in full too, and Story bouts leave the Timesheet alone." : `Skipped, it still earns its Merit and level from the Timesheet (${skippedRoom} Merit left today for skipped turns), without Tickets.`}</p>
+    <p>{exempt ? "Skipped, it still pays its Merit and tickets, and Story bouts leave the Timesheet alone. Its level credit counts the time you watched." : `Skipped, it still earns its Merit from the Timesheet (${skippedRoom} Merit left today for skipped turns), without Tickets, and part of its level credit.`}</p>
     {meter && <p>Here, full pay covers {fullPay.dayMerit.toLocaleString("en-US")} Merit and {fullPay.dayTickets} Tickets of Auto a day. After that, Auto keeps earning Merit and level at its everyday rate, without Tickets.</p>}
   </details>;
 }

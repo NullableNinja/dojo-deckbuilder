@@ -283,7 +283,7 @@ test("the Ladder's room is shared: auto-battles and auto-continue together pay a
   assert.equal(timesheetStatus(sheet, live, addDays(DAY, 5)).carried, 0, "nothing banks");
 });
 
-test("a Ladder reel watched to its end is never charged and counts in full; skipped, it draws on the Ladder's room and counts in full on full pay", () => {
+test("a Ladder reel watched to its end is never charged and counts in full; skipped, it draws on the Ladder's room and counts at the Ladder's unwatched weight", () => {
   const watched = liveEconomy.applyMatchResult(fresh(), ladderBout("watched", DAY, { timesheet: { source: "ladder-watched" } }));
   assert.ok(watched.payroll.merit > 0);
   assert.ok(!watched.payroll.lines.some((line) => line.id === "timesheet"), "no Timesheet line");
@@ -293,7 +293,9 @@ test("a Ladder reel watched to its end is never charged and counts in full; skip
   const line = skipped.payroll.lines.find((entry) => entry.id === "timesheet");
   assert.deepEqual([line.source, line.allowance], ["ladder-auto", 1350], "the receipt shows the Ladder's room");
   assert.equal(skipped.payroll.merit, watched.payroll.merit, "the same pay");
-  assert.equal(skipped.payroll.counted, skipped.payroll.merit, "on full pay, what the room pays counts in full");
+  // Full pay or not, a skipped reel never out-levels watching it (lead's option B).
+  const weight = liveEconomy.packs.earnRules.clearance.weights["ladder-auto"];
+  assert.ok(Math.abs(skipped.payroll.counted - skipped.payroll.merit * weight) <= skipped.payroll.lines.length, `${skipped.payroll.counted} of ${skipped.payroll.merit}`);
   assert.equal(skipped.payroll.tickets + skipped.payroll.stubs, 0, "skipped, it pays no tickets");
   const late = liveEconomy.applyMatchResult(spendFullPay(fresh(), DAY), ladderBout("skipped-late"));
   assert.ok(late.payroll.counted < late.payroll.merit, "past the day's full pay, counted at the Ladder's unwatched weight");

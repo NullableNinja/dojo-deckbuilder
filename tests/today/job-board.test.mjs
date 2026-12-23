@@ -199,7 +199,8 @@ test("the live fee pays Auto in full (the Job Board is bounded by its content): 
   const pay = (control, from = state) => economy.applyJobBoard(from, { day: "2026-12-05", contractId: "job-10", tier: "hazardous", ...(control ? { control } : {}) });
   const hand = pay(null).payroll, watched = pay({ turns: 10, autoTurns: 10 }).payroll, skipped = pay({ turns: 10, autoTurns: 10, unwatchedTurns: 10 });
   assert.deepEqual([watched.merit, skipped.payroll.merit], [hand.merit, hand.merit], "the same fee, watched or skipped");
-  assert.deepEqual([watched.counted, skipped.payroll.counted], [hand.counted, hand.counted], "and the same level credit");
+  assert.equal(watched.counted, hand.counted, "and watched, the same level credit");
+  assert.ok(skipped.payroll.counted < hand.counted / 2, "skipped, its level credit counts the time it took (lead's option B)");
   assert.ok(hand.stubs > 0 && watched.stubs === hand.stubs && skipped.payroll.stubs === 0, "the Stub needs the turns played or watched");
   const timesheet = skipped.payroll.lines.find((line) => line.id === "timesheet");
   assert.deepEqual([timesheet?.source, timesheet?.charged], ["unwatched", skipped.payroll.merit], "the unwatched fee is charged to the Timesheet");

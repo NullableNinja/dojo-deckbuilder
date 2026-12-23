@@ -90,7 +90,7 @@ export type BoutControls = {
 function BoutNotes({ run, rival, handFloor }: { run: FieldRun; rival: boolean; handFloor: number }) {
   return <>
     <p className="field-chain-note" id="field-chain-note">Auto-continue plays stop after stop on your Standing Orders and hands the run back when one of your stops comes up. {handFloorNote(shortName(run.fighterId), handFloor)}</p>
-    <small className="field-pay-note">{rival ? `A grudge match pays Per Diem and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself stamps the cards you play. Watch its auto-battle and it earns the bout's full pay: Merit, bonuses, tickets and level. Fighting it yourself adds a Hands-on bonus. Skipped, it still earns its Merit and level, from the Ladder's room on your Timesheet ({LADDER_ROOM} Merit a day, shared with auto-continue). Both count as a match for {shortName(run.fighterId)}. <span className="field-pay-meter">{fullPayWords(fullPayToday())}</span></>}</small>
+    <small className="field-pay-note">{rival ? `A grudge match pays Per Diem and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself stamps the cards you play. Watch its auto-battle and it earns the bout's full pay: Merit, bonuses, tickets and level. Fighting it yourself adds a Hands-on bonus. Skipped, it still earns its Merit, from the Ladder's room on your Timesheet ({LADDER_ROOM} Merit a day, shared with auto-continue), and part of its level credit. Both count as a match for {shortName(run.fighterId)}. <span className="field-pay-meter">{fullPayWords(fullPayToday())}</span></>}</small>
   </>;
 }
 

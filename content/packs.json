@@ -369,7 +369,7 @@
         "autoPlay": { "allAutoMeritShare": 1, "unwatchedEffortShare": 1, "ticketsCountWatched": true, "handRateWatchedBySpeed": { "1": 1, "2": 1, "4": 1 } },
         "tables": { "auto-battle": { "rewards": "full", "meritShare": 1, "bonuses": true }, "sparring": { "meritShare": 1 } },
         "clearance": {
-          "weights": { "hand": 1, "watched": 1, "unwatched": 1, "ladder-auto": 1, "ladder-watched": 1, "auto-continue-watched": 1, "quarterly-review": 1, "auto-continue": 1, "offline": 1, "paid-time-off": 0.1 },
+          "weights": { "hand": 1, "watched": 1, "unwatched": 0.1, "ladder-auto": 0.346, "ladder-watched": 1, "auto-continue-watched": 1, "quarterly-review": 1, "auto-continue": 0.346, "offline": 1, "paid-time-off": 0.1 },
           "watchedBySpeed": { "1": 1, "2": 1, "4": 1 },
           "watchedReelShare": {}
         },
@@ -520,7 +520,7 @@
           "enabled": true,
           "summary": "Hiring Round: Merit per hire on top of the bouts' own match pay (measured: lifts a run to the Corporate Ladder's Merit per minute). The first fullPayPerDay runs of a day pay in full, later runs at afterFullPayShare, so it never out-earns Story. A contract that ends with at least keepCardAfterWins hires keeps one drafted card of the player's choice (owner, Dec 17), filed like the Card of the Day.",
           "grants": {
-            "merit": 145
+            "merit": 135
           },
           "fullPayPerDay": 3,
           "afterFullPayShare": 0.5,

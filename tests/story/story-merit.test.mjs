@@ -52,13 +52,14 @@ test("a Story bout handed wholly to Auto and skipped pays its Merit and leaves t
     assert.ok(!payroll.lines.some((line) => line.id === "timesheet"));
     assert.deepEqual(payroll.lines.find((line) => line.id === "timesheet-exempt"), { id: "timesheet-exempt", merit: 0, tickets: 0, stubs: 0, source: "unwatched", asked: payroll.merit });
     // Owner, Dec 22 (earnRules.autoPlay.handRateEvents, earnRules.fullPay): a skipped fight pays exactly what playing it
-    // pays, level credit included: Story is bounded by its content, so its Auto always pays in full.
+    // pays; only its level credit counts the time spent watching (lead's option B), so the skip button never out-levels
+    // playing, full pay or not.
     const byHand = beforeHandsOn(economy.applyMatchResult(fresh(), receipt({ event })).payroll);
     assert.equal(payroll.merit, byHand.merit, `${event}: the same Merit as by hand`);
     assert.equal(payroll.tickets, byHand.tickets, `${event}: the same Tickets as by hand`);
     assert.equal(payroll.stubs, byHand.stubs);
-    assert.equal(payroll.counted, byHand.counted, `${event}: the same level credit as by hand`);
-    assert.equal(payroll.meritOnly, 0, "no Spare Merit");
+    assert.ok(payroll.counted > 0 && payroll.counted < payroll.merit, "its level credit counts the time spent watching, but not zero");
+    assert.equal(payroll.counted + payroll.meritOnly, payroll.merit, "the rest is Spare Merit");
   }
 });
 

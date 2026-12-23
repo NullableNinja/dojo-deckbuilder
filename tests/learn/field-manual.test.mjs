@@ -74,7 +74,7 @@ test("no number is typed into the Manual: every one is a {{fact}} read from cont
   assert.equal(FACTS.timesheetLadder, earn.timesheet.sources["ladder-auto"].dayMerit.toLocaleString("en-US"));
   assert.equal(FACTS.timesheetSkipped, earn.timesheet.sources.unwatched.dayMerit.toLocaleString("en-US"));
   assert.equal(FACTS.timesheetOffline, earn.timesheet.sources.offline.dayMerit.toLocaleString("en-US"));
-  assert.equal(FACTS.withoutYouShare, "100%", "on full pay (earnRules.fullPay) play without you counts in full, inside its room");
+  assert.equal(FACTS.skippedShare, `${Math.round(earn.fullPay.rules.clearance.weights.unwatched * 100)}%`, "skipped Auto counts its everyday weight, full pay or not");
   assert.equal(FACTS.watchedShare, `${Math.round(earn.fullPay.rules.clearance.weights.watched * 100)}%`);
   assert.equal(FACTS.fullPayMerit, earn.fullPay.dayMerit.toLocaleString("en-US"));
   assert.equal(FACTS.levelCount, String(packs.levelTrack.levels.at(-1).level));

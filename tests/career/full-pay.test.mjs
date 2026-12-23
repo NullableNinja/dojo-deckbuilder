@@ -41,10 +41,12 @@ test("a Ladder reel you watch pays what fighting it pays, Tickets and level incl
   assert.deepEqual([chain.merit, chain.tickets], [byHand.merit, byHand.tickets], "auto-continue you watch pays the same");
 });
 
-test("Auto you skip pays hand-rate Merit, counted in full, inside its Timesheet room, and no tickets", () => {
+test("Auto you skip pays hand-rate Merit inside its Timesheet room, no tickets, and level credit for the time it took", () => {
   const byHand = beforeHandsOn(economy.applyMatchResult(fresh(), bout()).payroll);
   const skipped = economy.applyMatchResult(fresh(), bout({ control: { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns } })).payroll;
-  assert.deepEqual([skipped.merit, skipped.counted, skipped.tickets + skipped.stubs], [byHand.merit, byHand.merit, 0]);
+  assert.deepEqual([skipped.merit, skipped.tickets + skipped.stubs], [byHand.merit, 0]);
+  // Skipping never out-levels playing (lead's option B): the skipped turns count their everyday weight.
+  assert.ok(Math.abs(skipped.counted - skipped.merit * earn.clearance.weights.unwatched) <= skipped.lines.length, `${skipped.counted} of ${skipped.merit}`);
   assert.equal(skipped.lines.find((line) => line.id === "timesheet").source, "unwatched", "charged to the unwatched room");
   const ladder = economy.applyMatchResult(fresh(), ladderReel("ladder-auto", {})).payroll;
   assert.equal(ladder.lines.find((line) => line.id === "timesheet").source, "ladder-auto");

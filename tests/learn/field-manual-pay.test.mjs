@@ -20,7 +20,7 @@ test("Auto battle: Auto you watch earns a bout's full pay at any speed, hand pla
   const sentence = manualEntry("auto-battle").meaning;
   assert.match(sentence, /Auto you watch earns a bout's full pay, at any speed\./);
   assert.match(sentence, /Turns you play yourself add a Hands-on bonus on top\./);
-  assert.match(sentence, /Auto turns you skip still earn their Merit and level, from their room on the Timesheet\. They earn no tickets or stubs\./);
+  assert.match(sentence, new RegExp(`Auto turns you skip still earn their Merit, from their room on the Timesheet\\. They count ${FACTS.skippedShare} toward your level, and earn no tickets or stubs\\.`));
   // A Ladder bout on the mat (event "field-test") pays an effort bonus, so every line is checked.
   const handPaid = payroll({ event: "field-test" });
   const hand = beforeHandsOn(handPaid);
@@ -31,7 +31,8 @@ test("Auto battle: Auto you watch earns a bout's full pay at any speed, hand pla
     assert.deepEqual([watched.merit, watched.tickets, watched.stubs, watched.counted, effortOf(watched)], [hand.merit, hand.tickets, hand.stubs, hand.counted, effortOf(hand)], `watched at ${speed}x`);
   }
   const skipped = payroll({ event: "field-test", control: { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns } });
-  assert.deepEqual([skipped.merit, skipped.counted, skipped.tickets + skipped.stubs], [hand.merit, hand.merit, 0]);
+  assert.deepEqual([skipped.merit, skipped.tickets + skipped.stubs], [hand.merit, 0]);
+  assert.ok(skipped.counted < skipped.merit / 2, `skipped, its level credit counts the time it took: ${skipped.counted} of ${skipped.merit}`);
 });
 
 test("Auto battle: past the day's full pay, Auto keeps earning Merit and level at its everyday rate, without tickets", () => {
@@ -46,24 +47,26 @@ test("Auto battle: past the day's full pay, Auto keeps earning Merit and level a
 });
 
 test("Auto battle: in Story Mode, Auto earns a bout's full pay, watched or skipped, tickets included", () => {
-  assert.match(manualEntry("auto-battle").meaning, /Story Mode, the Daily Bout, the Weekly Incident, the Quarterly Review and the Job Board always pay Auto in full\. In Story Mode, even a skipped bout pays its tickets\./);
+  assert.match(manualEntry("auto-battle").meaning, /Story Mode, the Daily Bout, the Weekly Incident, the Quarterly Review and the Job Board always pay Auto in full\. In Story Mode, even a skipped bout pays its Merit and tickets\./);
   const hand = beforeHandsOn(payroll({ event: "saga" }));
-  for (const control of [ALL_AUTO, { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns }]) {
-    const auto = payroll({ event: "saga", control });
-    assert.deepEqual([auto.merit, auto.tickets, auto.stubs, auto.counted, effortOf(auto)], [hand.merit, hand.tickets, hand.stubs, hand.counted, effortOf(hand)]);
-  }
+  const watched = payroll({ event: "saga", control: ALL_AUTO });
+  assert.deepEqual([watched.merit, watched.tickets, watched.stubs, watched.counted, effortOf(watched)], [hand.merit, hand.tickets, hand.stubs, hand.counted, effortOf(hand)]);
+  const skipped = payroll({ event: "saga", control: { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns } });
+  assert.deepEqual([skipped.merit, skipped.tickets, skipped.stubs, effortOf(skipped)], [hand.merit, hand.tickets, hand.stubs, effortOf(hand)]);
+  assert.ok(skipped.counted < hand.counted / 2, "skipped, its level credit counts the time it took");
 });
 
 test("Merit, Merit only and Clearance Level say the level rule in one wording, and the weights make it true", () => {
-  const rule = "Turns you play yourself, and Auto you watch at any speed, count in full toward your level. So does Merit Auto earns without you, inside its room on the Timesheet.";
+  const rule = `Turns you play yourself, and Auto you watch at any speed, count in full toward your level. So do sparring and coaching, inside their Timesheet rooms. Skipped Auto counts ${FACTS.skippedShare}, a skipped Ladder reel ${FACTS.skippedReelShare}.`;
   for (const id of ["merit", "merit-only", "clearance-level"]) assert.ok(manualEntry(id).meaning.includes(rule), `${id} says the rule as the others do`);
   const weights = fullPayEarnRules(earn).clearance.weights;
   assert.equal(weights.hand, 1, "playing yourself counts in full");
   for (const speed of Object.keys(fullPayEarnRules(earn).clearance.watchedBySpeed)) assert.equal(fullPayEarnRules(earn).clearance.watchedBySpeed[speed], 1, `watched at ${speed}x counts in full`);
-  // "without you" is everything but hand, watched, a free Timesheet source (a Ladder reel watched to its end) and Paid Time Off.
-  const without = Object.entries(weights).filter(([source]) => !["hand", "watched", "paid-time-off"].includes(source) && !earn.timesheet.sources[source]?.free);
-  assert.ok(without.every(([, weight]) => weight === 1), "on full pay, Merit Auto earns without you counts in full");
-  assert.equal(FACTS.withoutYouShare, "100%");
+  // Time away counts in full inside its room; skipped Auto counts as it does past full pay, so skipping never
+  // out-levels playing (lead's option B).
+  assert.deepEqual([weights.offline, weights["quarterly-review"]], [1, 1]);
+  for (const source of ["unwatched", "ladder-auto", "auto-continue"]) assert.equal(weights[source], earn.clearance.weights[source], `skipped ${source} counts its everyday weight`);
+  assert.deepEqual([FACTS.awayShare, FACTS.skippedShare, FACTS.skippedReelShare], ["100%", `${Math.round(earn.clearance.weights.unwatched * 100)}%`, `${Math.round(earn.clearance.weights["ladder-auto"] * 100)}%`]);
   assert.match(manualEntry("merit").meaning, /almost every finished match/, "not every match is said to pay it");
 });
 

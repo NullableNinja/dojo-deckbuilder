@@ -85,8 +85,8 @@ const fees = Object.values(earn.jobBoard.fees).map((fee) => fee.merit ?? 0);
 const firstWin = earn.bonuses.find((bonus) => bonus.id === "first-win-of-day")?.grants ?? {};
 /** What Auto counts toward the level on full pay (earnRules.fullPay.rules, engine/economy/full-pay.mjs). */
 const fullPayWeights = (fullPayEarnRules(earn) as typeof earn).clearance.weights;
-/** The least any play without you counts on full pay: watched sources (a free Timesheet source, a Ladder reel watched to its end) are not "without you". */
-const withoutYou = Math.min(...Object.entries(fullPayWeights).filter(([source]) => !["hand", "watched", "paid-time-off"].includes(source) && !earn.timesheet.sources[source]?.free).map(([, weight]) => weight));
+/** What time away counts on full pay: sparring reports and Quarterly Review coaching, the bouts played while you are away. */
+const awayWeight = Math.min(fullPayWeights.offline, fullPayWeights["quarterly-review"]);
 /** A Timesheet source's daily room, in Merit. */
 const roomOf = (source: string) => earn.timesheet.sources[source]?.dayMerit ?? Math.floor(earn.timesheet.dailyMerit * (earn.timesheet.sources[source]?.dayShare ?? 1));
 
@@ -110,7 +110,9 @@ export const FACTS: Readonly<Record<string, string>> = {
   diplomaLadder: track.diplomas.map((diploma, index) => `${diploma.name.replace(/ Diploma$/, "")} from ${index ? "" : "level "}${diploma.fromLevel}`).join(", "),
   handShare: percent(earn.clearance.weights.hand),
   watchedShare: percent(fullPayWeights.watched),
-  withoutYouShare: percent(withoutYou),
+  awayShare: percent(awayWeight),
+  skippedShare: percent(fullPayWeights.unwatched),
+  skippedReelShare: percent(fullPayWeights["ladder-auto"]),
   fullPayMerit: earn.fullPay.dayMerit.toLocaleString("en-US"),
   fullPayTickets: String(earn.fullPay.dayTickets),
   handsOnShare: percent(earn.handsOn.meritShare),
@@ -155,7 +157,8 @@ export function levelCountRows(): { when: string; counts: string }[] {
   return [
     { when: "Played by hand", counts: FACTS.handShare },
     { when: "Auto you watch, at any speed", counts: FACTS.watchedShare },
-    { when: "Earned without you", counts: `${FACTS.withoutYouShare}, inside its Timesheet room` },
+    { when: "Auto you skip", counts: `${FACTS.skippedShare}, a skipped Ladder reel or auto-continue ${FACTS.skippedReelShare}; the rest is Spare Merit` },
+    { when: "Sparring and coaching while you are away", counts: `${FACTS.awayShare}, inside its Timesheet room` },
     { when: "Auto's full pay", counts: `${FACTS.fullPayMerit} Merit and ${FACTS.fullPayTickets} tickets a day on the Corporate Ladder, in Quick Duel and in Boss Blitz; then Auto's everyday rate` },
     { when: "The Timesheet", counts: `A room a day: ${FACTS.timesheetLadder} Merit for the Ladder's Auto, ${FACTS.timesheetSkipped} for Auto turns you skip, ${FACTS.timesheetOffline} for sparring reports, ${FACTS.timesheetCoaching} for Quarterly Review coaching; a Ladder reel you watch is free` },
   ];
