@@ -54,7 +54,8 @@
     .pf-screen[data-screen] > .pf-screen-action :is(button, a, .button) { min-height: 44px; }
     /* The page around the screen gives it room: little top room, the pager's "2 of 6" line steps aside (its arrows
        stay), and a folder panel's own top padding tightens. */
-    main.page-shell:has(.pf-screen[data-screen]) { margin-top: 4px; padding-top: 4px; }
+    main.page-shell:has(.pf-screen[data-screen]) { margin-top: 4px; padding-top: 4px; row-gap: 6px; }
+    .page-tabs-shell:has(.pf-screen[data-screen]) .page-tabs-bar { margin-bottom: 6px; }
     .page-tabs-shell:has(.pf-screen[data-screen]) .page-tabs-count { display: none; }
     .page-tabs-shell:has(.pf-screen[data-screen]) .page-tabpanel { padding-top: 6px; }
   }

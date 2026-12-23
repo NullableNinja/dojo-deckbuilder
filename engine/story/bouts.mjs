@@ -75,7 +75,7 @@ function setupFor(env, state, pending) {
   you = listed(you, "deckTop", next.deckTop);
   you = listed(you, "equipment", next.equipment);
   return {
-    kind: pending.boutKind, chapterId: state.chapterId, chapterWon: state.chaptersWon.includes(state.chapterId), attempt: pending.attempt, tile: pending.tile, slot: pending.slot ?? (pending.boutKind === "boss" ? "boss" : null), protagonistId: state.protagonistId, opponentId: pending.opponentId,
+    kind: pending.boutKind, chapterId: state.chapterId, act: env.pkg.arcs.get(state.arcId)?.act ?? null, chapterWon: state.chaptersWon.includes(state.chapterId), attempt: pending.attempt, tile: pending.tile, slot: pending.slot ?? (pending.boutKind === "boss" ? "boss" : null), protagonistId: state.protagonistId, opponentId: pending.opponentId,
     difficulty: difficultyFor(env, chapter, pending.boutKind), opponentHp, opponentMaxHp, lap: state.lapsDone + 1, level: state.level,
     seed: (stream(state.seed, `bout:${pending.tile ?? "event"}:${hashText(pending.boutKind)}`, pending.attempt + state.bouts.length).next() * 2 ** 31) >>> 0 || 1,
     scene: data.scene ?? null, onWin: data.onWin ?? null, onLoss: data.onLoss ?? null, barks: data.barks ?? [], pinned: Boolean(pinned),
