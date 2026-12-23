@@ -121,7 +121,7 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 - The elite is the Baron, at 48 HP: he is met late, in the wing, by a stronger run.
 - The boss, Pete, is at 22.
 - On the Auto floor check: boss 98% (worst bout 88%), elite 92% (3 bouts), fights and Carbons 100%, 14 of 14 won. No new cell joins the known list.
-- **On a bigger sample** (the floor check's own measure over 80 runs, at the lead's request), the elite reads **79%** (30 bouts, worst 50%), inside 70–95%. The boss reads **97%** (80 bouts). Its worst single bout is 75%, from a run that reached Pete badly hurt. Lowering his HP to 20 did not lift it (63%), so he stays at 22. All 80 runs were won.
+- **On a bigger sample** (the floor check's own measure over 80 runs, at the lead's request), the elite reads **79%** (30 bouts, worst 50%), inside 70–95%. The boss reads **97%** (80 bouts). Its worst single bout is 75%: six wins in the eight seeded plays the floor reads per bout. Lowering his HP to 20 did not lift it (63%), so he stays at 22. *Corrected in S4-6:* the run did not arrive hurt. A pre-boss heal to full HP (an engine experiment, parked on `story/s4-boss-breather`) left it at 75%, with a mean of 98%. Seed 39 reaches Pete at 41 of 42 HP and still reads six of eight. All 80 runs were won.
 
 **Events.** 18 of the case's own: 12 first-run and 6 replay-only. No first-run event says the reveal. Val lends Ida a pencil for her tally.
 
@@ -169,3 +169,40 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 **Guard.** `tests/story/story-classic-fixture.test.mjs` checks that the fixture is still a coming-soon, four-chapter, non-case arc for its own fighter. When arc-030 becomes a case, that test fails first, and the fix is one line in the helper.
 
 **Not touched.** Engine and card tests that use fighter 013's cards (Boss V3, combos, repeat strikes) are about the fighter, not the Story arc, and stay as they are.
+
+## S4-6. Disco Dojo Dan's case, "The Last Dance, Again" (ch-009-1): Act III's first side case
+
+**Live with the key line.** The four side cases open together with the Baron's, once Act II's key line is filed. Clip's case now opens Act III on two live arcs (the Baron's and Dan's). Dan's case hands off to nothing. Its RT2-6 teaser comes with the other side cases' teasers, last. In the Saga order it follows Act II's side cases. The Classic chapters 2–4 are archived in `docs/story/archive/act-three/`, and their copy overlays, board designs and boards are removed.
+
+**Canon order.** The case leans on Act I and Act II's key line only. It may be played before the Baron's case, so it never cites his booking: the third slip is "the stage booking" on the floor plan.
+- **Dan was met in Davey's case** and is not introduced again.
+- **The one new name is the Last Dance**, introduced here as Dan's old club. It is the same name the Baron's case introduces (AT3-1). Whichever case a player opens first introduces it, and neither depends on the other.
+- **Bento** (Act I) is introduced by what he does ("the Dojo's cook"), never by "I'm".
+
+**The story.**
+- **The opener.** Ida, in the hall, traces the Saturday floor plan. A stage covers the front of the floor and banquet tables cover the back, and one square in front of the DJ booth is left blank. Dan: "That's where I'm dancing Saturday."
+  - The choice: chalk the square on the real floor, or copy the plan for the Board. Each sets a world flag (`world.dan-square-chalked`, `world.dan-plan-on-file`), which a later case can echo.
+- **The mid stop.** Bento wheels a banquet trolley to the edge of the floor, with a booking slip for the hall from seven.
+  - One Act I echo, behind `world.carl-found-the-lapsed` (AT3-5): Carl's lapsed pupils come back for Saturday.
+- **The set piece.** Two bookings, one square: Bento's tables stop at its edge, and Dan's needle waits on the slow side.
+- **The bout.** Bento: "Agent, you're in Dan's place tonight."
+- **The reveal at the fight**, in the reference library. The two slips go side by side, then the stage booking, and all three carry one deposit number: "Sale of the hall floor, Saturday: to Exclusive Engagement, to Banquet Service, to the Last Dance Crew. One deposit book."
+  - Ida writes down the book's number and resolves nothing.
+  - The Board receives the slips for the act's annex. Nothing is decided.
+  - No trading name appears.
+
+**The goal: `exact` 1.** Land exactly on the open square in front of the DJ booth (a5, the wing's last space). The goal is done 45% of the time on the simulator (1,000 runs). Other spaces were tried: t20 read 40%, t22 28%, t17 17% and t08 1%.
+
+**The fights (Act III's floors and the ceilings).** The cast is unchanged: Carl and Steve, Davey and Bento. Only the numbers moved.
+- **The fights and Carbons** are Carl and Steve at `opponentHp` 8. At 11 and 10, Carl's worst fight bout read 63% and then 75%, under Act III's 85% per-bout floor.
+- **The elite, Davey,** is at 16. At 30 he read 58%, and at 20 he read 60% over 80 runs.
+- **The boss, Bento,** is at 21. At 18 and 20 he read 100%, over the 99% ceiling. At 24 his worst bout fell to 75%.
+- **On the Auto floor check:** boss 99% (worst bout 88%), fights 100%, Carbons 99–100%, 14 of 14 won. No new cell joins the known list.
+- **On 80 runs:** the elite reads **79%** (29 bouts, worst 38%), inside 70–95%. The boss reads **98%**, and 79 of 80 runs were won.
+  - **Named miss:** 2 of the 80 boss bouts are under 85% (50% and 38%, seeds 15 and 31, both outside the check's 14 seeds). Those runs reach Bento with 11–12 HP to spare. As with Pete in S4-3, HP does not close the gap without breaking the ceiling.
+
+**Events.** 18 of the case's own: 12 first-run and 6 replay-only. No first-run event says the reveal. The cast voice is under 40%: two of Dan's stories are told in Ida's Night Book.
+
+**Pay.** 8 Gold Stars on first clear and 6 on the arc (the side arcs' rule). The Story content pin moves to 19 chapters and 440 slots: first play 8,721 (20.9%), ceiling 149,655.
+
+**Art.** None new: Dan, Bento and Davey have portraits, and the board keeps its landmarks (the show posters, the chandelier and the crew's record sleeve).

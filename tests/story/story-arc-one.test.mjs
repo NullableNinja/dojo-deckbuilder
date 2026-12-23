@@ -370,7 +370,8 @@ test("Act II's key line hands off case by case into Act III, and never into a ca
   assert.equal(arcHandoff(PKG, clipFiled, "arc-026")?.arcId, "arc-002", "Clip's case hands off to the Baron's, Act III's first case");
   const bobbyFiled = win(clipFiled, "arc-031", "ch-031-1");
   assert.equal(arcHandoff(PKG, bobbyFiled, "arc-031"), null, "Bobby's side case hands off to nothing");
-  assert.deepEqual(actsOpened(PKG, rebooterFiled, clipFiled), [{ act: "III", arcs: 1, comingSoon: false }], "Clip's case closes Act II and opens Act III on the Baron's case");
+  assert.deepEqual(actsOpened(PKG, rebooterFiled, clipFiled), [{ act: "III", arcs: 2, comingSoon: false }], "Clip's case closes Act II and opens Act III on the Baron's case and Dan's side case");
+  assert.equal(arcHandoff(PKG, win(clipFiled, "arc-009", "ch-009-1"), "arc-009"), null, "Dan's side case hands off to nothing");
   const baronFiled = win(clipFiled, "arc-002", "ch-002-1");
   assert.equal(arcHandoff(PKG, baronFiled, "arc-002")?.arcId, "arc-028", "the Baron's case hands off to Pete's");
   const peteFiled = win(baronFiled, "arc-028", "ch-028-1");

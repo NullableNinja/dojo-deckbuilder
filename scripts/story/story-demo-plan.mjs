@@ -76,5 +76,7 @@ export const DEMO = {
     // Act III's key line comes before Act II's unplayed side cases (S4-1), as Act II's did after Act I (S3-7).
     caseArc("arc-002", "DDB-CHR-CORE-002"), caseArc("arc-028", "DDB-CHR-CORE-028"), caseArc("arc-039", "DDB-CHR-CORE-039"), caseArc("arc-025", "DDB-CHR-CORE-025"),
     caseArc("arc-031", "DDB-CHR-CORE-031"), caseArc("arc-037", "DDB-CHR-CORE-037"), caseArc("arc-012", "DDB-CHR-CORE-012"), caseArc("arc-019", "DDB-CHR-CORE-019"), caseArc("arc-018", "DDB-CHR-CORE-018"),
+    // Act III's side cases follow Act II's, one per PR (S4-6 on).
+    caseArc("arc-009", "DDB-CHR-CORE-009"),
   ],
 };

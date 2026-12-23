@@ -8,33 +8,6 @@
       "Crew record sleeve"
     ]
   },
-  "ch-009-2": {
-    "setting": "theater",
-    "layout": "east",
-    "landmarks": [
-      "Eight-count floor tape",
-      "Folded policy envelope",
-      "Sound booth door"
-    ]
-  },
-  "ch-009-3": {
-    "setting": "theater",
-    "layout": "west",
-    "landmarks": [
-      "Seminar booking placard",
-      "Davey's weighted base",
-      "Corridor sentry mark"
-    ]
-  },
-  "ch-009-4": {
-    "setting": "night",
-    "layout": "center",
-    "landmarks": [
-      "Open record sleeve",
-      "Crossed cleaning mops",
-      "Sandwich tray"
-    ]
-  },
   "ch-002-1": {
     "setting": "theater",
     "layout": "center",
