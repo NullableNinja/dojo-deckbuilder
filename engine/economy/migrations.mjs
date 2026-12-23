@@ -6,7 +6,7 @@ import { mergePaidIds } from "./paid-ids.mjs";
 import { mergeUsage } from "./card-stamps.mjs";
 import { mergePaidTimeOff } from "./paid-time-off.mjs";
 import { mergeTimesheets } from "./timesheet.mjs";
-import { STARTER_SOURCE, addWallet, bookWallet, mergeCounts, mergeLedgers, milestoneSource, openLedger, sortedUnique, walletOfLedger } from "./wallet.mjs";
+import { STARTER_SOURCE, addWallet, bookWallet, lifetimeMerit, mergeCounts, mergeLedgers, milestoneSource, openLedger, sortedUnique, walletOfLedger } from "./wallet.mjs";
 import { COLLECTION_MIGRATION, mergeStreaks } from "./career-schema.mjs";
 import { ledgerOf } from "./payroll.mjs";
 
@@ -76,12 +76,14 @@ export function migrateCurve(e, state) {
   let wallet = state.wallet;
   // Foil-order progress (cards stamped to the cheap order price) becomes Foil Sheets (stamps.mjs).
   if (old.foilOrderConversion && foilDraw && ladder) wallet = addWallet(wallet, foilDraw.currency, foilOrderSheets(state, old.foilOrderConversion));
-  // Lifetime Merit stays the same. A track that needs less for the same share keeps the rest as Spare Merit; one that
-  // needs more takes the rise out of Spare Merit, as far as it goes, and the level floor holds the level either way.
-  const total = Math.max(0, state.merit) + (Number(state.meritOnly) || 0);
-  const counted = Math.max(0, Math.min(merit, total));
+  // The career keeps its level and its share of the way through it: its level progress is set to that place on this
+  // track. Level progress is a measure, not spendable Merit, so lifetime Merit (Petty Cash) stays the same: a track that
+  // needs less keeps the rest as Spare Merit, and one that needs more takes the rise out of Spare Merit, then books what
+  // is still short as trackCredit, level progress that pays nothing (wallet.mjs lifetimeMerit).
+  const total = Math.max(0, lifetimeMerit(state));
+  const spare = Math.max(0, total - merit);
   const levelFloor = Math.max(Number(state.levelFloor) || 1, oldLevel);
-  const moved = claimHeldMilestones(e, { ...base, merit: counted, meritOnly: total - counted, wallet, keptRoster: [...new Set([...base.keptRoster, ...kept])].sort() }, levelFloor, counted);
+  const moved = claimHeldMilestones(e, { ...base, merit, meritOnly: spare, ...(merit + spare > total ? { trackCredit: merit + spare - total } : {}), wallet, keptRoster: [...new Set([...base.keptRoster, ...kept])].sort() }, levelFloor, merit);
   // The conversion is booked once per career, whatever revision it moved to, so two copies of the same career that
   // moved by different routes (one step or two) merge to one back pay.
   return bookWallet(moved, curveBackPaySource(state.profileId));
@@ -170,11 +172,12 @@ function latestDayOf(local, imported) {
   return days.length ? { latestDay: days.at(-1) } : {};
 }
 
-/** `{ merit, meritOnly }` of the copy with the larger lifetime Merit (the larger counted Merit on a tie). */
+/** `{ merit, meritOnly, trackCredit }` of the copy with the larger lifetime Merit (the larger counted Merit on a tie). */
 function lifetimeMeritOf(local, imported) {
-  const pair = (state) => ({ merit: Math.max(0, Number(state.merit) || 0), meritOnly: Math.max(0, Number(state.meritOnly) || 0) });
+  const whole = (value) => Math.max(0, Number(value) || 0);
+  const pair = (state) => ({ merit: whole(state.merit), meritOnly: whole(state.meritOnly), ...(whole(state.trackCredit) ? { trackCredit: whole(state.trackCredit) } : {}) });
   const [left, right] = [pair(local), pair(imported)];
-  const total = (entry) => entry.merit + entry.meritOnly;
+  const total = (entry) => entry.merit + entry.meritOnly - (entry.trackCredit ?? 0);
   return total(right) > total(left) || (total(right) === total(left) && right.merit > left.merit) ? right : left;
 }
 

@@ -17,7 +17,7 @@ const revisionOne = packs.levelTrack.previousRevisions.find((entry) => entry.rev
 const TICKET = "booster-ticket";
 const SHEET = economy.foilCurrency;
 const fresh = (seed = 5) => economy.newCareer({ profileId: `profile-${seed}`, createdAt: "2026-12-11T09:00:00Z", rngSeed: seed });
-const lifetime = (state) => state.merit + (Number(state.meritOnly) || 0);
+const lifetime = (state) => economy.lifetimeMerit(state);
 const meritFor = (level) => economy.levels.find((entry) => entry.level === level).meritTotal;
 const wallet = (state) => ({ tickets: state.wallet[TICKET] ?? 0, sheets: state.wallet[SHEET] ?? 0 });
 
@@ -50,7 +50,8 @@ test("Merit only pays for keeping the share of the way, when the career has it, 
   const moved = economy.settle(before).state;
   assert.equal(lifetime(moved), lifetime(before));
   assert.ok(moved.merit > before.merit, "counted Merit rises to keep the share of the way");
-  assert.equal(moved.meritOnly, lifetime(before) - moved.merit, "the rise comes out of Merit only");
+  assert.equal(moved.meritOnly, Math.max(0, before.merit + before.meritOnly - moved.merit), "the rise comes out of Merit only, as far as it goes");
+  assert.equal(moved.trackCredit ?? 0, Math.max(0, moved.merit - before.merit - before.meritOnly), "and what is still short is level credit, never Merit");
   assert.deepEqual(wallet(moved), wallet(before));
 });
 
@@ -222,11 +223,13 @@ test("moving tracks rounds Merit down, so a career one Merit short of a mileston
     assert.ok(moved(old) >= now, `${label}: ${old} on revision 3 reaches ${now} (got ${moved(old)})`);
   }
 });
-test("a move to a costlier track mints nothing: without Spare Merit the level floor holds the level, and the Merit stays", () => {
+test("a move to a costlier track mints nothing: without Spare Merit the level and its share are kept as level credit, and lifetime Merit stays", () => {
   const revisionFour = packs.levelTrack.previousRevisions.find((entry) => entry.revision === 4);
   const merit = revisionFour.meritTotals[19];
   const moved = economy.migrateCurve({ ...fresh(), curveRevision: 4, merit, meritOnly: 0, bonusRewards: 0 });
-  assert.equal(moved.merit, merit, "no Merit is made up");
+  assert.equal(moved.merit, meritFor(20), "level progress moves to the start of Level 20 on this track");
+  assert.equal(moved.trackCredit, meritFor(20) - merit, "the rise is level credit");
+  assert.equal(lifetime(moved), merit, "no Merit is made up: Petty Cash stays");
   assert.ok(moved.levelFloor >= 20 && economy.levelOf(economy.settle(moved).state) === 20, "the level is kept");
 });
 

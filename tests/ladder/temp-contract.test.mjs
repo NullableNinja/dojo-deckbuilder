@@ -92,9 +92,9 @@ test("pay: read through the one earn-rule reader; off pays nothing; the daily ca
   // The live rule in content/packs.json: on, and the per-hire Merit scripts/measure/temp-contract-measure.mjs measured.
   const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
   const live = tempPayRule(packs.earnRules);
-  // Auto full pay and the Hands-on bonus (earnRules.fullPay, handsOn) raised the Ladder's Merit a minute: the measures
-  // give 112 (temp-contract-measure) and 145 (earn-rules-measure, which packs.json follows).
-  assert.ok(live.perHireMerit >= 110 && live.perHireMerit <= 150, `per hire ${live.perHireMerit}`);
+  // Auto full pay and the Hands-on bonus (earnRules.fullPay, handsOn) raised the Ladder's Merit a minute:
+  // scripts/measure/earn-rules-measure.mjs measures 135 a hire, which packs.json follows, held here within 10%.
+  assert.ok(Math.abs(live.perHireMerit - 135) <= 13.5, `per hire ${live.perHireMerit}, measured 135`);
   assert.ok(live.fullPayContractsPerDay >= 1 && live.overCapShare < 1, "a daily full-pay cap, so it never out-earns Story");
 });
 

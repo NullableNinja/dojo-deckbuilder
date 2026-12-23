@@ -35,7 +35,7 @@ export const boundedByContent = (fullPay, event) => Boolean(event) && Boolean(fu
 
 /**
  * The full-pay allowances on `day`: in Merit, its size, what Auto drew of it and what is left; and the Tickets left
- * (whole Booster Tickets, a Stub counting `stubRate` to one), and whether each is spent.
+ * (Booster Tickets, rounded up, a Stub counting `stubRate` to one), and whether each is spent.
  */
 export function fullPayStatus(fullPay, timesheetRules, state, day, stubRate = 1) {
   const allowance = fullPay.dayMerit;
@@ -43,7 +43,8 @@ export function fullPayStatus(fullPay, timesheetRules, state, day, stubRate = 1)
   const used = Math.min(allowance, ledger.bySource?.[FULL_PAY_LEDGER] ?? 0);
   const ticketWorth = (fullPay.dayTickets ?? Infinity) * stubRate;
   const ticketWorthLeft = Math.max(0, ticketWorth - (ledger.bySource?.[FULL_PAY_TICKETS_LEDGER] ?? 0));
-  return { allowance, used, left: allowance - used, spent: allowance - used <= 0, ticketsLeft: Math.floor(ticketWorthLeft / stubRate), ticketsSpent: ticketWorthLeft <= 0 };
+  // Tickets left round up: while any of the allowance is left, the next Auto bout still pays its Tickets in full.
+  return { allowance, used, left: allowance - used, spent: allowance - used <= 0, ticketsLeft: Math.ceil(ticketWorthLeft / stubRate), ticketsSpent: ticketWorthLeft <= 0 };
 }
 
 /** The state with `amount` drawn from `day`'s allowance under the ledger key `key` (Merit by default). */
@@ -70,9 +71,22 @@ export function payRouted({ base, full, noTickets }, pay, state, input, { autoSh
   const paid = (status.ticketsSpent ? noTickets : full)[pay](state, input);
   if (!paid.payroll.eligible) return paid;
   const share = Math.min(1, autoShare);
-  const drewMerit = drawFullPay(base.timesheetRules, paid.state, day, paid.payroll.merit * share);
-  const ticketWorth = (paid.payroll.tickets * base.stubRate + paid.payroll.stubs) * share;
+  const auto = autoPart(paid.payroll);
+  const drewMerit = drawFullPay(base.timesheetRules, paid.state, day, auto.merit * share);
+  const ticketWorth = (auto.tickets * base.stubRate + auto.stubs) * share;
   return withAutoPay({ ...paid, state: drawFullPay(base.timesheetRules, drewMerit, day, ticketWorth, FULL_PAY_TICKETS_LEDGER) }, "full");
+}
+
+/**
+ * Lines only hand play earns (the Hands-on and Paid Time Off bonuses, engine/economy/hands-on.mjs and payroll.mjs): Auto
+ * never drew them, so they draw no allowance. The ids are written here, not imported: an import here pulls 0.7 KB into the shell.
+ */
+const HAND_PLAY_LINES = new Set(["hands-on", "paid-time-off"]);
+/** What the bout's own lines paid, without the hand-play bonuses: the pay Auto's share of the turns draws on. */
+function autoPart(payroll) {
+  const own = payroll.lines.filter((line) => !HAND_PLAY_LINES.has(line.id));
+  const sum = (key) => own.reduce((total, line) => total + (line[key] ?? 0), 0);
+  return { merit: sum("merit"), tickets: sum("tickets"), stubs: sum("stubs") };
 }
 
 const withAutoPay = (paid, autoPay) => (paid.payroll.eligible ? { ...paid, payroll: { ...paid.payroll, autoPay } } : paid);

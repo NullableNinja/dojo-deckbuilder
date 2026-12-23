@@ -25,7 +25,7 @@ const fresh = (seed = 7) => economy.newCareer({ profileId: `profile-${seed}`, cr
 const receipt = (overrides = {}) => ({ matchId: `m-${Math.random()}`, mode: "quick-duel", table: "vs-bots", result: "win", rounds: 7, difficulty: "certified", promotions: 2, opponents: 1, day: DAY, ...overrides });
 const pay = (state, overrides) => base.applyMatchResult(state, receipt(overrides)).payroll;
 const payLive = (state, overrides) => economy.applyMatchResult(state, receipt(overrides)).payroll;
-const lifetime = (state) => state.merit + (state.meritOnly ?? 0);
+const lifetime = (state) => economy.lifetimeMerit(state);
 
 test("the final Clearance Level leads to repeat bonus rewards rather than an extra level", () => {
   const top = economy.levels.at(-1);
@@ -190,6 +190,12 @@ test("save codes and stored records carry Spare Merit; a damaged value reads as 
   const back = await parseCode(await exportCode(state));
   assert.equal(back.meritOnly, state.meritOnly);
   assert.equal(back.merit, state.merit);
+  // A career moved to a costlier track carries its level credit (trackCredit) the same way, and it is never Merit.
+  const credited = { ...state, trackCredit: 640 };
+  const credit = await parseCode(await exportCode(credited));
+  assert.equal(credit.trackCredit, 640);
+  assert.equal(economy.lifetimeMerit(credit), economy.lifetimeMerit(credited));
+  assert.equal(normalizeState({ ...state, trackCredit: -3 }).trackCredit, undefined, "a damaged value reads as none");
   assert.equal(normalizeState({ ...state, meritOnly: "lots" }).meritOnly, 0);
   assert.equal(normalizeState({ ...state, meritOnly: -5 }).meritOnly, 0);
 });
@@ -305,13 +311,11 @@ test("a career saved on the Dec 11 track keeps its level, its share of the way w
     assert.equal(economy.levelOf(loaded), level, `level ${level} stays level ${level}`);
     assert.equal(lifetime(loaded), merit + (saved.meritOnly ?? 0), "no Merit is lost: what the new track does not need is Spare Merit");
     if (level < 30) {
-      // The new track's place for the same share of the way. Where it needs more Merit than the career earned, the
-      // move mints none: every Merit counts and the level floor holds the level (engine/economy/migrations.mjs).
+      // The same share of the way on the new track, however much more it needs: level progress is a measure, and what
+      // the career did not earn is level credit, never Merit (engine/economy/migrations.mjs).
       const share = (merit - low) / (high - low);
-      const progress = economy.levelProgress(loaded.merit);
-      const place = economy.levels[level - 1].meritTotal + share * ((economy.levels[level]?.meritTotal ?? 0) - economy.levels[level - 1].meritTotal);
-      if (place <= lifetime(loaded)) assert.ok(Math.abs(progress.into / progress.span - share) < 0.01, `share ${share.toFixed(3)} kept`);
-      else assert.deepEqual([loaded.merit, loaded.meritOnly], [lifetime(loaded), 0], "a costlier track: all of it counts, none minted");
+      const progress = economy.progressOf(loaded);
+      assert.ok(Math.abs(progress.into / progress.span - share) < 0.01, `share ${share.toFixed(3)} kept`);
     }
     // Written back once: a second load changes nothing.
     assert.deepEqual(storeOn(storage).get().state.merit, loaded.merit);

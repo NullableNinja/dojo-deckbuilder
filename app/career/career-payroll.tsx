@@ -166,6 +166,9 @@ export function PayrollReceipt({ payroll, motion, startDelay = 450, ceremony = t
   return <FiledSlip payroll={payroll} motion={motion} startDelay={startDelay} ceremony={ceremony} />;
 }
 
+/** The career's level progress with `merit` counted toward it, held at its level floor as every meter holds it (economy.progressOf). */
+const progressAt = (state: CareerState | null, merit: number) => economy.progressOf(state ? { ...state, merit } : null);
+
 function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll; motion?: string; startDelay: number; ceremony: boolean }) {
   const state = careerStore.get().state;
   const wallet = walletOf(state);
@@ -173,8 +176,8 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
   const [still] = useState(() => cardMotionDisabled(motion));
   const input = useMemo<RevealInput>(() => {
     const meritBefore = meritAfter - levelMeritOf(payroll);
-    return { payroll, meritAfter, before: economy.levelProgress(meritBefore), after: economy.levelProgress(meritAfter) };
-  }, [payroll, meritAfter]);
+    return { payroll, meritAfter, before: progressAt(state, meritBefore), after: progressAt(state, meritAfter) };
+  }, [payroll, meritAfter]); // eslint-disable-line react-hooks/exhaustive-deps
   const beats = useMemo(() => revealBeats(input), [input]);
   const beatMs = useMemo(() => beats.map((beat) => beat.ms), [beats]);
   const { done, finished, skip } = useReveal(beatMs, still, startDelay);
@@ -186,7 +189,7 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
   useSlipFoley(beats, done, still, levelled);
 
   // The level the meter shows, read as the other meters read it: Merit into this level of the level's span (app/career/level-meter.tsx).
-  const meterLevel = shown.meter.level === input.before.level ? economy.levelProgress(input.meritAfter - levelMeritOf(payroll)) : economy.levelProgress(meritAfter);
+  const meterLevel = progressAt(state, shown.meter.level === input.before.level ? meritAfter - levelMeritOf(payroll) : meritAfter);
   const meterNext = meterLevel.next === null ? null : meterLevel.next - meterLevel.floor;
   const meterInto = Math.max(0, meterMerit - meterLevel.floor);
   const headline = `+${formatAmount(payroll.merit)} Merit${payroll.tickets ? ` · +${plural(payroll.tickets, "Booster Ticket")}` : ""}${payroll.stubs ? ` · +${plural(payroll.stubs, "Ticket Stub")}` : ""}`;

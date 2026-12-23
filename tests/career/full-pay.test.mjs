@@ -1,6 +1,6 @@
 // Full pay for Auto (content/packs.json earnRules.fullPay, engine/economy/full-pay.mjs; owner, Dec 22: Auto must not be
 // penalized; the lead's decisions, docs/decisions/auto-rewards/auto-full-pay.md). Watched Auto pays as by hand, at any
-// speed: Merit, bonuses, Tickets and full level credit. Auto finished unwatched pays hand-rate Merit, counted in full,
+// speed: Merit, bonuses, Tickets and full level credit. Auto finished unwatched pays hand-rate Merit, with level credit at its everyday weight,
 // inside its Timesheet room, and no tickets. Modes bounded by their content always pay in full; the Ladder, Quick Duel
 // and Boss Blitz draw a daily allowance of hours of hand play, and past it Auto pays by the base rules, by the minute.
 import assert from "node:assert/strict";
@@ -147,4 +147,34 @@ test("the mat's running estimate follows the payroll's routing: full in bounded 
   assert.equal(autoMeritShareNow("daily", spent), 1, "a bounded mode always pays Auto in full");
   const paid = economy.applyMatchResult(spendFullPay(fresh(), DAY), bout({ control: ALL_AUTO })).payroll;
   assert.equal(paid.lines.find((line) => line.id === "auto-share").rate, autoMeritShareNow(undefined, spent), "the estimate matches the payroll");
+});
+
+// Code review of #544: the allowance is drawn by what Auto earned, never by the bonuses only hand play earns.
+test("a bout half on Auto draws the allowance on its own pay at the Auto share, never on its Hands-on or Paid Time Off bonus", () => {
+  const halfAuto = { turns: 8, autoTurns: 4 };
+  const bonusOf = (payroll, id) => payroll.lines.find((line) => line.id === id) ?? { merit: 0, tickets: 0, stubs: 0 };
+  const stubRate = earn.currencies.find((currency) => currency.id === "ticket-stub").exchangeRate;
+  for (const away of [0, 24]) {
+    const start = away ? economy.applyPaidTimeOffHours(fresh(), away).state : fresh();
+    const { state, payroll } = economy.applyMatchResult(start, bout({ control: halfAuto }));
+    const handOnly = ["hands-on", "paid-time-off"].map((id) => bonusOf(payroll, id));
+    assert.ok(handOnly[0].merit > 0, "4 of 8 turns by hand: a Hands-on bonus");
+    if (away) assert.ok(handOnly[1].merit > 0, "and, after time away, a Paid Time Off bonus");
+    const own = { merit: payroll.merit - handOnly[0].merit - handOnly[1].merit, worth: (payroll.tickets * stubRate + payroll.stubs) - handOnly.reduce((sum, line) => sum + line.tickets * stubRate + line.stubs, 0) };
+    assert.equal(economy.fullPay(state, DAY).used, Math.round(own.merit * 0.5), `${away} h away: half the bout's own Merit`);
+    assert.equal(state.timesheet.bySource[FULL_PAY_TICKETS_LEDGER] ?? 0, Math.round(own.worth * 0.5), `${away} h away: half its own tickets' worth`);
+  }
+});
+
+test("the meter and the payout agree on tickets: while any of the day's tickets are left, it says so and Auto still pays them", () => {
+  const stubRate = earn.currencies.find((currency) => currency.id === "ticket-stub").exchangeRate;
+  const oneStubLeft = drawFullPay(economy.timesheetRules, fresh(), DAY, earn.fullPay.dayTickets * stubRate - 1, FULL_PAY_TICKETS_LEDGER);
+  const status = economy.fullPay(oneStubLeft, DAY);
+  assert.deepEqual([status.ticketsLeft, status.ticketsSpent], [1, false]);
+  assert.match(fullPayWords(status), /· 1 ticket left$/);
+  const paid = economy.applyMatchResult(oneStubLeft, bout({ control: ALL_AUTO }));
+  assert.ok(paid.payroll.tickets + paid.payroll.stubs > 0, "the meter's last ticket pays");
+  const after = economy.fullPay(paid.state, DAY);
+  assert.deepEqual([after.ticketsLeft, after.ticketsSpent], [0, true]);
+  assert.equal(economy.applyMatchResult(paid.state, bout({ control: ALL_AUTO })).payroll.tickets, 0, "and once the meter says none, none pays");
 });

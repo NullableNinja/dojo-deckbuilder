@@ -21,7 +21,7 @@ const fresh = () => economy.newCareer({ profileId: "story-brief", createdAt: "20
 const pay = (receipt) => economy.applyMatchResult(fresh(), { ...receipt, day: DAY, at: `${DAY}T10:00:00Z` }).payroll;
 const fight = (seed) => ({ kind: "fight", protagonistId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-006", difficulty: "student", seed, seats: [{ hp: 25, maxHp: 25 }, { hp: 14, maxHp: 14 }] });
 
-test("a Brief bout is filed unwatched and pays exactly what Quick-file pays", () => {
+test("a Brief bout is filed unwatched and pays exactly what Quick-file pays, its level credit unwatched", () => {
   for (const seed of [9, 10, 11]) {
     const brief = briefBout(fight(seed), `ch-brief:${seed}`, "The Mailroom");
     const quick = quickFileSagaBout(fight(seed), sagaTable());
@@ -30,7 +30,8 @@ test("a Brief bout is filed unwatched and pays exactly what Quick-file pays", ()
     const briefPay = pay(brief.receipt), quickPay = pay(quick.receipt);
     assert.deepEqual({ merit: briefPay.merit, counted: briefPay.counted, tickets: briefPay.tickets, stubs: briefPay.stubs },
       { merit: quickPay.merit, counted: quickPay.counted, tickets: quickPay.tickets, stubs: quickPay.stubs }, `seed ${seed}: Quick-file's pay`);
-    assert.ok(briefPay.merit > briefPay.counted && briefPay.counted > 0, "the Merit is paid in full; only the level credit counts the watching");
+    assert.equal(briefPay.counted, 21, `seed ${seed}: Quick-file's unwatched level credit on a routine bout`);
+    assert.ok(briefPay.merit > briefPay.counted, "the Merit is paid in full; only the level credit counts the watching");
   }
 });
 

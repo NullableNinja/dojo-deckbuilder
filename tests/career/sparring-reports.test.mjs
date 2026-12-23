@@ -15,7 +15,7 @@ import { summariseSheet, bestMoment } from "../../app/career/away-summary.ts";
 import { accrueNow, AWAY_RULES, collectAwaySlip, fileSheetReports, markHere, readAwayRecord, setDrill, sheetToPlay } from "../../app/career/away.ts";
 import { createCareerStore } from "../../app/career/career.ts";
 /** Every Merit paid: counted toward the level plus Merit only (sparring reports count at the offline weight). */
-const lifetime = (state) => state.merit + (state.meritOnly ?? 0);
+const lifetime = (state) => economy.lifetimeMerit(state);
 
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;
@@ -86,19 +86,21 @@ test("the wall clock decides how many reports there are, never how they play", (
   assert.equal(sparringPartner(5, [ROSTER[3]], ROSTER[3]), ROSTER[3], "a roster of one spars with itself rather than nobody");
 });
 
+/** A career partway into Level 20, 800 Merit short of its next quarter milestone, so a small sheet crosses no milestone. */
+const midLevel = () => economy.settle({ ...fresh(), merit: economy.levels.find((entry) => entry.level === 20).meritTotal + 100, levelFloor: 20 }).state;
+
 test("a sheet pays hand-rate Merit (earnRules.fullPay), Merit only, charged to the Timesheet's offline source", () => {
-  const { state, payroll, perReport } = economy.applySparringSheet(fresh(), { sheetId: "s1", reports: [{ won: true }, { won: false }], day: DAY });
+  const start = midLevel();
+  const { state, payroll, perReport } = economy.applySparringSheet(start, { sheetId: "s1", reports: [{ won: true }, { won: false }], day: DAY });
   assert.equal(payroll.eligible, true);
   assert.equal(payroll.merit, 100 + 40, "a win and a loss at the hand rate, no first-win bonus");
   assert.deepEqual(perReport, [100, 40]);
   assert.equal(payroll.tickets, 0);
   assert.equal(payroll.stubs, 0);
-  // The sheet pays no tickets itself; the level milestones (quarter-levels) its Merit reaches pay their own rewards.
-  if (!payroll.levels.length) assert.equal(state.wallet["booster-ticket"] ?? 0, fresh().wallet["booster-ticket"] ?? 0);
-  assert.equal(state.wallet["ticket-stub"] ?? 0, fresh().wallet["ticket-stub"] ?? 0);
-  assert.deepEqual(state.stats, fresh().stats, "sparring is not in the match record");
-  assert.deepEqual(state.streak, fresh().streak);
-  assert.deepEqual(state.usage ?? {}, fresh().usage ?? {}, "no card stamps");
+  assert.deepEqual(state.wallet, start.wallet, "no tickets, stubs or anything else in the wallet");
+  assert.deepEqual(state.stats, start.stats, "sparring is not in the match record");
+  assert.deepEqual(state.streak, start.streak);
+  assert.deepEqual(state.usage ?? {}, start.usage ?? {}, "no card stamps");
   assert.equal(state.timesheet.bySource.offline, 140);
   assert.equal(state.receipts.at(-1).source, "offline");
   assert.equal(state.receipts.at(-1).counted, payroll.counted, "payroll history keeps the filed direct Clearance split");
