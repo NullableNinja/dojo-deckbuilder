@@ -1,7 +1,7 @@
 // How the difficulty bots answer the engine's pending choices (engine/bots/difficulty.mjs): Defenses and Reactions,
 // zones, card movements, effect-program branches and Combo drafts.
 import { focus, guard } from "./bots.mjs";
-import { allEffects, attackEstimate, blockEstimate, cardWorth, chance, defenderFor, effectAction, handWorth, isAttackCard, isJunk, maxBy, minBy, num, openZone, operationValue, optionsOf, pickAtRandom, programOf, sum, zoneCover, ZONES } from "./difficulty-reading.mjs";
+import { allEffects, attackEstimate, blockEstimate, cardWorth, defenderFor, effectAction, handWorth, isAttackCard, isJunk, maxBy, minBy, num, openZone, operationValue, optionsOf, pickFor, programOf, rollFor, sum, zoneCover, ZONES } from "./difficulty-reading.mjs";
 import { bestBySimulation, sameSide } from "./difficulty-lookahead.mjs";
 
 // ---- Choices -----------------------------------------------------------------------------
@@ -18,7 +18,7 @@ function defenseChoice(game, pending, profile) {
   // A Learned Combo that commits this Defense (Second Printing): used whenever offered, like every Combo.
   const combo = pending.options.find((option) => String(option.id).startsWith("combo:"));
   if (combo && (!profile.lookahead || profile.useCombos === "always")) return combo.id;
-  if (chance(game, `skip-defense:${pending.cardId}`) < profile.skipDefenseChance) return "pass";
+  if (rollFor(profile, game, `skip-defense:${pending.cardId}`) < profile.skipDefenseChance) return "pass";
   // `defendFrom`: below this expected damage the card is kept; at or above it a Defense is always played. The damage is
   // read before a Second Printing Armor soaks it: a style that defends from a threshold blocks everything it can.
   const mustDefend = profile.defendFrom !== undefined;
@@ -84,7 +84,7 @@ function reactionChoice(game, pending, profile) {
   const defender = game.players[pending.playerId];
   const reactions = cardsAmong(defender.hand, pending);
   const activations = optionIds(pending).filter((id) => id.startsWith("activate:"));
-  if ((!reactions.length && !activations.length) || chance(game, `reaction:${pending.cardId ?? pending.window}`) >= profile.reactionChance) return "pass";
+  if ((!reactions.length && !activations.length) || rollFor(profile, game, `reaction:${pending.cardId ?? pending.window}`) >= profile.reactionChance) return "pass";
   // An after-Block Reaction ("after you Block an Attack") only adds to the Block.
   if (pending.window === "after-block") return maxBy(reactions, (card) => cardWorth(game, card))?.instanceId ?? "pass";
   const attacker = game.players[pending.attackerId];
@@ -105,7 +105,7 @@ function reactionChoice(game, pending, profile) {
 
 function attackZoneChoice(game, pending, profile) {
   const zones = optionIds(pending);
-  if (!profile.readsOpponent) return pickAtRandom(game, zones, `zone:${pending.cardId}`);
+  if (!profile.readsOpponent) return pickFor(profile, game, zones, `zone:${pending.cardId}`);
   if (profile.lookahead) {
     const planned = bestBySimulation(game, pending.playerId, zones, (sim, optionId) => sim.resolveChoice({ optionId }), profile);
     if (planned) return planned;
@@ -283,7 +283,7 @@ function comboDraftChoice(game, pending) {
 }
 
 export function chooseChoiceFor(game, pending, profile) {
-  if (profile.randomUpkeep && STUDENT_RANDOM_KINDS.has(pending.kind)) return { optionId: pickAtRandom(game, optionIds(pending), `choice:${pending.kind}`) };
+  if (profile.randomUpkeep && STUDENT_RANDOM_KINDS.has(pending.kind)) return { optionId: pickFor(profile, game, optionIds(pending), `choice:${pending.kind}`) };
   if ((pending.kind === "combo-draft" || pending.kind === "combo-forget") && profile.learnCombo === "always") return { optionId: comboDraftChoice(game, pending) };
   const handler = CHOICE_HANDLERS[pending.kind];
   return { optionId: handler ? handler(game, pending, profile) : null };

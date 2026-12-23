@@ -17,7 +17,7 @@ import { withAnswerMemo } from "../../engine/bots/boss-memo.mjs";
 import { policyFor } from "../../engine/bout/policy.mjs";
 import { agendaEncounter, caseEncountersV3, drawLadderV3, V3_CASES, V3_ENCOUNTERS } from "../../engine/bosses/v3/content.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
-import { bandBaseline, bandProblems, measureBands } from "./boss-v3-bands.mjs";
+import { bandBaseline, bandProblems, measureBands, ROLL_KEYS } from "./boss-v3-bands.mjs";
 
 const args = process.argv.slice(2);
 const SEEDS = Number(args.find((arg) => /^\d+$/.test(arg)) ?? 40);
@@ -73,8 +73,12 @@ async function printBands() {
   if (args.includes("--record")) {
     const file = new URL("../../tests/engine/boss-v3-balance.baseline.json", import.meta.url);
     const kept = JSON.parse(readFileSync(file, "utf8"));
-    writeFileSync(file, `${JSON.stringify({ ...kept, seeds: out.seeds, studentSeeds: out.studentSeeds, misses: bandBaseline(out) }, null, 2)}\n`);
-    console.log(`\nRecorded ${problems.length} misses in tests/engine/boss-v3-balance.baseline.json.`);
+    // Each check's noise: the whole measurement again with every judgement's rolls dealt anew, once per key.
+    const redealt = [];
+    for (const rollKey of ROLL_KEYS) { console.log(`Re-dealing the rolls (${rollKey})...`); redealt.push(await measureBands({ seeds: out.seeds, rollKey })); }
+    const { misses, noise } = bandBaseline(out, redealt);
+    writeFileSync(file, `${JSON.stringify({ ...kept, seeds: out.seeds, studentSeeds: out.studentSeeds, rollKeys: ROLL_KEYS, misses, noise }, null, 2)}\n`);
+    console.log(`\nRecorded ${Object.keys(misses).length} misses (${Object.keys(noise).length} with noise) in tests/engine/boss-v3-balance.baseline.json.`);
   }
 }
 

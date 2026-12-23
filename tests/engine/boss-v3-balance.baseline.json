@@ -3,24 +3,25 @@
   "seeds": 96,
   "misses": {
     "cone-rival auto": -1,
+    "cone-rival student": -0.2,
     "snack-fu-rival auto": -4,
-    "snack-fu-rival student": -4,
+    "snack-fu-rival student": -3.4,
     "custodian-rival auto": -0.5,
     "clipwell-mini-boss auto": -2,
-    "clipwell-mini-boss student": -2,
+    "clipwell-mini-boss student": -2.6,
     "cinder-mini-boss auto": -16.5,
-    "cinder-mini-boss student": -21,
+    "cinder-mini-boss student": -19.2,
     "buffer-mini-boss auto": -21.5,
-    "buffer-mini-boss student": -25,
+    "buffer-mini-boss student": -25.6,
     "buffer-mini-boss memo off": -24,
     "warranty-void-final-boss auto": -18.5,
-    "warranty-void-final-boss student": -13,
+    "warranty-void-final-boss student": -12.8,
     "warranty-void-final-boss memo off": -10,
     "archive-final-boss auto": -23,
-    "archive-final-boss student": -15,
+    "archive-final-boss student": -15.2,
     "memo gain": -4,
     "ladder auto": -15,
-    "ladder student": -6,
+    "ladder student": -6.4,
     "case refund-denial": -5,
     "case traffic-court": -8,
     "case seating-chart": 8,
@@ -29,5 +30,21 @@
     "raid median": -1,
     "raid 120+": -8
   },
-  "studentSeeds": 480
+  "studentSeeds": 480,
+  "rollKeys": [
+    "noise-1",
+    "noise-2",
+    "noise-3",
+    "noise-4"
+  ],
+  "noise": {
+    "cone-rival student": 0.4,
+    "snack-fu-rival student": 1.5,
+    "clipwell-mini-boss student": 1.9,
+    "cinder-mini-boss student": 1.9,
+    "buffer-mini-boss student": 0.9,
+    "warranty-void-final-boss student": 1.5,
+    "archive-final-boss student": 1.1,
+    "ladder student": 1.7
+  }
 }

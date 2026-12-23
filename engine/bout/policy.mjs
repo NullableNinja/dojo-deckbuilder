@@ -4,6 +4,8 @@
  *
  *   { level }                          a difficulty ("student" | "certified" | "master", engine/bots/difficulty.mjs)
  *   { level, habits?, peeksAtHand? }   the level following a game plan (an Auto style, a coaching call)
+ *   { ..., rollKey? }                  the same judgement with its rolls dealt anew (a measurement's noise check);
+ *                                      without one a policy rolls exactly as it always has
  *
  * Auto styles are named specs (`styleSpec`). Policies are replay-safe (their randomness is seeded from the game state),
  * so one policy object can serve every session that asks for the same spec. Framework-free and deterministic.
@@ -21,13 +23,14 @@ function specKey(spec) {
   const sorted = (value) => (value && typeof value === "object" && !Array.isArray(value)
     ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, sorted(value[key])]))
     : value);
-  return JSON.stringify(sorted({ level: spec.level, habits: spec.habits ?? null, peeksAtHand: spec.peeksAtHand ?? null }));
+  return JSON.stringify(sorted({ level: spec.level, habits: spec.habits ?? null, peeksAtHand: spec.peeksAtHand ?? null, ...(spec.rollKey ? { rollKey: spec.rollKey } : {}) }));
 }
 
 /** Whether a stored spec is well formed (a save is data from storage, so it is checked before use). */
 export const validSpec = (spec) => Boolean(spec) && typeof spec === "object" && typeof spec.level === "string" && spec.level.length > 0
   && (spec.habits === undefined || (Boolean(spec.habits) && typeof spec.habits === "object" && !Array.isArray(spec.habits)))
-  && (spec.peeksAtHand === undefined || typeof spec.peeksAtHand === "boolean");
+  && (spec.peeksAtHand === undefined || typeof spec.peeksAtHand === "boolean")
+  && (spec.rollKey === undefined || typeof spec.rollKey === "string");
 
 /**
  * The policy for a spec, built once. A bare level is `difficultyPolicy(level)`; habits or a peeking rule make it
@@ -41,9 +44,10 @@ export function policyFor(spec) {
   if (!cache.has(key)) {
     const { answerMemo, ...habits } = resolved.habits ?? {};
     const plain = !Object.keys(habits).length && resolved.peeksAtHand === undefined;
+    const rolls = resolved.rollKey ? { rollKey: resolved.rollKey } : {};
     const policy = plain
-      ? difficultyPolicy(resolved.level)
-      : coachedPolicy(resolved.level, habits, resolved.peeksAtHand === undefined ? {} : { peeksAtHand: resolved.peeksAtHand });
+      ? difficultyPolicy(resolved.level, rolls)
+      : coachedPolicy(resolved.level, habits, { ...(resolved.peeksAtHand === undefined ? {} : { peeksAtHand: resolved.peeksAtHand }), ...rolls });
     cache.set(key, withAnswerMemo(policy, answerMemo ?? ANSWER_MEMO[resolved.level] ?? 1));
   }
   return cache.get(key);

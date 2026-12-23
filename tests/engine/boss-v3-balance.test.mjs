@@ -5,18 +5,18 @@
 // for every week of 2027 by every team, with the week's Equipment, as the review deals it. Seeds and teams are fixed,
 // so every number is the same on every run. The gate is a ratchet, like npm run health: the bands are the targets, and
 // tests/engine/boss-v3-balance.baseline.json records how far each check misses today. A change may only bring a check
-// nearer its band; a check that holds must keep holding. The Student judgement is the only one that rolls, and any
-// change that adds an event re-deals its rolls, so a Student check may drift within two standard errors (under 5
-// points); every other check is exact. Record lower misses with `node scripts/measure/boss-v3-sim.mjs --bands --record`,
-// and only after the numbers improve.
+// nearer its band; a check that holds must keep holding. A change that adds an event re-deals the bots' rolls, so the
+// baseline also records each check's noise (its spread over runs with the rolls dealt anew), and a check may drift
+// within twice that, never 5 points. Only the Student checks have any; every other check is exact. Record lower
+// misses with `node scripts/measure/boss-v3-sim.mjs --bands --record`, and only after the numbers improve.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { V3_ENCOUNTERS } from "../../engine/bosses/v3/content.mjs";
 import { readFileSync } from "node:fs";
-import { bandChecks, bandProblems, bandRegressions, clearRates, measureBands, TEAMS } from "../../scripts/measure/boss-v3-bands.mjs";
+import { allowance, bandChecks, bandProblems, bandRegressions, clearRates, measureBands, NOISE_CAP, TEAMS } from "../../scripts/measure/boss-v3-bands.mjs";
 
 const report = await measureBands();
-const baseline = JSON.parse(readFileSync(new URL("./boss-v3-balance.baseline.json", import.meta.url), "utf8")).misses;
+const baseline = JSON.parse(readFileSync(new URL("./boss-v3-balance.baseline.json", import.meta.url), "utf8"));
 
 test("no band check moves further from its band (each tier for Auto and the Student floor, memo gain and the memo-off floor, the ladders, the Cases and the Regional Manager)", (context) => {
   assert.deepEqual(bandRegressions(report, baseline), []);
@@ -36,23 +36,27 @@ function moved(report, key, points) {
 const rateChecks = () => bandChecks(report).filter((check) => check.miss !== 0 && moved(report, check.key, 0));
 
 // The ratchet must not get easier to pass: a real 5-point regression on any check, Student checks included, still fails.
-test("a 5-point move away from its band fails every check that misses, Student checks within their noise or not", () => {
+test("5 points worse than its recorded miss fails every check that misses, noisy or not", () => {
   const checks = rateChecks();
   assert.ok(checks.length >= 20, `${checks.length} rate checks miss today`);
   for (const check of checks) {
-    const worse = moved(report, check.key, 5 * Math.sign(check.miss));
+    // 5 points worse than the recorded miss, wherever today's measurement sits within its noise.
+    const recorded = baseline.misses[check.key] ?? 0;
+    const worse = moved(report, check.key, recorded - check.miss + 5 * Math.sign(recorded || check.miss));
     assert.ok(bandRegressions(worse, baseline).some((line) => line.startsWith(check.text.split(":")[0])), `${check.key}: 5 points further out is a regression`);
   }
 });
 
-test("a Student check drifting within its noise is not a regression; any other check moving a point is", () => {
-  const student = rateChecks().filter((check) => check.noise);
-  assert.ok(student.length >= 6, `${student.length} Student checks carry their noise`);
-  for (const check of student) {
-    assert.ok(check.noise < 5, `${check.key}: noise ${check.noise} stays under 5 points`);
-    assert.deepEqual(bandRegressions(moved(report, check.key, Math.floor(check.noise) * Math.sign(check.miss)), baseline), [], `${check.key}: ${Math.floor(check.noise)} points of drift`);
+test("a check drifting within its recorded noise is not a regression; a check with none moving a point is", () => {
+  const noisy = rateChecks().filter((check) => baseline.noise[check.key]);
+  assert.ok(noisy.length >= 6, `${noisy.length} checks carry recorded noise (the Student checks)`);
+  assert.ok(NOISE_CAP < 5, "the cap keeps a 5-point move a regression");
+  for (const check of noisy) {
+    const drift = Math.floor(allowance(baseline.noise[check.key]) + Math.abs(baseline.misses[check.key]) - Math.abs(check.miss));
+    if (drift <= 0) continue;
+    assert.deepEqual(bandRegressions(moved(report, check.key, drift * Math.sign(check.miss)), baseline), [], `${check.key}: ${drift} points of drift`);
   }
-  for (const check of rateChecks().filter((each) => !each.noise)) {
+  for (const check of rateChecks().filter((each) => !baseline.noise[each.key])) {
     const lines = bandRegressions(moved(report, check.key, Math.sign(check.miss)), baseline);
     assert.ok(lines.some((line) => line.startsWith(check.text.split(":")[0])), `${check.key}: a point further out is a regression`);
   }
