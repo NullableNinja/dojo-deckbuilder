@@ -1,6 +1,5 @@
 // Personnel Files: a record per fighter you have played on this device (matches, wins, damage, biggest hit,
 // fastest win, favourite cards) and the mastery seals it earns. The reducer is pure; the store is localStorage.
-import { useSyncExternalStore } from "react";
 import type { EngineEvent, SavedSession } from "../mat/engine-session.ts";
 import { forgedCardIds } from "../forge/forge-table-ids.ts";
 import type { PersonnelFiling } from "./personnel-filing.ts";
@@ -174,6 +173,8 @@ export function recordPayGrade(fighterId: string, grade: number, door: Pick<Care
   if (after !== before) payFirstClear(fighterId, after.fighters[fighterId].payGrade, door);
 }
 
-export function usePersonnel() {
-  return useSyncExternalStore((listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; }, readPersonnel, emptyPersonnel);
+/** Hears every write to the Personnel File; returns the way to stop (React reads it through usePersonnel). */
+export function subscribePersonnel(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
 }

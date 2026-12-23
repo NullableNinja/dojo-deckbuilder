@@ -146,7 +146,12 @@ export function chance(game, salt) {
   hash ^= hash >>> 15; hash = Math.imul(hash, 0x2c1b3c6d); hash ^= hash >>> 12; hash = Math.imul(hash, 0x297a2d39); hash ^= hash >>> 15;
   return (hash >>> 0) / 2 ** 32;
 }
-export const pickAtRandom = (game, items, salt) => items[Math.floor(chance(game, salt) * items.length)];
+/**
+ * A seat's roll: `chance` keyed also on its policy's `rollKey`. A policy has none unless its spec asks for one, and
+ * then rolls exactly as before; a measurement passes one to deal a judgement's rolls anew without changing the game.
+ */
+export const rollFor = (profile, game, salt) => chance(game, profile.rollKey ? `${profile.rollKey}:${salt}` : salt);
+export const pickFor = (profile, game, items, salt) => items[Math.floor(rollFor(profile, game, salt) * items.length)];
 
 // ---- Combat estimates --------------------------------------------------------------------
 

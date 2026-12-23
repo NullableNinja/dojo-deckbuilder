@@ -39,6 +39,8 @@
 :root[data-motion="reduced"] .field-stamp { animation: none; }
 /* The Timesheet's brass meter runs along the foot of the header, and stays when the header compacts during a run. */
 .field-page > .page-hero > .field-timesheet { flex-basis: 100%; order: 3; }
+/* The timesheet tally's labels read at the 12px text floor (the shared rule draws them at 10px). */
+.field-page > .page-hero dl.page-hero-tally dt { font-size: var(--pf-text-floor); }
 .field-pay-note { flex-basis: 100%; color: var(--pf-muted); font-size: 13px; }
 .field-auto-error { flex-basis: 100%; margin: 0; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface); border-left: 4px solid var(--pf-danger); }
 

@@ -70,9 +70,14 @@ export function savedDuelEvent(): SessionSetup["event"] | null {
 /** Fired after a launch is queued, so a #play page that is already open can take it at once. */
 export const LAUNCH_EVENT = "paper-fu-launch";
 let memory: LaunchRequest | null = null;
+// The request last read from storage, by its stored text. React may set #play's first render aside and run it again
+// before it shows (an update arrived mid-render), and the mat keeps one seed per launch object (app/mat/mat-session.ts
+// launchSeed): the same queued request must read back as the same object, or that rerun deals a different bout.
+let lastRead: { raw: string; request: LaunchRequest } | null = null;
 
 export function queueLaunch(request: LaunchRequest) {
   memory = request;
+  lastRead = null;
   tryWrite(visitStorage, KEY, JSON.stringify(request)); // storage blocked: the in-memory copy is enough
   window.dispatchEvent(new Event(LAUNCH_EVENT));
 }
@@ -105,17 +110,18 @@ function isLaunchRequest(value: unknown): value is LaunchRequest {
 }
 
 /**
- * The queued request without taking it (safe in a React state initializer, which may run twice). A request this build
- * cannot read is dropped and cleared, so #play opens as usual and a reload does not meet it again; Play then tells the
- * player once (`takeDroppedLaunch`).
+ * The queued request without taking it (safe in a React state initializer, which may run twice: both runs get the same
+ * object). A request this build cannot read is dropped and cleared, so #play opens as usual and a reload does not meet
+ * it again; Play then tells the player once (`takeDroppedLaunch`).
  */
 export function peekLaunch(): LaunchRequest | null {
   let raw: string | null = null;
   try { raw = visitStorage.getItem(KEY); } catch { /* storage blocked: fall back to memory */ }
   if (!raw) return memory;
+  if (lastRead?.raw === raw) return lastRead.request;
   let parsed: unknown = null;
   try { parsed = JSON.parse(raw); } catch { /* unreadable: dropped below */ }
-  if (isLaunchRequest(parsed)) return parsed;
+  if (isLaunchRequest(parsed)) { lastRead = { raw, request: parsed }; return parsed; }
   clearLaunch();
   dropped = true;
   return null;
@@ -132,6 +138,7 @@ export function takeDroppedLaunch(): boolean {
 /** Forget the queued request once it has started. */
 export function clearLaunch() {
   memory = null;
+  lastRead = null;
   tryRemove(visitStorage, KEY);
 }
 

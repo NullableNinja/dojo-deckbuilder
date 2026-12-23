@@ -41,7 +41,7 @@ test("a new launch is dealt a new seed, and a launch's own seed is kept", () => 
 
 // The lead's review of #274: a seed kept per launch object must never replay a bout the player asked to play again.
 // Every new match reaches the mat as a new launch object: "Play again" on an event match copies the launch
-// (rematchLaunch), every other start builds a new one, and a queued launch is read fresh from storage.
+// (rematchLaunch), every other start builds a new one, and a queued launch is a new object per request queued.
 test("Play again deals a new bout: the real rematch path hands the mat a new launch", async () => {
   const { rematchLaunch } = await import("../../app/mat/rematch-launch.ts");
   countingRandom(() => {
@@ -64,7 +64,7 @@ test("every start Play hands the mat is built fresh, never a kept launch object"
   const starts = [...source.matchAll(/setEngineDuel\(\{ start(?::\s*([^,]+?))?\s*,\s*key/g)].map((match) => (match[1] ?? "start (shorthand)").trim());
   const fresh = [
     /^"resume"$/, // no new deal: the saved bout resumes
-    /^launch$/, // takeLaunch(): parsed from storage, a new object each time
+    /^launch$/, // takeLaunch(): a new object for each request queued (app/play/launch-queue.ts)
     /^\{ mode:/, // begin(): a new literal for every match
     /^start \(shorthand\)$/, // withBossRules(literal, (start) => ...): begin's literal, or a copy of it with the Boss rules
     /^rematchLaunch\(start\)$/, // Play again on an event match: a copy

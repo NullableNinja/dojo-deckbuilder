@@ -1,6 +1,7 @@
 // The card catalog a Story chapter run deals from (chapter-run.mjs `env.catalog`), read from the game data its bouts are
 // played with (createSecondPrintingData in the app and in story:check), so a run never offers a card its bouts cannot
 // deal. Data rules only: the fixed starter deck, the Market's decks, and the Equipment subtypes. Never a card's ID or name.
+import { cardScore } from "../bots/bots.mjs";
 
 /** The Equipment a Locker Key or an Equipment pool may hand out: the printed subtypes that stay in play. */
 const EQUIPMENT_SUBTYPES = new Set(["Weapon", "Gear", "Defense Equipment"]);
@@ -18,6 +19,8 @@ export function storyCatalog(data) {
   return {
     starterDeck,
     pools: { market: market.map((card) => card.catalogId), equipment: market.filter((card) => EQUIPMENT_SUBTYPES.has(card.subtype)).map((card) => card.catalogId) },
+    // What Auto weighs a card choice by (sim.mjs): the printed attack, guard, focus and cost, as the card bots read them.
+    worth: Object.fromEntries([...starters, ...market.map((card) => card.catalogId)].map((id) => [id, cardScore(data.cards.find((card) => card.catalogId === id))])),
   };
 }
 

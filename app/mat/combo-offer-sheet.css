@@ -7,7 +7,7 @@
 .combo-offer-sheet .qd-choice__options button.is-forget.is-picked .qd-choice__art { opacity: .55; }
 .combo-offer-sheet .qd-choice__options button.is-forget .qd-choice__kind { color: var(--pf-ink-soft); }
 .combo-offer-sheet .qd-choice__options button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-.combo-offer-sheet__step { margin: 0; color: var(--pf-ink-soft); font-family: var(--pf-mono); font-size: 10px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.combo-offer-sheet__step { margin: 0; color: var(--pf-ink-soft); font-family: var(--pf-mono); font-size: var(--pf-text-floor); font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
 /* The answers stay in reach while a full player scrolls past the cards to learn and to forget (a phone sheet scrolls):
    pinned to the sheet's bottom edge (its 18px padding), on the sheet's own paper so cards slide under it. */
 .combo-offer-sheet__actions { position: sticky; bottom: -18px; z-index: 1; align-items: center; margin-bottom: -18px; padding-bottom: 18px; background: var(--pf-surface-raised); }

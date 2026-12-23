@@ -6,7 +6,8 @@ import test from "node:test";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { clashData } from "../../app/mat/clash-engine.ts";
 import { AWAY_GRACE_MS, AwayClock, DUEL_SAVE_KEY, clearFinishedAway, finishSavedDuel, finishUnattended, markUnattended, readFinishedAway } from "../../app/mat/auto-runner.ts";
-import { fileFinishedMatch, filedMatch, resultIdOf } from "../../app/result/match-filing.ts";
+import { fileFinishedMatch, filedMatch } from "../../app/result/match-filing.ts";
+import { resultIdOf } from "../../app/result/result-id.ts";
 import { readFinishedBouts } from "../../app/result/finished-bouts.ts";
 
 EngineSession.cardPoolSource = () => null;

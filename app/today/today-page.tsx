@@ -193,7 +193,10 @@ export default function TodayPage({ schedule }: { schedule?: ScheduleActivity | 
   // On a phone held upright the Daily Bout is a screen (mobile app-feel #1): the head is one line, the date and a
   // Reward history chip, with the tabs under it; the day's house rule and the rest of today scroll in its body.
   const openSentence = remaining ? `${remaining} thing${remaining === 1 ? "" : "s"} still open today.` : "All caught up for today.";
-  const screen = phoneScreen && tab === "contract" && contractOfTheDay(date, open("campaigns")) === "daily-bout";
+  const contractScreen = phoneScreen && tab === "contract" && contractOfTheDay(date, open("campaigns")) === "daily-bout";
+  // The Jobs and Schedule tabs are screens on a phone too (APP-FEEL): the tab and the day's extras scroll in the body.
+  const tabScreen = phoneScreen && (tab === "contracts" || tab === "weekly");
+  const screen = contractScreen || tabScreen;
   const memo = <MemoOfTheDay now={date} builder={open("duel")} />;
   const alsoToday = rows.length > 0 && <ul className="today-rows" aria-label="Also today">{rows.map(({ row, status }) => <li key={row.id} className={status.done ? "is-done" : ""}>
       <a href={serializeRoute(row.route)}><span className="today-tick" aria-hidden="true">{status.done ? "✓" : ""}</span><span><b>{status.label}</b><small>{status.note}</small></span><i aria-hidden="true">→</i></a>
@@ -214,12 +217,12 @@ export default function TodayPage({ schedule }: { schedule?: ScheduleActivity | 
         : <a className="today-rewards-link" href={serializeRoute({ page: "today", schedule: "rewards" })}>Reward history <span aria-hidden="true">→</span></a>}
     </header>
     {tab && <PageTabs id="today" label="Today's work" className="today-tabs" tabs={tabs} value={tab} onChange={switchTab}>
-      {tab === "contract" && <ContractOfTheDay now={now} nightShift={open("campaigns")} screen={screen} extras={<>
+      {tab === "contract" && <ContractOfTheDay now={now} nightShift={open("campaigns")} screen={contractScreen} extras={<>
         {memoOfTheDay(date).id && <details className="reference-disclosure today-memo-fold" onToggle={showOpenedFold}><summary>House rules today</summary>{memo}</details>}
         {alsoToday}
       </>} />}
-      {tab === "contracts" && <Contracts day={day} />}
-      {tab === "weekly" && <TodaySchedule activities={activitySchedule(now, daily, open)} />}
+      {tab === "contracts" && (tabScreen ? <PfScreen className="today-tab-screen"><Contracts day={day} />{memo}{alsoToday}</PfScreen> : <Contracts day={day} />)}
+      {tab === "weekly" && (tabScreen ? <PfScreen className="today-tab-screen"><TodaySchedule activities={activitySchedule(now, daily, open)} />{memo}{alsoToday}</PfScreen> : <TodaySchedule activities={activitySchedule(now, daily, open)} />)}
     </PageTabs>}
     {!screen && memo}
     {!screen && alsoToday}

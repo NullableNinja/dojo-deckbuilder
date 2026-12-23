@@ -161,3 +161,15 @@ test("only the shots harness names the one-time notes' records; every other prob
     .filter((path) => /reprints-seen-v1|whats-new-seen-v1/.test(readFileSync(new URL(String(path), root), "utf8")));
   assert.deepEqual(naming.map((path) => String(path).replaceAll("\\", "/")), ["probes/shots.mjs"]);
 });
+
+test("each shot records the duel it shows, and a compare says when a shot differs because the deal did", async () => {
+  const { duelLine } = await import("../../scripts/probes/shots-capture.mjs");
+  const { dealNote } = await import("../../scripts/probes/shots-compare.mjs");
+  const dealt = { seed: 2092527749, hand: ["Basic Jab", "Cover Up", "Wild Swing"] };
+  assert.equal(duelLine(dealt), "duel seed 2092527749, hand Basic Jab / Cover Up / Wild Swing");
+  assert.equal(duelLine(null), "", "a page with no duel records nothing");
+  assert.equal(dealNote(dealt, { ...dealt, hand: [...dealt.hand] }), "", "the same deal is not the reason");
+  assert.match(dealNote(dealt, { ...dealt, hand: ["Cover Up", "Basic Jab", "Wild Swing"] }), /the duel dealt differently: seed 2092527749, hand Basic Jab \/ Cover Up \/ Wild Swing vs seed 2092527749, hand Cover Up \/ Basic Jab/);
+  assert.match(dealNote(dealt, { seed: 7, hand: dealt.hand }), /seed 2092527749.* vs seed 7/);
+  assert.equal(dealNote(undefined, dealt), "", "a run without shots.json says nothing");
+});
