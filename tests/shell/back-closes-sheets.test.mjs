@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const SHEETS = [
@@ -34,14 +35,14 @@ const OPENS_ITSELF = [
   ["app/cards/reprinted-cards.tsx", /<ReprintedCardsSheet open=\{open\} cards=\{reprinted\.cards\} onClose=\{close\} backCloses=\{false\} \/>/, "the reprint notice on a quiet Home"],
   ["app/mat/match-table.tsx", /<FileSheet open=\{draftTrialComplete\} backCloses=\{false\}/, "the Forge's two-turn tryout complete"],
   ["app/platform/profile-save.tsx", /backCloses=\{savesSheetHoldsBack\(initialCode\)\}/, "Your saves opened by a #save/<code> link"],
-  ["app/shell/companion-app.tsx", /useBackCloses\("agent-card", userMenuOpen && cardHoldsBack, closeCard\)/, "the ID card opened by a sign-in's arrival"],
-  ["app/shell/companion-app.tsx", /setCardHoldsBack\(!action\)/, "the ID card holds no entry when an arrival's action opened it"],
-  ["app/shell/companion-app.tsx", /onCloudArrival\(\(arrival\) => openCard\("back", arrival\)\)/, "only an arrival passes an action"],
+  ["the shell (app/shell/companion-*)", /useBackCloses\("agent-card", userMenuOpen && cardHoldsBack, closeCard\)/, "the ID card opened by a sign-in's arrival"],
+  ["the shell (app/shell/companion-*)", /setCardHoldsBack\(!action\)/, "the ID card holds no entry when an arrival's action opened it"],
+  ["the shell (app/shell/companion-*)", /onCloudArrival\(\(arrival\) => openCard\("back", arrival\)\)/, "only an arrival passes an action"],
 ];
 
 test("sheets that open by themselves hold no Back entry", () => {
-  for (const [path, call, sheet] of OPENS_ITSELF) assert.match(read(path), call, `${sheet} (${path})`);
-  assert.doesNotMatch(read("app/shell/companion-app.tsx"), /openCard\("(front|back)", (?!arrival\))/, "no tap passes an action to openCard");
+  for (const [path, call, sheet] of OPENS_ITSELF) assert.match(path.startsWith("the shell") ? shellAppSource() : read(path), call, `${sheet} (${path})`);
+  assert.doesNotMatch(shellAppSource(), /openCard\("(front|back)", (?!arrival\))/, "no tap passes an action to openCard");
 });
 
 test("the Filters button names its count without a stray comma", () => {
