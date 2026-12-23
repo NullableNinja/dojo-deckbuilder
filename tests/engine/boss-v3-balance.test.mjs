@@ -35,22 +35,34 @@ function moved(report, key, points) {
   return copy;
 }
 const rateChecks = () => bandChecks(report).filter((check) => check.miss !== 0 && moved(report, check.key, 0));
+/** Every check behind a single rate, missing or holding. */
+const everyRateCheck = () => bandChecks(report).filter((check) => moved(report, check.key, 0));
+const missOf = (each, key) => bandChecks(each).find((check) => check.key === key).miss;
+/** The report with a holding check's rate pushed down until it misses by `points` (every rate check has a floor). */
+function missingBy(key, points) {
+  for (let step = 1; step <= 100; step += 1) { const each = moved(report, key, -step); if (missOf(each, key) <= -points) return each; }
+  return null;
+}
 
 // The ratchet must not get easier to pass: a real 5-point regression on any check, Student checks included, still fails.
+// A check that misses is moved 5 points past its recorded miss; one that holds is pushed until it misses by 5.
 test("5 points worse than its recorded miss fails every check that misses, noisy or not", () => {
-  const checks = rateChecks();
-  assert.ok(checks.length >= 20, `${checks.length} rate checks miss today`);
+  const checks = everyRateCheck();
+  assert.ok(checks.length >= 20, `${checks.length} rate checks`);
   for (const check of checks) {
-    // 5 points worse than the recorded miss, wherever today's measurement sits within its noise.
     const recorded = baseline.misses[check.key] ?? 0;
-    const worse = moved(report, check.key, recorded - check.miss + 5 * Math.sign(recorded || check.miss));
+    const worse = check.miss !== 0 ? moved(report, check.key, recorded - check.miss + 5 * Math.sign(recorded || check.miss)) : missingBy(check.key, 5);
+    assert.ok(worse, `${check.key}: can be pushed 5 points out`);
     assert.ok(bandRegressions(worse, baseline).some((line) => line.startsWith(check.text.split(":")[0])), `${check.key}: 5 points further out is a regression`);
   }
 });
 
 test("a check drifting within its recorded noise is not a regression; a check with none moving a point is", () => {
   const noisy = rateChecks().filter((check) => baseline.noise[check.key]);
-  assert.ok(noisy.length >= 6, `${noisy.length} checks carry recorded noise (the Student checks)`);
+  // Every noisy rate check the baseline records is exercised, Auto and Student alike.
+  const recordedNoisy = Object.keys(baseline.noise).filter((key) => moved(report, key, 0));
+  assert.deepEqual(noisy.map((check) => check.key).sort(), recordedNoisy.sort(), "each recorded noisy rate check is exercised");
+  assert.ok(noisy.some((check) => check.key.endsWith(" student")) && noisy.some((check) => check.key.endsWith(" auto")), "a Student and an Auto check among them");
   assert.ok(NOISE_CAP < 5, "the cap keeps a 5-point move a regression");
   for (const check of noisy) {
     const drift = Math.floor(allowance(baseline.noise[check.key]) + Math.abs(baseline.misses[check.key]) - Math.abs(check.miss));
