@@ -3,6 +3,13 @@
   "entries": [
     {
       "date": "2026-12-23",
+      "title": "Every main page fits your phone",
+      "body": "On a phone, the main pages each fit one screen: Settings, the Wardrobe, Personnel Files, the Daily Bout, the Job Board, the Quarterly Review, the Forge, Learn and the Rules. The page stays still, only its content scrolls, and the main button sits whole above the thumb bar. Held sideways they still fit, and a tablet held sideways gets the tablet mat.",
+      "tryIt": "#settings",
+      "prs": [590]
+    },
+    {
+      "date": "2026-12-23",
       "title": "Cards do what they say",
       "body": "Every card now plays the way its printed text reads. When a card says \"in your choice of order\" you choose the order, a card taken from you is shown, and a Reversal only works if the attack ends blocked. Ties are broken the way the rules say.",
       "tryIt": "#rules",
