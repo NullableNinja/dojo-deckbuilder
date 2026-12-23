@@ -26,7 +26,7 @@ import { PageFlags } from "./page-flags.ts";
 import { AgentNameForm } from "../platform/agent-name-form";
 import { type AgentIdentity } from "../platform/agent-identity.ts";
 import { homeHero } from "../home/home-hero";
-import { usePersonnel } from "../career/personnel";
+import { usePersonnel } from "../career/use-personnel";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
 import { fieldTestStatus } from "../ladder/ladder-status";
 import { applyCosmetics, COSMETICS, equipped, useEquipped, worn } from "../collection/cosmetics";

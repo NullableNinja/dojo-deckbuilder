@@ -4,7 +4,8 @@
 // stops when the player leaves; the run is saved after every step, so the loop resumes from the saved run.
 import { applyStep, decide, stepWords, stopOn, type OrderContext, type OrderLogEntry, type OrderStep, type StandingOrders, type StopReason } from "../ladder/ladder-orders.ts";
 import { currentStop, isFight, offTheClock, placeWords, walkPlace, type FieldRun } from "../ladder/ladder-run.ts";
-import { matchIdFor, type FilingOptions, type MatchReceipt, type ResultSource } from "../career/career.ts";
+import type { FilingOptions, MatchReceipt, ResultSource } from "../career/career.ts";
+import { resultIdOf } from "../result/result-id.ts";
 import type { AutoBout } from "../ladder/ladder-bout.ts";
 import { ladderFiling, type ReelSeen } from "../ladder/ladder-merit-stamp.ts";
 
@@ -104,7 +105,7 @@ export function chainFiling(bout: Pick<AutoBout, "receipt" | "session">, unpaid:
   const { source, ...filing } = ladderFiling(seen, "auto-continue");
   const saved = bout.session.save();
   const game = bout.session.game;
-  const personnel: PersonnelEntry | null = unpaid ? null : { id: `${matchIdFor(bout.session.setup)}:${saved.decisions.length}`, saved, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at };
+  const personnel: PersonnelEntry | null = unpaid ? null : { id: resultIdOf(bout.session), saved, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at };
   return { receipt: bout.receipt, source, options: { unpaid, ...filing } as FilingOptions, personnel };
 }
 

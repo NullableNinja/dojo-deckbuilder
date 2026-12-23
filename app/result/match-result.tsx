@@ -44,7 +44,7 @@ import { fighterIllustrationUrl } from "../cards/card-art";
 import { Term, TermChips, TermScope } from "../ui/term";
 import { LAYER, TopLayer } from "../shell/top-layer";
 import { receiptLines, type ReceiptLine } from "./receipt-lines.ts";
-import { isPractice } from "./redo.ts";
+import { isPractice } from "./match-events.ts";
 import { launchRedo, useRedosOpen } from "./redo-launch.ts";
 import { RedoPicker } from "./redo-picker";
 import { useFirstPack } from "../collection/first-pack";

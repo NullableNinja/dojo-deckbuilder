@@ -5,13 +5,12 @@
 // the Ladder run, the Story board or the Daily Bout it came from, and the one earn gate (engine/economy/earn-rules.mjs)
 // says it pays nothing and changes no stamp, record or run. The redos are listed under Learn → Kata Problems.
 // Framework-free, so Node tests read it.
-import { earnGate } from "../../engine/economy/earn-rules.mjs";
 import { cutAt } from "../replay/replay-tape.ts";
-import { eventIsPractice, eventLabel } from "./match-events.ts";
+import { eventLabel } from "./match-events.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 import { softFailure } from "../platform/soft-failure.ts";
-import type { SavedSession, SessionSetup } from "../mat/engine-session.ts";
+import type { SavedSession } from "../mat/engine-session.ts";
 import { isJsonList, writeGuarded } from "../platform/unreadable-saves.ts";
 
 export const REDO_EVENT = "redo";
@@ -42,12 +41,6 @@ export type RedoEntry = {
   /** When it was last started (ISO). */
   when: string;
 };
-
-/** Whether a match is practice (a redo): the earn gate files nothing for it. */
-export function isPractice(setup: Pick<SessionSetup, "event"> | null | undefined): boolean {
-  const event = setup?.event;
-  return !earnGate({ practice: event?.practice === true || eventIsPractice(event?.kind) }).records;
-}
 
 /**
  * A finished match cut at decision `at` and handed to the player's seat from there, as a practice redo. A redo of a
