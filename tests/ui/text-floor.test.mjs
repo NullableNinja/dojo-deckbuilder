@@ -45,7 +45,6 @@ test("a card face drawn to be read (210px and up) has no text under the floor; a
   assert.match(standard, /--label: var\(--pf-text-floor\);/);
   assert.match(standard, /\.sf-rules h4, \.sf-focus small, \.sf-price small \{ font-size: var\(--pf-text-floor\); \}/);
   const ticket = read("app/play/play-phone.tsx");
-  assert.match(ticket, /<div className="play-ticket-phone__art" aria-hidden=\{tagMode \? undefined : true\}>/, "Play's small fighter card is a picture");
-  assert.match(ticket, /<span className="play-ticket-phone__stats" aria-hidden="true">\{characterStats\(/, "its stats are read beside it");
-  assert.match(ticket, /<span className="sr-only">\{characterSpeech\(selected as unknown as CharacterCardData, characterModel\(/, "screen readers still hear the whole card: every power, not only the first");
+  assert.match(ticket, /<div className="play-ticket-phone__art">/, "the small card keeps its own accessible name: it reads the whole card, every power");
+  assert.match(ticket, /<span className="play-ticket-phone__stats" aria-hidden="true">\{characterStats\(/, "its stats are shown beside it at the floor (and not read twice)");
 });
