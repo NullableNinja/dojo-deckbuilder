@@ -6,7 +6,7 @@
   29
  ],
  "tally": {
-  "pass": 591,
+  "pass": 620,
   "not wired": 3
  },
  "cards": [
@@ -2315,31 +2315,8 @@
    "name": "Two Sticks, No Plan",
    "type": "Learned Combo",
    "verdict": "pass",
-   "reason": "its conditions came up in 1 of 35 matches",
+   "reason": "its conditions came up in 1 of 12 matches",
    "plays": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     0,
     0,
     0,
@@ -2509,6 +2486,10 @@
     8,
     8,
     8
+   ],
+   "unexercised": [
+    "· modifyAttackPower",
+    "· applyStatus Paper Cut"
    ]
   },
   {
@@ -2533,6 +2514,10 @@
     8,
     8,
     8
+   ],
+   "unexercised": [
+    "· heal",
+    "· draw"
    ]
   },
   {
@@ -2964,6 +2949,9 @@
     4,
     4,
     17
+   ],
+   "unexercised": [
+    "· modifyGuard"
    ]
   },
   {
@@ -7482,6 +7470,388 @@
     8,
     8,
     8
+   ]
+  },
+  {
+   "catalogId": "DDB-BPR-CORE-011",
+   "name": "The Stamp Custodian",
+   "type": "Boss Profile",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    1,
+    1,
+    2
+   ],
+   "unexercised": [
+    "afterResolve conditional",
+    "· conditional"
+   ]
+  },
+  {
+   "catalogId": "DDB-BPR-CORE-012",
+   "name": "The Backlog Registrar",
+   "type": "Boss Profile",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    1,
+    1,
+    2
+   ],
+   "unexercised": [
+    "onBlock conditional",
+    "· conditional"
+   ]
+  },
+  {
+   "catalogId": "DDB-BPR-CORE-013",
+   "name": "Deputy Return Address",
+   "type": "Boss Profile",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    1,
+    1,
+    2
+   ],
+   "unexercised": [
+    "afterResolve conditional",
+    "· applyStatus Paper Cut"
+   ]
+  },
+  {
+   "catalogId": "DDB-BPR-CORE-014",
+   "name": "The Cabinet's Acting Lock",
+   "type": "Boss Profile",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    1,
+    1,
+    2
+   ],
+   "unexercised": [
+    "onHit conditional",
+    "· conditional"
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-001",
+   "name": "Lane Closure Lariat",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    6,
+    6,
+    15
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-002",
+   "name": "Detour Sweep",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    6,
+    9,
+    19
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-003",
+   "name": "Exact Change Jab",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    9,
+    11,
+    18
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-004",
+   "name": "Jumbo Can Toss",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    5,
+    5,
+    7
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-005",
+   "name": "Pending-Approval Palm",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    9,
+    10,
+    21
+   ],
+   "unexercised": [
+    "· modifyAttackPower"
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-006",
+   "name": "Rubber-Stamp Uppercut",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    6,
+    6,
+    10
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-007",
+   "name": "Three-Stapler Salute",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    6,
+    6,
+    15
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-008",
+   "name": "Late-Filing Penalty",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    5,
+    5,
+    13
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-009",
+   "name": "Searing Objection",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    6,
+    6,
+    10
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-010",
+   "name": "Closing Argument",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    4,
+    4,
+    7
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-011",
+   "name": "Slip Hazard Sweep",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    6,
+    7,
+    17
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-012",
+   "name": "Full Polish",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    5,
+    5,
+    12
+   ],
+   "unexercised": [
+    "· modifyAttackPower"
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-013",
+   "name": "Allen-Key Jab",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    9,
+    10,
+    26
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-014",
+   "name": "Some-Assembly Haymaker",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    5,
+    5,
+    7
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-015",
+   "name": "Total Recall",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    4,
+    4,
+    7
+   ],
+   "unexercised": [
+    "· conditional"
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-016",
+   "name": "Reserved-Seat Shove",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    5,
+    5,
+    13
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-017",
+   "name": "Folding-Chair Verdict",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    6,
+    5,
+    9
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-018",
+   "name": "Musical Chairs",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    4,
+    4,
+    7
+   ],
+   "unexercised": [
+    "· conditional"
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-019",
+   "name": "Drawer Slam",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    5,
+    5,
+    14
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-020",
+   "name": "Cross-Reference Kick",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    5,
+    5,
+    13
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-021",
+   "name": "Final Index",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    5,
+    4,
+    6
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-022",
+   "name": "Quarterly Haymaker",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    5,
+    5,
+    7
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-023",
+   "name": "Downsizing Sweep",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    5,
+    5,
+    13
+   ]
+  },
+  {
+   "catalogId": "DDB-BAT-BBZ-024",
+   "name": "All-Hands Slam",
+   "type": "Boss Attack",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    4,
+    4,
+    7
+   ],
+   "unexercised": [
+    "· conditional"
+   ]
+  },
+  {
+   "catalogId": "DDB-BPR-BBZ-001",
+   "name": "The Regional Manager",
+   "type": "Boss Profile",
+   "verdict": "pass",
+   "reason": "",
+   "plays": [
+    1,
+    1,
+    2
+   ],
+   "unexercised": [
+    "passive conditional"
    ]
   }
  ]

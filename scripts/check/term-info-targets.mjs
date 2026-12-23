@@ -138,6 +138,8 @@ export async function checkTermInfoTargets(browser, base, failures) {
     const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, colorScheme: theme, isMobile: size.phone, hasTouch: size.phone, reducedMotion: "reduce", serviceWorkers: "block" });
     // A seeded deal (the screenshot harness's), so the mat opens the same way every run, with no decision over Stats.
     await context.addInitScript(SEEDED_RANDOM, 20261218);
+    // A Daily Bout result is that day's official bout only on its day: the page reads the probe's clock.
+    if (target.clock) await context.clock.setFixedTime(target.clock());
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     if (target.session) await context.addInitScript((session) => {
       if (sessionStorage.getItem("terms:seeded")) return;

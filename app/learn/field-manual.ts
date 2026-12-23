@@ -11,11 +11,13 @@
 // free: the page, the search and the term slips all read from here.
 import rulesJson from "../data/rules.json" with { type: "json" };
 import manualJson from "../../content/field-manual.json" with { type: "json" };
-import packsJson from "../../content/packs.json" with { type: "json" };
+import packsJson from "../data/packs-rules.json" with { type: "json" };
+import { fullPayEarnRules } from "../../engine/economy/full-pay.mjs";
 import autoStylesJson from "../../content/auto-styles.json" with { type: "json" };
 import modesJson from "../../content/modes.json" with { type: "json" };
 import definitionJson from "../data/game-definition.json" with { type: "json" };
 import { slugOf } from "../platform/slug.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 export type ManualTab = "terms" | "house" | "rulings" | "rewards" | "mat" | "modes";
 export const MANUAL_TABS = manualJson.tabs as { id: ManualTab; label: string }[];
@@ -68,10 +70,10 @@ const earn = packsJson.earnRules as unknown as {
   eligibility: { minimumCompletedRounds: number };
   bonuses: { id: string; grants: Grants }[];
   modes: { mode: string; effortMeritMultiplier?: number }[];
-  tables: { id: string; meritShare?: number }[];
   paidTimeOff: { perHour: number; bank: number; bonus: number };
   eventMeritMultipliers: Record<string, number>;
-  autoPlay: { allAutoMeritShare: number; ticketsNeedSelfShare: number };
+  fullPay: { dayMerit: number; dayTickets: number };
+  handsOn: { meritShare: number; ticketShare: number };
   timesheet: { dailyMerit: number; carryDays: number; sources: Record<string, { dayMerit?: number; dayShare?: number; free?: boolean }> };
   clearance: { weights: Record<string, number> };
   jobBoard: { fees: Record<string, Grants> };
@@ -82,8 +84,10 @@ const percent = (share: number) => `${Math.round(share * 100)}%`;
 const times = (multiplier: number) => String(Math.round(multiplier * 100) / 100);
 const fees = Object.values(earn.jobBoard.fees).map((fee) => fee.merit ?? 0);
 const firstWin = earn.bonuses.find((bonus) => bonus.id === "first-win-of-day")?.grants ?? {};
-/** The most any play without you counts: watched sources (a free Timesheet source, a Ladder reel watched to its end) are not "without you". */
-const withoutYou = Math.max(...Object.entries(earn.clearance.weights).filter(([source]) => source !== "hand" && source !== "watched" && !earn.timesheet.sources[source]?.free).map(([, weight]) => weight));
+/** What Auto counts toward the level on full pay (earnRules.fullPay.rules, engine/economy/full-pay.mjs). */
+const fullPayWeights = (fullPayEarnRules(earn) as typeof earn).clearance.weights;
+/** What time away counts on full pay: sparring reports and Quarterly Review coaching, the bouts played while you are away. */
+const awayWeight = Math.min(fullPayWeights.offline, fullPayWeights["quarterly-review"]);
 /** A Timesheet source's daily room, in Merit. */
 const roomOf = (source: string) => earn.timesheet.sources[source]?.dayMerit ?? Math.floor(earn.timesheet.dailyMerit * (earn.timesheet.sources[source]?.dayShare ?? 1));
 
@@ -106,17 +110,19 @@ export const FACTS: Readonly<Record<string, string>> = {
   forgeOpens: String(track.levels.find((level) => level.rewards.some((reward) => reward.kind === "unlock-mode" && reward.mode === "forge"))?.level ?? ""),
   diplomaLadder: track.diplomas.map((diploma, index) => `${diploma.name.replace(/ Diploma$/, "")} from ${index ? "" : "level "}${diploma.fromLevel}`).join(", "),
   handShare: percent(earn.clearance.weights.hand),
-  watchedShare: percent(earn.clearance.weights.watched),
-  withoutYouShare: percent(withoutYou),
-  allAutoShare: percent(earn.autoPlay.allAutoMeritShare),
-  ticketsNeedSelf: percent(earn.autoPlay.ticketsNeedSelfShare),
-  ladderAutoShare: percent(earn.tables.find((table) => table.id === "auto-battle")?.meritShare ?? 0),
-  timesheetLadder: roomOf("ladder-auto").toLocaleString("en-US"),
-  timesheetSkipped: roomOf("unwatched").toLocaleString("en-US"),
-  timesheetOffline: roomOf("offline").toLocaleString("en-US"),
-  timesheetCoaching: roomOf("quarterly-review").toLocaleString("en-US"),
+  watchedShare: percent(fullPayWeights.watched),
+  awayShare: percent(awayWeight),
+  skippedShare: percent(fullPayWeights.unwatched),
+  skippedReelShare: percent(fullPayWeights["ladder-auto"]),
+  fullPayMerit: formatAmount(earn.fullPay.dayMerit),
+  fullPayTickets: String(earn.fullPay.dayTickets),
+  handsOnShare: percent(earn.handsOn.meritShare),
+  timesheetLadder: formatAmount(roomOf("ladder-auto")),
+  timesheetSkipped: formatAmount(roomOf("unwatched")),
+  timesheetOffline: formatAmount(roomOf("offline")),
+  timesheetCoaching: formatAmount(roomOf("quarterly-review")),
   ptoPerHour: String(earn.paidTimeOff.perHour),
-  ptoBank: earn.paidTimeOff.bank.toLocaleString("en-US"),
+  ptoBank: formatAmount(earn.paidTimeOff.bank),
   ptoBonus: percent(earn.paidTimeOff.bonus),
   ladderMultiplier: times(earn.eventMeritMultipliers["field-test"] ?? 1),
   blitzEffort: times(earn.modes.find((mode) => mode.mode === "dojo-drama")?.effortMeritMultiplier ?? 1),
@@ -141,7 +147,9 @@ export function matchPayRows(): { when: string; pays: string }[] {
     { when: "A win", pays: `${FACTS.winMerit} Merit + ${ticket(FACTS.winTickets)}` },
     { when: "A loss", pays: `${FACTS.lossMerit} Merit + ${stub(FACTS.lossStubs)}` },
     { when: "First win of the day", pays: `+${FACTS.firstWinMerit} Merit + ${stub(FACTS.firstWinStubs)}` },
-    { when: "All on Auto", pays: `${FACTS.allAutoShare} of the Merit, no tickets` },
+    { when: "Played by hand", pays: `+${FACTS.handsOnShare} Merit as a Hands-on bonus, and Ticket Stubs` },
+    { when: "On Auto, watched", pays: "The bout's full pay, at any speed" },
+    { when: "On Auto, skipped", pays: "The Merit, without tickets" },
   ];
 }
 
@@ -149,8 +157,10 @@ export function matchPayRows(): { when: string; pays: string }[] {
 export function levelCountRows(): { when: string; counts: string }[] {
   return [
     { when: "Played by hand", counts: FACTS.handShare },
-    { when: "Auto you watch", counts: FACTS.watchedShare },
-    { when: "Earned without you", counts: FACTS.withoutYouShare },
+    { when: "Auto you watch, at any speed", counts: FACTS.watchedShare },
+    { when: "Auto you skip", counts: `${FACTS.skippedShare}, a skipped Ladder reel or auto-continue ${FACTS.skippedReelShare}; the rest is Spare Merit` },
+    { when: "Sparring and coaching while you are away", counts: `${FACTS.awayShare}, inside its Timesheet room` },
+    { when: "Auto's full pay", counts: `${FACTS.fullPayMerit} Merit and ${FACTS.fullPayTickets} tickets a day on the Corporate Ladder, in Quick Duel and in Boss Blitz; then Auto's everyday rate` },
     { when: "The Timesheet", counts: `A room a day: ${FACTS.timesheetLadder} Merit for the Ladder's Auto, ${FACTS.timesheetSkipped} for Auto turns you skip, ${FACTS.timesheetOffline} for sparring reports, ${FACTS.timesheetCoaching} for Quarterly Review coaching; a Ladder reel you watch is free` },
   ];
 }

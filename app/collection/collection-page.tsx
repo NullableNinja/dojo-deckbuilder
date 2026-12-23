@@ -18,9 +18,9 @@ import { SeriesBinder } from "./series-binder";
 import { SupplyCabinet } from "../story/supply-cabinet";
 import { ReprintedCardsLink } from "../cards/reprinted-cards";
 import "./collection-page.css";
-import { DiplomaWall, Wardrobe } from "./wardrobe";
+import { WardrobeTab } from "./wardrobe-screen";
 import { PageTabs, usePageTab, type PageTab } from "../ui/page-tabs";
-import { usePfScreen } from "../ui/pf-screen";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
 import { SeriesScreen } from "./series-screen";
 import { FoilDrawDesk } from "./foil-draw";
 import { cashLabel, shop } from "./shop";
@@ -147,23 +147,22 @@ export default function CollectionPage({ routeTab, seriesId }: { routeTab?: stri
     <CollectionHeading level={summary.level} score={score} onShowEarning={showEarning} />
     <PageTabs id="collection" label="Collection" tabs={tabs} value={tab} onChange={setTab} route={tabRoute} sticky className="collection-folder">
       {tab === "packs" && <PacksTab series={shownSeries} state={state} readOnly={summary.readOnly} phone={phone} faces={faces} seriesId={seriesId} />}
-      {tab === "supply" && <>
+      {/* Upright phones: Supply, the Dojo Record and Unlocks are each one screen under the folder tabs (APP-FEEL): the tab
+          scrolls in the screen's body and the page stays still. Their actions live in their panels, so no action row. */}
+      {tab === "supply" && <PfScreen className="collection-tab-screen">
         {!summary.readOnly && <SupplyCabinet state={state} />}
         <FoilDrawDesk />
-      </>}
-      {tab === "record" && <>
+      </PfScreen>}
+      {tab === "record" && <PfScreen className="collection-tab-screen">
         <CollectionRecord summary={summary} state={state} earnOpen={earnOpen} onEarnToggle={setEarnOpen} onPackCounter={() => chooseTab("packs")} />
         <ReprintedCardsLink className="collection-earn-link" />
         <LevelTrack summary={summary} showAllLevels={showAllLevels} onShowAll={setShowAllLevels} />
-      </>}
-      {tab === "unlocks" && <>
+      </PfScreen>}
+      {tab === "unlocks" && <PfScreen className="collection-tab-screen">
         <CollectionUnlocks unlocks={unlocks} showAllUnlocks={showAllUnlocks} onShowAll={setShowAllUnlocks} />
-      </>}
+      </PfScreen>}
       {tab === "cards" && <SeriesTab series={shownSeries} chosen={binderSeries} tally={tally} state={state} onChoose={setBinderId} />}
-      {tab === "wardrobe" && <>
-        <Wardrobe level={summary.position} />
-        <DiplomaWall level={summary.level} inSheet />
-      </>}
+      {tab === "wardrobe" && <WardrobeTab level={summary.position} diplomaLevel={summary.level} />}
     </PageTabs>
   </main>;
 }

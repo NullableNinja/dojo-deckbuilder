@@ -4,6 +4,7 @@
 // chapters follow the same rule. Also: a watched Story v2 bout's receipt records its Ringside speed (decision 268).
 import assert from "node:assert/strict";
 import test from "node:test";
+import { spendFullPay } from "../helpers/full-pay.mjs";
 import { economy } from "../../app/career/career.ts";
 import { replayWords } from "../../app/replay/replay-merit.ts";
 import { boutChapter } from "../../app/story/story-chapter.ts";
@@ -100,14 +101,15 @@ test("a watched bout's receipt records how it was watched: its fastest speed, an
   assert.equal(fast.chapter, "parry-1");
   assert.equal(fast.finishes, true);
   assert.deepEqual(Object.keys(fast.control.watchedSpeeds), ["4"]);
-  // At 4x the watched turns count less toward the level than at 1x (decision 268's weights apply to Story).
+  // Story is bounded by its content, so its Auto always pays in full (earnRules.fullPay): at 4x it counts as at 1x.
   const slow = economy.applyMatchResult(fresh(), { ...storyReceipt(session), day: DAY });
   const quick = economy.applyMatchResult(fresh(), { ...fast, day: DAY });
-  assert.ok(quick.payroll.counted < slow.payroll.counted, `${quick.payroll.counted} < ${slow.payroll.counted}`);
+  assert.equal(quick.payroll.counted, slow.payroll.counted);
   assert.equal(quickFileSagaBout(BOUT, TABLE).receipt.chapter, "parry-1");
 });
 
 // Lead's review of #404: level credit follows the time watched at each speed, not the fastest speed the reel ever ran at.
+// That is Auto's everyday rate, past its full pay, so it is pinned on a Quick Duel once the day's full pay is used up.
 test("a reel sped up late files its turns by the beats watched at each speed (per minute), not all at the fastest", () => {
   const turns = 12;
   const handLike = { turns, autoTurns: turns };
@@ -115,11 +117,11 @@ test("a reel sped up late files its turns by the beats watched at each speed (pe
   assert.deepEqual(watchedSpeedsFor(turns, { speed: 4 }), { 4: turns }, "one speed: the whole reel at it");
   assert.equal(watchedSpeedsFor(turns, { speedRuns: [[0, 5], [1, 30]] }), null, "stepping and 1x count as 1x");
   assert.deepEqual(watchedSpeedsFor(7, { speedRuns: [[1, 1], [2, 1], [4, 1]] }), { 2: 2, 4: 2 }, "whole turns, the remainder to the slower speed");
-  const pay = (watchedSpeeds) => economy.applyMatchResult(fresh(), { matchId: `late-${JSON.stringify(watchedSpeeds)}`, mode: "quick-duel", table: "vs-bots", result: "win", rounds: 7, difficulty: "certified", promotions: 1, opponents: 1, event: "saga", day: DAY, control: { ...handLike, ...(watchedSpeeds ? { watchedSpeeds } : {}) } }).payroll;
+  const pay = (watchedSpeeds) => economy.applyMatchResult(spendFullPay(fresh(), DAY), { matchId: `late-${JSON.stringify(watchedSpeeds)}`, mode: "quick-duel", table: "vs-bots", result: "win", rounds: 7, difficulty: "certified", promotions: 1, opponents: 1, day: DAY, control: { ...handLike, ...(watchedSpeeds ? { watchedSpeeds } : {}) } }).payroll;
   const atOne = pay(null);
   const late = pay(watchedSpeedsFor(turns, { speedRuns: [[1, 44], [4, 4]] }));
   const allFast = pay({ 4: turns });
-  const fourX = economy.packs.earnRules.autoPlay.handRateWatchedBySpeed[4];
+  const fourX = economy.packs.earnRules.clearance.watchedBySpeed[4];
   assert.equal(late.merit, atOne.merit, "Merit is full at every speed");
   assert.ok(Math.abs(late.counted - atOne.counted * (11 + fourX) / 12) <= 2, `late switch counts by the minute: ${late.counted} against ${atOne.counted}`);
   assert.ok(late.counted > allFast.counted * 2, `${late.counted} is far above the fastest-speed filing ${allFast.counted}`);

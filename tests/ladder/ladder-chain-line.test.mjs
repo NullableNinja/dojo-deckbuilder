@@ -5,12 +5,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { autoContinueSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const noComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
 test("the first press starts on the saved or recommended orders; the sheet opens only from Edit", () => {
-  const hook = noComments(read("app/mat/use-auto-continue.ts"));
+  const hook = noComments(autoContinueSource());
   assert.match(hook, /press\(\) \{ if \(run\) begin\(run, preference\.orders\); \},/);
   assert.doesNotMatch(hook, /hasOrders|ORDERS_KEY/, "no first-time gate left");
   assert.match(hook, /editOrders\(\) \{ setSheetOpen\(true\); \},/);
@@ -19,7 +20,7 @@ test("the first press starts on the saved or recommended orders; the sheet opens
 
 test("the bar's line: the run's total from the orders' log, and the orders in play with Edit", () => {
   const split = noComments(read("app/ladder/ladder-chain-split.tsx"));
-  assert.match(split, /<p className="chain-split__total"><b>\+\{chainTally\(run\)\.merit\.toLocaleString\("en-US"\)\} Merit<\/b> this run<\/p>/);
+  assert.match(split, /<p className="chain-split__total"><b>\+\{formatAmount\(chainTally\(run\)\.merit\)\} Merit<\/b> this run<\/p>/);
   assert.match(split, /<button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick=\{onEditOrders\}>Orders: <b>\{autoStyleById\(orders\.style\)\.name\}<\/b> <span aria-hidden="true">·<\/span> <span className="chain-split__edit">edit<\/span><\/button>/);
   assert.match(split, /<ChainLine run=\{run\} orders=\{chain\.orders\} onEditOrders=\{chain\.editOrders\} \/>/, "the orders the sheet opens on");
   assert.match(split, /<button type="button" className="button ghost chain-split__log-orders" aria-haspopup="dialog" onClick=\{onEditOrders\}>Edit orders<\/button>/, "and Edit in the Log drawer, on every screen");
@@ -67,7 +68,7 @@ test("the bar never sits lower than before the line, whichever term of the pane'
 });
 
 test("Edit mid-chain: the loop holds while the sheet is open, and new orders take over from the next bout", () => {
-  const hook = noComments(read("app/mat/use-auto-continue.ts"));
+  const hook = noComments(autoContinueSource());
   assert.match(hook, /if \(!run \|\| !running \|\| reel \|\| !visible \|\| failed \|\| sheetOpen\) return;/, "the loop waits on the open sheet");
   assert.match(hook, /\}, \[run, running, reel, visible, failed, handBack, sheetOpen\]\);/);
   assert.match(hook, /if \(!running\) begin\(run, orders\);\n\s*else if \(pendingStep\.current\) ordersNext\.current = orders;\n\s*else save\(withOrders\(run, orders\)\);/, "a bout in its reel is never dropped");

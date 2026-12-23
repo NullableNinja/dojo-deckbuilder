@@ -16,6 +16,9 @@
   .play-ticket-phone__card { width: 100%; }
   .play-ticket-phone__who { display: grid; gap: 6px; align-content: start; min-width: 0; }
   .play-ticket-phone__name { overflow-wrap: anywhere; font: 400 22px/1 var(--pf-display); text-transform: uppercase; }
+  /* The card beside is a picture: its stats are read here, at the text floor. */
+  .play-ticket-phone__stats { display: flex; flex-wrap: wrap; gap: 0 8px; color: var(--pf-ink-soft); font: 700 var(--pf-text-floor)/1.3 var(--pf-sans); letter-spacing: .02em; text-transform: uppercase; }
+  .play-ticket-phone__stats > span { white-space: nowrap; }
   .play-ticket-phone__name.is-team { font-size: 17px; line-height: 1.1; }
   /* The power and its disclosure chevron side by side: no "Full ability" text link (app-feel P2). */
   .play-ticket-phone__ability { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start; gap: 0 4px; }
@@ -66,6 +69,8 @@
 
   /* Fight: the one big ember action. Waiting for a team, it is a dashed paper slip that says what is missing. */
   .play-phone-fight { width: 100%; min-height: 60px; margin: 6px 0 8px; font: 400 26px/1 var(--pf-display); letter-spacing: .02em; text-transform: uppercase; }
+  /* What a Quick Duel win pays (app/result/win-pay.ts), under the match ticket. */
+  .play-phone-win-pay { margin: 10px 0 0; color: var(--pf-ink); font-size: 14px; line-height: 1.35; }
   .play-phone-fight.is-waiting { border: 2px dashed var(--pf-ink-soft); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); font: 700 16px/1.2 var(--pf-sans); text-transform: none; cursor: pointer; }
 
   /* More ways to play, and your replays: one grid of equal paper cards, two to a row, every mode in view (app-feel P5). A
