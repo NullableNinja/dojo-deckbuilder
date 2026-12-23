@@ -110,15 +110,17 @@ function useYourCallInView(open: boolean, heading: RefObject<HTMLHeadingElement 
 }
 
 /**
- * The card auto-continue hands the run back with, holding the choice itself when it can: the route cards at a fork, or
- * the offers at a "Your call" stop (right under its heading, in view as it opens).
+ * The card auto-continue hands the run back with, holding the choice itself when it can: the route cards at a fork, the
+ * offers at a "Your call" stop or a rare find (right under its heading, in view as it opens), and before a bout, the
+ * bout by hand in one tap (a floor boss: docs/decisions/ladder-big-moments.md).
  */
-function HandBackCard({ run, chain, compact, save }: { run: FieldRun; chain: AutoContinue; compact: boolean; save: (next: FieldRun) => void }) {
+function HandBackCard({ run, chain, compact, save, onFightYourself }: { run: FieldRun; chain: AutoContinue; compact: boolean; save: (next: FieldRun) => void; onFightYourself: () => void }) {
   const stop = currentStop(run);
+  const boutAhead = isFight(stop?.kind) && !ladderBoutPaused(run);
   const fork = chain.stop === "fork" && stop?.kind === "fork" ? forkFor(run) : null;
   const offersAsked = offersHandedBack(chain.stop, stop?.kind);
   useYourCallInView(offersAsked, chain.stopHeading, `${run.id}:${run.stop}`);
-  return <StopCard reason={chain.stop!} headingRef={chain.stopHeading} onResume={chain.resume} onUnpaid={chain.keepGoingUnpaid} onDismiss={chain.dismiss}>
+  return <StopCard reason={chain.stop!} headingRef={chain.stopHeading} onResume={chain.resume} onUnpaid={chain.keepGoingUnpaid} onDismiss={chain.dismiss} onFightYourself={boutAhead ? onFightYourself : undefined}>
     {fork ? <RouteCards lanes={fork.lanes} label="Pick the route yourself"
       resources={{ hp: run.hp, maxHp: run.maxHp, pettyCash: pettyCash(run) }}
       onChoose={(lane) => save(directLadderChoice(run, chooseLane(run, lane as "a" | "b")))} />
@@ -187,7 +189,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {chain.running && <ChainSplit run={run} chain={chain} />}
       {/* While a Watch reel plays its bout, the bout's line waits for the reel to finish (no spoiler). */}
       <p className="sr-only" aria-live="polite">{chain.running && !chain.reel ? liveLine(run.orderLog?.at(-1)) : ""}</p>
-      {halted && <HandBackCard run={run} chain={chain} compact={compact} save={save} />}
+      {halted && <HandBackCard run={run} chain={chain} compact={compact} save={save} onFightYourself={fightYourself} />}
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
       {/* The stage speaks its stop; the reel inside it says its bout once through its own line, never every HP tick
