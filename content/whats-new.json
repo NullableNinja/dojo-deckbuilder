@@ -3,6 +3,13 @@
   "entries": [
     {
       "date": "2026-12-23",
+      "title": "Story on Auto beats the bosses",
+      "body": "Story on Auto now heals before a boss and picks better cards; every boss is beaten 97%+ of the time.",
+      "tryIt": "#campaigns",
+      "prs": [632]
+    },
+    {
+      "date": "2026-12-23",
       "title": "The Forge and Today fit your phone, and the fight reel fits too",
       "body": "On a phone, the Forge and Today each fit one screen, and a watched fight fits short and sideways phones with a status strip you can read. Touch tablets held sideways get the tablet mat. Screen readers now hear the finish-it offer with the round, and hear when a quick knockout filed no Merit.",
       "tryIt": "#today",
