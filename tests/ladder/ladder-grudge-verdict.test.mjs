@@ -56,7 +56,7 @@ test("the grudge match's result screen has the Ladder verdict, with the off-the-
   assert.match(verdicts, /"field-test": ladderVerdict,/);
   assert.match(verdicts, /"ladder-grudge": ladderVerdict,/);
   const verdict = readFileSync(new URL("../../app/ladder/ladder-verdict.tsx", import.meta.url), "utf8");
-  assert.match(verdict, /filed === "limped" \? "Grudge match lost, but it was off the clock: no Merit lost and no Spare Uniform spent\./);
+  assert.match(verdict, /filed === "limped" \? "Grudge match lost, but it was off the clock: nothing lost\. It pays no Merit and spends no Spare Uniform\. You limp on to the next stop\."/);
 });
 
 test("the commendation counts a grudge match by how it was played: by hand as fought, on Auto as auto", () => {
