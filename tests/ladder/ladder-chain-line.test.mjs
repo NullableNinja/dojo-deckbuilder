@@ -82,7 +82,7 @@ test("the bar ends where it did, or higher by exactly what the one-line run head
 test("Edit mid-chain: the loop holds while the sheet is open, and new orders take over from the next bout", () => {
   const hook = noComments(autoContinueSource());
   assert.match(hook, /if \(!run \|\| !running \|\| reel \|\| !visible \|\| failed \|\| sheetOpen\) return;/, "the loop waits on the open sheet");
-  assert.match(hook, /\}, \[run, running, reel, visible, failed, handBack, sheetOpen\]\);/);
+  assert.match(hook, /\}, \[run, running, reel, visible, failed, handBack, sheetOpen, view\]\);/, "and restarts a waiting step in a new view (Brief or Watch from here)");
   assert.match(hook, /if \(!running\) begin\(run, orders\);\n\s*else if \(pendingStep\.current\) ordersNext\.current = orders;\n\s*else save\(withOrders\(run, orders\)\);/, "a bout in its reel is never dropped");
   assert.match(hook, /if \(ordersNext\.current\) \{ finished = withOrders\(finished, ordersNext\.current\); ordersNext\.current = null; \}/, "applied once that bout is filed");
   assert.match(hook, /orders: \(running && \(ordersNext\.current \?\? run\?\.orders\)\) \|\| preference\.orders,/, "the sheet opens on the running chain's orders");
