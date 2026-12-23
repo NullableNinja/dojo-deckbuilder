@@ -54,6 +54,9 @@ export async function seedCareer(context, more = [], random = PAGE_SEED) {
 /** Seeds `context` with the career, `story` and Auto-continue watched at `speed`. */
 const seedStory = (context, speed, story, random) => seedCareer(context, [story, prefs(speed)], random);
 
+/** The Story save and Auto-continue prefs openStoryAuto seeds, as a storage map (the accessibility probe's reel state). */
+export const storyAutoStorage = (speed) => Object.fromEntries([storySave(), prefs(speed)].map(({ key, value }) => [key, value]));
+
 /** Seeds `context` with the save, Auto-continue watched at `speed` (1, 2 or 4) and the seeded random the shots use. */
 export const openStoryAuto = (context, speed) => seedStory(context, speed, storySave());
 

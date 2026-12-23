@@ -31,6 +31,16 @@ const continuesMatch = (position: unknown) => ((position as { seats?: Seat[] } |
 type FinishedSession = { save(): SavedSession; game: { events: EngineEvent[]; winner: number | null; round: number } };
 
 /**
+ * The id the Personnel record files a match under: a bout from a position goes by its match id (the career's: mode,
+ * seed, fighters), so every way of playing one Story bout (the mat, Watch, Brief, Quick-file) files it once; a match
+ * from the opening goes by its result id (app/result/result-id.ts) when its caller has one. The result sheet's banter
+ * reads the same id, so it sees the win Personnel already counted. Keep position bouts on the match id: a result id
+ * differs from route to route, so one Story bout would be filed once per way it was played.
+ */
+export const personnelIdOf = (setup: Pick<SavedSession["setup"], "position" | "mode" | "seed" | "fighters">, resultId?: string) =>
+  (setup.position || !resultId ? matchIdFor(setup) : resultId);
+
+/**
  * A finished session's filing for `seat`, or null for a match the record never files (filesPersonnel). A bout from a
  * position is filed under its match id (the career's: mode, seed, fighters), so every way of playing one Story bout (the
  * mat, Watch, Brief, Quick-file) files it once; a match from the opening keeps the id its caller files it under.
@@ -39,7 +49,7 @@ export function personnelFiling(session: FinishedSession, seat = 0, openingId?: 
   const saved = session.save();
   if (!filesPersonnel(saved.setup)) return null;
   return {
-    id: saved.setup.position || !openingId ? matchIdFor(saved.setup) : openingId,
+    id: personnelIdOf(saved.setup, openingId),
     saved,
     events: session.game.events.filter((entry) => PERSONNEL_EVENT_TYPES.includes(entry.type)),
     winner: session.game.winner,

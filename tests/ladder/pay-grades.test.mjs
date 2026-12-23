@@ -19,6 +19,7 @@ test("ten grades, numbered in order, each one burden in the shared vocabulary", 
     assert.equal(kinds.filter((kind) => kind in entry).length, 1, `Grade ${entry.grade} adds exactly one burden`);
     for (const id of entry.houseRules ?? []) assert.equal(rules.find((rule) => rule.id === id)?.quickDuel.status, "supported", `${id} is a playable house rule`);
   }
+  assert.ok(PAY_GRADES.some((entry) => entry.houseRules?.length), "some grade adds house rules, so the playable check read one");
 });
 
 test("no grade changes nothing: the same bout, the same table, an empty patch", () => {

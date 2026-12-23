@@ -201,6 +201,7 @@ test("every record name the code uses is in the record list", () => {
 
 test("no record that has shipped disappears without a renamedFrom migration", () => {
   const shipped = JSON.parse(readFileSync(new URL("../fixtures/shipped-save-records.json", import.meta.url), "utf8")).local;
+  assert.ok(shipped.length > 0, "the shipped record list has names to check");
   const carried = new Set(SAVE_RECORDS.flatMap((spec) => [spec.name, ...(spec.renamedFrom ?? [])]));
   assert.deepEqual(shipped.filter((name) => !carried.has(name)), []);
   const current = SAVE_RECORDS.filter((spec) => spec.area === "local").map((spec) => spec.name);
