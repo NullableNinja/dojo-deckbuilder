@@ -1,0 +1,25 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/before shots/after
+
+✗ cards-veteran-phone-landscape-dark.png: size 1688x13592 -> 1688x780
+✗ cards-veteran-phone-landscape-light.png: size 1688x13592 -> 1688x780
+✗ cases-veteran-phone-landscape-dark.png: size 1688x1664 -> 1688x2216
+✗ cases-veteran-phone-landscape-light.png: size 1688x1664 -> 1688x2216
+✗ collection-cards-veteran-phone-landscape-dark.png: size 1688x4842 -> 1688x13496
+✗ collection-cards-veteran-phone-landscape-light.png: size 1688x4842 -> 1688x13496
+✗ collection-veteran-phone-landscape-dark.png: size 1688x2760 -> 1688x2274
+✗ collection-veteran-phone-landscape-light.png: size 1688x2760 -> 1688x2274
+✗ forge-fighter-veteran-phone-landscape-dark.png: size 1688x2734 -> 1688x780
+✗ forge-fighter-veteran-phone-landscape-light.png: size 1688x2734 -> 1688x780
+✗ ladder-new-phone-landscape-dark.png: size 1688x2402 -> 1688x2270
+✗ ladder-new-phone-landscape-light.png: size 1688x2402 -> 1688x2270
+✗ ladder-veteran-phone-landscape-dark.png: size 1688x2402 -> 1688x2270
+✗ ladder-veteran-phone-landscape-light.png: size 1688x2402 -> 1688x2270
+✗ play-new-phone-landscape-dark.png: size 1688x1180 -> 1688x780
+✗ play-new-phone-landscape-light.png: size 1688x1180 -> 1688x780
+✗ play-veteran-phone-landscape-dark.png: size 1688x1660 -> 1688x780
+✗ play-veteran-phone-landscape-light.png: size 1688x1660 -> 1688x780
+✗ today-veteran-phone-landscape-dark.png: size 1688x2566 -> 1688x1866
+✗ today-veteran-phone-landscape-light.png: size 1688x2566 -> 1688x1866
+172 identical, 20 different; diff images in /home/user/w23a/shots/after-diff
