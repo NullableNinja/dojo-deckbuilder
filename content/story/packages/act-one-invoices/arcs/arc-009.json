@@ -7,7 +7,7 @@
   ],
   "act": "III",
   "cover": "covers/arc-009",
-  "tease": "The dance floor has been sold three times. Mr. Dan would like a word with it.",
+  "tease": "Saturday's floor plan covers the whole hall but one square. Disco Dojo Dan means to dance on it.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,14 +25,21 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-009-1",
-    "ch-009-2",
-    "ch-009-3",
-    "ch-009-4"
+    "ch-009-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-041"
+    },
+    {
+      "arcId": "arc-013"
+    },
+    {
+      "arcId": "arc-024"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -41,10 +48,11 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 4,
+        "amount": 6,
         "for": "protagonist"
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-013-1.open": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "013-chapter-1:preMatch"
       ],
@@ -9,82 +9,87 @@
         {
           "id": "DDB-CHR-CORE-013",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-010",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Entry. Glitter in the front desk drawer again, and on my stamp. It came in with a sample case addressed to Glitterpunch.",
+          "id": "o1",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "You open a sample case at Glitterpunch’s request. She puts a tray beneath it before taking off the first lid."
+          "text": "Glitterpunch, who puts on the loudest, brightest shows in the building, opens the case over a tray. Each jar refills as its lid comes off.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-013"
+          ]
         },
         {
-          "id": "b2",
           "kind": "caption",
-          "text": "I found some of the sample in the stamp’s spring. For a week every letter had a star in its date.",
-          "delivery": "night_book"
+          "delivery": "memo",
+          "text": "Label: SPARKLE. Single use. Licensed to the sponsor.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-013"
+          ]
         },
         {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Each lid opened refills its jar. The sponsor's label says SPARKLE. Single use. Licensed.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b4",
-          "kind": "caption",
-          "text": "The jars disagree about single use.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b5",
           "kind": "line",
-          "text": "If somebody sells one piece of what I do, will they pay the person who has to sweep up the rest of it?",
-          "speaker": "DDB-CHR-CORE-013"
+          "speaker": "DDB-CHR-CORE-013",
+          "text": "Somebody's selling my sparkle by the jar, Agent. Fine. So who's paying the people who sweep it up?",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-013"
+          ]
         },
         {
-          "id": "b6",
-          "kind": "line",
-          "text": "I’ve still got Saturday’s crew calling about a show the office called cancelled.",
-          "speaker": "DDB-CHR-CORE-013"
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "It was cancelled for the tickets. They’d already put people to work.",
-          "speaker": "DDB-CHR-CORE-013"
-        },
-        {
-          "id": "b8",
-          "kind": "caption",
-          "text": "There is glitter in the front desk drawer now. And on my stamp. Noted.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b9",
-          "kind": "caption",
-          "text": "Ten a. m. The craft closet.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b10",
-          "kind": "caption",
-          "text": "Doodle Bopper finds the sponsor's rejected sketches, and a sample jar that has refilled itself four times since breakfast.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b11",
-          "kind": "line",
-          "text": "Look! They drew you as a SACHET. Little tear-here line right across your forehead. Zzzip! Rude, but very clean linework.",
-          "speaker": "DDB-CHR-CORE-010"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the sample case?",
+          "options": [
+            {
+              "label": "Seal every jar for the Board",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.glitter-jars-sealed"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.glitter-jars-sealed"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Let her keep one jar open",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.glitter-jar-open"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.glitter-jar-open"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-013-1.mid": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -92,27 +97,40 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-010",
+          "id": "DDB-CHR-CORE-001",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Those sponsor sketches sell my sparkle by the sachet. Let's make one independent show and put the artists' names on the poster.",
-          "speaker": "DDB-CHR-CORE-013"
+          "kind": "action",
+          "text": "Saturday's crew are still in the hall, sweeping a stage for a show the office cancelled. Each has a time sheet and no pay slip.",
+          "id": "m1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Shows cost money! I have three crayons and an extremely good attitude.",
-          "speaker": "DDB-CHR-CORE-010"
+          "speaker": "DDB-CHR-CORE-013",
+          "text": "Collect their sheets, Agent. If nobody pays them, I want the Board reading their names in their own handwriting.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "Parry comes in with a casserole dish of sandwiches for the crew and stops at the edge of the glitter.",
+          "id": "m3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "I asked the crew before I fed them. Old habit from the Falling Class.",
+          "id": "m4",
+          "when": {
+            "worldFlag": "world.parry-asked-steve-first"
+          }
         }
       ]
     },
     "ch-013-1.pre-boss": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -120,26 +138,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-010",
+          "id": "DDB-CHR-CORE-001",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "Glitterpunch clears an art bout space on the craft table. Kwon will find some of the glitter in March."
+          "text": "The crew lean on their brooms. The stage is clean. The glitter is in a neat heap, and it is very slowly getting bigger.",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Friendly art bout first. Winner picks the centerpiece; we BOTH get credit and nobody sells their own face.",
-          "speaker": "DDB-CHR-CORE-013"
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "Before anyone puts a show on this stage, they learn to fall on it. One bout, Glitterpunch. Win it and the stage is yours.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-013",
+          "text": "Deal. If I win, the crew's names go on the poster first, bigger than mine.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Entered: a bout for the hall's Saturday stage. The crew's time sheets to be produced afterwards.",
+          "id": "p4"
         }
       ]
     },
     "ch-013-1.vs": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -147,21 +177,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-010",
+          "id": "DDB-CHR-CORE-001",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "Entered as an art bout. The finished pieces are to be sold to fund an independent show.",
-          "delivery": "minutes"
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "Agent, you're in Glitterpunch's place tonight. Fall well. Get up sparkling.",
+          "id": "v1"
         }
       ]
     },
     "ch-013-1.won": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "013-chapter-1:victory"
       ],
@@ -171,58 +201,84 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-010",
+          "id": "DDB-CHR-CORE-001",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Our own program. First line: the people who make the stage work. Agent, look who put their name on the official jar instead.",
-          "speaker": "DDB-CHR-CORE-013"
+          "speaker": "DDB-CHR-CORE-013",
+          "text": "The stage is ours. Now the sponsor's booking, Agent. Put the crew's sheets down beside it.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "I did the poster in crayon. They’ll never counterfeit it without a blue that stains your sleeve forever.",
-          "speaker": "DDB-CHR-CORE-010"
-        },
-        {
-          "id": "b3",
           "kind": "action",
-          "text": "Under the sketches is the sponsor's rights certificate: sparkle rights, purchased from 'Sunnyfold Rights & Licensing'."
-        },
-        {
-          "id": "b4",
-          "kind": "action",
-          "text": "You slide the certificate behind C-07’s sale notice. The column titles and letter spacing line up.",
+          "text": "The booking invoice has a line for Saturday's cleanup, paid in full to the events desk. The crew's sheets show the hours and no pay.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b5",
           "kind": "caption",
-          "text": "Recorder's note. The rights certificate uses the same typeface as C-07's salvage order. The seller's name is different.",
-          "delivery": "minutes"
+          "delivery": "memo",
+          "text": "Booking fee, Saturday: hall, lights, cleanup. Received by the events desk. Paid to the crew: nothing.",
+          "id": "w3"
         },
         {
-          "id": "b6",
           "kind": "caption",
-          "text": "Seller names differ. Retain both copies for the later transaction comparison.",
-          "delivery": "minutes"
+          "delivery": "night_book",
+          "text": "The cleanup was paid for. The cleaners weren't.",
+          "id": "w4"
         },
         {
-          "id": "b7",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The letterhead is set in the same typeface as C-07's salvage order, under a different name. I noted the typeface and nothing else.",
+          "id": "w5"
+        },
+        {
           "kind": "line",
-          "text": "Somebody sold my sparkle without asking me. I'd love to meet them. I'll bring a gift. It won't come off.",
-          "speaker": "DDB-CHR-CORE-013"
+          "speaker": "DDB-CHR-CORE-013",
+          "text": "Somebody sold my sparkle and kept the broom money. Agent, the crew go on the poster first.",
+          "id": "w6"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Every jar went to the Board sealed. One of them refilled in the evidence drawer anyway.",
+          "id": "w7",
+          "when": {
+            "flag": "arc.glitter-jars-sealed"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The one open jar sat on the crew's table all night. Nobody sold it.",
+          "id": "w7b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.glitter-jar-open"
+              },
+              {
+                "notFlag": "arc.glitter-jars-sealed"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board receives the booking invoice and the crew's time sheets for the act's annex. Nothing is decided tonight.",
+          "id": "w8"
         }
       ]
     },
     "ch-013-1.lost": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "013-chapter-1:defeat"
       ],
@@ -232,22 +288,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-010",
+          "id": "DDB-CHR-CORE-001",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Okay, yours was hilarious. We're still not selling the rights.",
-          "speaker": "DDB-CHR-CORE-013"
+          "speaker": "DDB-CHR-CORE-013",
+          "text": "I fell sparkling. That has to count for something.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "We'll make another poster. Nobody has to sell their face for paint money.",
-          "speaker": "DDB-CHR-CORE-010"
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "It counts for one. Get up and do the other nine.",
+          "id": "l2"
         }
       ]
     }

@@ -148,6 +148,9 @@ function replayedRun(env: SagaPlayProps["env"], start: RunState, savedActions: R
   }
 }
 
+/** The decisions that open a sheet over the board (the bout sheet is counted where Auto-continue may take the bout). */
+const CHORE_SHEETS = new Set(["choice", "levelUp", "branch"]);
+
 /** The ticker a reopened chapter starts with: what the last bout it filed paid, if it paid. */
 function openingNotes(savedActions: RunAction[]): string[] {
   const latest = savedActions.at(-1);
@@ -332,6 +335,9 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const reelKey = useStoryReelKept(decision.kind === "bout" ? boutKey({ chapterId, seed, actions: run.actions }) : null);
   const chain = useStoryAutoContinue({ on: prefs.autoFight, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat, step: run.actions.length,
     fight: (bout, view, failed) => onBout(bout, view === "brief" ? "brief" : "onward", (result) => fileAuto(result, "watched"), { failed, foresee }), onStop: () => savePrefs({ ...prefs, autoFight: false }) });
+  // A sheet shortens the board on a phone, and the ticker at the board's foot would sit over its Here / Ahead line: while
+  // any sheet is up the ticker steps out of sight (its words are still read out by the live line below).
+  const sheetUp = Boolean(peek || menu) || (choreSheets && CHORE_SHEETS.has(decision.kind)) || (sheetsOpen && (decision.kind === "scene" || (decision.kind === "bout" && !chain.takesBout)));
   // After every hook: an earlier return changes the hook count when a bout ends the run, blanking the app (story-1).
   if (!onBoard) {
     return <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
@@ -346,7 +352,8 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
         onFocusChange={setMapToggleFocused} onToggle={() => { window.clearTimeout(autoTimer.current); setMapExpanded((expanded) => !expanded); }} />}
       <SagaBoard id={boardId} env={env} described={described} state={run.state} pegAt={pegAt} hopMs={still ? 0 : paced(ROLL_MS.hop, prefs.fast)} lights={lights} protagonistId={run.state.protagonistId} autopilot={prefs.autoRoll} fast={prefs.fast}
         onSpace={(id) => { if (!busy) { window.clearTimeout(autoTimer.current); setPeek(id); } }} />
-      {notes.length > 0 && <p className="saga-ticker" aria-live="polite">{notes.join(" · ")}</p>}
+      {notes.length > 0 && !sheetUp && <p className="saga-ticker" aria-hidden="true">{notes.join(" · ")}</p>}
+      <p className="sr-only" aria-live="polite">{notes.join(" · ")}</p>
     </div>{/* Pinned Stop bar while Autopilot runs (saga-stopbar.tsx). */}<StopAutopilot on={prefs.autoRoll} busy={busy} onStop={() => savePrefs({ ...prefs, autoRoll: false, autoSteer: false })} />
     <footer className="saga-dock"><StopSlot /><AwaySlot at="dock" step={run.actions.length} />
       {/* Always mounted while the run is on the board: rolls, hops and sheets never take it away (owner, Dec 12). */}

@@ -1,7 +1,6 @@
 {
   "id": "ch-009-1",
-  "title": "The Eight-Count Disaster",
-  "source": "classic",
+  "title": "The Last Dance, Again",
   "livingDojoNode": "009-chapter-1",
   "canonId": "ch-009-1",
   "location": "policy-reference-library",
@@ -11,9 +10,9 @@
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "File three witness notes on the opening slot",
+    "kind": "exact",
+    "count": 1,
+    "label": "Land exactly on the open square in front of the DJ booth",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The Saturday posters go up",
+        "label": "The banquet tables roll onto the floor",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-041",
-        "DDB-CHR-CORE-028"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "certified"
+      "difficulty": "student",
+      "opponentHp": 8
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-013",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-040",
+      "difficultySteps": 1,
+      "opponentHp": 16
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-002",
+      "opponentId": "DDB-CHR-CORE-023",
       "difficulty": "student",
+      "opponentHp": 21,
       "scene": "ch-009-1.vs",
       "onWin": "ch-009-1.won",
       "onLoss": "ch-009-1.lost"
     },
     "carbons": [
-      "DDB-CHR-CORE-041",
-      "DDB-CHR-CORE-028"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "III",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-009-1",
-      "title": "One Hall, Three Posters",
-      "text": "Three posters had the same Saturday and the same hall. Dan pencilled in the count on the back of one."
+      "title": "The Open Square",
+      "text": "I stood on the square until the banquet rolled round me. Dan kept the beat from the booth. Next time I keep my feet."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "009-chapter-1",
+    "009-chapter-2",
+    "009-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-009-1.pre-boss",
+    "label": "One square of floor, and two bookings for it"
+  }
 }

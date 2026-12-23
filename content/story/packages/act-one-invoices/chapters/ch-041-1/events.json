@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-041-1-c01-the-ribbon",
+    "title": "The Ribbon",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "DELIVERY: ONE ENVELOPE, RIBBONED. FOR: W. WYNN. SIGNATURE REQUIRED BY: FRIDAY. SIGNATURE REQUIRED ON: EVERYTHING."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for the envelope only",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Enter the ribbon in the docket",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c02-one-foot",
+    "title": "On One Foot",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I read everything on one foot. If it's worth reading, I don't fall over. This one I'm still standing for.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Read it on one foot too",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hold the page steady",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c03-club-token",
+    "title": "The Club Token",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Wynn spins a scuffed club token while she thinks. Tonight she stopped it on its edge and left it standing there."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it standing",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Note which way it faced",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c04-spotter-wanted",
+    "title": "Spotter Wanted",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one spotter required for Friday's exhibition. Must catch spinners. Must not be a spinner (see policy)."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait for a spotter",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the spotter for the job",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c05-who-spins",
+    "title": "Who Spins",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Who spins here?” “Wynn.” “Who else?” “Everyone, on a good day.” “Then who's insured?” “Wynn.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Count the good days",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the answers",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c06-dizzy",
+    "title": "Dizzy",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I tried one of Wynn's spins in the hall after hours. The hall kept going after I stopped. I wrote that down sitting on the floor."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stay on the floor a while",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Try it the other way",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c07-spare-ribbon",
+    "title": "A Spare Ribbon",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On my desk, a length of the policy's ribbon and a note: “FOR YOUR TALLY. TIE SOMETHING USEFUL WITH IT. —W.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tie my pens together",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Tie the docket shut",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c08-auditor-premium",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! One performer insured, eleven excluded. The premium is very large. I was told large means careful.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the Auditor the eleven",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-saw-eleven"
+          }
+        ]
+      },
+      {
+        "label": "Hand over the premium page",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c09-friday",
+    "title": "Friday",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "FRIDAY: EXHIBITION OF SPINNING KICKS. ALL WELCOME TO WATCH. ONE WELCOME TO SPIN. (THE MANAGEMENT REGRETS.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Cross out “one”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the rehearsal hall",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c10-exclusions-count",
+    "title": "Exclusions, Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Exclusions listed in the policy: rotating, airborne, rebounding, twirling, pivoting, and anything that looks like fun."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to define fun",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-define-fun"
+          }
+        ]
+      },
+      {
+        "label": "Read the list out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c11-spin-off",
+    "title": "A Spin-Off",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“You want to see why they'd insure me? Spar me. Count how many times I turn before you've turned once.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar and count",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk her landing marks",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c12-late-hall",
+    "title": "After Hours",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At one in the morning the rehearsal hall was dark, and somebody was still spinning in it. It was the ceiling fan."
+      }
+    ],
+    "options": [
+      {
+        "label": "Switch the fan off",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the fan as a spinner",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-041-1-c13-first-spin",
+    "title": "The First Spin",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My first spin was in a hall packed so tight there was nowhere to fall. I learned to land because I had to.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "She does it again, slower, so I can see the landing."
+      }
+    ],
+    "options": [
+      {
+        "label": "Watch the landing",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.wynn-first-spin"
+          }
+        ]
+      },
+      {
+        "label": "Try the landing",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-041-1-c14-landing-mark",
+    "title": "Your Landing",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A chalk circle on the hall floor and a note: “LAND HERE IF YOU LAND AT ALL. —W.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Land in it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Mark one for later",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-041-1-c15-complaint-copy",
+    "title": "A Complaint, Copied",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Karen gave me a copy of one complaint for my tally. It is about a spinner's elbow, and it is signed by the spinner."
+      }
+    ],
+    "options": [
+      {
+        "label": "File it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep it in my cuff",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-041-1-c16-policy-surrendered",
+    "title": "Policy, Surrendered",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: INSURANCE POLICY SURRENDERED TO THE BOARD, UNSIGNED. RIBBON: RETAINED BY THE INSURED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the annex",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-041-1-c17-wind-machine",
+    "title": "The Wind Machine",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a wind machine has been booked for Friday. It has been asked to spin only in the approved direction."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the switch",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Let it blow",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-041-1-c18-the-premium",
+    "title": "The Premium",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-041-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I added up a year of Wynn's premium. It came to more than the hall. I checked twice, then I checked the hall."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the sum on her desk",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.premium-summed"
+          }
+        ]
+      },
+      {
+        "label": "File the sum",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

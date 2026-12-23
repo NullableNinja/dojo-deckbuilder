@@ -1,7 +1,6 @@
 {
   "id": "ch-024-1",
-  "title": "Silence Versus Comedy",
-  "source": "classic",
+  "title": "The Quietest Riot in History",
   "livingDojoNode": "024-chapter-1",
   "canonId": "ch-024-1",
   "location": "projection-training-suite",
@@ -11,9 +10,9 @@
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "File three witness notes on the interview",
+    "kind": "avoid",
+    "allowed": 0,
+    "label": "Get round one lap without stopping at an interview microphone",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The guest makes an entrance",
+        "label": "More microphones go up in the corridor",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-009",
-        "DDB-CHR-CORE-002"
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-023"
       ],
-      "difficulty": "certified"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-041",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-026",
+      "difficultySteps": 1,
+      "opponentHp": 30
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-028",
+      "opponentId": "DDB-CHR-CORE-033",
       "difficulty": "student",
+      "opponentHp": 24,
       "scene": "ch-024-1.vs",
       "onWin": "ch-024-1.won",
       "onLoss": "ch-024-1.lost"
     },
     "carbons": [
-      "DDB-CHR-CORE-009",
-      "DDB-CHR-CORE-002"
+      "DDB-CHR-CORE-006",
+      "DDB-CHR-CORE-023"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "III",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-024-1",
-      "title": "A Second Microphone",
-      "text": "The seating plan shows two stools and one microphone. Master Mimen drew a box around the microphone."
+      "title": "Quieter",
+      "text": "Steve said “ow” out loud and Mimen held up a card: AGAIN. QUIETER. The microphones heard nothing worth keeping."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "024-chapter-1",
+    "024-chapter-2",
+    "024-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-024-1.pre-boss",
+    "label": "An answer given as a form, with a partner"
+  }
 }
