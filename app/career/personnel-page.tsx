@@ -2,10 +2,12 @@
 // Each file has tabs: the public profile and biography, the match record and seals, relationships with overheard
 // exchanges, the fighter's chapters in Story Mode (app/career/personnel-story.tsx: read-only, they are played on the Story Mode
 // board), classified records (sealed until every chapter is won, then the Gold Seal), and the cases and
-// cards that mention them. Under the cabinet sits the Investigation Archive. Dossiers load
-// when a file is opened; locked text is never put on the page, so it cannot be found by search or hover. On a phone held upright the page is one screen (app/ui/pf-screen.tsx).
+// cards that mention them. Under the cabinet sits the Investigation Archive (app/career/personnel-archive.tsx).
+// Dossiers load when a file is opened; locked text is never put on the page, so it cannot be found by search or hover.
+// On a phone held upright the page is one screen (app/ui/pf-screen.tsx).
 import { PagerSteps, PageTabs, usePager, usePageTab, type PageTab } from "../ui/page-tabs";
 import { PfScreen } from "../ui/pf-screen";
+import { prefersReducedMotion } from "../ui/paper-toast-context";
 import { RosterStrip } from "../play/roster-strip";
 import { jobsByFighter, jobsForClient, readJobProgress, trusts, TRUST_JOBS, type JobProgress } from "../today/job-progress";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -28,8 +30,9 @@ import { practiceDraw } from "../play/practice-opponent.ts";
 import { openActivityBout } from "../today/event-handoff.ts";
 import { matchTable } from "../result/match-edition";
 import { navigate, replaceRoute } from "../shell/routing";
-import { campaignDone, caseAccess, recordOpen, unlockHint, useLivingSave, type CaseFile, type Dossier, type Facts, type LivingSave } from "./living-dojo";
+import { campaignDone, caseAccess, recordOpen, unlockHint, useLivingSave, type Dossier, type Facts, type LivingSave } from "./living-dojo";
 import { livingEntry, useArchive, useDossier } from "./living-dojo-load";
+import { archiveCounts, InvestigationArchive } from "./personnel-archive";
 import { hasStoryArc, storySoon, StoryPanel } from "./personnel-story";
 import { PersonnelTrack } from "./personnel-track";
 import "./personnel.css";
@@ -55,7 +58,6 @@ function playedCard(key: string): { card: PlayedCard; open: () => void } | null 
   return card ? { card, open: () => navigate({ page: "cards", cardId: card.catalogId }) } : null;
 }
 const nameOf = (id: string) => byId.get(id)?.name ?? id;
-const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduced";
 
 function fightAs(fighter: Fighter) {
   const { seed, opponentId } = practiceDraw(FIGHTERS.map((card) => card.catalogId), fighter.catalogId);
@@ -311,7 +313,7 @@ const FLIGHT_MS = 420, HINGE_MS = 520, CLOSE_MS = 200;
  */
 function FileModal({ fighter, origin, onClose, children }: { fighter: Fighter; origin: Origin | null; onClose: () => void; children: (close: () => void) => ReactNode }) {
   useShellHold("modal");
-  const [phase, setPhase] = useState<"flying" | "hinging" | "open" | "closing">(() => origin && !reduceMotion() ? "flying" : "open");
+  const [phase, setPhase] = useState<"flying" | "hinging" | "open" | "closing">(() => origin && !prefersReducedMotion() ? "flying" : "open");
   const frame = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
@@ -341,7 +343,7 @@ function FileModal({ fighter, origin, onClose, children }: { fighter: Fighter; o
   const close = () => {
     if (closing.current) return;
     closing.current = true;
-    if (reduceMotion()) { onClose(); return; }
+    if (prefersReducedMotion()) { onClose(); return; }
     setPhase("closing");
     later(CLOSE_MS, onClose);
   };
@@ -362,57 +364,6 @@ function FileModal({ fighter, origin, onClose, children }: { fighter: Fighter; o
       </div>
     </div>
   </div></TopLayer>;
-}
-
-// ---------- The Investigation Archive ----------
-
-/** A sealed case is one row in the sealed drawer: its title and the fighters whose chapters open it. */
-function SealedCase({ file, focused }: { file: CaseFile; focused: boolean }) {
-  const ref = useRef<HTMLLIElement>(null);
-  useEffect(() => { if (focused) { ref.current?.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" }); ref.current?.focus({ preventScroll: true }); } }, [focused]);
-  return <li ref={ref} id={`case-${file.id}`} className={`archive-sealed-case${focused ? " is-focused" : ""}`} tabIndex={-1} aria-labelledby={`case-${file.id}-title`}>
-    <b id={`case-${file.id}-title`}>{file.title}</b>
-    <small>{file.fighters.map(nameOf).join(" · ")}</small>
-  </li>;
-}
-
-function CaseRecord({ file, access, focused }: { file: CaseFile; access: "sealed" | "teaser" | "open"; focused: boolean }) {
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => { if (focused) { ref.current?.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" }); ref.current?.focus({ preventScroll: true }); } }, [focused]);
-  return <article ref={ref} id={`case-${file.id}`} className={`archive-case is-${access}${focused ? " is-focused" : ""}`} tabIndex={-1} aria-labelledby={`case-${file.id}-title`}>
-    <header><span className="archive-case-stamp">{access === "open" ? "Declassified" : "Partial"}</span><h3 id={`case-${file.id}-title`}>{file.title}</h3><small>{file.fighters.map(nameOf).join(" · ")}</small></header>
-    <p>{file.teaser}</p>
-    {file.evidence && <p className="archive-evidence"><b>Evidence on file:</b> {file.evidence}</p>}
-    {access === "teaser" && <p className="personnel-redacted"><b>{unlockHint(file.unlock, nameOf)} to read the full report.</b></p>}
-    {access === "open" && <>
-      <div className="archive-report"><span className="eyebrow">{file.report.title}</span>{file.report.body.map((line, index) => <p key={index}>{line}</p>)}</div>
-      {file.evidenceNodes.length > 0 && <><h4>Where the evidence surfaced</h4><ul className="archive-nodes">{file.evidenceNodes.map((node) => <li key={node.nodeId}><b>{nameOf(node.fighterId)} · {node.title}</b> {node.evidence}</li>)}</ul></>}
-      {file.witnessAccounts.length > 0 && <><h4>Witness accounts <small>subjective, not verified</small></h4><ul className="archive-witnesses">{file.witnessAccounts.map((account) => <li key={account.id}><b>{nameOf(account.fighterId)}</b> “{account.text}”</li>)}</ul></>}
-      {file.unresolved.length > 0 && <><h4>Unresolved</h4><ul className="archive-unresolved">{file.unresolved.map((question, index) => <li key={index}>{question}</li>)}</ul></>}
-    </>}
-  </article>;
-}
-
-type Archive = ReturnType<typeof useArchive>;
-const archiveCounts = (archive: NonNullable<Archive>, facts: Facts) => archive.caseFiles.reduce((sum, file) => { sum[caseAccess(file, facts)] += 1; return sum; }, { sealed: 0, teaser: 0, open: 0 });
-
-function InvestigationArchive({ archive, facts, focus }: { archive: Archive; facts: Facts; focus: string | null }) {
-  if (archive === undefined) return <section className="archive" aria-labelledby="archive-title"><h2 id="archive-title">Investigation Archive</h2><p className="personnel-empty" role="status">Pulling the archive…</p></section>;
-  if (!archive) return null;
-  const counts = archiveCounts(archive, facts);
-  // Cases you can read are shown in full; the sealed ones wait in one closed drawer (opened when a file points at one).
-  const readable = archive.caseFiles.filter((file) => caseAccess(file, facts) !== "sealed");
-  const sealed = archive.caseFiles.filter((file) => caseAccess(file, facts) === "sealed");
-  const focusSealed = sealed.some((file) => file.id === focus);
-  return <section className="archive" aria-labelledby="archive-title">
-    <header><span className="eyebrow">Incidents the Department would rather not discuss</span><h2 id="archive-title">Investigation Archive</h2><p>Each case touches several fighters. Win all of any one of a case's fighters' chapters in Story Mode to see what it is about; all of theirs opens the report. {counts.open} open · {counts.teaser} partial · {counts.sealed} sealed.</p></header>
-    {readable.length > 0 && <div className="archive-cases">{readable.map((file) => <CaseRecord key={file.id} file={file} access={caseAccess(file, facts)} focused={focus === file.id} />)}</div>}
-    {sealed.length > 0 && <details className="archive-sealed" open={focusSealed || undefined}>
-      <summary><span className="archive-case-stamp">Sealed</span><b>{sealed.length} sealed {sealed.length === 1 ? "case" : "cases"}</b><small>Who can open each one</small></summary>
-      <ul>{sealed.map((file) => <SealedCase key={file.id} file={file} focused={focus === file.id} />)}</ul>
-    </details>}
-    {archive.supportingCast.length > 0 && <details className="archive-cast"><summary>Off-screen personnel <small>never on the mat</small></summary><ul>{archive.supportingCast.map((person) => <li key={person.id}><b>{person.name}</b> <span>{person.role}</span> <em>“{person.sample}”</em></li>)}</ul></details>}
-  </section>;
 }
 
 // ---------- Seals, said once ----------
@@ -500,7 +451,7 @@ export default function PersonnelPage({ fighterId, routeTab }: { fighterId?: str
         {visibleFighters.length > 0 && <RosterStrip label={searchTerm ? `Files matching “${query.trim()}”` : `All ${FIGHTERS.length} files`} items={visibleFighters} itemKey={(fighter) => fighter.catalogId} wrapWide className="personnel-cabinet" renderItem={(fighter, index) => <PersonnelFolder fighter={fighter} slot={index % 3} record={personnel.fighters[fighter.catalogId]} save={save} lifted={open === fighter.catalogId} onOpen={openFile} />} />}
       </>}
       {tab === "seals" && <SealsGuide personnel={personnel} onOpen={(id, from) => openFile(id, from)} />}
-      {tab === "archive" && <InvestigationArchive archive={archive} facts={facts} focus={caseFocus} />}
+      {tab === "archive" && <InvestigationArchive archive={archive} facts={facts} focus={caseFocus} nameOf={nameOf} />}
     </PageTabs>
   </PfScreen></main>;
 }
