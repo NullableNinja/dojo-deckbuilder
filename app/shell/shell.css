@@ -95,6 +95,9 @@
   .agent-badge-photo img { width: 38px; height: 38px; border-radius: 3px; object-fit: cover; object-position: top; background: var(--pf-manila); }
   .agent-badge-photo::after { content: ""; position: absolute; inset: -3px; border: 2px solid var(--pf-brass); border-radius: 5px; }
   .agent-badge[data-account="out"] .agent-badge-photo::after { border-style: dashed; }
+  /* What's new has an entry this save hasn't opened: the shared ember dot, inside the photo's top corner. Past the frame
+     it was clipped where the bar meets the screen edge (a phone's right edge, a landscape phone's top). */
+  .agent-badge-photo .agent-badge-news { inset-block-start: 1px; inset-inline-end: 1px; z-index: 2; }
   .agent-badge[data-account="attention"] .agent-badge-photo::after { border-color: var(--pf-action); }
   /* Booster Tickets waiting: an ember dot on the photo's corner, ringed in the bar's paper so it reads on any avatar. */
   .agent-badge-text { display: grid; gap: 1px; line-height: 1; }
@@ -340,7 +343,11 @@
   @keyframes pf-badge-pulse { 50% { transform: scale(1.18); border-color: var(--pf-action); } }
 
   /* ---------- In a live match: one pull tab hanging from the top edge ---------- */
-  .shell-top--match { min-height: 0; height: 10px; padding: 0; justify-content: center; background: var(--pf-stage); border-bottom: 0; }
+  /* The bar takes no height: the tab hangs over the mat's edge, and no strip of stage sits above the mat (the tablet
+     mat audit found a 10px band there, and the page scrolling by it at 1180x820). */
+  .shell-top--match { min-height: 0; height: 0; padding: 0; justify-content: center; background: var(--pf-stage); border-bottom: 0; }
+  /* Under a dialog or sheet over the mat the tab steps aside (app/shell/shell-top.tsx makes it inert too). */
+  .shell-top--match.is-under-dialog .shell-match-tab { visibility: hidden; }
   :root[data-theme="dark"] .shell-top--match { background: var(--pf-stage); }
   .shell-match-tab {
     position: absolute; top: 0; left: 50%; translate: -50% 0; min-width: 96px; min-height: 44px;

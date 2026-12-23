@@ -56,6 +56,11 @@ next-env.d.ts
 __pycache__/
 .story-audit/
 shots/
+# The nightly Auto soak's summary and screenshots (npm run soak:auto).
+/soak/
+
+# A probe whose output folder was never set writes to undefined/ (c62d3adb committed one); never keep it.
+/undefined/
 
 # Screenshots belong in shots/ or a scratch folder, never the repo root.
 /*.png

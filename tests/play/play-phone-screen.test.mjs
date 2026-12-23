@@ -17,7 +17,7 @@ test("one tree in both modes: upright Start is the action row, sideways the scre
 });
 
 test("the setup shell's foot room is reset in Play's own lazy sheet, not the shell's", () => {
-  assert.match(css, /\n@media \(max-width: 760px\) and \(min-height: 501px\) \{\n  \.playtest-shell--setup\.play-phone\.is-screen \{ min-height: 0; padding-bottom: 0; \}\n\}/, "unlayered, to meet mat.css's unlayered rules");
+  assert.match(css, /\n\.playtest-shell--setup\.play-phone\.is-screen \{ min-height: 0; padding-bottom: 0; \}\n/, "unlayered, to meet mat.css's unlayered rules; keyed on is-screen, upright or on its side");
   assert.doesNotMatch(read("app/mat/mat.css"), /play-phone/);
 });
 

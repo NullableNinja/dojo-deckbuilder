@@ -16,7 +16,7 @@ test("the replay fixture is one finished seeded duel, the same code every run", 
 
 test("the dock check covers the wider screens and every page that pins a dock", () => {
   for (const size of [[820, 1180], [1024, 640], [1280, 800]]) assert.ok(DOCK_SIZES.some(([width, height]) => width === size[0] && height === size[1]), `${size.join("x")}`);
-  for (const page of ["#cases", "#forge/improve", "#replay", "#ladder"]) assert.ok(DOCK_PAGES.includes(page), page);
+  for (const page of ["#replay", "#ladder"]) assert.ok(DOCK_PAGES.includes(page), page);
   for (const phone of [[360, 800], [390, 844], [412, 915], [844, 390]]) assert.deepEqual(dockThemes(phone), ["light", "dark"], `${phone.join("x")} runs both themes`);
   for (const wide of [[820, 1180], [1024, 640], [1280, 800]]) assert.deepEqual(dockThemes(wide), ["light"], `${wide.join("x")} runs one theme: geometry is layout`);
   const check = read("scripts/check/pinned-docks.mjs");
@@ -34,14 +34,15 @@ test("docks pinned past 760px set their height through page flags, never :has()"
   assert.match(read("app/play/friends.css"), /--pf-pinned-dock-height: 88px; \} \/\* its collar too/);
 });
 
-test("Daily's pinned bar is the fight button alone: what a win pays is in the card, read before Fight", () => {
-  const fight = read("app/today/daily-bout-ui.tsx");
-  const bar = fight.slice(fight.indexOf('<div className="daily-hero-fight pf-pinned-cta">'), fight.indexOf("</div>", fight.indexOf('<div className="daily-hero-fight pf-pinned-cta">')));
-  assert.ok(bar.length > 0);
-  assert.doesNotMatch(bar, /daily-win-pay/, "the pay line is not in the pinned bar");
-  assert.match(fight, /\{winLine && <p className="daily-win-pay">\{winLine\}<\/p>\}\n    <div className="daily-hero-fight pf-pinned-cta">/, "it comes just before the bar in the card");
+test("Daily's fight bar is the fight button alone, pinned or the screen's action row: what a win pays is in the card", () => {
+  const ui = read("app/today/daily-bout-ui.tsx");
+  const fight = ui.slice(ui.indexOf("function DailyFight("), ui.indexOf("\n}\n", ui.indexOf("function DailyFight(")));
+  assert.match(fight, /<div className=\{`daily-hero-fight\$\{pinned \? " pf-pinned-cta" : ""\}`\}>/, "pinned off a phone screen, the action row on one");
+  assert.match(fight, /onClick=\{fight\.press\}/, "the launch press stays on Fight");
+  assert.doesNotMatch(fight, /daily-win-pay|winPayLine/, "the pay line is in neither the pinned bar nor the action row");
+  assert.match(ui, /<\/header>\n      <DailyWinPay bout=\{bout\} result=\{result\} \/>/, "it follows the heading in the card");
   const css = read("app/today/daily-bout.css");
   assert.match(css, /grid-template-areas: "heading" "pay" "ring" "challenge" "fight" "actions";/, "one column: right under the heading, on the first screen");
   assert.match(css, /\.daily-win-pay \{ grid-area: pay;/);
-  assert.doesNotMatch(css, /daily-fight-pinned/, "the bar fits the shared token again");
+  assert.doesNotMatch(css, /daily-fight-pinned/, "the bar fits the shared token");
 });

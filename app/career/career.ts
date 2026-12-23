@@ -10,7 +10,7 @@
 //   - Every read and write is wrapped in try/catch; blocked storage means no career, never a crash.
 //   - A corrupt primary is restored from the backup. A record from a newer schema is never overwritten:
 //     the career opens read-only so it can still be exported.
-import packsJson from "../../content/packs.json" with { type: "json" };
+import packsJson from "../data/packs-rules.json" with { type: "json" };
 import { FIGHTER_CARDS, SECOND_PRINTING_COLLECTIBLE, SHELL_BOSS_CARDS } from "../cards/card-index.ts";
 import cardStamps from "../../content/card-stamps.json" with { type: "json" };
 import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy/collection.mjs";

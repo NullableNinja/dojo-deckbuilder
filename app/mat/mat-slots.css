@@ -4,7 +4,7 @@
    score bar covers the band once the page scrolls. Slots sit side by side and stretch to the band. A strip whose slots
    all render nothing takes no room. Tablets (app/mat/tablet-mat.css) and the phone mat keep their own flow. Layout
    only: each slot owns its colours, in both themes. */
-@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+@media (min-width: 1201px), (min-width: 1101px) and (not (pointer: coarse)), (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
   .playtest-shell.mat-v3 {
     --mat-hud-h: 56px;
     --mat-hud-gap: 8px;

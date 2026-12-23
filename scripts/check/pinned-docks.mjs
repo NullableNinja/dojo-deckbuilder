@@ -13,7 +13,10 @@ import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { present, until } from "./check-waits.mjs";
 import { seededReplayCode } from "../lib/replay-fixture.mjs";
 
-export const DOCK_PAGES = ["#duel", "#fundamentals", "#today/daily", "#play", "#collection", "#cases", "#forge/improve", "#replay", "#ladder"];
+// Pages that pin a dock at some size, re-measured after the phone screens (#590): Duel, Fundamentals, Daily and Collection
+// pin none at any size checked here (their action is the screen's own row, checked by phone-screens.mjs), so they are
+// left out. Play keeps its fixed ready bar; Improve's compare, the Boss preview and Case Files pin theirs.
+export const DOCK_PAGES = ["#play", "#cases", "#forge/improve/DDB-ATK-CORE-001", "#play/boss-blitz/preview", "#play/boss-blitz/cases", "#replay", "#ladder"];
 export const DOCK_SIZES = [[360, 800], [390, 844], [412, 915], [844, 390], [820, 1180], [1024, 640], [1280, 800]];
 /** A phone, upright or sideways, has a short side of 500px or less: it runs in both themes. */
 export const dockThemes = ([width, height]) => Math.min(width, height) <= 500 ? ["light", "dark"] : ["light"];
@@ -22,10 +25,9 @@ const DOCK_DRAWN_MS = 10_000;
 /** How long a loaded page may still take to draw its dock. */
 const DOCK_GRACE_MS = 1_500;
 const DOCKS = ".pf-pinned-cta, .friend-start-dock, .play-phone-launch, .forge-gold-actions, .replay-transport, .field-end > .field-actions, .play-ready";
-/** A page whose dock appears only once something is picked: the one tap that opens it (a card to improve, a fighter to
- *  clock in as). A page whose opener is missing shows no dock, which fails below. #replay's transport shows only in its
+/** A page whose dock appears only once something is picked: the one tap that opens it (a fighter to clock in as). A page whose opener is missing shows no dock, which fails below. #replay's transport shows only in its
  *  viewer, so the check opens a seeded match's replay code there (a fresh archive has nothing to watch). */
-const OPEN_DOCK = { "#forge/improve": "main .workshop-section button:not(.button)", "#ladder": ".field-pick-roster > li > button" };
+const OPEN_DOCK = { "#ladder": ".field-pick-roster > li > button" };
 /** How long the opening tap may wait for its control. */
 const OPENER_MS = 5000;
 
@@ -41,7 +43,9 @@ function inPage([selector, step, at]) {
   const tabbable = (control) => control.tabIndex >= 0 && !control.disabled && control.checkVisibility({ visibilityProperty: true }) && control.getBoundingClientRect().height > 0 && !control.closest("[inert], [aria-hidden='true']")
     && !(control.type === "radio" && !control.checked && document.querySelector(`input[type=radio][name="${CSS.escape(control.name)}"]:checked`));
   const stops = [...document.querySelectorAll("input, select, textarea, button, a[href], summary, [tabindex]")].filter(tabbable);
-  const near = stops.filter((control) => control.closest("main") && !dock.contains(control));
+  // The page's own controls: everything in the view stage, as a page such as Boss Blitz draws its panels there without a
+  // <main> of its own.
+  const near = stops.filter((control) => control.closest(".view-stage") && !dock.contains(control));
   const before = near.filter((control) => control.compareDocumentPosition(dock) & Node.DOCUMENT_POSITION_FOLLOWING);
   const after = near.filter((control) => control.compareDocumentPosition(dock) & Node.DOCUMENT_POSITION_PRECEDING);
   const controls = [...before.slice(-8), ...after.slice(0, 8)];

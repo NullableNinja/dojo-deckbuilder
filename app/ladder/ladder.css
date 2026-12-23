@@ -455,16 +455,14 @@ html[data-shows-chain-split] { overflow-anchor: none; }
   .field-pick h2 { margin: 10px 0 8px; }
 }
 
-/* Phones held upright (mobile app-feel #1): the pick is a screen (app/ui/pf-screen.tsx). Its heading heads it, the
-   first-visit card, the notice, the roster and its finders scroll in the body, and Clock in is the action row, never
-   pinned over the roster. */
-@media (max-width: 760px) and (min-height: 501px) {
-  .field-pick.is-screen h2 { margin: 0; }
-  .field-pick.is-screen .pf-screen-action .field-clock-in { margin-top: 0; }
-  /* Too short for a screen (the flow fallback): Clock in pins only once a fighter is chosen, as off a phone (ladder-8);
-     the greyed "Pick a fighter to clock in" stays in the page. */
-  .field-pick.is-screen .pf-screen[data-fit="flow"] > .pf-screen-action:has(.field-clock-in > button:disabled) { position: static; }
-}
+/* Phones (mobile app-feel #1): the pick is a screen (app/ui/pf-screen.tsx), upright or on its side (is-screen, from
+   usePfScreen). Its heading heads it, the first-visit card, the notice, the roster and its finders scroll in the body,
+   and Clock in is the action row, never pinned over the roster. */
+.field-pick.is-screen h2 { margin: 0; }
+.field-pick.is-screen .pf-screen-action .field-clock-in { margin-top: 0; }
+/* Too short for a screen (the flow fallback): Clock in pins only once a fighter is chosen, as off a phone (ladder-8);
+   the greyed "Pick a fighter to clock in" stays in the page. */
+.field-pick.is-screen .pf-screen[data-fit="flow"] > .pf-screen-action:has(.field-clock-in > button:disabled) { position: static; }
 /* The Ladder pins its calls to action up to 860px and Clock in at every width, past the 760px where the shell's pinned
    call to action sets its height: give each dock its height there too, so focus lands clear of it (A11Y-K1). */
 @media (min-width: 761px) and (max-width: 860px) {

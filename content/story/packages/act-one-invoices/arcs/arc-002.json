@@ -7,7 +7,7 @@
   ],
   "act": "III",
   "cover": "covers/act-iii",
-  "tease": "Three shows booked for Saturday. One ceiling. The Baron has bought a larger cape.",
+  "tease": "Three audiences have tickets for one Saturday night in one hall. Baron von Backflip has promised each of them his comeback.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,14 +25,16 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-002-1",
-    "ch-002-2",
-    "ch-002-3",
-    "ch-002-4"
+    "ch-002-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-028",
+      "tease": "Punchline Pete has been handed a script for an interview. He didn't write a word of it."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -46,5 +48,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

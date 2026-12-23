@@ -17,6 +17,19 @@ export function unstagedRaw() {
 }
 export const unstagedEnv = () => ({ pkg: indexPackage(unstagedRaw()), catalog: CATALOG });
 
+/**
+ * The demo package's Classic arc for tests of multi-chapter play: four chapters, coming soon. Cases replace Classic arcs
+ * act by act and Act VI goes last, so an Act VI arc stays Classic longest. When this one becomes a case, change it here
+ * only; tests/story/story-classic-fixture.test.mjs fails first and says so.
+ */
+const CLASSIC_NUMBER = "030";
+export const CLASSIC = Object.freeze({
+  arcId: `arc-${CLASSIC_NUMBER}`,
+  number: CLASSIC_NUMBER,
+  fighterId: `DDB-CHR-CORE-${CLASSIC_NUMBER}`,
+  chapters: Object.freeze([1, 2, 3, 4].map((at) => `ch-${CLASSIC_NUMBER}-${at}`)),
+});
+
 const RING = ["start", "boss-gate", "event", "story", "bout", "shop", "rest", "treasure", "hazard", "witness", "training", "crossroads", "elite", "key", "event", "shortcut", "witness", "event", "story", "rest", "event", "treasure", "bout", "event"];
 const WING = ["door", "witness", "event", "treasure"];
 

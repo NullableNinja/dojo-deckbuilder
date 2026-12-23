@@ -89,7 +89,7 @@ test("picking a card files that plan as the coaching call", () => {
 });
 
 test("the notches are the table the attempt is paid on: today's for a duel, V3's for a raid", () => {
-  assert.deepEqual(V1, [20, 40, 60, 90, 120]);
+  assert.deepEqual(V1, [12, 25, 40, 60, 90]);
   assert.deepEqual(damages(attemptMilestones("second-printing", { bossRevision: undefined })), V1, "a paused duel keeps today's table");
   assert.deepEqual(damages(attemptMilestones("second-printing", { bossRevision: 3 })), V3, "a paused raid keeps V3's table");
   assert.deepEqual(damages(attemptMilestones("second-printing", undefined, true)), V3, "a new attempt with V3 on");
@@ -106,16 +106,16 @@ test("the notches are the table the attempt is paid on: today's for a duel, V3's
 });
 
 test("reached notches are marked, the next is emphasised, and the words name it", () => {
-  const { notches, next } = milestoneNotches(weeklyBoss.milestones, 45);
+  const { notches, next } = milestoneNotches(weeklyBoss.milestones, 30);
   assert.deepEqual(notches.map((notch) => notch.state), ["reached", "reached", "next", "ahead", "ahead"]);
-  assert.deepEqual(notches.map((notch) => notch.at), [16.7, 33.3, 50, 75, 100]);
-  assert.equal(nextMilestoneWords(next), "Next milestone: 60 damage");
-  const paid = milestoneNotches(weeklyBoss.milestones, 10, (damage) => damage <= 40);
+  assert.deepEqual(notches.map((notch) => notch.at), [13.3, 27.8, 44.4, 66.7, 100]);
+  assert.equal(nextMilestoneWords(next), "Next milestone: 40 damage");
+  const paid = milestoneNotches(weeklyBoss.milestones, 10, (damage) => damage <= 25);
   assert.deepEqual(paid.notches.map((notch) => notch.state), ["reached", "reached", "next", "ahead", "ahead"], "a milestone paid earlier counts as reached");
   assert.equal(nextMilestoneWords(milestoneNotches(weeklyBoss.milestones, 500).next), "All weekly milestones reached");
-  const markup = renderToStaticMarkup(h(MilestoneMeter, { damage: 45, milestones: weeklyBoss.milestones, label: "Your best this week" }));
-  assert.match(markup, /<p class="qr-meter-next">Next milestone: 60 damage<\/p>/);
-  assert.match(markup, /<progress max="120" value="45" aria-label="Your best this week: 45 of 120 damage">/);
+  const markup = renderToStaticMarkup(h(MilestoneMeter, { damage: 30, milestones: weeklyBoss.milestones, label: "Your best this week" }));
+  assert.match(markup, /<p class="qr-meter-next">Next milestone: 40 damage<\/p>/);
+  assert.match(markup, /<progress max="90" value="30" aria-label="Your best this week: 30 of 90 damage">/);
   assert.match(markup, /<ol class="qr-meter-notches" aria-hidden="true">/);
   assert.equal([...markup.matchAll(/<li class="is-(reached|next|ahead)"/g)].length, 5);
 });
@@ -152,9 +152,9 @@ function minimumLabelGap(notches) {
   return gap;
 }
 
-test("no two notch numbers on a row overlap at 360: V3's 100 drops below 95; today's table stays on one row", () => {
+test("no two notch numbers on a row overlap at 360: V3's 54 drops below 46; today's table stays on one row", () => {
   const v3 = milestoneNotches(weeklyBoss.milestonesByBossRevision["3"], 0).notches;
-  assert.deepEqual(v3.map((notch) => notch.low), [false, false, false, true, false], "only 100, 3.8% after 95, goes low");
+  assert.deepEqual(v3.map((notch) => notch.low), [false, true, false, false, false], "only 54, 8% after 46, goes low");
   assert.ok(minimumLabelGap(v3) >= 4, `V3's numbers keep at least 4px apart on a 240px bar (got ${minimumLabelGap(v3)}px)`);
   const v1 = milestoneNotches(weeklyBoss.milestones, 0).notches;
   assert.deepEqual(v1.map((notch) => notch.low), [false, false, false, false, false]);
@@ -162,6 +162,6 @@ test("no two notch numbers on a row overlap at 360: V3's 100 drops below 95; tod
   assert.equal(LABEL_GAP_PERCENT, Math.ceil(((LABEL_PX + 4) / NARROWEST_BAR_PX) * 100), "the gap rule is the label width plus 4px on the narrowest bar");
   const markup = renderToStaticMarkup(h(MilestoneMeter, { damage: 60, milestones: weeklyBoss.milestonesByBossRevision["3"], label: "This attempt" }));
   assert.equal([...markup.matchAll(/<li class="is-[a-z]+( is-low)?"/g)].length, 5, "every notch keeps its mark");
-  assert.match(markup, /<li class="is-ahead is-low"[^>]*><span>100<\/span>/);
-  assert.match(markup, /<p class="qr-meter-next">Next milestone: 65 damage<\/p>/);
+  assert.match(markup, /<li class="is-reached is-low"[^>]*><span>54<\/span>/);
+  assert.match(markup, /<p class="qr-meter-next">Next milestone: 68 damage<\/p>/);
 });

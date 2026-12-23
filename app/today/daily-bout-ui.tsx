@@ -24,8 +24,12 @@ import { DIFFICULTIES } from "../play/play-setup-settings";
 import { useDailyClock } from "./use-daily-clock";
 import { isNightShiftDay } from "./today-day";
 import { AutoPayLine } from "../career/auto-pay-line";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
+import "./daily-bout-phone.css";
 import { dailyAutoNote } from "../career/auto-pay-words.ts";
 import autoStylesJson from "../../content/auto-styles.json" with { type: "json" };
+import { WARM_ON_INTENT } from "../mat/warm-mat";
+import { LaunchNote, LaunchStatus, useLaunchPress } from "../ui/launch-press";
 
 export { dailyResultOf, streakHeading, streakWords };
 
@@ -149,22 +153,25 @@ export function StreakChip({ text }: { text: string | null }) {
 }
 
 /**
- * The Daily Bout desk's fight bar: today's result, the one fight button and the streak at stake, pinned above the thumb
- * bar on phones (`.pf-pinned-cta`) so the action is in reach however far the poster scrolls. What a win pays sits in
- * the card just above the bar, not in it, so the pinned bar stays one button tall (A11Y-K1 follow-up, lead's call).
+ * The Daily Bout desk's fight bar: today's result, the one fight button and the streak at stake. On an upright phone it
+ * is the screen's action row; elsewhere it is pinned above the thumb bar on phones (`.pf-pinned-cta`) so the action is
+ * in reach however far the poster scrolls. What a win pays is not in it (DailyWinPay), so the bar stays one button tall.
  */
-function DailyFight({ bout, result, streak }: { bout: ReturnType<typeof todaysBout>; result: DailyResult | undefined; streak: ReturnType<typeof streaks> }) {
+function DailyFight({ bout, result, streak, pinned }: { bout: ReturnType<typeof todaysBout>; result: DailyResult | undefined; streak: ReturnType<typeof streaks>; pinned: boolean }) {
   const { stake } = streakWords(streak, Boolean(result));
-  // The official bout pays once; a practice retry pays nothing, so only the official one says what a win pays.
+  const fight = useLaunchPress(() => launchDailyBout(bout, Boolean(result)));
+  return <div className={`daily-hero-fight${pinned ? " pf-pinned-cta" : ""}`}>
+    {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
+    <button type="button" className="bout-fight" {...WARM_ON_INTENT} {...fight.buttonProps} onClick={fight.press}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span><LaunchNote shown={fight.settingUp} /></button><LaunchStatus shown={fight.settingUp} />
+    {stake && <p className="daily-stake">{stake}</p>}
+  </div>;
+}
+
+/** What a win pays, in the card above the fight bar, never in the pinned bar or the screen's action row (Mobile-121). The
+ *  official bout pays once; a practice retry pays nothing, so only the official one says what a win pays. */
+function DailyWinPay({ bout, result }: { bout: ReturnType<typeof todaysBout>; result: DailyResult | undefined }) {
   const winLine = result ? null : winPayLine(dailyLaunchRequest(bout, false, "#today/daily", (_activity, table) => table));
-  return <>
-    {winLine && <p className="daily-win-pay">{winLine}</p>}
-    <div className="daily-hero-fight pf-pinned-cta">
-      {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
-      <button type="button" className="bout-fight" onClick={() => launchDailyBout(bout, Boolean(result))}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
-      {stake && <p className="daily-stake">{stake}</p>}
-    </div>
-  </>;
+  return winLine ? <p className="daily-win-pay">{winLine}</p> : null;
 }
 
 /** The Daily Bout's attendance record: the streak facts and the last 14 days (the Daily Bout page and Today share it). */
@@ -202,13 +209,18 @@ export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNod
   const record = useDailyRecord();
   const result = record.results[today];
   const streak = streaks(record, today);
-  return <main className="page-shell shell daily-page" aria-labelledby="daily-title">
+  // Upright phones: one screen (APP-FEEL). The poster and the record scroll in its body; Fight is its action row.
+  const screen = usePfScreen();
+  const fight = <DailyFight bout={bout} result={result} streak={streak} pinned={!screen} />;
+  return <main className={`page-shell shell daily-page${screen ? " is-screen" : ""}`} aria-labelledby="daily-title">
+    <PfScreen action={screen ? fight : undefined}>
     <section className="daily-hero" aria-labelledby="daily-title">
       <header className="daily-hero-heading">
         <span className="daily-issue">Daily Bout #{bout.number}</span>
         <h1 id="daily-title">The Daily Bout</h1>
         <p className="daily-deckline">{bout.type.name} <span aria-hidden="true">·</span> {dayLabel(today)}</p>
       </header>
+      <DailyWinPay bout={bout} result={result} />
       <div className="daily-ring" role="group" aria-label={`${fighterName(bout.fighterId)} versus ${fighterName(bout.opponentId)}`}>
         <Standee catalogId={bout.fighterId} side="left" />
         <b className="daily-vs" aria-hidden="true">VS</b>
@@ -219,19 +231,8 @@ export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNod
         <div className="daily-hero-card"><ChallengeCardFace catalogId={bout.card.catalogId} /></div>
         <ChallengeBrief challenge={bout} heading="h2" />
       </div>
-      <DailyFight bout={bout} result={result} streak={streak} />
-      <div className="daily-hero-actions">
-        <span className="daily-countdown">Resets at local midnight · {untilNextBout(now)} left <StreakChip text={streakWords(streak, Boolean(result)).chip} /></span>
-        <AutoPayLine className="daily-auto-pay" note={dailyAutoNote(autoStylesJson)} />
-        {isNightShiftDay(new Date(now)) && <a className="button ghost" href={serializeRoute({ page: "campaigns", story: { view: "night-shift" } })}>Weekend Night Shift</a>}
-        <details className="daily-hero-details">
-          <summary>Bout briefing</summary>
-          <p>Everyone gets the same card, challenge, fighters, shuffle and Market against a Certified computer with the full catalog. Every day's challenge has been won at Certified in a seeded test, so each one can be done.</p>
-          <p><strong>Certified difficulty.</strong> {DIFFICULTIES.certified.detail}</p>
-          {!talk.rivalry && talk.left && <p><strong>{fighterName(bout.fighterId)}</strong> “{talk.left}”</p>}
-          {talk.right && <p><strong>{fighterName(bout.opponentId)}</strong> “{talk.right}”</p>}
-        </details>
-      </div>
+      {!screen && fight}
+      <DailyHeroActions now={now} bout={bout} talk={talk} result={result} streak={streak} />
     </section>
 
     <div className="daily-columns">
@@ -250,5 +251,22 @@ export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNod
       {weekPage}
     </div>
     {result && <WeeklyReviewLink />}
+    </PfScreen>
   </main>;
+}
+
+/** Under the fight bar: when the bout resets, what Auto pays, the weekend Night Shift and the bout briefing. */
+function DailyHeroActions({ now, bout, talk, result, streak }: { now: number; bout: ReturnType<typeof todaysBout>; talk: ReturnType<typeof faceOff>; result: DailyResult | undefined; streak: ReturnType<typeof streaks> }) {
+  return <div className="daily-hero-actions">
+    <span className="daily-countdown">Resets at local midnight · {untilNextBout(now)} left <StreakChip text={streakWords(streak, Boolean(result)).chip} /></span>
+    <AutoPayLine className="daily-auto-pay" note={dailyAutoNote(autoStylesJson)} />
+    {isNightShiftDay(new Date(now)) && <a className="button ghost" href={serializeRoute({ page: "campaigns", story: { view: "night-shift" } })}>Weekend Night Shift</a>}
+    <details className="daily-hero-details">
+      <summary>Bout briefing</summary>
+      <p>Everyone gets the same card, challenge, fighters, shuffle and Market against a Certified computer with the full catalog. Every day's challenge has been won at Certified in a seeded test, so each one can be done.</p>
+      <p><strong>Certified difficulty.</strong> {DIFFICULTIES.certified.detail}</p>
+      {!talk.rivalry && talk.left && <p><strong>{fighterName(bout.fighterId)}</strong> “{talk.left}”</p>}
+      {talk.right && <p><strong>{fighterName(bout.opponentId)}</strong> “{talk.right}”</p>}
+    </details>
+  </div>;
 }
