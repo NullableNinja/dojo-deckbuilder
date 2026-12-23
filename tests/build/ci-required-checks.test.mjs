@@ -8,14 +8,21 @@ import { checkNames } from "../helpers/workflow-jobs.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-/** The merge loop's required checks, by the name GitHub shows on the pull request. */
-const REQUIRED = ["verify", "accessibility", "shell-check", "test-slow (1 of 2)", "test-slow (2 of 2)", "auto-floors"];
+/**
+ * The merge loop's required checks (the lead, Dec 23), by the name GitHub shows on the pull request: each exact name,
+ * and at least one check under each prefix (a sharded job reports one check per shard). A check missing from ci.yml
+ * would pass the loop silently, so every one of them must be there. No "story-floor" job exists (the Story floor runs
+ * inside auto-floors), so it is not pinned.
+ */
+const REQUIRED = ["verify", "accessibility", "shell-check", "auto-floors", "battle-perf"];
+const REQUIRED_PREFIXES = ["test-slow"];
 
 test("every required check is a job of ci.yml, on pull requests, under its exact name", () => {
   const ci = read(".github/workflows/ci.yml");
   assert.match(ci, /\non:\n(?: {2}\w+:\n(?: {4}.+\n)*)* {2}pull_request:\n/, "ci.yml runs on pull requests");
   const names = checkNames(ci);
   for (const check of REQUIRED) assert.ok(names.includes(check), `${check} is reported by ci.yml (it reports: ${names.join(", ")})`);
+  for (const prefix of REQUIRED_PREFIXES) assert.ok(names.some((name) => name.startsWith(prefix)), `a check starting "${prefix}" is reported by ci.yml (it reports: ${names.join(", ")})`);
 });
 
 test("the deploy workflow never runs on a pull request, so it can hold no required check", () => {
