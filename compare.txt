@@ -1,0 +1,9 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/b3 shots/a3x
+
+✗ play-new-tablet-dark.png: 1716613 of 3870400 pixels differ, in 1592x1434 at 24,290
+✗ play-new-tablet-light.png: 1748302 of 3870400 pixels differ, in 1592x1434 at 24,290
+✗ play-veteran-tablet-dark.png: 1601649 of 3870400 pixels differ, in 1592x1360 at 24,364
+✗ play-veteran-tablet-light.png: 1631068 of 3870400 pixels differ, in 1592x1360 at 24,364
+20 identical, 4 different; diff images in /home/user/dojo-deckbuilder/shots/a3x-diff
