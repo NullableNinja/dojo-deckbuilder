@@ -61,7 +61,7 @@ export function report() {
 async function printBands() {
   const out = await measureBands({ seeds: Number(args.find((arg) => /^\d+$/.test(arg)) ?? 96) });
   if (JSON_OUT) { console.log(JSON.stringify(out, null, 2)); return; }
-  console.log(`Bosses V3 bands, ${out.seeds} seeds per team, teams ${out.teams.map((team) => team.join("+")).join(" | ")}\n`);
+  console.log(`Bosses V3 bands, ${out.seeds} seeds per team (Student ${out.studentSeeds} in all), teams ${out.teams.map((team) => team.join("+")).join(" | ")}\n`);
   console.log("| Fight | Auto (median) | Auto by team | Memo off | Student |\n|---|---|---|---|---|");
   for (const row of out.roster) console.log(`| ${row.id} | ${row.auto}% | ${row.byTeam.join(" / ")} | ${row.memoOff}% | ${row.student}% |`);
   const { ladder, cases, raid } = out;
@@ -73,7 +73,7 @@ async function printBands() {
   if (args.includes("--record")) {
     const file = new URL("../../tests/engine/boss-v3-balance.baseline.json", import.meta.url);
     const kept = JSON.parse(readFileSync(file, "utf8"));
-    writeFileSync(file, `${JSON.stringify({ ...kept, seeds: out.seeds, misses: bandBaseline(out) }, null, 2)}\n`);
+    writeFileSync(file, `${JSON.stringify({ ...kept, seeds: out.seeds, studentSeeds: out.studentSeeds, misses: bandBaseline(out) }, null, 2)}\n`);
     console.log(`\nRecorded ${problems.length} misses in tests/engine/boss-v3-balance.baseline.json.`);
   }
 }
