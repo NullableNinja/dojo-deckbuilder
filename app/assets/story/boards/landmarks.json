@@ -4366,7 +4366,7 @@
         "x": 55.185,
         "y": 45.443
       },
-      "label": "Counterfoil stack",
+      "label": "Saturday booking slips",
       "labelX": 65.37,
       "labelY": 54.714,
       "x": 65.37,
@@ -4379,130 +4379,7 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "Premises bell",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-039-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 50.648,
-        "y": 54.453
-      },
-      "label": "Joe's mop bucket",
-      "labelX": 62.407,
-      "labelY": 65.495,
-      "x": 62.407,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 31.481,
-        "y": 21.693
-      },
-      "label": "Turnaround clipboard",
-      "labelX": 41.667,
-      "labelY": 30.964,
-      "x": 41.667,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 43.333,
-        "y": 71.172
-      },
-      "label": "Hall service door",
-      "labelX": 53.519,
-      "labelY": 80.443,
-      "x": 53.519,
-      "y": 76.146
-    }
-  ],
-  "ch-039-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 40.599
-      },
-      "label": "Three labeled chairs",
-      "labelX": 56.481,
-      "labelY": 51.641,
-      "x": 56.481,
-      "y": 46.458
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 19.714
-      },
-      "label": "Team booking sheet",
-      "labelX": 32.778,
-      "labelY": 28.984,
-      "x": 32.778,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 37.407,
-        "y": 65.234
-      },
-      "label": "Standing ledger desk",
-      "labelX": 47.593,
-      "labelY": 74.505,
-      "x": 47.593,
-      "y": 70.208
-    }
-  ],
-  "ch-039-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 44.557
-      },
-      "label": "Cookie refreshment table",
-      "labelX": 59.444,
-      "labelY": 55.599,
-      "x": 59.444,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "Clip-tied pen",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "Open hall doors",
+      "label": "Hall bell",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,

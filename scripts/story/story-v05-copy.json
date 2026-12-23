@@ -1,36 +1,4 @@
 {
-  "ch-039-1": {
-    "ch-039-1.pre-boss": {
-      "lines": {
-        "b1": "Let's pick a clock, Val. I've spent the day being early on one slip and late on the other.",
-        "b3": "We'll time one match by the hall clock. Once we know it can get us to the right minute, I'll put the date on the form."
-      },
-      "before": [],
-      "after": []
-    },
-    "ch-039-1.won": {
-      "lines": {
-        "b2": "Val dates the Board's counterfoil. You hold the ledger open while she cancels the Tuesday with no date.",
-        "b6": "The secretary reads the Minutes from the first sitting. She slides the book back across the desk, open to the next page."
-      },
-      "after": [
-        {
-          "id": "v05-iii-val-two-chairs",
-          "kind": "action",
-          "text": "You set two glasses of water at the desk. The secretary draws a chair up beside the Night Receptionist."
-        }
-      ],
-      "before": []
-    },
-    "ch-039-1.open": {
-      "omit": [
-        "b3"
-      ],
-      "lines": {},
-      "before": [],
-      "after": []
-    }
-  },
   "ch-025-4": {
     "ch-025-4.pre-boss": {
       "lines": {

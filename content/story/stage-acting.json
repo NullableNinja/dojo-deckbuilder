@@ -296,35 +296,6 @@
         }
       ]
     },
-    "ch-039-1.won": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-039",
-          "art": "talk-date-the-counterfoil"
-        }
-      ],
-      "b4": [
-        {
-          "actor": "STORY-RECORDING-SECRETARY",
-          "art": "secretary-steps-out-with-notebook",
-          "side": "left"
-        }
-      ],
-      "b6": [
-        {
-          "actor": "STORY-RECORDING-SECRETARY",
-          "art": "secretary-steps-out-with-notebook",
-          "side": "left"
-        }
-      ],
-      "b7": [
-        {
-          "actor": "STORY-RECORDING-SECRETARY",
-          "art": "secretary-steps-out-with-notebook",
-          "side": "left"
-        }
-      ]
-    },
     "ch-041-1.won": {
       "b6": [
         {
