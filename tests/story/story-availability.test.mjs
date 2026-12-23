@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { demoEnv, demoRaw, CLASSIC } from "../helpers/story-fixtures.mjs";
-import { arcIsLive, arcLive, comingSoonNotice, nextComingSoonAct, noticeShown } from "../../engine/story/availability.mjs";
+import { arcIsLive, arcLive, comingSoonNotice, comingSoonPending, nextComingSoonAct, noticeShown } from "../../engine/story/availability.mjs";
 import { nightRota, nightShiftFor } from "../../engine/story/night-shift.mjs";
 import { liveAssetReport } from "../../engine/story/asset-check.mjs";
 import { arcHandoff, emptySaga, nextOnDocket, sagaSpine } from "../../engine/story/saga.mjs";
@@ -15,7 +15,7 @@ import { autoAction } from "../../engine/story/sim.mjs";
 import { loadRefs } from "../../scripts/lib/story-package-fs.mjs";
 import { finishRun, readSaga, reconcileSaga, runState, startChapter, startNight, startRun } from "../../app/story/story-store.ts";
 import { sagaStatusFrom } from "../../app/story/story-status.ts";
-import { docketFor } from "../../app/story/story-docket-words.ts";
+import { comingSoonWords, docketFor } from "../../app/story/story-docket-words.ts";
 
 const ENV = demoEnv();
 const PKG = ENV.pkg;
@@ -55,6 +55,25 @@ test("one gate over the data: Acts I to IV are live, every case shipped in them;
   for (const file of ["engine/story/availability.mjs", "engine/story/asset-check.mjs"]) assert.doesNotMatch(read(file), /arc-\d|"(?:II|III|IV|V|VI)"|parry|bento/i, file);
 });
 
+test("what is still being written: a live act with only its side cases staged names them and the next act, from data alone", () => {
+  const fixture = (arcs, actStatus) => ({ meta: { saga: { actStatus, arcs: arcs.map((arc) => arc.id) } }, arcs: new Map(arcs.map((arc) => [arc.id, arc])) });
+  const arc = (id, act, path, status) => ({ id, act, path, status });
+  const keyLineFiled = fixture([arc("k1", "A", "key", "live"), arc("k2", "A", "key", "live"), arc("s1", "A", "side", "coming-soon"), arc("n1", "B", "key", "coming-soon")], { A: "live", B: "coming-soon" });
+  assert.deepEqual(comingSoonPending(keyLineFiled), { act: "B", sidesOf: "A" });
+  assert.equal(comingSoonWords(comingSoonPending(keyLineFiled)), "Act A side cases and Act B: coming soon");
+  // A key case still staged: the act itself is what is coming, as before.
+  const keyStaged = fixture([arc("k1", "A", "key", "live"), arc("k2", "A", "key", "coming-soon"), arc("s1", "A", "side", "coming-soon"), arc("n1", "B", "key", "coming-soon")], { A: "live", B: "coming-soon" });
+  assert.deepEqual(comingSoonPending(keyStaged), { act: "A", sidesOf: null });
+  assert.equal(comingSoonWords(comingSoonPending(keyStaged)), "Act A: coming soon");
+  // Once the side cases ship, it reads as the next act alone; with nothing staged, nothing is pending.
+  const sidesLive = fixture([arc("k1", "A", "key", "live"), arc("s1", "A", "side", "live"), arc("n1", "B", "key", "coming-soon")], { A: "live", B: "coming-soon" });
+  assert.equal(comingSoonWords(comingSoonPending(sidesLive)), "Act B: coming soon");
+  assert.equal(comingSoonPending({ meta: { saga: {} }, arcs: new Map() }), null);
+  // One source for both screens: Home's line and the receipt's note both read comingSoonWords.
+  assert.match(read("app/story/story-docket-words.ts"), /const soon = next\.kind === "caught-up" \? comingSoonWords\(next\.pending\)/);
+  assert.match(read("app/story/story-home.tsx"), /const soon = next\.kind === "caught-up" \? comingSoonWords\(next\.pending\)/);
+});
+
 test("a coming-soon case can't be launched: the store refuses it, the spine never opens it, and the picker has no way in", () => {
   const saga = emptySaga(PKG);
   assert.throws(() => startRun(ENV, saga, CLASSIC.arcId, CLASSIC.chapters[0], 7), /not live/);
@@ -84,7 +103,7 @@ test("nothing points into a coming-soon case: the docket, hand-offs, the ledger,
     const handoff = arcHandoff(PKG, saga, arc.id);
     if (handoff) assert.ok(arcLive(PKG, handoff.arcId), `${arc.id} hands off to ${handoff.arcId}`);
   }
-  assert.equal(docketFor(PKG, JSON.stringify(saga)).line, "Act V: coming soon");
+  assert.equal(docketFor(PKG, JSON.stringify(saga)).line, "Act V: coming soon", "Act IV's side cases have shipped too, so only the next act is named");
   // A run saved in a case now coming soon is never offered to continue.
   const stale = { ...emptySaga(PKG), run: { arcId: CLASSIC.arcId, chapterId: CLASSIC.chapters[0], seed: 3, actions: [], carry: {}, snapshot: null, bout: null } };
   assert.notEqual(nextOnDocket(PKG, stale).kind, "run");
