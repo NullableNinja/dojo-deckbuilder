@@ -62,7 +62,7 @@ test("Personnel Files is one folder: Your files (one sideways strip), Seals said
   assert.match(page, /\{ id: "files", label: "Your files"/);
   assert.match(page, /\{ id: "seals", label: "Seals"/);
   assert.match(page, /\{ id: "archive", label: "Archive"/);
-  assert.match(page, /<RosterStrip label=/);
+  assert.match(read("app/career/personnel-files-tab.tsx"), /<RosterStrip label=/);
   // The repeated "win all of any one of these fighters' chapters" line is said once, in the Archive's header.
   assert.equal(page.match(/Win all of any one of/g)?.length, 1);
   assert.match(page, /<details className="archive-sealed" open=\{focusSealed \|\| undefined\}>/);
