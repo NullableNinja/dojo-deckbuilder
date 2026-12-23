@@ -1,0 +1,10 @@
+/* The Quarterly Review on an upright phone (app/today/quarterly-review-page.tsx): one screen. The panel scrolls in the
+   body; Start, the next milestone's pay and the attempt cost are the action row. The row is a .qr-actions too, so Start
+   keeps its own size and shadow. Unlayered, as quarterly-review.css is, and loaded after it. Tokens only. */
+@media (max-width: 760px) and (min-height: 501px) {
+  .review-page.is-screen { padding-block: 12px 0; }
+  .qr-screen-action.qr-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .qr-screen-action .qr-start { width: 100%; }
+  .qr-screen-action :is(.qr-next-pay, .qr-rules) { margin: 0; font-size: 13px; }
+  .qr-screen-action :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+}

@@ -11,7 +11,8 @@ import { DUEL_SAVE_KEY, finishSavedDuel, readFinishedAway } from "../../app/mat/
 import { reelSaveWaiting } from "../../app/mat/auto-finished.ts";
 import { autoWait, AUTO_BEAT_MS } from "../../app/mat/auto-battle-controls.ts";
 import { BEAT_MS } from "../../app/mat/bout-reel.ts";
-import { fileFinishedMatch, resultIdOf } from "../../app/result/match-filing.ts";
+import { fileFinishedMatch } from "../../app/result/match-filing.ts";
+import { resultIdOf } from "../../app/result/result-id.ts";
 import { duelSaveToResume, savedMatchFrom } from "../../app/mat/saved-match.ts";
 import { readFileSync } from "node:fs";
 

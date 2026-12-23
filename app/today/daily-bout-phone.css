@@ -1,0 +1,13 @@
+/* The Daily Bout on an upright phone (app/today/daily-bout-ui.tsx): one screen. The poster and the attendance record
+   scroll in its body; the fight bar is its action row, so nothing pins over the challenge. Tokens only. */
+@layer responsive {
+  @media (max-width: 760px) and (min-height: 501px) {
+    .daily-page.is-screen { gap: 0; padding-block: 12px 0; }
+    .daily-page.is-screen .pf-screen-body { gap: 16px; }
+    /* The fight bar left the poster for the action row: its grid row goes with it. */
+    .daily-page.is-screen .daily-hero { grid-template-areas: "heading" "ring" "challenge" "actions"; }
+    /* Its poster grid area means nothing in the action row (an unknown area name opens an implicit column). */
+    .daily-page.is-screen .pf-screen-action .daily-hero-fight { grid-area: auto; justify-items: stretch; gap: 4px; padding: 0; background: none; }
+    .daily-page.is-screen .pf-screen-action .daily-bout-status { font-size: 13px; }
+  }
+}

@@ -28,7 +28,8 @@
       "kind": "witness",
       "x": 12.78,
       "y": 83.27,
-      "objective": true
+      "objective": true,
+      "label": "Interview microphone"
     },
     {
       "id": "t04",
@@ -48,12 +49,12 @@
       "kind": "event",
       "x": 14.44,
       "y": 50.53,
-      "label": "Interview Appointments",
       "passing": [
         {
           "kind": "event.draw"
         }
-      ]
+      ],
+      "label": "Interview notice"
     },
     {
       "id": "t07",
@@ -65,7 +66,9 @@
       "id": "t08",
       "kind": "treasure",
       "x": 14.57,
-      "y": 28.41
+      "y": 28.41,
+      "objective": true,
+      "label": "Interview microphone"
     },
     {
       "id": "t09",
@@ -81,7 +84,8 @@
       "kind": "hazard",
       "x": 17.68,
       "y": 9.26,
-      "label": "Wet floor"
+      "label": "Interview microphone",
+      "objective": true
     },
     {
       "id": "t11",
@@ -99,14 +103,17 @@
       "id": "t13",
       "kind": "shop",
       "x": 68.58,
-      "y": 8.55
+      "y": 8.55,
+      "objective": true,
+      "label": "Interview microphone"
     },
     {
       "id": "t14",
       "kind": "witness",
       "x": 84.48,
       "y": 8.73,
-      "objective": true
+      "objective": true,
+      "label": "Interview microphone"
     },
     {
       "id": "t15",
@@ -120,18 +127,20 @@
       "kind": "event",
       "x": 90.57,
       "y": 27.55,
-      "label": "Guest Instructions",
       "passing": [
         {
           "kind": "event.draw"
         }
-      ]
+      ],
+      "label": "Blank cards"
     },
     {
       "id": "t17",
       "kind": "rest",
       "x": 90.86,
-      "y": 38.45
+      "y": 38.45,
+      "objective": true,
+      "label": "Interview microphone"
     },
     {
       "id": "t18",
@@ -149,7 +158,9 @@
       "id": "t20",
       "kind": "treasure",
       "x": 89.13,
-      "y": 71.55
+      "y": 71.55,
+      "objective": true,
+      "label": "Interview microphone"
     },
     {
       "id": "t21",
@@ -190,14 +201,17 @@
       "x": 55.96,
       "y": 41.42,
       "wing": "side-office",
-      "objective": true
+      "objective": true,
+      "label": "Interview microphone"
     },
     {
       "id": "a4",
       "kind": "training",
       "x": 51.99,
       "y": 30.64,
-      "wing": "side-office"
+      "wing": "side-office",
+      "objective": true,
+      "label": "Interview microphone"
     },
     {
       "id": "a5",
@@ -210,7 +224,7 @@
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "The quiet room"
     }
   },
   "edges": [

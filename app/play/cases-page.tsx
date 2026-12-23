@@ -16,7 +16,7 @@ import { BossRunBrief } from "./boss-run-brief";
 import { caseBossRule, caseBossRules, caseBriefing, caseLineup } from "./boss-rules";
 import "./cases.css";
 import { useMediaQuery } from "../ui/use-media-query";
-import { PfScreen, usePfScreen } from "../ui/pf-screen";
+import { PfScreen, SIDEWAYS_PHONE_QUERY, usePfScreen } from "../ui/pf-screen";
 import { careerStore } from "../career/career";
 import { useModeAccess } from "./mode-gate";
 import { PhoneSheet } from "./play-phone";
@@ -112,7 +112,10 @@ function Briefing({ file, record, compact }: { file: CaseFile; record: CaseRecor
   const changeFighter = (slot: number, id: string) => setTeam((current) => current.includes(id) && current[slot] !== id ? current : current.map((entry, index) => index === slot ? id : entry));
   const rival = secondBosses.get(caseLineup(file)[0]);
   const picker = <CaseTeamPicker team={team} onPick={changeFighter} />;
-  const screen = usePfScreen() && compact;
+  // On its side a phone has no room for the briefing as a screen (it fell back to flow), so it keeps the two columns,
+  // the Boss art beside the case with Start (cases.css, mobile re-score #6).
+  const upright = !useMediaQuery(SIDEWAYS_PHONE_QUERY);
+  const screen = usePfScreen() && compact && upright;
   const head = <><span className="eyebrow">Case {file.number} · {caseStatus(true, record)}</span>
     <h3 id="case-briefing-title" className="case-title">{file.title}</h3></>;
   const runBrief = <BossRunBrief style="case" names={caseLineup(file).map((id) => shortName(secondBosses.get(id)?.name))} />;
@@ -162,7 +165,8 @@ function SealedSeries({ level }: { level: number }) {
 
 /** Boss Blitz's Cases tab: the tally, then one case per page. */
 export default function CasesPanel() {
-  const compact = useMediaQuery("(max-width: 860px)");
+  // A phone on its side is compact too, at any width, so every sideways phone gets the same two-column briefing.
+  const compact = useMediaQuery("(max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)");
   const access = useModeAccess().forMode("boss-blitz");
   const playable = access?.open && access.reason !== "everything" && access.reason !== "played";
   // Opening the tab counts as playing the mode (as the page gate did for #cases), so it stays open for good.
@@ -174,7 +178,7 @@ export default function CasesPanel() {
   const at = Math.max(0, CASE_FILES.findIndex((file) => file.id === chosen));
   const file = CASE_FILES[at];
   const prerequisites = at === CASE_FILES.length - 1 ? CASE_FILES.slice(0, -1) : CASE_FILES.slice(Math.max(0, at - 1), at);
-  return <section className="cases-panel" aria-labelledby="cases-title">
+  return <section className={`cases-panel${compact ? " is-compact" : ""}`} aria-labelledby="cases-title">
     <header className="cases-panel__head">
       <div><span className="eyebrow">Boss Blitz series · three Bosses per case</span><h2 id="cases-title">Department Case Files</h2>{!compact && <p>Four cases, every Boss on file. Pick a task force of three and take each ladder from Rival to Final Boss. Close the first three and the original case reopens.</p>}</div>
       <p className="cases-panel__tally"><b>{closed}</b><span>of {CASE_FILES.length} closed</span></p>

@@ -27,8 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 11.51,
-      "y": 84.04,
-      "objective": true
+      "y": 84.04
     },
     {
       "id": "t04",
@@ -48,7 +47,7 @@
       "kind": "event",
       "x": 12.46,
       "y": 52.04,
-      "label": "Friday Lineup",
+      "label": "Ribboned envelope",
       "passing": [
         {
           "kind": "event.draw"
@@ -105,8 +104,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 83.42,
-      "y": 9.39,
-      "objective": true
+      "y": 9.39
     },
     {
       "id": "t15",
@@ -120,7 +118,7 @@
       "kind": "event",
       "x": 88.7,
       "y": 28.83,
-      "label": "Landing Test Notice",
+      "label": "Friday rehearsal mark",
       "passing": [
         {
           "kind": "event.draw"
@@ -189,8 +187,7 @@
       "kind": "witness",
       "x": 50.48,
       "y": 47.1,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",
@@ -210,7 +207,7 @@
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "The rehearsal hall"
     }
   },
   "edges": [

@@ -29,7 +29,20 @@
   "chapters": [
     "ch-019-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-018"
+    },
+    {
+      "arcId": "arc-031"
+    },
+    {
+      "arcId": "arc-037"
+    },
+    {
+      "arcId": "arc-012"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },

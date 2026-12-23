@@ -23,7 +23,7 @@ export const DEMO = {
         I: {
           title: "Act I filed",
           lines: [
-            "Entry. Four cases closed. Every bill in them came from the office upstairs, under one old rule.",
+            "Entry. Four key cases closed. Every bill in them came from the office upstairs, under one old rule.",
             "The Licensing Board will hear it all here, in person, and this book is their record.",
             "Kept for the Board: the receipt for Gramma's jar of mustard, and a pay slip that says Foldwell.",
             "Next: two knocks from the equipment cage, every night at 2 a.m. I will start there.",
@@ -32,7 +32,7 @@ export const DEMO = {
         II: {
           title: "Act II filed",
           lines: [
-            "Entry. Four cases closed. Each friend was on file twice: as a person who pays, and as a thing to sell, clamp or reset.",
+            "Entry. Four key cases closed. Each friend was on file twice: as a person who pays, and as a thing to sell, clamp or reset.",
             "Kept for the Board: Davey's own word, C-07's stop card, the Rebooter's backup, and the paragraph Clip carried sealed all week.",
             "Sensei stood up and said he signed a roof agreement, unread. The front office says it has no original.",
             "Next: the slip upstairs that signs for the copier. I will start at the locked door at the top of our stairs.",
@@ -41,7 +41,7 @@ export const DEMO = {
         III: {
           title: "Act III filed",
           lines: [
-            "Entry. Four cases closed. One Saturday was sold three times, and the crews who swept up after it were never paid.",
+            "Entry. Four key cases closed. One Saturday was sold three times, and the crews who swept up after it were never paid.",
             "Kept for the Board: a coat-check ticket, the last page of Pete's script, Val's dated counterfoil and a magician's envelope.",
             "The recording secretary walked out of the Tuesday with no date, read the Minutes, and told me to keep writing.",
             "Next: three staple holes on three papers, and no name under any of them. I will start with who buys what we file.",
@@ -76,5 +76,7 @@ export const DEMO = {
     // Act III's key line comes before Act II's unplayed side cases (S4-1), as Act II's did after Act I (S3-7).
     caseArc("arc-002", "DDB-CHR-CORE-002"), caseArc("arc-028", "DDB-CHR-CORE-028"), caseArc("arc-039", "DDB-CHR-CORE-039"), caseArc("arc-025", "DDB-CHR-CORE-025"),
     caseArc("arc-031", "DDB-CHR-CORE-031"), caseArc("arc-037", "DDB-CHR-CORE-037"), caseArc("arc-012", "DDB-CHR-CORE-012"), caseArc("arc-019", "DDB-CHR-CORE-019"), caseArc("arc-018", "DDB-CHR-CORE-018"),
+    // Act III's side cases follow Act II's, one per PR (S4-6 on).
+    caseArc("arc-009", "DDB-CHR-CORE-009"), caseArc("arc-041", "DDB-CHR-CORE-041"), caseArc("arc-013", "DDB-CHR-CORE-013"), caseArc("arc-024", "DDB-CHR-CORE-024"),
   ],
 };
