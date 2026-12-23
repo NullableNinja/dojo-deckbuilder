@@ -29,7 +29,40 @@
   "chapters": [
     "ch-012-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-019",
+      "when": {
+        "not": {
+          "arcComplete": "arc-019"
+        }
+      }
+    },
+    {
+      "arcId": "arc-018",
+      "when": {
+        "not": {
+          "arcComplete": "arc-018"
+        }
+      }
+    },
+    {
+      "arcId": "arc-031",
+      "when": {
+        "not": {
+          "arcComplete": "arc-031"
+        }
+      }
+    },
+    {
+      "arcId": "arc-037",
+      "when": {
+        "not": {
+          "arcComplete": "arc-037"
+        }
+      }
+    }
+  ],
   "keepsake": {
     "offer": 3
   },

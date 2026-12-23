@@ -29,7 +29,40 @@
   "chapters": [
     "ch-018-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-031",
+      "when": {
+        "not": {
+          "arcComplete": "arc-031"
+        }
+      }
+    },
+    {
+      "arcId": "arc-037",
+      "when": {
+        "not": {
+          "arcComplete": "arc-037"
+        }
+      }
+    },
+    {
+      "arcId": "arc-012",
+      "when": {
+        "not": {
+          "arcComplete": "arc-012"
+        }
+      }
+    },
+    {
+      "arcId": "arc-019",
+      "when": {
+        "not": {
+          "arcComplete": "arc-019"
+        }
+      }
+    }
+  ],
   "keepsake": {
     "offer": 3
   },

@@ -324,3 +324,17 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 **Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 22 chapters and 503 slots: first play 10,098 (24.2%), ceiling 171,336.
 
 **Art.** None new: Mimen, Steve, Clip, Carl and Bento have portraits. The board keeps its landmarks (the interview guest stools, the microphone stand and the portable payment terminal).
+
+## S4-10. Side-case teasers (RT2-6, AT3-6)
+
+**What.** Each side case of Acts II and III now hands off to the next side case of its own act that the player hasn't filed. The cases point round in a ring in Saga order, so every side case has a "Next lead" on its arc-complete screen until the act's side cases are all filed.
+- **Act II:** Bobby → the squirrels → Broski → Knuckleton → Karatesaurus → Bobby (arc-031 → arc-037 → arc-012 → arc-019 → arc-018 → arc-031).
+- **Act III:** Dan → Wynn → Glitterpunch → Mimen → Dan (arc-009 → arc-041 → arc-013 → arc-024 → arc-009).
+
+**Data only.** Each arc's `next` lists the other side cases of its act in ring order, each `when: { not: { arcComplete } }`. `arcHandoff` takes the first that is live, open and unfiled, so a filed case is skipped and the last one points at nothing. No engine or UI change: the arc-complete screen already shows a hand-off as "Next lead".
+
+**The teaser line is the target case's own tease.** No `next.tease` is written, so the hand-off falls back to the arc's tease (`arcHandoff`). That keeps one line per case: nothing new can spoil a reveal, break canon order (each tease names only its own case) or repeat a line from another case. The teasers stay behind flags as AT3-6 asks, because the "flag" is the target case being unfiled.
+
+**Key line untouched.** Clip still hands off to the Baron first and Bobby second. Act III's key line still runs Baron → Pete → Val → Miss Direction → nothing.
+
+**Tests.** A new arc-one test walks both rings: each side case points at the next one, uses that case's own tease, skips a filed one, and points at nothing once its act's side cases are all filed. The Act II chain test now expects Bobby to point at the next side case instead of nothing.

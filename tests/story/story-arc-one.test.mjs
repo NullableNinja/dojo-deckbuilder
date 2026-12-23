@@ -369,12 +369,8 @@ test("Act II's key line hands off case by case into Act III, and never into a ca
   const clipFiled = win(rebooterFiled, "arc-026", "ch-026-1");
   assert.equal(arcHandoff(PKG, clipFiled, "arc-026")?.arcId, "arc-002", "Clip's case hands off to the Baron's, Act III's first case");
   const bobbyFiled = win(clipFiled, "arc-031", "ch-031-1");
-  assert.equal(arcHandoff(PKG, bobbyFiled, "arc-031"), null, "Bobby's side case hands off to nothing");
+  assert.equal(arcHandoff(PKG, bobbyFiled, "arc-031")?.arcId, "arc-037", "Bobby's side case points at the next unplayed side case (RT2-6)");
   assert.deepEqual(actsOpened(PKG, rebooterFiled, clipFiled), [{ act: "III", arcs: 5, comingSoon: false }], "Clip's case closes Act II and opens Act III on the Baron's case and the live side cases");
-  assert.equal(arcHandoff(PKG, win(clipFiled, "arc-009", "ch-009-1"), "arc-009"), null, "Dan's side case hands off to nothing");
-  assert.equal(arcHandoff(PKG, win(clipFiled, "arc-041", "ch-041-1"), "arc-041"), null, "Wynn's side case hands off to nothing");
-  assert.equal(arcHandoff(PKG, win(clipFiled, "arc-013", "ch-013-1"), "arc-013"), null, "Glitterpunch's side case hands off to nothing");
-  assert.equal(arcHandoff(PKG, win(clipFiled, "arc-024", "ch-024-1"), "arc-024"), null, "Mimen's side case hands off to nothing");
   const baronFiled = win(clipFiled, "arc-002", "ch-002-1");
   assert.equal(arcHandoff(PKG, baronFiled, "arc-002")?.arcId, "arc-028", "the Baron's case hands off to Pete's");
   const peteFiled = win(baronFiled, "arc-028", "ch-028-1");
@@ -384,6 +380,24 @@ test("Act II's key line hands off case by case into Act III, and never into a ca
   const missDirectionFiled = win(valFiled, "arc-025", "ch-025-1");
   assert.equal(arcHandoff(PKG, missDirectionFiled, "arc-025"), null, "Miss Direction's case closes Act III's key line and hands off to nothing");
   assert.deepEqual(actsOpened(PKG, valFiled, missDirectionFiled).map(({ act, comingSoon }) => ({ act, comingSoon })), [{ act: "IV", comingSoon: true }], "it opens Act IV, coming soon");
+});
+
+test("RT2-6 / AT3-6: each side case points at the next side case of its act still unplayed, and at nothing once all are filed", () => {
+  const PKG = demoEnv().pkg;
+  const win = (saga, arcId) => recordChapterResult(PKG, saga, { arcId, chapterId: PKG.arcs.get(arcId).chapters[0], won: true }).saga;
+  const keyLine = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026"].reduce(win, emptySaga(PKG));
+  for (const ring of [["arc-031", "arc-037", "arc-012", "arc-019", "arc-018"], ["arc-009", "arc-041", "arc-013", "arc-024"]]) {
+    for (const [at, arcId] of ring.entries()) {
+      const next = ring[(at + 1) % ring.length];
+      const handoff = arcHandoff(PKG, win(keyLine, arcId), arcId);
+      assert.equal(handoff?.arcId, next, `${arcId} points at ${next}`);
+      assert.equal(handoff.tease, PKG.arcs.get(next).tease, "the teaser is the case's own tease");
+      const skipped = win(win(keyLine, next), arcId);
+      assert.equal(arcHandoff(PKG, skipped, arcId)?.arcId, ring[(at + 2) % ring.length], `a filed ${next} is skipped`);
+    }
+    const allFiled = ring.reduce(win, keyLine);
+    for (const arcId of ring) assert.equal(arcHandoff(PKG, allFiled, arcId), null, `${arcId} points at nothing once the act's side cases are all filed`);
+  }
 });
 
 test("retention: every Act I case names the next lead when it completes, and the last one opens Act II", () => {
