@@ -35,3 +35,19 @@ test("no app module imports content/packs.json: each reads the rules copy", () =
   assert.deepEqual(readers, []);
   assert.match(readFileSync(slice.reader, "utf8"), /^import [^\n]*\.\.\/data\/packs-rules\.json/m);
 });
+
+/** The name a module gives the rules copy it imports ("packsJson", "packs"), or null when it imports none. */
+const rulesBinding = (source) => source.match(/^import (\w+) from "[^"]*\/data\/packs-rules\.json"/m)?.[1] ?? null;
+
+test("no app module reads a dropped note through the rules copy, whatever cast hides it from TypeScript", () => {
+  const dropped = slice.dropEverywhere.join("|");
+  const readsDropped = (name) => new RegExp(`\\b${name}\\b[^;\\n]*\\.(?:${dropped})\\b`);
+  const offenders = appModules("app").flatMap((path) => {
+    const source = readFileSync(path, "utf8");
+    const names = [rulesBinding(source), "economy\\.packs"].filter(Boolean);
+    return source.split("\n").flatMap((line, at) => (names.some((name) => readsDropped(name).test(line)) ? [`${path}:${at + 1}`] : []));
+  });
+  assert.deepEqual(offenders, [], "a page would show blank text: read the note from content/packs.json, or keep the field in the copy");
+  assert.ok(readsDropped("packsJson").test("const RULES = (packsJson.earnRules as { clearance?: ClearanceRules }).clearance?.summary;"), "the guard sees a read behind a cast");
+});
+
