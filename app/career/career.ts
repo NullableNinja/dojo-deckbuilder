@@ -272,6 +272,8 @@ export type Economy = {
   bookWallet(state: CareerState, source?: string): CareerState;
   /** The Merit share a story chapter's bouts pay now (earnRules.storyReplay): 1, then 0.5 for the first replay, then 0. */
   chapterReplayShare(state: CareerState, event: string, chapter: string, finishedBefore?: number, slot?: string): number;
+  /** What a story bout pays if won, as a share of its unscaled Merit: the replay share times its act's pay scale (earnRules.storyActs). */
+  storyBoutShare(state: CareerState, event: string, chapter: string, finishedBefore?: number, slot?: string, act?: string): { replay: number; act: number; share: number };
 };
 
 /** A finished Corporate Ladder run's commendation. `timesheetSource`: who played its auto bouts (default the one-tap auto-battle); `unpaid`: Keep going unpaid. */
