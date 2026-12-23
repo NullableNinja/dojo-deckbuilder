@@ -14,6 +14,7 @@ import { applyRecords, onSaveChange, readStamps, resetSaveBackends, saveKey, sav
 import { cloudSaveOf, mergeSaves, syncOnce } from "../../app/platform/cloud-sync.ts";
 import { migrateThemeChoice, saveThemeChoice, storedThemeChoice, THEME_STORAGE_KEY, themeChoiceOf } from "../../app/platform/theme-choice.ts";
 import { readWatched, watchRecord, writeWatched } from "../../app/result/watched-record.ts";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 // app/platform/user-preferences.ts reaches the avatar pictures (.webp) and imports without extensions, as Vite allows: stub the
 // pictures and resolve the bare names, so Node can run the real profile module.
@@ -64,7 +65,7 @@ function effectBodies(source) {
 }
 
 test("the shell keeps no copy of the profile or theme, and never files a choice from an effect", () => {
-  const app = readFileSync(new URL("../../app/shell/companion-app.tsx", import.meta.url), "utf8");
+  const app = shellAppSource();
   assert.doesNotMatch(app, /useState<PresentationPreferences>\(\(\) => readUserPreferences\(\)\)/, "a whole profile kept as presentation state carries the load-time name, avatar and accent");
   assert.doesNotMatch(app, /useState<(AccentKey|AvatarKey|AvatarPicture|ThemeChoice)>/, "the accent, avatar, picture and theme are read from storage, not kept");
   assert.match(app, /useSyncExternalStore\(watchUserProfile, readUserProfileText/);

@@ -1,5 +1,6 @@
 // How Story Mode plays on this player's devices (framework §7, SM2-147, SM2-174): Auto-roll, Auto-steer and
-// Auto-continue (all off by default; Auto-continue also fights routine bouts on Auto, shown Watch or Brief) and Fast
+// Auto-continue (all off by default; Auto-continue also fights routine bouts on Auto, shown Watch or Brief, and on the
+// opt-in answers routine events too) and Fast
 // animations (halves every Story duration). One small settings record, synced like the other settings
 // (app/platform/save-manifest.ts). Presentation only: what auto-play may do is the engine's (engine/story/sim.mjs autoPlayStep).
 import { defineRecord } from "../platform/save-record.ts";
@@ -9,11 +10,11 @@ import { saveKey } from "../platform/save-manifest.ts";
 type BoutSpeeds = Record<"fight" | "elite" | "boss" | "carbon", 0 | 1 | 2 | 4>;
 /** How Auto-continue shows a bout it fights: the Ringside reel (Watch) or only the result (Brief). */
 export type FightView = "watch" | "brief";
-export type SagaPrefs = { autoRoll: boolean; autoSteer: boolean; autoFight: boolean; fightView: FightView; fast: boolean; speeds: BoutSpeeds };
+export type SagaPrefs = { autoRoll: boolean; autoSteer: boolean; autoFight: boolean; autoEvents: boolean; fightView: FightView; fast: boolean; speeds: BoutSpeeds };
 /** Every bout opens at 1× (lead, Dec 22: at 2× a beat read as a flash); 2× and 4× stay one tap away and are remembered. */
 export const DEFAULT_SPEEDS: BoutSpeeds = Object.freeze({ fight: 1, elite: 1, boss: 1, carbon: 1 });
 export const SAGA_PREFS_KEY = saveKey("paper-fu-story-play-v1");
-export const DEFAULT_SAGA_PREFS: SagaPrefs = Object.freeze({ autoRoll: false, autoSteer: false, autoFight: false, fightView: "watch", fast: false, speeds: DEFAULT_SPEEDS });
+export const DEFAULT_SAGA_PREFS: SagaPrefs = Object.freeze({ autoRoll: false, autoSteer: false, autoFight: false, autoEvents: false, fightView: "watch", fast: false, speeds: DEFAULT_SPEEDS });
 const RATES = [0, 1, 2, 4];
 
 /** Stored preferences field by field; anything not an object is unusable (the defaults). */
@@ -21,7 +22,7 @@ function prefsFrom(stored: any): SagaPrefs | null {
   if (!stored || typeof stored !== "object") return null;
   const speeds = { ...DEFAULT_SPEEDS };
   for (const kind of Object.keys(speeds) as (keyof BoutSpeeds)[]) if (RATES.includes(stored.speeds?.[kind])) speeds[kind] = stored.speeds[kind];
-  return { autoRoll: stored.autoRoll === true, autoSteer: stored.autoSteer === true, autoFight: stored.autoFight === true, fightView: stored.fightView === "brief" ? "brief" : "watch", fast: stored.fast === true, speeds };
+  return { autoRoll: stored.autoRoll === true, autoSteer: stored.autoSteer === true, autoFight: stored.autoFight === true, autoEvents: stored.autoEvents === true, fightView: stored.fightView === "brief" ? "brief" : "watch", fast: stored.fast === true, speeds };
 }
 
 /** Version 2 (Dec 22): every bout opens at 1×, so a record from before forgets its remembered speeds once. */

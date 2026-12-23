@@ -4,13 +4,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PLAYED_STATES } from "../../scripts/probes/a11y-states.mjs";
+import { PLAYED_STATES, dailyResultLaunch } from "../../scripts/probes/a11y-states.mjs";
 import { loadCatalog, loadPackage } from "../../scripts/lib/story-package-fs.mjs";
 import { indexPackage } from "../../engine/story/package.mjs";
 import { createChapterRun, replay } from "../../engine/story/chapter-run.mjs";
 import { SAGA_KEY } from "../../engine/story/saga.mjs";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { dailyChallenge } from "../../app/today/daily-challenge.ts";
+import packs from "../../content/packs.json" with { type: "json" };
 import { localDayNumber } from "../../app/today/local-day.ts";
 
 const state = (key) => PLAYED_STATES.find((entry) => entry.key === key) ?? assert.fail(`no ${key} state`);
@@ -52,5 +53,18 @@ test("the Daily Bout result opens from today's challenge, kept as a daily bout (
   assert.ok(session.over, "the bout is over, so #play opens on its result");
   assert.equal(launch.restore.setup.event?.kind, "daily", "the saved bout is still a daily bout, not an ordinary duel");
   assert.equal(launch.restore.setup.seed, today.seed);
+});
+
+// The check reads the result's pay terms (scripts/check/term-info-targets.mjs), and a bout that ends before the paid
+// minimum of rounds files no payroll and shows none: Dec 23's bout ended in round 2 on the default style and turned
+// main's shell-check red. The probe plays the day's bout on each Auto style until one runs long enough to be paid.
+test("the Daily Bout result the probe opens is a paid one, whatever the day deals", () => {
+  const minimum = packs.earnRules.eligibility.minimumCompletedRounds;
+  const launch = JSON.parse(Object.values(state("daily-result").session())[0]);
+  assert.ok((EngineSession.restore(launch.restore)?.game.round ?? 0) >= minimum, "today's bout runs to the paid minimum");
+  for (let day = 20790; day < 20830; day += 1) {
+    const session = EngineSession.restore(JSON.parse(Object.values(dailyResultLaunch(day))[0]).restore);
+    assert.ok(session?.over && session.game.round >= minimum, `day ${day}: a paid result`);
+  }
 });
 

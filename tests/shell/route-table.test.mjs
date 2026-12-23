@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { routeTableRows, routeModules, ROUTE_MODULES } from "../../scripts/lib/route-preload.mjs";
 import { parseRoute, readRoute, serializeRoute, topLevelRoute } from "../../app/shell/routing.ts";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const table = read("app/shell/routes.ts");
@@ -53,7 +54,7 @@ test("the route preload map is derived from the table and covers every shipped p
 });
 
 test("the shell reads the table: no page is imported or switched on by name in companion-app.tsx", () => {
-  const shell = read("app/shell/companion-app.tsx");
+  const shell = shellAppSource();
   for (const row of rows.filter((entry) => entry.module)) {
     const name = row.module.replace(/^app\/shell\//, "./").replace(/^app\//, "../").replace(/\.tsx?$/, "");
     assert.ok(!shell.includes(`lazyWithRetry(() => import("${name}")`), `${row.hash}: loaded by the table, not the shell`);
@@ -64,7 +65,7 @@ test("the shell reads the table: no page is imported or switched on by name in c
 });
 
 test("internal pages redirect with replace, so Back does not bounce", () => {
-  const shell = read("app/shell/companion-app.tsx");
+  const shell = shellAppSource();
   assert.match(table, /hash: "lab", id: "lab", loading: "none", gate: "dev", page: import\.meta\.env\.DEV \? lazyWithRetry\(\(\) => import\("\.\.\/labs\/design-lab"\)\) : null/, "the Lab's import is dead code in production");
   assert.match(shell, /const publicRoute = \(route: SiteRoute\): SiteRoute => \(routeOf\(route\.page\)\?\.gate === "dev" && !import\.meta\.env\.DEV \? \{ page: "home" \} : route\);/);
   assert.match(shell, /const shown = publicRoute\(next\);\s*if \(shown !== next\) replaceRoute\(shown\);/);

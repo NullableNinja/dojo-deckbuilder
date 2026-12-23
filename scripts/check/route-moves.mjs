@@ -9,6 +9,7 @@
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { parseRoute } from "../../app/shell/routing.ts";
 import { pageLabel } from "../../app/shell/site-navigation.ts";
+import { REPRINT_NOTE_READ } from "../probes/shots.mjs";
 
 /** Before the app runs: counts view transitions, and keeps EVERY non-empty thing the route announcer says. */
 function watchMoves() {
@@ -75,7 +76,9 @@ export async function checkRouteMoves(browser, base, failures) {
   let moves = 0;
   for (const motion of ["no-preference", "reduce"]) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: motion, serviceWorkers: "block" });
-    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    // The one-time "cards were reprinted" sheet is filed as read: it loads late over Home and, on a slow run, takes the
+    // tap meant for Home's link (it passed only while the tap came first).
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, [REPRINT_NOTE_READ, ...saveEntries(veteranSave())]);
     await context.addInitScript(watchMoves);
     // The installed iOS app: the only place the edge swipe is on.
     await context.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
