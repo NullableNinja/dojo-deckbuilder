@@ -69,6 +69,10 @@ function watchedParts() {
     else parts.push([name, part]);
   }
   const frame = box(reel);
+  // The status strip shows its facts whole: never squeezed below its own content (a strip that scrolls sideways is a
+  // scroll box, which a layout can shrink until its line is cut in half).
+  const strip = reel.querySelector(".reel-status");
+  if (strip && strip.scrollHeight > strip.clientHeight + 1) problems.push(`the status strip is squeezed to ${strip.clientHeight}px, its facts cut (they need ${strip.scrollHeight}px)`);
   problems.push(...parts.filter(([, part]) => part.top < frame.top - 1 || part.bottom > frame.bottom + 1).map(([name, part]) => `the ${name} (${Math.round(part.top)}-${Math.round(part.bottom)}) is cut off by the reel (${Math.round(frame.top)}-${Math.round(frame.bottom)})`));
   for (let first = 0; first < parts.length; first += 1) for (let second = first + 1; second < parts.length; second += 1) {
     const [a, b] = [parts[first][1], parts[second][1]];

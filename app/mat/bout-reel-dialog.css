@@ -274,7 +274,9 @@
 }
 /* Sideways: the stage beside the heading, caption and controls, the strip across both under them. */
 @media (orientation: landscape) and (max-height: 420px) {
-  .bout-reel[open] { grid-template-rows: none; grid-template-areas: "stage head" "stage caption" "stage progress" "stage controls" "strip strip"; }
+  /* The strip's row is its one line whole: a strip that scrolls sideways is a scroll box, which an auto row may squeeze
+     to nothing (and the stage, measured from it, would take the rest). */
+  .bout-reel[open] { grid-template-rows: repeat(4, auto) max-content; grid-template-areas: "stage head" "stage caption" "stage progress" "stage controls" "strip strip"; }
   .bout-reel[open] > .bout-reel__stage { grid-area: stage; position: relative; height: var(--reel-stage-room, auto); min-height: 0; contain: size; align-self: start; }
   .bout-reel[open] > .bout-reel__head { grid-area: head; }
   .bout-reel[open] > .bout-reel__caption { grid-area: caption; }
