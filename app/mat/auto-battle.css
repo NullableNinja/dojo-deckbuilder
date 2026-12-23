@@ -168,7 +168,7 @@
   color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); border: 2px solid var(--pf-auto-tape-edge); border-bottom: 0; border-radius: 6px 6px 0 0;
   font: 800 11px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; pointer-events: none;
 }
-@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+@media (min-width: 1201px), (min-width: 1101px) and (not (pointer: coarse)), (min-width: 1024px) and (orientation: landscape) and (not (pointer: coarse)) {
   .auto-bar--desk {
     align-self: end; justify-self: end; width: calc(100% - 22px); margin: 0 8px 4px 0; padding: 8px 10px 10px;
     background: var(--mat-raised); border: 3px solid var(--stage-ink-deep); border-radius: 14px 6px 14px 8px; box-shadow: 4px 5px 0 var(--stage-ink-deep);
