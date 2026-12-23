@@ -1,19 +1,19 @@
 {
   "id": "ch-002-1",
-  "title": "Three Shows, One Chandelier",
-  "source": "classic",
+  "title": "The Ceiling Shall Not Have Me",
   "livingDojoNode": "002-chapter-1",
   "canonId": "ch-002-1",
-  "location": "mail-canal-sorting-dock",
+  "location": "projection-training-suite",
   "titleCard": "campaigns/002/002-chapter-1",
   "board": {
     "topology": "ring-wings",
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "File three statements on the Saturday bookings",
+    "kind": "deliver",
+    "pickup": "t03",
+    "dropoff": "t23",
+    "label": "Carry the coat-check ticket from the coat check to the box office window; a lost fight drops it",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The Saturday posters change hands",
+        "label": "Captain Cone closes another lane",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,13 +72,47 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-041",
-        "DDB-CHR-CORE-028"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "certified"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-013",
+      "opponentId": "DDB-BPR-CORE-002",
+      "bossProfileId": "DDB-BPR-CORE-002",
+      "stage": "rival",
+      "encounter": {
+        "id": "story-iii-captain-cone",
+        "title": "Captain Cone",
+        "phases": [
+          {
+            "id": "double-parked",
+            "name": "Double-Parked",
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "route-out",
+            "name": "The Only Route Out",
+            "at": {
+              "hpFractionAtMost": 0.5
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          }
+        ]
+      },
       "difficultySteps": 1
     },
     "boss": {
@@ -86,25 +120,21 @@
       "difficulty": "student",
       "scene": "ch-002-1.vs",
       "onWin": "ch-002-1.won",
-      "onLoss": "ch-002-1.lost"
+      "onLoss": "ch-002-1.lost",
+      "opponentHp": 24
     },
     "carbons": [
-      "DDB-CHR-CORE-041",
-      "DDB-CHR-CORE-028"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "III",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
-    },
-    "file": "events.json",
-    "newRunMix": {
-      "chapter": 0.25,
-      "act": 0.35,
-      "global": 0.4
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -112,7 +142,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -120,10 +150,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-002-1",
-      "title": "The Third Finale",
-      "text": "The Baron wrote a closing number on each poster. All three start at the same time."
+      "title": "Three Colours of Ticket",
+      "text": "The coat check ran out of pink tickets, then blue. The Baron said that is what a full house looks like. I counted the colours."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "002-chapter-1",
+    "002-chapter-2",
+    "002-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-002-1.pre-boss",
+    "label": "Saturday: three audiences, one hall"
+  }
 }
