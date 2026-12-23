@@ -1,7 +1,8 @@
 .learn-page { display: grid; gap: 24px; padding-block: 18px 36px; }
-/* A phone held upright: the page is one screen (learn-page.tsx). Its sections keep their spacing in the scrolling body,
-   and the page's foot padding, dead space under a screen, goes. */
-@media (max-width: 760px) and (min-height: 501px) { .learn-page { padding-block-end: 0; } .learn-page .pf-screen-body { --pf-screen-gap: 24px; } }
+/* On a phone, upright or sideways, the page is one screen (learn-page.tsx). Its sections keep their spacing in the
+   scrolling body, and the page's foot padding, dead space under a screen, goes. */
+.learn-page:has(> .pf-screen[data-screen]) { padding-block-end: 0; }
+.learn-page .pf-screen[data-screen] > .pf-screen-body { --pf-screen-gap: 24px; }
 .learn-heading h1, .learn-page h2, .learn-page h3 { margin: 0; font-family: var(--pf-display); font-weight: 400; line-height: 1.1; }
 .learn-heading h1 { font-size: clamp(30px, 5vw, 56px); text-transform: uppercase; }
 .learn-page h2 { font-size: clamp(22px, 3vw, 34px); }

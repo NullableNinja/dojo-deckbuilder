@@ -36,6 +36,9 @@ type CardFaceProps = {
   price?: boolean;
   /** In a match: whether it can be played now, and why not. Read out, and shown as a why-chip. */
   state?: PlayState;
+  /** The card is the item itself (a Library or binder tile, the card of the day), not a card in a hand: its words keep
+   *  the 12 px floor (app/cards/card-face-standard.css). */
+  tile?: boolean;
 };
 
 /** A fighter wears the character face (app/cards/character-card.tsx) in the face this account picked; every other card, the faces below. */
@@ -46,7 +49,7 @@ export function CardFace(props: CardFaceProps) {
     : <PlayingCardFace {...props} />;
 }
 
-function PlayingCardFace({ card: printed, finish: finishProp, size = "md", className = "", style, face: faceProp, print: printProp, stampKey, price = false, state }: CardFaceProps) {
+function PlayingCardFace({ card: printed, finish: finishProp, size = "md", className = "", style, face: faceProp, print: printProp, stampKey, price = false, state, tile = false }: CardFaceProps) {
   const worn = useCardFace();
   const defaultPrint = useDefaultPrint();
   const look = useCardLook(stampKey);
@@ -60,6 +63,6 @@ function PlayingCardFace({ card: printed, finish: finishProp, size = "md", class
   const marks = `${finish === "foil" ? " Foil." : ""}${look?.stamp ? ` ${look.stamp.name} stamp.` : ""}`;
   const label = `${faceSpeech(card, model, state)}${marks}`;
   if (face === "case-file") return <CaseFileFace card={card} finish={finish} print={print} look={look} label={label} size={size} className={className} style={style} />;
-  const props = { card, model, finish, print, look, label, state, price, className, style };
+  const props = { card, model, finish, print, look, label, state, price, tile, className, style };
   return face === "two-faces" ? <TwoFacesFace {...props} /> : <StandardFace {...props} />;
 }

@@ -38,7 +38,7 @@ function useSecondPrintingCard(catalogId: string) {
 export function ChallengeCardFace({ catalogId }: { catalogId: string }) {
   const { card, failed } = useSecondPrintingCard(catalogId);
   return card
-    ? <div className="cotd-print cotd-print--face" data-card-motion="fold-in"><CardFace card={card} stampKey={collectionKey(catalogId)} /></div>
+    ? <div className="cotd-print cotd-print--face" data-card-motion="fold-in"><CardFace card={card} stampKey={collectionKey(catalogId)} tile /></div>
     : <div className={`cotd-print cotd-print--pending${failed ? " is-failed" : ""}`} aria-hidden="true"><i /><i /><i /><i /></div>;
 }
 

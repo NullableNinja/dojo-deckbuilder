@@ -34,11 +34,12 @@ test("a dense column comes apart vertically", () => {
 test("every chapter's board, at 360 and 390 wide: every target wholly on the board and no two overlapping", async () => {
   const { readdirSync, readFileSync, existsSync } = await import("node:fs");
   const root = new URL("../../content/story/packages/", import.meta.url);
-  const boards = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).flatMap((pkg) => {
+  const chapterDirs = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).flatMap((pkg) => {
     const chapters = new URL(`${pkg.name}/chapters/`, root);
-    return existsSync(chapters) ? readdirSync(chapters).map((id) => new URL(`${id}/board.json`, chapters)).filter((file) => existsSync(file)) : [];
+    return existsSync(chapters) ? readdirSync(chapters).map((id) => new URL(`${id}/`, chapters)) : [];
   });
-  assert.ok(boards.length > 100, `found ${boards.length} boards`);
+  const boards = chapterDirs.map((dir) => new URL("board.json", dir)).filter((file) => existsSync(file));
+  assert.ok(boards.length > 0 && boards.length === chapterDirs.length, `every chapter has a board: found ${boards.length} of ${chapterDirs.length}`);
   const size = 44;
   for (const file of boards) {
     const tiles = JSON.parse(readFileSync(file, "utf8")).tiles;
