@@ -2,7 +2,7 @@
 // Art intake: turns PNG/JPEG masters dropped in the game's art folders into the WebP files the loaders find
 // (import.meta.glob in app/cards/card-art.ts, app/story/story-assets.ts, app/mat/fighter-art.ts, app/mat/fighter-sprites.ts), then keeps
 // each master under art-sources/<its repository path>. CI runs it on every push to main
-// (.github/workflows/deploy-pages.yml), so an uploaded PNG goes live with no manual step.
+// (.github/workflows/art-intake.yml, which then starts the deploy), so an uploaded PNG goes live with no manual step.
 //
 //   npm run art:intake                              convert every waiting master
 //   npm run art:intake -- --dry-run                 list what would be converted

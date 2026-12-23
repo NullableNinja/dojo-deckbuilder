@@ -7,7 +7,11 @@ name: Dojo Deckbuilder CI
 # Light pull request runs (the lead's call, Dec 23: pull requests merge as feature batches, and every small one running
 # the whole suite filled the queue). On a pull request a push runs verify and accessibility. The full suite (the shell
 # check, the slow tier, the Auto floors, battle-perf) runs on a pull request whose branch starts "batch/" or that carries
-# the "full-ci" label, on a manual run, and on main. Skipped jobs keep their names and report "skipped". A label added
+# the "full-ci" label, on a manual run, and on main. Two slow checks also play on a plain pull request that touches what
+# they load (the lead's call, Dec 23): auto-floors and boss-bands when anything the check loads changed (the engine,
+# content including the cards, the app modules and scripts it imports; each filter is checked against a trace of what
+# its check loads). They skip only what can't move them. They start on every pull request and report success without
+# playing when nothing of theirs changed, so the rest stays light. Skipped jobs keep their names and report "skipped". A label added
 # after the last push takes effect on the next push (or a manual run of the branch): a labelling event starts no run,
 # so it never cancels one in flight.
 on:
@@ -77,9 +81,9 @@ jobs:
 
   # The app shell in a real browser (scripts/check/shell-check.mjs): aria-current on the bar, 44px controls, no sideways
   # scroll, the Desk and the Field Agent card's focus and Escape, PLAY never covered, at 320/390/820/1440 in light and
-  # dark. Its own job, beside verify: a required check on pull requests, reported (not a deploy gate) on main. It runs as two halves on separate runners, split by
-  # measured time (scripts/check/shell-check.mjs --part: the phone mat's standing card and idle hand, and everything
-  # else); the shell-check job below passes only when both did, so the required check keeps its one name.
+  # dark. Its own job, beside verify: a required check on pull requests, reported (not a deploy gate) on main. It runs as three parts on separate runners, split by
+  # measured time (scripts/check/shell-check.mjs --part: pages, reach, stand); the shell-check job below passes only
+  # when all three did, so the required check keeps its one name.
   shell-check-part:
     if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'batch/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
@@ -87,7 +91,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [pages, mat]
+        part: [pages, reach, stand]
     name: shell-check (${{ matrix.part }})
     steps:
       - name: Check out repository
@@ -111,14 +115,14 @@ jobs:
       - name: Run the shell check (${{ matrix.part }})
         run: npm run shell:check -- --part ${{ matrix.part }}
 
-  # The one required check: both halves passed.
+  # The one required check: every part passed.
   shell-check:
     needs: shell-check-part
     if: ${{ always() && needs.shell-check-part.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Both halves of the shell check passed
+      - name: Every part of the shell check passed
         run: test "${{ needs.shell-check-part.result }}" = success
 
   # The slow test tier (npm run test:slow, tests/slow-tests.json): long simulations and sweeps. Its own job beside verify,
@@ -157,9 +161,10 @@ jobs:
   # 8 min on a runner, so it is its own job beside verify rather than on its critical path (verify's 20-minute limit), and
   # not a deploy gate. On a pull request it plays when anything its bouts load changed: all of engine/ and content/,
   # the app modules the Story bout imports, their scripts and the floor's own files (the set measured by tracing what the
-  # check loads); otherwise it reports success without playing. On main it always plays.
+  # check loads, and checked against a trace of it in tests/build/ci-path-gates.test.mjs); otherwise it reports success
+# without playing. On main it always plays. It starts on every pull request, a plain one too: the filter skips only
+# what can't move the floor (the code desk's review of #636).
   auto-floors:
-    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'batch/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -175,7 +180,8 @@ jobs:
           # HEAD is the pull request merged into its base: against the base commit alone, the diff is the change itself.
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           changed="$(git diff --name-only "$BASE_SHA" HEAD)"
-          if printf '%s\n' "$changed" | grep -Eq '^(engine/|content/|app/(cards|career|data|forge|mat|platform|play|replay|result|story|today)/|app/package\.json|package(-lock)?\.json|scripts/(story|today|lib|measure|drop-ins)/|tests/story/story-auto-floor|tests/today/job-board-floor|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/ci\.yml)'; then
+          wide='^(engine/|content/|app/(cards|career|data|forge|mat|platform|play|replay|result|story|today)/|app/package\.json|package(-lock)?\.json|scripts/(story|today|lib|measure|drop-ins)/|tests/story/story-auto-floor|tests/today/job-board-floor|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/ci\.yml)'
+          if printf '%s\n' "$changed" | grep -Eq "$wide"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -223,7 +229,8 @@ jobs:
           # HEAD is the pull request merged into its base: against the base commit alone, the diff is the change itself.
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           changed="$(git diff --name-only "$BASE_SHA" HEAD)"
-          if printf '%s\n' "$changed" | grep -Eq '^(engine/|content/|app/(cards|career|data|forge|mat|platform|play|replay|result|story|today)/|app/package\.json|package(-lock)?\.json|scripts/(story|today|lib|measure|drop-ins)/|tests/story/story-auto-floor|tests/today/job-board-floor|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/ci\.yml)'; then
+          wide='^(engine/|content/|app/(cards|career|data|forge|mat|platform|play|replay|result|story|today)/|app/package\.json|package(-lock)?\.json|scripts/(story|today|lib|measure|drop-ins)/|tests/story/story-auto-floor|tests/today/job-board-floor|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/ci\.yml)'
+          if printf '%s\n' "$changed" | grep -Eq "$wide"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -246,6 +253,52 @@ jobs:
         env:
           JOB_FLOOR_SHARD: ${{ matrix.shard }}/2
         run: npm run test:job-floor
+
+  # The Bosses V3 balance bands (tests/engine/boss-v3-balance.test.mjs, docs/decisions/bosses-v3-p6.md): every band
+  # check on the seeded engine and the shipped boss content, a ratchet of today's misses. About 7 min on a 4-core
+  # container. Its own job, like the floors, so a plain pull request that changes what it loads can play it without the
+  # whole slow tier: there it plays only when `own` below matches (the engine, all content, the app modules and scripts
+  # the bands import; checked against a trace in tests/build/ci-path-gates.test.mjs), and reports success otherwise. A
+  # batch/ branch, the full-ci label, main and a manual run always play it.
+  boss-bands:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Decide whether the bands are in play
+        id: paths
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FULL: ${{ startsWith(github.head_ref, 'batch/') || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ] || [ "$FULL" = "true" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # HEAD is the pull request merged into its base: against the base commit alone, the diff is the change itself.
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          changed="$(git diff --name-only "$BASE_SHA" HEAD)"
+          own='^(engine/|content/|app/(cards|career|data|mat|platform|play|result|today)/|app/ladder/run-seeds\.ts|app/ui/amount\.ts|app/package\.json|package(-lock)?\.json|scripts/measure/boss-v3|tests/engine/boss-v3-balance|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/ci\.yml)'
+          if printf '%s\n' "$changed" | grep -Eq "$own"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing the bands load changed: not in play."
+          fi
+
+      - name: Set up Node.js
+        if: steps.paths.outputs.run == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.paths.outputs.run == 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Run the Bosses V3 balance bands
+        if: steps.paths.outputs.run == 'true'
+        run: npm run test:boss-bands
 
   # Battle performance (scripts/measure/battle-perf.mjs): the pull request's base and head, built and measured on this one
   # runner with the same seed, so the two runs compare like for like where a stored number from another machine would

@@ -30,19 +30,23 @@ test("the deploy workflow never runs on a pull request, so it can hold no requir
   assert.doesNotMatch(deploy.slice(0, deploy.indexOf("\njobs:")), /pull_request/);
 });
 
-/** The jobs behind the required checks, light (every pull request) or full (the whole suite). */
+/**
+ * The jobs behind the required checks: light (every pull request), gated (they start on every pull request and play
+ * only when their paths changed on a plain one: tests/build/ci-path-gates.test.mjs) or full (the whole suite).
+ */
 const LIGHT = ["verify", "accessibility"];
-const FULL = ["shell-check-part", "test-slow", "auto-floors", "job-floor", "battle-perf"];
+const GATED = ["auto-floors", "boss-bands"];
+const FULL = ["shell-check-part", "test-slow", "job-floor", "battle-perf"];
 
-test("a pull request runs verify and accessibility; a batch/ branch, the full-ci label, main or a manual run runs the full suite", () => {
+test("a pull request runs verify, accessibility and the path-gated jobs; a batch/ branch, the full-ci label, main or a manual run runs the full suite", () => {
   const ci = read(".github/workflows/ci.yml");
-  const runs = (event) => [...LIGHT, ...FULL].filter((job) => jobRuns(ci, job, event));
-  assert.deepEqual(runs({ event: "pull_request", headRef: "speed/some-fix" }), LIGHT, "a single pull request stays light");
-  assert.deepEqual(runs({ event: "pull_request", headRef: "batch/platform-polish" }), [...LIGHT, ...FULL], "a batch runs every check");
-  assert.deepEqual(runs({ event: "pull_request", headRef: "speed/some-fix", labels: ["full-ci"] }), [...LIGHT, ...FULL], "the label asks for the full suite");
-  assert.deepEqual(runs({ event: "pull_request", headRef: "nobatch/x", labels: ["fullci"] }), LIGHT, "only the exact prefix and label");
-  assert.deepEqual(runs({ event: "push" }), [...LIGHT, ...FULL.filter((job) => job !== "battle-perf")], "main runs the suite (battle-perf compares a pull request with its base)");
-  assert.deepEqual(runs({ event: "workflow_dispatch" }), [...LIGHT, ...FULL.filter((job) => job !== "battle-perf")]);
+  const runs = (event) => [...LIGHT, ...GATED, ...FULL].filter((job) => jobRuns(ci, job, event));
+  assert.deepEqual(runs({ event: "pull_request", headRef: "speed/some-fix" }), [...LIGHT, ...GATED], "a single pull request stays light, but for the jobs its paths may call");
+  assert.deepEqual(runs({ event: "pull_request", headRef: "batch/platform-polish" }), [...LIGHT, ...GATED, ...FULL], "a batch runs every check");
+  assert.deepEqual(runs({ event: "pull_request", headRef: "speed/some-fix", labels: ["full-ci"] }), [...LIGHT, ...GATED, ...FULL], "the label asks for the full suite");
+  assert.deepEqual(runs({ event: "pull_request", headRef: "nobatch/x", labels: ["fullci"] }), [...LIGHT, ...GATED], "only the exact prefix and label");
+  assert.deepEqual(runs({ event: "push" }), [...LIGHT, ...GATED, ...FULL.filter((job) => job !== "battle-perf")], "main runs the suite (battle-perf compares a pull request with its base)");
+  assert.deepEqual(runs({ event: "workflow_dispatch" }), [...LIGHT, ...GATED, ...FULL.filter((job) => job !== "battle-perf")]);
   // The shell check's required summary skips (reported "skipped") when its parts did, and passes only when they passed.
   assert.match(ci, /\n  shell-check:\n    needs: shell-check-part\n    if: \$\{\{ always\(\) && needs\.shell-check-part\.result != 'skipped' \}\}\n/);
 });

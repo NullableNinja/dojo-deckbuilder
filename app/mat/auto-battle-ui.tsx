@@ -291,7 +291,7 @@ const GAUGE_LEVELS = ["Low", "Medium", "High"];
 const StyleGauges = memo(function StyleGauges({ gauges }: { gauges: AutoStyle["gauges"] }) {
   return <span className="auto-gauges">
     {GAUGES.map(([key, label]) => <span className="auto-gauge" key={key}>
-      <small aria-hidden="true">{label} · {GAUGE_LEVELS[gauges[key] - 1]}</small>
+      <small aria-hidden="true">{label}<span className="auto-gauge-level"> · {GAUGE_LEVELS[gauges[key] - 1]}</span></small>
       <span className="auto-gauge-pips" aria-hidden="true">{[1, 2, 3].map((pip) => <i key={pip} className={pip <= gauges[key] ? "is-on" : undefined} />)}</span>
       <span className="sr-only">{label} {gauges[key]} of 3.</span>
     </span>)}

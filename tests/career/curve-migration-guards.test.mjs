@@ -32,6 +32,24 @@ test("a record already on this track passes through unchanged", () => {
   assert.deepEqual(economy.migrateCurve(sparse), sparse, "fields this track does not need are not added");
 });
 
+// The lead, Dec 23 (a UX report on #544): a save with no revision means the current track, and every save the game
+// writes stores its revision. Past the last level it keeps its Merit as it is, so its way toward the next bonus reads
+// as this track measures it, never moved as if it came from an older one.
+test("a missing revision is read as the current track past the last level too: no move, no Merit change", () => {
+  const top = economy.levels.at(-1);
+  const merit = top.meritTotal + 100;
+  const current = economy.settle({ ...fresh(31), merit, claimedLevels: economy.levels.map((entry) => entry.level), levelFloor: top.level }).state;
+  const { curveRevision: _revision, ...withoutRevision } = current;
+  const read = economy.migrateCurve(withoutRevision);
+  assert.equal(read.curveRevision, economy.curveRevision);
+  assert.equal(read.merit, merit, "no Merit change");
+  assert.equal(read.meritOnly, current.meritOnly);
+  assert.equal(read.trackCredit, current.trackCredit);
+  assert.equal(read.bonusRewards, current.bonusRewards, "no bonus counted as held beyond what its Merit reaches");
+  assert.deepEqual(economy.progressOf(read), economy.progressOf(current), "the bonus meter reads as on the current track");
+  assert.deepEqual(wallet(economy.settle(read).state), wallet(current), "nothing paid");
+});
+
 // Revision 5 (the refit for Auto full pay, earnRules.fullPay; lead, Dec 22) and the code review of #544: a save on
 // revision 4 keeps its level and its share of the way through that level. Level progress is a measure, not spendable
 // Merit: it moves to the same place on revision 5, and lifetime Merit (Petty Cash) and the wallet stay as they were,
