@@ -29,10 +29,10 @@ test("both verify jobs run verify:fast from one shared action, so the slow tier 
   }
 });
 
-test("the test-slow job: beside verify, the slow tier on every run, and not a deploy gate", () => {
+test("the test-slow job: beside verify, the slow tier with the full suite, and not a deploy gate", () => {
   const slow = workflowJob(workflow, "test-slow");
   assert.doesNotMatch(slow, /\n    needs: /, "it waits on nothing, as verify does");
-  assert.doesNotMatch(slow, /\n    if: /, "it runs whenever verify runs");
+  assert.match(slow, /\n    if: github\.event_name != 'pull_request' \|\| startsWith\(github\.head_ref, 'batch\/'\) \|\| contains\(github\.event\.pull_request\.labels\.\*\.name, 'full-ci'\)\n/, "the full suite's condition (tests/build/ci-required-checks.test.mjs)");
   assert.match(slow, /timeout-minutes: 20\n/);
   assert.match(slow, /cache: npm\n/);
   assert.match(slow, /run: npm ci --no-audit --no-fund\n/);

@@ -30,3 +30,20 @@ export function checkNames(workflow) {
     return matrix[2].split(",").map((value) => name.replace(`\${{ matrix.${matrix[1]} }}`, value.trim()));
   });
 }
+
+/**
+ * Whether a job runs for an event, by evaluating its `if:` (none: it always runs). Only the expression forms ci.yml uses:
+ * `github.event_name`, `startsWith(github.head_ref, '…')`, `contains(github.event.pull_request.labels.*.name, '…')`,
+ * `!=`, `==`, `&&`, `||` and parentheses; anything else throws, so a new form must be taught here first.
+ */
+export function jobRuns(workflow, name, { event, headRef = "", labels = [] }) {
+  const condition = workflowJob(workflow, name).match(/\n {4}if: (.+)\n/)?.[1];
+  if (!condition) return true;
+  const js = condition
+    .replace(/startsWith\(github\.head_ref, '([^']*)'\)/g, (_, prefix) => JSON.stringify(headRef.startsWith(prefix)))
+    .replace(/contains\(github\.event\.pull_request\.labels\.\*\.name, '([^']*)'\)/g, (_, label) => JSON.stringify(labels.includes(label)))
+    .replace(/github\.event_name/g, JSON.stringify(event))
+    .replace(/'([^']*)'/g, (_, text) => JSON.stringify(text));
+  assert.match(js, /^[\s"\w/().!=&|-]*$/, `${name}: an if: form the helper does not know: ${condition}`);
+  return Function(`return (${js});`)();
+}

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { checkNames } from "../helpers/workflow-jobs.mjs";
+import { checkNames, jobRuns } from "../helpers/workflow-jobs.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
@@ -28,4 +28,21 @@ test("every required check is a job of ci.yml, on pull requests, under its exact
 test("the deploy workflow never runs on a pull request, so it can hold no required check", () => {
   const deploy = read(".github/workflows/deploy-pages.yml");
   assert.doesNotMatch(deploy.slice(0, deploy.indexOf("\njobs:")), /pull_request/);
+});
+
+/** The jobs behind the required checks, light (every pull request) or full (the whole suite). */
+const LIGHT = ["verify", "accessibility"];
+const FULL = ["shell-check-part", "test-slow", "auto-floors", "battle-perf"];
+
+test("a pull request runs verify and accessibility; a batch/ branch, the full-ci label, main or a manual run runs the full suite", () => {
+  const ci = read(".github/workflows/ci.yml");
+  const runs = (event) => [...LIGHT, ...FULL].filter((job) => jobRuns(ci, job, event));
+  assert.deepEqual(runs({ event: "pull_request", headRef: "speed/some-fix" }), LIGHT, "a single pull request stays light");
+  assert.deepEqual(runs({ event: "pull_request", headRef: "batch/platform-polish" }), [...LIGHT, ...FULL], "a batch runs every check");
+  assert.deepEqual(runs({ event: "pull_request", headRef: "speed/some-fix", labels: ["full-ci"] }), [...LIGHT, ...FULL], "the label asks for the full suite");
+  assert.deepEqual(runs({ event: "pull_request", headRef: "nobatch/x", labels: ["fullci"] }), LIGHT, "only the exact prefix and label");
+  assert.deepEqual(runs({ event: "push" }), [...LIGHT, ...FULL.filter((job) => job !== "battle-perf")], "main runs the suite (battle-perf compares a pull request with its base)");
+  assert.deepEqual(runs({ event: "workflow_dispatch" }), [...LIGHT, ...FULL.filter((job) => job !== "battle-perf")]);
+  // The shell check's required summary skips (reported "skipped") when its parts did, and passes only when they passed.
+  assert.match(ci, /\n  shell-check:\n    needs: shell-check-part\n    if: \$\{\{ always\(\) && needs\.shell-check-part\.result != 'skipped' \}\}\n/);
 });

@@ -1,8 +1,15 @@
 name: Dojo Deckbuilder CI
 
-# Every pull request's checks, and the same full suite on every push to main. On main it gates nothing: the Pages deploy
-# is its own workflow (deploy-pages.yml), so a merge goes live after verify alone, and a red result here is reported on
-# the commit and to the lane that owns it, as before.
+# Every pull request's checks, and the full suite on every push to main. On main it gates nothing: the Pages deploy is its
+# own workflow (deploy-pages.yml), so a merge goes live after verify alone, and a red result here is reported on the
+# commit and to the lane that owns it, as before.
+#
+# Light pull request runs (the lead's call, Dec 23: pull requests merge as feature batches, and every small one running
+# the whole suite filled the queue). On a pull request a push runs verify and accessibility. The full suite (the shell
+# check, the slow tier, the Auto floors, battle-perf) runs on a pull request whose branch starts "batch/" or that carries
+# the "full-ci" label, on a manual run, and on main. Skipped jobs keep their names and report "skipped". A label added
+# after the last push takes effect on the next push (or a manual run of the branch): a labelling event starts no run,
+# so it never cancels one in flight.
 on:
   push:
     branches: [main]
@@ -74,6 +81,7 @@ jobs:
   # measured time (scripts/check/shell-check.mjs --part: the phone mat's standing card and idle hand, and everything
   # else); the shell-check job below passes only when both did, so the required check keeps its one name.
   shell-check-part:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'batch/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -121,6 +129,7 @@ jobs:
   # is reported, not a deploy gate. It runs on every pull request and every push to main.
   test-slow:
     name: test-slow (${{ matrix.part }} of 2)
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'batch/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     strategy:
       fail-fast: false
       matrix:
@@ -150,6 +159,7 @@ jobs:
   # the app modules the Story bout imports, their scripts and the floor's own files (the set measured by tracing what the
   # check loads); otherwise it reports success without playing. On main it always plays.
   auto-floors:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'batch/') || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -194,7 +204,7 @@ jobs:
   # head interleaved on this runner, failing only when the head is more than 15% slower and beyond this job's noise.
   # Non-blocking until it has shown it is steady (the lead's call, Dec 18).
   battle-perf:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'batch/') || contains(github.event.pull_request.labels.*.name, 'full-ci'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     continue-on-error: true
