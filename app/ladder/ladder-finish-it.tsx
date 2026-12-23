@@ -159,11 +159,9 @@ function FinishPrompt({ onFinish, onLetItPlay, countdown }: { onFinish: () => vo
   const [announced, setAnnounced] = useState("");
   useEffect(() => {
     setAnnounced(countdown === null ? "Knockout on the table. Finish it?" : `Knockout on the table. Finish it? Letting it play in ${countdown} seconds unless you choose.`);
-    if (focusIsParked(document.activeElement, first.current?.closest(".bout-reel") ?? null)) {
-      focusingMyself.current = true;
-      first.current?.focus({ preventScroll: true });
-      focusingMyself.current = false;
-    }
+    focusingMyself.current = true;
+    if (focusIsParked(document.activeElement, first.current?.closest(".bout-reel") ?? null)) first.current?.focus({ preventScroll: true });
+    focusingMyself.current = false;
     // In a short pane the choices may sit below its fold: bring them whole into view.
     first.current?.closest(".finish-it")?.querySelector(".finish-it__choices")?.scrollIntoView({ block: "nearest" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, when the offer opens
