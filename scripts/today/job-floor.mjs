@@ -8,6 +8,7 @@
 // reported as near the floor. Failures known today are listed in data that may only shrink (the ratchet). The pool
 // that spreads the bouts over workers is check-job-floor.mjs.
 import { readFileSync } from "node:fs";
+import { clusteredInterval } from "../lib/clustered-interval.mjs";
 
 /** The fighters who take each contract, spread over the roster: the first four who aren't its opponent (the fifth stands in). */
 export const FLOOR_FIGHTERS = Object.freeze(["DDB-CHR-CORE-001", "DDB-CHR-CORE-014", "DDB-CHR-CORE-023", "DDB-CHR-CORE-038", "DDB-CHR-CORE-008"]);
@@ -28,15 +29,10 @@ export function floorJobs(contracts, fighters = FLOOR_FIGHTERS, days = FLOOR_DAY
 /** Shard `index` of `count` (1-based): every count-th contract, so each shard gets a spread of tiers. */
 export const shardOf = (contracts, { index, count } = { index: 1, count: 1 }) => contracts.filter((_, at) => at % count === index - 1);
 
-const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
-
 /** The 95% interval of a contract's rate, clustered by day: the spread of the day means, not of the bouts. */
 function dayInterval(bouts) {
-  const byDay = Map.groupBy(bouts, (bout) => bout.day);
-  const dayMeans = [...byDay.values()].map((day) => mean(day.map((bout) => (bout.won ? 1 : 0))));
-  if (dayMeans.length < 2) return { low: 0, high: 1 };
-  const middle = mean(dayMeans);
-  const halfWidth = T95 * Math.sqrt(dayMeans.reduce((sum, value) => sum + (value - middle) ** 2, 0) / (dayMeans.length - 1) / dayMeans.length);
+  const { mean: middle, halfWidth, clusters } = clusteredInterval(bouts, { keyOf: (bout) => bout.day, valueOf: (bout) => (bout.won ? 1 : 0), t: T95 });
+  if (clusters < 2) return { low: 0, high: 1 };
   return { low: Math.max(0, middle - halfWidth), high: Math.min(1, middle + halfWidth) };
 }
 
