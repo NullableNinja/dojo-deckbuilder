@@ -24,8 +24,15 @@ action row always visible, 44px targets kept, both themes, and phone-screens cov
 - **One phone layout query.** `PHONE_LAYOUT_QUERY` (≤760px, or a phone on its side) is for controls that switch to
   their phone form wherever a screen can be. The Library's filters use it as one query, so a turn never renders the
   wide filter row for one frame and drops the open Filters sheet.
-- **Boss Blitz.** Its `compact` now covers a phone on its side at any width, so its briefing is a screen at 915x412
-  too.
+- **Boss Blitz (after the UX desk's review).** Its `compact` covers a phone on its side at any width, and the panel
+  carries an `is-compact` mark from that same query; the compact styles key on the mark (`:where`, so they weigh what
+  the 860px width query gave them), never on a second width query. That mismatch left 915x412 in the compact layout
+  with none of its styles. On its side the briefing is not a screen: there it had no room and fell back to the flow,
+  where the screen's markup broke the designed two columns (Boss art beside the case and Start) and Start sat over the
+  title. So a phone on its side keeps those two columns at every width (`SIDEWAYS_PHONE_QUERY` in pf-screen.tsx), and
+  phone-screens lists `#cases` with `sideways: false`. At 844x390 and 667x375 it is pixel-identical to main; at
+  915x412 it changes from the wide layout to the same two columns.
+- **Series filters.** Sharing one row, the four filters keep a 44px minimum width (All and Foil were 35 and 38px).
 - One Library rule never applied: `.library-screen .sp-head { margin: 0 0 6px }` always lost to the printing page's
   `.sp-page.is-embedded .sp-head`. Keyed on `[data-screen]`, it would have won and moved the upright grid up by 4px,
   so it is removed. The upright shots are pixel-identical again.
@@ -55,13 +62,12 @@ the sheet is still open both times.
 
 - **Fit as screens:** Play, the Card Library, and the Forge's fighter upgrade.
 - **Fall back to the flow, the action pinned and visible:** the Collection's Packs and Series tabs, the Ladder pick,
-  Boss Blitz and the Daily Bout. Their pages put tall heads above the screen: the Collection's score row and six-tab
-  strip, the Ladder's variants and record strip, Boss Blitz's series tabs and case strip, and Today's head and tabs.
+  and the Daily Bout. Their pages put tall heads above the screen: the Collection's score row and six-tab strip, the
+  Ladder's variants and record strip, and Today's head and tabs.
   Each needs its own sideways head, one line for the title and tabs. A generic "head beside tabs" rule squeezed the
   tab strip on the Collection, so it is left to each route. These are follow-ups, one per route.
 - In the flow fallback a page shows its screen layout and the page scrolls. For the Series tab that is the whole
-  binder page instead of the eight-card preview (4842px to 13496px long at 844x390); Boss Blitz grows too (1664px to
-  2216px); the Collection, the Ladder and the Daily Bout shrink. Those routes' sideways heads (above) are what turns
+  binder page instead of the eight-card preview (4842px to 13496px long at 844x390); the Collection, the Ladder and the Daily Bout shrink. Those routes' sideways heads (above) are what turns
   their flow into a fitting screen.
 
 ## Checks
