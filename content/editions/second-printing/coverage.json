@@ -13015,8 +13015,7 @@
           "actorIsPlayer",
           "firstStrikeBlocked",
           "locationEvent",
-          "ownTurn",
-          "targetIsPlayerControlled"
+          "ownTurn"
         ],
         "resolvers": [
           "location.v3.countSceneEvents",

@@ -12,11 +12,14 @@ import { baseRosterData } from "../fixtures/base-roster.mjs";
 // Recorded Dec 12 on sp-retire (from sp-switch 87896e89). Re-recorded Dec 18 (mat-clunky PR 3) for logging only: a
 // card's "no more Attacks" restriction now logs fighter-restricted and Stapled's status event names its zone. With
 // those two lines switched off the Dec 12 digests come back byte-identical, so no move or outcome changed. The
-// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does.
+// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does. Re-recorded Dec 23 (CARDS W4):
+// Paper Trail chooses its target, Breathe In and Three Breaths give their next Attack its Focus and Momentum, Two Sticks
+// may return no Defense, the Disciplinary Pit has no Boss exemption and the Rooftop's Speed stays with its fighter, and
+// these games play those cards (docs/decisions/cards-printed-text-wins.md CARDS-W4); the Dojo Drama digest is unchanged.
 const GOLDEN = {
-  "quick-duel": "ed22a37f5253e3defeef5074",
-  "tag-team": "cea32d6605203cf0c6dcaa74",
-  "standard-clash": "583ecdb4d2ab67d54bf77269",
+  "quick-duel": "05c4d4fc63dc03396bb28786",
+  "tag-team": "015540783f0292cbe00c714f",
+  "standard-clash": "1af8ca29fe6b22064f2c9034",
   "dojo-drama": "ff32023e9481b3c25148718a",
 };
 

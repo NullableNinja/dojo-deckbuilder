@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "edition": "second-printing",
-  "source": "aa0c9acaea50dbe7196c1160689cd2c1461e3a7c4c9a5da7375f50f45a3aa0da",
+  "source": "f5afb946604c65df653385d14da9ddab29bb6667078ea5ecf26cd5447489c1ff",
   "cards": [
     {
       "catalogId": "DDB-ATK-CORE-001",
@@ -34304,8 +34304,7 @@
           "resolver": "nextActualAttackFlow",
           "normalSharedFlowLimit": true,
           "consumeOnAnyNextAttack": true,
-          "playerCatalogUnique": true,
-          "comboRoot": true
+          "playerCatalogUnique": true
         }
       }
     ],
@@ -36875,7 +36874,7 @@
           "barrier": 3,
           "nextPlayedDefenseGuard": 2,
           "expires": "nextHide",
-          "wearAfterWholeAction": true
+          "wearAfterWholeAction": false
         },
         "id": "core-043-effectProgram-1"
       }
@@ -36990,8 +36989,7 @@
           "powerBonus": 2,
           "flow": true,
           "firstStrikeOnly": true,
-          "expires": "thisYellEnd",
-          "comboRoot": true
+          "expires": "thisYellEnd"
         },
         "id": "core-047-effectProgram-3"
       },
@@ -37111,12 +37109,12 @@
           "handsEach": 1,
           "requireReady": true,
           "discardDefenses": {
-            "min": 1,
+            "min": 0,
             "max": 2
           },
           "nextPlayedDefenseGuard": 1,
           "expires": "nextHide",
-          "wearEachBoundItemOnce": true
+          "wearEachBoundItemOnce": false
         },
         "id": "core-051-effectProgram-1"
       }
@@ -37133,7 +37131,7 @@
           "heal": 3,
           "barrier": 2,
           "endAttacksThisYell": true,
-          "wearAfterWholeAction": true
+          "wearAfterWholeAction": false
         },
         "id": "core-052-effectProgram-1"
       }
@@ -37332,6 +37330,25 @@
       }
     ],
     "DDB-CMB-PPR-004": [
+      {
+        "trigger": "activate",
+        "action": "choice",
+        "target": "self",
+        "nativeEffect": "core.choice",
+        "options": {
+          "operation": "select",
+          "bind": "target",
+          "owner": "opponent",
+          "from": "activeFighters",
+          "min": 1,
+          "max": 1,
+          "filter": {
+            "conscious": true,
+            "legallyTargetable": true
+          },
+          "distinctInstances": true
+        }
+      },
       {
         "trigger": "activate",
         "action": "applyStatus",
@@ -48280,10 +48297,6 @@
           },
           {
             "kind": "firstStrikeBlocked",
-            "value": true
-          },
-          {
-            "kind": "targetIsPlayerControlled",
             "value": true
           }
         ]

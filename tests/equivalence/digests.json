@@ -179,17 +179,17 @@
               },
               "foeHp": 0,
               "foeMaxHp": 25,
-              "hp": 3,
+              "hp": 6,
               "maxHp": 25,
               "n": 3,
               "opponentId": "DDB-CHR-CORE-008",
               "promotions": 4,
               "reversals": 2,
-              "rounds": 6,
+              "rounds": 5,
               "won": true
             }
           ],
-          "savedHash": "cbf9d3c82eddc67a",
+          "savedHash": "8b79eb2ae4aa36e7",
           "sheet": {
             "count": 3,
             "edition": "second-printing",
@@ -360,13 +360,13 @@
               },
               "foeHp": 0,
               "foeMaxHp": 25,
-              "hp": 19,
+              "hp": 4,
               "maxHp": 25,
               "n": 2,
               "opponentId": "DDB-CHR-CORE-017",
-              "promotions": 3,
+              "promotions": 4,
               "reversals": 2,
-              "rounds": 5,
+              "rounds": 6,
               "won": true
             },
             {
@@ -386,7 +386,7 @@
               "won": false
             }
           ],
-          "savedHash": "c83e7120227e84ec",
+          "savedHash": "57d829b867c7be35",
           "sheet": {
             "count": 3,
             "edition": "second-printing",
@@ -1299,7 +1299,7 @@
     "ladder-auto-styles": {
       "cases": {
         "balanced/seed-1": {
-          "boutHash": "8811117e957ae04c",
+          "boutHash": "e9115f0987df8041",
           "hp": 0,
           "merit": 96,
           "orderLogHash": "e012550dfb5d6db4",
@@ -1350,24 +1350,24 @@
           }
         },
         "combo-hunter/seed-2": {
-          "boutHash": "72f3a41d3c84e639",
-          "hp": 50,
-          "merit": 129,
-          "orderLogHash": "f33fdc207aca8741",
-          "receiptsHash": "b34da4a53f0b89b1",
+          "boutHash": "cfb1c0d3f362f542",
+          "hp": 38,
+          "merit": 125,
+          "orderLogHash": "193ad5949d9dbafd",
+          "receiptsHash": "d24ce6cc6b47e4f7",
           "status": "won",
           "stop": 117,
           "stopReason": "run-over",
           "tally": {
-            "bouts": 29,
+            "bouts": 30,
             "choices": 87,
-            "merit": 358,
+            "merit": 347,
             "unpaid": 0,
             "won": 29
           }
         },
         "defensive/seed-1": {
-          "boutHash": "93bd6407f3a46222",
+          "boutHash": "37c27d248abcd7e6",
           "hp": 66,
           "merit": 157,
           "orderLogHash": "313aaef50062a628",
@@ -1384,7 +1384,7 @@
           }
         },
         "defensive/seed-2": {
-          "boutHash": "9e3ff22b24145255",
+          "boutHash": "860109dcfd3aaa4c",
           "hp": 65,
           "merit": 140,
           "orderLogHash": "96ca2b73f716106a",
@@ -1435,7 +1435,7 @@
           }
         },
         "tempo/seed-1": {
-          "boutHash": "ebeb7cd9daf1018d",
+          "boutHash": "dd7719dc9007ca2c",
           "hp": 0,
           "merit": 67,
           "orderLogHash": "5056d7ba11eac0ee",
@@ -1550,7 +1550,7 @@
           "won": true
         },
         "seed-5": {
-          "decisionHash": "d3c1e311e3d21c79",
+          "decisionHash": "261c471305808cc6",
           "decisions": 100,
           "eligible": true,
           "finalHp": [
@@ -2062,14 +2062,14 @@
           "winner": 0
         },
         "seed-6": {
-          "decisionHash": "416b9671cab1d5ce",
+          "decisionHash": "a3d49a05a92df7ac",
           "decisions": 170,
           "eligible": true,
           "finalHp": [
-            15,
+            14,
             0
           ],
-          "fromEvent": 148,
+          "fromEvent": 149,
           "handTurns": 2,
           "merit": 203,
           "payrollHash": "7410dfdcef3af60b",
