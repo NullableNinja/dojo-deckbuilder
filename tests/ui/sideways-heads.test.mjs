@@ -17,7 +17,9 @@ test("the Collection's head is one line on its side, on every tab: the folder ta
   assert.match(css, /> \.collection-folder > \.page-tabs-bar \{ grid-row: 1; grid-column: 1;/);
   assert.match(css, /> \.collection-heading \{ grid-row: 1; grid-column: 2;/);
   assert.match(css, /> \.collection-folder > \.page-tabpanel \{ grid-row: 2; grid-column: 1 \/ -1; \}/);
-  assert.match(css, /:is\(\.collection-level, \.collection-earn-long\) \{ position: absolute;/, "the Clearance Level is read, not drawn; Merit takes its short label");
+  assert.match(css, /> \.collection-folder\) \.collection-earn-long \{ position: absolute;/, "Merit takes its short label");
+  assert.match(css, /> \.collection-folder\) \.collection-level \{ font-size: 0; \}/, "the Clearance Level's words are read, not drawn");
+  assert.doesNotMatch(css, /\.collection-level[^{]*\{[^}]*clip-path/, "its ⓘ is never clipped: a clipped label kept the button focusable but unseen");
 });
 
 test("the Ladder's record strip and its three ways to play share the row above the pick", () => {
