@@ -39,36 +39,9 @@
     "setting": "theater",
     "layout": "center",
     "landmarks": [
-      "Triple booking posters",
-      "Crimson cape",
-      "Ceiling bond slip"
-    ]
-  },
-  "ch-002-2": {
-    "setting": "theater",
-    "layout": "north",
-    "landmarks": [
-      "Taped landing square",
-      "Refreshment table",
-      "Rig access door"
-    ]
-  },
-  "ch-002-3": {
-    "setting": "theater",
-    "layout": "south",
-    "landmarks": [
-      "Taped duet square",
-      "Lobby refund desk",
-      "Cone-lined hall entrance"
-    ]
-  },
-  "ch-002-4": {
-    "setting": "theater",
-    "layout": "west",
-    "landmarks": [
-      "Lighting booth",
-      "Shared bow marks",
-      "Plumed pen"
+      "Three EXCLUSIVE posters",
+      "Coat-check ticket",
+      "Box office window"
     ]
   },
   "ch-041-1": {

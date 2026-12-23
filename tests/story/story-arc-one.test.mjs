@@ -355,7 +355,7 @@ test("the text budget (S1-15): every Act I case's stop shows four boxes or fewer
   assert.equal(steve.filter((beat) => beat.when).length, 2);
 });
 
-test("Act II's key line hands off case by case, and never into a case still coming soon", () => {
+test("Act II's key line hands off case by case into Act III, and never into a case still coming soon", () => {
   const PKG = demoEnv().pkg;
   const win = (saga, arcId, chapterId) => recordChapterResult(PKG, saga, { arcId, chapterId, won: true }).saga;
   const actOne = [["arc-parry", "parry-1"], ["arc-bento", "bento-1"], ["arc-006", "ch-006-1"], ["arc-033", "ch-033-1"], ["arc-005", "ch-005-1"]]
@@ -367,10 +367,12 @@ test("Act II's key line hands off case by case, and never into a case still comi
   const rebooterFiled = win(c07Filed, "arc-036", "ch-036-1");
   assert.equal(arcHandoff(PKG, rebooterFiled, "arc-036")?.arcId, "arc-026", "the Rebooter's case hands off to Clip's");
   const clipFiled = win(rebooterFiled, "arc-026", "ch-026-1");
-  assert.equal(arcHandoff(PKG, clipFiled, "arc-026")?.arcId, "arc-031", "Clip's case hands off to Bobby's side case");
+  assert.equal(arcHandoff(PKG, clipFiled, "arc-026")?.arcId, "arc-002", "Clip's case hands off to the Baron's, Act III's first case");
   const bobbyFiled = win(clipFiled, "arc-031", "ch-031-1");
   assert.equal(arcHandoff(PKG, bobbyFiled, "arc-031"), null, "Bobby's side case hands off to nothing");
-  assert.deepEqual(actsOpened(PKG, rebooterFiled, clipFiled), [{ act: "III", arcs: 0, comingSoon: true }], "Clip's case closes Act II; Act III opens coming soon");
+  assert.deepEqual(actsOpened(PKG, rebooterFiled, clipFiled), [{ act: "III", arcs: 1, comingSoon: false }], "Clip's case closes Act II and opens Act III on the Baron's case");
+  const baronFiled = win(clipFiled, "arc-002", "ch-002-1");
+  assert.equal(arcHandoff(PKG, baronFiled, "arc-002"), null, "the Baron's case names Pete's, which is still coming soon, so it hands off to nothing");
 });
 
 test("retention: every Act I case names the next lead when it completes, and the last one opens Act II", () => {

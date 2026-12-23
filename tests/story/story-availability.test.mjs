@@ -19,7 +19,7 @@ import { docketFor } from "../../app/story/story-docket-words.ts";
 
 const ENV = demoEnv();
 const PKG = ENV.pkg;
-const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031", "arc-037", "arc-012", "arc-019", "arc-018"];
+const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031", "arc-037", "arc-012", "arc-019", "arc-018", "arc-002"];
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const FALLBACKS = JSON.parse(read("content/story/asset-fallbacks.json")).fallbacks;
 
@@ -38,12 +38,13 @@ function playOut(state) {
   return at;
 }
 
-test("one gate over the data: Act I's cases and Act II's shipped cases are live; every other arc is coming soon", () => {
+test("one gate over the data: Act I's and Act II's cases and Act III's shipped cases are live; every other arc is coming soon", () => {
   assert.deepEqual([...PKG.arcs.keys()].filter((id) => arcLive(PKG, id)).sort(), [...LIVE].sort());
   assert.equal(PKG.meta.saga.actStatus.I, "live");
-  assert.equal(PKG.meta.saga.actStatus.II, "live", "Act II ships case by case");
-  for (const act of ["III", "IV", "V", "VI"]) assert.equal(PKG.meta.saga.actStatus[act], "coming-soon", `Act ${act}`);
-  assert.equal(nextComingSoonAct(PKG), "III", "every Act II case has shipped, so the next act is the one coming soon");
+  assert.equal(PKG.meta.saga.actStatus.II, "live");
+  assert.equal(PKG.meta.saga.actStatus.III, "live", "Act III ships case by case");
+  for (const act of ["IV", "V", "VI"]) assert.equal(PKG.meta.saga.actStatus[act], "coming-soon", `Act ${act}`);
+  assert.equal(nextComingSoonAct(PKG), "III", "Act III has shipped only part-way, so it is still the act coming soon");
   // Unsaid is coming soon: a live act's arc with no status stays locked, and a package that stages nothing is all live.
   const meta = { actStatus: { I: "live" } };
   assert.equal(arcIsLive(meta, { act: "I" }), false);
