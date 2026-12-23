@@ -1,6 +1,6 @@
 import { careerStore, type CareerStore } from "../career/career.ts";
 import { directedFirstAwards, directedRepeatAwards, prepareDirectedRepeat } from "../../engine/ladder/directed-progress.mjs";
-import packs from "../../content/packs.json" with { type: "json" };
+import packs from "../data/packs-rules.json" with { type: "json" };
 import type { FieldRun } from "../../engine/ladder/run.mjs";
 
 export function noteDirectedRepeat(before: FieldRun | null, run: FieldRun, store: CareerStore = careerStore) {

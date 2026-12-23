@@ -8,7 +8,7 @@ import { careerStore, forecastContractPay, type CareerStore, type MatchReceipt, 
 import { setupReceipt } from "../career/career-match.ts";
 import { matSetup, type MatLaunch } from "../mat/mat-session.ts";
 import { combinePayrolls } from "./payroll-combine.ts";
-import packsJson from "../../content/packs.json" with { type: "json" };
+import packsJson from "../data/packs-rules.json" with { type: "json" };
 import { formatAmount } from "../ui/amount.ts";
 
 /** A win's pay: the Merit in all, the contract fee's part of it (0 without a fee) and its Hands-on bonus (0 on Auto). */
