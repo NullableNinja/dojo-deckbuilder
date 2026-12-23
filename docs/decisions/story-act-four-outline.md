@@ -1,6 +1,6 @@
 # Act IV outline: Rank, Salvage and Luck (S5, design only)
 
-**Status: a draft for the lead. Nothing is built.** Content follows once the questions below are answered.
+**Status: approved by the lead (decisions below). Content follows in two PRs, key line first.**
 
 This doc is built from:
 - BIBLE §4.2's Act IV row, Ida's Act IV beat (BIBLE §2), EVT-14 (the four trading names, one account) and EVT-22;
@@ -18,32 +18,14 @@ It keeps every rule Acts II and III settled:
 - no junior is ever a Carbon;
 - every reveal is set up.
 
-## Questions for the lead (answer in one pass)
+## Decisions (lead, on review)
 
-Each question has a recommendation. Marked **(rec)**.
-
-**Q1. Ida's act-end choice is in a side case.** The briefs put her refusal of the renewed contract in Ronin's side case ("The House", order 28). The rebuild says each act's beat for Ida lands inside a key case, so it can't be skipped.
-- (a) **(rec)** Move it to the Belt Collector's won scene, the last key case. The realization ("I work for these people.") comes at his fight. The choice (she declines the contract and declares both Night Books evidence) comes after it. Ronin keeps her one-line aside "One roll. He let it land.", with no choice attached.
-- (b) Keep it in Ronin's case. Then a player can finish Act IV without it.
-
-**Q2. Belt Collector has two new names.** His reveal brings both "the Claims Catalogue" and "D. Clipwell". Only "Director Clipwell" is on the rebuild's name budget.
-- (a) **(rec)** "D. Clipwell" is his one new name. On screen the register stays "the sale register", with "catalogue" as a plain word at most. The glossary keeps "Claims Catalogue" for the Field Manual.
-- (b) Count "the Claims Catalogue" as the name, and show "D. Clipwell" only as a signature on a prop, never spoken.
-
-**Q3. Who gives Panda the gift.** "A gift is not a cost" is Act IV's key reveal, so it belongs in Panda's key case. The brief and the existing art (`sir-kixalot-presents-the-mug`) have Sir Kixalot give it. He is a side fighter, and the side cases open at the same time as Panda's, so he may be unmet.
-- (a) **(rec)** Coupon Carl gives the mug in Panda's case, because his Act I arc was learning to accept a gift. The scene uses `trash-panda-polishes-mug`. Kixalot's art goes to his own case: he presents the mug to the Board as proof that it was given.
-- (b) Gate the side cases behind Panda's case, so Kixalot is met first. That changes Act III's rule that side cases open with the act.
-
-**Q4. The Act IV elite.**
-- (a) **(rec)** **Madam Misdemeanor** (DDB-BPR-CORE-007) on Panda's case. She carries out the salvage orders with her trolley (BIBLE EVT-14), and her motive is her own: a temporary trolley permit with every order. She has only a `final-boss` encounter today (120 HP), so the Boss lane would add a `rival` or `mini-boss` encounter. As an elite she doesn't count against the name budget (AT3-1).
-- (b) **Backlog** (DDB-BPR-CORE-012), whose `mini-boss` encounter already exists. That needs no Boss lane work, but has a weaker link to salvage.
-
-**Q5. PR shape under the new process.**
-- (a) **(rec)** Two PRs: the key line (Panda, then Belt Collector), then the four side cases.
-- (b) One PR for the whole act.
-- (c) One per case, batched by you, as in Act III.
-
-**Q6. Story's pay pin moves.** Six new cases raise the pinned owner numbers in SSP-3 / OPA-2 (today 22 chapters, ceiling 325,506). Each content PR would show the new pin and its share of the Level 30 curve. Is that the right place for you to see it, or do you want the economy desk to sign off first?
+- **AT4-1. Ida's choice is in the key line.** Her refusal of the renewed contract moves to the Belt Collector's won scene, the last key case. The realization ("I work for these people.") comes at his fight and the choice after it. Ronin keeps only her aside "One roll. He let it land."
+- **AT4-2. One new name.** The Belt Collector's one new name is **D. Clipwell**. On screen the register is "the sale register"; there is no second new name. "Claims Catalogue" stays a glossary term.
+- **AT4-3. The mug's giver.** Coupon Carl gives Panda the mug in Panda's case (`trash-panda-polishes-mug`). Kixalot's art (`sir-kixalot-presents-the-mug`) goes to his own case.
+- **AT4-4. The elite is Backlog.** The Act IV elite on Panda's case is **Backlog** (DDB-BPR-CORE-012), using its existing `mini-boss` encounter. The Bosses lane is busy with V3, so no cross-lane work for an elite. Madam Misdemeanor's rival encounter goes on the someday list.
+- **AT4-5. Two PRs.** First the key line (Panda, then the Belt Collector), then the four side cases. They batch together if both are ready.
+- **AT4-6. The pay pin.** Each PR body shows how the Story pay pin moves. The Economy lane does a one-line check on the key-line PR only, unless a side case moves the pin by more than 5%.
 
 ## The act in one breath
 
@@ -80,14 +62,14 @@ Act III's side cases may be unplayed, so they are echoed only behind their world
 
 | # | Case (lead) | Goal (rebuild §6) | Boss / elite (canon order) | The reveal at the fight | Exhibit | One new name |
 |---|---|---|---|---|---|---|
-| 13 | **The Holy Grail Is a Yogurt Cup** (Panda) | `deliver`: return a thing to its owner's pocket | Boss: Miss Direction (order 22). Elite: Madam Misdemeanor (Q4) on the salvage wing. | The salvage register declares things "abandoned" while they are still in their owners' pockets. One page reads "Recoverable Assets Ltd. (a division), Lot 14", remitting to **-0606**. Ida recognizes the number from the Rebooter's log (Act II, key). It is the first time two sellers meet one account. The page after it reads "Lot 22: one white belt (revocable)": the Agent's. Then Carl gives Panda the mug (Q3): "A freely given thing is not a cost." | The salvage register, "abandoned" items still owned | none (-0606 was shown in Act II; Lot numbers are labels) |
-| 14 | **Mint Condition, Morally Damaged** (Belt Collector) | `collect`: three belts with names sewn under the lot number | Boss: Panda (order 23; the brief's chapter 1 fight) | **The sale register, whole.** Four letterheads slide together on the Corkboard onto one account number, registered at Room 6. Seller of record: Foldwell Shared Services. Administrator: D. Clipwell. Ida reads it against the Rebooter's log line by line, every sale matches, and says "I work for these people." The Board takes the log into its own custody. He returns the contested belts, Lot 22 among them, and keeps his worthless originals. | The register: one account, D. Clipwell | **D. Clipwell** (Q2) |
+| 13 | **The Holy Grail Is a Yogurt Cup** (Panda) | `deliver`: return a thing to its owner's pocket | Boss: Miss Direction (order 22). Elite: Backlog (AT4-4) on the optional wing. | The salvage register declares things "abandoned" while they are still in their owners' pockets. One page reads "Recoverable Assets Ltd. (a division), Lot 14", remitting to **-0606**. Ida recognizes the number from the Rebooter's log (Act II, key). It is the first time two sellers meet one account. The page after it reads "Lot 22: one white belt (revocable)": the Agent's. Then Carl gives Panda the mug (AT4-3): "A freely given thing is not a cost." | The salvage register, "abandoned" items still owned | none (-0606 was shown in Act II; Lot numbers are labels) |
+| 14 | **Mint Condition, Morally Damaged** (Belt Collector) | `collect`: three belts with names sewn under the lot number | Boss: Panda (order 23; the brief's chapter 1 fight) | **The sale register, whole.** Four letterheads slide together on the Corkboard onto one account number, registered at Room 6. Seller of record: Foldwell Shared Services. Administrator: D. Clipwell. Ida reads it against the Rebooter's log line by line, every sale matches, and says "I work for these people." The Board takes the log into its own custody. He returns the contested belts, Lot 22 among them, and keeps his worthless originals. | The register: one account, D. Clipwell | **D. Clipwell** (AT4-2) |
 
 **How the trading names are shown.** The rule holds: trading names are spoken only as a typeface. The four letterheads are props on the Corkboard. The words on screen are "four letterheads, one account number". No line reads a trading name aloud, which differs from the brief.
 
 **Ida's Act IV beat (BIBLE §2), in the key line.**
 - **Panda's case.** She rings the number on the letterhead and gets hold music, then a recorded message: "Your call is important to the Administrator." It is shown as a printed transcript (Clipwell stays off screen).
-- **Belt Collector's case.** She realizes at the register, then makes her choice in the won scene (Q1a).
+- **Belt Collector's case.** She realizes at the register, then makes her choice in the won scene (AT4-1).
 
 **The act page.** "Act IV filed" has lines from both key cases, then "Act V: coming soon". It is tested as Acts I–III's pages are.
 
@@ -95,10 +77,10 @@ Act III's side cases may be unplayed, so they are echoed only behind their world
 
 | Case | Goal (proposed) | Boss (canon order) | Reveal at the fight | Notes |
 |---|---|---|---|---|
-| **The Order of the Steel-Toed Foot** (Kixalot) | `hold`: keep the oath unlicensed to the bell | The Baron (order 16; the "royal" fee meets the Baron's royal manner) | A royal licensing invoice charges every "knight" a fee to defend someone. Its letterhead goes on the Corkboard. He swears an oath of voluntary service with no renewal clause: voluntary service can't be a registered party's cost. | `sir-kixalot-presents-the-mug` (Q3a: the mug given before the Board) |
+| **The Order of the Steel-Toed Foot** (Kixalot) | `hold`: keep the oath unlicensed to the bell | The Baron (order 16; the "royal" fee meets the Baron's royal manner) | A royal licensing invoice charges every "knight" a fee to defend someone. Its letterhead goes on the Corkboard. He swears an oath of voluntary service with no renewal clause: voluntary service can't be a registered party's cost. | `sir-kixalot-presents-the-mug` (AT4-3: the mug given before the Board) |
 | **Working As Unintended** (Nerfhammer) | `collect`: three approval lines | Coach Karen (order 5; rules by the book) | The "overtuned" rule is a copied rulebook page with its approval line blank: copies skip the approval process. He patches himself: hitting is allowed, editing people is not. | `nerfhammer-checks-unsigned-rule`. The brief's "a nerf is a sale" waits for Belt Collector's case; here revoked ranks go "somewhere", unnamed |
 | **The Chicken Is Not Company Property** (El Pollo Rojo) | `avoid`: the auction lot tags | C-07 (order 9; once a salvage claim itself) | His old employer bought a copied claim to his mask. The crate of retired mascot heads is his old colleagues, marked for auction by the lot. The league's oath is filed with the Board; the face under the mask stays sealed. | `el-pollo-rojo-checks-taco-lining`. Never show his face |
-| **Snake Eyes for the House** (Ronin) | `exact`: one roll, landed where it falls | Steve (order 4; the brief's chapters 1 and 3) | A copied contract offers infinite rerolls and assigns every rejected result to an innocent registered party: Clause 9 at its most extreme. "The house" stays unnamed. He burns it whatever the roll. Ida's aside: "One roll. He let it land." | `ronin-reroll-lifts-the-cup`. Without Q1a, this case also carries Ida's choice |
+| **Snake Eyes for the House** (Ronin) | `exact`: one roll, landed where it falls | Steve (order 4; the brief's chapters 1 and 3) | A copied contract offers infinite rerolls and assigns every rejected result to an innocent registered party: Clause 9 at its most extreme. "The house" stays unnamed. He burns it whatever the roll. Ida's aside: "One roll. He let it land." | `ronin-reroll-lifts-the-cup`. Ida's choice is not here (AT4-1) |
 
 Each side case:
 - adds an annex line to the act's ruling and never gates a reveal;
@@ -134,13 +116,13 @@ Teaser ring in arc `next` (data only, S4-10's pattern): Kixalot → Nerfhammer �
 **Rewards.**
 - 8 Gold Stars on each first clear.
 - 6 on completing a key or a side arc, as in Acts II and III.
-- The pay pin moves with the content (Q6).
+- The pay pin moves with the content (AT4-6).
 
 **Retired chapters.** Each case retires its arc's chapters 2–4, using Act III's method (archive first, then remove the boards and restore the stamps). These are ch-015-2..4, ch-034-2..4, ch-032-2..4, ch-035-2..4, ch-011-2..4 and ch-029-2..4. ch-034-3 is the only one that names Misdemeanor today.
 
 ## Build plan (once the questions are answered)
 
-1. **Key line** (Q5a): Panda, then Belt Collector, the Act IV page and Ida's beat. Floors, odds refit, story digests.
+1. **Key line** (AT4-5): Panda, then Belt Collector, the Act IV page and Ida's beat. Floors, odds refit, story digests.
 2. **Side cases**: Kixalot, Nerfhammer, Pollo and Ronin, plus the teaser ring.
 
 Every PR:
@@ -155,8 +137,8 @@ Every PR:
 
   The acting art for all six fighters already exists.
 - **Canon check:**
-  - Ida's choice moved into the Belt Collector's case (Q1);
-  - Carl as the mug's giver (Q3);
-  - Misdemeanor as the elite (Q4);
+  - Ida's choice moved into the Belt Collector's case (AT4-1);
+  - Carl as the mug's giver (AT4-3);
+  - Backlog as the elite (AT4-4);
   - Gramma's belt kept as an unnamed set-up;
   - the trading names shown only as letterheads.
