@@ -1,21 +1,23 @@
 // The bout reel's finish row is always in view (the UX desk, Dec 22): when a reel ends, its row (Carry on, See the
 // report) sits fully inside the viewport at every house size and 1180x820, in light and dark, and the button focus lands
 // on can be seen. And no row of the reel draws over another, at its top or scrolled to its end (the K.O. line over the
-// payoff on a phone held sideways, Dec 23). Run by scripts/check/shell-check.mjs on a Story chapter on Auto with Ringside
-// watched (the owner's path), skipped to its end; or alone against a running preview:
-// `node scripts/check/reel-finish-check.mjs --base URL`.
+// payoff on a phone held sideways, Dec 23). At every size the reel never scrolls (#630). Run by
+// scripts/check/shell-check.mjs on a Story chapter on Auto with Ringside watched (the owner's path), skipped to its end;
+// or alone against a running preview: `node scripts/check/reel-finish-check.mjs --base URL`.
 import { openStoryAuto, openStoryChapter } from "./story-auto-fixture.mjs";
 
+/** `whole`: the reel never scrolls, at any beat or at its finish (#630: a scrolled reel hid its heading and plates under
+ *  Story's Stop bar). Stay and the ticker take their room from the stage, and scroll on their own below its floor. */
 export const REEL_FINISH_SIZES = [
-  { name: "320x568", width: 320, height: 568, touch: true, short: true },
-  { name: "360x640", width: 360, height: 640, touch: true, short: true },
-  { name: "360x800", width: 360, height: 800, touch: true },
-  { name: "390x844", width: 390, height: 844, touch: true },
-  { name: "412x915", width: 412, height: 915, touch: true },
-  { name: "844x390", width: 844, height: 390, touch: true, short: true, offer: true },
-  { name: "820x1180", width: 820, height: 1180, touch: true },
-  { name: "1180x820", width: 1180, height: 820, touch: true },
-  { name: "1440x900", width: 1440, height: 900, touch: false },
+  { name: "320x568", width: 320, height: 568, touch: true, short: true, whole: true },
+  { name: "360x640", width: 360, height: 640, touch: true, short: true, whole: true },
+  { name: "360x800", width: 360, height: 800, touch: true, whole: true },
+  { name: "390x844", width: 390, height: 844, touch: true, whole: true },
+  { name: "412x915", width: 412, height: 915, touch: true, whole: true },
+  { name: "844x390", width: 844, height: 390, touch: true, short: true, offer: true, whole: true },
+  { name: "820x1180", width: 820, height: 1180, touch: true, whole: true },
+  { name: "1180x820", width: 1180, height: 820, touch: true, whole: true },
+  { name: "1440x900", width: 1440, height: 900, touch: false, whole: true },
 ];
 
 /** In the page: wait for the reel's finish button, then measure its row and the focused control against the viewport. */
@@ -42,8 +44,27 @@ const inView = (box, height) => box.top >= 0 && box.bottom <= height;
  * fighters, the status strip, the caption and the controls). Each must be whole inside the reel's box and none may cover
  * another (Mobile-2, Dec 23: on a short phone the strip sat under the controls). Also how far the page itself scrolls.
  */
-function watchedParts() {
+function watchedParts({ whole = false, phone = false } = {}) {
   const reel = document.querySelector("dialog.bout-reel[open]");
+  /**
+   * Story's Stop autopilot while the reel plays (#630). On a phone it is the reel's own: the first stop of
+   * its trailing row, 44px or taller, whole inside that row and the reel, never scrolled away. On a tablet or desktop
+   * it stays the bar above the reel.
+   */
+  function stopProblems(reel, phone) {
+    const stop = document.querySelector(".saga-stopbar-button");
+    if (!stop) return ["Story's Stop autopilot is missing while Autopilot runs"];
+    const row = reel.querySelector(":scope > .bout-reel__after");
+    if (!phone) return row?.contains(stop) ? ["Stop autopilot is in the reel's trailing row on a tablet or desktop, not the bar"] : [];
+    if (!row?.contains(stop)) return ["Stop autopilot is not in the reel's trailing row on a phone"];
+    const problems = [];
+    const first = [...row.querySelectorAll("button, [href], input, select, textarea, [tabindex]")].find((element) => element.tabIndex >= 0);
+    if (first !== stop) problems.push(`Stop autopilot is not the first stop of the reel's trailing row ("${first?.textContent.trim().slice(0, 30)}" is)`);
+    const [box, room, frame] = [stop.getBoundingClientRect(), row.getBoundingClientRect(), reel.getBoundingClientRect()];
+    if (box.height < 44) problems.push(`Stop autopilot is ${Math.round(box.height)}px tall, under 44px`);
+    if (box.top < Math.max(room.top, frame.top) - 1 || box.bottom > Math.min(room.bottom, frame.bottom) + 1) problems.push(`Stop autopilot (${Math.round(box.top)}-${Math.round(box.bottom)}) is clipped by its row (${Math.round(room.top)}-${Math.round(room.bottom)}) or the reel (${Math.round(frame.top)}-${Math.round(frame.bottom)})`);
+    return problems;
+  }
   const box = (element) => { const rect = element.getBoundingClientRect(); return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }; };
   // Every one of the eight must be there with a box: a part that is missing (renamed, not rendered) fails the size by
   // name rather than leaving fewer parts to overlap.
@@ -69,6 +90,8 @@ function watchedParts() {
     else parts.push([name, part]);
   }
   const frame = box(reel);
+  if (whole && reel.scrollHeight > reel.clientHeight + 1) problems.push(`the reel scrolls: its rows need ${reel.scrollHeight}px of its ${reel.clientHeight}px`);
+  problems.push(...stopProblems(reel, phone));
   // The status strip shows its facts whole: never squeezed below its own content (a strip that scrolls sideways is a
   // scroll box, which a layout can shrink until its line is cut in half).
   const strip = reel.querySelector(".reel-status");
@@ -94,6 +117,9 @@ function watchedParts() {
   const fighterHeights = parts.filter(([name]) => name.startsWith("fighter")).map(([, part]) => part.bottom - part.top);
   return { problems, pageScroll: Math.max(0, document.scrollingElement.scrollHeight - innerHeight), shortestFighter: Math.round(Math.min(...fighterHeights)) };
 }
+
+/** The phones Story hosts Stop autopilot in the reel on (story-stopbar.tsx's PHONE_QUERY). */
+const isPhone = (size) => size.width <= 720 || (size.height <= 520 && size.touch);
 
 /** The reel's progress bar width: it moves on with every beat. */
 const progressNow = () => document.querySelector("dialog.bout-reel[open] .bout-reel__progress i")?.style.width ?? "";
@@ -129,7 +155,7 @@ const drawn = (page) => page.evaluate(() => new Promise((done) => requestAnimati
 async function checkWhileWatching(page, where, size, failures) {
   const decoded = await page.waitForFunction(() => [...document.querySelectorAll("dialog.bout-reel[open] .reel-standee img")].every((image) => image.complete && image.naturalHeight > 0), null, { timeout: 10_000 }).then(() => true, () => false);
   if (!decoded) failures.push(`${where}: the fighters' images did not load within 10 s`);
-  const playing = await page.evaluate(watchedParts);
+  const playing = await page.evaluate(watchedParts, { whole: Boolean(size.whole), phone: isPhone(size) });
   for (const problem of [...new Set(await page.evaluate(tabOrderProblems))]) failures.push(`${where}: while it plays, ${problem}`);
   for (const problem of playing.problems) failures.push(`${where}: while it plays, ${problem}`);
   if (size.short && playing.pageScroll > 0) failures.push(`${where}: the page scrolls ${playing.pageScroll}px behind the reel`);
@@ -140,7 +166,7 @@ async function checkWhileWatching(page, where, size, failures) {
   let beats = 0, shortestFighter = playing.shortestFighter;
   for (; beats < MAX_BEATS; beats += 1) {
     await drawn(page);
-    const stepped = await page.evaluate(watchedParts);
+    const stepped = await page.evaluate(watchedParts, { whole: Boolean(size.whole), phone: isPhone(size) });
     shortestFighter = Math.min(shortestFighter, stepped.shortestFighter);
     for (const problem of stepped.problems) if (!seenProblems.has(problem)) { seenProblems.add(problem); failures.push(`${where}: in Step mode at beat ${beats + 1}, ${problem}`); }
     const next = page.locator("dialog.bout-reel[open] .bout-reel__controls button", { hasText: "Next beat" });
@@ -172,7 +198,9 @@ function overlappingRows() {
       range.selectNodeContents(node);
       for (const line of range.getClientRects()) if (line.width > 0 && line.height > 0) ({ top, bottom, left, right } = { top: Math.min(top, line.top), bottom: Math.max(bottom, line.bottom), left: Math.min(left, line.left), right: Math.max(right, line.right) });
     }
-    return top === Infinity ? { top: 0, bottom: 0, left: 0, right: 0, height: 0 } : { top, bottom, left, right, height: bottom - top };
+    // A row that scrolls on its own (Stay and the ticker on a short reel) draws only inside its box.
+    if (getComputedStyle(row).overflowY !== "visible") { const own = row.getBoundingClientRect(); ({ top, bottom } = { top: Math.max(top, own.top), bottom: Math.min(bottom, own.bottom) }); }
+    return top >= bottom ? { top: 0, bottom: 0, left: 0, right: 0, height: 0 } : { top, bottom, left, right, height: bottom - top };
   };
   const clashes = [];
   for (const scroll of [0, reel.scrollHeight]) {
@@ -219,6 +247,8 @@ async function finishCase(browser, base, size, theme, { open, label }, failures)
     const stay = page.locator("dialog.bout-reel[open] .bout-reel__stay button").first();
     if (await stay.count()) await stay.click();
     await page.waitForTimeout(400);
+    const room = await page.evaluate(() => { const reel = document.querySelector("dialog.bout-reel[open]"); return { needs: reel.scrollHeight, has: reel.clientHeight }; });
+    if (size.whole && room.needs > room.has + 1) failures.push(`${where}: at its finish the reel scrolls: its rows need ${room.needs}px of its ${room.has}px`);
     row.clashes = await page.evaluate(overlappingRows);
     if (row.clashes.length) failures.push(`${where}: the reel's rows draw over each other (${row.clashes.join("; ")})`);
     return row;
@@ -282,7 +312,7 @@ async function checkFinishItOffer(browser, base, size, theme, failures) {
     await drawn(page);
     const after = await stageHeight();
     if (Math.abs(after - before) > 1) failures.push(`${where}: at beat ${beat} the stage went from ${before}px to ${after}px`);
-    for (const problem of (await page.evaluate(watchedParts)).problems) failures.push(`${where}: at beat ${beat}, ${problem}`);
+    for (const problem of (await page.evaluate(watchedParts, { whole: true, phone: isPhone(size) })).problems) failures.push(`${where}: at beat ${beat}, ${problem}`);
     for (const problem of await page.evaluate(offerReachable)) failures.push(`${where}: at beat ${beat}, ${problem}`);
     return { where, offerBeat: beat, stageHeight: after };
   } catch (error) {

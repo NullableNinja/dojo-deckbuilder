@@ -60,10 +60,14 @@ test("phone landscape: the dice tray steps out of the side column while Autopilo
   assert.ok(dock.indexOf("<Autopilot ") < dock.indexOf("<SagaDice "), "the Autopilot is the dock's own child, beside the tray");
 });
 
-test("on a phone Stop is a 44px control in the dock, or at an open sheet's foot, never a bar over the head (lead, Dec 22)", () => {
+test("on a phone Stop is a 44px control in the dock, at an open sheet's foot or first in a bout reel's trailing row, never a bar over the head (lead, Dec 22; #630)", () => {
   const bar = readFileSync("app/story/story-stopbar.tsx", "utf8");
   assert.match(bar, /const PHONE_QUERY = "\(max-width: 720px\), \(max-height: 520px\) and \(pointer: coarse\)";/, "the mat's own phone test: upright, and on its side");
-  assert.match(bar, /const paper = phone && host\.matches\("\.saga-sheet"\) \? host\.querySelector<HTMLElement>\("\.saga-sheet-paper"\) : null;\s*return paper \? \{ kind: "sheet", into: paper \} : \{ kind: "bar", into: host \};/, "in a sheet on a phone, at its foot; in a reel or a scene, the bar as before");
+  assert.match(bar, /const paper = phone && host\.matches\("\.saga-sheet"\) \? host\.querySelector<HTMLElement>\("\.saga-sheet-paper"\) : null;\s*if \(paper\) return \{ kind: "sheet", into: paper \};/, "in a sheet on a phone, at its foot");
+  assert.match(bar, /const reelRow = phone \? host\.querySelector<HTMLElement>\(":scope > \.bout-reel__after > \.bout-reel__slot"\) : null;\s*return reelRow \? \{ kind: "reel", into: reelRow \} : \{ kind: "bar", into: host \};/, "in a bout reel on a phone, first in its trailing row (#630); in a scene, the bar as before");
+  const reelCss = readFileSync("app/story/story.css", "utf8");
+  assert.match(reelCss, /\.saga-stopbar\.is-reel \{ position: static; flex: 1 1 100%;/, "in the reel's flow, a row of its own");
+  assert.match(reelCss, /\.saga-stopbar\.is-reel \.saga-stopbar-button \{ min-height: 44px;/);
   assert.match(bar, /return phone && dock \? \{ kind: "dock", into: dock \} : \{ kind: "bar", into: null \};/, "tablets and desktops keep the bar");
   const play = readFileSync("app/story/story-play.tsx", "utf8");
   assert.match(play, /<footer className="saga-dock"><StopSlot \/>/, "the dock offers Stop its place, first");

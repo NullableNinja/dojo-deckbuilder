@@ -31,7 +31,7 @@ test("an upright phone or short screen fits the heading, both fighters, the stat
   assert.match(short, /\.bout-reel\[open\] > \.bout-reel__stage \{ grid-area: stage; position: relative;/, "sideways, the stage keeps its floor and stamps inside it");
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ""), /\.reel-status dt \{[^}]*font-size: (?:[0-9]|1[01])px/, "no strip label under 12px is added here");
   const check = read("scripts/check/reel-finish-check.mjs");
-  assert.match(check, /function watchedParts\(\)/);
+  assert.match(check, /function watchedParts\(\{ whole = false, phone = false \} = \{\}\)/);
   assert.match(check, /covers the \$\{parts\[first\]\[0\]\}/, "the check fails on any overlap between the parts");
   assert.match(check, /is drawn over by/, "and on paint that spills over a part");
   assert.match(check, /spills out of the stage/, "each fighter stands inside its stage");
@@ -43,17 +43,40 @@ test("an upright phone or short screen fits the heading, both fighters, the stat
   assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.short).map((size) => size.name), ["320x568", "360x640", "844x390"], "page scroll is 0 at the three short sizes");
 });
 
+// #630: in Story (its Stop bar above the reel, story.css) an upright reel overflowed by Stay and the ticker, and a scroll
+// carried its heading and plates under the bar. Upright the reel never scrolls: the stage leaves Stay and the ticker
+// their room down to a floor, below which they scroll on their own; the browser check fails on any scroll at every
+// upright size and the tablet, at every beat and at the finish.
+test("a pop-up reel never scrolls: Stay and the ticker take their room from the stage, and scroll on their own below its floor", () => {
+  const css = read("app/mat/bout-reel-dialog.css"), dialog = read("app/mat/bout-reel-dialog.tsx");
+  assert.match(css, /\.bout-reel\[open\] > \.bout-reel__after \{ display: flex;[^}]*max-height: var\(--reel-after-room, none\);[^}]*overflow-y: auto;/, "the trailing rows scroll on their own");
+  assert.match(css, /\.bout-reel\[open\] > \.bout-reel__after > :is\(\.bout-reel__slot, \.bout-reel__stay, \.bout-reel__ticker\) \{ display: contents; \}/, "the host's control, Stay and the ticker's button share the row");
+  assert.match(dialog, /const shared = reel\.clientHeight - flowEnd\(reel\) \+ stage\.offsetHeight/, "the stage's room counts every row in the flow");
+  assert.match(dialog, /Math\.min\(STAGE_FLOOR, shared - Math\.min\(needed, firstRow\(after\)\)\)/, "the stage keeps its floor, the trailing rows their first row");
+  assert.match(dialog, /Math\.min\(needed, Math\.max\(firstRow\(after\), room - above - CONTROLS_KEEP\)\)/, "sideways too, beside the controls");
+  assert.match(css, /\.bout-reel\[open\]\[data-fit="fill"\] \{ display: flex; flex-direction: column; height: 100dvh; \}/, "a tablet or desktop reel that outgrows its box fills it as one column");
+  assert.match(css, /\.bout-reel\[open\] > \.bout-reel__after \{ grid-area: after; \}/, "sideways, the trailing row sits beside the stage under the controls");
+  assert.match(dialog, /\{!inline && <div className="bout-reel__slot" \/>\}\n    \{holding && <AutoCloseBar/, "the host's slot comes first in the trailing row, before Stay");
+  assert.match(read("app/story/story-stopbar.tsx"), /const reelRow = phone \? host\.querySelector<HTMLElement>\(":scope > \.bout-reel__after > \.bout-reel__slot"\) : null;/, "on a phone Story's Stop autopilot renders into it");
+  const check = read("scripts/check/reel-finish-check.mjs");
+  assert.match(check, /the reel scrolls: its rows need/);
+  assert.match(check, /at its finish the reel scrolls/);
+  assert.match(check, /Stop autopilot is not the first stop of the reel's trailing row/, "on a phone Stop comes first in the row");
+  assert.match(check, /is clipped by its row/, "and is never clipped or scrolled away");
+  assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.whole).map((size) => size.name), ["320x568", "360x640", "360x800", "390x844", "412x915", "844x390", "820x1180", "1180x820", "1440x900"], "every size");
+});
+
 // The UX desk (Dec 23): sideways, the finish-it offer grew the column beside the stage and the stage with it, so the
 // fighters and the strip went below the fold. The stage keeps the reel's height less the strip; the controls scroll.
 test("sideways, the finish-it offer leaves the stage its height and the controls scroll to reach it", () => {
   const css = read("app/mat/bout-reel-dialog.css");
-  const rows = css.indexOf(".bout-reel[open] { grid-template-rows: repeat(4, auto) max-content;");
+  const rows = css.indexOf(".bout-reel[open] { grid-template-rows: repeat(6, auto) max-content;");
   assert.ok(rows > 0, "sideways, the strip's row is sized by its content: a scroll box an auto row could squeeze to nothing");
   const sideways = css.slice(css.lastIndexOf("@media (orientation: landscape) and (max-height: 420px) {", rows));
   assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__stage \{ grid-area: stage; position: relative; height: var\(--reel-stage-room, auto\);[^}]*align-self: start; \}/);
   assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__controls \{ grid-area: controls;[^}]*max-height: var\(--reel-controls-room, none\);[^}]*overflow-y: auto;/);
   const hook = read("app/mat/bout-reel-dialog.tsx");
-  assert.match(hook, /const room = Math\.max\(0, reel\.clientHeight - strip\.offsetHeight\);/, "the stage's height comes from the reel, not the column beside it");
+  assert.match(hook, /const room = Math\.max\(0, reel\.clientHeight - strip\.offsetHeight\), above = controls\.offsetTop - head\.offsetTop;/, "the stage's height comes from the reel, not the column beside it");
   const check = read("scripts/check/reel-finish-check.mjs");
   assert.ok(REEL_FINISH_SIZES.find((size) => size.name === "844x390").offer, "the offer is stepped to at 844x390");
   assert.match(check, /the stage went from \$\{before\}px to \$\{after\}px/);
@@ -116,7 +139,7 @@ test("a sideways phone: rows sized to their text, the column scrolls, the stage 
 test("on a phone, what sits under the controls comes after them in Tab order", () => {
   const reel = read("app/mat/bout-reel-dialog.tsx");
   assert.match(reel, /const trailing = useMediaQuery\(`\$\{SHORT_UPRIGHT\}, \$\{SHORT_SIDEWAYS\}`\) && !inline;/);
-  assert.match(reel, /\{trailing \? \[controls, sideways && strip, after\] : \[after, controls\]\}/, "the DOM order, not CSS order");
+  assert.match(reel, /\{trailing \? \[controls, after, sideways && strip\] : \[after, controls\]\}/, "the DOM order, not CSS order: sideways the strip sits under the trailing row");
   assert.doesNotMatch(read("app/mat/bout-reel-dialog.css"), /\.bout-reel__stay, \.bout-reel__ticker[^}]*order:/, "no CSS reordering left behind");
   const check = read("scripts/check/reel-finish-check.mjs");
   assert.match(check, /function tabOrderProblems\(\)/);
