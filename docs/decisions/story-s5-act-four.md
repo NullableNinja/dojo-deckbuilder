@@ -70,6 +70,7 @@ Act IV gets Act III's floors (`rules.autoFloors.byAct.IV`): no fight or boss bou
 ## S5-5. Act IV's side cases go live
 
 All four open with Panda's case, once Act III's key line is filed. So they lean only on Acts I–III's key lines: none of them names the register, -0606's owner, Clipwell or "owner before finder". Each speaks its one echo behind an earlier key case's world flags, so a player who chose the other way still sees a line.
+- **Pay.** As Act III's side cases: 8 Gold Stars on first clear and 6 on completing the arc (the Classic arc files said 4).
 - **Teaser ring** (data only, S4-10's pattern): Kixalot → Nerfhammer → Pollo → Ronin. The Belt Collector's case now points at the first side case still unplayed, as Clip's did into Act III's side cases.
 - **The docket.** With the side cases live, Home's line and the receipt say "Act V: coming soon" again (S5-1's rule, which needs no change).
 - **Retired chapters.** ch-011, ch-029, ch-032 and ch-035, chapters 1–4, are archived in `docs/story/archive/act-four/`, and chapters 2–4 are removed with their boards and overlays.
