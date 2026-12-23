@@ -11,7 +11,7 @@
     {
       "date": "2026-12-23",
       "title": "Ladder: Auto's pay, said exactly",
-      "body": "On the Ladder, the Auto pay chip now shows exactly what a watched fight pays at 1x, 2x and 4x. With Watch off, it names the switch that turns watching back on, and a few rules lines now read correctly.",
+      "body": "On the Ladder, the Auto pay chip now shows exactly what a watched fight pays at 1x, 2x and 4x. With Watch off and the Timesheet full, it names the switch that turns watching back on. A few rules lines now read correctly.",
       "tryIt": "#ladder",
       "prs": [658]
     },
