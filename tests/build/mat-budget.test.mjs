@@ -1,11 +1,9 @@
 // The mat after Start is a ratchet (scripts/check/check-bundle-budget.mjs, MAT_ROUTE): the build fails when tapping
 // Start duel would download more than the recorded size, and says when it shrank.
 import assert from "node:assert/strict";
-import { gzipSync } from "node:zlib";
 import test from "node:test";
-import { checkMat, matFiles } from "../../scripts/check/check-bundle-budget.mjs";
+import { checkMat, gzipWithoutHashes as gz, matFiles } from "../../scripts/check/check-bundle-budget.mjs";
 
-const gz = (text) => gzipSync(text, { level: 9 }).length;
 const ASSETS = {
   "index-aaaaaaaa.js": "export const shell = 1;",
   "play-setup-bbbbbbbb.js": 'import "./shared-cccccccc.js"; export const play = 1;',
@@ -30,6 +28,14 @@ test("a mat that grows past its record fails; the same or smaller passes, and a 
   assert.equal(checkMat(files, size, read).improved, false);
   assert.equal(checkMat(files, { ...size, jsGzip: size.jsGzip - 1 }, read).problems.length, 1, "one byte over the record fails");
   assert.equal(checkMat(files, { ...size, jsGzip: size.jsGzip + 100 }, read).improved, true);
+});
+
+test("a rebuild that only renames the chunks it imports measures the same", () => {
+  const renamed = { ...ASSETS, "match-table-dddddddd.js": ASSETS["match-table-dddddddd.js"].replaceAll("cccccccc", "Zq_9-x2A") };
+  const files = matFiles(shell, Object.keys(ASSETS), read);
+  const size = checkMat(files, { jsGzip: 0, cssGzip: 0 }, read);
+  assert.deepEqual(checkMat(files, size, (file) => renamed[file]).problems, []);
+  assert.equal(checkMat(files, size, (file) => renamed[file]).jsGzip, size.jsGzip);
 });
 
 test("a build without the mat or Play chunk is a breach, not a pass", () => {
