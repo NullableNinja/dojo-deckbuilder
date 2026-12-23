@@ -408,7 +408,14 @@ export class SecondPrintingGame extends Game {
     const ignored = attack && attack.defenderId === player.id ? this.sp().strikeMods[attack.cardId]?.ignoreCharacterDefense ?? 0 : 0;
     return Math.max(0, player.def + characterDefenseDelta(this.sp().ledger, player.id) - ignored);
   }
-  trainingAttackPower(attacker, card, power) { return Math.max(0, power + this.attackPowerAfterDefense(attacker, card) + this.heardAttackPower(card) - (this.sp().attack?.powerPenalty ?? 0)); }
+  /** This strike's Second Printing changes to Attack Power, as breakdown parts: the card's answer to the Defense and what
+   * heard the declaration ("Effect"), Laminate's first-strike penalty ("Status"), and the floor at 0. Runs once a strike. */
+  trainingAttackParts(attacker, card, power) {
+    const effect = this.attackPowerAfterDefense(attacker, card) + this.heardAttackPower(card);
+    const status = -(this.sp().attack?.powerPenalty ?? 0);
+    const raw = power + effect + status;
+    return [{ label: "Effect", value: effect }, { label: "Status", value: status }, { label: "Power minimum", value: Math.max(0, raw) - raw }].filter((part) => part.value);
+  }
 
   /** What sources that heard this Attack declared gave it ("each player's second Attack against this Boss gets -2"). */
   heardAttackPower(card) { return this.sp().strikeMods[card?.instanceId]?.heardPower ?? 0; }

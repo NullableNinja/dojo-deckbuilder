@@ -18,7 +18,9 @@ import { baseRosterData } from "../fixtures/base-roster.mjs";
 // "put the rest on the bottom in your choice of order" now asks for that order, the card taken is revealed, and Archive
 // Basement asks how many to inspect (a bot keeps the order seen), and these games play those cards (docs/decisions/cards-printed-text-wins.md CARDS-W2). Re-recorded Dec 23 (CARDS W4):
 // Paper Trail chooses its target, Two Sticks may return no Defense and the Rooftop's Speed stays with its fighter
-// (docs/decisions/cards-printed-text-wins.md CARDS-W4).
+// (docs/decisions/cards-printed-text-wins.md CARDS-W4). Re-recorded Dec 22 for the attack event's breakdown only: its
+// parts now add up to the totals (DEF change, Piercing, minimums and the Second Printing's Attack Power parts); with
+// breakdowns stripped every decision, event and winner is byte-identical.
 const GOLDEN = {
   "quick-duel": "9a6716131b5a8afff9276334",
   "tag-team": "d115f83b01a073cd407a930e",
