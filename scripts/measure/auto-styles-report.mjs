@@ -117,8 +117,12 @@ export function measureStyles({ seeds = 60, levels = LEVELS, styles = AUTO_STYLE
   return rows;
 }
 
-/** Combo-hunter's Combo rate against Balanced's: the lead's bar (Dec 23), so watching it feels distinct. */
-export const COMBO_HUNTER_LEAD = 1.3;
+/**
+ * Combo-hunter's Combo rate against Balanced's: the lead's bar (Dec 23), restated on 16 fighter pairs. Combos cost
+ * Momentum, which only hits and whole blocks fill, so no habit tried buys more than about 1.22× without costing wins
+ * (docs/decisions/auto-rewards/combo-hunter-16-pairs.md).
+ */
+export const COMBO_HUNTER_LEAD = 1.2;
 /** How far Combo-hunter's overall win rate may sit from Balanced's: a distinct style, not a stronger one. */
 export const COMBO_HUNTER_WIN_BAND = 0.05;
 
