@@ -47,7 +47,9 @@ test("an upright phone or short screen fits the heading, both fighters, the stat
 // fighters and the strip went below the fold. The stage keeps the reel's height less the strip; the controls scroll.
 test("sideways, the finish-it offer leaves the stage its height and the controls scroll to reach it", () => {
   const css = read("app/mat/bout-reel-dialog.css");
-  const sideways = css.slice(css.indexOf("@media (orientation: landscape) and (max-height: 420px) {\n  .bout-reel[open] { grid-template-rows: none;"));
+  const rows = css.indexOf(".bout-reel[open] { grid-template-rows: repeat(4, auto) max-content;");
+  assert.ok(rows > 0, "sideways, the strip's row is sized by its content: a scroll box an auto row could squeeze to nothing");
+  const sideways = css.slice(css.lastIndexOf("@media (orientation: landscape) and (max-height: 420px) {", rows));
   assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__stage \{ grid-area: stage; position: relative; height: var\(--reel-stage-room, auto\);[^}]*align-self: start; \}/);
   assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__controls \{ grid-area: controls;[^}]*max-height: var\(--reel-controls-room, none\);[^}]*overflow-y: auto;/);
   const hook = read("app/mat/bout-reel-dialog.tsx");
