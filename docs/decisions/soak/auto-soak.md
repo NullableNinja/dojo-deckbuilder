@@ -68,3 +68,6 @@ Story run seed 2, page seed 20261219, day 2026-12-16; mat bouts at 4×. 14 scena
 Variant 0's mat bouts at 4×: Daily 13 s, Job Board 38 s (the same focus failure), Quick Duel 24 s.
 
 The Ladder did not start on this run: clocking in lands focus on the page's heading a moment later, and the soak's Enter on Auto-continue lost its focus to it. The start now checks that the chain began (its speed control shows) and presses Auto-continue again if not, up to three times. Start-up presses are retried; a stop's answers are not, so a stop that does not resolve still fails.
+
+With both fixes the Ladder passes on both variants: variant 0 in 405 s (12 stops, as before), variant 1 in 467 s (19 stops, three of them Auto-continue back in after a knockout on Floor 7). Variant 1's whole night is therefore about 32 min of soak (24.4 min without the Ladder, plus 7.8), under the 36-minute cap; variant 0's about 30 min with the mat bouts at 4× and the Quick Duel added. A slower runner has 4 to 6 minutes of slack before the cap, which reports what it did not play as a failure.
+
