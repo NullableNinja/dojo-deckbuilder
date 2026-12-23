@@ -4,8 +4,9 @@
 // while it is still the player's turn (whenever the game waits on them, an answer to a strike included), the next
 // card in the hand takes it: the played card's place, or the one before when the last card went, so a keyboard
 // player keeps their place and plays on. The play's result is still announced by the mat's live region. An empty
-// hand, a passed turn or any other step hands focus to the turn heading. A focus the player still has, or one they
-// moved off the mat themselves (a tap on blank paper), is never moved.
+// hand, a passed turn or any other step hands focus to the turn heading. A control that goes from a sheet still open
+// (a card bought in the Upgrade desk) leaves focus in that sheet. A focus the player still has, or one they moved off
+// the mat themselves (a tap on blank paper), is never moved.
 
 import { useEffect, useRef, type RefObject } from "react";
 import { focusDropped } from "../ui/focus-landing.ts";
@@ -19,26 +20,36 @@ const HAND_CARD = "[data-hand-card]";
 
 const onPage = (element: Returnable | null): boolean => Boolean(element?.isConnected && element.getClientRects?.().length);
 
-type ReturnScene<T> = { opener: T | null; hand: readonly T[]; played: number | null; yourTurn: boolean; heading: T | null; active: unknown; body: unknown };
+type ReturnScene<T> = { openSheet: T | null; opener: T | null; hand: readonly T[]; played: number | null; yourTurn: boolean; heading: T | null; active: unknown; body: unknown };
 
 /**
  * The element to give focus to once its control has gone, or null to leave focus where it is. `played` is the place
- * in the hand of a card that has left it since a hand card last had focus, or null when no card left.
+ * in the hand of a card that has left it since a hand card last had focus, or null when no card left. `openSheet` is
+ * the sheet the control went from, while that sheet is still open (a card bought in the Upgrade desk): focus stays in it.
  */
-export function focusReturnTarget<T extends Returnable>({ opener, hand, played, yourTurn, heading, active, body }: ReturnScene<T>): T | null {
+export function focusReturnTarget<T extends Returnable>({ openSheet, opener, hand, played, yourTurn, heading, active, body }: ReturnScene<T>): T | null {
   if (!focusDropped(active as Element | null, body as Element | null)) return null;
+  if (onPage(openSheet)) return openSheet;
   if (opener !== body && onPage(opener)) return opener;
   const shown = hand.filter(onPage);
   if (played !== null && yourTurn && shown.length) return shown[Math.min(played, shown.length - 1)];
   return heading;
 }
 
-const handCards = () => [...document.querySelectorAll<HTMLElement>(HAND_CARD)];
+/** Whether focus left `target` because the player moved it off the mat (a tap on blank paper), not because it was removed. */
+export function movedOffByPlayer({ target, related, active, body }: { target: Returnable; related: unknown; active: unknown; body: unknown }): boolean {
+  return related === null && Boolean(target.isConnected) && focusDropped(active as Element | null, body as Element | null);
+}
+
+// The Upgrade desk's Market draws its cards with the hand's card face: a card inside a sheet is not in the hand.
+const handCards = () => [...document.querySelectorAll<HTMLElement>(HAND_CARD)].filter((card) => !card.closest(SHEET));
 
 /** Keeps the mat's focus on the mat; returns `heading`, the mat's turn heading, for chaining. */
 export function useMatFocusKeeper<T extends HTMLElement>(heading: RefObject<T | null>, yourTurn: boolean): RefObject<T | null> {
   const last = useRef<HTMLElement | null>(null);
   const opener = useRef<HTMLElement | null>(null);
+  // The sheet the last focused control sat in, if any: a control can go while its sheet stays open.
+  const lastSheet = useRef<HTMLElement | null>(null);
   // The hand as it was when one of its cards last had focus: that card's place and how many cards there were.
   const handSeen = useRef<{ place: number; size: number } | null>(null);
   useEffect(() => {
@@ -47,11 +58,19 @@ export function useMatFocusKeeper<T extends HTMLElement>(heading: RefObject<T | 
       const from = event.relatedTarget as HTMLElement | null;
       const sheet = target.closest?.(SHEET);
       opener.current = !sheet ? null : from && sheet.contains(from) ? opener.current : from;
-      if (target.matches?.(HAND_CARD)) { const cards = handCards(); handSeen.current = { place: cards.indexOf(target), size: cards.length }; }
+      if (target.matches?.(HAND_CARD) && !sheet) { const cards = handCards(); handSeen.current = { place: cards.indexOf(target), size: cards.length }; }
       last.current = target;
+      lastSheet.current = sheet as HTMLElement | null;
+    };
+    // A control that is removed loses focus too; wait a tick, then only a control still on the page counts as moved off.
+    const onFocusOut = (event: FocusEvent) => {
+      const target = event.target as HTMLElement;
+      const related = event.relatedTarget;
+      setTimeout(() => { if (last.current === target && movedOffByPlayer({ target, related, active: document.activeElement, body: document.body })) last.current = null; });
     };
     document.addEventListener("focusin", onFocusIn);
-    return () => document.removeEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    return () => { document.removeEventListener("focusin", onFocusIn); document.removeEventListener("focusout", onFocusOut); };
   }, []);
   // After every render of the mat: the step that removed the focused control has just been drawn.
   useEffect(() => {
@@ -59,7 +78,8 @@ export function useMatFocusKeeper<T extends HTMLElement>(heading: RefObject<T | 
     last.current = null;
     const hand = handCards();
     const played = handSeen.current && hand.length < handSeen.current.size ? handSeen.current.place : null;
-    const target = focusReturnTarget({ opener: opener.current, hand, played, yourTurn, heading: heading.current, active: document.activeElement, body: document.body });
+    const openSheet = lastSheet.current?.isConnected ? lastSheet.current : null;
+    const target = focusReturnTarget({ openSheet: openSheet?.hasAttribute("tabindex") ? openSheet : openSheet?.querySelector<HTMLElement>("button:not(:disabled)") ?? null, opener: opener.current, hand, played, yourTurn, heading: heading.current, active: document.activeElement, body: document.body });
     if (target) handSeen.current = null;
     target?.focus({ preventScroll: true });
   });
