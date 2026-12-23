@@ -29,8 +29,9 @@
 //   - a watched Auto bout speaks a few lines, not every hit, and focus is never stranded from one reel to the next
 //     (scripts/check/reel-watch.mjs).
 //   - "Not now" on a first-visit card leaves focus on the page's heading (scripts/check/route-moves.mjs).
-//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, and each
-//     inspect control is a 44px target in its own card (scripts/check/desk-market.mjs).
+//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, each
+//     inspect control is a 44px target in its own card, no tile keeps a band of bare paper, and Escape in a card's
+//     inspector closes only the inspector (scripts/check/desk-market.mjs).
 //   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
@@ -352,5 +353,5 @@ try {
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${marketCards} Market cards readable with 44px inspect targets, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept, ${srStops} Story Auto stops heard in order${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${marketCards} Market cards readable with 44px inspect targets and Escape closing the inner dialog, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept, ${srStops} Story Auto stops heard in order${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
