@@ -9,7 +9,8 @@ import { aheadOf } from "../../engine/story/board.mjs";
 import { SagaBoard, type BoardLight } from "./story-board";
 import { SagaDice } from "./story-dice";
 import { Autopilot, autopilotMode, autopilotPrefs } from "./story-autopilot";
-import { StopAutopilot } from "./story-stopbar";
+import { StopAutopilot, StopSlot } from "./story-stopbar";
+import { useBoardFocusGuard } from "./board-focus";
 import { BoutSheet, BranchSheet, ChoiceSheet, LevelUpSheet, MenuSheet, SpaceSheet } from "./story-sheet";
 import { spaceInfo } from "../../engine/story/spaces.mjs";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
@@ -17,7 +18,7 @@ import type { SceneCheckpoint, ScenePick } from "./scene-playback";
 import { SagaStrip } from "./story-strip";
 import { SagaReceipt } from "./story-receipt";
 import { sagaBackdrop, sagaNames, sagaPlaceName } from "./story-assets";
-import { ROLL_MS, spaceName, boutPay, boutsAhead, namedPrizes, decisionOf, deskItemView, goldStarsOf, levelUpPreviews, logNotes, travelOf, travelTimes, type Decision, type LogEntry, type Option, type RunAction, type RunEnv, type RunState } from "./story-view.ts";
+import { ROLL_MS, spaceName, optionView, boutPay, boutsAhead, namedPrizes, decisionOf, deskItemView, goldStarsOf, levelUpPreviews, logNotes, travelOf, travelTimes, type Decision, type LogEntry, type Option, type RunAction, type RunEnv, type RunState } from "./story-view.ts";
 import { GambleWheel, type WheelDraw } from "./story-wheel";
 import { dropAhead, measureAhead, quickFileBout, useOddsList } from "./story-odds";
 import { tierUpAhead } from "./tier-up-ahead";
@@ -31,9 +32,11 @@ import { recordFiling, type SealStep } from "../career/personnel";
 import type { PersonnelFiling } from "../career/personnel-filing";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
 import { boutKey, STORY_REELS, wholeOpponentHp } from "./story-store";
+import { AwaySlot } from "../career/away-slot";
+import { besideAutoLine } from "./auto-took";
 import { forgetStaleReelPosition, reelPosition } from "../mat/reel-position.ts";
 import type { AutoReceipt } from "./story-bout-play";
-import { autoPlayStep } from "../../engine/story/sim.mjs";
+import { autoChoreStep, autoPlayStep, recommendedOption } from "../../engine/story/sim.mjs";
 import { paced, readSagaPrefs, writeSagaPrefs, type SagaPrefs } from "./story-prefs";
 import { sagaCuesFor, sagaHaptic, stampsSpace, type CueTiming } from "./story-foley";
 import { playFoleyCues } from "../ui/paper-foley";
@@ -51,7 +54,7 @@ export type BoutResult = { won: boolean; hpAfter: number; opponentHpAfter?: numb
 export type BoutFiled = { payroll: Payroll | null; seal: SealStep | null };
 /** Files a bout's result into the run; a bout the computer played returns what that did (null when nothing was filed). */
 export type BoutFile = (result: BoutResult) => BoutFiled | null | void;
-export type BoutExtra = { failed?: () => void; foresee?: (result: BoutResult) => void };
+export type BoutExtra = { failed?: () => void; foresee?: (result: BoutResult) => void; carryOn?: boolean };
 type SagaPlayProps = {
   env: RunEnv;
   arcId: string;
@@ -152,11 +155,33 @@ function openingNotes(savedActions: RunAction[]): string[] {
   return note ? [note] : [];
 }
 
-type AutoStep = NonNullable<ReturnType<typeof autoPlayStep>>;
+type Chore = NonNullable<ReturnType<typeof autoChoreStep>>["chore"];
+type AutoStep = { action: RunAction; steered: NonNullable<ReturnType<typeof autoPlayStep>>["steered"] | null; chore?: Chore };
+
 /**
- * Auto-play's next move, played after its pause and held while the tab is hidden. Re-armed on every render (no
- * dependency list), so it always plays the move the latest board offers; `isCurrent` drops a move a newer run replaced.
+ * What Auto does next on the board (framework §7): roll and keep (Auto-roll, Auto-path), and with Auto-continue the
+ * gameplay stops too ("Auto plays the game, you read the story"; lead, Dec 22). The engine says what it may do; anything
+ * it returns null for (a scene, an event) waits for the player.
  */
+function autoStepFor(env: RunEnv, state: RunState, decision: Decision, prefs: { autoSteer: boolean; autoFight: boolean; autoEvents: boolean }): AutoStep | null {
+  const played = decision.kind === "roll" || decision.kind === "keep" ? autoPlayStep(env, state, { steer: prefs.autoSteer }) : null;
+  if (played || !prefs.autoFight) return played;
+  return autoChoreStep(env, state, { events: prefs.autoEvents }) as AutoStep | null;
+}
+
+/** The dock's line for what Auto just did, if it says anything: a steered keep, or a stop Auto took on Auto-continue. */
+function autoNotes(next: AutoStep, decision: Decision, names: { space: (id: string) => string; tray: (at: number) => string }): string[] {
+  if (next.steered) return [steeredNote(next.steered)];
+  return next.chore ? [choreNote(next.chore, decision, names)] : [];
+}
+
+/** A stop Auto took on Auto-continue: "Auto took: Knee Pads", "Auto took the way to Lost Property". */
+function choreNote(chore: Chore, decision: Decision, names: { space: (id: string) => string; tray: (at: number) => string }) {
+  if (chore.kind === "pair") return `Auto took: ${chore.pair.map(names.tray).join(" + ")}`;
+  if (chore.kind === "branch") return `Auto took the way to ${names.space(chore.to)}`;
+  const option = decision.kind === "choice" || decision.kind === "levelUp" ? decision.options[chore.option]?.option : null;
+  return `Auto took: ${option ? optionView(option, sagaNames).label : "the pick"}`;
+}
 /**
  * The bout whose reel may be reopened (the one on the board now, or null), and the reel place kept for any other bout
  * forgotten: one left by Brief, Quick-file, a hand fight, a lost or abandoned run, or a parked Night Shift.
@@ -166,6 +191,10 @@ function useStoryReelKept(current: string | null) {
   return current;
 }
 
+/**
+ * Auto-play's next move, played after its pause and held while the tab is hidden. Re-armed on every render (no
+ * dependency list), so it always plays the move the latest board offers; `isCurrent` drops a move a newer run replaced.
+ */
 function useAutoPlayTimer(autoNext: AutoStep | null, timer: { current: number | undefined }, fast: boolean, isCurrent: () => boolean, play: (next: AutoStep) => void) {
   useEffect(() => {
     if (!autoNext) return;
@@ -233,6 +262,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const busy = anim !== null;
   const onBoard = decision.kind !== "over" || busy;
   const { frameRef, clipped } = useBoardClipping(onBoard);
+  useBoardFocusGuard(frameRef, onBoard);
 
   /** Plays one engine action and animates what its log says happened. */
   const act = (action: RunAction) => {
@@ -292,11 +322,12 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
       .finally(() => setQuickBusy(false));
   };
   const sheetsOpen = !busy && !menu && !wheel && !popUpHold;
-  // Auto-play (framework §7): the engine says what it may do; anything it returns null for waits for the player.
-  const autoNext = prefs.autoRoll && sheetsOpen && !peek && !autoHeld && !mapExpanded && (decision.kind === "roll" || decision.kind === "keep") ? autoPlayStep(env, run.state, { steer: prefs.autoSteer }) : null;
+  const autoNext = prefs.autoRoll && sheetsOpen && !peek && !autoHeld && !mapExpanded ? autoStepFor(env, run.state, decision, prefs) : null;
+  // A stop Auto is about to take shows no sheet: the dock's polite "Auto took" line says what happened.
+  const choreSheets = sheetsOpen && !autoNext?.chore;
   useAutoPlayTimer(autoNext, autoTimer, prefs.fast, () => latestRun.current === run, (next) => {
     act(next.action);
-    if (next.steered) setNotes((now) => [steeredNote(next.steered!), ...now]);
+    setNotes((now) => besideAutoLine(autoNotes(next, decision, { space: nameOfSpace, tray: trayName }), now));
   });
   const reelKey = useStoryReelKept(decision.kind === "bout" ? boutKey({ chapterId, seed, actions: run.actions }) : null);
   const chain = useStoryAutoContinue({ on: prefs.autoFight, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat, step: run.actions.length,
@@ -310,32 +341,34 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   return <main className={`saga-screen${still ? " is-still" : ""}${prefs.fast ? " is-fast" : ""}${mapExpanded ? " is-map-expanded" : ""}`}>
     <SagaStrip chapterLabel={chapterLabel(env.pkg.arcs.get(arcId)?.chapters ?? [], chapterId, chapter?.title ?? chapterId)} strip={{ ...described.strip, curses: curseLabels }} objective={described.objective} gate={described.gate} loan={sagaNames.fighter(run.state.protagonistId)}
       onMenu={() => { window.clearTimeout(autoTimer.current); setMenu(true); }} />
-    <div className="saga-board-wrap" ref={frameRef}>
+    <AwaySlot at="board" step={run.actions.length} /><div className="saga-board-wrap" ref={frameRef}>
       {(clipped || mapExpanded || mapToggleFocused) && <MapOverview here={nameOfSpace(pegAt)} paths={paths} landing={decision.kind === "keep" && lights.length > 0} lit={lights.length > 0} boardId={boardId} expanded={mapExpanded}
         onFocusChange={setMapToggleFocused} onToggle={() => { window.clearTimeout(autoTimer.current); setMapExpanded((expanded) => !expanded); }} />}
       <SagaBoard id={boardId} env={env} described={described} state={run.state} pegAt={pegAt} hopMs={still ? 0 : paced(ROLL_MS.hop, prefs.fast)} lights={lights} protagonistId={run.state.protagonistId} autopilot={prefs.autoRoll} fast={prefs.fast}
         onSpace={(id) => { if (!busy) { window.clearTimeout(autoTimer.current); setPeek(id); } }} />
       {notes.length > 0 && <p className="saga-ticker" aria-live="polite">{notes.join(" · ")}</p>}
     </div>{/* Pinned Stop bar while Autopilot runs (saga-stopbar.tsx). */}<StopAutopilot on={prefs.autoRoll} busy={busy} onStop={() => savePrefs({ ...prefs, autoRoll: false, autoSteer: false })} />
-    <footer className="saga-dock">
+    <footer className="saga-dock"><StopSlot /><AwaySlot at="dock" step={run.actions.length} />
       {/* Always mounted while the run is on the board: rolls, hops and sheets never take it away (owner, Dec 12). */}
       <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer, fight: prefs.autoFight })} running={Boolean(autoNext) || (prefs.autoRoll && busy) || chain.takesBout} waitsFor={popUpHold ? POP_UP_WORDS[popUpHold] : WAIT_FOR_DECISION[decision.kind]}
         onHold={(held) => { if (held) window.clearTimeout(autoTimer.current); setAutoHeld(held); }}
         onChange={(mode) => { const next = autopilotPrefs(mode); savePrefs({ ...prefs, autoRoll: next.roll, autoSteer: next.steer, autoFight: next.fight }); }} />
-      {prefs.autoFight && <AutoContinueBar view={prefs.fightView} onView={(fightView) => savePrefs({ ...prefs, fightView })} merit={runMerit(run.actions)} />}
+      {prefs.autoFight && <AutoContinueBar view={prefs.fightView} onView={(fightView) => savePrefs({ ...prefs, fightView })} merit={runMerit(run.actions)}
+        events={prefs.autoEvents} onEvents={(autoEvents) => savePrefs({ ...prefs, autoEvents })} />}
       {popUpHold ? <p className="saga-dock-wait" role="status">{POP_UP_WORDS[popUpHold]}</p>
         : (decision.kind === "roll" || decision.kind === "keep") ? <SagaDice decision={decision} pocket={described.strip.pocket} pocketNames={run.state.pocket.map((entry: { die: string }) => dieName(entry.die))} dieName={dieName} trayName={trayName} trayText={trayText} space={spaceOf} tumbling={Boolean(anim?.tumbling)} busy={busy && !anim?.tumbling} onAct={act} onFocusKeep={setFocusKeep}
           auto={{ steer: prefs.autoSteer, running: Boolean(autoNext) }} />
         : <p className="saga-dock-wait">{busy ? "Moving…" : chain.takesBout ? "Auto is fighting this bout." : decision.kind === "bout" ? "A bout is waiting." : "Your decision is open."}</p>}
     </footer>
-    {sheetsOpen && decision.kind === "choice" && <ChoiceSheet key={run.actions.length} decision={decision} env={env} onChoose={(option) => act({ type: "choose", option })} />}
-    {sheetsOpen && decision.kind === "levelUp" && <LevelUpWithOdds key={run.actions.length} env={env} state={run.state} decision={decision} onChoose={(option) => act({ type: "choose", option })} />}
-    {sheetsOpen && decision.kind === "branch" && <BranchSheet key={run.actions.length} decision={decision} space={spaceOf} onPick={(to) => act({ type: "branch", to })} />}
+    {choreSheets && decision.kind === "choice" && <ChoiceSheet key={run.actions.length} decision={decision} env={env} onChoose={(option) => act({ type: "choose", option })}
+      recommended={prefs.autoFight && decision.pending.source === "event" ? recommendedOption(env, run.state) : null} />}
+    {choreSheets && decision.kind === "levelUp" && <LevelUpWithOdds key={run.actions.length} env={env} state={run.state} decision={decision} onChoose={(option) => act({ type: "choose", option })} />}
+    {choreSheets && decision.kind === "branch" && <BranchSheet key={run.actions.length} decision={decision} space={spaceOf} onPick={(to) => act({ type: "branch", to })} />}
     {sheetsOpen && decision.kind === "bout" && !chain.takesBout && <BoutSheet key={run.actions.length} decision={decision} scene={boutScene(env, chapterId, decision.bout?.scene)}
       pay={boutPay(decision.bout, goldStarsOf(chapter))} prizes={namedPrizes(env, decision.bout?.named, sagaNames)} quickBusy={quickBusy} onQuick={quickFile} reopenWatch={Boolean(reelKey && reelPosition(STORY_REELS, reelKey))}
       onResume={boutOnMat ? onResumeBout : undefined}
       onFight={(restart) => onBout(decision.bout, restart ? "restart" : "hand", (result) => act({ type: "boutResult", how: "hand", ...result }))}
-      onWatch={() => onBout(decision.bout, "watched", (result) => fileAuto(result, "watched"), { foresee })}
+      onWatch={() => onBout(decision.bout, "watched", (result) => fileAuto(result, "watched"), { foresee, carryOn: prefs.autoFight })}
       onHandBack={boutOnMat ? () => onBout(decision.bout, "handback", (result) => fileAuto(result, "watched"), { foresee }) : undefined} />}
     {sheetsOpen && decision.kind === "scene" && <Suspense fallback={<p className="saga-note" role="status">Opening scene…</p>}><SagaStage key={run.actions.length} env={env} state={run.state} sceneId={decision.scene} still={still} fast={prefs.fast} title={sceneTitle}
       checkpoint={sceneCheckpoint} onCheckpoint={onSceneCheckpoint} onLeave={onExit}

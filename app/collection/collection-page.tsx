@@ -20,6 +20,8 @@ import { ReprintedCardsLink } from "../cards/reprinted-cards";
 import "./collection-page.css";
 import { DiplomaWall, Wardrobe } from "./wardrobe";
 import { PageTabs, usePageTab, type PageTab } from "../ui/page-tabs";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
+import { SeriesScreen } from "./series-screen";
 import { FoilDrawDesk } from "./foil-draw";
 import { cashLabel, shop } from "./shop";
 import { Term } from "../ui/term";
@@ -93,6 +95,8 @@ function PacksTab({ series, state, readOnly, phone, faces, seriesId }: { series:
 
 /** The Series tab: one button per series, and the chosen series' binder page. */
 function SeriesTab({ series, chosen, tally, state, onChoose }: { series: SeriesEntry[]; chosen: SeriesEntry | undefined; tally: SeriesCount; state: CareerState; onChoose: (id: string) => void }) {
+  const screen = usePfScreen();
+  if (screen && chosen) return <SeriesScreen series={series} chosen={chosen} state={state} onChoose={onChoose} />;
   return <>
     <section className="collection-block" aria-labelledby="series-title">
       <header><span className="eyebrow">{tally.filed} of {tally.inSeries} series cards collected</span><h2 id="series-title">Card series</h2><p>Booster packs hold up to five cards you have not collected yet. Finishing a series pays every time: its rewards, and confetti. Choose a series to open its binder page.</p></header>
@@ -143,18 +147,20 @@ export default function CollectionPage({ routeTab, seriesId }: { routeTab?: stri
     <CollectionHeading level={summary.level} score={score} onShowEarning={showEarning} />
     <PageTabs id="collection" label="Collection" tabs={tabs} value={tab} onChange={setTab} route={tabRoute} sticky className="collection-folder">
       {tab === "packs" && <PacksTab series={shownSeries} state={state} readOnly={summary.readOnly} phone={phone} faces={faces} seriesId={seriesId} />}
-      {tab === "supply" && <>
+      {/* Upright phones: Supply, the Dojo Record and Unlocks are each one screen under the folder tabs (APP-FEEL): the tab
+          scrolls in the screen's body and the page stays still. Their actions live in their panels, so no action row. */}
+      {tab === "supply" && <PfScreen className="collection-tab-screen">
         {!summary.readOnly && <SupplyCabinet state={state} />}
         <FoilDrawDesk />
-      </>}
-      {tab === "record" && <>
+      </PfScreen>}
+      {tab === "record" && <PfScreen className="collection-tab-screen">
         <CollectionRecord summary={summary} state={state} earnOpen={earnOpen} onEarnToggle={setEarnOpen} onPackCounter={() => chooseTab("packs")} />
         <ReprintedCardsLink className="collection-earn-link" />
         <LevelTrack summary={summary} showAllLevels={showAllLevels} onShowAll={setShowAllLevels} />
-      </>}
-      {tab === "unlocks" && <>
+      </PfScreen>}
+      {tab === "unlocks" && <PfScreen className="collection-tab-screen">
         <CollectionUnlocks unlocks={unlocks} showAllUnlocks={showAllUnlocks} onShowAll={setShowAllUnlocks} />
-      </>}
+      </PfScreen>}
       {tab === "cards" && <SeriesTab series={shownSeries} chosen={binderSeries} tally={tally} state={state} onChoose={setBinderId} />}
       {tab === "wardrobe" && <>
         <Wardrobe level={summary.position} />

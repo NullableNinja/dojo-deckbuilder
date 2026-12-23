@@ -2,7 +2,8 @@
 // carry a term (the Collection's heading and Record, a filed Daily Bout's result and its pay sheet, the phone mat's Stats sheet), every ⓘ must take a tap anywhere in the 44 x 44px
 // square centred on it, and no other control may sit in that square, where the pad would steal its taps. Then the first
 // ⓘ is opened: on a touch phone it opens the sheet above the thumb bar with focus inside, on a desktop the slip beside
-// it with focus left on the ⓘ; Escape closes either and focus is back on the ⓘ. Phones at 360 and 390 and a 1440
+// it with focus left on the ⓘ; Escape closes either and focus is back on the ⓘ. From the Daily pay sheet, the Timesheet ⓘ
+// must open the Manual at its part of Merit (MP-2), marked and in view. Phones at 360 and 390 and a 1440
 // desktop, light and dark, with a Level 30 save.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { PLAYED_STATES } from "../probes/a11y-states.mjs";
@@ -87,12 +88,58 @@ async function checkNotes(page, phone, where, failures, scope = "body") {
   }
 }
 
+/** From a pay sheet: closing the Timesheet ⓘ's note returns focus to it, and its Open lands at its part of Merit
+ *  (#manual/rewards/merit/timesheet, MP-2), the paragraph marked and in view, so a folded term's ⓘ explains that term. */
+async function checkPartLanding(page, phone, where, failures) {
+  const chip = page.locator(".payroll-slip .term-info[aria-label='About Timesheet']").first();
+  if (!(await chip.count())) { failures.push(`${where}: the pay sheet has no Timesheet ⓘ`); return; }
+  await chip.scrollIntoViewIfNeeded();
+  // Closing its note first: focus comes back to this ⓘ, the Timesheet row's own (A11y, Dec 22).
+  const note = page.locator(phone ? ".term-sheet" : ".term-slip");
+  await chip.click();
+  await note.waitFor({ state: "visible", timeout: 3000 });
+  await page.keyboard.press("Escape");
+  await note.waitFor({ state: "detached", timeout: 3000 });
+  if (!(await chip.evaluate((element) => element === document.activeElement))) failures.push(`${where}: closing the Timesheet ⓘ's note did not return focus to it`);
+  await chip.click();
+  await note.getByRole("button", { name: /^Open/ }).click({ timeout: 3000 });
+  await page.waitForSelector(".manual-meaning.is-part", { timeout: 10000 });
+  const landed = await page.evaluate(() => {
+    const part = document.querySelector(".manual-meaning.is-part");
+    const box = part.getBoundingClientRect();
+    return { hash: location.hash, name: part.querySelector(".manual-part-name")?.textContent, inView: box.top >= 0 && box.top < innerHeight - 40 };
+  });
+  if (!landed.hash.endsWith("#manual/rewards/merit/timesheet")) failures.push(`${where}: the Timesheet ⓘ opened ${landed.hash}, not its part of Merit`);
+  if (landed.name !== "Timesheet") failures.push(`${where}: the marked part reads "${landed.name}", not Timesheet`);
+  if (!landed.inView) failures.push(`${where}: the Timesheet part is not in view when the sheet opens`);
+}
+
+/** How long a page's chips may keep arriving, and how long their count must hold still to be all of them. */
+const CHIPS_ARRIVE_MS = 8_000;
+const CHIPS_STILL_MS = 600;
+
+/**
+ * Waits until the page's ⓘ and chips stop arriving (their count holds for CHIPS_STILL_MS): the first one can draw before
+ * the rest of the page, and on a busy CPU the check measured only those.
+ */
+async function chipsSteady(page) {
+  const count = () => page.locator(".term-info, .term-chip").count();
+  let last = await count(), stillSince = Date.now();
+  for (const started = Date.now(); Date.now() - started < CHIPS_ARRIVE_MS && Date.now() - stillSince < CHIPS_STILL_MS;) {
+    await page.waitForTimeout(100);
+    const now = await count();
+    if (now !== last) { last = now; stillSince = Date.now(); }
+  }
+}
+
 export async function checkTermInfoTargets(browser, base, failures) {
   let chips = 0;
   for (const size of SIZES) for (const theme of ["light", "dark"]) for (const target of PAGES.filter((page) => size.phone || !page.phoneOnly)) {
     const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, colorScheme: theme, isMobile: size.phone, hasTouch: size.phone, reducedMotion: "reduce", serviceWorkers: "block" });
     // A seeded deal (the screenshot harness's), so the mat opens the same way every run, with no decision over Stats.
     await context.addInitScript(SEEDED_RANDOM, 20261218);
+    // A Daily Bout result is that day's official bout only on its day: the page reads the probe's clock.
+    if (target.clock) await context.clock.setFixedTime(target.clock());
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     if (target.session) await context.addInitScript((session) => {
       if (sessionStorage.getItem("terms:seeded")) return;
@@ -106,12 +153,14 @@ export async function checkTermInfoTargets(browser, base, failures) {
       await page.waitForSelector(target.ready, { timeout: 20000 });
       if (target.act) await target.act(page);
       await page.waitForSelector(".term-info, .term-chip", { timeout: 8000 });
+      await chipsSteady(page);
       for (const chip of await page.evaluate(measureChips, [CONTROLS, target.scope ?? "body"])) {
         chips += 1;
         if (chip.misses) failures.push(`${where}: "${chip.name}" misses ${chip.misses} of 4 taps at the edge of its 44px square`);
         if (chip.crowding.length) failures.push(`${where}: "${chip.name}"'s 44px square covers ${chip.crowding.join(", ")}`);
       }
       await checkNotes(page, size.phone, where, failures, target.scope);
+      if (target.key === "daily-result-pay") await checkPartLanding(page, size.phone, where, failures);
     } catch (error) {
       failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
     } finally {

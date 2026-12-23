@@ -2,11 +2,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { tableMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 test("the combat cue's fading words are decoration: the layer is hidden, and the same words reach a polite live region", () => {
-  const table = read("app/mat/match-table.tsx");
+  const table = tableMatSource();
   const layer = table.slice(table.indexOf('<div className="playtest-vfx-layer"'), table.indexOf('<div className="playtest-vfx-announcer"'));
   assert.match(layer, /^<div className="playtest-vfx-layer" aria-hidden="true">/, "the cue layer is hidden from assistive tech");
   assert.match(layer, /<strong>\{vfx\.cue\}<\/strong><small>\{vfx\.announcement\}<\/small>/, "the cue's small words are the announcement");

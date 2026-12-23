@@ -17,7 +17,19 @@ const SIM_BANDS = /* @__PURE__ */ Object.freeze({ rolls: [14, 20], laps: [2, 3],
 /** The floors the whole batch must meet: runs that reach the boss gate, and the largest share one event voice may take. */
 export const SIM_FLOORS = /* @__PURE__ */ Object.freeze({ reachGate: 0.85, voiceShare: 0.4, lapChanges: 3, thinLapShare: 0.05 });
 const MAX_ACTIONS = 1500;
-const BOUT_BASE = { fight: 0.72, carbon: 0.7, elite: 0.55, boss: 0.5 };
+/**
+ * The stand-in bout's first-guess odds, used when the run's env carries no calibration: a base per kind, plus 3 points a
+ * level and 1 point per HP over the opponent. `env.autoOdds` (content/story/auto-odds.json, fitted to the real engine by
+ * scripts/story/auto-odds-fit.mjs) replaces them, with each pairing's offset from its matchup table.
+ */
+const FIRST_GUESS = Object.freeze({ bases: { fight: 0.72, carbon: 0.7, elite: 0.55, boss: 0.5 }, perLevel: 0.03, perHp: 0.01, matchups: {} });
+
+/** The stand-in bout's win chance for this setup and run (5% to 95%). */
+export function simWinChance(odds, setup, state) {
+  const { bases, perLevel, perHp, matchups } = odds ?? FIRST_GUESS;
+  const offset = matchups?.[`${setup.protagonistId}|${setup.opponentId}|${setup.kind}`] ?? 0;
+  return Math.min(0.95, Math.max(0.05, bases[setup.kind] + offset + perLevel * state.level + perHp * (state.hp - setup.opponentHp)));
+}
 
 function landingScore(env, state, id) {
   const kind = kindOf(env, state, id);
@@ -129,6 +141,75 @@ export function autoPlayStep(env, state, { steer = false } = {}) {
   return { action: best, steered: { steps: landing.steps, kind: landing.at ? kindOf(env, state, landing.at) : null } };
 }
 
+/** Choice sources that tell the story: their choices stay with the player, even on Auto-continue (lead, Dec 22). */
+const STORY_SOURCES = /* @__PURE__ */ new Set(["event"]);
+
+/**
+ * What Auto-continue also decides ("Auto plays the game, you read the story"; lead, Dec 22), or null where the decision
+ * stays with the player. It takes the gameplay stops by the published policy (autoAction): a gameplay choice (level-ups,
+ * card picks and removals, shops and other spaces, lap bonuses, rewards) by optionScore, a crossroads by the route's
+ * landing scores, and the pair to throw when the tray holds build dice by pairScore. Story scenes and event choices stay
+ * with the player; bouts are Auto-continue's own. With `events` (the opt-in "Auto answers events too"), a routine
+ * event is taken as well (routineEvent). `chore` says what was decided, for the board's "Auto took" line.
+ */
+export function autoChoreStep(env, state, { events = false } = {}) {
+  if (state.status !== "active") return null;
+  const pending = state.queue[0];
+  if (pending?.kind === "choice" && (!STORY_SOURCES.has(pending.source) || (events && routineEvent(env, pending)))) {
+    const action = autoAction(env, state);
+    return { action, chore: { kind: "choice", source: pending.source ?? null, option: action.option } };
+  }
+  if (pending?.kind === "branch") {
+    const action = autoAction(env, state);
+    return { action, chore: { kind: "branch", to: action.to } };
+  }
+  if (pending || state.thrown) return null;
+  const rolls = legalActions(env, state).filter((action) => action.type === "roll");
+  if (rolls.length < 2) return null;
+  const action = autoAction(env, state);
+  return { action, chore: { kind: "pair", pair: action.pair } };
+}
+
+const gains = (amount) => typeof amount === "number" && amount >= 0;
+const helpsYou = (value) => value === undefined || value >= 0;
+const hurtsThem = (value) => value === undefined || value <= 0;
+/**
+ * The effect kinds an event may carry and still be answered by Auto on the opt-in, each with what makes it harmless
+ * (lead's review of #528). An allow-list: a kind not named here, a kind added later included, keeps the event with
+ * the player.
+ */
+const HARMLESS = /* @__PURE__ */ Object.freeze({
+  xp: (effect) => gains(effect.amount),
+  receipts: (effect) => gains(effect.amount),
+  hp: (effect) => gains(effect.amount),
+  maxHp: (effect) => gains(effect.amount),
+  focus: (effect) => gains(effect.amount),
+  "token.add": (effect) => gains(effect.amount ?? 1),
+  // A lower opponent HP is the help; every other run modifier helps when it goes up.
+  modifier: (effect) => (effect.stat === "opponentHp" ? effect.amount <= 0 : gains(effect.amount)),
+  "bout.next": (effect) => (effect.seat === "opponent" ? hurtsThem(effect.hp) && hurtsThem(effect.focus) : helpsYou(effect.hp) && helpsYou(effect.focus)),
+  "deskItem.add": (effect, env) => !effect.liability && !(effect.id && env.pkg.deskItems.get(effect.id)?.liability),
+  "board.reveal": () => true,
+  "curse.clear": () => true,
+  "objective.progress": () => true,
+});
+const harmless = (env) => (effect) => Object.hasOwn(HARMLESS, effect.kind) && HARMLESS[effect.kind](effect, env);
+/** An option asks nothing of the player: no gamble, and only harmless effects, in it and in any follow-up it opens. */
+const plainOption = (env) => (option) => !option.gamble?.length && (option.effects ?? []).every(harmless(env)) && (option.then?.options ?? []).every(plainOption(env));
+
+/** An event Auto may answer when the player opts in: every option is plain (see HARMLESS). Judged by effect only. */
+export function routineEvent(env, pending) {
+  if (pending?.kind !== "choice" || pending.source !== "event") return false;
+  return pending.options.every(plainOption(env));
+}
+
+/** The option the published policy would pick in the choice waiting now (an event's answer to pre-select), or null. */
+export function recommendedOption(env, state) {
+  const pending = state.queue[0];
+  if (state.status !== "active" || pending?.kind !== "choice") return null;
+  return autoAction(env, state).option ?? null;
+}
+
 /** Where a keep would end along the default route (for comparing keeps; a route move names its target kind). */
 function landingOfKeep(env, state, action) {
   const result = state.thrown.results[action.index];
@@ -137,11 +218,11 @@ function landingOfKeep(env, state, action) {
   return { at: aheadOf(env, state, steps).at(-1) ?? state.peg, steps };
 }
 
-/** The simulator's stand-in bout: a seeded win chance from HP, level and the opponent's HP. */
+/** The simulator's stand-in bout: a seeded win chance from the bout kind, the pairing, the level and the HP margin (simWinChance). */
 export function simBout(env, state) {
   const setup = boutSetup(env, state);
   const rng = stream(state.seed, `sim-bout:${setup.kind}`, state.bouts.length);
-  const chance = Math.min(0.95, Math.max(0.05, BOUT_BASE[setup.kind] + 0.03 * state.level + 0.01 * (state.hp - setup.opponentHp)));
+  const chance = simWinChance(env.autoOdds, setup, state);
   const won = rng.next() < chance;
   const lost = Math.min(state.hp - 1, Math.max(1, Math.round(setup.opponentHp * (0.25 + rng.next() * 0.4))));
   // A loss leaves the opponent hurt: what a Spare Uniform retry of the boss starts it on.

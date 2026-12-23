@@ -5,6 +5,7 @@
 import { trapTab } from "../ui/focus-trap";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CampaignControlStatus } from "../ui/campaign-control-status.tsx";
+import { perkName, perkRest } from "./perk-name.ts";
 import { useModalDialog } from "../ui/modal-dialog";
 import { sagaNames, sagaPortrait, sagaSprite, sagaStoryArt } from "./story-assets";
 import { choiceTitle, deckRows, deskItemView, optionView, spaceName, spaceRows, type BoutPay, type Decision, type Option, type RunEnv, type SpaceInfo } from "./story-view.ts";
@@ -30,7 +31,8 @@ export function Sheet({ label, tone = "paper", onDismiss, children }: { label: s
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useModalDialog(ref, true);
-  useEffect(() => { ref.current?.querySelector<HTMLElement>("[data-autofocus], button:not([disabled])")?.focus(); }, []);
+  // The marked target first (a selector list matches in document order, so an earlier button would win), else the first.
+  useEffect(() => { (ref.current?.querySelector<HTMLElement>("[data-autofocus]") ?? ref.current?.querySelector<HTMLElement>("button:not([disabled])"))?.focus(); }, []);
   return <dialog ref={ref} className={`saga-sheet tone-${tone}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onDismiss?.(); }} onKeyDown={(event) => trapTab(event, ref.current)}>
     <div className="saga-sheet-paper"><span id={titleId} className="sr-only">{label}</span>{children}</div>
   </dialog>;
@@ -42,9 +44,10 @@ function textOf(text: unknown): { delivery: string | null; text: string }[] {
 }
 
 /** One option as a button: what it is, what it costs (first) and what it gives. */
-function OptionButton({ option, unavailable, details = [], onPick, autoFocus }: { option: Option; unavailable: string | null; details?: string[]; onPick: () => void; autoFocus?: boolean }) {
+function OptionButton({ option, unavailable, details = [], onPick, autoFocus, recommended = false }: { option: Option; unavailable: string | null; details?: string[]; onPick: () => void; autoFocus?: boolean; recommended?: boolean }) {
   const view = optionView(option, sagaNames);
-  return <button type="button" className={`saga-option${view.walkAway ? " is-quiet" : ""}`} disabled={unavailable !== null} onClick={onPick} data-autofocus={autoFocus ? "" : undefined}>
+  return <button type="button" className={`saga-option${view.walkAway ? " is-quiet" : ""}${recommended ? " is-recommended" : ""}`} disabled={unavailable !== null} onClick={onPick} data-autofocus={autoFocus ? "" : undefined}>
+    {recommended && <span className="saga-option-auto">Auto's pick</span>}
     <b>{view.label}</b>
     {view.text && <span className="saga-option-text">{view.text}</span>}
     <span className="saga-option-terms">
@@ -58,7 +61,8 @@ function OptionButton({ option, unavailable, details = [], onPick, autoFocus }: 
   </button>;
 }
 
-export function ChoiceSheet({ decision, env, onChoose }: { decision: Extract<Decision, { kind: "choice" }>; env: RunEnv; onChoose: (index: number) => void }) {
+/** `recommended`: on Auto-continue, the option Auto would take in an event (the story stays the player's: one tap, marked). */
+export function ChoiceSheet({ decision, env, onChoose, recommended = null }: { decision: Extract<Decision, { kind: "choice" }>; env: RunEnv; onChoose: (index: number) => void; recommended?: number | null }) {
   const { pending, options } = decision;
   const lines = textOf(pending.text);
   const voice = DELIVERY[pending.delivery ?? lines[0]?.delivery ?? ""] ?? "";
@@ -77,7 +81,7 @@ export function ChoiceSheet({ decision, env, onChoose }: { decision: Extract<Dec
       const view = optionView(option, sagaNames);
       return { key: index, cardId: option.card!, take: { label: view.costs.length ? "Buy" : "Take", terms: [...view.costs, ...view.gains.filter((gain) => !gain.startsWith("Add "))], disabled: unavailable, onTake: () => onChoose(index) } };
     })} />}
-    <div className="saga-options">{rest.map(({ option, index, unavailable }, at) => <OptionButton key={index} option={option} unavailable={unavailable} details={option.deskItem ? deskItemView(env, option.deskItem, sagaNames).effects : []} autoFocus={!cards.length && at === 0} onPick={() => onChoose(index)} />)}</div>
+    <div className="saga-options">{rest.map(({ option, index, unavailable }, at) => <OptionButton key={index} option={option} unavailable={unavailable} details={option.deskItem ? deskItemView(env, option.deskItem, sagaNames).effects : []} autoFocus={recommended === null ? !cards.length && at === 0 : index === recommended} recommended={index === recommended} onPick={() => onChoose(index)} />)}</div>
   </Sheet>;
 }
 
@@ -106,9 +110,14 @@ export function LevelUpSheet({ decision, odds, onChoose }: { decision: Extract<D
     }}>
       {perks.map(({ option, index, legal }) => {
         const delta = odds?.(option) ?? null;
+        const kind = `${option.board ? "Board" : "Bout"}${option.rarity && option.rarity !== "common" ? ` · ${option.rarity}` : ""}${option.unlocked ? " · unlocked" : ""}`;
+        // A short name (the perk and its effect in a dozen words); the rest is its description (A11Y-D27).
+        const described = [perkRest(option.label, option.text), `${kind} perk.`, delta, option.tags?.join(", ")].filter(Boolean).join(" ");
         return <button type="button" role="radio" key={index} data-perk={index} aria-checked={picked === index} tabIndex={picked === index ? 0 : -1} disabled={!legal} data-autofocus={picked === index ? "" : undefined}
+          aria-label={perkName(option.label, option.text)} aria-describedby={`${groupId}-perk-${index}`}
           className={`saga-perk rarity-${option.rarity ?? "common"}`} onClick={() => setPicked(index)} onDoubleClick={() => onChoose(index)}>
-          <span className="saga-perk-kind">{option.board ? "Board" : "Bout"}{option.rarity && option.rarity !== "common" ? ` · ${option.rarity}` : ""}{option.unlocked ? " · unlocked" : ""}</span>
+          <span id={`${groupId}-perk-${index}`} hidden>{described}</span>
+          <span className="saga-perk-kind">{kind}</span>
           <b>{option.label}</b>
           {option.text && <span>{option.text}</span>}
           {delta && <em className="saga-odds">{delta}</em>}

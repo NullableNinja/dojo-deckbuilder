@@ -1,0 +1,63 @@
+/* The Story board on a phone held upright (mobile app-feel #1; app/story/story-strip.tsx, story-board.tsx): an app screen.
+   A short head (the case, its lap, the goal chip and the counters on one line), the map filling the room down to the
+   dock, and the board's sheets keeping the peg's square in view above them. Paper-Fu tokens, light and dark together.
+   Unlayered and two classes deep, like story.css (unlayered too), whose single-class rules it must outrank wherever the
+   two meet. Loaded with the board only. */
+
+/* The goal chip is the phone's: elsewhere the goal and the gate are always open, as they were, and the lap stays in the
+   title (the phone's head folds it in with the goal). */
+.saga-goal-chip, .saga-goal-lap { display: none; }
+
+@media (max-width: 760px) and (min-height: 501px) {
+  .saga-page.is-board .saga-strip { gap: 2px; padding: 0 var(--saga-gutter) 4px; }
+  /* The head's one line: the case (ellipsised), the goal chip and the menu. */
+  .saga-page.is-board .saga-strip-title span { display: none; }
+  /* The chip says where the goal and the gate stand in full: two lines inside its 44px rather than an ellipsis, taking
+     the title's room when it needs it (the title is the one that ellipsises). */
+  .saga-page.is-board .saga-goal-chip {
+    display: inline-flex; flex: 0 1 auto; align-items: center; gap: 4px; min-width: 0; max-width: 62%; min-height: 44px; margin: 0; padding: 0 4px;
+    color: var(--saga-on-ink); background: transparent; border: 0; font: 800 var(--pf-text-floor, 12px)/1.15 var(--pf-label); letter-spacing: .02em; text-align: left;
+  }
+  .saga-page.is-board .saga-goal-chip > span:first-child {
+    padding: 3px 8px; white-space: normal; overflow-wrap: anywhere;
+    background: color-mix(in srgb, var(--saga-on-ink) 12%, transparent); border: 1px solid color-mix(in srgb, var(--saga-on-ink) 35%, transparent); border-radius: 999px;
+  }
+  .saga-page.is-board .saga-goal-chip.is-open > span:first-child { color: var(--pf-ink); background: var(--pf-brass-on-ink); border-color: var(--pf-brass-on-ink); }
+  .saga-page.is-board .saga-goal-chip.is-done > span:first-child { text-decoration: line-through; text-decoration-thickness: 2px; }
+  .saga-page.is-board .saga-goal-chip__more { flex: none; color: var(--pf-brass-on-ink); }
+  /* The goal's full lines and the lap open under the head on a tap. */
+  .saga-page.is-board .saga-strip:not(.is-goal-open) > .saga-goal { display: none; }
+  .saga-page.is-board .saga-goal-lap { display: inline; }
+  /* The first board's note on its counters takes the short form a sideways phone uses (story.css): one question beside
+     Got it and the Field Manual, so a new player's map is not pushed under the head (#491 review, the SE with Auto on). */
+  .saga-page.is-board .saga-first-note { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: 2px; }
+  .saga-page.is-board .saga-first-note .saga-first-long { display: none; }
+  .saga-page.is-board .saga-first-note .saga-first-short { display: inline; }
+  .saga-page.is-board .saga-first-actions { flex-wrap: nowrap; gap: 6px; }
+  /* The counters keep their label over the number, never under the 12px floor; the cells are only tighter. */
+  .saga-page.is-board .saga-strip-facts > div { padding: 2px 5px 4px; }
+  .saga-page.is-board .saga-strip-facts dt { font-size: var(--pf-text-floor, 12px); }
+  .saga-page.is-board .saga-strip-facts dd { font-size: 13px; }
+  .saga-page.is-board .saga-strip-facts dd small { font-size: var(--pf-text-floor, 12px); }
+}
+
+/* The board's sheets (Which way?, events, offers, a bout) leave a band of the map in view, and the board scrolls the
+   peg's square into it (story-board.tsx usePegAboveSheets): on a phone held upright a sheet stops short of the map's
+   band, and its paper scrolls within; the scrim is lighter, so the square still reads through it. */
+@media (max-width: 760px) and (min-height: 501px) {
+  /* The cap is the smaller of 240px short of the screen and what the board measured from the map's own top
+     (--saga-sheet-cap, set on the sheet while it is open), so a taller head never leaves the peg under it. */
+  .saga-page.is-board :is(.saga-sheet, .saga-sheet-paper) { max-height: min(calc(100dvh - var(--pf-mobile-header-space, 0px) - 240px), var(--saga-sheet-cap, 100dvh)); }
+  .saga-page.is-board .saga-sheet::backdrop { background: color-mix(in srgb, var(--pf-scrim) 40%, transparent); }
+}
+
+/* Sideways the map is the left column and the dock the right: a sheet takes the right column, over the dock (idle while
+   a sheet is open) at exactly its width (story.css: minmax(260px, 42%)), so the whole map, and the Stop bar that
+   spans the map column, stay beside it; its docked actions keep to that column too (a board sheet's only: the receipt's and
+   the arc finale's bar stay centred). */
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .saga-page.is-board .saga-sheet { width: max(260px, 42%); max-width: none; margin: auto 0 0 auto; max-height: calc(100dvh - var(--pf-mobile-header-space, 0px)); }
+  .saga-page.is-board .saga-sheet-paper { max-height: calc(100dvh - var(--pf-mobile-header-space, 0px)); border-radius: 14px 0 0 0; }
+  .saga-page.is-board .saga-sheet::backdrop { background: color-mix(in srgb, var(--pf-scrim) 40%, transparent); }
+  .saga-page.is-board .saga-sheet .saga-sheet-actions.is-docked { left: auto; right: 0; width: max(260px, 42%); translate: none; }
+}

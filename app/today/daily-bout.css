@@ -49,6 +49,9 @@
     .daily-hero .daily-challenge-title { font-size: 22px; overflow-wrap: break-word; }
   }
   .daily-countdown { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+  /* What Auto pays, before Fight (app/career/auto-pay-line.tsx; lead, Dec 22). */
+  .daily-auto-pay { margin: 0; max-width: 48ch; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+  .daily-auto-pay b { color: var(--pf-ink); }
   .daily-hero-details { width: 100%; color: var(--pf-ink-soft); font-size: 14px; }
   .daily-hero-details summary { min-height: 44px; align-content: center; margin-bottom: -4px; cursor: pointer; color: var(--pf-action-text); font-weight: 700; }
   .daily-hero-details p { margin: 8px 0 0; }

@@ -16,7 +16,7 @@
 
 @layer responsive {
   /* On the phone home the column already has its gap: the line keeps 8px above and below, not the gap plus 8px. */
-  .mobile-dojo-home > .next-goal { margin-block: calc(8px - clamp(12px, 3.4vw, 28px)); }
+  .mobile-dojo-home .next-goal { margin-block: calc(8px - var(--home-lobby-gap)); }
   /* A sideways phone has no room for a second row above the lead's action: the line steps aside (the Dojo Record and
      the Pack Counter still show every goal). */
   @media (max-height: 500px) and (orientation: landscape) { .next-goal { display: none; } }

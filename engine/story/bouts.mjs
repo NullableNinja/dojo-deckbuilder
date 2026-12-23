@@ -31,8 +31,9 @@ function difficultyFor(env, chapter, kind) {
   return fights;
 }
 
-function opponentHpFor(env, state, chapter, kind) {
-  const explicit = boutData(chapter, kind).opponentHp;
+/** The opponent's starting HP: the bout data's own `opponentHp` (a pinned tile's, laid over its kind's), else the scaling. */
+function opponentHpFor(env, state, data, kind) {
+  const explicit = data.opponentHp;
   const scaling = env.pkg.rules.scaling;
   const base = explicit ?? scaling[kind] + scaling.perLevel * state.level + scaling.perLap * state.lapsDone;
   return Math.max(1, base + state.boutNext.opponent.hp - state.modifiers.opponentHp + curseTotal(env, state, "opponent", "hp"));
@@ -64,7 +65,7 @@ function setupFor(env, state, pending) {
   const pinned = pending.tile && pending.boutKind === "fight" ? chapter.board.tiles.get(pending.tile)?.bout : null;
   const data = pinned ? { ...boutData(chapter, "fight"), ...pinned } : boutData(chapter, pending.boutKind);
   // A Spare Uniform retry is the same fight going on: the opponent starts on the HP it had at the knockout.
-  const opponentMaxHp = opponentHpFor(env, state, chapter, pending.boutKind);
+  const opponentMaxHp = opponentHpFor(env, state, data, pending.boutKind);
   const opponentHp = Number.isInteger(pending.opponentHp) ? Math.max(1, Math.min(opponentMaxHp, pending.opponentHp)) : opponentMaxHp;
   const next = state.boutNext.you;
   let you = { hp: state.hp, maxHp: state.maxHp, focus: Math.max(0, next.focus + state.modifiers.boutFocus + curseTotal(env, state, "you", "focus")) };

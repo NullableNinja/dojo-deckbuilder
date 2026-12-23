@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { routeMove } from "../../app/shell/route-move.ts";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 const read = (path) => readFileSync(path, "utf8");
 
@@ -27,7 +28,7 @@ test("motion only where welcome: never under reduced motion, in a dialog, or fro
   assert.match(motion, /transition\.ready\.catch\(skippedIsExpected\);/, "a skipped move is not an uncaught error");
   assert.match(motion, /if \(error instanceof DOMException && error\.name === "AbortError"\) return;\n\s*console\.error/, "only a skip is let go; anything else is reported");
   assert.match(motion, /if \(mine !== latest\) return;/, "a move overtaken while its page loaded steps aside");
-  const app = read("app/shell/companion-app.tsx");
+  const app = shellAppSource();
   assert.match(app, /useRouteMoves\(setRoute, \(next\) => \{ const shown = publicRoute\(next\); if \(shown !== next\) replaceRoute\(shown\); return shown; \}\);/, "the shell hands its route swaps to the route mover");
   assert.match(motion, /const move = routeMover\(setRoute, \(route\) => \(routeOf\(route\.page\)\?\.page as Preloadable \| null \| undefined\)\?\.preload\);/);
   assert.match(motion, /void showRoute\(move, \(\) => show\(last \?\? route\), preloadOf\(route\)\)/, "the page's file is fetched before the slide, and the newest route is the one shown");
@@ -57,5 +58,5 @@ test("the edge swipe answers only in the installed iOS app, the same back as the
   assert.doesNotMatch(swipe, /\.preventDefault\(/, "never cancels a scroll");
   assert.match(swipe, /const EDGE = 20, DECIDE = 10, COMMIT = 60;/);
   assert.match(swipe, /\.phone-mat, \.playtest-shell:not\(\.playtest-shell--setup\), \[data-pager-ignore\], dialog\[open\]/);
-  assert.match(read("app/shell/companion-app.tsx"), /useEdgeSwipeBack\(isTabRoot\(route\) \? null : \(\) => goRoute\(backRoute\(route\)\)\);/);
+  assert.match(shellAppSource(), /useEdgeSwipeBack\(isTabRoot\(route\) \? null : \(\) => goRoute\(backRoute\(route\)\)\);/);
 });

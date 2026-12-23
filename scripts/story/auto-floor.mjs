@@ -29,7 +29,7 @@ export function measureRun(env, { arcId, chapterId, seed }, playBout) {
     const setup = boutSetup(env, run);
     if (!setup) { run = step(env, run, autoAction(env, run)).state; continue; }
     // A boss retried on a Spare Uniform is the same bout again, hurt: the floor reads the first try.
-    if (!setup.attempt) bouts.push({ chapterId, kind: setup.kind, opponentId: setup.opponentId, win: boutOdds(setup, playBout).win });
+    if (!setup.attempt) bouts.push({ chapterId, kind: setup.kind, protagonistId: setup.protagonistId, opponentId: setup.opponentId, level: run.level, margin: run.hp - setup.opponentHp, win: boutOdds(setup, playBout).win });
     run = step(env, run, ownResult(run, playBout(setup))).state;
   }
   return { chapterId, seed, bouts, won: run.status === "won" };

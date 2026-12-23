@@ -39,10 +39,13 @@ test("tap stats report how many taps and their p50, p95 and max", () => {
 
 test("compareRuns flags a guarded number that got more than 15% worse, and only that", async () => {
   const { compareRuns } = await import("../../scripts/lib/battle-perf-stats.mjs");
-  const run = (p95, p50, response = 150) => ({ frames: { p95 }, input: { p50, response: { p50: response } } });
+  const run = (p95, p50, response = 150, responseP95 = response + 40) => ({ frames: { p95 }, input: { p50, response: { p50: response, p95: responseP95 } } });
   const steady = compareRuns(run(16.8, 95), run(16.8, 104));
   assert.deepEqual(steady.map((row) => row.worse), [false, false, false], "a 9% slower tap is within the tolerance");
   assert.equal(compareRuns(run(16.8, 95, 120), run(16.8, 95, 160))[2].worse, true, "a tap that paints its answer 33% later fails");
+  assert.equal(compareRuns(run(16.8, 95, 56, 90), run(16.8, 95, 72, 90))[2].worse, false, "one frame step on the p50 (56 → 72, +29%) with a still p95 is a frame, not a slowdown");
+  assert.equal(compareRuns(run(16.8, 95, 56, 90), run(16.8, 95, 90, 90))[2].worse, false, "even two frames on the p50 need the p95 to rise too");
+  assert.equal(compareRuns(run(16.8, 95, 56, 90), run(16.8, 95, 90, 130))[2].worse, true, "two frames on the p50 with the p95 rising is a slowdown");
   const regressed = compareRuns(run(16.8, 95), run(33.3, 95));
   assert.equal(regressed[0].worse, true);
   assert.equal(regressed[0].change, 98.2);

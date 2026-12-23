@@ -1,6 +1,6 @@
 // The battle-perf tap check (scripts/lib/battle-perf-stats.mjs tapVerdict, scripts/measure/battle-perf.mjs --ab): the
 // tap's p50 to the next frame fails only when the head's median is more than 15% slower AND slower beyond the job's own
-// noise (one-sided Mann-Whitney, p < 0.01), on 30+ taps a side. The old check (the median of 5 taps from one run each)
+// noise (one-sided Mann-Whitney, p < 0.05), on 30+ taps a side. The old check (the median of 5 taps from one run each)
 // failed innocent PRs: main alone swings a third from run to run.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -66,4 +66,40 @@ test("with interleaved taps, the single-run tap p50 is left out of compareRuns a
   const run = { frames: { p95: 16.8 }, input: { p50: 40, response: { p50: 64 } } };
   assert.deepEqual(compareRuns(run, run, 0.15, { skip: ["tap p50"] }).map((row) => row.key), ["p95 frame", "tap response p50"]);
   assert.equal(compareRuns(run, run).length, 3, "without --taps nothing changes");
+});
+
+/** Runs the CI compare on a base and head run and an interleaved file; returns its exit code and output. */
+async function compareOn({ baseResponse, headResponse, ab }) {
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { spawnSync } = await import("node:child_process");
+  const dir = mkdtempSync(join(tmpdir(), "perf-gate-"));
+  const runFile = (response) => ({ profiles: { phone: { frames: { p95: 16.8 }, input: { p50: 40, response } } } });
+  writeFileSync(join(dir, "base.json"), JSON.stringify(runFile(baseResponse)));
+  writeFileSync(join(dir, "head.json"), JSON.stringify(runFile(headResponse)));
+  writeFileSync(join(dir, "ab.json"), JSON.stringify({ ab }));
+  const done = spawnSync(process.execPath, ["scripts/check/battle-perf-compare.mjs", join(dir, "base.json"), join(dir, "head.json"), "--taps", join(dir, "ab.json")], { encoding: "utf8" });
+  return { code: done.status, out: done.stdout };
+}
+
+const sameBuild = (seed, centre) => { const rng = new Rng(seed); return Array.from({ length: 48 }, () => centre + Math.floor(rng.next() * 3) * (1000 / 60)); };
+
+test("interleaved answers judge the tap response: a single run's one-frame jump no longer fails a PR", async () => {
+  // #429, #438 and #479's case: the 9-sample p50 went 56 → 72 ms (+29%), while the interleaved taps showed no change.
+  const quiet = await compareOn({ baseResponse: { p50: 56, p95: 90 }, headResponse: { p50: 72, p95: 90 }, ab: { base: { taps: sameBuild(1, 40), response: sameBuild(2, 56) }, head: { taps: sameBuild(3, 40), response: sameBuild(4, 56) } } });
+  assert.equal(quiet.code, 0, quiet.out);
+  assert.match(quiet.out, /tap response p50 \(interleaved, 48 and 48\)/);
+  assert.doesNotMatch(quiet.out, /tap response p50: 56 → 72/, "the single runs' response p50 is left to the interleaved answers");
+  // A head whose every answer paints two frames later fails, whatever the single runs say.
+  const late = sameBuild(4, 56).map((ms) => ms + 2 * (1000 / 60));
+  const slow = await compareOn({ baseResponse: { p50: 56, p95: 90 }, headResponse: { p50: 56, p95: 90 }, ab: { base: { taps: sameBuild(1, 40), response: sameBuild(2, 56) }, head: { taps: sameBuild(3, 40), response: late } } });
+  assert.equal(slow.code, 1, slow.out);
+  assert.match(slow.out, /tap response p50 \(interleaved[^\n]*WORSE/);
+});
+
+test("with too few interleaved answers, the single runs' response p50 counts, under the frame-and-p95 rule", async () => {
+  const few = { base: { taps: sameBuild(1, 40), response: [56, 56] }, head: { taps: sameBuild(3, 40), response: [72, 72] } };
+  assert.equal((await compareOn({ baseResponse: { p50: 56, p95: 90 }, headResponse: { p50: 72, p95: 90 }, ab: few })).code, 0, "one frame on the p50 is not a slowdown");
+  assert.equal((await compareOn({ baseResponse: { p50: 56, p95: 90 }, headResponse: { p50: 90, p95: 130 }, ab: few })).code, 1, "two frames with the p95 rising is");
 });
