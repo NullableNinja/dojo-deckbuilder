@@ -1,0 +1,23 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/story-before shots/story-after
+
+✗ cards-veteran-desktop-dark.png: 66689 of 23074560 pixels differ, in 1022x497 at 388,376
+✗ cards-veteran-desktop-light.png: 66695 of 23074560 pixels differ, in 1022x497 at 388,376
+✗ rules-veteran-desktop-dark.png: 29666 of 18800640 pixels differ, in 943x291 at 388,528
+✗ rules-veteran-desktop-light.png: 29678 of 18800640 pixels differ, in 943x291 at 388,528
+✗ rules-veteran-tablet-dark.png: 54617 of 11322560 pixels differ, in 650x357 at 236,308
+✗ rules-veteran-tablet-light.png: 54646 of 11322560 pixels differ, in 650x357 at 236,308
+✗ story-veteran-desktop-dark.png: size 2880x3142 -> 2880x3306
+✗ story-veteran-desktop-light.png: size 2880x3142 -> 2880x3306
+✗ story-veteran-phone-360-dark.png: 185101 of 2563200 pixels differ, in 559x1694 at 80,747
+✗ story-veteran-phone-360-light.png: 185723 of 2563200 pixels differ, in 559x1694 at 80,747
+✗ story-veteran-phone-390-dark.png: size 780x3402 -> 780x3348
+✗ story-veteran-phone-390-light.png: size 780x3402 -> 780x3348
+✗ story-veteran-phone-412-dark.png: size 824x3238 -> 824x3184
+✗ story-veteran-phone-412-light.png: size 824x3238 -> 824x3184
+✗ story-veteran-phone-landscape-dark.png: size 1688x2548 -> 1688x2604
+✗ story-veteran-phone-landscape-light.png: size 1688x2548 -> 1688x2604
+✗ story-veteran-tablet-dark.png: size 1640x3004 -> 1640x3060
+✗ story-veteran-tablet-light.png: size 1640x3004 -> 1640x3060
+18 identical, 18 different; diff images in /home/user/dojo-deckbuilder/shots/story-after-diff
