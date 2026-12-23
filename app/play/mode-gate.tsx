@@ -10,6 +10,7 @@ import { modeAccess, modeById, modeOfPlayCard, modeOfRoute, type ModeAccess, typ
 import { navigate, type SiteRoute } from "../shell/routing";
 import { useFirstPackEntry } from "../collection/first-pack-entry";
 import "./mode-gate.css";
+import { formatAmount } from "../ui/amount";
 
 /** Access to every mode for a career snapshot; with no career in use, every mode is open. */
 export function modeAccessFor(snapshot: CareerSnapshot) {
@@ -78,7 +79,7 @@ function LockedMode({ access }: { access: ModeAccess }) {
       {access.mode.id === "kata" && <p>One-turn sample: Steve has 6 HP and guards High and Low. Which zone lets both of your attacks get through?</p>}
       <p className="mode-gate-where"><b>Opens at Level {access.level}.</b> The mode appears on Home when it opens.</p>
       {state && target > 0 && <div className="level-meter is-compact">
-        <div className="level-meter-head"><span><Term id="merit">{merit.toLocaleString()} / {target.toLocaleString()} Merit to Level {access.level}</Term></span></div>
+        <div className="level-meter-head"><span><Term id="merit">{formatAmount(merit)} / {formatAmount(target)} Merit to Level {access.level}</Term></span></div>
         <div className="level-meter-bar" role="progressbar" aria-label={`Merit toward Level ${access.level}`} aria-valuemin={0} aria-valuemax={target} aria-valuenow={merit} aria-valuetext={`${pct} per cent of the way to Level ${access.level}`}><i className="level-meter-fill" style={{ width: `${pct}%` }} /></div>
       </div>}
       {packGate && <p className="mode-gate-where"><b>Your first pack is ready.</b> Open it now; the rest of the counter opens at Level {access.level}.</p>}

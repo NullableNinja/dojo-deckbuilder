@@ -40,6 +40,10 @@
 .auto-sheet-head p { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
 .auto-sheet-foot { display: grid; gap: 8px; }
 .auto-sheet--desk .auto-sheet-foot { grid-template-columns: 1fr auto; }
+/* A phone's sheet scrolls in its paper: its actions (Start Auto, Keep playing; Take over) stay pinned at the paper's foot,
+   whole without scrolling, on the paper's own surface with a hairline that says the choices scroll beneath. */
+.auto-sheet--phone .auto-sheet-paper { padding-bottom: 0; }
+.auto-sheet--phone .auto-sheet-foot { position: sticky; bottom: 0; z-index: 1; margin-inline: -16px; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--pf-surface-raised); border-top: 1px solid var(--pf-line); }
 .auto-sheet :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
 /* ---------- The five styles: a radio group of paper cards ---------- */

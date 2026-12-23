@@ -7,7 +7,7 @@
 // politely; reduced motion turns pages without the slide. Inactive pages are never rendered, so the screen reader and
 // the Tab key only meet the current one. The chosen tab can be remembered. A page can also turn itself (`advance`: The
 // Fundamentals moving on to the next exam after a pass).
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { replaceRoute, type SiteRoute } from "../shell/routing";
 import { keyedTab, NO_WHEEL_GESTURE, showsSteps, startsGesture, swipeDirection, turnPage, wheelPixels, wheelTurn } from "./pager-swipe";
 import { prefersReducedMotion } from "./paper-toast-context";
@@ -186,10 +186,11 @@ export function PageTabs<T extends string>({ id, label, tabs, value, onChange, c
   const labels = tabs.map((entry) => entry.label);
   const change = (tab: T) => { onChange(tab); if (route) replaceRoute(route(tab)); };
   const { turnTo, panelProps, slideClass, announcement } = usePager({ labels, at, onTurn: (index) => change(tabs[index].id), enabled: pager });
-  // The ‹ › steps show only when the tab row does not fit on one line (docs/design/nav-shell/plan.md, M8).
+  // The ‹ › steps show only when the tab row does not fit on one line (docs/design/nav-shell/plan.md, M8). Measured
+  // before the first paint, so the row of steps never arrives late and shifts the page under a restored scroll.
   const rowRef = useRef<HTMLDivElement>(null);
   const [overflowing, setOverflowing] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const row = rowRef.current;
     if (!row) return;
     const measure = () => setOverflowing(row.scrollWidth > row.clientWidth + 1);

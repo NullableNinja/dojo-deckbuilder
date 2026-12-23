@@ -35,7 +35,7 @@
   .sf-card { --bw: 48px; --bh: 52px; --spine: 16px; --pad: 5px; --num: 22px; --name: 13.5px; --word: 11px; --notch: 10px; --chamfer: 21px; }
 }
 @container pf-face (width >= 210px) {
-  .sf-card { --bw: 56px; --bh: 61px; --spine: 16px; --pad: 7px; --gap: 5px; --num: 24px; --label: 11px; --name: max(15px, 6.4cqw); --word: 11px; --notch: 12px; --chamfer: max(24px, 13cqw); }
+  .sf-card { --bw: 56px; --bh: 61px; --spine: 16px; --pad: 7px; --gap: 5px; --num: 24px; --label: var(--pf-text-floor); --name: max(15px, 6.4cqw); --word: 11px; --notch: 12px; --chamfer: max(24px, 13cqw); }
 }
 @container pf-face (width >= 330px) {
   .sf-card { --bw: 60px; --bh: 65px; --spine: 18px; --pad: 10px; --num: 26px; --word: 12px; }
@@ -89,7 +89,9 @@
 .sf-badge-shape, .sf-badge-shape::after { position: absolute; mask: var(--sf-badge) center / 100% 100% no-repeat; }
 .sf-badge-shape { inset: 0; background: var(--pf-type-edge); }
 .sf-badge-shape::after { content: ""; inset: 1.6px; background: var(--fill); }
-.sf-num { position: relative; font-family: var(--pf-display); font-size: var(--num); font-weight: 400; letter-spacing: -.01em; }
+/* The number carries the badge's own fill under it: the same pixels, and a contrast checker that cannot see through the
+   badge's mask (.sf-badge-shape) measures --on on --fill, the colours that are painted (A11Y-D30). */
+.sf-num { position: relative; font-family: var(--pf-display); font-size: var(--num); font-weight: 400; letter-spacing: -.01em; background: var(--fill); }
 .sf-icon { position: relative; width: 48%; aspect-ratio: 1; background: var(--on); mask: var(--sf-icon) center / contain no-repeat; }
 .pf-face[data-badge="shield"] :is(.sf-num, .sf-icon) { margin-top: -14%; }
 .pf-face[data-badge="ribbon"] :is(.sf-num, .sf-icon) { margin-top: -16%; }
@@ -227,7 +229,10 @@
 
 /* ---------- read: the whole card. Series line, labelled rail, trigger and limit, full rules ---------- */
 @container pf-face (width >= 210px) {
-  .sf-series { display: block; font-size: max(10px, 3cqw); }
+  /* A read card is text to read: nothing on it under the 12px floor (the small faces are pictures, labelled beside). */
+  .sf-series { display: block; font-size: max(var(--pf-text-floor), 3cqw); }
+  .sf-rules h4, .sf-focus small, .sf-price small { font-size: var(--pf-text-floor); }
+  .sf-rules p { font-size: clamp(var(--pf-text-floor), 4.15cqw, 14.5px); }
   .sf-name { font-family: var(--pf-display); font-weight: 400; line-height: 1.04; -webkit-line-clamp: 3; }
   .sf-word { left: calc(var(--spine) + 3px); }
   .sf-summary { display: none; }

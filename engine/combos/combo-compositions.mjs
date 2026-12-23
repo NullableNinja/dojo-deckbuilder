@@ -32,7 +32,9 @@ const firstStrikePiercing = (amount) => ({ trigger: "onAttackDeclared", action: 
 const onFirstHit = (then) => ({ trigger: "onHit", action: "conditional", target: "source", conditions: [{ kind: "attackHit", value: true }], limit: { per: "action", max: 1 }, then });
 const afterWholeAttack = (then) => ({ trigger: "afterResolve", action: "conditional", target: "source", conditions: [{ kind: "selectedActionFinished", value: true }], limit: { per: "action", max: 1 }, then });
 const endAttacks = () => choice({ operation: "endAttacks", expires: "thisYellEnd", subject: "originalSourceFighter" });
-const exhaustReadyWeapons = (amount, hands) => choice({ operation: "exhaustChosenEquipmentAsCost", owner: "self", equipped: true, ready: true, unbroken: true, naturalWear: true, type: "Weapon", ...(hands ? { hands } : {}) }, amount > 1 ? { amount } : {});
+// `wear`: the exhaust wears the item only when its card prints that it does (docs/decisions/cards-printed-text-wins.md CARDS-R2).
+const exhaustReadyWeapons = (amount, hands, wear) => choice({ operation: "exhaustChosenEquipmentAsCost", owner: "self", equipped: true, ready: true, unbroken: true, naturalWear: wear, type: "Weapon", ...(hands ? { hands } : {}) }, amount > 1 ? { amount } : {});
+const isFlag = (value) => typeof value === "boolean";
 const status = (target, name, amount) => activate("applyStatus", { target, status: name, amount });
 const removeStatus = (target, name, amount) => activate("removeStatus", { target, status: name, amount });
 const nextDefenseGuard = (guard) => choice({ operation: "nextDefenseRider", guard });
@@ -110,16 +112,16 @@ export const COMBO_COMPOSITIONS = {
   "ultimate.v3.normalLowReversal": normalZoneReversal,
   "ultimate.v3.playHandAttack": playHandAttack,
   // "Exhaust 1 ready equipped Weapon. Recover 3 HP and gain 2 Barrier. You cannot play more Attacks this Yell."
-  "ultimate.v3.exhaustWeaponForSerenity": (op, o) => exactly(o, { requireReady: true, heal: o.heal, barrier: o.barrier, endAttacksThisYell: true, wearAfterWholeAction: true }) && isCount(o.heal) && isCount(o.barrier)
-    && [exhaustReadyWeapons(1), activate("heal", { amount: o.heal, options: { capAtMaxHP: true } }), status("self", "Barrier", o.barrier), endAttacks()],
+  "ultimate.v3.exhaustWeaponForSerenity": (op, o) => exactly(o, { requireReady: true, heal: o.heal, barrier: o.barrier, endAttacksThisYell: true, wearAfterWholeAction: o.wearAfterWholeAction }) && isCount(o.heal) && isCount(o.barrier) && isFlag(o.wearAfterWholeAction)
+    && [exhaustReadyWeapons(1, undefined, o.wearAfterWholeAction), activate("heal", { amount: o.heal, options: { capAtMaxHP: true } }), status("self", "Barrier", o.barrier), endAttacks()],
   // "Exhaust 1 ready equipped two-Hand Weapon. Gain 3 Barrier. Your next played Defense before your next Hide gains +2 Guard."
-  "ultimate.v3.exhaustTwoHandWeaponAndBrace": (op, o) => exactly(o, { requireReady: true, barrier: o.barrier, nextPlayedDefenseGuard: o.nextPlayedDefenseGuard, expires: "nextHide", wearAfterWholeAction: true }) && isCount(o.barrier) && isCount(o.nextPlayedDefenseGuard)
-    && [exhaustReadyWeapons(1, 2), status("self", "Barrier", o.barrier), nextDefenseGuard(o.nextPlayedDefenseGuard)],
+  "ultimate.v3.exhaustTwoHandWeaponAndBrace": (op, o) => exactly(o, { requireReady: true, barrier: o.barrier, nextPlayedDefenseGuard: o.nextPlayedDefenseGuard, expires: "nextHide", wearAfterWholeAction: o.wearAfterWholeAction }) && isCount(o.barrier) && isCount(o.nextPlayedDefenseGuard) && isFlag(o.wearAfterWholeAction)
+    && [exhaustReadyWeapons(1, 2, o.wearAfterWholeAction), status("self", "Barrier", o.barrier), nextDefenseGuard(o.nextPlayedDefenseGuard)],
   // "Exhaust 2 ready equipped one-Hand Weapons. Return up to 2 Defenses from your discard to hand. Your next played Defense
   // before your next Hide gains +1 Guard."
-  "ultimate.v3.dualWeaponDefenseRecovery": (op, o) => exactly(o, { weapons: o.weapons, handsEach: o.handsEach, requireReady: true, discardDefenses: { min: 1, max: o.discardDefenses?.max }, nextPlayedDefenseGuard: o.nextPlayedDefenseGuard, expires: "nextHide", wearEachBoundItemOnce: true })
-    && isCount(o.weapons) && isCount(o.handsEach) && isCount(o.discardDefenses.max) && isCount(o.nextPlayedDefenseGuard)
-    && [exhaustReadyWeapons(o.weapons, o.handsEach), choice({ operation: "returnDiscardToHand", cardType: "Defense", amount: o.discardDefenses.max, min: o.discardDefenses.min }), nextDefenseGuard(o.nextPlayedDefenseGuard)],
+  "ultimate.v3.dualWeaponDefenseRecovery": (op, o) => exactly(o, { weapons: o.weapons, handsEach: o.handsEach, requireReady: true, discardDefenses: { min: 0, max: o.discardDefenses?.max }, nextPlayedDefenseGuard: o.nextPlayedDefenseGuard, expires: "nextHide", wearEachBoundItemOnce: o.wearEachBoundItemOnce })
+    && isCount(o.weapons) && isCount(o.handsEach) && isCount(o.discardDefenses.max) && isCount(o.nextPlayedDefenseGuard) && isFlag(o.wearEachBoundItemOnce)
+    && [exhaustReadyWeapons(o.weapons, o.handsEach, o.wearEachBoundItemOnce), choice({ operation: "returnDiscardToHand", cardType: "Defense", amount: o.discardDefenses.max, optional: true }), nextDefenseGuard(o.nextPlayedDefenseGuard)],
   // "Discard 1 Attack and 1 Consumable from hand (paid together). <then: recover 4 HP, draw 3>."
   "ultimate.v3.atomicHandCosts": (op, o) => exactly(o, { cards: o.cards, destination: "personalDiscard", notPlayOrUse: true }) && Array.isArray(o.cards) && o.cards.length > 0 && o.cards.every((entry) => exactly(entry, { type: entry.type, count: entry.count }) && isCount(entry.count) && typeof entry.type === "string")
     && choice({ kind: "atomicCost", mandatory: true, costs: o.cards.map((entry) => activate("discard", { amount: entry.count, options: { from: "hand", controllerChooses: true, filter: { type: entry.type } } })) }, { then: [].concat(op.then ?? []) }),
@@ -160,6 +162,7 @@ export const COMBO_COMPOSITIONS = {
   "ultimate.v3.reserveDefensesForNextHide": (op, o) => exactly(o, { from: "personalDiscard", min: 1, max: o.max, returnToHand: 1, discardRemainder: true, returnEvent: "afterNextHideDraw", notDraw: true }) && isCount(o.max)
     && [chooseOwnCards("shelved", "personalDiscard", { actualType: "Defense", movable: true }, 1, o.max), choice({ operation: "reserveBoundCards", bind: "shelved", release: "afterHideDraw", keep: 1 })],
   // "Your next Attack this Yell gains +2 first-strike Power and Flow" (that Attack is the Combo's: no Focus or Momentum).
-  "ultimate.v3.prepareNextAttack": (op, o) => exactly(o, { powerBonus: o.powerBonus, flow: true, firstStrikeOnly: true, expires: "thisYellEnd", comboRoot: true }) && isCount(o.powerBonus)
-    && choice({ operation: "nextAttackRider", power: o.powerBonus, flow: true, comboRoot: true }),
+  // "comboRoot" only where the card prints that the Attack yields no Focus or Momentum (CARDS-R3).
+  "ultimate.v3.prepareNextAttack": (op, o) => exactly(o, { powerBonus: o.powerBonus, flow: true, firstStrikeOnly: true, expires: "thisYellEnd", ...(o.comboRoot ? { comboRoot: true } : {}) }) && isCount(o.powerBonus)
+    && choice({ operation: "nextAttackRider", power: o.powerBonus, flow: true, ...(o.comboRoot ? { comboRoot: true } : {}) }),
 };

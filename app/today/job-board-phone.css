@@ -1,0 +1,9 @@
+/* The Job Board on an upright phone (app/today/job-board-page.tsx): one screen that scrolls inside itself, and each
+   contract's brief opens as its own sheet with Fight in the sheet's foot. Unlayered, as job-board.css is, and loaded
+   after it. Tokens only; both themes from the tokens. */
+@media (max-width: 760px) and (min-height: 501px) {
+  .jobs-page.is-screen { padding-block: 12px 0; }
+  /* In the sheet the brief is the sheet's content: no rule above it, no inset of its own. */
+  .job-sheet .job-row-body { padding: 0; border-top: 0; }
+  .job-sheet .job-terms-row { grid-template-columns: minmax(0, 1fr); }
+}

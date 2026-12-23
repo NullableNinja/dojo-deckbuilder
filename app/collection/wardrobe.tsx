@@ -13,6 +13,7 @@ import { kataTally } from "../learn/kata-progress.ts";
 import { jobTally } from "../today/job-progress.ts";
 import { examsPassed } from "../learn/fundamentals-progress.ts";
 import { ModeLink } from "../play/mode-link";
+import { cosmeticBlurb } from "./cosmetic-blurbs";
 
 /** A small picture of a cosmetic: the card back itself, a mat in its frame, the board token, or the title plate. */
 export function CosmeticSwatch({ slot, item }: { slot: Slot; item: Cosmetic }) {
@@ -92,16 +93,22 @@ export function WardrobeRow({ slot, level, withPreview = false }: { slot: Slot; 
 function CosmeticContext({ slot, item }: { slot: Slot; item: Cosmetic }) {
   return <figure className={`wardrobe-context wardrobe-context--${slot}`}>
     <div className="wardrobe-context-stage"><CosmeticSwatch slot={slot} item={item} /></div>
-    <figcaption>{item.blurb ?? COSMETIC_USE[slot]}</figcaption>
+    <figcaption>{cosmeticBlurb(item.id) ?? COSMETIC_USE[slot]}</figcaption>
   </figure>;
 }
 
-export function Wardrobe({ level }: { level: number }) {
+/** The Wardrobe's title. A link here (Kata Problems' "Open the Wardrobe") removes its button, so focus lands on it. */
+export function WardrobeHeading() {
   const heading = useRef<HTMLHeadingElement>(null);
+  useLandFocus(heading);
+  return <h2 id="wardrobe-title" ref={heading} tabIndex={-1}>The Wardrobe</h2>;
+}
+
+/** `headless`: a phone screen (app/collection/wardrobe-screen.tsx) shows the title in its own head. */
+export function Wardrobe({ level, headless = false }: { level: number; headless?: boolean }) {
   const equipped = worn(useEquipped(), level);
-  useLandFocus(heading); // a link here (Kata Problems' "Open the Wardrobe") removes its button, so focus lands on this heading
   return <section className="collection-block wardrobe" aria-labelledby="wardrobe-title">
-    <header><h2 id="wardrobe-title" ref={heading} tabIndex={-1}>The Wardrobe</h2><p>Equip cosmetics you have earned or check how to unlock others.</p></header>
+    {!headless && <header><WardrobeHeading /><p>Equip cosmetics you have earned or check how to unlock others.</p></header>}
     <nav className="wardrobe-equipped" aria-label="What you have equipped">
       {(Object.keys(COSMETICS) as Slot[]).map((slot) => {
         const item = COSMETICS[slot].find((option) => option.id === equipped[slot]);
