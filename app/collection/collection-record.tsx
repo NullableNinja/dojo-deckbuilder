@@ -8,6 +8,7 @@ import { careerStore, economy, GOLD_STAR_REWARD, type Reward } from "../career/c
 import type { useCareer } from "../career/use-career";
 import { navigate } from "../shell/routing";
 import { LevelMeter } from "../career/level-meter";
+import { formatAmount } from "../ui/amount";
 
 type Summary = NonNullable<ReturnType<typeof useCareerSummary>>;
 type CareerState = NonNullable<ReturnType<typeof useCareer>["state"]>;
@@ -105,7 +106,7 @@ export function LevelTrack({ summary, showAllLevels, onShowAll: setShowAllLevels
         const state = entry.level < summary.level ? "cleared" : entry.level === summary.level ? "current" : "locked";
         return <li key={entry.level} ref={state === "current" ? currentRef : undefined} className={`level-node is-${state}${summary.nextLevel?.level === entry.level ? " is-next" : ""}`} aria-current={state === "current" ? "step" : undefined}>
           <span className="level-node-badge"><small>Lv</small><b>{entry.level}</b>{state === "cleared" && <i aria-hidden="true">✓</i>}</span>
-          <span className="level-node-merit">{entry.meritTotal.toLocaleString()} Merit</span>
+          <span className="level-node-merit">{formatAmount(entry.meritTotal)} Merit</span>
           <ul>{rewardChips(entry.rewards, state === "locked").map((chip) => <li key={chip.key} className={`reward-chip reward-chip--${chip.reward.kind}`}><i aria-hidden="true">{KIND_ICON[chip.reward.kind] ?? "•"}</i>{chip.label}</li>)}</ul>
           {entry.quarters && <ol className="level-node-quarters" aria-label={`On the way to Level ${entry.level + 1}`}>{QUARTER_MARKS.filter((quarter) => entry.quarters?.[quarter]?.length).map((quarter) => {
             const paid = (state === "cleared") || (state === "current" && (careerState.claimedQuarters ?? []).includes(`${entry.level}:${quarter}`));
@@ -116,6 +117,6 @@ export function LevelTrack({ summary, showAllLevels, onShowAll: setShowAllLevels
       })}
     </ol>
     <button type="button" className="text-link collection-more" aria-expanded={showAllLevels} aria-controls="level-track" onClick={() => setShowAllLevels((value) => !value)}>{showAllLevels ? "Show your level and the next two" : `Show all ${economy.levels.length} levels`}</button>
-    {summary.progress.maxed && <p className="level-track-end">Past level {economy.levels.length}, every {economy.packs.levelTrack.afterFinalLevel?.meritPerReward?.toLocaleString() ?? "2,000"} Merit pays another Booster Ticket.</p>}
+    {summary.progress.maxed && <p className="level-track-end">Past level {economy.levels.length}, every {formatAmount(economy.packs.levelTrack.afterFinalLevel?.meritPerReward ?? 2000)} Merit pays another Booster Ticket.</p>}
   </section>;
 }

@@ -10,10 +10,10 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 
 test("both forms of the level meter label the Merit inside the level, the numbers its bar fills by", () => {
   const meter = read("app/career/level-meter.tsx");
-  const labels = meter.match(/\{progress\.into\.toLocaleString\(\)\} \/ \{progress\.span\.toLocaleString\(\)\}/g) ?? [];
+  const labels = meter.match(/\{formatAmount\(progress\.into\)\} \/ \{formatAmount\(progress\.span\)\}/g) ?? [];
   assert.equal(labels.length, 2, "the simple form and the full form");
   assert.match(meter, /aria-valuenow=\{Math\.min\(progress\.into, progress\.span \|\| 1\)\}/, "the bar fills by into / span");
-  assert.doesNotMatch(meter, /Math\.max\(state\.merit, progress\.floor\)\.toLocaleString\(\)\} \/ \{progress\.next/, "no lifetime total against the next level's total");
+  assert.doesNotMatch(meter, /formatAmount\(Math\.max\(state\.merit, progress\.floor\)\)\} \/ \{formatAmount\(progress\.next/, "no lifetime total against the next level's total");
 });
 
 test("past the last level the goal is the next bonus, on the meter and on the Desk", () => {
@@ -25,5 +25,5 @@ test("past the last level the goal is the next bonus, on the meter and on the De
   const desk = read("app/shell/desk.tsx");
   assert.match(desk, /summary\.progress\.maxed \? "the next bonus" : `Level \$\{summary\.level \+ 1\}`/);
   assert.doesNotMatch(desk, /to Level \$\{summary\.level \+ 1\}`\}/, "the Desk never names a level past the last");
-  assert.match(desk, /\$\{summary\.progress\.into\.toLocaleString\(\)\} \/ \$\{summary\.progress\.span\.toLocaleString\(\)\} Merit to \$\{goalOf\(summary\)\}/);
+  assert.match(desk, /\$\{formatAmount\(summary\.progress\.into\)\} \/ \$\{formatAmount\(summary\.progress\.span\)\} Merit to \$\{goalOf\(summary\)\}/);
 });

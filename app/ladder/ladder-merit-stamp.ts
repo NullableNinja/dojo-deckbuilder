@@ -5,6 +5,7 @@
 // nothing (no career, a grudge match off the clock, Timesheet full, already paid) gets no stamp. If another filing
 // changes the career between the stamp and the close, the report says so instead of contradicting it silently.
 import type { MatchReceipt, Payroll, ResultSource } from "../career/career.ts";
+import { formatAmount } from "../ui/amount.ts";
 
 /**
  * What the player saw of an auto-battled bout: its reel watched to the end, and the fastest speed it ran at.
@@ -50,7 +51,7 @@ export function reelForecast(door: Forecaster, receipt: Omit<MatchReceipt, "day"
 export const reelMeritStamp = (door: Forecaster, receipt: Omit<MatchReceipt, "day" | "at">, seen: ReelSeen) => filedMeritStamp(reelForecast(door, receipt, seen));
 
 /** The reel stamp's words for a screen reader: a forecast, since the bout is filed when the reel closes. */
-export const reelStampWords = (merit: number | null) => (merit ? `This bout pays ${merit.toLocaleString("en-US")} Merit when you close the reel.` : "");
+export const reelStampWords = (merit: number | null) => (merit ? `This bout pays ${formatAmount(merit)} Merit when you close the reel.` : "");
 
 /**
  * The report's line when the reel promised one amount and the filing paid another, because another filing landed while
@@ -59,5 +60,5 @@ export const reelStampWords = (merit: number | null) => (merit ? `This bout pays
  */
 export function reelStampChanged(promised: number | null | undefined, filed: number | null) {
   if (!promised || promised === filed) return "";
-  return `The reel showed +${promised.toLocaleString("en-US")} Merit; another filing landed while it was open, so this bout paid ${filed ? `+${filed.toLocaleString("en-US")}` : "none"}.`;
+  return `The reel showed +${formatAmount(promised)} Merit; another filing landed while it was open, so this bout paid ${filed ? `+${formatAmount(filed)}` : "none"}.`;
 }

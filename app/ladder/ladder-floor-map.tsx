@@ -7,6 +7,7 @@ import { LadderMap } from "./ladder-map";
 import { portrait, shortName } from "./ladder-fighters";
 import { useMediaQuery } from "../ui/use-media-query";
 import { chainTally } from "../mat/auto-continue";
+import { formatAmount } from "../ui/amount";
 
 /**
  * The phone's one status strip: who climbs and their HP, where they are (the floor's name and number), and under them
@@ -23,7 +24,7 @@ function RunStatusStrip({ run, floor }: { run: FieldRun; floor: number }) {
     {art && <img src={art} alt="" {...facingProps(art)} />}
     <div><h2>{shortName(run.fighterId)}</h2><div className="field-status-hp"><progress aria-label="Fighter HP" value={run.hp} max={run.maxHp} /><b>{run.hp}/{run.maxHp} HP</b></div></div>
     <span>{half ? `Floor ${half.number}` : `Floor ${floor + 1}`}</span>
-    {tally && <b className="field-run-status__tally">+{tally.merit.toLocaleString("en-US")} Merit<span className="sr-only"> this run, in all</span></b>}
+    {tally && <b className="field-run-status__tally">+{formatAmount(tally.merit)} Merit<span className="sr-only"> this run, in all</span></b>}
     <p className="field-run-status__where">{where}</p>
     <ol className="field-floor-strip" aria-hidden="true">{FLOORS.map((entry, index) => <li key={entry.id} className={state(index)}>{index === floor && half ? half.number : index + 1}</li>)}</ol>
   </section>;
