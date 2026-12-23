@@ -10,10 +10,7 @@
   "ch-007-1": {"setting": "yard", "layout": "east", "landmarks": ["sponsor's test envelope", "C-07 recall notice", "heat trial mat"]},
   "ch-012-1": {"setting": "kitchen", "layout": "north", "landmarks": ["fire permit", "frying pan", "sponsor's bonus invoice"]},
   "ch-019-1": {"setting": "theater", "layout": "center", "landmarks": ["licensed brute contract", "appearance fee invoice", "tea kettle"]},
-  "ch-018-1": {"setting": "gym", "layout": "west", "landmarks": ["junior grading slip", "costume tail rack", "small padded mat"]},
-  "ch-018-2": {"setting": "gym", "layout": "east", "landmarks": ["examiner's blank form", "dinosaur costume hood", "slow demonstration mat"]},
-  "ch-018-3": {"setting": "yard", "layout": "center", "landmarks": ["parking-lot booking board", "coffee dinosaur hood", "costume parade lane"]},
-  "ch-018-4": {"setting": "yard", "layout": "south", "landmarks": ["chalk dinosaur footprints", "underwater dojo map", "fish costume station"]},
+  "ch-018-1": {"setting": "gym", "layout": "west", "landmarks": ["junior license form", "small padded mat", "grading fee invoice"]},
   "ch-036-1": {"setting": "night", "layout": "north", "landmarks": ["maintenance log folder", "witness backup stack", "lit registration terminal"]},
   "ch-026-1": {"setting": "archive", "layout": "north", "landmarks": ["archive cabinet", "sealed paragraph", "freestanding folded registration"]}
 }

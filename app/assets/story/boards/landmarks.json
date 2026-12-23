@@ -2180,7 +2180,7 @@
         "x": 23.981,
         "y": 54.453
       },
-      "label": "junior grading slip",
+      "label": "junior license form",
       "labelX": 35.741,
       "labelY": 65.495,
       "x": 35.741,
@@ -2193,7 +2193,7 @@
         "x": 55.185,
         "y": 27.63
       },
-      "label": "costume tail rack",
+      "label": "small padded mat",
       "labelX": 65.37,
       "labelY": 36.901,
       "x": 65.37,
@@ -2206,134 +2206,11 @@
         "x": 22.593,
         "y": 67.214
       },
-      "label": "small padded mat",
+      "label": "grading fee invoice",
       "labelX": 32.778,
       "labelY": 76.484,
       "x": 32.778,
       "y": 72.188
-    }
-  ],
-  "ch-018-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 56.432
-      },
-      "label": "examiner's blank form",
-      "labelX": 56.481,
-      "labelY": 67.474,
-      "x": 56.481,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 16.667,
-        "y": 17.734
-      },
-      "label": "dinosaur costume hood",
-      "labelX": 26.852,
-      "labelY": 27.005,
-      "x": 26.852,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 69.193
-      },
-      "label": "slow demonstration mat",
-      "labelX": 65.37,
-      "labelY": 78.464,
-      "x": 65.37,
-      "y": 74.167
-    }
-  ],
-  "ch-018-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "parking-lot booking board",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 23.672
-      },
-      "label": "coffee dinosaur hood",
-      "labelX": 65.37,
-      "labelY": 32.943,
-      "x": 65.37,
-      "y": 28.646
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "costume parade lane",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-018-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "chalk dinosaur footprints",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "underwater dojo map",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 49.401
-      },
-      "label": "fish costume station",
-      "labelX": 32.778,
-      "labelY": 58.672,
-      "x": 32.778,
-      "y": 54.375
     }
   ],
   "ch-019-1": [
