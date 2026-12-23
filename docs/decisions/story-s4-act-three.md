@@ -52,3 +52,41 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
   - Raising Dan's HP turns some bouts into 75% (against the floor) before the average drops under 98%: 26 HP gave 98% with one bout at 75%; 30 HP gave 96% with one at 63%.
   - So Dan is at 24, 99%, which meets the floors. **Decided (lead):** in Act III the per-bout floor wins and the boss ceiling is relaxed to 99% (S3-28b).
 - **Captain Cone, a Boss Blitz elite, reads 100%.** Neither `opponentHp` nor `difficultySteps` reaches a Blitz encounter (also seen on C-07's Sister Cinder), so the elite ceiling needs an engine lever. **Decided (lead):** a known ceiling miss until Bosses V3 lands; re-measure then, and build a generic lever only if it is still over 95%.
+
+## S4-2. Pete's case, "With Great Punch Comes No Responsibility Agreement" (ch-028-1)
+
+**Live after the Baron's.** The Baron's case hands off to Pete's, and Pete's names Val's, which is still coming soon, so it hands off to nothing. The Classic chapters 2–4 are archived in `docs/story/archive/act-three/`, and their copy overlays and board designs are removed.
+
+**The story (no new name).**
+- **The opener.** A booking for the Agent comes down the stairs: "Compulsory interview: field clerk, one hour, billable." That is the Recruit's record line for Act III (BIBLE CR-05).
+  - Punchline Pete is introduced as a caped comic who has spent his life announcing other people, now hired by the office to host.
+  - Page one of his script: "ANSWERS: provided."
+- **The mid stop.** Page three gives the Baron a scripted answer: "Saturday was a triumph. Every booking was honoured." It carries two echoes, each behind its flag:
+  - the Baron answers from his own case's choice (`world.baron-told-the-truth` or `world.baron-slips-on-file`);
+  - Pete reads the Agent's page, which calls the Agent "our newest black belt", answering Steve's case (`world.agent-kept-the-white-belt` or `world.agent-carried-the-black-belt`, AT3-5).
+- **The set piece.** Pete puts the microphone down and lets the Baron answer for himself.
+- **The bout.** The Baron, as the guest: "Agent, you're in Pete's place tonight: the host's chair."
+- **The reveal at the fight.** The Agent turns the script's last page: a press release dated the renewal day, "DOJO LICENSE LAPSES; FOLDWELL STEPS IN TO SAVE BELOVED COMMUNITY SPACE." It is the act's key object, found by the player's own hand (BIBLE:287).
+  - Pete: "Someone has already written the newspaper for the day we lose."
+  - The Minutes record the Board's finding that testimony can never be compelled.
+- **Ida's turn (AT3-2).** The won scene ends at the night desk.
+  - A memo from upstairs tells her to stop "editorializing". The cassette clipped to it is shown as a transcript ending "Dictated but not read. D.C."
+  - She files D.C. as "probably a department code" and starts the second copy that night.
+  - Clipwell stays unnamed until Act IV.
+- **Ida resolves nothing.** She records the memo and the night's work. The finding is the Board's.
+
+**The goal: `avoid`.** Finish a lap without stopping at a compulsory interview desk.
+- Nine desks sit on spaces that are neither events nor bouts. On event or bout spaces, Auto routes around them and the board starves.
+- The goal is done 51% of the time on the simulator (1,000 runs).
+
+**The fights (Act III's floors and the ceilings, S3-28b).**
+- The fights and Carbons are Carl and Steve (Act I), at `opponentHp` 11.
+- The elite is Disco Dojo Dan, at 36 HP so he sits under the 95% elite ceiling.
+- The boss, the Baron, keeps the package's scaling.
+- On the Auto floor check: boss 97% (worst bout 88%), elite 93%, fights 98–100%, Carbons 100%, 14 of 14 won. No new cell joins the known list.
+
+**Events.** 18 of the case's own: 12 first-run and 6 replay-only. Cast is the most-used voice, at 5 of 18.
+- No first-run event says the press release: the reveal test holds.
+- The Auditor's beat and the pen tally (Ida borrows pens since Act II) are written for this case.
+
+**Pay.** As the other key cases: 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 16 chapters and 377 slots: first play 7,344 (17.6%), ceiling 127,974.

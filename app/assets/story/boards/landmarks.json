@@ -3164,7 +3164,7 @@
         "x": 44.722,
         "y": 16.849
       },
-      "label": "Twin interview stools",
+      "label": "Two interview chairs",
       "labelX": 56.481,
       "labelY": 27.891,
       "x": 56.481,
@@ -3190,130 +3190,7 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "Host contract folder",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-028-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 53.611,
-        "y": 56.432
-      },
-      "label": "Turntable lid",
-      "labelX": 65.37,
-      "labelY": 67.474,
-      "x": 65.37,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 13.776
-      },
-      "label": "Marked rest cue",
-      "labelX": 68.333,
-      "labelY": 23.047,
-      "x": 68.333,
-      "y": 18.75
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 46.296,
-        "y": 71.172
-      },
-      "label": "Script cabinet door",
-      "labelX": 56.481,
-      "labelY": 80.443,
-      "x": 56.481,
-      "y": 76.146
-    }
-  ],
-  "ch-028-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "Script lectern",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 19.714
-      },
-      "label": "Silent guest stool",
-      "labelX": 65.37,
-      "labelY": 28.984,
-      "x": 65.37,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 35.547
-      },
-      "label": "Witness benches",
-      "labelX": 32.778,
-      "labelY": 44.818,
-      "x": 32.778,
-      "y": 40.521
-    }
-  ],
-  "ch-028-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 44.557
-      },
-      "label": "Host microphone stand",
-      "labelX": 59.444,
-      "labelY": 55.599,
-      "x": 59.444,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "Wynn's cue mark",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "Squirting pen",
+      "label": "Press release page",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
