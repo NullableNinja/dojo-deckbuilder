@@ -23,7 +23,7 @@ It keeps every rule Acts II and III settled:
 - **AT4-1. Ida's choice is in the key line.** Her refusal of the renewed contract moves to the Belt Collector's won scene, the last key case. The realization ("I work for these people.") comes at his fight and the choice after it. Ronin keeps only her aside "One roll. He let it land."
 - **AT4-2. One new name.** The Belt Collector's one new name is **D. Clipwell**. On screen the register is "the sale register"; there is no second new name. "Claims Catalogue" stays a glossary term.
 - **AT4-3. The mug's giver.** Coupon Carl gives Panda the mug in Panda's case (`trash-panda-polishes-mug`). Kixalot's art (`sir-kixalot-presents-the-mug`) goes to his own case.
-- **AT4-4. The elite is Backlog.** The Act IV elite on Panda's case is **Backlog** (DDB-BPR-CORE-012), using its existing `mini-boss` encounter. The Bosses lane is busy with V3, so no cross-lane work for an elite. Madam Misdemeanor's rival encounter goes on the someday list.
+- **AT4-4. The elite is a fighter for now.** Backlog can't play in Story: its profile is written for Boss rules revision 2, and Story's bouts run revision 1 (as do the other new profiles, 011–014). Madam Misdemeanor's final-boss encounter read 100% on 40 seeds, over the elite ceiling. So Panda's elite is a plain fighter elite from the Act I–III key line, Wavey Davey, at a fixed HP tuned to 75–95% on 40 seeds with the hand proxy under 95%. Misdemeanor stays Act IV's act elite in `story-mode.json`, placed on El Pollo Rojo's unconverted chapter until the side-case PR. **Someday:** swap in a Boss Blitz elite once Story can play rev-2/3 boss profiles (Bosses lane); Madam Misdemeanor's rival encounter goes on the same list.
 - **AT4-5. Two PRs.** First the key line (Panda, then the Belt Collector), then the four side cases. They batch together if both are ready.
 - **AT4-6. The pay pin.** Each PR body shows how the Story pay pin moves. The Economy lane does a one-line check on the key-line PR only, unless a side case moves the pin by more than 5%.
 
@@ -62,7 +62,7 @@ Act III's side cases may be unplayed, so they are echoed only behind their world
 
 | # | Case (lead) | Goal (rebuild §6) | Boss / elite (canon order) | The reveal at the fight | Exhibit | One new name |
 |---|---|---|---|---|---|---|
-| 13 | **The Holy Grail Is a Yogurt Cup** (Panda) | `deliver`: return a thing to its owner's pocket | Boss: Miss Direction (order 22). Elite: Backlog (AT4-4) on the optional wing. | The salvage register declares things "abandoned" while they are still in their owners' pockets. One page reads "Recoverable Assets Ltd. (a division), Lot 14", remitting to **-0606**. Ida recognizes the number from the Rebooter's log (Act II, key). It is the first time two sellers meet one account. The page after it reads "Lot 22: one white belt (revocable)": the Agent's. Then Carl gives Panda the mug (AT4-3): "A freely given thing is not a cost." | The salvage register, "abandoned" items still owned | none (-0606 was shown in Act II; Lot numbers are labels) |
+| 13 | **The Holy Grail Is a Yogurt Cup** (Panda) | `deliver`: return a thing to its owner's pocket | Boss: Miss Direction (order 22). Elite: Wavey Davey (AT4-4) on the optional wing. | The salvage register declares things "abandoned" while they are still in their owners' pockets. One page reads "Recoverable Assets Ltd. (a division), Lot 14", remitting to **-0606**. Ida recognizes the number from the Rebooter's log (Act II, key). It is the first time two sellers meet one account. The page after it reads "Lot 22: one white belt (revocable)": the Agent's. Then Carl gives Panda the mug (AT4-3): "A freely given thing is not a cost." | The salvage register, "abandoned" items still owned | none (-0606 was shown in Act II; Lot numbers are labels) |
 | 14 | **Mint Condition, Morally Damaged** (Belt Collector) | `collect`: three belts with names sewn under the lot number | Boss: Panda (order 23; the brief's chapter 1 fight) | **The sale register, whole.** Four letterheads slide together on the Corkboard onto one account number, registered at Room 6. Seller of record: Foldwell Shared Services. Administrator: D. Clipwell. Ida reads it against the Rebooter's log line by line, every sale matches, and says "I work for these people." The Board takes the log into its own custody. He returns the contested belts, Lot 22 among them, and keeps his worthless originals. | The register: one account, D. Clipwell | **D. Clipwell** (AT4-2) |
 
 **How the trading names are shown.** The rule holds: trading names are spoken only as a typeface. The four letterheads are props on the Corkboard. The words on screen are "four letterheads, one account number". No line reads a trading name aloud, which differs from the brief.
@@ -139,6 +139,6 @@ Every PR:
 - **Canon check:**
   - Ida's choice moved into the Belt Collector's case (AT4-1);
   - Carl as the mug's giver (AT4-3);
-  - Backlog as the elite (AT4-4);
+  - Davey as the elite for now (AT4-4);
   - Gramma's belt kept as an unnamed set-up;
   - the trading names shown only as letterheads.
