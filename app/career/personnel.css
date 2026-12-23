@@ -201,10 +201,10 @@
   .personnel-folder-label { justify-self: start; max-width: 100%; overflow: hidden; padding: 3px 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); font: 700 12px/1.25 var(--pf-mono); text-overflow: ellipsis; white-space: nowrap; transform: rotate(-.6deg); }
   .personnel-folder-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .personnel-folder-foot .personnel-seals li { width: 18px; height: 18px; font-size: 10px; }
-  .personnel-folder-chapters { padding: 2px 6px; border: 1.5px dashed color-mix(in srgb, var(--pf-manila-ink) 50%, transparent); border-radius: 3px; font: 700 9px/1.2 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .personnel-folder-chapters { padding: 2px 6px; border: 1.5px dashed color-mix(in srgb, var(--pf-manila-ink) 50%, transparent); border-radius: 3px; font: 700 12px/1.2 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
   .personnel-folder-chapters.is-done { border-style: solid; color: var(--pf-on-action); background: var(--pf-action-deep); }
   /* The phone tile's chapter pip ("1/3"): the long chapter label does not fit a phone tile, the count does (W2-21). */
-  .personnel-folder-pip { display: none; padding: 2px 5px; color: var(--pf-manila-ink); border: 1.5px solid color-mix(in srgb, var(--pf-manila-ink) 60%, transparent); border-radius: 3px; font: 700 11px/1.2 var(--pf-mono); letter-spacing: .04em; white-space: nowrap; }
+  .personnel-folder-pip { display: none; padding: 2px 5px; color: var(--pf-manila-ink); border: 1.5px solid color-mix(in srgb, var(--pf-manila-ink) 60%, transparent); border-radius: 3px; font: 700 12px/1.2 var(--pf-mono); letter-spacing: .04em; white-space: nowrap; }
   .personnel-folder-pip.is-none { border-style: dashed; opacity: .8; }
   .personnel-folder-pip.is-done { color: var(--pf-on-action); background: var(--pf-action-deep); border-color: var(--pf-action-deep); }
   /* A paper clip, shared by the folder photo and the open file's photo. */
@@ -214,7 +214,6 @@
     .personnel-cabinet { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 10px; padding: 22px 10px 16px; }
     /* Long names (Baron von Backflip) take a second line on the tab rather than an ellipsis (three for the longest). */
     .personnel-folder-tab { width: 70%; left: calc(var(--tab-slot) * 15%); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-height: 1.15; white-space: normal; }
-    .personnel-folder-label { font-size: 11px; }
     .personnel-folder-chapters { display: none; }
     .personnel-folder-pip { display: inline-block; margin-left: auto; }
     .personnel-folder-record { display: none; }
@@ -407,6 +406,8 @@
 /* Personnel's first screen on a phone (G2): the shell's responsive rules pad every tab panel and hero, so these sit in
    the same layer to narrow them for this page alone. */
 @layer responsive {
+  /* The hero tally's labels (Stories completed, Fighters played, Seals earned) at the 12px floor, at every size. */
+  .personnel-hero dl.page-hero-tally dt { font-size: 12px; }
   @media (max-width: 600px) {
     /* A short eyebrow, the tally as one line and tighter gaps, so the first folder row is whole on screen 1. */
     .personnel-page { gap: 14px; }
@@ -415,6 +416,9 @@
     .personnel-hero dl.page-hero-tally { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 2px 14px; padding: 6px 10px; }
     .personnel-hero dl.page-hero-tally div { flex-direction: row-reverse; align-items: baseline; gap: 5px; }
     .personnel-hero dl.page-hero-tally dd { font-size: 20px; }
+    /* At 12px the three labels still pair up on two lines at 360: tighter tracking and gaps, not smaller type. */
+    .personnel-hero dl.page-hero-tally { column-gap: 10px; }
+    .personnel-hero dl.page-hero-tally dt { letter-spacing: 0; }
     .personnel-finder [role="status"] { padding-inline: 8px; }
   }
   /* Two whole folders side by side on a 360px phone, and a third peeking from 390px (G2). */
