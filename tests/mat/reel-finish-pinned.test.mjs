@@ -22,3 +22,14 @@ test("the shell check measures the finish row at the six house sizes and 1180x82
   for (const theme of ['"light"', '"dark"']) assert.ok(check.includes(theme), `both themes: ${theme}`);
   assert.match(check, /focus landed on/, "the focused button must be in view too");
 });
+
+test("a sideways phone: rows sized to their text, the column scrolls, the stage stays at the reel's height (Story caps it too)", () => {
+  const css = read("app/mat/bout-reel-dialog.css");
+  const landscape = css.slice(css.indexOf("@media (orientation: landscape) and (max-height: 500px) {"));
+  assert.match(landscape, /\.bout-reel__caption \{ min-height: auto;/, "the K.O. line's row is never squeezed below its text");
+  assert.doesNotMatch(landscape, /\.bout-reel__caption \{ min-height: 0;/);
+  assert.match(landscape, /overflow: hidden auto; --reel-box-height: calc\(100dvh - 20px\); \}/, "the right column scrolls by touch, not only by focus");
+  assert.match(landscape, /\.bout-reel > \.bout-reel__stage \{ grid-column: 1; grid-row: 1 \/ -1; align-self: start; position: sticky; top: 0; height: var\(--reel-box-height\);/);
+  assert.match(read("app/story/story.css"), /dialog\.bout-reel:has\(> \.saga-stopbar\) \{[^}]*max-height: calc\(100dvh - var\(--pf-mobile-header-space, 0px\) - 87px\); --reel-box-height: calc\(100dvh - var\(--pf-mobile-header-space, 0px\) - 91px\); \}/, "Story's cap, less the reel's 2px borders");
+  assert.match(read("scripts/check/reel-finish-check.mjs"), /the reel's rows draw over each other/, "the browser check reads every row's text at the top and scrolled");
+});
