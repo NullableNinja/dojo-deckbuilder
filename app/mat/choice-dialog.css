@@ -17,7 +17,7 @@
   .qd-choice__head h2 { margin: 2px 0 4px; font-family: var(--pf-display); font-size: clamp(24px, 3.4vw, 34px); line-height: 1; text-transform: uppercase; }
   .qd-choice__head p { margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.5; }
 
-  .qd-choice kbd { position: absolute; top: 6px; right: 6px; min-width: 18px; padding: 0 4px; border: 1px solid var(--pf-line-strong); border-radius: 3px; background: var(--pf-surface); color: var(--pf-muted); font-family: var(--pf-mono); font-size: 9px; font-weight: 800; line-height: 16px; text-align: center; }
+  .qd-choice kbd { position: absolute; top: 6px; right: 6px; min-width: 20px; padding: 0 4px; border: 1px solid var(--pf-line-strong); border-radius: 3px; background: var(--pf-surface); color: var(--pf-muted); font-family: var(--pf-mono); font-size: var(--pf-text-floor); font-weight: 800; line-height: 18px; text-align: center; }
 
   /* Zones: three big targets */
   .qd-choice__zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
