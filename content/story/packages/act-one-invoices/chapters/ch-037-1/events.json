@@ -1,7 +1,7 @@
 [
   {
     "id": "ch-037-1-c01-register",
-    "title": "The Register",
+    "title": "Four Members",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -310,7 +310,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Just reconciling! Four lines means four members. Doesn't it? I'd love someone to tell me it doesn't.”"
+        "text": "“Just reconciling! Four lines means four members. That's the whole point of lines. Isn't it?”"
       }
     ],
     "options": [
@@ -506,7 +506,7 @@
         ]
       },
       {
-        "label": "Note the time for the Board",
+        "label": "Note when the gi stopped snoring",
         "effects": [
           {
             "kind": "xp",
@@ -536,7 +536,7 @@
       },
       {
         "delivery": "narrator_caption",
-        "text": "Bottom doesn't say anything. Bottom remembers the tree best."
+        "text": "Bottom stays quiet. Bottom remembers the tree best."
       }
     ],
     "options": [
@@ -632,7 +632,7 @@
     ],
     "options": [
       {
-        "label": "File it under “no thank you”",
+        "label": "File it in the bin, politely",
         "effects": [
           {
             "kind": "xp",
@@ -668,7 +668,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Policy: one member, one locker. The squirrels have one locker and one gi. They ask to keep it that way."
+        "text": "The squirrels have one locker and one gi, and a form asking for three of each. They ask to keep it as it is."
       }
     ],
     "options": [
@@ -712,7 +712,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "The relay team that booked Bottom's legs would like a word. They have brought their own baton."
+        "text": "The relay team that booked Bottom's legs is waiting by the lockers, holding a baton and a waiver."
       }
     ],
     "options": [
@@ -743,7 +743,7 @@
   },
   {
     "id": "ch-037-1-c18-front-office",
-    "title": "FRONT OFFICE",
+    "title": "One Stamp",
     "rarity": "rare",
     "kind": "choice",
     "tags": [

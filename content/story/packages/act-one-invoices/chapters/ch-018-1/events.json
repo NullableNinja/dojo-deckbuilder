@@ -482,7 +482,7 @@
   },
   {
     "id": "ch-018-1-c12-nap",
-    "title": "Quiet Night",
+    "title": "Nap Time",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -506,7 +506,7 @@
         ]
       },
       {
-        "label": "Note the time for the Board",
+        "label": "Note when the tail stopped twitching",
         "effects": [
           {
             "kind": "xp",
