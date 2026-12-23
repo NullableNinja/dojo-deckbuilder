@@ -93,7 +93,7 @@
   /* The bar's line (the run total and the orders: 44px and its 8px gap, 52px) is taken from all three of the pane's
      terms (floor, preferred and cap: 296/510/460 before it), so the bar never sits lower than it did without the line,
      whichever term holds (lead's review: a tablet at the cap put it under the tab bar). */
-  .field-board.is-chain-split { --chain-pane-h: clamp(244px, calc(100dvh - 562px), 408px); }
+  .field-board.is-chain-split { --chain-pane-h: clamp(244px, calc(100dvh - 517px), 408px); }
   .is-chain-split .field-run-status__where { grid-column: 2; }
   .is-chain-split .field-run-status__tally { grid-column: 3; grid-row: 2; }
   .field-page--run .is-chain-split .ladder-path { height: 142px; padding-top: 34px; }
@@ -117,6 +117,20 @@
   .is-chain-split .chain-split__pane .bout-reel__speeds { flex: 0 0 auto; gap: 3px; margin: 0; }
   .is-chain-split .chain-split__pane .bout-reel__speeds .button { min-width: 44px; }
 }
+/* The run header on one line while the chain runs (owner-path pass #9): portrait, name, HP and the floor chip. The
+   seven-floor strip goes (the live board under it shows the climb) and the floor's name stays for screen readers, so
+   the pane gets the strip's second and third rows back (--chain-pane-h, below). */
+@media (max-width: 860px) and (orientation: portrait) {
+  .is-chain-split .field-run-status { grid-template-columns: 28px minmax(0, 1fr) auto auto; grid-template-rows: auto; row-gap: 0; min-height: 44px; padding: 3px 8px 3px 4px; }
+  .is-chain-split .field-run-status > img { grid-row: auto; height: 34px; }
+  .is-chain-split .field-run-status > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .is-chain-split .field-run-status h2 { flex: 0 1 auto; min-width: 0; margin: 0; overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+  .is-chain-split .field-status-hp { flex: 1 1 auto; }
+  .is-chain-split .field-run-status > span { padding: 4px 6px; font-size: 12px; white-space: nowrap; }
+  .is-chain-split .field-run-status .field-floor-strip { display: none; }
+  .is-chain-split .field-run-status .field-run-status__where { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .is-chain-split .field-run-status .field-run-status__tally { grid-column: auto; grid-row: auto; }
+}
 @media (max-width: 380px) {
   .chain-split__bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 56px; }
   .chain-split__log > summary { min-width: 56px; padding: 0 6px; }
@@ -125,7 +139,7 @@
 /* Short portrait phones (360x640 and the like): the bar is one 44px row (Stop, "Me next", Log), the path window drops
    to 112px with only the current stop labelled, and the reel's footer stays one row, so the pane keeps its stage. */
 @media (max-width: 440px) and (max-height: 660px) and (orientation: portrait) {
-  .field-board.is-chain-split { --chain-pane-h: clamp(176px, calc(100dvh - 460px), 300px); }
+  .field-board.is-chain-split { --chain-pane-h: clamp(176px, calc(100dvh - 416px), 300px); }
   /* As on a landscape phone: the plates carry the names, so the reel drops its header and keeps one-line plates; the
      caption is still read aloud but hidden on screen. */
   .is-chain-split .chain-split__pane .bout-reel--inline > .bout-reel__head { display: none; }
