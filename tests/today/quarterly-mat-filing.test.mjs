@@ -13,7 +13,8 @@ import { weeklySetup } from "../../app/today/quarterly-raid.ts";
 import { withEdition } from "../../app/play/editions.ts";
 
 const { careerStore } = await import("../../app/career/career.ts");
-const { browserDeps, fileFinishedMatch, filedMatch, resultIdOf } = await import("../../app/result/match-filing.ts");
+const { browserDeps, fileFinishedMatch, filedMatch } = await import("../../app/result/match-filing.ts");
+const { resultIdOf } = await import("../../app/result/result-id.ts");
 const { readReview, startCoachedAttempt } = await import("../../app/today/quarterly-review.ts");
 const { weeklyFiling } = await import("../../app/today/quarterly-filing.ts");
 

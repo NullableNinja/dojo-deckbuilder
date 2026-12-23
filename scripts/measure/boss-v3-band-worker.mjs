@@ -16,22 +16,26 @@ EngineSession.careerSource = () => false;
 const data = await loadSecondPrintingGameData();
 /** The judgements of the player's seat the bands are written for (docs/bosses-v3.md §8, stack review P6). */
 const JUDGEMENTS = {
-  auto: policyFor({ level: "certified" }),
-  memoOff: policyFor({ level: "certified", habits: { answerMemo: 0 } }),
-  student: policyFor({ level: "student" }),
+  auto: { level: "certified" },
+  memoOff: { level: "certified", habits: { answerMemo: 0 } },
+  student: { level: "student" },
 };
+/** A job's judgement; a `rollKey` deals its rolls anew (the recorder's noise runs), none plays it as it always has. */
+const judgementOf = ({ judgement, rollKey }) => policyFor({ ...JUDGEMENTS[judgement], ...(rollKey ? { rollKey } : {}) });
 const MAX_STEPS = 150000;
 
-function fight({ encounters, team, seed, judgement }) {
+function fight(job) {
+  const { encounters, team, seed } = job;
   const game = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 3, bossEncounters: encounters, rosters: [team] });
-  const result = game.run({ policy: JUDGEMENTS[judgement], maxSteps: MAX_STEPS });
+  const result = game.run({ policy: judgementOf(job), maxSteps: MAX_STEPS });
   return { won: Boolean(result.boss.playersWon), damage: game.boss.maxHp - game.boss.hp };
 }
 
-function raid({ week, team, judgement }) {
+function raid(job) {
+  const { week, team } = job;
   const { fighterId: _lead, opponentId: _manager, edition: _edition, ...dealt } = weeklySetup(week, team[0], [], "second-printing", true, team);
   const { game } = new EngineSession(dealt);
-  const result = game.run({ policy: JUDGEMENTS[judgement], maxSteps: MAX_STEPS });
+  const result = game.run({ policy: judgementOf(job), maxSteps: MAX_STEPS });
   return { won: Boolean(result.boss?.playersWon), damage: game.boss.maxHp - game.boss.hp, maxHp: game.boss.maxHp };
 }
 

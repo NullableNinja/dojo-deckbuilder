@@ -1,11 +1,24 @@
 // The Bosses V3 balance bands (stack review P6, docs/decisions/bosses-v3-p6.md): what the slow balance gate
 // (tests/engine/boss-v3-balance.test.mjs) and the tuning report (scripts/measure/boss-v3-sim.mjs --bands) measure.
 //   Certified Auto   per fixed team, SEEDS seeds each; a fight's number is the median over the teams
-//   memo off, Student  SEEDS seeds in all, the teams taking turns (seed s plays team s mod 4)
+//   memo off         SEEDS seeds in all, the teams taking turns (seed s plays team s mod 4)
+//   Student          STUDENT_SEEDS seeds in all, the teams taking turns: the one judgement that rolls (see below)
 //   random ladder    also on seeded random teams drawn from every fighter a player can own
 //   Regional Manager every ISO week of 2027 for every team, dealt as the review deals it (week seed, Equipment)
 // Fights run on worker threads (scripts/measure/boss-v3-band-worker.mjs), so the gate costs minutes, not an hour.
 // Deterministic: fixed seeds and teams give the same numbers on every machine and every worker count.
+//
+// Only the Student judgement draws on the bot's rolls (engine/bots/difficulty-reading.mjs chance), which are keyed on
+// the match's event count, so a change that adds one event anywhere deals a Student fight's later rolls anew. Re-keyed
+// five ways, Certified Auto, memo off, the ladders, the Cases and the Regional Manager came out identical, while a
+// Student number at 96 seeds moved with an SD of 3.3 points (ranges up to 12). So the Student checks read more seeds,
+// and the recorder measures every check's noise: it plays the whole measurement again with its rolls dealt anew
+// (ROLL_KEYS, a policy's rollKey) and keeps each check's mean miss and its spread. A check that records any spread may
+// move NOISE_CAP points from its recorded miss; one whose rolls change nothing records none and stays exact, and so
+// does one that holds in the plain run, however a re-dealt run lands (it is recorded as holding and must hold). The cap
+// is flat, not a multiple of the spread: re-dealt runs move the Student checks together (one run moved six of eight
+// down at once), so a per-check multiple still tripped one fresh run in three, while 4.5 points held all six and
+// still fails a 5-point regression.
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
@@ -13,6 +26,12 @@ import { Rng } from "../../engine/rng.mjs";
 import { caseEncountersV3, drawLadderV3, V3_CASES, V3_ENCOUNTERS } from "../../engine/bosses/v3/content.mjs";
 
 export const SEEDS = 96;
+/** Seeds for the Student checks, the one judgement that rolls: five times the rest, so its noise averages down. */
+export const STUDENT_SEEDS = 480;
+/** The recorder's re-dealt runs: each plays the whole measurement with every judgement's rolls keyed anew. */
+export const ROLL_KEYS = Object.freeze(Array.from({ length: 8 }, (_, at) => `noise-${at + 1}`));
+/** How far a noisy check may move from its recorded miss: under 5, so a real 5-point regression still fails. */
+export const NOISE_CAP = 4.5;
 /** Four fixed teams by stat shape (never by who they are): defensive, heavy hitters, even, fast and fragile. */
 export const TEAMS = Object.freeze([
   ["DDB-CHR-CORE-001", "DDB-CHR-CORE-002", "DDB-CHR-CORE-003"],
@@ -45,19 +64,19 @@ function randomTeam(fighters, seed) {
 }
 
 /** Every job of the measurement, each tagged with the row and column it counts toward. */
-function jobsFor(seeds, fighters) {
+function jobsFor(seeds, studentSeeds, fighters, rollKey) {
   const jobs = [];
-  const add = (row, column, job) => jobs.push({ row, column, job });
+  const add = (row, column, job) => jobs.push({ row, column, job: rollKey ? { ...job, rollKey } : job });
   const perTeam = (row, encountersFor, judgement = "auto") => TEAMS.forEach((team, index) => seedsOf(seeds).forEach((seed) => add(row, `${judgement}:${index}`, { kind: "fight", encounters: encountersFor(seed), team, seed, judgement })));
-  const pooled = (row, encountersFor, judgement) => seedsOf(seeds).forEach((seed) => add(row, judgement, { kind: "fight", encounters: encountersFor(seed), team: teamFor(seed), seed, judgement }));
+  const pooled = (row, encountersFor, judgement, count = seeds) => seedsOf(count).forEach((seed) => add(row, judgement, { kind: "fight", encounters: encountersFor(seed), team: teamFor(seed), seed, judgement }));
   for (const encounter of V3_ENCOUNTERS) {
     perTeam(encounter.id, () => [encounter]);
     pooled(encounter.id, () => [encounter], "memoOff");
-    pooled(encounter.id, () => [encounter], "student");
+    pooled(encounter.id, () => [encounter], "student", studentSeeds);
   }
   const ladder = (seed) => drawLadderV3(new Rng(seed));
   perTeam("ladder", ladder);
-  pooled("ladder", ladder, "student");
+  pooled("ladder", ladder, "student", studentSeeds);
   seedsOf(seeds).forEach((seed) => add("ladder", "randomTeams", { kind: "fight", encounters: ladder(seed), team: randomTeam(fighters, seed), seed, judgement: "auto" }));
   for (const entry of V3_CASES) pooled(`case ${entry.id}`, () => caseEncountersV3(entry.id), "auto");
   for (const week of RAID_WEEKS) TEAMS.forEach((team) => add("raid", "auto", { kind: "raid", week, team, judgement: "auto" }));
@@ -93,7 +112,7 @@ function grouped(jobs, results) {
 const autoByTeam = (columns) => TEAMS.map((_, index) => percent(columns[`auto:${index}`]));
 
 /** The measurement, read into the numbers the bands are written in. */
-function summarise(rows, seeds) {
+function summarise(rows, seeds, studentSeeds) {
   const roster = V3_ENCOUNTERS.map((encounter) => {
     const columns = rows[encounter.id];
     const byTeam = autoByTeam(columns);
@@ -104,15 +123,16 @@ function summarise(rows, seeds) {
   const cases = V3_CASES.map((entry) => ({ id: entry.id, auto: percent(rows[`case ${entry.id}`].auto) }));
   const damage = rows.raid.auto.map((run) => run.damage);
   const raid = { samples: damage.length, median: median(damage), over120: Math.round((100 * damage.filter((value) => value >= 120).length) / damage.length), fullKill: Math.round((1000 * rows.raid.auto.filter((run) => run.won).length) / damage.length) / 10, max: Math.max(...damage) };
-  return { seeds, teams: TEAMS, roster, ladder, cases, raid };
+  return { seeds, studentSeeds, teams: TEAMS, roster, ladder, cases, raid };
 }
 
-/** Measure every band: seeds per team (default SEEDS) on `workers` threads. */
-export async function measureBands({ seeds = SEEDS, workers } = {}) {
+/** Measure every band: seeds per team (default SEEDS), Student seeds (default STUDENT_SEEDS), on `workers` threads;
+ * `rollKey` deals every judgement's rolls anew (the recorder's noise runs). */
+export async function measureBands({ seeds = SEEDS, studentSeeds = STUDENT_SEEDS, workers, rollKey } = {}) {
   const data = await loadSecondPrintingGameData();
   const fighters = data.cards.filter((card) => card.cardType === "Character").map((card) => card.catalogId);
-  const jobs = jobsFor(seeds, fighters);
-  return summarise(grouped(jobs, await runOnWorkers(jobs, workers)), seeds);
+  const jobs = jobsFor(seeds, studentSeeds, fighters, rollKey);
+  return summarise(grouped(jobs, await runOnWorkers(jobs, workers)), seeds, studentSeeds);
 }
 
 /** Clear rates (%) for keyed fights on the worker pool: `fights` maps a key to its jobs ({ encounters, team, seed,
@@ -164,15 +184,38 @@ export const bandChecks = (report) => [...rosterChecks(report), ...runChecks(rep
 /** Every band the measurement misses (empty when all hold), each as one readable line. */
 export const bandProblems = (report) => bandChecks(report).filter((check) => check.miss !== 0).map((check) => check.text);
 
+/** How far a check may move from its recorded miss before it counts as a regression: NOISE_CAP for a check that
+ * recorded any spread over the re-dealt runs (`noise`, its SD, marks it noisy), 0 for an exact one. */
+export const allowance = (noise) => (noise > 0 ? NOISE_CAP : 0);
+
 /** The ratchet (like npm run health): each check's miss may only shrink toward its band, on the side it was recorded
- * (`baseline`: { key: signed miss }). Crossing the band to miss on the other side is no progress (a Case that was too
- * hard must not become too easy), and a check missing from the baseline must hold. Returns every check that regressed. */
-export function bandRegressions(report, baseline) {
+ * (`baseline`: { misses: { key: signed miss }, noise?: { key: SD } }). Crossing the band to miss on the other side is
+ * no progress (a Case that was too hard must not become too easy), and a check missing from the baseline must hold.
+ * A check may move within its allowance: a move its rolls alone could make is not a regression. Returns every check
+ * that regressed. */
+export function bandRegressions(report, { misses, noise = {} }) {
   return bandChecks(report).filter((check) => {
-    const recorded = baseline[check.key] ?? 0;
-    return check.miss !== 0 && (Math.sign(check.miss) !== Math.sign(recorded) || Math.abs(check.miss) > Math.abs(recorded));
-  }).map((check) => `${check.text}: misses by ${check.miss}, recorded ${baseline[check.key] ?? 0}`);
+    const recorded = misses[check.key] ?? 0;
+    if (check.miss === 0) return false;
+    if (recorded !== 0 && Math.sign(check.miss) !== Math.sign(recorded) && Math.abs(check.miss) > allowance(noise[check.key])) return true;
+    return Math.abs(check.miss) > Math.abs(recorded) + allowance(noise[check.key]);
+  }).map((check) => `${check.text}: misses by ${check.miss}, recorded ${misses[check.key] ?? 0}${noise[check.key] ? ` (allowed ${allowance(noise[check.key])})` : ""}`);
 }
 
-/** The misses to record as the ratchet's baseline: only the checks that miss, signed. */
-export const bandBaseline = (report) => Object.fromEntries(bandChecks(report).filter((check) => check.miss !== 0).map((check) => [check.key, check.miss]));
+/** The baseline to record from the plain report and its re-dealt runs: for each check that misses in the plain run,
+ * its mean miss over them all and the spread of that miss where it is not 0 (sample SD, to 0.1 point). A check that
+ * holds in the plain run is left out, so it stays exact (must hold) even when a re-dealt run misses. */
+export function bandBaseline(report, redealt = []) {
+  const runs = [report, ...redealt].map((each) => Object.fromEntries(bandChecks(each).map((check) => [check.key, check.miss])));
+  const keys = Object.keys(runs[0]).filter((key) => runs[0][key] !== 0);
+  const tenth = (value) => Math.round(value * 10) / 10;
+  const misses = {}, noise = {};
+  for (const key of keys) {
+    const values = runs.map((run) => run[key]);
+    const mean = values.reduce((total, value) => total + value, 0) / values.length;
+    const spread = values.length > 1 ? Math.sqrt(values.reduce((total, value) => total + (value - mean) ** 2, 0) / (values.length - 1)) : 0;
+    misses[key] = tenth(mean);
+    if (tenth(spread) > 0) noise[key] = tenth(spread);
+  }
+  return { misses, noise };
+}

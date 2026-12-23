@@ -1,7 +1,6 @@
 {
   "id": "ch-041-1",
-  "title": "The Landing Is Not Optional",
-  "source": "classic",
+  "title": "Wind Advisory for Inflated Egos",
   "livingDojoNode": "041-chapter-1",
   "canonId": "ch-041-1",
   "location": "renovation-procurement-bay",
@@ -11,9 +10,9 @@
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "File three witness notes on the landing test",
+    "kind": "underRolls",
+    "count": 15,
+    "label": "Sign nothing by Friday: reach Karen's bout in 15 rolls or fewer",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "A landing is chalked out",
+        "label": "A second envelope arrives, with a bigger ribbon",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-009",
-        "DDB-CHR-CORE-028"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "certified"
+      "difficulty": "student",
+      "opponentHp": 8
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-013",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-036",
+      "difficultySteps": 1,
+      "opponentHp": 20
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-002",
+      "opponentId": "DDB-CHR-CORE-005",
       "difficulty": "student",
+      "opponentHp": 15,
       "scene": "ch-041-1.vs",
       "onWin": "ch-041-1.won",
       "onLoss": "ch-041-1.lost"
     },
     "carbons": [
-      "DDB-CHR-CORE-009",
-      "DDB-CHR-CORE-028"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "III",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-041-1",
-      "title": "The Ribbon",
-      "text": "It came tied around the policy. Wynn untied it herself and kept the signature line clear."
+      "title": "Still Unsigned",
+      "text": "Wynn came down off the spin a beat early and sat on the mat laughing. The policy stayed on her desk, unsigned."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "041-chapter-1",
+    "041-chapter-2",
+    "041-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-041-1.pre-boss",
+    "label": "Friday's exhibition, scored on landings"
+  }
 }

@@ -1,0 +1,254 @@
+[
+  {
+    "id": "arc-002",
+    "protagonistId": "DDB-CHR-CORE-002",
+    "act": "III",
+    "status": "live"
+  },
+  {
+    "id": "arc-003",
+    "protagonistId": "DDB-CHR-CORE-003",
+    "act": "V",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-004",
+    "protagonistId": "DDB-CHR-CORE-004",
+    "act": "V",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-005",
+    "protagonistId": "DDB-CHR-CORE-005",
+    "act": "I",
+    "status": "live"
+  },
+  {
+    "id": "arc-006",
+    "protagonistId": "DDB-CHR-CORE-006",
+    "act": "I",
+    "status": "live"
+  },
+  {
+    "id": "arc-007",
+    "protagonistId": "DDB-CHR-CORE-007",
+    "act": "II",
+    "status": "live"
+  },
+  {
+    "id": "arc-008",
+    "protagonistId": "DDB-CHR-CORE-008",
+    "act": "VI",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-009",
+    "protagonistId": "DDB-CHR-CORE-009",
+    "act": "III",
+    "status": "live"
+  },
+  {
+    "id": "arc-010",
+    "protagonistId": "DDB-CHR-CORE-010",
+    "act": "V",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-011",
+    "protagonistId": "DDB-CHR-CORE-011",
+    "act": "IV",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-012",
+    "protagonistId": "DDB-CHR-CORE-012",
+    "act": "II",
+    "status": "live"
+  },
+  {
+    "id": "arc-013",
+    "protagonistId": "DDB-CHR-CORE-013",
+    "act": "III",
+    "status": "live"
+  },
+  {
+    "id": "arc-014",
+    "protagonistId": "DDB-CHR-CORE-014",
+    "act": "VI",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-015",
+    "protagonistId": "DDB-CHR-CORE-015",
+    "act": "IV",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-016",
+    "protagonistId": "DDB-CHR-CORE-016",
+    "act": "V",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-017",
+    "protagonistId": "DDB-CHR-CORE-017",
+    "act": "VI",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-018",
+    "protagonistId": "DDB-CHR-CORE-018",
+    "act": "II",
+    "status": "live"
+  },
+  {
+    "id": "arc-019",
+    "protagonistId": "DDB-CHR-CORE-019",
+    "act": "II",
+    "status": "live"
+  },
+  {
+    "id": "arc-020",
+    "protagonistId": "DDB-CHR-CORE-020",
+    "act": "VI",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-021",
+    "protagonistId": "DDB-CHR-CORE-021",
+    "act": "V",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-022",
+    "protagonistId": "DDB-CHR-CORE-022",
+    "act": "V",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-024",
+    "protagonistId": "DDB-CHR-CORE-024",
+    "act": "III",
+    "status": "live"
+  },
+  {
+    "id": "arc-025",
+    "protagonistId": "DDB-CHR-CORE-025",
+    "act": "III",
+    "status": "live"
+  },
+  {
+    "id": "arc-026",
+    "protagonistId": "DDB-CHR-CORE-026",
+    "act": "II",
+    "status": "live"
+  },
+  {
+    "id": "arc-027",
+    "protagonistId": "DDB-CHR-CORE-027",
+    "act": "V",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-028",
+    "protagonistId": "DDB-CHR-CORE-028",
+    "act": "III",
+    "status": "live"
+  },
+  {
+    "id": "arc-029",
+    "protagonistId": "DDB-CHR-CORE-029",
+    "act": "IV",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-030",
+    "protagonistId": "DDB-CHR-CORE-030",
+    "act": "VI",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-031",
+    "protagonistId": "DDB-CHR-CORE-031",
+    "act": "II",
+    "status": "live"
+  },
+  {
+    "id": "arc-032",
+    "protagonistId": "DDB-CHR-CORE-032",
+    "act": "IV",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-033",
+    "protagonistId": "DDB-CHR-CORE-033",
+    "act": "I",
+    "status": "live"
+  },
+  {
+    "id": "arc-034",
+    "protagonistId": "DDB-CHR-CORE-034",
+    "act": "IV",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-035",
+    "protagonistId": "DDB-CHR-CORE-035",
+    "act": "IV",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-036",
+    "protagonistId": "DDB-CHR-CORE-036",
+    "act": "II",
+    "status": "live"
+  },
+  {
+    "id": "arc-037",
+    "protagonistId": "DDB-CHR-CORE-037",
+    "act": "II",
+    "status": "live"
+  },
+  {
+    "id": "arc-038",
+    "protagonistId": "DDB-CHR-CORE-038",
+    "act": "V",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-039",
+    "protagonistId": "DDB-CHR-CORE-039",
+    "act": "III",
+    "status": "live"
+  },
+  {
+    "id": "arc-040",
+    "protagonistId": "DDB-CHR-CORE-040",
+    "act": "II",
+    "status": "live"
+  },
+  {
+    "id": "arc-041",
+    "protagonistId": "DDB-CHR-CORE-041",
+    "act": "III",
+    "status": "live"
+  },
+  {
+    "id": "arc-bento",
+    "protagonistId": "DDB-CHR-CORE-023",
+    "act": "I",
+    "status": "live"
+  },
+  {
+    "id": "arc-hearing",
+    "protagonistId": "DDB-CHR-CORE-030",
+    "act": "VI",
+    "status": "coming-soon"
+  },
+  {
+    "id": "arc-parry",
+    "protagonistId": "DDB-CHR-CORE-001",
+    "act": "I",
+    "status": "live"
+  }
+]

@@ -8,33 +8,6 @@
       "Crew record sleeve"
     ]
   },
-  "ch-009-2": {
-    "setting": "theater",
-    "layout": "east",
-    "landmarks": [
-      "Eight-count floor tape",
-      "Folded policy envelope",
-      "Sound booth door"
-    ]
-  },
-  "ch-009-3": {
-    "setting": "theater",
-    "layout": "west",
-    "landmarks": [
-      "Seminar booking placard",
-      "Davey's weighted base",
-      "Corridor sentry mark"
-    ]
-  },
-  "ch-009-4": {
-    "setting": "night",
-    "layout": "center",
-    "landmarks": [
-      "Open record sleeve",
-      "Crossed cleaning mops",
-      "Sandwich tray"
-    ]
-  },
   "ch-002-1": {
     "setting": "theater",
     "layout": "center",
@@ -51,33 +24,6 @@
       "Friday lighting rig",
       "Ribboned policy envelope",
       "Retaped landing square"
-    ]
-  },
-  "ch-041-2": {
-    "setting": "theater",
-    "layout": "center",
-    "landmarks": [
-      "Slow rehearsal record",
-      "Relocated floor lamp",
-      "Sound cupboard door"
-    ]
-  },
-  "ch-041-3": {
-    "setting": "gym",
-    "layout": "east",
-    "landmarks": [
-      "Rebound chalk circle",
-      "Davey's spring mount",
-      "Witness benches"
-    ]
-  },
-  "ch-041-4": {
-    "setting": "theater",
-    "layout": "south",
-    "landmarks": [
-      "Shared stage squares",
-      "Spring rehearsal station",
-      "Parked floor lamps"
     ]
   },
   "ch-028-1": {
@@ -98,33 +44,6 @@
       "Rejected poster sketches"
     ]
   },
-  "ch-013-2": {
-    "setting": "workshop",
-    "layout": "west",
-    "landmarks": [
-      "Sealed light switch",
-      "Taped containment tray",
-      "Janitor closet door"
-    ]
-  },
-  "ch-013-3": {
-    "setting": "theater",
-    "layout": "center",
-    "landmarks": [
-      "Cased mirror ball",
-      "Crew credits bedsheet",
-      "Vacuum by curtains"
-    ]
-  },
-  "ch-013-4": {
-    "setting": "theater",
-    "layout": "east",
-    "landmarks": [
-      "Foil credit sheet",
-      "Sparkle test tray",
-      "Pencil star card"
-    ]
-  },
   "ch-039-1": {
     "setting": "office",
     "layout": "north",
@@ -141,33 +60,6 @@
       "Interview guest stools",
       "Microphone stand",
       "Portable payment terminal"
-    ]
-  },
-  "ch-024-2": {
-    "setting": "theater",
-    "layout": "north",
-    "landmarks": [
-      "Trick handcuffs",
-      "Scarf-covered prop trunk",
-      "Locked backstage door"
-    ]
-  },
-  "ch-024-3": {
-    "setting": "hearing",
-    "layout": "center",
-    "landmarks": [
-      "Silent cue card",
-      "Witness lectern",
-      "Audience bench rows"
-    ]
-  },
-  "ch-024-4": {
-    "setting": "theater",
-    "layout": "south",
-    "landmarks": [
-      "Folded practice sign",
-      "Silent practice mat",
-      "Kwon's pencil"
     ]
   },
   "ch-025-1": {

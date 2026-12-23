@@ -293,8 +293,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
   if (celebrating) {
     return <div className="saga-page is-board">
       <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
-        <Suspense fallback={<p className="saga-note" role="status">Filing the arc…</p>}><SagaFinale key={celebrating.arcId} view={celebrating} onMeet={() => meetNext(celebrating.arcId)} onForge={() => navigate({ page: "forge" })} onChapters={toChapters} /></Suspense>
-        <FoilNote foil={finished?.foil} />
+        <Suspense fallback={<p className="saga-note" role="status">Filing the arc…</p>}><SagaFinale key={celebrating.arcId} view={celebrating} onMeet={() => meetNext(celebrating.arcId)} onForge={() => navigate({ page: "forge" })} onChapters={toChapters} extra={<FoilNote foil={finished?.foil} />} /></Suspense>
       </main>
     </div>;
   }
@@ -340,7 +339,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
 
   return <main className="saga-page">
     <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the chapter picker…</p>}>
-      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} fresh={!saga.run && !sagaProgress(saga).won.length} notice={<ClosedRunNotice env={env} saga={saga} />} />
+      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId ?? nextOnDocket(env.pkg, saga).arcId ?? undefined} onPlay={play} fresh={!saga.run && !sagaProgress(saga).won.length} notice={<ClosedRunNotice env={env} saga={saga} />} />
     </Suspense>
     <PickerFooter />
   </main>;

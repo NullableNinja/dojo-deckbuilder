@@ -80,14 +80,6 @@
         }
       ]
     },
-    "ch-009-4.won": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-009",
-          "art": "dan-files-the-office-memo"
-        }
-      ]
-    },
     "ch-010-3.won": {
       "b6": [
         {
@@ -101,22 +93,6 @@
         {
           "actor": "DDB-CHR-CORE-011",
           "art": "el-pollo-rojo-checks-taco-lining"
-        }
-      ]
-    },
-    "ch-013-2.won": {
-      "b8": [
-        {
-          "actor": "DDB-CHR-CORE-008",
-          "art": "kwon-reads-the-cleanup-invoice"
-        }
-      ]
-    },
-    "ch-013-3.mid": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-013",
-          "art": "glitterpunch-counts-wage-envelopes"
         }
       ]
     },
@@ -208,14 +184,6 @@
         }
       ]
     },
-    "ch-024-2.won": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-024",
-          "art": "story-tap-signature"
-        }
-      ]
-    },
     "ch-027-2.won": {
       "b1": [
         {
@@ -269,14 +237,6 @@
         {
           "actor": "DDB-CHR-CORE-031",
           "art": "sentry-bobby-requires-a-hook"
-        }
-      ]
-    },
-    "ch-041-1.won": {
-      "b6": [
-        {
-          "actor": "DDB-CHR-CORE-041",
-          "art": "whirlwind-wynn-exclusion-policy"
         }
       ]
     },
