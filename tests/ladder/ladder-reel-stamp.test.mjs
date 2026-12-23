@@ -82,7 +82,8 @@ test("bout after bout through a day, the stamp equals the filed Merit, including
 test("another filing in the same room between the stamp and the close: the filing wins, and the report says so", () => {
   const store = storeOn();
   // Fill the Ladder room (auto-battle and auto-continue share it) until one more bout is all it has room for.
-  for (let index = 0; store.timesheet("ladder-auto").available > 20; index += 1) store.fileResult(receipt({ matchId: `fill-${index}` }), "auto-continue");
+  const onePays = meritOf(store.forecastResult(receipt({ matchId: "probe-one" }), "auto-continue"));
+  for (let index = 0; store.timesheet("ladder-auto").available > onePays; index += 1) store.fileResult(receipt({ matchId: `fill-${index}` }), "auto-continue");
   const bout = receipt({ matchId: "ladder-raced" });
   const promised = reelMeritStamp(store, bout, { watched: false, speed: 1 });
   assert.ok(promised > 0, "the reel promises what the room still holds");

@@ -4,13 +4,6 @@
 
 export type TurnSplit = { turns: number; autoTurns: number };
 
-/** The plan's percentages: whole numbers, except an exact half (87.5%). */
-export function percentWords(rate: number) {
-  const percent = Math.max(0, Math.min(100, rate * 100));
-  const halves = Math.round(percent * 2);
-  return `${Math.abs(percent * 2 - halves) < 1e-6 && halves % 2 === 1 ? (halves / 2).toFixed(1) : Math.round(percent)}%`;
-}
-
 /** The Merit rate for a split: allAutoShare for every turn on Auto, 100% for none, a straight line between. */
 export function meritRate({ turns, autoTurns }: TurnSplit, allAutoShare = 0.75) {
   if (turns <= 0 || autoTurns <= 0) return 1;
@@ -25,11 +18,14 @@ export function meritRate({ turns, autoTurns }: TurnSplit, allAutoShare = 0.75) 
  */
 export const foughtYourself = ({ turns, autoTurns }: TurnSplit) => 2 * (turns - Math.min(turns, autoTurns)) >= turns;
 
-/** "Auto played 6 of 8 turns: 81% of Merit" ("full Merit" where Auto pays as by hand), or null when every turn was the player's. */
+/**
+ * "Auto played 6 of 8 turns: full Merit" on full pay (earnRules.fullPay), or once the day's full pay is used up, "…:
+ * bonus pay used up for today, still earning Merit" (lead, Dec 22: never "Auto pays X%"). Null when every turn was the player's.
+ */
 export function meritSplitWords(split: TurnSplit & { rate?: number }, allAutoShare = 0.75): string | null {
   if (split.turns <= 0 || split.autoTurns <= 0) return null;
   const rate = split.rate ?? meritRate(split, allAutoShare);
-  return `Auto played ${split.autoTurns} of ${split.turns} turn${split.turns === 1 ? "" : "s"}: ${rate >= 1 ? "full Merit" : `${percentWords(rate)} of Merit`}`;
+  return `Auto played ${split.autoTurns} of ${split.turns} turn${split.turns === 1 ? "" : "s"}: ${rate >= 1 ? "full Merit" : "bonus pay used up for today, still earning Merit"}`;
 }
 
 /** The payroll's "auto-share" line as words, or null when the payroll has none. */

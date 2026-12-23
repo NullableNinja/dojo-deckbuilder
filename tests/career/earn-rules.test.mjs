@@ -35,8 +35,8 @@ test("practice: true never changes Merit, stamps, records or runs", () => {
 });
 
 test("a switched-on rule pays per unit, within its daily caps", () => {
-  assert.deepEqual(ideaPay(switchedOn, "hiring-round", { units: 2 }), { merit: 170 });
-  assert.deepEqual(ideaPay(switchedOn, "hiring-round", { units: 2, fullPaidToday: 3 }), { merit: 85 });
+  assert.deepEqual(ideaPay(switchedOn, "hiring-round", { units: 2 }), { merit: 270 }, "measured: 135 a hire (scripts/measure/earn-rules-measure.mjs)");
+  assert.deepEqual(ideaPay(switchedOn, "hiring-round", { units: 2, fullPaidToday: 3 }), { merit: 135 });
   assert.deepEqual(ideaPay(switchedOn, "job-board-full-board"), { "booster-ticket": 1 });
   assert.deepEqual(ideaPay(switchedOn, "job-board-bonus-clause"), { "ticket-stub": 1 });
   assert.deepEqual(ideaPay(switchedOn, "job-board-punch-card"), { "foil-sheet": 1 });

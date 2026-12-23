@@ -29,6 +29,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { openBeforeYouGo } from "../career/away-events";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { formatAmount } from "../ui/amount.ts";
 /** The strip under the search: the player's own game to go back to, if there is one. */
 export type DeskLive = { eyebrow: string; title: string; artUrl?: string; route: SiteRoute; introductory?: true } | null;
 
@@ -210,7 +211,7 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
         <span className="desk-clearance-copy">
           <b>Clearance Level {summary.level}</b>
           {summary.progress.next !== null && <span className="shell-meter" role="img" aria-label={`${Math.round(summary.fraction * 100)}% of the way to ${goalOf(summary)}`}><i style={{ width: `${Math.round(summary.fraction * 100)}%` }} /></span>}
-          <small>{summary.progress.next !== null ? `${summary.progress.into.toLocaleString()} / ${summary.progress.span.toLocaleString()} Merit to ${goalOf(summary)}` : `${summary.merit.toLocaleString()} Merit`}</small>
+          <small>{summary.progress.next !== null ? `${formatAmount(summary.progress.into)} / ${formatAmount(summary.progress.span)} Merit to ${goalOf(summary)}` : `${formatAmount(summary.merit)} Merit`}</small>
         </span>
       </div>}
       {/* The game is free: a permanent, quiet way to support it (hidden while no support page is set). */}

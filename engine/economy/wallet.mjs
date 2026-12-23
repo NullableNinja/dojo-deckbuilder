@@ -165,9 +165,12 @@ export function walletOfLedger(ledger, ...wallets) {
   return Object.fromEntries(currenciesOf(...wallets, balance).map((currency) => [currency, Math.max(0, balance[currency] ?? 0)]));
 }
 
-/** Every Merit a career has been paid: what counted toward its level plus Spare Merit. Petty Cash reads this. */
+/**
+ * Every Merit a career has been paid: what counted toward its level plus Spare Merit, less `trackCredit`, the level
+ * progress a move to a costlier track granted without paying it (engine/economy/migrations.mjs). Petty Cash reads this.
+ */
 export function lifetimeMerit(state) {
-  return (state ? state.merit + (Number(state.meritOnly) || 0) : 0);
+  return (state ? state.merit + (Number(state.meritOnly) || 0) - (Number(state.trackCredit) || 0) : 0);
 }
 
 /** A payroll's totals: Merit paid, the part of it counted toward the level, Spare Merit, tickets and stubs. */
