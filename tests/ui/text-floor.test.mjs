@@ -33,6 +33,9 @@ test("the shared pieces read at the floor: hero tallies, the folder's page count
   assert.match(globals, /\.page-tabs-shell\.is-sticky \.page-tabs-count \{[^}]*font-size: var\(--pf-text-floor\);/);
   assert.match(globals, /\.brand em \{ color: var\(--pf-brass-on-ink\); font-size: var\(--pf-text-floor\);/, "the footer wordmark");
   assert.match(globals, /\.footer-inner > span \{ color: var\(--pf-brass-on-ink\); font-family: var\(--pf-mono\); font-size: var\(--pf-text-floor\);/, "the footer's filing line");
+  assert.match(globals, /\.settings-control > span \{ color: var\(--pf-action\); font-family: var\(--pf-mono\); font-size: var\(--pf-text-floor\);/, "Settings' control labels (Mode to download, the offline status)");
+  assert.match(read("app/learn/field-manual-page.css"), /\.manual-fold > summary small \{ margin-left: auto; color: var\(--pf-ink-soft\); font: 700 var\(--pf-text-floor\)\/1\.2 var\(--pf-mono\);/, "the Field Manual's entry counts");
+  assert.match(read("app/mat/choice-dialog.css"), /\.qd-choice__auto small \{ color: var\(--pf-ink-soft\); font-size: var\(--pf-text-floor\);/, "the mat sheets' Let Auto play note");
   assert.match(read("app/forge/card-forge.css"), /\.forge-recipe-price small \{ font: 800 var\(--pf-text-floor\)\/1\.2 var\(--pf-mono\);/);
 });
 
