@@ -71,11 +71,11 @@
 /* The board while the chain runs: the stop in play ringed in brass, and each cleared bout's pay stamp on its node. */
 /* The ring is its own layer around the node (a boss node clips its contents), so its pulse is opacity only. */
 .ladder-live-ring { position: absolute; top: -6px; left: 50%; z-index: 0; width: 64px; height: 64px; margin-left: -32px; border: 3px solid var(--pf-brass); border-radius: 50%; pointer-events: none; }
-.ladder-stamp { position: absolute; top: -12px; left: 50%; z-index: 2; padding: 1px 5px; color: var(--pf-brass-text); background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); border-radius: 3px; font: 800 11px/1.2 var(--pf-label); white-space: nowrap; transform: translateX(-50%) rotate(-5deg); pointer-events: none; }
+.ladder-stamp { position: absolute; top: -12px; left: 50%; z-index: 2; padding: 1px 5px; color: var(--pf-brass-text); background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); border-radius: 3px; font: 800 var(--pf-text-floor)/1.2 var(--pf-label); white-space: nowrap; transform: translateX(-50%) rotate(-5deg); pointer-events: none; }
 .ladder-stamp.is-lost { color: var(--pf-danger); border-color: var(--pf-danger); }
 .ladder-stamp.is-unpaid { color: var(--pf-muted); border-style: dashed; border-color: var(--pf-line-strong); }
 .ladder-stamp.is-spare { color: var(--pf-ink-soft); border-color: var(--pf-line-strong); border-style: dotted; }
-.ladder-stamp:not(.is-recent) { padding: 0 3px; font-size: 9px; }
+.ladder-stamp:not(.is-recent) { padding: 0 3px; font-size: var(--pf-text-floor); }
 .field-run-status__tally { justify-self: end; padding: 2px 8px; color: var(--pf-brass-text); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-brass); border-radius: var(--pf-radius-small); font: 800 12px/1.3 var(--pf-label); white-space: nowrap; }
 
 @media (prefers-reduced-motion: no-preference) {
