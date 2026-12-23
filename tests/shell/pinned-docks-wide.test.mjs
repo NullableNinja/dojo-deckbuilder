@@ -30,4 +30,5 @@ test("docks pinned past 760px set their height through page flags, never :has()"
   assert.match(read("app/play/play-stepper.css"), /:root\[data-shows-play-ready\] \{ --pf-pinned-dock-height: 80px; \}/);
   assert.match(read("app/replay/replay-page.css"), /:root\[data-shows-replay-transport\] \{ --pf-pinned-dock-height: 104px; \}/, "the phone transport's two rows");
   assert.match(read("app/play/friends.css"), /--pf-pinned-dock-height: 88px; \} \/\* its collar too/);
+  assert.match(read("app/today/daily-bout.css"), /:root\[data-shows-daily-fight-pinned\]\[data-shows-daily-fight-pinned\] \{ --pf-pinned-dock-height: 152px; \}/, "Daily's bar with its pay line");
 });
