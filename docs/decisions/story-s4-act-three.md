@@ -1,0 +1,171 @@
+# Story S4: Act III, case by case
+
+Act III ships one case per PR under the approved outline (`docs/decisions/story-act-three-outline.md`, AT3-1..8): the key line first (Baron, Pete, Val, Miss Direction), then the side cases. Act II's rules carry over:
+- every fighter is introduced on first appearance;
+- one perspective line;
+- at most one new name per case;
+- the reveal comes at the fight;
+- the narrator resolves nothing;
+- canon order for every reference;
+- no junior is ever a Carbon.
+
+## S4-1. The Baron's case, "The Ceiling Shall Not Have Me" (ch-002-1)
+
+**Act III goes live case by case.** `actStatus.III` is live and only the Baron's arc is: the rest of the act stays coming soon, so Act III is still the act the docket calls coming soon once his case is filed. Clip's case hands off to the Baron's first and Bobby's side case second (the lead's call). In the Saga order, Act III's key line sits ahead of Act II's unplayed side cases (as S3-7 did at the Act I to Act II seam), so after Clip, Home says "Act III is open: The Ceiling Shall Not Have Me" and the picker opens on the Baron. The side cases stay open. The Classic chapters 2–4 are archived in `docs/story/archive/act-three/`, and their copy overlays and board designs are removed.
+
+**The story.**
+- **The opener follows Act II's page.** Ida starts at the locked door at the top of the stairs, where three Saturday booking slips stamped EXCLUSIVE wait. Ducktape, after his statement in Clip's case, reads every invoice himself: "All two thousand. I owe them that." (BIBLE:305). The Baron is introduced off his poster.
+- **The one new name is the Last Dance** (AT3-1). Captain Cone is the elite (the Classic chapter 3's Boss Blitz profile) and is introduced in the mid stop, closing the car park.
+- **The set piece is Saturday**: three crowds, one hall, the Baron's duet with Dan on the slow record, and nothing falls.
+- **The reveal comes after Dan's bout.** The Baron's pink coat-check ticket, 412, contradicts the exclusive booking for 150 guests. On its back, the events desk keeps the deposits and pays the crew "on completion", and at 2 a.m. the crew is still unpaid. Ida writes down the crew's names and resolves nothing.
+
+**Choices and echoes.**
+- The opener's choice is what the Baron tells the door. It sets `world.baron-told-the-truth` or `world.baron-slips-on-file` for later cases, and the won scene answers it.
+- One Act I echo (AT3-5): Carl's choice in his case (`world.carl-found-the-lapsed` or `world.carl-kept-the-regulars`, flags no case had read yet) gets one line from the Baron in the mid stop, behind its flag. Carl fights here.
+- The set piece's Minutes line follows the opener's choice.
+
+**The goal.** `deliver`: carry the coat-check ticket from the coat check (t03, near the start) to the box office window (t23, at the lap's end). A lost fight drops it.
+- On the simulator it is filed 54% of the time (1,000 runs), the upper middle of 22–58%.
+- A pickup in the car-park wing read 36%, because the elite stands just before it and the pickup must be landed on exactly.
+
+**The fights, on the real engine (AT3-4, the lead's reading).** "At least 85%" means the bouts Auto really plays, measured as the odds sheet measures them: the match engine, from the fixed seed set, at the moment the run meets the bout.
+- The first cut (Bobby and Carl, default HP) measured boss 69%, routine fights 38–83% and Carbons 38–100%. Bobby is a bad match for the Baron (21% fresh), and his losses wore the run down before Dan.
+- The tune is content only. The fights and Carbons are Carl and Steve (Bobby is out), at an opponent HP of 11 (`bouts.fights.opponentHp`). Dan is at 24.
+- **Act III's floors** (`rules.autoFloors.byAct.III`) are stricter: no fight or boss bout under 85%. On the Auto floor check (seeds 1–14), the first tune (14 HP, Dan scaled) had one Steve bout and one Dan bout at 63%. At 11 and 24: boss 99% (worst bout 88%), elite 100%, fights 97–99% (worst bout 88%), Carbons 94–100%, 14 of 14 won. There is no new cell on the known list, and the goal is 54% on the simulator.
+- Measured over 14 Auto runs on the real engine, at each bout as met:
+  - Dan: 95% (n=16, with retries);
+  - Captain Cone: 100%;
+  - Carl: fight 98%, Carbon 98%;
+  - Steve: fight 94%, Carbon 90%.
+  - Every run was won.
+- The boss preview at a fresh lap 1 (Tier 1, full HP) reads 75%. The odds sheet a new Tier shows that early number; by the gate the run is stronger.
+
+**Events.** 18 of the case's own: 12 first-run and 6 replay-only. The most-used voice is cast, at 5 of 18. Every template beat is reworded for this case, and the reuse and repeat-intro tests hold it.
+- First-run events can be dealt before Saturday, even before the opener, so they stay before Saturday. The deposit count, the last stick of chalk and the night before replace three after-show beats, one of which stated the reveal word for word.
+- The new test `story-reveal-not-spoiled` fails any first-run event that shares a four-word run (at least two content words) with its case's reveal.
+- Dan's chalk cross replaces a "land here" note, which is Wynn's motif.
+- The office is "the events desk", in lower case. The Last Dance stays the one new name.
+
+**Pay.** As Act II: 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 15 chapters and 356 slots: first play 6,885 (16.5%), ceiling 120,747.
+- **Act III's floor and the boss ceiling conflict.** S3-28b caps a boss at 97%, but Act III's floor also holds every boss bout to 85% or better.
+  - The floor check plays each bout on 8 seeds, so a bout reads 100%, 87.5%, 75% and so on.
+  - Raising Dan's HP turns some bouts into 75% (against the floor) before the average drops under 98%: 26 HP gave 98% with one bout at 75%; 30 HP gave 96% with one at 63%.
+  - So Dan is at 24, 99%, which meets the floors. **Decided (lead):** in Act III the per-bout floor wins and the boss ceiling is relaxed to 99% (S3-28b).
+- **Captain Cone, a Boss Blitz elite, reads 100%.** Neither `opponentHp` nor `difficultySteps` reaches a Blitz encounter (also seen on C-07's Sister Cinder), so the elite ceiling needs an engine lever. **Decided (lead):** a known ceiling miss until Bosses V3 lands; re-measure then, and build a generic lever only if it is still over 95%.
+
+## S4-2. Pete's case, "With Great Punch Comes No Responsibility Agreement" (ch-028-1)
+
+**Live after the Baron's.** The Baron's case hands off to Pete's, and Pete's names Val's, which is still coming soon, so it hands off to nothing. The Classic chapters 2–4 are archived in `docs/story/archive/act-three/`, and their copy overlays and board designs are removed.
+
+**The story (no new name).**
+- **The opener.** A booking for the Agent comes down the stairs: "Compulsory interview: field clerk, one hour, billable." That is the Recruit's record line for Act III (BIBLE CR-05).
+  - Punchline Pete is introduced as a caped comic who has spent his life announcing other people, now hired by the office to host.
+  - Page one of his script: "ANSWERS: provided."
+- **The mid stop.** Page three gives the Baron a scripted answer: "Saturday was a triumph. Every booking was honoured." It carries two echoes, each behind its flag:
+  - the Baron answers from his own case's choice (`world.baron-told-the-truth` or `world.baron-slips-on-file`);
+  - Pete reads the Agent's page, which calls the Agent "our newest black belt", answering Steve's case (`world.agent-kept-the-white-belt` or `world.agent-carried-the-black-belt`, AT3-5).
+- **The set piece.** Pete puts the microphone down and lets the Baron answer for himself.
+- **The bout.** The Baron, as the guest: "Agent, you're in Pete's place tonight: the host's chair."
+- **The reveal at the fight.** The Agent turns the script's last page: a press release dated the renewal day, "DOJO LICENSE LAPSES; FOLDWELL STEPS IN TO SAVE BELOVED COMMUNITY SPACE." It is the act's key object, found by the player's own hand (BIBLE:287).
+  - Pete: "Someone has already written the newspaper for the day we lose."
+  - The Minutes record the Board's finding that testimony can never be compelled.
+- **Ida's turn (AT3-2).** The won scene ends at the night desk.
+  - A memo from upstairs tells her to stop "editorializing". The cassette clipped to it is shown as a transcript ending "Dictated but not read. D.C."
+  - She files D.C. as "probably a department code" and starts the second copy that night.
+  - Clipwell stays unnamed until Act IV.
+- **Ida resolves nothing.** She records the memo and the night's work. The finding is the Board's.
+
+**The goal: `avoid`.** Finish a lap without stopping at a compulsory interview desk.
+- Nine desks sit on spaces that are neither events nor bouts. On event or bout spaces, Auto routes around them and the board starves.
+- The goal is done 51% of the time on the simulator (1,000 runs).
+
+**The fights (Act III's floors and the ceilings, S3-28b).**
+- The fights and Carbons are Carl and Steve (Act I), at `opponentHp` 11.
+- The elite is Disco Dojo Dan, at 36 HP so he sits under the 95% elite ceiling.
+- The boss, the Baron, keeps the package's scaling.
+- On the Auto floor check: boss 97% (worst bout 88%), elite 93%, fights 98–100%, Carbons 100%, 14 of 14 won. No new cell joins the known list.
+
+**Events.** 18 of the case's own: 12 first-run and 6 replay-only. Cast is the most-used voice, at 5 of 18.
+- No first-run event says the press release: the reveal test holds.
+- The Auditor's beat and the pen tally (Ida borrows pens since Act II) are written for this case.
+
+**Pay.** As the other key cases: 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 16 chapters and 377 slots: first play 7,344 (17.6%), ceiling 127,974.
+
+## S4-3. Venue Val's case, "The Event of the Afterlife" (ch-039-1)
+
+**Live after Pete's.** Pete's case hands off to Val's, and Val's names Miss Direction's, which is still coming soon, so it hands off to nothing. The Classic chapters 2–4 are archived in `docs/story/archive/act-three/`, and their copy overlays and board designs are removed.
+
+**The story. The one new name is a phrase: the Tuesday with no date (AT3-1's table).** C-07's replay-only dent and Karen's "Which Tuesday" event set it up.
+- **The opener.** Ida: every booking in the building goes into one ledger at the front desk, and tonight its keeper asks for the Agent and the docket.
+  - Venue Val is introduced as the ledger's keeper.
+  - The ledger holds three copies of one Saturday (the Baron's case) and one Tuesday too many.
+  - The choice: Val marks the Saturdays VOID, or keeps them for the Board unmarked. Each sets a world flag.
+- **The mid stop.** The Tuesday page's booking reads "Hall. Tuesday, 7:00 p.m. First sitting. Timekeeper: premises bell", with a signature and no date. The hall bell rings itself every Tuesday at seven, to an empty hall.
+  - One line, behind its flag, answers the Agent's choice in Pete's case (`world.pete-script-read-aloud` or `world.pete-script-for-board`).
+- **The set piece: Val writes in the date.** The Agent opens the docket and finds the Board's counterfoil of the same slip.
+  - Val's line is the BIBLE's own explanation: "Her slip says Tuesday, seven. No date. The only Tuesday in this ledger with no date is the one the copier made. So I'm giving her one."
+  - She dates the counterfoil and strikes the extra Tuesday at ten to seven.
+- **The bout.** Pete, now an ally, takes the other corner: "Agent, you're in Val's place tonight."
+- **The reveal at the fight.** At seven the bell rings with no hand on it, and the Department's recording secretary walks out of the hall, her notebook reading "7 p.m. Hall empty" on every page.
+  - "And you are?" "Night desk."
+  - She reads the Minutes, draws her chair up beside the night desk's rather than into it, and says "You've been awake for all of it."
+  - Ida resolves nothing: she says two words and records the rest.
+- **Lee stays out.** In the BIBLE, Lee (Act VI) brings the slip and the counterfoil. Here the Agent, as the hearing's field clerk, carries the docket with the counterfoil, so no later-order character appears.
+- **The rule that a booking summons its signer** stays backstage (BIBLE §6.1, CR-02).
+- **The hand-off.** "Someone has booked the hall for a magician", paid in an unnamed envelope. Miss Direction is not named.
+
+**The goal: `collect` 3.** Gather three copies of Saturday's booking for Val's desk. Four spaces hold a copy, so a run can finish without the wing. The goal is done 55% of the time on the simulator.
+
+**The fights (Act III's floors and the ceilings, S3-28b).**
+- The fights and Carbons are Carl and Steve at `opponentHp` 11.
+- The elite is the Baron, at 48 HP: he is met late, in the wing, by a stronger run.
+- The boss, Pete, is at 22.
+- On the Auto floor check: boss 98% (worst bout 88%), elite 92% (3 bouts), fights and Carbons 100%, 14 of 14 won. No new cell joins the known list.
+- **On a bigger sample** (the floor check's own measure over 80 runs, at the lead's request), the elite reads **79%** (30 bouts, worst 50%), inside 70–95%. The boss reads **97%** (80 bouts). Its worst single bout is 75%, from a run that reached Pete badly hurt. Lowering his HP to 20 did not lift it (63%), so he stays at 22. All 80 runs were won.
+
+**Events.** 18 of the case's own: 12 first-run and 6 replay-only. No first-run event says the reveal. Val lends Ida a pencil for her tally.
+
+**Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 17 chapters and 398 slots: first play 7,803 (18.7%), ceiling 135,201.
+
+**Art.** The recording secretary (`STORY-RECORDING-SECRETARY`) has no portrait yet, so the fallback shows (for ChatGPT).
+
+## S4-4. Miss Direction's case, "Now You See the Evidence" (ch-025-1): the end of Act III's key line
+
+**Live after Val's.** Val's case hands off to Miss Direction's, which closes Act III's key line and hands off to nothing. Filing it opens Act IV, which is coming soon.
+- The **Act III filed** page has four of Ida's lines, each from the act's own cases and none naming an act, then "Act IV: coming soon". It is tested as Act I's and Act II's pages are.
+- The Classic chapters 2–4 are archived, and their overlays, board designs and boards are removed.
+
+**The story. No new name, and Boo-Fu is never named (AT3-3).**
+- **The opener.** An envelope too thick for its sleeve comes for Miss Direction, a stage magician who makes things vanish for a living. Its job sheet reads "one original to disappear before the hearing. Copies permitted. Fee enclosed."
+  - The choice: keep the envelope on the stage in plain sight, or seal it in the docket. Each sets a world flag.
+- **The mid stop.** The sheet names no original, only "the oldest in the building", and everyone looks at the damp cabinet. That is a pointer, not a name.
+  - One line from Val, behind its flag, answers her own case's choice (`world.val-voided-saturdays` or `world.val-saturdays-on-file`).
+- **The set piece.** The copy vanishes, and the original stays in the light.
+- **The bout.** Val, now an ally: "Agent, you're in Miss Direction's place tonight. Watch the paper, not me."
+- **The reveal at the fight.** The envelope's flap has three staple holes and a countersignature: "Engagement commissioned by the front office. Countersigned: the Administrator."
+  - Ida lays it beside Davey's clamp order and C-07's sale page, which have the same three holes. She resolves nothing.
+  - The Board receives the fee and the engagement as evidence of tampering.
+  - The motive stays locked for Act V. The case shows tampering, not why.
+
+**The goal: `hold`.** Keep your eyes on the original: don't fall below 22 HP before Val's bout. The goal is done 56% on the simulator (20 HP gave 71%, 23 gave 43%).
+
+**The fights (Act III's floors and the ceilings, S3-28b).**
+- The fights and Carbons are Carl and Steve at `opponentHp` 11.
+- The elite is Disco Dojo Dan at 30 HP.
+- The boss, Val, is at 18 HP.
+- On the floor check (14 runs): boss 98% (worst bout 88%), elite 94%, fights 99–100%, Carbons 100%, 14 of 14 won. No new cell joins the known list.
+- On a full sample (80 runs, at the lead's request for elites): elite 76% over 29 bouts (inside 70–95%); boss 98% over 79 bouts, worst bout 75% from a badly hurt arrival; 79 of 80 runs won.
+
+**Events.** 18 of the case's own: 12 first-run and 6 replay-only. No first-run event says the reveal. Miss Direction's vanished pen goes on Ida's tally.
+
+**Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 18 chapters and 419 slots: first play 8,262 (19.8%), ceiling 142,428.
+
+## S4-5. The tests' Classic fixture moves to an Act VI arc
+
+**Why.** Nine Story test files used Glitterpunch's arc (arc-013) as their example of a locked four-chapter Classic arc: chapter-by-chapter pay, consolation shards, retries, the scene shelf, the closed-run notice, the v1 migration. Glitterpunch's arc is an Act III side case, so writing that case would have rewritten those tests in the same PR. This PR moves them first and changes no content.
+
+**What.** The fixture is one constant, `CLASSIC` in `tests/helpers/story-fixtures.mjs` (arc, number, fighter, four chapter IDs). It points at arc-030, an Act VI arc. Cases replace Classic arcs act by act and Act VI goes last, so this arc stays Classic longest. Every test that needs a Classic arc reads `CLASSIC`, and the expected values are built from it: grant keys, shard keys, the protagonist credit. The arc's completion bundle is read from the package: arc-030 pays 6 Gold Stars where arc-013 paid 4.
+
+**Guard.** `tests/story/story-classic-fixture.test.mjs` checks that the fixture is still a coming-soon, four-chapter, non-case arc for its own fighter. When arc-030 becomes a case, that test fails first, and the fix is one line in the helper.
+
+**Not touched.** Engine and card tests that use fighter 013's cards (Boss V3, combos, repeat strikes) are about the fighter, not the Story arc, and stay as they are.

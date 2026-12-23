@@ -10,9 +10,9 @@ import { matSetup, type MatLaunch } from "../mat/mat-session.ts";
 import { combinePayrolls } from "./payroll-combine.ts";
 import packsJson from "../../content/packs.json" with { type: "json" };
 import { formatAmount } from "../ui/amount.ts";
-import { bonusLabel } from "../career/payroll-bonus-words.ts";
+import { bonusLabel, MATCH_WON } from "../career/payroll-bonus-words.ts";
 
-/** One named part of a win's pay: "bout", "fee" or a bonus ("First win of the day"). */
+/** One named part of a win's pay, by its payroll line's name: "Match won", "Contract fee" or a bonus ("First win of the day"). */
 export type WinPart = { label: string; merit: number };
 /** A win's pay: the Merit in all, the contract fee's part of it (0 without a fee), its Hands-on bonus (0 on Auto) and
  *  the parts it adds up from, Hands-on aside. */
@@ -32,23 +32,23 @@ const WATCHED_AUTO: Control = { turns: 8, autoTurns: 8 };
 const HANDS_ON = "hands-on";
 const handsOnOf = (payroll: Payroll | null | undefined) => payroll?.lines?.find((line) => line.id === HANDS_ON)?.merit ?? 0;
 
-/** The match's paying lines by name, Hands-on aside: the win itself is the bout. */
+/** The match's paying lines by the names the result slip gives them, Hands-on aside. */
 const partsOf = (payroll: Payroll | null | undefined): WinPart[] => (payroll?.lines ?? [])
   .filter((line) => line.merit > 0 && line.id !== HANDS_ON)
-  .map((line) => ({ label: line.id === "win" ? "bout" : bonusLabel(line) ?? line.id, merit: line.merit }));
+  .map((line) => ({ label: line.id === "win" ? MATCH_WON : bonusLabel(line) ?? line.id, merit: line.merit }));
 
 /** A won match's pay and its fee, added up as the result adds them. */
 export function winPayOf(match: Payroll | null | undefined, fee: Payroll | null | undefined): WinPay {
   const paidFee = fee?.eligible ? fee : null;
-  const parts = [...(paidFee ? [{ label: "fee", merit: paidFee.merit - handsOnOf(paidFee) }] : []), ...partsOf(match)];
+  const parts = [...(paidFee ? [{ label: "Contract fee", merit: paidFee.merit - handsOnOf(paidFee) }] : []), ...partsOf(match)];
   return { merit: combinePayrolls([match, paidFee])?.merit ?? 0, fee: paidFee?.merit ?? 0, handsOn: handsOnOf(match) + handsOnOf(paidFee), parts };
 }
 
-/** "100 bout + 50 first win of the day": a win's parts in small words, or null when it is one part, or when its parts do
+/** "100 match won + 50 first win of the day": a win's parts in small words, or null when it is one part, or when its parts do
  *  not add up to its pay (a Timesheet cap takes Merit off the whole, not off one part). */
 export function winPartsWords({ merit, handsOn, parts }: Pick<WinPay, "merit" | "handsOn" | "parts">): string | null {
   if (parts.length < 2 || parts.reduce((sum, part) => sum + part.merit, 0) !== merit - handsOn) return null;
-  return parts.map((part) => `${formatAmount(part.merit)} ${part.label === "bout" || part.label === "fee" ? part.label : part.label[0].toLowerCase() + part.label.slice(1)}`).join(" + ");
+  return parts.map((part) => `${formatAmount(part.merit)} ${part.label[0].toLowerCase()}${part.label.slice(1)}`).join(" + ");
 }
 
 /** "about 150 Merit (50 fee + 100 bout pay)", or "about 100 Merit" without a fee; `about` false for what was paid. */

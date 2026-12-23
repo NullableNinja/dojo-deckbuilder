@@ -28,7 +28,7 @@
       "kind": "witness",
       "x": 11.64,
       "y": 82.8,
-      "objective": true
+      "label": "The coat check (the ticket)"
     },
     {
       "id": "t04",
@@ -48,7 +48,7 @@
       "kind": "event",
       "x": 12.91,
       "y": 49.61,
-      "label": "Ceiling Bond Notice",
+      "label": "Saturday booking notice",
       "passing": [
         {
           "kind": "event.draw"
@@ -74,7 +74,7 @@
       "y": 16.8,
       "exit": "t14",
       "cost": 3,
-      "label": "Pneumatic tube"
+      "label": "Fire escape"
     },
     {
       "id": "t10",
@@ -105,8 +105,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 83.17,
-      "y": 8.77,
-      "objective": true
+      "y": 8.77
     },
     {
       "id": "t15",
@@ -120,7 +119,7 @@
       "kind": "event",
       "x": 88.36,
       "y": 27.43,
-      "label": "Saturday Stage Order",
+      "label": "Car-park notice",
       "passing": [
         {
           "kind": "event.draw"
@@ -168,7 +167,8 @@
       "id": "t23",
       "kind": "event",
       "x": 66.09,
-      "y": 91.11
+      "y": 91.11,
+      "label": "The box office window"
     },
     {
       "id": "a1",
@@ -189,8 +189,7 @@
       "kind": "witness",
       "x": 50.72,
       "y": 43.17,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",
@@ -210,7 +209,7 @@
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "The car park"
     }
   },
   "edges": [

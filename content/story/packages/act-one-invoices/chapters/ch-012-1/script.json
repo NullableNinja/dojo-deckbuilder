@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-012-1.open": {
-      "backdrop": "ergonomics-test-lab",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "012-chapter-1:preMatch"
       ],
@@ -11,77 +11,89 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-007",
+          "id": "DDB-CHR-CORE-023",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "action",
-          "text": "You stop a fireproof envelope at the end of the desk. Mr. Broski holds the corner nearest HEADLINER."
-        },
-        {
-          "id": "b2",
           "kind": "caption",
-          "text": "I watched him handle it very carefully. I have seen him light ordinary mail by forgetting it was in his hand.",
-          "delivery": "night_book"
+          "delivery": "night_book",
+          "text": "Entry. A fireproof envelope at the desk, addressed to Mr. Broski. I have seen him light ordinary mail by forgetting it was in his hand.",
+          "id": "o1",
+          "onstage": []
         },
         {
-          "id": "b3",
           "kind": "action",
-          "text": "The letter: 'HEADLINER WANTED. The 20th Annual Family Wellness Retreat seeks a monk who is actually on fire. Bonus for maximum heat.'"
+          "text": "Mr. Broski is the Dojo's fire monk: trained where the walls are warm, and very careful with paper. He opens it by the corner.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-012"
+          ]
         },
         {
-          "id": "b4",
-          "kind": "action",
-          "text": "It comes with his name on a fire permit he’s never seen before."
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "They want me for what I can do, dude. The last certificate just told me how far to stand from it.",
-          "speaker": "DDB-CHR-CORE-012"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "Bro, I got a sponsorship! Wait. The contract says 'disposable participants.' That's messed up.",
-          "speaker": "DDB-CHR-CORE-012"
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "I could make it good. I’ve never seen my name at the top of a whole night.",
-          "speaker": "DDB-CHR-CORE-012"
-        },
-        {
-          "id": "b8",
           "kind": "caption",
-          "text": "He read “disposable participants” again without moving his hand off the letter.",
-          "delivery": "night_book"
+          "delivery": "memo",
+          "text": "HEADLINER WANTED: the 20th Annual Family Wellness Retreat seeks a monk on fire. Disposable participants: the junior class.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-012"
+          ]
         },
         {
-          "id": "b9",
-          "kind": "caption",
-          "text": "Eleven a. m. The sponsor's schedule calls for a heat trial on C-07: maximum flame, live audience.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b10",
-          "kind": "action",
-          "text": "You leave space for C-07’s stop card between the sponsor’s chair and the mat. The chair is empty."
-        },
-        {
-          "id": "b11",
           "kind": "line",
-          "text": "I have a visible stop card and a sponsor who wants maximum heat. That combination worries me.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-012",
+          "text": "Dude, a sponsor! With my name on a fire permit I've never seen. And “disposable” means the juniors. Agent, you're in my place tonight.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-012"
+          ]
+        },
+        {
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does Broski do with the offer?",
+          "options": [
+            {
+              "label": "Ask the juniors before he answers",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.broski-asked-juniors"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.broski-asked-first"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Turn the heat bonus down to zero",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.broski-no-bonus"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.broski-turned-down-heat"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-012-1.mid": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "canteen-tray-return-conveyor",
       "legacyIds": [],
       "cast": [
         {
@@ -89,33 +101,32 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-007",
+          "id": "DDB-CHR-CORE-023",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The sponsor's offer says BIG FLAME. I want it too, bro. C-07, what would you actually be willing to try?",
-          "speaker": "DDB-CHR-CORE-012"
+          "speaker": "DDB-CHR-CORE-012",
+          "text": "Steve helps with the juniors, bro. He read “disposable” and fell over twice getting here. He's taking it to the Board for them.",
+          "id": "m1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "You set me on fire once for a sponsor. The data were spectacular. I was not consulted.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "My kitchen is the only room here with a fire blanket. Keep your cool on the way, and you can show me what “safe heat” means.",
+          "id": "m2"
         },
         {
-          "id": "b3",
-          "kind": "line",
-          "text": "You still carry a corner of my decal, slightly toasted.",
-          "speaker": "DDB-CHR-CORE-007"
+          "kind": "action",
+          "text": "Every hazard on the way burns a little. Don't let your HP fall below 23 before the kitchen bout, and Broski hasn't burned out.",
+          "id": "m3"
         }
       ]
     },
     "ch-012-1.pre-boss": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "canteen-tray-return-conveyor",
       "legacyIds": [],
       "cast": [
         {
@@ -123,37 +134,32 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-007",
+          "id": "DDB-CHR-CORE-023",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "Broski lays the singed corner of C-07's old decal by the mat, where C-07 can see it. He takes his hand off the contract."
+          "text": "Bento sets out one pan and one egg. Broski holds his hand over the stove and lights a flame small enough to cook on.",
+          "id": "p1"
         },
         {
-          "id": "b2",
-          "kind": "action",
-          "text": "His hair burns a little lower."
-        },
-        {
-          "id": "b3",
           "kind": "line",
-          "text": "So I am asking first, too. A normal spar. No accelerants, no surprise combustion. If I give the stop signal, the experiment ends.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-012",
+          "text": "Normal spar, bud. You set the heat. If you say stop, the flame goes out. That's the whole act.",
+          "id": "p2"
         },
         {
-          "id": "b4",
           "kind": "line",
-          "text": "Normal spar, buddy. You set the heat limit. If you call stop, we stop.",
-          "speaker": "DDB-CHR-CORE-012"
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "Deal. The egg is the prize. Whoever wins eats it. I don't waste eggs.",
+          "id": "p3"
         }
       ]
     },
     "ch-012-1.vs": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "canteen-tray-return-conveyor",
       "legacyIds": [],
       "cast": [
         {
@@ -161,21 +167,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-007",
+          "id": "DDB-CHR-CORE-023",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The heat limit says warm. I agree to one test at that setting, with my stop signal in range.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "Agent, you're in Broski's place. Warm, not hot. Win, and the egg is yours.",
+          "id": "v1"
         }
       ]
     },
     "ch-012-1.won": {
-      "backdrop": "ergonomics-test-lab",
+      "backdrop": "canteen-tray-return-conveyor",
       "legacyIds": [
         "012-chapter-1:victory"
       ],
@@ -185,59 +191,88 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-007",
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Your joints, your rules. I can learn that.",
-          "speaker": "DDB-CHR-CORE-012"
+          "speaker": "DDB-CHR-CORE-012",
+          "text": "Won the egg, dude. Perfect yolk. I didn't even singe the spatula.",
+          "id": "w1",
+          "onstage": [
+            "DDB-CHR-CORE-012",
+            "DDB-CHR-CORE-023"
+          ]
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "You hold Kwon’s notebook open while he checks the permit against the Department’s actual register."
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Nineteen exhibitions. No twentieth. The printed permit number belongs to none of them.",
-          "delivery": "minutes",
+          "text": "Coach Karen, who files every complaint this Dojo has ever had, brings the Board's register of Family Wellness Exhibitions.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
+          },
+          "onstage": [
+            "DDB-CHR-CORE-012",
+            "DDB-CHR-CORE-005"
+          ]
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Nineteen exhibitions, the last the night the chair went through the roof. No twentieth. And this permit's number isn't in here.",
+          "id": "w3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "A Retreat borrowing the old show's name, with a permit for a fire nobody asked for. I'll file it. Somebody printed yes for you.",
+          "id": "w4"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Broski asked the juniors first. Steve said no on their behalf, then asked if they could all watch from behind Bento.",
+          "id": "w5",
+          "when": {
+            "flag": "arc.broski-asked-juniors"
           }
         },
         {
-          "id": "b4",
-          "kind": "line",
-          "text": "The nineteenth is in my book under Cleanup. I spent all night on that floor.",
-          "speaker": "DDB-CHR-CORE-008"
-        },
-        {
-          "id": "b5",
           "kind": "caption",
-          "text": "Objection, filed by Sister Cinder, counsel to the Flaming Monks: 'Monastic fire is being sold in this Retreat's brochure.",
-          "delivery": "narrator_caption"
+          "delivery": "night_book",
+          "text": "Broski turned the heat bonus down to zero in red pen. The sponsor's form has no box for zero.",
+          "id": "w5b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.broski-no-bonus"
+              },
+              {
+                "notFlag": "arc.broski-asked-juniors"
+              }
+            ]
+          }
         },
         {
-          "id": "b6",
-          "kind": "caption",
-          "text": "The monks were not asked.' She asks to be heard in person.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b7",
           "kind": "line",
-          "text": "They printed yes for the Monks. They printed yes for me. I just wanted one person to ask.",
-          "speaker": "DDB-CHR-CORE-012"
+          "speaker": "DDB-CHR-CORE-012",
+          "text": "They printed yes for me. I just wanted one person to ask. I ask before I light anything now. Except lunch.",
+          "id": "w6",
+          "onstage": [
+            "DDB-CHR-CORE-012",
+            "DDB-CHR-CORE-023"
+          ]
         }
       ]
     },
     "ch-012-1.lost": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "canteen-tray-return-conveyor",
       "legacyIds": [
         "012-chapter-1:defeat"
       ],
@@ -247,22 +282,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-007",
+          "id": "DDB-CHR-CORE-023",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Test terminated. My ego will be okay, bro.",
-          "speaker": "DDB-CHR-CORE-012"
+          "speaker": "DDB-CHR-CORE-012",
+          "text": "Flame's out, bro. My ego will be okay.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Terminate trial. We can begin again when the temperature is reasonable.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "The egg is mine this time. Wash the pan, and we go again.",
+          "id": "l2"
         }
       ]
     }
