@@ -1,6 +1,7 @@
 // The reference pages that live in the shell's route switch: Quick Start and the Backstory (Rulings & Variants became
 // the Field Manual, decision 281), with the rulebook data they read. Loaded with those pages, so Home and the shell
 // never download the rulebook (docs/performance-audit.md). Moved from app/shell/companion-app.tsx unchanged.
+import { PfScreen } from "../ui/pf-screen";
 import { PhoneFold } from "../ui/phone-fold";
 import { Suspense, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { PageTabs, usePageTab, type PageTab } from "../ui/page-tabs";
@@ -106,7 +107,7 @@ function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?:
     replaceRoute({ page: "quickstart", topic: next === "first-turn" ? undefined : next });
   };
   const readBriefing = () => { turnTo("first-turn"); window.requestAnimationFrame(() => document.getElementById("quickstart-briefing")?.scrollIntoView({ behavior: paperScrollBehavior(), block: "start" })); };
-  return <main className="page-shell shell quickstart-v2">
+  return <main className="page-shell shell quickstart-v2"><PfScreen>
     <section className="quickstart-hero" aria-labelledby="quickstart-title">
       <div className="quickstart-hero-copy">
         <div className="quickstart-kicker"><span className="quickstart-live-dot" /> Quick Start</div>
@@ -143,6 +144,7 @@ function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?:
       </PageTabs>
     </section>
     <p className="quickstart-guide-link"><a href={serializeRoute({ page: "settings", tab: "play", setting: "guided-tours" })} className="button ghost">Guided tours in Settings</a></p>
+    </PfScreen>
     {selectedMode && <DetailModal eyebrow={`${selectedMode.players} · ${selectedMode.fighters}`} title={selectedMode.title} onClose={() => setSelectedMode(null)}><p className="modal-lede">{selectedMode.detail}</p><div className="modal-win"><span>How to win</span><strong>{selectedMode.win}</strong></div>{selectedMode.notes.length > 0 && <ul className="modal-list">{selectedMode.notes.map((note) => <li key={note}>{note}</li>)}</ul>}</DetailModal>}
   </main>;
 }

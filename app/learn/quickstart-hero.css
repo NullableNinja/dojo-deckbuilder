@@ -86,6 +86,11 @@
     .quickstart-v2 .quickstart-hero-actions .button.primary { width: auto; flex: 1 1 auto; }
     .quickstart-v2 .quickstart-hero .quickstart-briefing-link { width: auto; min-height: 44px; padding-inline: 12px; border: 1.5px solid currentColor; color: var(--pf-on-ink); background: transparent; box-shadow: none; text-decoration: none; }
   }
+  /* On a phone screen (reference-pages.tsx) the hero is a row of the scrolling body: an auto row would shrink it, a box
+     that clips its overflow, to nothing once the body overflows, so the body's rows take their content's height. */
+  @media (max-width: 760px) and (min-height: 501px) {
+    .quickstart-v2 .pf-screen-body { grid-auto-rows: max-content; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .quickstart-v2 .quickstart-hero { animation: none; }
   }

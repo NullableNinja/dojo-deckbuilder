@@ -37,6 +37,11 @@ export const SCREEN_PAGES = [
   { hash: "#personnel" },
   { hash: "#today", clock: "2026-12-22T10:00:00" },
   { hash: "#today", clock: "2026-12-26T10:00:00", screen: false },
+  // The Learn group: each page is one screen, the whole page scrolling in its body.
+  { hash: "#learn" },
+  { hash: "#fundamentals" },
+  { hash: "#fundamentals/practice" },
+  { hash: "#quickstart" },
 ];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
@@ -303,6 +308,38 @@ async function checkJobDeepLink(browser, base, failures) {
 }
 
 /**
+ * Back to a screen finds its body where it was (app/ui/pf-screen.tsx useScrollMemory): scroll the body, leave for another
+ * page, come Back. One leave goes to a sub-route of the same page (#learn to an examiner's lesson), where the page stays
+ * mounted and only a screen keyed per entry starts afresh and restores on the way back. Returns how many it checked.
+ */
+const SCROLL_KEPT = [["#learn", "#manual"], ["#learn", "#learn/training-alice"], ["#fundamentals", "#manual"], ["#fundamentals/practice", "#manual"], ["#quickstart", "#manual"]];
+
+async function checkScrollKept(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+  const page = await context.newPage();
+  const bodyScroll = () => page.evaluate(() => document.querySelector(".pf-screen-body")?.scrollTop ?? null);
+  for (const [from, to] of SCROLL_KEPT) {
+    const where = `390x844 ${from} Back from ${to}`;
+    await page.goto("about:blank");
+    await page.goto(base + from);
+    if (!(await until(page, present(page, ".pf-screen-body"), SCREEN_DRAWN_MS))) { failures.push(`${where}: no phone screen`); continue; }
+    await page.waitForTimeout(700);
+    const left = await page.evaluate(() => { const body = document.querySelector(".pf-screen-body"); body.scrollTop = Math.min(300, body.scrollHeight - body.clientHeight); return body.scrollTop; });
+    await page.waitForTimeout(400); // the screen saves its scroll once the body has been still for 150ms
+    if (left < 100) { failures.push(`${where}: the body scrolls only ${left}px, too little to check`); continue; }
+    await page.evaluate((hash) => { window.location.hash = hash; }, to);
+    await page.waitForTimeout(900);
+    await page.goBack();
+    await page.waitForTimeout(1000);
+    const back = await bodyScroll();
+    if (back === null || Math.abs(back - left) > 2) failures.push(`${where}: the body came back at ${back}px, not ${left}px`);
+  }
+  await context.close();
+  return SCROLL_KEPT.length;
+}
+
+/**
  * A Story run in progress is an app screen on a phone held upright (mobile app-feel #1): the page does not scroll, the
  * head is short, the dock ends above the bar, and a sheet over the map (a space's card here) leaves the peg's square in
  * view above it (app/story/story-board.tsx usePegAboveSheets). Returns how many board views it checked.
@@ -497,6 +534,7 @@ export async function checkPhoneScreens(browser, base, failures) {
   checked += await checkFriendCodeScroll(browser, base, failures);
   checked += await checkJobSheet(browser, base, failures);
   checked += await checkJobDeepLink(browser, base, failures);
+  checked += await checkScrollKept(browser, base, failures);
   return checked + await checkTurnBeforeLoad(browser, base, save, failures);
 }
 

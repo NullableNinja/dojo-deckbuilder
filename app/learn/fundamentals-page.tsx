@@ -10,6 +10,7 @@ import { fighterIllustrationUrl } from "../cards/card-art";
 import { CharacterCard } from "../cards/character-card";
 import { examinerCharacter } from "../cards/character-card-model.ts";
 import { matchEdition } from "../result/match-edition";
+import { PfScreen } from "../ui/pf-screen";
 import type { Edition } from "../play/editions";
 import { EXAMINERS, FUNDAMENTALS, passedCount, practiceFor, readFundamentals, techniquesFor, type Examiner, type FundamentalsProgress } from "./fundamentals";
 import { CERTIFICATE_PAGE, exhibitLetter, exhibitState, FILE_PAGES, fileShift, openingPage, readSeenPassed, rememberSeenPassed, sealedUntil, shiftAnnouncement, type ExhibitState, type FileShift } from "./fundamentals-file";
@@ -226,7 +227,8 @@ export default function FundamentalsPage({ study }: { study?: FundamentalsStudy 
   const at = FILE_PAGES.indexOf(page);
   const turn = (next: string) => { cancel(); setPage(next); };
 
-  return <main className="page-shell shell fundamentals-page" aria-labelledby="fundamentals-title">
+  // A study link is its own history entry on a mounted page: a fresh screen, so Back finds each entry's own scroll.
+  return <main className="page-shell shell fundamentals-page" aria-labelledby="fundamentals-title"><PfScreen key={study ? `${study.examinerId}/${study.problemId}` : ""}>
     <header className="page-hero">
       <div>
         <span className="eyebrow">Train · the four introductory encounters</span>
@@ -242,7 +244,7 @@ export default function FundamentalsPage({ study }: { study?: FundamentalsStudy 
         : <Exhibit examiner={EXAMINERS[at]} index={at} progress={progress} fighterId={fighterId} edition={edition} justPassed={shift?.from === at} studyProblem={page === studyPage ? study?.problemId : undefined} />}
     </PageTabs>
     <PracticeShelf />
-  </main>;
+  </PfScreen></main>;
 }
 
 /**
