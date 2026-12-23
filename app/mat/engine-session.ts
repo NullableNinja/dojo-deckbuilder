@@ -25,7 +25,8 @@ import { softFailure } from "../platform/soft-failure.ts";
 import type { ArenaSeatState } from "./arena-moment.ts";
 
 /** `cardId` and `forgetId`: the card an option uses (a Combo draft names the Combo learned and the one it replaces). */
-type EngineOption = { id: string; label: string; cardId?: string; forgetId?: string };
+/** `recommended`/`why`: the option a coach recommends, with its one-line reason (the coach's call between Boss stages). */
+type EngineOption = { id: string; label: string; cardId?: string; forgetId?: string; recommended?: boolean; why?: string };
 export type EnginePending = { kind: string; playerId: number; attackerId?: number; targetPlayerId?: number; cardId?: string; zone?: string; options: EngineOption[]; [key: string]: unknown };
 /** `forgetId` and `decline`: answering a standing Combo offer (Second Printing Breakthrough). */
 export type EngineAction = { type: string; playerId: number; cardId?: string; targetId?: number; zone?: string; part?: string; fighterIndex?: number; replaceCardIds?: string[]; forgetId?: string; decline?: boolean };

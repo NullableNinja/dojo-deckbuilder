@@ -285,6 +285,8 @@ function comboDraftChoice(game, pending) {
 export function chooseChoiceFor(game, pending, profile) {
   if (profile.randomUpkeep && STUDENT_RANDOM_KINDS.has(pending.kind)) return { optionId: pickAtRandom(game, optionIds(pending), `choice:${pending.kind}`) };
   if ((pending.kind === "combo-draft" || pending.kind === "combo-forget") && profile.learnCombo === "always") return { optionId: comboDraftChoice(game, pending) };
+  // A choice that names a recommended option (the coach's call between Boss Blitz stages) is answered with it.
+  if (pending.recommended && pending.options?.some((option) => option.id === pending.recommended)) return { optionId: pending.recommended };
   const handler = CHOICE_HANDLERS[pending.kind];
   return { optionId: handler ? handler(game, pending, profile) : null };
 }

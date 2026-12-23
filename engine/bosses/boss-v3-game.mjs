@@ -20,6 +20,7 @@ import { discardBossPlay } from "./boss-seat.mjs";
 import { VERBS, strikeEntry } from "./v3/verbs.mjs";
 import { arsenalErrors, encounterAtTier, encounterHp, phaseIndexFor, turnScript, validateEncounterV3 } from "./v3/encounter.mjs";
 import { actedTurnPassed, crack, createComposure, flusteredTurnPassed, refill } from "./v3/composure.mjs";
+import { BREAK_CALL, breakCallChoice, healInPlay, resolveBreakCall } from "./v3/break-call.mjs";
 
 export const BOSS_RULES_REVISION_V3 = 3;
 /** How much DEF a Flustered Boss loses until its lost turn has passed (docs/bosses-v3.md §4.2). */
@@ -169,20 +170,45 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
   /**
    * A Boss Blitz encounter may carry `stageHeal` (content/bosses/v3/roster.json betweenStages, owner decision Dec 21):
    * when its Boss falls before the last stage, every living fighter (the active one and the bench, never a K.O.'d one)
-   * heals that much, up to max HP, in place of the printed Stage heal. Without it the printed heal stands.
+   * heals that much, up to max HP, in place of the printed Stage heal. Without it the printed heal stands. With
+   * `stagePatch` too, a player with a fighter knocked out in this run makes the coach's call instead
+   * (engine/bosses/v3/break-call.mjs): the call waits as a pending choice, and the next stage loads once it is made.
    */
   healAfterStage(rules) {
     const amount = this.v3 ? this.v3Encounter().stageHeal : undefined;
     if (!Number.isInteger(amount)) return super.healAfterStage(rules);
     if (this.stageIndex >= this.stages.length - 1) return;
-    const healed = [];
-    const heal = (player, fighter, current, max, set) => { const after = Math.min(max, current + amount); healed.push({ player: player.id, fighter: fighter?.character?.catalogId ?? player.character?.catalogId ?? null, before: current, after }); set(after); };
+    const terms = { heal: amount, patch: this.v3Encounter().stagePatch ?? null };
+    const calls = []; const healed = [];
     for (const player of this.livingHumans()) {
-      heal(player, player.roster?.[player.activeIndex], player.hp, player.maxHp, (hp) => { player.hp = hp; });
-      (player.roster ?? []).forEach((fighter, index) => { if (index !== player.activeIndex && !fighter.knockedOut) heal(player, fighter, fighter.hp, fighter.maxHp, (hp) => { fighter.hp = hp; }); });
+      const call = breakCallChoice(player, terms);
+      if (call) calls.push(call); else healed.push(...healInPlay(player, amount));
     }
-    this.emit({ type: "boss-stage-heal", amount, healed });
+    if (healed.length) this.emit({ type: "boss-stage-heal", amount, healed });
+    this.v3.breakCalls = calls.map((call) => ({ call, terms }));
   }
+
+  /** The next stage waits for the coach's call: while one is open it goes up as the pending choice instead. */
+  loadStage(index) {
+    if (!this.v3?.breakCalls?.length) return super.loadStage(index);
+    if (!this.pendingChoice) this.pendingChoice = this.v3.breakCalls[0].call;
+    return undefined;
+  }
+
+  resolveChoiceInner(choice) {
+    const pending = this.pendingChoice;
+    if (pending?.kind !== BREAK_CALL) return super.resolveChoiceInner(choice);
+    const selected = choice?.optionId ?? choice?.id ?? choice;
+    const event = resolveBreakCall(this.players[pending.playerId], pending, selected, this.v3.breakCalls[0].terms);
+    if (!event) return false;
+    this.telemetry.choicesResolved += 1; this.lastPresentedChoice = null;
+    this.v3.breakCalls.shift(); this.pendingChoice = null;
+    this.emit(event);
+    return true;
+  }
+
+  /** The coach's call defaults to the coach's recommendation. */
+  defaultChoice() { return this.pendingChoice?.kind === BREAK_CALL ? { optionId: this.pendingChoice.recommended } : super.defaultChoice(); }
 
   takeDuePower() { const due = this.v3.duePower; this.v3.duePower = 0; return due; }
 

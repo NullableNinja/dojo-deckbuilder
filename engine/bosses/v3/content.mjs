@@ -74,8 +74,10 @@ function caseProblems() {
 
 /** What every living fighter heals between Boss Blitz stages (roster.json betweenStages.heal). */
 export const V3_STAGE_HEAL = rosterFile.betweenStages.heal;
-/** A Boss Blitz stage as dealt: its encounter with the between-stage heal it grants when its Boss falls. */
-const dealtStage = (encounter) => ({ ...encounter, stageHeal: V3_STAGE_HEAL });
+/** The coach's call's Patch up terms (roster.json betweenStages.patchUp; engine/bosses/v3/break-call.mjs), less its comment. */
+const { $comment: _patchComment, ...V3_STAGE_PATCH } = rosterFile.betweenStages.patchUp ?? {};
+/** A Boss Blitz stage as dealt: its encounter with the between-stage heal and coach's call it grants when its Boss falls. */
+const dealtStage = (encounter) => ({ ...encounter, stageHeal: V3_STAGE_HEAL, ...(rosterFile.betweenStages.patchUp ? { stagePatch: V3_STAGE_PATCH } : {}) });
 
 /** A random Boss Blitz ladder: one rotation encounter per stage, drawn with the caller's seeded RNG. */
 export function drawLadderV3(rng) {

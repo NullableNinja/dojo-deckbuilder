@@ -266,7 +266,7 @@ export function incomingAttack(game: EngineGame, human: number): EngineCard | nu
 }
 
 const CHOICE_TITLE: Record<string, string> = {
-  escalation: "Escalated to HR", defense: "Defend or take the hit", reaction: "Play a Reaction?", "denied-attack": "DENIED: pay or cancel", "status-reward": "Choose your payout", "card-boxed": "Card returned to the box", reversal: "Reversal window", "attack-zone": "Declare the zone",
+  escalation: "Escalated to HR", "boss-break-call": "Coach's call", defense: "Defend or take the hit", reaction: "Play a Reaction?", "denied-attack": "DENIED: pay or cancel", "status-reward": "Choose your payout", "card-boxed": "Card returned to the box", reversal: "Reversal window", "attack-zone": "Declare the zone",
   "card-movement": "Choose a card", "cycle-discard-draw": "Discard to draw?", "field-prep": "Field Prep: redraw a card?", "deck-look": "Choose from the revealed cards",
   "discard-or-destroy": "Discard or destroy", "equipment-toggle": "Choose Equipment", "hit-choice": "Choose the hit effect",
   "incoming-attack-choice": "Answer the incoming Attack", "zone-choice": "Choose a zone", structured: "Resolve the printed effect",
