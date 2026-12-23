@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { OFFICE_STAMP, reopenedAction, STEP_FOR_STATE, deleteEnabled, emailProblem, maskedEmail, officeStep, resendLabel, resendLeft, showsAccountButtons, socialButtons } from "../../app/career/badge-office.ts";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 const facts = (over = {}) => ({ configured: true, framed: false, state: "signed-out", signedIn: false, action: null, ...over });
 
@@ -83,7 +84,7 @@ test("a merged sign-in opens the card on Welcome back after the reload, once", (
   assert.match(runtime, /function reloadAfter\(arrival: CloudArrival \| null\) \{\n\s+if \(arrival\) try \{ visitStorage\.setItem\(ARRIVAL_KEY, arrival\); \} catch[^\n]*\n\s*window\.location\.reload\(\);/);
   assert.match(runtime, /if \(saved && CARRIED_ARRIVALS\.includes\(saved\)\) \{ carried = saved; visitStorage\.removeItem\(ARRIVAL_KEY\); \}/, "a one-shot flag");
   assert.match(runtime, /const CARRIED_ARRIVALS: readonly CloudArrival\[\] = \["merged", "welcome", "shredded"\];/, "only arrivals that follow a reload are carried");
-  assert.match(source("app/shell/companion-app.tsx"), /onCloudArrival\(\(arrival\) => openCard\("back", arrival\)\)/);
+  assert.match(shellAppSource(), /onCloudArrival\(\(arrival\) => openCard\("back", arrival\)\)/);
   assert.match(source("app/platform/save-manifest.ts"), /"cloud-arrival"/);
 });
 
