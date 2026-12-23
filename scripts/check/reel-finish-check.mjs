@@ -265,6 +265,11 @@ function offerReachable() {
   // The offer is on screen the moment it fires, before anything is scrolled.
   const offer = controls.querySelector(".bout-reel__nudge"), shown = offer.getBoundingClientRect(), frame = controls.getBoundingClientRect();
   if (shown.top < frame.top - 1 || shown.bottom > frame.bottom + 1 || shown.bottom > innerHeight) problems.push(`the offer (${Math.round(shown.top)}-${Math.round(shown.bottom)}) is not in view without scrolling (controls ${Math.round(frame.top)}-${Math.round(frame.bottom)})`);
+  // Every control whole as the offer fires, the playback row (Step, the speeds, Next beat) included: nothing to scroll to.
+  for (const part of controls.querySelectorAll(".bout-reel__nudge, button")) {
+    const seen = part.getBoundingClientRect();
+    if (seen.top < frame.top - 1 || seen.bottom > frame.bottom + 1) problems.push(`"${part.textContent.trim().slice(0, 40)}" shows ${Math.max(0, Math.round(Math.min(seen.bottom, frame.bottom) - Math.max(seen.top, frame.top)))} of its ${Math.round(seen.height)}px until the controls are scrolled`);
+  }
   for (const part of controls.querySelectorAll(".bout-reel__nudge, button")) {
     part.scrollIntoView({ block: "nearest" });
     const [box, room] = [part.getBoundingClientRect(), controls.getBoundingClientRect()];
