@@ -1,0 +1,22 @@
+// The Ladder run view on a saved run standing on a Floor 5 elite: the bout panel's "Already at the top level" line.
+import { chromium } from "/opt/node-tools/node_modules/playwright/index.mjs";
+import { readFileSync } from "node:fs";
+import { veteranSave } from "/home/user/dojo-deckbuilder/scripts/measure/perf-audit.mjs";
+const [theme, size, out] = process.argv.slice(2);
+const [W, H] = size.split("x").map(Number);
+const records = veteranSave();
+const run = JSON.parse(readFileSync("/tmp/claude-0/s/947897609214/scratchpad/top-run.json", "utf8"));
+const browser = await chromium.launch();
+const touch = W < 1000 || H <= 500;
+const c = await browser.newContext({ viewport: { width: W, height: H }, isMobile: touch, hasTouch: touch, colorScheme: theme, reducedMotion: "reduce", deviceScaleFactor: 2 });
+await c.addInitScript(({ records, run }) => { if (sessionStorage.getItem("s")) return; sessionStorage.setItem("s", "1"); for (const [k, v] of Object.entries(records)) localStorage.setItem(k, v); localStorage.setItem("paper-fu:paper-fu-field-test-v1", JSON.stringify({ run, best: { floors: 7, wins: 40, runsWon: 1, byFighter: { [run.fighterId]: { runs: 2, bestFloor: 7, passed: 1, wins: 40, handFloor: 7 } } } })); }, { records, run });
+const p = await c.newPage(); p.on("pageerror", (e) => console.log("PAGEERR " + e.message));
+await p.goto(process.env.BASE + "#ladder");
+await p.waitForTimeout(2500);
+const line = p.locator(".field-top-level");
+const found = await line.count();
+if (found) await line.scrollIntoViewIfNeeded();
+await p.waitForTimeout(300);
+console.log(theme, size, found ? JSON.stringify({ text: await line.textContent(), box: await line.boundingBox() }) : "no line");
+await p.screenshot({ path: `${out}-${theme}-${size}.png` });
+await browser.close();
