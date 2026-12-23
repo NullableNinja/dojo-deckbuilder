@@ -32,6 +32,8 @@ import { AutoPayLine } from "../career/auto-pay-line";
 import { FileSheet } from "../ui/file-sheet";
 import { PfScreen, usePfScreen } from "../ui/pf-screen";
 import "./job-board-phone.css";
+import { useWarmMat, WARM_ON_INTENT } from "../mat/warm-mat";
+import { LaunchNote, LaunchStatus, useLaunchPress } from "../ui/launch-press";
 
 type Card = { catalogId: string; name: string };
 const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
@@ -124,6 +126,7 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, onArr
   const endsToday = carried && !isEpilogue(contract) && !done && shiftDay(day, IN_TRAY_DAYS) === today;
   const take = () => openActivityBout({ mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TABLE(setup.houseRules), difficulty: setup.difficulty, event, position: setup.position, auto: OFFERS_AUTO }, { fighterName: shortName(fighterId) });
   const needsFighter = !resume && (!fighterId || againstSelf);
+  const launch = useLaunchPress(take);
   const titleId = titleIdOf(posting);
   const swapIn = reroll ? rerollFor(today, contract.id) : undefined;
   const [open, setOpen] = useState(Boolean(expanded));
@@ -138,7 +141,7 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, onArr
   const [fromAddress] = useState(() => Boolean(expanded) && asSheet);
   const readBrief = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (fromAddress) onArrived?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const start = <button type="button" className="button primary job-start" onClick={needsFighter ? chooseFighter : take}>{needsFighter ? "Choose another fighter" : action}</button>;
+  const start = <button type="button" className="button primary job-start" {...WARM_ON_INTENT} {...launch.buttonProps} onClick={needsFighter ? chooseFighter : launch.press}>{needsFighter ? "Choose another fighter" : action}</button>;
   const brief = <div className="job-row-body" id={bodyId}>
         <p className="job-client-line"><small>Posted by</small> {shortName(contract.client)}{carried ? ` on ${weekdayOf(day)}` : ""}</p>
         <p className="job-brief">{contract.brief}</p>
@@ -177,10 +180,10 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, onArr
           </button>}
       </div>
       <div className={`job-row-actions${needsFighter ? " is-choosing" : ""}`}>
-        <button type="button" className={`button job-take ${done || needsFighter ? "ghost" : "primary"}`} onClick={needsFighter ? chooseFighter : take}
+        <button type="button" className={`button job-take ${done || needsFighter ? "ghost" : "primary"}`} {...WARM_ON_INTENT} {...launch.buttonProps} onClick={needsFighter ? chooseFighter : launch.press}
           aria-label={needsFighter ? `Choose another fighter for ${contract.title}` : `${action}: ${contract.title}`}>
-          {needsFighter ? "Choose another fighter" : action}
-        </button>
+          {needsFighter ? "Choose another fighter" : action}<LaunchNote shown={launch.settingUp} />
+        </button><LaunchStatus shown={launch.settingUp} />
         {reroll && swapIn && <button type="button" className="job-swap" onClick={reroll} aria-label={`Swap ${contract.title}`}>Swap</button>}
       </div>
     </div>
@@ -240,6 +243,7 @@ function JobRecords({ progress }: { progress: JobProgress }) {
 }
 
 export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: string; contractId: string } } = {}) {
+  useWarmMat();
   const today = boardDay();
   const [progress, setProgress] = useState(openJobBoard);
   const [backupPosting, setBackupPosting] = useState<Posting | null>(null);

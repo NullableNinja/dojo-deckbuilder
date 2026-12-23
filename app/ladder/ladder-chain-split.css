@@ -14,6 +14,14 @@
 .chain-split__pane .bout-reel--inline, .chain-split__waiting { display: flex; flex-direction: column; overflow: hidden; }
 .chain-split__pane .bout-reel--inline > * { flex: none; }
 .chain-split__pane .bout-reel--inline > .bout-reel__stage { flex: 1 1 auto; min-height: 0; }
+/* The Finish it offer in the pane keeps its two choices whole (owner-path iPhone smoke: in a 278px pane the 44px
+   buttons showed 28px). The reel's caption says what the offer's title says and the offer's note explains it at
+   length: both stay for screen readers only here, and the reel scrolls rather than clip if a pane is shorter still. */
+/* The reel is the pane's height everywhere: the reel's own landscape rule (bout-reel-dialog.css, the screen's height)
+   is more specific than the pane's child rule above, and in a landscape pane it left the controls under its clip. */
+.chain-split__pane > .bout-reel.bout-reel--inline { height: 100%; max-height: 100%; }
+.chain-split__pane .bout-reel--inline:has(.finish-it) { overflow-y: auto; overscroll-behavior: contain; }
+.chain-split__pane .bout-reel--inline:has(.finish-it) > .bout-reel__caption, .chain-split__pane .finish-it__note { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The fighters fit the stage the pane leaves them (the pop-up reel sizes them by the screen instead). */
 .chain-split__pane .bout-reel__stage { grid-template-rows: minmax(0, 1fr); }
 .chain-split__pane .reel-fighter { height: 100%; min-height: 0; }

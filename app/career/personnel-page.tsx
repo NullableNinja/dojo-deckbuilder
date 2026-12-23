@@ -8,6 +8,7 @@ import { PagerSteps, PageTabs, usePager, usePageTab, type PageTab } from "../ui/
 import { jobsByFighter, jobsForClient, readJobProgress, trusts, TRUST_JOBS, type JobProgress } from "../today/job-progress";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useMediaQuery } from "../ui/use-media-query";
+import { useFocusBackOnClose } from "../ui/focus-landing";
 import { playFoley } from "../ui/paper-foley";
 import cardsJson from "../data/cards.json";
 import secondPrintingPack from "../../content/editions/second-printing/runtime.json";
@@ -455,8 +456,7 @@ export default function PersonnelPage({ fighterId, routeTab }: { fighterId?: str
   // Where the clicked folder sat, so the file can fly out of it. Null when switching files inside the pop-up.
   const [origin, setOrigin] = useState<Origin | null>(null);
   const [caseFocus, setCaseFocus] = useState<string | null>(null);
-  // The folder that opened the pop-up gets focus back when it closes.
-  const returnTo = useRef<HTMLElement | null>(null);
+  const returnTo = useFocusBackOnClose(open);
   const played = useMemo(() => FIGHTERS.filter((fighter) => personnel.fighters[fighter.catalogId]?.matches), [personnel]);
   const sealsEarned = FIGHTERS.reduce((sum, fighter) => sum + sealsFor(personnel.fighters[fighter.catalogId]).filter((seal) => seal.earned).length, 0);
   const campaigns = FIGHTERS.filter((fighter) => campaignDone(save, fighter.catalogId)).length;
@@ -480,7 +480,7 @@ export default function PersonnelPage({ fighterId, routeTab }: { fighterId?: str
   const filesScreen = usePfScreen() && tab === "files";
   return <main className={`page-shell shell personnel-page${filesScreen ? " is-files-screen" : ""}`} aria-labelledby="personnel-title">
     <header className="page-hero personnel-hero"><div><span className="eyebrow"><span className="personnel-eyebrow-full">Human resources · strictly confidential</span><span className="personnel-eyebrow-short">Human resources</span></span><h1 id="personnel-title">Personnel Files</h1>{!filesScreen && <HeroIntro>Every fighter has a file: who they are, who they argue with, and three chapters of their own in Story Mode. Play them to build their record and earn Bronze, Silver and Gold seals. Win all of their chapters to open the classified pages.</HeroIntro>}</div><dl className="page-hero-tally"><div><dt>Stories completed</dt><dd>{campaigns}/{FIGHTERS.length}</dd></div><div><dt>Fighters played</dt><dd>{played.length}</dd></div><div><dt>Seals earned</dt><dd>{sealsEarned}</dd></div></dl></header>
-    {chosen && <FileModal key={origin ? `${origin.left}:${origin.top}` : "file"} fighter={chosen} origin={origin} onClose={() => { replaceRoute({ page: "personnel", tab }); setOrigin(null); window.requestAnimationFrame(() => returnTo.current?.focus({ preventScroll: true })); }}>{(close) =>
+    {chosen && <FileModal key={origin ? `${origin.left}:${origin.top}` : "file"} fighter={chosen} origin={origin} onClose={() => { replaceRoute({ page: "personnel", tab }); setOrigin(null); }}>{(close) =>
       <FileDetail key={chosen.catalogId} {...neighbours(chosen.catalogId)} fighter={chosen} record={personnel.fighters[chosen.catalogId]} save={save} facts={facts} onClose={close} onOpen={(id) => openFile(id)} onOpenCase={(id) => { close(); setCaseFocus(null); window.setTimeout(() => setCaseFocus(id), CLOSE_MS + 40); }} />}
     </FileModal>}
     <PageTabs id="personnel" label="Personnel Files" tabs={tabs} value={tab} onChange={setTab} route={(next) => ({ page: "personnel", tab: next })} sticky className="personnel-folder-tabs">
