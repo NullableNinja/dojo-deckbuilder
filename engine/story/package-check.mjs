@@ -271,6 +271,8 @@ function checkChapter(report, context, entry) {
   };
   if (chapter.bouts?.elite) opponent(chapter.bouts.elite, "bouts.elite");
   if (chapter.bouts?.boss?.opponentId) opponent(chapter.bouts.boss, "bouts.boss");
+  const recover = chapter.bouts?.boss?.recover;
+  if (recover && !(typeof recover.hpAtLeast === "number" && recover.hpAtLeast > 0 && recover.hpAtLeast <= 1)) report.error(file, "bouts.boss.recover.hpAtLeast", "a breather before the boss raises HP to a share of max HP, more than 0 and at most 1.");
   const arc = context.arcOfChapter.get(chapter.id);
   if (arc && [chapter.bouts?.boss?.opponentId, chapter.bouts?.elite?.opponentId, ...(chapter.bouts?.fights?.opponents ?? [])].includes(arc.protagonistId)) report.error(file, "bouts", "the protagonist cannot fight themselves; pick another opponent.");
   checkCondition(report, file, "laps.gateOpens", chapter.laps?.gateOpens);

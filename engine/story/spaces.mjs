@@ -35,6 +35,19 @@ function opponentFor(env, state, boutKind, tile) {
  * Queues a bout: IOUs due at the next bout settle first, then the bout waits for its result. Every bout, from a space
  * or an event, gets its opponent here (`opponentId` when content names one, else the chapter's lists).
  */
+/**
+ * A chapter's breather before its boss (`bouts.boss.recover`): a run that reaches the gate hurt is raised to at least
+ * `hpAtLeast` of its max HP, so the finale is not lost on the way in. The vs scene carries the story beat; this is the
+ * number. Never lowers HP.
+ */
+function recoverBeforeBoss(state, recover, log) {
+  if (!recover?.hpAtLeast) return;
+  const floor = Math.ceil(state.maxHp * recover.hpAtLeast);
+  if (state.hp >= floor) return;
+  log.push({ kind: "bossRecover", from: state.hp, to: floor });
+  state.hp = floor;
+}
+
 export function queueBout(env, state, boutKind, tileId, log, { opponentId = null, label, eventId = null } = {}) {
   settleIous(env, state, "nextBout", log);
   const tile = tileId ? tileOf(env, state, tileId) : null;
@@ -173,6 +186,7 @@ const LANDING = {
     objectiveAtGate(env, state, log);
     settleIous(env, state, "bossGate", log);
     const boss = chapterOf(env, state).bouts.boss;
+    recoverBeforeBoss(state, boss.recover, log);
     if (boss.scene) enqueue(state, { kind: "scene", scene: boss.scene, tile: id, vs: true });
     queueBout(env, state, "boss", id, log);
     return [];
