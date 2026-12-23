@@ -71,13 +71,15 @@ test("the stash holds the latest unreadable text only, stays on this device, and
 
 test("the notice's words come from one place, name the record, say what happens next and carry no ids", () => {
   const words = (result, outcome) => keptAsideWords({ key: "paper-fu:paper-fu-field-test-v1", label: "Corporate Ladder record", result, outcome });
-  assert.deepEqual(words("kept", "fresh"), { title: "A saved Corporate Ladder record couldn't be read; it's been kept aside", message: "This version starts it fresh. The old copy stays on this device." });
+  assert.deepEqual(words("kept", "fresh"), { heading: "Kept aside", title: "A saved Corporate Ladder record couldn't be read; it's been kept aside", message: "This version starts it fresh. The old copy stays on this device." });
   assert.equal(words("kept", "restored").message, "Your last good copy was restored. The old copy stays on this device.");
   assert.equal(words("no-room", "replaced").title, "A saved Corporate Ladder record couldn't be read");
   assert.equal(words("no-room", "replaced").message, "There was no room left on this device to keep it aside. Your other saved copy took its place.");
-  for (const result of ["kept", "too-large", "no-room"]) for (const outcome of ["fresh", "restored", "replaced"]) {
-    const { title, message } = words(result, outcome);
-    assert.doesNotMatch(`${title} ${message}`, /paper-fu|-v1|:/);
+  const headings = { kept: "Kept aside", "too-large": "Kept aside", "no-room": "Kept aside", "not-stored": "Not saved on this device" };
+  for (const result of ["kept", "too-large", "no-room", "not-stored"]) for (const outcome of ["fresh", "restored", "replaced", "kept-here"]) {
+    const { heading, title, message } = words(result, outcome);
+    assert.equal(heading, headings[result], `the heading follows the result (${result})`);
+    assert.doesNotMatch(`${heading} ${title} ${message}`, /paper-fu|-v1|:/);
   }
 });
 

@@ -37,8 +37,14 @@ const NEXT_WORDS: Record<KeptOutcome, string> = {
   replaced: "Your other saved copy took its place.",
   "kept-here": "The copy on this device stays as it was.",
 };
-/** The notice's words, in one place: "A saved Story Mode save couldn't be read; it's been kept aside." */
-export function keptAsideWords({ label, result, outcome }: KeptAside): { title: string; message: string } {
+/** The notice's words, in one place: its heading ("Kept aside"), and "A saved Story Mode save couldn't be read; it's been kept aside." */
+export function keptAsideWords(entry: KeptAside): { heading: string; title: string; message: string } {
+  const heading = entry.result === "not-stored" ? "Not saved on this device" : "Kept aside";
+  return { heading, ...noticeBody(entry) };
+}
+
+/** The notice's title and message for one record. */
+function noticeBody({ label, result, outcome }: KeptAside): { title: string; message: string } {
   const next = NEXT_WORDS[outcome];
   if (result === "not-stored") return { title: `An arriving copy of your ${label} couldn't be saved on this device`, message: `There was no room left on this device to save it. ${next} The next sync tries again.` };
   const unread = outcome === "kept-here" ? "The copy that couldn't be read" : "The old copy";

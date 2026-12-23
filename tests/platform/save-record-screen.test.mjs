@@ -159,6 +159,7 @@ test("a save whose records are not text, or longer than one record may hold, is 
 
 test("the note for a copy kept aside on arrival says the device's own copy stayed", () => {
   assert.deepEqual(keptAsideWords({ key: KINDS.progress.key, label: "Wardrobe record", result: "kept", outcome: "kept-here" }), {
+    heading: "Kept aside",
     title: "A saved Wardrobe record couldn't be read; it's been kept aside",
     message: "The copy on this device stays as it was. The copy that couldn't be read stays on this device.",
   });
@@ -256,6 +257,7 @@ test("merge: a readable cloud record this device has no room to write is told, a
 
 test("the note for an arriving copy that had no room to be written says the device's copy stayed and the next sync tries again", () => {
   assert.deepEqual(keptAsideWords({ key: KINDS.progress.key, label: "Wardrobe record", result: "not-stored", outcome: "kept-here" }), {
+    heading: "Not saved on this device",
     title: "An arriving copy of your Wardrobe record couldn't be saved on this device",
     message: "There was no room left on this device to save it. The copy on this device stays as it was. The next sync tries again.",
   });
