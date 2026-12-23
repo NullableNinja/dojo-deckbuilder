@@ -20,12 +20,13 @@ import { baseRosterData } from "../fixtures/base-roster.mjs";
 // Paper Trail chooses its target, Two Sticks may return no Defense and the Rooftop's Speed stays with its fighter
 // (docs/decisions/cards-printed-text-wins.md CARDS-W4). Re-recorded Dec 22 for the attack event's breakdown only: its
 // parts now add up to the totals (DEF change, Piercing, minimums and the Second Printing's Attack Power parts); with
-// breakdowns stripped every decision, event and winner is byte-identical.
+// breakdowns stripped every decision, event and winner is byte-identical. Re-recorded Dec 23 for the rules-and-cards
+// batch, which lands CARDS W1, W2 and W4 and the breakdown together; these are those changes combined, nothing new.
 const GOLDEN = {
-  "quick-duel": "9a6716131b5a8afff9276334",
-  "tag-team": "d115f83b01a073cd407a930e",
-  "standard-clash": "3b1faea694057307e01889df",
-  "dojo-drama": "69cb31267792e75b818b422e",
+  "quick-duel": "c20f9fc26a1fab58e5d1bf4b",
+  "tag-team": "18be2b47d1020afa0fece6f1",
+  "standard-clash": "b7b165445ad299399ff795e3",
+  "dojo-drama": "136509801ff53e1e1939fa59",
 };
 
 test("seeded Second Printing games in every mode play move for move as recorded, and every one finishes", async () => {
