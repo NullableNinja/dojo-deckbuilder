@@ -376,7 +376,10 @@ test("Act II's key line hands off case by case into Act III, and never into a ca
   const peteFiled = win(baronFiled, "arc-028", "ch-028-1");
   assert.equal(arcHandoff(PKG, peteFiled, "arc-028")?.arcId, "arc-039", "Pete's case hands off to Val's");
   const valFiled = win(peteFiled, "arc-039", "ch-039-1");
-  assert.equal(arcHandoff(PKG, valFiled, "arc-039"), null, "Val's case names Miss Direction's, which is still coming soon, so it hands off to nothing");
+  assert.equal(arcHandoff(PKG, valFiled, "arc-039")?.arcId, "arc-025", "Val's case hands off to Miss Direction's");
+  const missDirectionFiled = win(valFiled, "arc-025", "ch-025-1");
+  assert.equal(arcHandoff(PKG, missDirectionFiled, "arc-025"), null, "Miss Direction's case closes Act III's key line and hands off to nothing");
+  assert.deepEqual(actsOpened(PKG, valFiled, missDirectionFiled).map(({ act, comingSoon }) => ({ act, comingSoon })), [{ act: "IV", comingSoon: true }], "it opens Act IV, coming soon");
 });
 
 test("retention: every Act I case names the next lead when it completes, and the last one opens Act II", () => {

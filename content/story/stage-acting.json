@@ -216,30 +216,6 @@
         }
       ]
     },
-    "ch-025-1.open": {
-      "b4": [
-        {
-          "actor": "DDB-CHR-CORE-025",
-          "art": "story-open-pay-envelope"
-        }
-      ]
-    },
-    "ch-025-1.won": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-003",
-          "art": "blurred-monk-indicates-the-envelope"
-        }
-      ]
-    },
-    "ch-025-3.won": {
-      "b8": [
-        {
-          "actor": "DDB-CHR-CORE-004",
-          "art": "boo-fu-acknowledges-the-waiver"
-        }
-      ]
-    },
     "ch-027-2.won": {
       "b1": [
         {
