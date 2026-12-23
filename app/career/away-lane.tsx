@@ -114,7 +114,9 @@ function Sheet({ open, onClose, labelledBy, className, children }: { open: boole
     onCancel={(event) => { if (event.target !== event.currentTarget) return; event.preventDefault(); onClose(); }}
     onClose={(event) => { if (event.target === event.currentTarget && shown.current) onClose(); }}
     onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <div className="away-sheet__paper">{children}</div>
+    {/* Closed, the sheet renders nothing inside: the shell mounts it on every page, and its status lines ("Selected …")
+        were in every page's accessibility tree, the Story board's included (A11Y-D27). */}
+    {open && <div className="away-sheet__paper">{children}</div>}
   </dialog>;
 }
 
