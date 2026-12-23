@@ -50,7 +50,7 @@ jobs:
               exit 1
             fi
             trusted=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '
-              .path == ".github/workflows/deploy-pages.yml" and .event == "push" and .head_branch == "main"
+              .path == ".github/workflows/deploy-pages.yml" and (.event == "push" or .event == "workflow_dispatch") and .head_branch == "main"
               and .repository.full_name == .head_repository.full_name')
             deployed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs" --jq 'any(.jobs[]; .name == "deploy" and .conclusion == "success")')
             if [[ "$trusted" != true || "$deployed" != true ]]; then
