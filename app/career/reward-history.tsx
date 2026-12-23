@@ -6,6 +6,7 @@ import { RewardAmounts } from "./reward-amounts";
 import { rewardTitle } from "./reward-titles.ts";
 import { useCareer } from "./use-career";
 import "./reward-history.css";
+import { formatAmount } from "../ui/amount.ts";
 
 const when = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
@@ -17,7 +18,7 @@ export default function RewardHistory() {
   const progress = state && economy.progressOf(state);
   const remaining = progress && progress.next !== null ? Math.max(0, progress.span - progress.into) : null;
   return <section className="reward-history" aria-label="Recent rewards">
-    {progress && <p><b>Clearance Level {progress.level}</b>{remaining !== null && ` · ${remaining.toLocaleString()} points to ${clearanceGoalLabel(progress, true)}`}</p>}
+    {progress && <p><b>Clearance Level {progress.level}</b>{remaining !== null && ` · ${formatAmount(remaining)} points to ${clearanceGoalLabel(progress, true)}`}</p>}
     {receipts.length === 0 ? <p>No rewards filed yet. Finish an eligible career activity to see its pay here.</p> : <>
       <p>Clearance shows points from each reward. Ticket exchanges appear on the bout’s full receipt.</p>
       <ol>{receipts.slice(0, expanded ? receipts.length : 8).map((receipt) => {

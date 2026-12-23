@@ -6,11 +6,13 @@
 // lazy pages need the rest. Importing the slice instead keeps the big file in the lazy chunks that use it.
 //
 // Each slice names its source, the generated file, and the keys it copies (top-level keys, copied unchanged). `fields`
-// narrows a copied key that holds a list of records to the named fields of each record, in the same order; `omit` keeps
-// each record whole but for the named fields. The same mechanism serves any lazy route that imports a big file for part
+// narrows a copied key to the named fields of its record, or of each record of a list, in the same order; a field named
+// as `{ field: [...] }` is narrowed the same way, a level down. `omit` keeps each record of a list whole but for the
+// named fields; `dropEverywhere` removes the named fields at every depth (a file's design notes, which no reader shows). The same mechanism serves any lazy route that imports a big file for part
 // of it (the mat's play copy of the Second Printing runtime, below).
 
-/** @type {{ source: string, path: string, keys: string[], fields?: Record<string, string[]>, omit?: Record<string, string[]>, reader: string }[]} */
+/** @typedef {(string | Record<string, FieldList>)[]} FieldList */
+/** @type {{ source: string, path: string, keys: string[], fields?: Record<string, FieldList>, omit?: Record<string, string[]>, dropEverywhere?: string[], reader: string }[]} */
 export const SHELL_SLICES = [
   {
     // app/mat/saved-match.ts: a saved match resumes only on the rules revision it was played on.
@@ -24,6 +26,8 @@ export const SHELL_SLICES = [
     source: "content/field-test.json",
     path: "app/data/field-test-floor-plan.json",
     keys: ["plan", "floors", "halfFloors", "halfFloorShape"],
+    // Only what counts a stop's floor and names it: no intros, the half floors' prose or the routes' names and prizes.
+    fields: { floors: ["name", "stops"], halfFloors: ["after"], halfFloorShape: ["head", "tail", { layouts: ["id", { lanes: ["stops"] }] }] },
     reader: "app/ladder/ladder-status.ts",
   },
   {
@@ -34,6 +38,26 @@ export const SHELL_SLICES = [
     keys: ["board", "tiers", "contracts"],
     fields: { contracts: ["id", "tier", "client", "requires"] },
     reader: "app/today/job-postings.ts",
+  },
+  {
+    // The career store builds the economy at Home's first paint (app/career/career.ts), and the Clearance and Timesheet
+    // words and the Quarterly Review read the same rules. Every app reader takes this copy: the same rules without the
+    // file's design notes (each rule's `summary`, the old tracks' `note`), which no page shows and were half its bytes.
+    source: "content/packs.json",
+    path: "app/data/packs-rules.json",
+    keys: ["schemaVersion", "status", "rulesVersion", "packsRevision", "unlockEverything", "collection", "unlockables", "boosterRules", "collectionScore", "secondPrinting", "earnRules", "levelTrack", "packs"],
+    dropEverywhere: ["summary", "roomsSummary", "note"],
+    reader: "app/career/career.ts",
+  },
+  {
+    // app/collection/cosmetics.ts dresses the site from what is worn at Home's first paint and names a cosmetic reward;
+    // app/cards/card-style-rules.ts (with the mat) reads the card faces. Only the Wardrobe and the card face picker show
+    // an item's blurb, and they read it from the full file (app/collection/cosmetic-blurbs.ts).
+    source: "content/cosmetics.json",
+    path: "app/data/cosmetics-catalog.json",
+    keys: ["version", "cardBacks", "matFrames", "boardTokens", "titles", "cardFaces", "diplomas"],
+    dropEverywhere: ["blurb"],
+    reader: "app/collection/cosmetics.ts",
   },
   {
     // The mat plays the Second Printing runtime but never shows a card's design notes: app/mat/engine-session.ts, the run
@@ -56,8 +80,18 @@ export const SHELL_SLICES = [
   },
 ];
 
-/** `record` with only `fields`, in that order (a field the record lacks stays absent). */
-const pickFields = (record, fields) => Object.fromEntries(fields.filter((field) => field in record).map((field) => [field, record[field]]));
+/** `value` (a record, or a list of records) with only `fields`, in that order; a field the record lacks stays absent. */
+function pickFields(value, fields) {
+  if (Array.isArray(value)) return value.map((record) => pickFields(record, fields));
+  return Object.fromEntries(fields.flatMap((field) => (typeof field === "string" ? [[field, null]] : Object.entries(field)))
+    .filter(([field]) => field in value)
+    .map(([field, inner]) => [field, inner ? pickFields(value[field], inner) : value[field]]));
+}
+
+/** `value` without `fields`, at every depth. */
+const dropFields = (value, fields) => (Array.isArray(value) ? value.map((item) => dropFields(item, fields))
+  : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).filter(([field]) => !fields.includes(field)).map(([field, inner]) => [field, dropFields(inner, fields)]))
+  : value);
 
 /** `record` without `fields`. */
 const omitFields = (record, fields) => Object.fromEntries(Object.entries(record).filter(([field]) => !fields.includes(field)));
@@ -71,12 +105,13 @@ async function sourceValue(source, readJson) {
 
 /** Every slice with the value it should hold: [{ path, value }]. Throws if a source lacks a key. */
 export async function expectedShellSlices(readJson) {
-  return Promise.all(SHELL_SLICES.map(async ({ source, path, keys, fields = {}, omit = {} }) => {
+  return Promise.all(SHELL_SLICES.map(async ({ source, path, keys, fields = {}, omit = {}, dropEverywhere = [] }) => {
     const doc = await sourceValue(source, readJson);
     const missing = keys.filter((key) => !(key in (doc ?? {})));
     if (missing.length) throw new Error(`${source} has no ${missing.join(", ")} for ${path}`);
-    const copy = (key) => (fields[key] ? doc[key].map((record) => pickFields(record, fields[key]))
+    const narrowed = (key) => (fields[key] ? pickFields(doc[key], fields[key])
       : omit[key] ? doc[key].map((record) => omitFields(record, omit[key])) : doc[key]);
+    const copy = (key) => dropFields(narrowed(key), dropEverywhere);
     return { path, value: Object.fromEntries(keys.map((key) => [key, copy(key)])) };
   }));
 }

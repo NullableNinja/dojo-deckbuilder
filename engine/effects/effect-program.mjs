@@ -15,7 +15,7 @@
 export { PENDING };
 
 import { plainProgram } from "./effect-compositions.mjs";
-import { HALT, OP_HANDLERS, PENDING } from "./ops/index.mjs";
+import { HALT, OP_HANDLERS, PENDING, readsRemainderOrder } from "./ops/index.mjs";
 import { ACTUAL_FILTER_FIELDS, actualFilterReasons, boundOperationReasons, comboChoiceReasons, comboProgramReasons, formulaParts, grantsAnyZone, isBlockedAttackSelect, isCardSelect, isDefenseCommit, isOpposingEquipmentSelect, isReplay, isReversalPlay, isSnapshot, isStatusSelect, isTargetSelect, learnedComboReasons, matchesActualFilter, printedSpecificZones, snapshotKind, snapshotSource } from "../combos/combo-programs.mjs";
 import { BOSS_PROCEDURES, hostCardMoveReasons } from "../bosses/boss-procedures.mjs";
 import { BOSS_CONDITION_FIELDS, bossConditionReasons, isBossCondition } from "../bosses/boss-conditions.mjs";
@@ -988,7 +988,7 @@ const ACTION_RULES = {
     if (op.options?.origin !== undefined && op.options.origin !== "resolvingReactionOrEquipped") reasons.push(`destroySource origin ${op.options.origin}`);
   },
   inspect: (op, reasons) => {
-    const extra = only(op.options, ["reshuffle", "choose", "remainder", "countsAsDraw", "from", "snapshot", "chooseTop", "chooseExactlyOneIfAvailable"]);
+    const extra = [...only(op.options, ["reshuffle", "choose", "remainder", "countsAsDraw", "from", "snapshot", "chooseTop", "chooseExactlyOneIfAvailable", "upTo"]), ...([undefined, true].includes(op.options?.upTo) ? [] : ["upTo"])];
     if (op.options?.chooseExactlyOneIfAvailable !== undefined && (op.options.chooseExactlyOneIfAvailable !== true || op.options.choose?.max !== 1)) reasons.push("inspect chooseExactlyOneIfAvailable shape");
     if (extra.length) reasons.push(`inspect option ${extra.join(", ")}`);
     // "Put 1 back on top and the rest on the bottom": exactly one kept on top, the rest to the bottom, nothing taken.
@@ -1002,7 +1002,7 @@ const ACTION_RULES = {
       || (choose.distinctInstances !== undefined && choose.distinctInstances !== true) || (choose.distinctBy !== undefined && choose.distinctBy !== "actualCardType"))) reasons.push("inspect choose shape");
     if (choose) reasons.push(...actualFilterReasons(choose.filter));
     const remainder = remainderOf(op.options?.remainder);
-    if (!["deckBottom", "deckTop", "discard", "splitTopBottom"].includes(remainder.destination) || only(remainder.raw, ["destination", "order", "anySplit", "orderEach"]).length) reasons.push(`inspect remainder ${JSON.stringify(op.options?.remainder)}`);
+    if (!["deckBottom", "deckTop", "discard", "splitTopBottom"].includes(remainder.destination) || only(remainder.raw, ["destination", "order"]).length || !readsRemainderOrder(remainder)) reasons.push(`inspect remainder ${JSON.stringify(op.options?.remainder)}`);
     if (op.options?.reshuffle === true) reasons.push("inspect reshuffle");
     if (!["deckTop", "deck", undefined].includes(op.options?.from)) reasons.push(`inspect from ${op.options?.from}`);
     if (!Number.isInteger(op.amount) || op.amount < 1) reasons.push("inspect amount");

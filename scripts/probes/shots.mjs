@@ -6,7 +6,8 @@
 // Each shot waits for the route's page to finish loading (no loading card, fonts settled), checks the theme really
 // applied, and notes any page error or sideways scroll. The one-time "Your cards were reprinted" note is filed as read
 // before the page loads, and passing notes (toasts such as "New card faces") are closed with their own × button and
-// listed beside the shot, so neither covers every veteran shot. A save-trouble note is never closed, and any dialog
+// listed beside the shot, so neither covers every veteran shot. What's new is filed as opened too, so its badge dot
+// never moves a route's pixels (--whats-new-unseen keeps the dot). A save-trouble note is never closed, and any dialog
 // (a first-match offer) stays in the shot. --keep-notes leaves the toasts up. A match's Face-off (the VS intro) plays on
 // its own timers, so a shot could catch any of its turns: on a live mat the harness taps Fight! and then "Got it" on the
 // opening scene, as a player does, and the shot shows the dealt hand. --keep-intro leaves the intro up.
@@ -30,6 +31,7 @@
 //   --date ISO        the frozen clock (default 2026-12-14T15:00:00Z, a Monday: the Bulletin's week starts)
 //   --live            none of the above: the real clock and real randomness
 //   --keep-notes      leave passing notes (toasts) on screen
+//   --whats-new-unseen  leave What's new unopened, so the badge and the card's row wear the dot (a What's new shot)
 //   --keep-intro      leave a match's intro (the Face-off, then the opening scene) up instead of tapping through it
 //   --dist DIR        the built site to serve (default: dist)
 //   --base URL        an already running site instead (e.g. http://localhost:5173/dojo-deckbuilder/)
@@ -47,8 +49,9 @@
 // phone keeps max-height: 500px and every phone keeps pointer: coarse. Glyphs are placed on whole pixels
 // (--disable-font-subpixel-positioning, STEADY_RENDERING): with subpixel placement a line of text whose baseline falls
 // within a few hundredths of a pixel boundary was drawn a pixel up or down at random, about one page load in 25 (#daily's
-// week dates). Layout is the same either way; only where the rasteriser puts each glyph changes. A capture that stalls
-// fails its shot after two minutes instead of hanging the run. Each shot records the window and its media as
+// week dates). Layout is the same either way; only where the rasteriser puts each glyph changes. Text is also laid out
+// again once the fonts have loaded (relayTextOut): a line laid out mid font swap could keep a baseline a pixel off.
+// A capture that stalls fails its shot after two minutes instead of hanging the run. Each shot records the window and its media as
 // they were during the capture, and fails if they are not the size's or changed while it was taken. Known limit: the Ladder's Building
 // Notice is rotated, and Chromium draws its text one of two ways a fraction of a pixel apart, at random, on full-page
 // shots (the landscape phone and tablet most often). A compare that differs only there is that, not a change.
@@ -58,8 +61,9 @@
 // Exits 1 when a route fails to load, a theme does not apply or a page throws; sideways scroll is listed as a warning.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { newestKey } from "../../app/platform/whats-new-key.ts";
 import { loadPlaywright, saveEntries, serveDist, veteranSave } from "../measure/perf-audit.mjs";
-import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, captureWholePage, clearMediaFlips, fontsSettled, readWindow, watchMedia, windowProblems } from "./shots-capture.mjs";
+import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, captureWholePage, clearMediaFlips, fontsSettled, readWindow, relayTextOut, watchMedia, windowProblems } from "./shots-capture.mjs";
 
 export { LANDSCAPE_PHONE_QUERY, windowProblems };
 
@@ -91,7 +95,7 @@ const pick = (asked, known, what) => {
 };
 
 export function parseArgs(argv) {
-  const opts = { routes: [], out: "shots", saves: ["veteran"], sizes: SIZES, themes: THEMES, scale: 2, fullPage: false, motion: false, seed: 20261218, date: "2026-12-14T15:00:00Z", live: false, keepNotes: false, keepIntro: false, dist: "dist", base: null, launch: null, clicks: [], waitFor: null, markLandscape: false };
+  const opts = { routes: [], out: "shots", saves: ["veteran"], sizes: SIZES, themes: THEMES, scale: 2, fullPage: false, motion: false, seed: 20261218, date: "2026-12-14T15:00:00Z", live: false, keepNotes: false, keepIntro: false, whatsNewUnseen: false, dist: "dist", base: null, launch: null, clicks: [], waitFor: null, markLandscape: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     const value = () => { const next = argv[++index]; if (next === undefined) throw new Error(`${arg} needs a value`); return next; };
@@ -109,6 +113,7 @@ export function parseArgs(argv) {
     else if (arg === "--live") opts.live = true;
     else if (arg === "--keep-notes") opts.keepNotes = true;
     else if (arg === "--keep-intro") opts.keepIntro = true;
+    else if (arg === "--whats-new-unseen") opts.whatsNewUnseen = true;
     else if (arg === "--dist") opts.dist = value();
     else if (arg === "--base") opts.base = value();
     else if (arg === "--launch") opts.launch = JSON.parse(readFileSync(value(), "utf8"));
@@ -156,6 +161,16 @@ const STEADY_RENDERING = ["--disable-gpu", "--force-color-profile=srgb", "--disa
 
 /** The reprint note's seen-record (app/cards/reprinted-cards-gate.ts), filed as read so the note never opens. */
 export const REPRINT_NOTE_READ = { key: "paper-fu:paper-fu-reprints-seen-v1", value: JSON.stringify({ seen: true }) };
+/**
+ * What's new opened on its newest entry (app/platform/whats-new-seen.ts), so the badge's dot never moves a route's
+ * pixels when an entry is added; --whats-new-unseen leaves it off for a shot of the dot itself.
+ */
+export const WHATS_NEW_READ = { key: "paper-fu:paper-fu-whats-new-seen-v1", value: JSON.stringify(newestKey(JSON.parse(readFileSync(new URL("../../content/whats-new.json", import.meta.url), "utf8")).entries)) };
+/**
+ * The one-time notes every probe files as read before the page loads (the reprint note, What's new), so no probe's
+ * pixels or focus depend on them. Every probe takes this list; a new note is added here once.
+ */
+export const notesFiledAsRead = ({ whatsNewUnseen = false } = {}) => [REPRINT_NOTE_READ, ...(whatsNewUnseen ? [] : [WHATS_NEW_READ])];
 
 /** The page is on screen: the stage has words and no loading card, fonts are in, and a frame has painted. */
 export async function settle(page) {
@@ -311,7 +326,7 @@ export async function shotContext(browser, { size, theme, saved, opts }) {
   }
   await context.addInitScript(watchMedia, WATCHED_MEDIA);
   if (opts.markLandscape) await context.addInitScript(([landscape, touch, colors]) => addEventListener("DOMContentLoaded", () => { const style = document.createElement("style"); style.textContent = `html::before, html::after { content: ""; position: absolute; top: 0; width: 24px; height: 24px; z-index: 2147483647; } html::after { left: 0; } html::before { left: 32px; } @media ${landscape} { html::after { background: ${colors.landscape}; } } @media ${touch} { html::before { background: ${colors.touch}; } }`; document.head.append(style); }), [LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA.coarsePointer, MARK_COLORS]);
-  const records = [REPRINT_NOTE_READ, ...saveEntries(saved)];
+  const records = [...notesFiledAsRead({ whatsNewUnseen: opts.whatsNewUnseen }), ...saveEntries(saved)];
   await context.addInitScript((entries) => { try { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch (error) { console.warn("shots: storage blocked, the shot shows a new player", error); } }, records);
   // The launch request is queued once per page (the queue clears it when #play takes it).
   if (opts.launch) await context.addInitScript((request) => { try { if (!sessionStorage.getItem("shots:launched")) { sessionStorage.setItem("paper-fu:paper-fu-launch-v1", request); sessionStorage.setItem("shots:launched", "1"); } } catch (error) { console.warn("shots: storage blocked, no launch", error); } }, JSON.stringify(opts.launch));
@@ -346,6 +361,7 @@ async function capture(page, shot, { size, path, opts }) {
   const animations = opts.live ? "allow" : "disabled";
   await clearMediaFlips(page);
   if (!(await withLimit(fontsSettled(page), CAPTURE_LIMIT_MS, () => `the fonts did not finish loading in ${CAPTURE_LIMIT_MS / 1000} s`))) shot.warnings.push("a font was still loading at the capture");
+  await relayTextOut(page);
   if (opts.fullPage) {
     const whole = await withLimit(captureWholePage(page, { animations }), CAPTURE_LIMIT_MS, () => `the capture did not finish in ${CAPTURE_LIMIT_MS / 1000} s`);
     writeFileSync(path, whole.png);

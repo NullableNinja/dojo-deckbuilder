@@ -32,6 +32,7 @@ import "../mat/auto-finished.css";
 import "./away-lane.css";
 import { softFailure } from "../platform/soft-failure.ts";
 import { readAutoStyle, writeAutoStyle } from "../mat/auto-battle-controls";
+import { formatAmount } from "../ui/amount.ts";
 
 const AutoReel = lazy(() => import("../mat/auto-reel"));
 const AutoStyleSheet = lazy(() => import("../mat/auto-battle-ui").then(({ AutoStyleSheet }) => ({ default: AutoStyleSheet })));
@@ -324,7 +325,7 @@ function AwaySlipLane({ progress, slip, summary, announce, onOpen, onCollect }: 
 /** What the slip says to a screen reader: the reports coming in, then the filed sheet. */
 function slipWords(progress: Progress | null, summary: SheetSummary | null): string {
   if (progress) return `${fighterShortName(progress.fighterId)} is sparring: report ${Math.min(progress.played + 1, progress.total)} of ${progress.total}`;
-  return summary ? `${summary.headline} ${summary.merit} Merit filed.` : "";
+  return summary ? `${summary.headline} ${formatAmount(summary.merit)} Merit filed.` : "";
 }
 
 const SlipStatus = ({ words }: { words: string }) => <p className="sr-only" role="status" aria-live="polite">{words}</p>;

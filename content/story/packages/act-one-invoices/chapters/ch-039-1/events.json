@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-039-1-c01-deposit-slip",
+    "title": "Copy 2 of 3",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "DEPOSIT: SATURDAY, MAIN HALL. RECEIVED BY: EVENTS. RETURNED TO: —. COPY 2 OF 3."
+      }
+    ],
+    "options": [
+      {
+        "label": "Clip the copies together",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Hand the slip to the Board's clerk",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c02-exit-signs",
+    "title": "Exit Signs",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I check every exit sign before an event. Twice. The building counts on the signs. I count on me.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Check them with her",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Note the exits for the file",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c03-keep-clear",
+    "title": "Keep Clear",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On the fire door, in Val's capitals: “KEEP CLEAR. THIS MEANS CHAIRS, CAPES AND COMEDIANS. —V.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Move the chairs",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Add “AND CONES”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c04-rebooked",
+    "title": "Rebooking Notice",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Events desk notice: Saturday rebooked. Deposits retained. Exits: as before."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait for the desk to close",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Take it up with the desk's runner",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c05-which-week",
+    "title": "Which Week",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Which week is the Tuesday?” “That's the problem.” “Cancel it anyway.” “Cancel which?”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Bring Val a fresh pencil",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the question",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c06-coloured-page",
+    "title": "The Coloured Page",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Every page in this ledger has a date at the top but one. I've coloured round it so I never book it by accident.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Look at the coloured page",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the pages for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c07-stopwatch",
+    "title": "Val's Stopwatch",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Val times everything: doors, queues, kettles. She timed me filing a page. I was faster than I thought."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask for her best time",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave her the record",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c08-auditor-saturday",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! Three Saturdays, one hall. Is that one Saturday with extra, or three with less?”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor it's one Saturday",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-one-saturday"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a deposit slip",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c09-now-booking",
+    "title": "Now Booking",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "NOW BOOKING: THE HALL, ANY NIGHT, EXCLUSIVE. ASK THE EVENTS DESK, NOT THE FRONT DESK."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin Val's number over it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the cloakroom",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c10-odd-booking",
+    "title": "The Odd Booking",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Bookings in the ledger: two hundred and six. Bookings with a date: two hundred and five."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board about the odd one",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-about-the-odd-one"
+          }
+        ]
+      },
+      {
+        "label": "Quote the count at the bout",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c11-timed-round",
+    "title": "A Timed Round",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“One round, timed. If it runs over, that's my fault for not booking more time.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar a timed round",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the running order up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c12-kettle",
+    "title": "The Kettle",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Val put the kettle on at the front desk and timed it. Four minutes. She wrote that in the ledger too, in pencil."
+      }
+    ],
+    "options": [
+      {
+        "label": "Make the tea",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Put the kettle in the Minutes",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-039-1-c13-never-again",
+    "title": "Never Again",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“After the Last Dance I said never again. Then somebody booked it. Three times.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "Val shuts the ledger and keeps her hand flat on it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.val-never-again"
+          }
+        ]
+      },
+      {
+        "label": "Ask what she kept",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-039-1-c14-reserved",
+    "title": "Reserved",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "One chair at the back with a card: “RESERVED FOR WHOEVER IS STILL HERE AT CLOSING. —V.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Sit down",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Book yourself the chair",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-039-1-c15-val-pencil",
+    "title": "A Borrowed Pencil",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Val lent me a pencil and asked for it back within the hour. I gave it back in fifty minutes. She noted that."
+      }
+    ],
+    "options": [
+      {
+        "label": "Add it to my tally",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Return it sharpened",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-039-1-c16-refund-pending",
+    "title": "Refund Pending",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "REFUND REQUEST: SATURDAY, CROWD TWO. STATUS: PENDING. PENDING SINCE: SATURDAY."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it urgent",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-039-1-c17-events-runner",
+    "title": "The Events Runner",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The events desk has sent a runner for the Saturday paperwork. He has brought a trolley."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the runner for the trolley",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Load the trolley with blank forms",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-039-1-c18-twelfth-chair",
+    "title": "The Twelfth Chair",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-039-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The Board's room has eleven chairs and a twelfth nobody remembers ordering. Val has booked it, just in case."
+      }
+    ],
+    "options": [
+      {
+        "label": "Dust it off",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.twelfth-chair"
+          }
+        ]
+      },
+      {
+        "label": "File the order",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

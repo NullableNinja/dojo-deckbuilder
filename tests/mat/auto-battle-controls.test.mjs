@@ -9,7 +9,7 @@ import { clashData } from "../../app/mat/clash-engine.ts";
 import { fightLogEntries } from "../../app/mat/fight-log.ts";
 import {
   AUTO_BEAT_MS, autoAllowed, autoFightLog, autoNextCard, autoStyleOf, autoWait, eventCounts, handToAuto, holderAt,
-  meritRate, meritSplitWords, percentWords, personToAct, readAutoSpeed, readAutoStyle, skipToResult, stepPaced, switchNow, switchesFromControl,
+  meritRate, meritSplitWords, personToAct, readAutoSpeed, readAutoStyle, skipToResult, stepPaced, switchNow, switchesFromControl,
   takeSeatBack, turnSplitOf, writeAutoSpeed, writeAutoStyle,
 } from "../../app/mat/auto-battle-controls.ts";
 import { finishedFacts, finishedSummary } from "../../app/mat/auto-finished-facts.ts";
@@ -90,22 +90,21 @@ test("Skip to result plays the match out, and the split counts Auto's turns", ()
   assert.equal(facts.won, session.game.winner === 0);
   assert.equal(facts.round, session.game.round);
   assert.equal(facts.merit, 180);
-  assert.equal(facts.split, `Auto played ${split.turns} of ${split.turns} turns: 75% of Merit`);
+  assert.equal(facts.split, `Auto played ${split.turns} of ${split.turns} turns: bonus pay used up for today, still earning Merit`);
   assert.match(finishedSummary(facts), /^(Won|Lost) in round \d+, \d+ of \d+ HP left, 180 Merit\.$/);
   assert.equal(finishedFacts(session.game, 0, null).merit, null);
 });
 
-test("the Merit split reads as the plan words it", () => {
-  assert.equal(meritSplitWords({ turns: 8, autoTurns: 6 }), "Auto played 6 of 8 turns: 81% of Merit");
-  assert.equal(meritSplitWords({ turns: 8, autoTurns: 4 }), "Auto played 4 of 8 turns: 87.5% of Merit");
-  assert.equal(meritSplitWords({ turns: 8, autoTurns: 8 }), "Auto played 8 of 8 turns: 75% of Merit");
-  assert.equal(meritSplitWords({ turns: 1, autoTurns: 1 }), "Auto played 1 of 1 turn: 75% of Merit");
+test("the Merit split reads as the plan words it: full Merit on full pay, never a percentage past it (lead, Dec 22)", () => {
+  assert.equal(meritSplitWords({ turns: 8, autoTurns: 6 }, 1), "Auto played 6 of 8 turns: full Merit");
+  assert.equal(meritSplitWords({ turns: 1, autoTurns: 1 }, 1), "Auto played 1 of 1 turn: full Merit");
+  assert.equal(meritSplitWords({ turns: 8, autoTurns: 6 }), "Auto played 6 of 8 turns: bonus pay used up for today, still earning Merit");
+  assert.equal(meritSplitWords({ turns: 8, autoTurns: 4 }), "Auto played 4 of 8 turns: bonus pay used up for today, still earning Merit");
+  assert.equal(meritSplitWords({ turns: 8, autoTurns: 8 }), "Auto played 8 of 8 turns: bonus pay used up for today, still earning Merit");
+  assert.equal(meritSplitWords({ turns: 1, autoTurns: 1 }), "Auto played 1 of 1 turn: bonus pay used up for today, still earning Merit");
   assert.equal(meritSplitWords({ turns: 8, autoTurns: 0 }), null);
-  assert.equal(meritSplitWords({ turns: 8, autoTurns: 6, rate: 0.8125 }), "Auto played 6 of 8 turns: 81% of Merit");
+  assert.equal(meritSplitWords({ turns: 8, autoTurns: 6, rate: 0.8125 }), "Auto played 6 of 8 turns: bonus pay used up for today, still earning Merit");
   assert.equal(meritRate({ turns: 8, autoTurns: 2 }), 0.9375);
-  assert.equal(percentWords(1), "100%");
-  assert.equal(percentWords(0.875), "87.5%");
-  assert.equal(percentWords(0.8125), "81%");
 });
 
 test("Auto's pace: a whole beat for its own move, the opponent's floor otherwise, every wait divided by the speed", () => {

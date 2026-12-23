@@ -160,6 +160,7 @@ function sceneMarkers(game) {
       zones.push(run.ctx.zone);
       return [...zones];
     },
-    sceneSpeed: (run, amount) => { if (game.isCurrentScene(run)) { const speed = game.scene().speed ??= {}; speed[run.actorId] = (speed[run.actorId] ?? 0) + amount; } },
+    // "Their then-active fighter has +1 Speed while this Location is current": kept by fighter, so a Tag leaves it behind.
+    sceneSpeed: (run, amount) => { if (game.isCurrentScene(run)) { const speed = (game.scene().speed ??= {})[run.actorId] ??= {}; const fighter = game.players[run.actorId].activeIndex ?? 0; speed[fighter] = (speed[fighter] ?? 0) + amount; } },
   };
 }

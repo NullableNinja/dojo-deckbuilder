@@ -54,7 +54,9 @@
 .cf-badge-shape, .cf-badge-shape::after { position: absolute; mask: var(--cf-badge) center / 100% 100% no-repeat; }
 .cf-badge-shape { inset: 0; background: var(--pf-type-edge); }
 .cf-badge-shape::after { content: ""; inset: 1.6px; background: var(--fill); }
-.cf-num { position: relative; font-family: var(--pf-display); font-size: var(--num); font-weight: 400; letter-spacing: -.01em; }
+/* The number carries the badge's own fill under it: the same pixels, and a contrast checker that cannot see through the
+   badge's mask (.cf-badge-shape) measures --on on --fill, the colours that are painted (A11Y-D30). */
+.cf-num { position: relative; font-family: var(--pf-display); font-size: var(--num); font-weight: 400; letter-spacing: -.01em; background: var(--fill); }
 .cf-word {
   position: absolute; z-index: 3; top: calc(var(--bh) + 1px); left: 2px; width: var(--bw); box-sizing: border-box;
   padding: 1px 2px; text-align: center;

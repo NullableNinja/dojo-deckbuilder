@@ -7,7 +7,7 @@
   ],
   "act": "II",
   "cover": "covers/arc-037",
-  "tease": "Three squirrels have requested three chairs and one veto each.",
+  "tease": "Three squirrels share one gi. The register says four members joined, and the contract rents them out in parts.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,12 +25,9 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-037-1",
-    "ch-037-2",
-    "ch-037-3",
-    "ch-037-4"
+    "ch-037-1"
   ],
   "next": [],
   "keepsake": {
@@ -41,10 +38,11 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 4,
+        "amount": 6,
         "for": "protagonist"
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

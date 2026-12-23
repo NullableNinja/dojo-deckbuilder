@@ -31,6 +31,8 @@ test("the shared pieces read at the floor: hero tallies, the folder's page count
   assert.match(globals, /\.page-hero-tally span \{ color: var\(--pf-ink-soft\); font: 700 var\(--pf-text-floor\)\/1\.2 var\(--pf-mono\);/);
   assert.match(globals, /\.page-tabs-count \{ min-width: 56px; color: var\(--pf-ink-soft\); font: 700 var\(--pf-text-floor\)\/1 var\(--pf-mono\);/);
   assert.match(globals, /\.page-tabs-shell\.is-sticky \.page-tabs-count \{[^}]*font-size: var\(--pf-text-floor\);/);
+  assert.match(globals, /\.brand em \{ color: var\(--pf-brass-on-ink\); font-size: var\(--pf-text-floor\);/, "the footer wordmark");
+  assert.match(globals, /\.footer-inner > span \{ color: var\(--pf-brass-on-ink\); font-family: var\(--pf-mono\); font-size: var\(--pf-text-floor\);/, "the footer's filing line");
   assert.match(read("app/forge/card-forge.css"), /\.forge-recipe-price small \{ font: 800 var\(--pf-text-floor\)\/1\.2 var\(--pf-mono\);/);
 });
 
@@ -43,6 +45,6 @@ test("a card face drawn to be read (210px and up) has no text under the floor; a
   assert.match(standard, /--label: var\(--pf-text-floor\);/);
   assert.match(standard, /\.sf-rules h4, \.sf-focus small, \.sf-price small \{ font-size: var\(--pf-text-floor\); \}/);
   const ticket = read("app/play/play-phone.tsx");
-  assert.match(ticket, /<div className="play-ticket-phone__art" aria-hidden=\{tagMode \? undefined : true\}>/, "Play's small fighter card is a picture");
-  assert.match(ticket, /<span className="play-ticket-phone__stats">\{characterStats\(/, "its stats are read beside it");
+  assert.match(ticket, /<div className="play-ticket-phone__art">/, "the small card keeps its own accessible name: it reads the whole card, every power");
+  assert.match(ticket, /<span className="play-ticket-phone__stats" aria-hidden="true">\{characterStats\(/, "its stats are shown beside it at the floor (and not read twice)");
 });

@@ -55,6 +55,49 @@ export const SCREEN_PAGES = [
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
 export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [320, 700], [360, 800], [390, 844], [412, 915], [844, 390], [915, 412]];
 
+/** The longest a view waits for a page to settle (the fixed wait it used to take every time). */
+const SETTLE_MS = 700;
+
+/**
+ * Runs in the page: resolves once the phone screen has stopped fitting itself (its height and place, its action row's
+ * place and height, the page's scroll height and the font load all unchanged over three frames, at least 250ms in), or
+ * after `most` ms, so a quick page is measured as soon as everything the measure reads is still.
+ */
+function screenSettled(most) {
+  return new Promise((resolve) => {
+    const started = performance.now();
+    let last = "", still = 0;
+    const look = () => {
+      const screen = document.querySelector(".pf-screen"), box = screen?.getBoundingClientRect();
+      const action = screen?.querySelector(".pf-screen-action")?.getBoundingClientRect();
+      const page = `${document.scrollingElement.scrollHeight}|${document.fonts.status}|${action ? `${Math.round(action.top)}|${Math.round(action.height)}` : "no action"}`;
+      const now = screen ? `${screen.style.getPropertyValue("--pf-screen-height")}|${Math.round(box.top)}|${Math.round(box.height)}|${screen.dataset.fit ?? ""}|${page}` : "none";
+      still = now === last ? still + 1 : 0;
+      last = now;
+      const waited = performance.now() - started;
+      if ((still >= 3 && waited >= 250) || waited >= most) resolve();
+      else requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+}
+
+/** Runs `task` on each item, at most `size` at a time. */
+async function inPool(items, size, task) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => { while (next < items.length) await task(items[next++]); }));
+}
+
+/**
+ * The views a check runs: every size in light, where the geometry is measured (page scroll, whole action rows, pinned
+ * rows, room above the bar), plus one dark sample (390x844 where the check has it, else its first size), as nothing
+ * these checks measure depends on the theme; the dark sample still catches a dark-only layout break on every route.
+ */
+export function themedViews(sizes, sample = [390, 844]) {
+  const dark = sizes.find(([width, height]) => width === sample[0] && height === sample[1]) ?? sizes[0];
+  return [...sizes.map(([width, height]) => [width, height, "light"]), [dark[0], dark[1], "dark"]];
+}
+
 /**
  * Runs in the page: the screen's fit, or null when the route shows no screen. `below` is the room left between the
  * screen and the thumb bar. A screen with no action row (the Card Library: a card is the action) is checked for its
@@ -156,7 +199,7 @@ const ACTION_DRAWN_MS = 1_500;
  */
 async function checkFriendWays(browser, base, failures) {
   let checked = 0;
-  for (const [width, height] of [[360, 640], [390, 844]]) for (const theme of ["light", "dark"]) {
+  for (const [width, height, theme] of themedViews([[360, 640], [390, 844]])) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     const page = await context.newPage();
@@ -228,7 +271,7 @@ async function checkFriendCodeScroll(browser, base, failures) {
  */
 async function checkJobSheet(browser, base, failures) {
   let checked = 0;
-  for (const [width, height] of [[320, 568], [360, 640], [390, 844]]) for (const theme of ["light", "dark"]) {
+  for (const [width, height, theme] of themedViews([[320, 568], [360, 640], [390, 844]])) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     const page = await context.newPage();
@@ -321,7 +364,7 @@ async function checkJobDeepLink(browser, base, failures) {
  */
 async function checkStoryBoard(browser, base, failures) {
   let checked = 0;
-  for (const [width, height] of [[360, 800], [390, 844], [412, 915]]) for (const theme of ["light", "dark"]) {
+  for (const [width, height, theme] of themedViews([[360, 800], [390, 844], [412, 915]])) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     const page = await context.newPage();
@@ -428,7 +471,7 @@ function storyPickerCovered() {
 
 async function checkStoryPicker(browser, base, failures) {
   let checked = 0;
-  for (const [width, height] of [[360, 800], [390, 844], [412, 915]]) for (const theme of ["light", "dark"]) {
+  for (const [width, height, theme] of themedViews([[360, 800], [390, 844], [412, 915]])) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     const page = await context.newPage();
@@ -469,7 +512,9 @@ export async function checkPhoneScreens(browser, base, failures) {
   const save = veteranSave();
   const roomBelow = sameRoomAtEverySize();
   let checked = 0;
-  for (const [width, height] of SCREEN_SIZES) for (const theme of ["light", "dark"]) {
+  // Each view is its own context, three at a time: the checks wait on the page, never on the clock, so a busier CPU
+  // only makes a view slower, never wrong.
+  await inPool(themedViews(SCREEN_SIZES), 3, async ([width, height, theme]) => {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
     const page = await context.newPage();
@@ -481,9 +526,9 @@ export async function checkPhoneScreens(browser, base, failures) {
       await page.goto(base + hash);
       await page.waitForSelector(".shell-top");
       // A page that should be a phone screen may take a while to load on a busy CPU: wait for its action row
-      // (the measure below still fails one that never comes), then let it settle as before.
+      // (the measure below still fails one that never comes), then until the screen has stopped fitting itself.
       if (screen && await until(page, present(page, ".pf-screen"), SCREEN_DRAWN_MS)) await until(page, present(page, ".pf-screen .pf-screen-action"), ACTION_DRAWN_MS);
-      await page.waitForTimeout(700);
+      if (screen) await page.evaluate(screenSettled, SETTLE_MS); else await page.waitForTimeout(SETTLE_MS);
       const fit = await page.evaluate(measure);
       const where = `${width}x${height} ${theme} ${hash}${clock ? ` at ${clock}` : ""}`;
       if (!screen) { if (fit) failures.push(`${where}: a phone screen where the page should flow`); continue; }
@@ -498,7 +543,7 @@ export async function checkPhoneScreens(browser, base, failures) {
       if (fit.covered.length) failures.push(`${where}: something covers the action row at ${fit.covered.join(" ")}`);
     }
     await context.close();
-  }
+  });
   roomBelow.report(failures);
   await checkDoubleTapFiles(browser, base, failures);
   await checkPlayRotation(browser, base, failures);

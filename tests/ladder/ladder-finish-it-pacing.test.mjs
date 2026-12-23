@@ -76,7 +76,7 @@ test("the offer is announced politely, and Skip runs to the knockout, not a coac
   assert.equal(host.current.beats.at(-1).skipLabel, "Skip to the knockout");
   const prompt = read("app/ladder/ladder-finish-it.tsx");
   assert.match(prompt, /<p className="sr-only" role="status" aria-live="polite">\{announced\}<\/p>/);
-  assert.match(prompt, /setAnnounced\("Knockout on the table\. Finish it\?"\)/, "filled after mounting, so it is read out");
+  assert.match(prompt, /setAnnounced\(countdown === null \? "Knockout on the table\. Finish it\?" : /, "filled after mounting, so it is read out");
   const dialog = read("app/mat/bout-reel-dialog.tsx");
   assert.match(dialog, /last\?\.kind === "break" \? last\.skipLabel \?\? "Skip to coaching break" : "Skip to the end"/);
 });

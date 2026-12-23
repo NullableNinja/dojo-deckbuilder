@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-019-1.open": {
-      "backdrop": "first-aid-certification-classroom",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "019-chapter-1:preMatch"
       ],
@@ -11,61 +11,84 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-018",
+          "id": "DDB-CHR-CORE-033",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "action",
-          "text": "Knuckleton puts a cheerful contract on your desk. You can see his initials beneath the place a promoter told him to stand."
-        },
-        {
-          "id": "b2",
           "kind": "caption",
-          "text": "He read his name without moving his fists.",
-          "delivery": "night_book"
+          "delivery": "night_book",
+          "text": "Entry. A contract in a cheerful font, left at the desk for Knuckleton. His initials sit under the spot a promoter wants him to stand.",
+          "id": "o1",
+          "onstage": []
         },
         {
-          "id": "b3",
           "kind": "action",
-          "text": "Licensed brute. Appearance notes: loom, glower. Performer has no lines."
+          "text": "Knuckleton is the Dojo's quietest heavyweight. Short words, a lot of tea. He reads his name without moving his fists.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-019"
+          ]
         },
         {
-          "id": "b4",
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "Licensed brute. Appearance notes: loom, glower. Performer has no lines. Opponent: the smallest pupil, for scale.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-019"
+          ]
+        },
+        {
           "kind": "line",
-          "text": "Old contract. No. They're my fists. Mine.",
-          "speaker": "DDB-CHR-CORE-019"
+          "speaker": "DDB-CHR-CORE-019",
+          "text": "My fists. Not for hire. Nobody asked me. Agent, you're in my place tonight.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-019"
+          ]
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "Somebody sold it. Somebody bought it. Nobody asked me.",
-          "speaker": "DDB-CHR-CORE-019"
-        },
-        {
-          "id": "b6",
-          "kind": "caption",
-          "text": "He put his teacup on his own name so somebody else couldn’t read it over his shoulder.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b7",
-          "kind": "caption",
-          "text": "Contracts do not, in my experience.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b8",
-          "kind": "action",
-          "text": "You take the camera crew’s posted call time down to the junior class. Their teacher shows you the empty square where the children would be."
-        },
-        {
-          "id": "b9",
-          "kind": "caption",
-          "text": "The promoter’s tape marks leave no room for the shortest student to back away.",
-          "delivery": "minutes"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does Knuckleton do with the contract?",
+          "options": [
+            {
+              "label": "Put his teacup on it, so nobody reads it over his shoulder",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.knuckleton-teacup"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.knuckleton-kept-contract"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Hand it to Coach Karen to file",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.knuckleton-filed"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.knuckleton-filed-contract"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -78,16 +101,27 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-018",
+          "id": "DDB-CHR-CORE-033",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Are you in that cheerful ad? You look like a big dinosaur who needs a sandwich.",
-          "speaker": "DDB-CHR-CORE-018"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "Steve again. I'm the scale, apparently. The promoter taped a mark for me right where the big guy swings. Is that normal?",
+          "id": "m1"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-019",
+          "text": "Not normal. I don't swing at Steve.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "The camera crew starts shooting at seven tonight. Reach Steve's bout before they do, and there is no shot to sell.",
+          "id": "m3"
         }
       ]
     },
@@ -100,33 +134,27 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-018",
+          "id": "DDB-CHR-CORE-033",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The advert says they're for hire. What are your fists for?",
-          "speaker": "DDB-CHR-CORE-018"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "The ad says your fists are for hire. What are they for?",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "Knuckleton opens his mouth. Nobody has ever asked him that. He closes it again, and looks at his hands."
+          "text": "Knuckleton opens his mouth. Nobody has ever asked him that. He closes it again, and looks at his hands.",
+          "id": "p2"
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "Can you show me how gentle they can be? Gentle practice. Like dinosaur friends. Nobody gets stomped, especially my volcano. I won it.",
-          "speaker": "DDB-CHR-CORE-018"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "It makes a horrible noise.",
-          "speaker": "DDB-CHR-CORE-018"
+          "speaker": "DDB-CHR-CORE-019",
+          "text": "Practice. Gentle. You say ready first.",
+          "id": "p3"
         }
       ]
     },
@@ -139,21 +167,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-018",
+          "id": "DDB-CHR-CORE-033",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Your exhibition. You say stop. I stop.",
-          "speaker": "DDB-CHR-CORE-019"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "Agent, you're Knuckleton's fists. Gentle, please. I bruise like a banana. Ready. That's me saying it first.",
+          "id": "v1"
         }
       ]
     },
     "ch-019-1.won": {
-      "backdrop": "first-aid-certification-classroom",
+      "backdrop": "compliance-recording-studio",
       "legacyIds": [
         "019-chapter-1:victory"
       ],
@@ -163,42 +191,67 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-018",
+          "id": "DDB-CHR-CORE-033",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Good roar. Good guard. Said ready first.",
-          "speaker": "DDB-CHR-CORE-019"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "You pulled every punch. I fell over twice anyway, but that was me.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "You’re a good big dinosaur! You waited for me to put my tail down.",
-          "speaker": "DDB-CHR-CORE-018"
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "Maybe. Thinking.",
-          "speaker": "DDB-CHR-CORE-019"
-        },
-        {
-          "id": "b4",
           "kind": "action",
-          "text": "The camera crew finds an empty mat. You take the juice box off the contract and read Placement Desk Nine.",
+          "text": "You lift the contract and read the signature box aloud. Signed permission: absent. The initials are printed, not written.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b5",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-019",
+          "text": "Printed. Not mine. Somebody sold it. Somebody bought it. Nobody asked me.",
+          "id": "w3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-019",
+          "text": "Strong does not mean property.",
+          "id": "w4"
+        },
+        {
           "kind": "caption",
-          "text": "Assignment address absent. Signed permission absent. Keep both spaces as found.",
-          "delivery": "minutes"
+          "delivery": "night_book",
+          "text": "Statement entered as spoken. He put his teacup back on the contract, on the printed initials.",
+          "id": "w5",
+          "when": {
+            "flag": "arc.knuckleton-teacup"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Statement entered as spoken. Karen filed it on top of the contract, so it is the first thing anyone reads.",
+          "id": "w5b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.knuckleton-filed"
+              },
+              {
+                "notFlag": "arc.knuckleton-teacup"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-019",
+          "text": "Tea, Steve?",
+          "id": "w6"
         }
       ]
     },
@@ -213,22 +266,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-018",
+          "id": "DDB-CHR-CORE-033",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Little dinosaur wins. Good.",
-          "speaker": "DDB-CHR-CORE-019"
+          "speaker": "DDB-CHR-CORE-019",
+          "text": "Steve wins. Good.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "That was fun! Can we do it slower next time? My tail wants a turn.",
-          "speaker": "DDB-CHR-CORE-018"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "That was fun. Can we do it slower next time? I'd like to see the punch coming.",
+          "id": "l2"
         }
       ]
     }

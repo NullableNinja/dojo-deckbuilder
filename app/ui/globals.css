@@ -316,12 +316,12 @@
   .brand-mark svg { width: 100%; height: 100%; filter: drop-shadow(3px 4px 0 rgba(0,0,0,.28)); }
   .brand > span:last-child { display: grid; gap: 2px; line-height: .9; }
   .brand b { color: #f7f0df; font-family: var(--pf-display); font-size: 21px; letter-spacing: .08em; }
-  .brand em { color: var(--pf-brass-on-ink); font-size: 8px; font-style: normal; font-weight: 850; letter-spacing: .2em; }
+  .brand em { color: var(--pf-brass-on-ink); font-size: var(--pf-text-floor); font-style: normal; font-weight: 850; letter-spacing: .2em; }
   .site-footer { border-top: 1px solid rgba(247,240,223,.18); color: #c6d0dc; background: var(--pf-blue-deep); }
   .footer-inner { min-height: 154px; display: flex; align-items: center; gap: 32px; }
   .footer-brand { opacity: .9; }
   .footer-inner p { margin: 0 auto 0 0; font-size: 12px; }
-  .footer-inner > span { color: var(--pf-brass-on-ink); font-family: var(--pf-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+  .footer-inner > span { color: var(--pf-brass-on-ink); font-family: var(--pf-mono); font-size: var(--pf-text-floor); letter-spacing: .08em; text-transform: uppercase; }
   .site-frame[data-shows-live-mat] .back-to-top { display: none; }
   /* A page's one primary action, pinned above the thumb bar on phones (upright and sideways) while its panel scrolls (Case Files' Open the
      case, a Fundamentals exhibit's Take the exam). The Top button steps aside while one is on the page, so it never
@@ -834,7 +834,7 @@
     .shell { width: calc(100% - 28px); }
     .page-shell { padding-block: 35px 82px; }
     .brand b { font-size: 17px; }
-    .brand em { font-size: 7px; }
+    .brand em { font-size: var(--pf-text-floor); }
     .brand-mark { width: 38px; height: 38px; }
 
 
@@ -1238,10 +1238,18 @@
   .mat-loading { display: grid; place-content: center; justify-items: center; gap: 6px; min-height: 60vh; color: var(--pf-ink); text-align: center; }
   .mat-loading b { font-family: var(--pf-display); font-size: clamp(28px, 4vw, 44px); font-weight: 400; text-transform: uppercase; }
   .mat-loading span { color: var(--pf-muted); font-family: var(--pf-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  /* It holds focus only while the page loads (app/shell/route-loading.tsx): a status, not a control, so no ring. */
+  .mat-loading:focus { outline: none; }
   .load-failure { max-width: 34rem; margin-inline: auto; padding-inline: 16px; }
   .load-failure p { margin: 0; color: var(--pf-ink-soft); }
   .load-failure-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
   .load-failure-actions .button { min-height: 44px; }
+  /* The whole-app crash memo (app/shell/crash-boundary.tsx): it stands alone, with no shell around it. */
+  .crash-notice { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; padding: 24px 16px; background: var(--pf-canvas); color: var(--pf-ink); }
+  .crash-notice-memo { display: grid; gap: 10px; max-width: 34rem; padding: 24px; text-align: center; }
+  .crash-notice-memo .eyebrow { margin: 0; }
+  .crash-notice-memo h1 { margin: 0; font-family: var(--pf-display); font-size: clamp(28px, 6vw, 40px); font-weight: 400; line-height: 1.05; text-transform: uppercase; }
+  .crash-notice-memo p:not(.eyebrow) { margin: 0; color: var(--pf-ink-soft); font-size: 16px; line-height: 1.5; }
 }
 
 
