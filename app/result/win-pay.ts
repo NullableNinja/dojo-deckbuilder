@@ -8,7 +8,7 @@ import { careerStore, forecastContractPay, type CareerStore, type MatchReceipt, 
 import { setupReceipt } from "../career/career-match.ts";
 import { matSetup, type MatLaunch } from "../mat/mat-session.ts";
 import { combinePayrolls } from "./payroll-combine.ts";
-import packsJson from "../../content/packs.json" with { type: "json" };
+import packsJson from "../data/packs-rules.json" with { type: "json" };
 import { formatAmount } from "../ui/amount.ts";
 import { bonusLabel, MATCH_WON } from "../career/payroll-bonus-words.ts";
 
