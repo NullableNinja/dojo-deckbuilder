@@ -160,7 +160,7 @@ test("Collection's Series and Wardrobe show eight or fewer inline and open the r
   assert.match(wardrobe, /role="radiogroup" aria-label=\{SLOT_TITLE\[slot\]\} onKeyDown=\{move\} data-pager-ignore=""/);
   const page = read("app/collection/collection-page.tsx");
   assert.match(page, /state=\{state\} preview \/>/);
-  assert.match(page, /<DiplomaWall level=\{summary\.level\} inSheet \/>/);
+  assert.match(read("app/collection/wardrobe-screen.tsx"), /<DiplomaWall level=\{diplomaLevel\} inSheet \/>/, "the Wardrobe tab keeps the Diploma wall in its sheet");
 });
 
 test("mobile audit batch 5: Duel and Replay fit a phone, a watched replay can be left, two tags readable", () => {
