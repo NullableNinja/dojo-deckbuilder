@@ -17,7 +17,7 @@ test("the pop-up reel's controls (not an inline reel's) are its pinned footer, o
 test("the shell check measures the finish row at the six house sizes and 1180x820", () => {
   assert.deepEqual(REEL_FINISH_SIZES.map((size) => size.name), ["360x800", "390x844", "412x915", "844x390", "820x1180", "1180x820", "1440x900"]);
   const shell = read("scripts/check/shell-check.mjs");
-  assert.match(shell, /reelFinishes = \(await checkReelFinish\(browser, server\.base, failures\)\)\.length;/);
+  assert.match(shell, /reelFinishes = \(await timed\("reel finish", \(\) => checkReelFinish\(browser, server\.base, failures\)\)\)\.length;/);
   const check = read("scripts/check/reel-finish-check.mjs");
   for (const theme of ['"light"', '"dark"']) assert.ok(check.includes(theme), `both themes: ${theme}`);
   assert.match(check, /focus landed on/, "the focused button must be in view too");
