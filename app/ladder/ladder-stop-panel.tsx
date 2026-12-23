@@ -17,6 +17,7 @@ import { IncidentChoices } from "./run-offers";
 import { FieldOffers, isOfferKind, offersHandedBack } from "./field-offers";
 import { handFloorNote } from "./ladder-orders-ui";
 import type { useChainAfter } from "./ladder-chain-after";
+import { difficultyName } from "./ladder-difficulty";
 import { LadderObjectivePreview, LadderObjectiveProgress, PayChip, useLadderPayPreview } from "./ladder-objective-preview";
 import { BY_ID, portrait, shortName } from "./ladder-fighters";
 import { PaperDie } from "../story/story-die";
@@ -158,7 +159,7 @@ function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: Fiel
     <FormerEmployeeTag staffedBy={setup.staffedBy} />{stop.kind === "boss" && <BossDossier floorIndex={stop.floor} />}
     {twist && <TwistChip name={twist.name} text={twist.text} kind={twist.kind} />}
     {/* Rules audit #8: Floors 5-7 are already at the top level, so an elite or grudge match there cannot play one above. */}
-    {setup.topLevel && <p className="field-top-level">Already at the top level: this {rival ? "grudge match" : stop.kind === "elite" ? "elite" : "bout"} plays at {setup.difficulty}, like the floor.</p>}
+    {setup.topLevel && <p className="field-top-level">Already at the top level: this {rival ? "grudge match" : stop.kind === "elite" ? "elite" : "bout"} plays at {difficultyName(setup.difficulty)}, like the floor.</p>}
     {run.buildingNotice && <p className="field-bout-notice"><span className="field-bout-notice__stamp">Building Notice</span> {run.buildingNotice.line}</p>}
     {rival && <p>{rival.text}</p>}
     {stillHurt && !compact && <p>{opponentHpWords(them)}.</p>}

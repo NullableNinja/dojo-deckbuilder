@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CharacterCard } from "../../cards/character-card";
 import { artistUrl } from "../../cards/card-art";
 import { stepRng } from "../run-seeds";
+import { difficultyName } from "../ladder-difficulty";
 import { BY_ID as FIGHTER_BY_ID, shortName } from "../ladder-fighters";
 import type { RunStartProps } from "../run-starts";
 import { useTempContractSave } from "./temp-contract-return";
@@ -23,7 +24,6 @@ import { formatAmount } from "../../ui/amount";
 
 type DraftCard = { catalogId: string; name: string; cardType?: string; subtype?: string; fpCost?: number; rarity?: string; rulesText?: string; edition?: string };
 const RESUMES = 3;
-const LEVEL_NAMES: Record<string, string> = { student: "Student", certified: "Certified", master: "Master" };
 
 /** A tally like "■■□ 2 of 3" whose words are what a screen reader hears. */
 function Tally({ label, count, of, tone }: { label: string; count: number; of: number; tone: "hire" | "slip" }) {
@@ -196,7 +196,7 @@ function BoutList({ contract }: { contract: TempContract }) {
 function Interviews({ contract, onWalkOut }: { contract: TempContract; onWalkOut: () => void }) {
   const byId = useMemo(() => new Map((tempData().cards as DraftCard[]).map((card) => [card.catalogId, card])), []);
   const opponentId = useMemo(() => opponentAt(contract, tempData()), [contract]);
-  const level = LEVEL_NAMES[boutDifficulty(contract)] ?? boutDifficulty(contract);
+  const level = difficultyName(boutDifficulty(contract));
   const bout = contract.bouts.length + 1;
   const savedBout = activityIsSaved(boutEvent(contract));
   const hiresLeft = contract.draft.rules.winsNeeded - hiresOf(contract);

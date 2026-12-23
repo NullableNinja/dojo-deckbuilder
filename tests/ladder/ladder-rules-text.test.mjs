@@ -9,6 +9,8 @@ import config from "../../content/field-test.json" with { type: "json" };
 import { boutSetup, newRun, recordBout, rivalFor, stopsFor } from "../../engine/ladder/run.mjs";
 import { dealsOffers } from "../../engine/ladder/walk.mjs";
 
+const { difficultyName } = await import("../../app/ladder/ladder-difficulty.ts");
+
 const twists = Object.values(config.eliteTwists).filter(Array.isArray).flat();
 const TOP = ["student", "certified", "master"].at(-1);
 
@@ -61,4 +63,6 @@ test("an elite or grudge match on a floor already at the top level is marked so,
   assert.equal(boutSetup(newRun("DDB-CHR-CORE-001", 1, "2026-12-14T08:00:00Z")).topLevel, undefined, "a plain bout asks no step");
   const panel = readFileSync(new URL("../../app/ladder/ladder-stop-panel.tsx", import.meta.url), "utf8");
   assert.match(panel, /\{setup\.topLevel && <p className="field-top-level">Already at the top level: this /);
+  assert.match(panel, /plays at \{difficultyName\(setup\.difficulty\)\}, like the floor\./, "the display name (Master), not the id");
+  assert.equal(difficultyName("master"), "Master");
 });
