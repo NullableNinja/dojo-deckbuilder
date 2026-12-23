@@ -27,6 +27,7 @@ import { readUserPreferences } from "../platform/user-preferences";
 import { economy, playableBosses, playableCharacters } from "../career/career";
 import { useCareer } from "../career/use-career";
 import { FirstMatchOffer } from "../learn/tour/guided-tours";
+import { quickDuelWinLine } from "../result/win-pay";
 import { PlayPhone } from "./play-phone";
 import { useMediaQuery } from "../ui/use-media-query";
 import { BossRunBrief } from "./boss-run-brief";
@@ -218,6 +219,8 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     ...houseNames, !settings.guided && "Coach off", settings.motion !== "full" && (settings.motion === "reduced" ? "Reduced motion" : "Motion off"),
   ].filter(Boolean) as string[];
   const difficulty = bossMode ? null : DIFFICULTIES[basicTableDifficulty(settings, basicOn)].label;
+  // What a win pays, before the fight, in the result's own numbers: Quick Duel, where most players start.
+  const winLine = mode === "quick-duel" ? quickDuelWinLine(selectedId, basicTableDifficulty(settings, basicOn)) : null;
   const desktopChanges = !difficulty || basicTableDifficulty(settings, basicOn) === "certified" ? changed : [`${difficulty} opponent`, ...changed];
   const settingsSummary = desktopChanges.length ? `Custom: ${desktopChanges.join(" · ")}` : "Standard rules · Coach on";
   const modeName = plainModeName(mode, selectedMode.title);
@@ -239,7 +242,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     const ticket = <PlayPhone formats={formats} mode={mode} onMode={chooseMode} specials={specials}
       fighters={filteredCharacters as never} roster={roster as never} mysteryCount={mystery.length} nextUnlock={mystery[0]?.hint.replace(/^Unlocks at /, "") ?? null} selected={selected as never} tagMode={tagMode} team={team} isPicked={isPicked} onPick={chooseCharacter} onRoll={roll} onMove={moveTeamMember}
       fighterById={(id) => cardFor(id) as never} query={query} onQuery={setQuery} savedTeams={savedTeams} notes={null}
-      matchBrief={bossMode ? <BossRunBrief style="random" /> : undefined}
+      matchBrief={bossMode ? <BossRunBrief style="random" /> : winLine ? <p className="play-phone-win-pay">{winLine}</p> : undefined}
       rulesChanged={changed} difficulty={bossMode ? null : basicTableDifficulty(settings, basicOn)}
       opponents={opponentCount} settingsPanel={settingsPanel} startLabel={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} motion={settings.motion} />;
     return <><FirstMatchOffer /><SavedMatchRow />{bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab} phone>{ticket}</BossSeriesTabs> : ticket}</>;
@@ -261,7 +264,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
       <p className="play-step-settings__lede">Optional. Everything is set to the standard rules; change only what you want.</p>
       {settingsPanel}
     </SetupStep>}
-    {!bossSeries && <ReadyBar summary={readySummary} label={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} />}
+    {!bossSeries && <ReadyBar summary={readySummary} label={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} note={winLine} />}
     <footer className="play-desk__foot"><span>Progress saves on this device.</span><button type="button" className="text-link" onClick={() => goTo("rules")}>Check the rules →</button></footer>
   </main>;
 }

@@ -2,7 +2,7 @@
 // bonus clause and the punch card's prize. All are idea pay rules (content/packs.json earnRules.ideas, rules
 // `job-board-full-board`, `job-board-bonus-clause` and `job-board-punch-card`), read through the one earn-rule reader (engine/economy/earn-rules.mjs). While the punch-card
 // rule is off, the prize is the older earnRules.jobBoard.punchCard. Framework-free, so Node tests read it.
-import packs from "../../content/packs.json" with { type: "json" };
+import packs from "../data/packs-rules.json" with { type: "json" };
 import { ideaPay, ideaRule } from "../../engine/economy/earn-rules.mjs";
 
 /** A grant as packs.json writes it: a count per wallet currency ({ "merit": 40 }, { "foil-sheet": 1 }). */

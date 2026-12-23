@@ -41,6 +41,7 @@ import { focusHandCard, PhoneHandFan } from "./phone-hand-fan";
 import { ghostValueWords, hpBarWords, hpGhost, type HpGhost } from "./hp-ghost";
 import { PhoneHandList } from "./phone-hand-list";
 import { PhoneStatGlossary } from "./phone-stat-glossary";
+import { commitAccessibleName, commitLabel } from "./dock-commit-label.ts";
 import { dockSignature } from "./dock-settle.ts";
 import { useDockSettle } from "./dock-settle-hook.ts";
 import { useHandSwipeSeen } from "./hand-layout-setting";
@@ -290,7 +291,7 @@ function DockRow({ shown, waiting, stand }: { shown: MatButton[]; waiting: boole
   return <div className="pm-dock-row">
     <button type="button" className="pm-dock-stand pm-dock-read" onClick={stand.read} aria-label={`Read all of ${stand.name}`}><span aria-hidden="true">⤢</span>Read</button>
     {buttons || <span />}
-    <button type="button" className="pm-dock-stand pm-dock-back" onClick={stand.back} aria-label={`Put ${stand.name} back in your hand`}><span aria-hidden="true">×</span>To hand</button>
+    <button type="button" className="pm-dock-stand pm-dock-back" onClick={stand.back} aria-label={`To hand: put ${stand.name} back in your hand`}><span aria-hidden="true">×</span>To hand</button>
   </div>;
 }
 
@@ -299,8 +300,9 @@ function DockRow({ shown, waiting, stand }: { shown: MatButton[]; waiting: boole
 function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand, swipeTip = false }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions; swipeTip?: boolean }) {
   const chips = [...extras.answers, ...extras.exhausts];
   const shown = buttons.filter((button) => button.tone !== "cancel").map((button) => {
-    if (button.id === "use" && commit) return { ...button, label: commit === "Attack" ? "Declare attack" : commit, ariaLabel: button.ariaLabel ?? button.label };
-    return button;
+    if (button.id !== "use" || !commit) return button;
+    const label = commitLabel(commit);
+    return { ...button, label, ariaLabel: commitAccessibleName(label, button.label, stand?.name ?? "") };
   });
   const railRef = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(0);

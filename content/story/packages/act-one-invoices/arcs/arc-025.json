@@ -7,17 +7,14 @@
   ],
   "act": "III",
   "cover": "covers/arc-025",
-  "tease": "Miss Direction has an envelope. It has three staple holes. I know that stamp.",
+  "tease": "Miss Direction, a stage magician, has been paid to make one page disappear before the hearing. She hasn't been told whose.",
   "opensAfter": {
     "arcComplete": "arc-039"
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-025-1",
-    "ch-025-2",
-    "ch-025-3",
-    "ch-025-4"
+    "ch-025-1"
   ],
   "next": [],
   "keepsake": {
@@ -33,5 +30,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }
