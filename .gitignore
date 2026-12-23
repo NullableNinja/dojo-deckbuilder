@@ -56,3 +56,5 @@ next-env.d.ts
 __pycache__/
 .story-audit/
 shots/
+# The nightly Auto soak's summary and screenshots (npm run soak:auto).
+/soak/

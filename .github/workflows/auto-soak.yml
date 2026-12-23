@@ -1,0 +1,61 @@
+name: Nightly Auto soak
+
+# The owner plays mostly on Auto. Once a night this plays on Auto through the real UI of a fresh build, on a 390x844
+# phone: every live Story chapter of Act I and Act II with Auto-continue on, one Ladder run on auto-continue, one Daily
+# Bout and one Job Board contract (scripts/check/auto-soak.mjs, docs/decisions/soak/auto-soak.md). It fails only on a
+# page error, a screen with no visible progress for more than 60 s, focus left on <body> at a stop, or a stop that
+# never resolves, and then uploads its summary and screenshots. It never runs on a pull request or a push, so it is in
+# no required check and the deploy never waits for it.
+on:
+  schedule:
+    - cron: '7 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dojo-auto-soak
+  cancel-in-progress: false
+
+jobs:
+  soak:
+    if: github.repository == 'NullableNinja/dojo-deckbuilder'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies, the soak's Playwright and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
+          npx --no-install playwright install --with-deps chromium
+
+      - name: Build the site
+        run: npx --no-install vite build
+
+      - name: Play on Auto (Story Acts I and II, a Ladder run, a Daily Bout, a Job Board contract)
+        run: npm run soak:auto -- --out "$RUNNER_TEMP/auto-soak"
+
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: if [ -s "$RUNNER_TEMP/auto-soak/summary.md" ]; then cat "$RUNNER_TEMP/auto-soak/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload the summary and screenshots of what failed
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: auto-soak
+          path: ${{ runner.temp }}/auto-soak/
+          if-no-files-found: ignore
+          retention-days: 14
