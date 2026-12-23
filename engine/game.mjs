@@ -1596,7 +1596,7 @@ export class SecondPrintingGame extends Game {
   }
 
   /** "Their fighter has +1 Speed while this Location is current": the scene's Speed for this player's fighter. */
-  sceneSpeed(player) { return this._sp?.scene?.speed?.[player.id] ?? 0; }
+  sceneSpeed(player) { return this._sp?.scene?.speed?.[player.id]?.[player.activeIndex ?? 0] ?? 0; }
 
   sceneContext(player, location, event, context = {}) {
     return { player, opponent: opponentSeat(this, player), sourceCard: location, attackCard: null, ...this.strikeContext(), ...context, locationEvent: event };
