@@ -15,7 +15,7 @@ import { autoStyle, styleLadderHabits, validateAutoStyles } from "../seat-contro
 import { runPolicy } from "../run/policy.mjs";
 import { runCard, takeOfferInto } from "./kit.mjs";
 import { chooseCorridor, corridorFor, corridorStepWords } from "./corridor.mjs";
-import { afterBuying, BOONS, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, currentStop, FLOORS, forkFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, outcomesOf, passStop, recordBout, rerollOffers, rerollsLeft, resolverOf, shopFor, spendsCash, takeOffer } from "./run.mjs";
+import { afterBuying, BOONS, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, currentStop, FLOORS, forkFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, offTheClockStop, outcomesOf, passStop, recordBout, rerollOffers, rerollsLeft, resolverOf, shopFor, spendsCash, takeOffer } from "./run.mjs";
 // The Auto styles (content/auto-styles.json, validated at load by app/mat/auto-styles.ts): a style by id, or the default
 // for an id no longer on file, and the habits it plays by on the Ladder (engine/seat-control.mjs styleLadderHabits).
 const AUTO_STYLES = autoStylesData;
@@ -63,6 +63,9 @@ export function validateAutoContinue(data = AUTO_CONTINUE) {
         for (const field of ["askAt", "offersAt"])
             if (row[field] !== undefined && (resolverOf(row[field]) !== "offers" || spendsCash(row[field])))
                 errors.push(`autoContinue.stops ${row.id}: ${field} "${row[field]}" is not a free offer stop`);
+    for (const row of data.stops)
+        if (row.beforeKind !== undefined && !isFight(row.beforeKind))
+            errors.push(`autoContinue.stops ${row.id}: beforeKind "${row.beforeKind}" is not a fight`);
     if (typeof data.decideAll?.label !== "string" || typeof data.decideAll?.default !== "boolean")
         errors.push("autoContinue.decideAll needs a label and a boolean default");
     for (const [key, value] of Object.entries(data.findValue))
@@ -263,23 +266,26 @@ export const offersHandedBackAt = (reason) => { const row = AUTO_CONTINUE.stops.
 /** Whether a find on offer here is rare (its kind is dealt at the rarest weight or below). */
 const rareOnOffer = (run) => offersFor(run).some((offer) => (BOONS.find((boon) => boon.id === offer.boon)?.weight ?? Infinity) <= AUTO_CONTINUE.rareWeight);
 /**
- * Before a bout, the orders' hand-back rules as rows of data (engine/run/policy.mjs), in priority order. A grudge
- * match is off the clock: no Timesheet, and only its own stop toggle.
+ * Before a bout, the orders' hand-back rules as rows of data (engine/run/policy.mjs), in priority order. The "before a
+ * kind" stops are autoContinue.stops rows with a `beforeKind`. An off-the-clock fight (a grudge match) answers only to
+ * its own before-kind stop: no Timesheet and no HP line.
  */
 const handBack = (reason) => ({ kind: "stop", reason });
+const beforeKindRules = (offClock) => AUTO_CONTINUE.stops
+    .filter((row) => row.beforeKind !== undefined && offTheClockStop(row.beforeKind) === offClock)
+    .map((row) => ({ when: { kind: row.beforeKind, asked: false, [`stop:${row.id}`]: true }, then: handBack(row.id) }));
 const FIGHT_RULES = Object.freeze([
-    { when: { rival: true, asked: false, "stop:before-rival": true }, then: handBack("before-rival") },
-    { when: { rival: true }, then: { kind: "fight" } },
+    ...beforeKindRules(true),
+    { when: { offClock: true }, then: { kind: "fight" } },
     // No `asked` here: a full Timesheet hands back every bout until the player chooses to keep going unpaid.
     { when: { timesheetFull: true, unpaid: false }, then: handBack("timesheet-full") },
     { when: { asked: false, "stop:hp-line": true, belowLine: true }, then: handBack("hp-line") },
-    { when: { asked: false, "stop:before-boss": true, boss: true }, then: handBack("before-boss") },
-    { when: { asked: false, "stop:before-elite": true, elite: true }, then: handBack("before-elite") },
+    ...beforeKindRules(false),
     { then: { kind: "fight" } },
 ]);
 /** The facts FIGHT_RULES read, from the run, the orders and the context. */
 const fightFacts = (run, orders, context, stop, asked) => ({
-    rival: stop.kind === "rival", boss: stop.kind === "boss", elite: stop.kind === "elite", asked,
+    kind: stop.kind, offClock: offTheClockStop(stop.kind), asked,
     timesheetFull: Boolean(context.timesheetFull), unpaid: Boolean(context.unpaid), belowLine: belowLine(run),
     ...Object.fromEntries(Object.keys(orders.stops).map((id) => [`stop:${id}`, stopOn(orders, id)])),
 });
