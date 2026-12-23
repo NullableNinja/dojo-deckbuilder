@@ -36,7 +36,9 @@ export function sceneFocusTarget<T extends FocusNode>(
   page: FocusPage<T> = document as unknown as FocusPage<T>,
 ): T | null {
   const outside = (node: T) => !overlay?.contains(node as never);
-  const decision = Array.from(page.querySelectorAll('[role="dialog"][aria-modal="true"] button:not(:disabled)') as Iterable<T>).find(outside);
+  // A decision's recommended option (the coach's call) before its first one, as the decision itself would focus.
+  const decisions = Array.from(page.querySelectorAll('[role="dialog"][aria-modal="true"] button:not(:disabled)') as Iterable<T>).filter(outside);
+  const decision = decisions.find((node) => (node as { classList?: { contains: (name: string) => boolean } }).classList?.contains("is-recommended")) ?? decisions[0];
   if (decision) return decision;
   if (opener && opener !== page.body && opener.isConnected && outside(opener)) return opener;
   return landing?.isConnected ? landing : null;

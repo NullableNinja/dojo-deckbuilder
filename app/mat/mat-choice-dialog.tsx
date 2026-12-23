@@ -40,7 +40,8 @@ export function ChoiceDialog({ game, pending, zones, onChoose, onAuto }: { game:
   const tone = pending.kind === "denied-attack" ? "stamp" : pending.kind === "status-reward" || pending.kind.startsWith("combo-") || (pending as { characterAbility?: string }).characterAbility ? "brass" : zoneChoice ? "action" : "ink";
   useEffect(() => {
     const sheet = sheetRef.current;
-    sheet?.querySelector<HTMLButtonElement>("button")?.focus();
+    // Focus starts on the recommended option when there is one (the coach's call), else the first.
+    (sheet?.querySelector<HTMLButtonElement>("button.is-recommended") ?? sheet?.querySelector<HTMLButtonElement>("button"))?.focus();
     const onKey = (event: KeyboardEvent) => {
       const index = Number(event.key) - 1;
       if (Number.isInteger(index) && index >= 0 && index < pending.options.length && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); const optionId = [...primary, ...secondary][index].id; pressThenRun(sheetRef.current?.querySelector<HTMLElement>(`[aria-keyshortcuts="${index + 1}"]`) ?? null, () => onChoose(optionId)); }

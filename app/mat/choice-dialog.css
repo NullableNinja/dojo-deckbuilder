@@ -41,8 +41,8 @@
   .qd-choice__text b { font-size: 13px; line-height: 1.25; }
   .qd-choice__text small { display: -webkit-box; overflow: hidden; color: var(--pf-ink-soft); font-size: 10px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
   /* The coach's recommended call (Boss Blitz stage breaks): a brass edge, like a certification, and its reason in ink. */
-  .qd-choice__options .is-recommended { border-color: var(--pf-brass); box-shadow: inset 4px 0 0 var(--pf-brass); }
-  .qd-choice__text .qd-choice__pick { color: var(--pf-ink); font-size: 12px; -webkit-line-clamp: 2; }
+  .qd-choice__options button.is-recommended { border-color: var(--pf-brass); box-shadow: inset 5px 0 0 var(--pf-brass); }
+  .qd-choice__text .qd-choice__pick { color: var(--pf-ink); font-size: 12px; -webkit-line-clamp: 4; }
   .qd-choice__pick em { color: var(--pf-brass-text); font-style: normal; font-weight: 800; }
 
   /* Glyph tiles (W2-16): the amount big, what it does underneath. Gains in ink, costs in stamp red. */

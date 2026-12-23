@@ -8,13 +8,13 @@
     "patchUp": {
       "$comment": "The coach's call (lead decision Dec 23; engine/bosses/v3/break-call.mjs): with a fighter knocked out in this run, the player picks Team break (everyone in play heals `heal`) or Patch up (that fighter back at `hp`, everyone else heals `othersHeal`). The coach recommends the call with more effective HP, counting each fighter in play as `bodyWorth` HP more; Auto takes it. {heal}, {name}, {hp} and {others} are filled in.",
       "hp": 25,
-      "othersHeal": 10,
+      "othersHeal": 11,
       "bodyWorth": 10,
-      "prompt": "Between stages: the coach's call.",
+      "prompt": "A fighter is down. Bring one back, or rest the whole team?",
       "teamBreakLabel": "Team break: everyone heals {heal}",
       "patchLabel": "Patch up {name}: back in at {hp} HP, everyone else heals {others}",
       "teamBreakWhy": "Your team is healthier topped up together.",
-      "patchWhy": "One more fighter in the fight is worth more than the extra healing."
+      "patchWhy": "Another fighter in the fight beats the extra healing."
     }
   },
   "pressureWarning": {
