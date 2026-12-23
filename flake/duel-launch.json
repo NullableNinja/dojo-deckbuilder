@@ -1,0 +1,23 @@
+{
+  "mode": "quick-duel",
+  "fighterId": "DDB-CHR-CORE-031",
+  "opponentId": "DDB-CHR-CORE-014",
+  "seed": 21,
+  "table": {
+    "tempo": true,
+    "locations": false,
+    "balancedMarket": true,
+    "houseRules": []
+  },
+  "difficulty": "certified",
+  "event": {
+    "kind": "forge",
+    "id": "lock-position",
+    "practice": true,
+    "context": {
+      "title": "Lock position (test fixture)",
+      "badge": "Practice only",
+      "facts": []
+    }
+  }
+}
