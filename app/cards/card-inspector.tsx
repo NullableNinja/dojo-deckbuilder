@@ -92,6 +92,9 @@ type CardInspectorProps = {
   fieldData?: boolean;
   /** The card's printing, written on the Dossier (data-edition) so a host can link it: catalog IDs repeat across printings. */
   edition?: Edition;
+  /** Who opened the Dossier, on its backdrop (data-host). The mat lays it out as a sheet when the phone is held sideways
+   *  (docs/decisions/sideways-hand-sheets.md); the Card Library keeps its own layout. */
+  host?: "mat";
 };
 
 const TRIGGER_LABELS: Record<string, string> = {
@@ -400,6 +403,7 @@ function CardInspectorContent({
   effectSource,
   fieldData = true,
   edition,
+  host,
 }: CardInspectorProps) {
   const dialogRef = useInspectorDialog(onClose, { onPrevious, onNext, previousDisabled, nextDisabled });
   const freshlyFiled = useFiledStamp(card.catalogId, saved);
@@ -417,7 +421,7 @@ function CardInspectorContent({
 
   const hint = <p>Use the star to {saved ? "remove this card from" : "save this card to"} your Dojo Binder.</p>;
   const star = <button type="button" className={`card-inspector-star${saved ? " is-saved" : ""}`} aria-pressed={saved} aria-label={saved ? `Remove ${card.name} from Dojo Binder` : `Add ${card.name} to Dojo Binder`} title={saved ? "Remove from Dojo Binder" : "Add to Dojo Binder"} onClick={onToggleSaved}>{saved ? "★" : "☆"}</button>;
-  return <TopLayer rank={LAYER.sheet}><div className="universal-card-inspector-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+  return <TopLayer rank={LAYER.sheet}><div className="universal-card-inspector-backdrop" role="presentation" data-host={host} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
     <article ref={dialogRef} className="universal-card-inspector" role="dialog" aria-modal="true" aria-labelledby="universal-card-inspector-title" tabIndex={-1} data-edition={edition}>
       <button className="card-inspector-close" type="button" onClick={onClose} aria-label="Close card inspector">×</button>
       <InspectorNav position={positionLabel || card.catalogId} {...{ previousName, nextName, previousDisabled, nextDisabled, onPrevious, onNext }} />

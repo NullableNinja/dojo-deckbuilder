@@ -47,3 +47,18 @@ test("the inspect control's rules use tokens only, no green and no !important", 
   const lens = inspectRules.find(([selector]) => selector === ".play-card-inspect-lens");
   assert.match(lens[1], /background:\s*var\(--pf-ink-panel\)/, "the lens is the ink-panel structure fill");
 });
+
+test("a digital face fills its tile and keeps a 44px foot for the Buy chip and the lens, in every face", () => {
+  const tile = matRules.find(([selector]) => selector === ".ascend-market-grid .play-card.is-digital");
+  assert.match(tile?.[1] ?? "", /--face-foot-room:\s*44px/, "the tile asks the face for one 44px control's foot");
+  const face = matRules.find(([selector]) => selector === ".ascend-market-grid .play-card.is-digital .play-card-face");
+  assert.match(face?.[1] ?? "", /grid-row:\s*1 \/ -1/, "the face spans the whole tile");
+  assert.match(face[1], /height:\s*100%/);
+  const chip = matRules.find(([selector]) => selector === ".ascend-market-grid .play-card-hint");
+  assert.match(chip[1], /right:\s*49px/, "the Buy chip stands just left of the 44px inspect target");
+  // Every face keeps the room free of words; unset, it adds nothing.
+  for (const [path, selector] of [["app/cards/card-face-standard.css", ".sf-paper"], ["app/cards/card-face-two-faces.css", ".tf-main"], ["app/cards/card-face.css", ".pf-face-sheet"]]) {
+    const rule = rulesOf(read(path)).find(([name]) => name === selector);
+    assert.match(rule?.[1] ?? "", /padding:[^;]*var\(--face-foot-room, 0px\)/, `${path} ${selector} keeps the foot room`);
+  }
+});
