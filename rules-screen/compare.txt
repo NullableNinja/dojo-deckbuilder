@@ -1,0 +1,11 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/rules-before shots/rules-after
+
+✗ rules-veteran-phone-360-dark.png: size 720x5942 -> 720x1600
+✗ rules-veteran-phone-360-light.png: size 720x5942 -> 720x1600
+✗ rules-veteran-phone-390-dark.png: size 780x5560 -> 780x1688
+✗ rules-veteran-phone-390-light.png: size 780x5560 -> 780x1688
+✗ rules-veteran-phone-412-dark.png: size 824x5180 -> 824x1830
+✗ rules-veteran-phone-412-light.png: size 824x5180 -> 824x1830
+6 identical, 18 different; diff images in /home/user/dojo-deckbuilder/shots/rules-after-diff
