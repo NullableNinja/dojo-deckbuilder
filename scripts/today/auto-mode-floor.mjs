@@ -30,8 +30,9 @@ export function floorJobs(cells, styles, defaultStyle, { withStyles = false, soa
 /** A share of results won, with the count and its 95% interval (each bout is its own seed, so its own cluster). */
 function rateOf(results) {
   const wins = results.filter((result) => result.won).length;
-  const { low, high } = clusteredInterval(results.map((result) => [result.won ? 1 : 0]));
-  return { wins, bouts: results.length, win: results.length ? wins / results.length : 0, low, high };
+  const win = results.length ? wins / results.length : 0;
+  const { halfWidth } = clusteredInterval(results, { keyOf: (result) => result.index, valueOf: (result) => (result.won ? 1 : 0) });
+  return { wins, bouts: results.length, win, low: Math.max(0, win - halfWidth), high: Math.min(1, win + halfWidth) };
 }
 
 /**

@@ -100,8 +100,8 @@ function rateJobs(pool, types = config.types, sample = RATE_SAMPLE, attempts = R
 
 /** A type's clear rate over its tries, and its 95% interval clustered by card (a card's tries share its deck). */
 function cardClusteredRate(tries) {
-  const { low, high, clusters } = clusteredInterval([...Map.groupBy(tries, (entry) => entry.catalogId).values()].map((card) => card.map((entry) => (entry.met ? 1 : 0))));
-  return { rate: tries.filter((entry) => entry.met).length / Math.max(1, tries.length), low, high, cards: clusters };
+  const { mean, halfWidth, clusters } = clusteredInterval(tries, { keyOf: (entry) => entry.catalogId, valueOf: (entry) => (entry.met ? 1 : 0) });
+  return { rate: tries.filter((entry) => entry.met).length / Math.max(1, tries.length), low: Math.max(0, mean - halfWidth), high: Math.min(1, mean + halfWidth), cards: clusters };
 }
 
 const option = (name) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.split("=")[1];
