@@ -16,10 +16,10 @@ export const SETTING_UP_WORDS = "Setting up the mat…";
 type LaunchPhase = "ready" | "pressed" | "setting-up";
 
 /**
- * A launch button's state. `launch` returns false when it did not start (the player kept a saved match), which offers
- * the button again at once. One press is one launch: further taps while it is pressed do nothing.
+ * A launch button's state. `launch` returns (or resolves to) false when it did not start (the player kept a saved
+ * match), which offers the button again. One press is one launch: further taps while it is pressed do nothing.
  */
-export function useLaunchPress(launch: () => boolean | void) {
+export function useLaunchPress(launch: () => boolean | void | Promise<boolean | void>) {
   const [phase, setPhase] = useState<LaunchPhase>("ready");
   useEffect(() => {
     if (phase === "ready") return;
@@ -30,7 +30,7 @@ export function useLaunchPress(launch: () => boolean | void) {
   const press = () => {
     if (phase !== "ready") return;
     setPhase("pressed");
-    afterNextPaint(() => { if (launch() === false) setPhase("ready"); });
+    afterNextPaint(() => { void Promise.resolve(launch()).then((started) => { if (started === false) setPhase("ready"); }); });
   };
   const pressed = phase !== "ready";
   return { press, settingUp: phase === "setting-up", buttonProps: { "data-launching": pressed ? "" : undefined, "aria-busy": pressed || undefined } };
