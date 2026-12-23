@@ -45,7 +45,7 @@
   },
   {
     "id": "ch-031-1-c02-coat",
-    "title": "Not a Coat Rack",
+    "title": "Not a Doorstop",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -55,12 +55,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Please don't hang your coat on me. I have a coat rack's posture, not its ambitions.”"
+        "text": "“Someone propped the front door open with my base. I'm a sentry, not a doorstop. Although I am very good at it.”"
       }
     ],
     "options": [
       {
-        "label": "Bring a real coat rack",
+        "label": "Bring a real doorstop",
         "effects": [
           {
             "kind": "hp",
@@ -310,7 +310,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Just reconciling! Equipment can't be a student. Can it? I'd love someone to tell me it can.”"
+        "text": "“Just reconciling! Equipment can't be a student. The form has one box. Which box is he?”"
       }
     ],
     "options": [
@@ -497,7 +497,7 @@
     ],
     "options": [
       {
-        "label": "Leave the light on for him",
+        "label": "Leave the porch light on",
         "effects": [
           {
             "kind": "hp",
@@ -506,7 +506,7 @@
         ]
       },
       {
-        "label": "Note the time for the Board",
+        "label": "Note when the door went quiet",
         "effects": [
           {
             "kind": "xp",
@@ -536,7 +536,7 @@
       },
       {
         "delivery": "cast",
-        "text": "He won't say what it looks like inside."
+        "text": "He looks at the door instead, which is what he does when he's thinking."
       }
     ],
     "options": [
@@ -668,7 +668,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Policy: one person, one line on the register. Bobby has two: one as a student, one as equipment. He asks to keep one."
+        "text": "The register has Bobby on two lines: one as a student, one as equipment. He asks to keep the first."
       }
     ],
     "options": [
@@ -712,7 +712,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "A trolley is booked to move the equipment by the door tomorrow. The trolley's owner would like a word with the sentry."
+        "text": "A trolley is booked to move the equipment by the door tomorrow. Its owner is already measuring Bobby's base."
       }
     ],
     "options": [
@@ -743,7 +743,7 @@
   },
   {
     "id": "ch-031-1-c18-front-office",
-    "title": "FRONT OFFICE",
+    "title": "The Ordinary Stamp",
     "rarity": "rare",
     "kind": "choice",
     "tags": [

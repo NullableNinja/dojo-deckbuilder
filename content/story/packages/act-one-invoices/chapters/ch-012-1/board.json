@@ -27,8 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 12.26,
-      "y": 83.54,
-      "objective": true
+      "y": 83.54
     },
     {
       "id": "t04",
@@ -105,8 +104,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 83.08,
-      "y": 9.85,
-      "objective": true
+      "y": 9.85
     },
     {
       "id": "t15",
@@ -189,8 +187,7 @@
       "kind": "witness",
       "x": 48.19,
       "y": 46.73,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",
