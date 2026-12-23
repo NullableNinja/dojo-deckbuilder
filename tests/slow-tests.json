@@ -19,7 +19,7 @@
     { "file": "tests/auto-play/play-out-sweep.test.mjs", "seconds": 50 },
     { "file": "tests/engine/sweep-brawl.test.mjs", "seconds": 45 },
     { "file": "tests/career/clearance.test.mjs", "seconds": 226 },
-    { "file": "tests/mat/auto-styles.test.mjs", "seconds": 27 },
+    { "file": "tests/mat/auto-styles.test.mjs", "seconds": 51 },
     { "file": "tests/equivalence/ladder-auto-styles.test.mjs", "seconds": 45 },
     { "file": "tests/engine/engine-split-snapshot.test.mjs", "seconds": 17 },
     { "file": "tests/career/fighter-upgrades.test.mjs", "seconds": 18 },
