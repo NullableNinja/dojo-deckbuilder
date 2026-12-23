@@ -341,7 +341,7 @@ export async function shoot(browser, origin, { route, size, theme, save, saved, 
 async function capture(page, shot, { size, path, opts }) {
   const animations = opts.live ? "allow" : "disabled";
   await clearMediaFlips(page);
-  if (!(await fontsSettled(page))) shot.warnings.push("a font was still loading at the capture");
+  if (!(await withLimit(fontsSettled(page), CAPTURE_LIMIT_MS, () => `the fonts did not finish loading in ${CAPTURE_LIMIT_MS / 1000} s`))) shot.warnings.push("a font was still loading at the capture");
   if (opts.fullPage) {
     const whole = await withLimit(captureWholePage(page, { animations }), CAPTURE_LIMIT_MS, () => `the capture did not finish in ${CAPTURE_LIMIT_MS / 1000} s`);
     writeFileSync(path, whole.png);

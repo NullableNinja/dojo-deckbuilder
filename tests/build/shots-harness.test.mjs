@@ -132,7 +132,7 @@ test("glyphs sit on whole pixels, so a baseline near a pixel edge is drawn the s
 
 test("the capture waits for fonts, is time-limited, and the layout check counts fonts still loading", () => {
   const source = readFileSync(new URL("../../scripts/probes/shots.mjs", import.meta.url), "utf8");
-  assert.match(source, /if \(!\(await fontsSettled\(page\)\)\) shot\.warnings\.push/);
+  assert.match(source, /if \(!\(await withLimit\(fontsSettled\(page\), CAPTURE_LIMIT_MS,/, "the font wait is time-limited too: a stalled font fails its shot instead of hanging the run");
   assert.match(source, /await withLimit\(captureWholePage\(page, \{ animations \}\), CAPTURE_LIMIT_MS,/);
   assert.match(source, /let hash = document\.fonts\.status === "loaded" \? 1 : 0;/);
 });

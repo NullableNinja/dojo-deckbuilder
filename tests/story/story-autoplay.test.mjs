@@ -88,7 +88,7 @@ test("the preferences: off by default, Auto-steer needs Auto-roll, one settings 
   assert.deepEqual(readSagaPrefs(), DEFAULT_SAGA_PREFS);
   data.set(SAGA_PREFS_KEY, "{not json");
   assert.deepEqual(readSagaPrefs(), DEFAULT_SAGA_PREFS);
-  assert.deepEqual(writeSagaPrefs({ autoRoll: false, autoSteer: true, fast: true, speeds: DEFAULT_SPEEDS }), { autoRoll: false, autoSteer: false, autoFight: false, fightView: "watch", fast: true, speeds: DEFAULT_SPEEDS });
+  assert.deepEqual(writeSagaPrefs({ autoRoll: false, autoSteer: true, fast: true, speeds: DEFAULT_SPEEDS }), { autoRoll: false, autoSteer: false, autoFight: false, autoEvents: false, fightView: "watch", fast: true, speeds: DEFAULT_SPEEDS });
   assert.deepEqual(writeSagaPrefs({ autoRoll: true, autoSteer: true, fast: false, speeds: DEFAULT_SPEEDS }), readSagaPrefs());
   // Ringside remembers a rate per bout kind (SM2-144): fights 2x, elites and the boss 1x until changed; junk is ignored.
   assert.deepEqual(DEFAULT_SPEEDS, { fight: 1, elite: 1, boss: 1, carbon: 1 }, "every Story reel opens at 1x");
@@ -100,7 +100,7 @@ test("the preferences: off by default, Auto-steer needs Auto-roll, one settings 
   assert.deepEqual(readSagaPrefs().speeds, { ...DEFAULT_SPEEDS, boss: 0 });
   // A record from before every reel opened at 1x forgets its speeds once, and keeps the rest.
   data.set(SAGA_PREFS_KEY, JSON.stringify({ autoRoll: true, autoSteer: false, fast: true, speeds: { fight: 2, boss: 4 } }));
-  assert.deepEqual(readSagaPrefs(), { autoRoll: true, autoSteer: false, autoFight: false, fightView: "watch", fast: true, speeds: DEFAULT_SPEEDS });
+  assert.deepEqual(readSagaPrefs(), { autoRoll: true, autoSteer: false, autoFight: false, autoEvents: false, fightView: "watch", fast: true, speeds: DEFAULT_SPEEDS });
   writeSagaPrefs(withSpeed(readSagaPrefs(), "fight", 2));
   assert.equal(readSagaPrefs().speeds.fight, 2, "a speed chosen after the reset is remembered");
   assert.equal(recordSpec(SAGA_PREFS_KEY.split(":")[1])?.policy, "setting");

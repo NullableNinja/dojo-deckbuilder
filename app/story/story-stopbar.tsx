@@ -1,12 +1,28 @@
-// Stop autopilot (owner, Dec 12: no big red button to get out of auto-roll). One ember bar, pinned in the same place
-// for as long as Autopilot is on. Turning Autopilot off takes effect at the next safe point: a hop already moving
-// finishes, then nothing more is rolled. The run is saved after every step, so nothing is lost.
-import { useEffect, useState, type ReactNode } from "react";
+// Stop autopilot (owner, Dec 12: no big red button to get out of auto-roll). One ember control, in the same place for
+// as long as Autopilot is on: a bar under the header on tablets and desktops; on a phone (upright or on its side) a 44px
+// control in the board's dock, or the last item of an open sheet, so it never takes room from the board or covers a
+// sheet's head or options (lead, Dec 22). Turning Autopilot off takes effect at the next safe point: a hop already moving
+// finishes, then nothing more is rolled. The run is saved after every step, so nothing is lost. Pressed, the control
+// stays where it is as a status (same element, still focusable) until the stop has landed.
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { topModalDialog } from "../learn/tour/page-inert";
 import { useShellHold } from "../shell/shell-busy-hooks";
+import { useMediaQuery } from "../ui/use-media-query";
+import { portalSlot } from "../ui/portal-slot";
 
 type Stopping = "after-roll" | "stopped" | null;
+
+/** Phones, upright and on their side (the mat's own phone test, app/mat/phone-mat.tsx). */
+const PHONE_QUERY = "(max-width: 720px), (max-height: 520px) and (pointer: coarse)";
+const stopSlot = portalSlot();
+
+/** Where Stop sits in the board's dock on a phone. */
+export function StopSlot() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => stopSlot.offer(ref.current), []);
+  return <div ref={ref} className="saga-stop-slot" />;
+}
 
 export function StopAutopilot({ on, busy, onStop }: { on: boolean; busy: boolean; onStop: () => void }) {
   const [stopping, setStopping] = useState<Stopping>(null);
@@ -16,15 +32,30 @@ export function StopAutopilot({ on, busy, onStop }: { on: boolean; busy: boolean
   useEscapeWhile(on, stop);
   // Autopilot running holds the shell: notes that can wait (a sync's "progress arrived") wait for it to end.
   useShellHold("autopilot", on);
-  const host = useModalHost(on || stopping !== null);
+  const place = useStopPlace(on || stopping !== null);
   if (!on && !stopping) return null;
-  // The hidden marker stays in the screen (the bar may portal into a dialog) so the screen reserves the bar's height.
-  return <><span className="saga-stopbar-space" hidden />{hostInto(host, <div className="saga-stopbar">
-    {on
-      ? <button type="button" className="saga-stopbar-button" onClick={stop}><span className="saga-stopbar-mark" aria-hidden="true">■</span>Stop autopilot</button>
-      : <p className="saga-stopbar-note">{stopping === "after-roll" ? "Stopping after this roll…" : "Autopilot stopped. Your move."}</p>}
+  // A bar: the hidden marker stays in the screen (the bar may portal into a dialog) so the screen reserves its height.
+  return <>{place.kind === "bar" && <span className="saga-stopbar-space" hidden />}{hostInto(place.into, <div className={`saga-stopbar is-${place.kind}`}>
+    <button type="button" className="saga-stopbar-button" aria-disabled={on ? undefined : "true"} onClick={on ? stop : undefined}>
+      {on ? <><span className="saga-stopbar-mark" aria-hidden="true">■</span>Stop autopilot</> : stopping === "after-roll" ? "Stopping after this roll…" : "Autopilot stopped. Your move."}
+    </button>
     <span className="sr-only" aria-live="polite">{stopping === "after-roll" ? "Stopping after this roll" : stopping === "stopped" ? "Autopilot stopped" : ""}</span>
   </div>)}</>;
+}
+
+/**
+ * Where Stop goes while `watching`: an open modal makes the rest of the page inert, so it goes into the modal (at a
+ * Story sheet's foot on a phone, else as the bar); otherwise into the dock on a phone, else the bar under the header.
+ */
+function useStopPlace(watching: boolean): { kind: "bar" | "dock" | "sheet"; into: HTMLElement | null } {
+  const phone = useMediaQuery(PHONE_QUERY);
+  const dock = stopSlot.useSlot();
+  const host = useModalHost(watching);
+  if (host?.isConnected) {
+    const paper = phone && host.matches(".saga-sheet") ? host.querySelector<HTMLElement>(".saga-sheet-paper") : null;
+    return paper ? { kind: "sheet", into: paper } : { kind: "bar", into: host };
+  }
+  return phone && dock ? { kind: "dock", into: dock } : { kind: "bar", into: null };
 }
 
 /** Escape stops it too, unless a dialog of its own is open (a scene or a sheet closes first). */

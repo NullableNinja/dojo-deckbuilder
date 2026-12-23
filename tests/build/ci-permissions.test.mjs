@@ -2,12 +2,12 @@
 // Pages and mint an OIDC token, and every third-party action is pinned to a full commit SHA with its tag beside it.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { workflowJob } from "../helpers/workflow-jobs.mjs";
 import test from "node:test";
 
 const DIR = new URL("../../.github/workflows/", import.meta.url);
 const workflows = readdirSync(DIR).filter((name) => /\.ya?ml$/.test(name)).map((name) => ({ name, text: readFileSync(new URL(name, DIR), "utf8") }));
 /** A job's block: from its "  <id>:" line to the next job (or the end). */
-const jobBlock = (text, id) => { const start = text.indexOf(`\n  ${id}:\n`); assert.ok(start >= 0, `job ${id}`); const rest = text.slice(start + 1); const next = rest.slice(1).search(/\n  [\w-]+:\n/); return next < 0 ? rest : rest.slice(0, next + 1); };
 
 test("every action is pinned to a commit SHA, with its tag in a comment", () => {
   for (const { name, text } of workflows) {
@@ -23,10 +23,10 @@ test("Pages and OIDC writes belong to the deploy job alone, on main", () => {
   const header = text.slice(0, text.indexOf("\njobs:"));
   assert.match(header, /permissions:\n  contents: read\n/);
   assert.doesNotMatch(header, /:\s*write/);
-  const verify = jobBlock(text, "verify");
+  const verify = workflowJob(text, "verify");
   assert.match(verify, /permissions:\n      contents: read\n      pages: read\n/);
   assert.doesNotMatch(verify, /:\s*write/);
-  const deploy = jobBlock(text, "deploy");
+  const deploy = workflowJob(text, "deploy");
   assert.match(deploy, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
   assert.match(deploy, /pages: write/);
   assert.match(deploy, /id-token: write/);
@@ -36,7 +36,7 @@ test("Pages and OIDC writes belong to the deploy job alone, on main", () => {
 
 test("only a successful Pages deployment can automatically dispatch the read-only performance workflow", () => {
   const { text } = workflows.find(({ name }) => name === "deploy-pages.yml");
-  const dispatch = jobBlock(text, "dispatch-performance");
+  const dispatch = workflowJob(text, "dispatch-performance");
   assert.match(dispatch, /needs: deploy/);
   assert.match(dispatch, /github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
   assert.match(dispatch, /continue-on-error: true/);
@@ -58,10 +58,19 @@ test("only a successful Pages deployment can automatically dispatch the read-onl
 
 test("the shell check runs in CI as its own job, reading only, and blocks the deploy", () => {
   const { text } = workflows.find(({ name }) => name === "deploy-pages.yml");
-  const job = jobBlock(text, "shell-check");
-  assert.match(job, /npm run shell:check/);
-  assert.match(job, /playwright install --with-deps chromium/);
+  // Two halves on separate runners (both parts, never one dropped), and one job under the required name that passes
+  // only when both did.
+  const part = workflowJob(text, "shell-check-part");
+  assert.match(part, /part: \[pages, mat\]/);
+  assert.match(part, /fail-fast: false/);
+  assert.match(part, /npm run shell:check -- --part \$\{\{ matrix\.part \}\}/);
+  assert.match(part, /playwright install --with-deps chromium/);
+  assert.doesNotMatch(part, /:\s*write/);
+  const job = workflowJob(text, "shell-check");
+  assert.match(job, /needs: shell-check-part/);
+  assert.match(job, /if: \$\{\{ always\(\) && needs\.shell-check-part\.result != 'skipped' \}\}/);
+  assert.match(job, /test "\$\{\{ needs\.shell-check-part\.result \}\}" = success/);
   assert.doesNotMatch(job, /:\s*write/);
   // Blocking since it had three green runs on main (the lead, Dec 18): a shell regression stops the deploy.
-  assert.match(jobBlock(text, "deploy"), /needs: \[[^\]]*\bshell-check\b[^\]]*\]/);
+  assert.match(workflowJob(text, "deploy"), /needs: \[[^\]]*\bshell-check\b[^\]]*\]/);
 });
