@@ -1,5 +1,7 @@
 /* Kata Problems: the list (#kata), the goal strip over the puzzle mat, and the solved / not-yet sheet. */
 .kata-page { display: grid; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
+/* A phone held upright: the page is one screen (kata-page.tsx), its parts spaced as the page spaces them. */
+.kata-page .pf-screen-body { --pf-screen-gap: 22px; }
 .kata-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .kata-list button { position: relative; width: 100%; height: 100%; min-height: 170px; display: grid; align-content: start; gap: 6px; padding: 16px 18px; border: 1.5px solid var(--pf-line-strong); border-top: 6px solid var(--pf-blue); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); text-align: left; cursor: pointer; }
 @media (hover: hover) { .kata-list button:hover { border-color: var(--pf-action); } }
@@ -140,8 +142,6 @@
   .kata-list b { font-size: 20px; overflow-wrap: anywhere; }
   .kata-list-stamp { top: 8px; right: 8px; padding: 2px 4px; font-size: 12px; }
 }
-/* Phones: the problems come first; the reward ladder follows them (mobile audit). */
-@media (max-width: 600px) { .kata-page > .kata-ladder { order: 10; } }
 
 /* Kata Problems as a folder (docs/design/pages/pages-plan.md, M8): a tab per Form,
    the next problem first, the Form's problems as short rows, and a sealed Form as one card. */
@@ -174,6 +174,7 @@
 .kata-folder .kata-ladder { border-left-width: 2px; box-shadow: none; }
 @media (max-width: 600px) {
   .kata-page { gap: 14px; padding-block: 18px 40px; }
+  .kata-page .pf-screen-body { --pf-screen-gap: 14px; }
   /* A Form's six problems as a two-by-three map of small tiles; the next one is the card above it. */
   .kata-list.kata-list--rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kata-list--rows button { grid-template-columns: minmax(0, 1fr); grid-template-areas: "number" "title" "meta"; align-content: start; gap: 3px; min-height: 76px; padding: 8px 10px; }
@@ -191,6 +192,8 @@
   .kata-form > header p { font-size: 13.5px; }
   .kata-list--rows b { font-size: 16px; }
 }
+/* Its foot padding is dead space under a phone screen. */
+@media (max-width: 760px) and (min-height: 501px) { .kata-page { padding-block-end: 0; } }
 @media (prefers-reduced-motion: reduce) { .kata-sealed-stamp, .kata-list--rows .kata-list-stamp { transform: none; } }
 
 /* W2-22 (docs/design/design-study-2026-12.md, KATA-1). The hero tally says what unlocks next; a problem row leads with
