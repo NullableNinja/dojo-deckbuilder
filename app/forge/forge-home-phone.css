@@ -1,0 +1,10 @@
+/* The Forge hub on an upright phone (app/forge/forge-home.tsx): one screen. The hub scrolls in the body; Start my first
+   card (or + New card) is the action row, a .forge-start-actions too, so it keeps its size. Unlayered, as card-forge.css
+   is, and loaded after it. Tokens only. */
+@media (max-width: 760px) and (min-height: 501px) {
+  .forge-home.is-screen .pf-screen-body { gap: 22px; }
+  .forge-screen-action.forge-start-actions { display: grid; }
+  .forge-screen-action .button { width: 100%; }
+  /* A first card's panel has no My cards button: its emptied row takes no gap. */
+  .forge-home.is-screen .forge-start-actions:empty { display: none; }
+}

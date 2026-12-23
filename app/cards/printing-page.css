@@ -55,9 +55,10 @@
 .sp-tile-pending { display: block; width: fit-content; margin: 8px auto 0; padding: 2px 7px; color: var(--pf-brass-text); background: var(--pf-surface); border: 1.5px dashed var(--pf-brass); border-radius: var(--pf-radius-small); font: 800 10px/1.3 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; rotate: -2deg; pointer-events: none; }
 
 
-/* Phones (the Card Library's Browse tab): a short heading, the search and family chips stay under the site header
-   while the cards scroll, and the family chips scroll sideways in one row. */
-@media (max-width: 760px) {
+/* Phones (the Card Library's Browse tab), upright or on their side (the layout library-filters.tsx picks for a phone or
+   a phone screen): a short heading, the search and family chips stay under the site header while the cards scroll,
+   and the family chips scroll sideways in one row. */
+@media (max-width: 760px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .sp-page.is-embedded .sp-head { margin-bottom: 10px; }
   .sp-page.is-embedded .sp-head .eyebrow, .sp-page.is-embedded .sp-head h2 { display: none; }
   .sp-page.is-embedded .sp-head p { margin: 0; font-size: 13.5px; line-height: 1.45; }
@@ -122,7 +123,7 @@
 .sp-result-toolbar select { min-height: 44px; padding: 6px 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; }
 .sp-roomy-toggle { display: none !important; }
 .sp-active-filters { grid-column: 1 / -1; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .sp-roomy-toggle { display: inline-flex !important; }
   /* One 44px view row on a phone (W1-22): the layout pair, the sort (its word read from its label) and Larger cards. */
   .sp-result-toolbar { flex-wrap: nowrap; gap: 6px; }

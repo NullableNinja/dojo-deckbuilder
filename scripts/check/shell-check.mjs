@@ -32,6 +32,8 @@
 //     every house size and 1180x820, light and dark (scripts/check/reel-finish-check.mjs).
 //   - "Not now" on a first-visit card leaves focus on the page's heading, and a Personnel file closed by Back or Escape
 //     gives focus back to its folder (scripts/check/route-moves.mjs).
+//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, and each
+//     inspect control is a 44px target in its own card (scripts/check/desk-market.mjs).
 //   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //   - Take over, the Ladder's "Finish it?", pausing a Quarterly Review and a Job Board face-off keep focus off <body>
 //     (scripts/check/watched-focus.mjs).
@@ -47,6 +49,7 @@ import { pagesBase } from "../lib/pages-base.mjs";
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
 import { checkIdleHand } from "./idle-hand.mjs";
+import { checkDeskMarket } from "./desk-market.mjs";
 import { checkPlayDrawsNothing } from "./play-draws-nothing.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
@@ -57,6 +60,7 @@ import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
 import { checkReelWatch } from "./reel-watch.mjs";
 import { checkReelFinish } from "./reel-finish-check.mjs";
 import { checkSrPath } from "./sr-path.mjs";
+import { checkMatchDesk } from "./match-desk.mjs";
 import { checkWatchedFocus } from "./watched-focus.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -65,9 +69,10 @@ const flag = (name) => { const index = args.indexOf(name); return index >= 0 ? a
 
 /**
  * Which part runs. CI runs the three on separate runners (.github/workflows/ci.yml, shell-check-part), split
- * by measured time (each about 8 minutes on a CI runner): "pages" is the shell's own pages and the phone screens;
- * "reach" is what must stay in reach (the idle hand, controls clear of pinned docks, term chips); "stand" is the
- * standing card, the live pop-up, page moves, the reels and first-visit cards. No --part runs all three.
+ * by measured time (about 9 to 10 minutes of checks each on a CI runner, measured on #590's run): "pages" is the shell's
+ * own pages and the phone screens; "reach" is what must stay in reach (the idle hand, the Acquisition Desk's Market,
+ * controls clear of pinned docks, term chips); "stand" is the standing card, the match Desk, the live pop-up, page
+ * moves, the reels and first-visit cards. No --part runs all three.
  */
 const PARTS = ["pages", "reach", "stand"];
 const PART = flag("--part") ?? "all";
@@ -118,6 +123,7 @@ const browser = await chromium.launch();
 let dockControls = 0;
 let stands = 0;
 let idleHands = 0;
+let deskReturns = 0;
 let playViews = 0;
 let phoneScreens = 0;
 let liveBoutViews = 0;
@@ -127,6 +133,7 @@ let payoffReels = 0;
 let reelWatches = 0;
 let reelFinishes = 0;
 let heroDismissals = 0;
+let marketCards = 0;
 let srStops = 0;
 let handOffs = 0;
 let fileCloses = 0;
@@ -325,8 +332,12 @@ try {
   if (runs("reach")) dockControls = await timed("pinned docks", () => checkPinnedDocks(browser, server.base, failures));
   // The standing card never hides the hand (mat-clunky PR 1): scripts/check/mat-stand.mjs.
   if (runs("stand")) stands = await timed("standing card", () => checkStandingCard(browser, server.base, failures));
+  // The live match's DESK tab gets focus back when the Desk closes: scripts/check/match-desk.mjs.
+  if (runs("stand")) deskReturns = await timed("match desk", () => checkMatchDesk(browser, server.base, failures));
   // With nothing standing, every card of the hand is on screen and in reach: scripts/check/idle-hand.mjs.
   if (runs("reach")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
+  // The Acquisition Desk's Market cards read cleanly and their inspect controls are 44px: scripts/check/desk-market.mjs.
+  if (runs("reach")) marketCards = await timed("desk market", () => checkDeskMarket(browser, server.base, failures));
   // The Play setup draws no random number on the way to a duel, so a seeded deal stays the same: scripts/check/play-draws-nothing.mjs.
   if (runs("reach")) playViews = await timed("Play draws nothing", () => checkPlayDrawsNothing(browser, server.base, failures));
   // A fixed phone screen keeps its action row on screen and the page still (scripts/check/phone-screens.mjs).
@@ -354,8 +365,8 @@ try {
 // Each part reports only what it ran: a part that printed another's counts would claim checks it never made.
 const PART_COUNTS = {
   pages: () => [`${SIZES.length * THEMES.length * PAGES.length} page views`, `${SIZES.length * THEMES.length} Desk and ID card openings`, "PLAY on top at 3 phone widths", `${phoneScreens} phone screens whole`, `${srStops} Story Auto stops heard in order`],
-  reach: () => [`${idleHands} idle hands in reach`, `${playViews} Play setups drawing no random number`, `${dockControls} controls clear of pinned docks`, `${termChips} term chips clear`],
-  stand: () => [`${stands} standing cards clear of the hand`, `the live pop-up usable under a sheet in ${liveBoutViews} views`, `${routeMoves} page moves announced once`, `${payoffReels} reel payoffs still`, `${reelWatches} watched Auto chain spoken briefly`, `${reelFinishes} reel finish rows in view`, `${heroDismissals} first-visit cards set aside with focus kept`, `${fileCloses} file closes with focus back`, `${handOffs} watched-bout hand-offs with focus kept`],
+  reach: () => [`${idleHands} idle hands in reach`, `${playViews} Play setups drawing no random number`, `${dockControls} controls clear of pinned docks`, `${termChips} term chips clear`, `${marketCards} Market cards readable with 44px inspect targets`],
+  stand: () => [`${stands} standing cards clear of the hand`, `${deskReturns} match Desk closes with focus back on its tab`, `the live pop-up usable under a sheet in ${liveBoutViews} views`, `${routeMoves} page moves announced once`, `${payoffReels} reel payoffs still`, `${reelWatches} watched Auto chain spoken briefly`, `${reelFinishes} reel finish rows in view`, `${heroDismissals} first-visit cards set aside with focus kept`, `${fileCloses} file closes with focus back`, `${handOffs} watched-bout hand-offs with focus kept`],
 };
 const ranCounts = Object.entries(PART_COUNTS).filter(([part]) => runs(part)).flatMap(([, counts]) => counts());
 console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${ranCounts.join(", ")}${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);

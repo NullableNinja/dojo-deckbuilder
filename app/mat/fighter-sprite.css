@@ -10,7 +10,7 @@
 }
 /* Narrow columns (the phone face-off row, where a column is the screen's half, and the tablet mat's fighter rails): the
    spill would run off the screen edge (it started at x=-28 on a 768 tablet). The sprite fits its column there. */
-@media (max-width: 1023px), (max-width: 1100px) and (orientation: portrait) {
+@media (max-width: 1023px), (max-width: 1100px) and (orientation: portrait), (max-width: 1200px) and (pointer: coarse) {
   .playtest-shell.mat-v3 .fighter-panel-art.fighter-card-illustration img.fighter-sprite,
   .playtest-shell.mat-v3 .fighter-panel.is-enemy .fighter-panel-art.fighter-card-illustration img.fighter-sprite { width: 100% !important; margin-inline: 0 !important; }
 }

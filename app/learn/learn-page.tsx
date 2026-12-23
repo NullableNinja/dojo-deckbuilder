@@ -1,11 +1,13 @@
 // #learn, "Learn the mat": a lesson left on the mat to resume, then the training path (app/learn/learn-path.tsx) of
 // Orientation Day, the Fundamentals exams and their optional Kata problems, then practice, reference and preferences.
+// On a phone held upright the page is one screen (app/ui/pf-screen.tsx): the whole page scrolls in its body.
 import { useEffect, useRef, useState } from "react";
 import { storedDuelToResume } from "../mat/saved-match";
 import { CollectionMode } from "../play/collection-mode";
 import { savedDuelEvent } from "../play/launch-queue";
 import { useModeAccess } from "../play/mode-gate";
 import { serializeRoute } from "../shell/routing";
+import { PfScreen } from "../ui/pf-screen";
 import { EXAMINERS } from "./fundamentals";
 import { LearnPath } from "./learn-path";
 import "./learn-page.css";
@@ -31,7 +33,7 @@ export default function LearnPage({ examiner, problem }: { examiner?: string; pr
     const frame = window.requestAnimationFrame(() => (focusProblem.current ?? focusLesson.current)?.focus());
     return () => window.cancelAnimationFrame(frame);
   }, [examiner, problem]);
-  return <main className="page-shell shell learn-page" aria-labelledby="learn-title">
+  return <main className="page-shell shell learn-page" aria-labelledby="learn-title"><PfScreen key={`${examiner ?? ""}/${problem ?? ""}`}>
     <header className="learn-heading"><h1 id="learn-title">Learn the mat</h1><p>Start with a guided fight. Build the rest of your game one lesson at a time.</p></header>
     <ResumeLesson />
     <LearnPath examiner={examiner} problem={problem} focusLesson={(node) => { focusLesson.current = node; }} focusProblem={(node) => { focusProblem.current = node; }} />
@@ -51,5 +53,5 @@ export default function LearnPage({ examiner, problem }: { examiner?: string; pr
         <li><a className="button ghost" href={serializeRoute({ page: "settings", tab: "play", setting: "hand-layout" })}>Hand layout</a></li>
       </ul>
     </aside>
-  </main>;
+  </PfScreen></main>;
 }
