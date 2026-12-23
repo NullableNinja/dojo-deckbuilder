@@ -194,7 +194,7 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 **The goal: `exact` 1.** Land exactly on the open square in front of the DJ booth (a5, the wing's last space). The goal is done 45% of the time on the simulator (1,000 runs). Other spaces were tried: t20 read 40%, t22 28%, t17 17% and t08 1%.
 
 **The fights (Act III's floors and the ceilings).** The cast is unchanged: Carl and Steve, Davey and Bento. Only the numbers moved.
-- **The fights and Carbons** are Carl and Steve at `opponentHp` 8. At 11 and 10, Carl's worst fight bout read 63% and then 75%, under Act III's 85% per-bout floor.
+- **The fights and Carbons** are Carl and Steve at `opponentHp` 8. At 11 and 10, Steve's worst fight bout read 63% and then 75%, under Act III's 85% per-bout floor. (*Corrected in S4-9:* this first said Carl's. The cell was CORE-033, which is Steve.)
 - **The elite, Davey,** is at 16. At 30 he read 58%, and at 20 he read 60% over 80 runs.
 - **The boss, Bento,** is at 21. At 18 and 20 he read 100%, over the 99% ceiling. At 24 his worst bout fell to 75%.
 - **On the Auto floor check:** boss 99% (worst bout 88%), fights 100%, Carbons 99–100%, 14 of 14 won. No new cell joins the known list.
@@ -231,7 +231,7 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 **The goal: `underRolls` 15.** "Sign nothing by Friday: reach Karen's bout in 15 rolls or fewer." The goal is done 56% of the time on the simulator (1,000 runs); 14 rolls gave 37%, 16 gave 73%.
 
 **The fights (Act III's floors and the ceilings).** The cast is unchanged: Carl and Steve, the Rebooter (Act II key) and Karen. Only the numbers moved.
-- **The fights and Carbons** are Carl and Steve at 8 HP. At 10, Carl's worst fight bout read 75%.
+- **The fights and Carbons** are Carl and Steve at 8 HP. At 10, Steve's worst fight bout read 75%. (*Corrected in S4-9:* this first said Carl's.)
 - **The elite, the Rebooter,** is at 20 HP.
 - **The boss, Karen,** is at 15 HP. At 20 and 18 her worst bout read 75%; at 12 she read 99%.
 - **On the Auto floor check:** boss 97% (worst bout 88%), elite 81%, fights and Carbons 100%, 14 of 14 won. No new cell joins the known list.
@@ -286,3 +286,41 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 **Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 21 chapters and 482 slots: first play 9,639 (23.1%), ceiling 164,109.
 
 **Art.** None new: Glitterpunch, Parry and C-07 have portraits. The board keeps its landmarks (the craft table, the refilling sample jars and the rejected poster sketches).
+
+## S4-9. Master Mimen's case, "The Quietest Riot in History" (ch-024-1): Act III ships in full
+
+**Act III is complete.** All eight Act III cases are live (the key line and four side cases). The act coming soon is now **Act IV**: Home's docket says "Act IV: coming soon" once every live case is filed, and the availability tests now expect IV. Clip's case opens Act III on five live arcs, and Mimen's case hands off to nothing. The Classic chapters 2–4 are archived in `docs/story/archive/act-three/`, and their copy overlays, board designs and boards are removed.
+
+**Canon order.** The case leans on Act I and Act II's key line only.
+- **No interview host is named**, since Pete's case (Act III's key line) may be unplayed.
+- **Mimen never speaks** (BIBLE:491). Every line of his is a card, "(Holds up a card: …)", and the generator fails if one is not. Ida quotes his cards and never speaks for him.
+- **Mimen's first appearance:** he is introduced by what he does ("who teaches the Dojo's silent forms").
+- **Steve** (Act I) is the pupil, never a junior. He was met in his own case and is not introduced again.
+- **No new proper noun.**
+
+**The story.**
+- **The opener.** A notice of one compulsory interview before the hearing, spoken answers only: "Consent: given (see box)." Mimen: "(Holds up a card: I'LL ANSWER IF THEY LEAVE ME ROOM.)"
+  - The choice: move the microphones off his path, or bring him blank cards. Each sets a world flag (`world.mimen-mics-moved`, `world.mimen-cards-given`).
+- **The mid stop.** Microphones stand outside every door, each with a sign: SPEAK HERE. Steve walks into one.
+  - One Act I echo, behind `world.agent-kept-the-white-belt` from Steve's case (AT3-5).
+- **The set piece.** "(Holds up a card: MY ANSWER IS A FORM. IT NEEDS A PARTNER.)" Steve partners him.
+- **The bout.** Steve: "Agent, you're in Master Mimen's place tonight. No talking."
+- **The reveal at the fight.** The interview's consent box is already ticked, printed in the same ink as the box. "Witness signature: not required." Ida records the tick, and that it was printed. Steve: "That isn't consent. That's a printer."
+  - The Board takes the form for the act's annex.
+
+**The goal: `avoid`.** "Get round one lap without stopping at an interview microphone." Nine microphones, none on an event or bout space (S3's rule). The goal is done 51% of the time on the simulator (1,000 runs). The label shares no six-word run with Pete's desks.
+
+**The fights (Act III's floors and the ceilings).** Steve is the boss, so the fights and Carbons are Carl and Bento. The elite is Clip (Act II key).
+- **The fights and Carbons** are at 11 HP.
+- **The elite, Clip,** is at 30 HP. At 18 he read 100%, over the elite ceiling.
+- **The boss, Steve,** is at 24 HP. At 14 and 22 he read 100%, over the ceiling. At 26 and 28 his worst bout fell to 75%, and at 32 and 42 lower still.
+- **On the Auto floor check:** boss 98% (worst bout 88%), elite 93%, fights 99–100%, Carbons 100%, 14 of 14 won. No new cell joins the known list.
+- **On 80 runs:** the elite reads **82%** (41 bouts). The boss's worst bout is **88%**, so there is no per-bout miss this time. Its mean rounds to 100% on 80 runs (79 bouts); the ceiling is read on the check's 14 seeds, where it is 98%. 79 of 80 runs were won.
+
+**Corrections.** S4-6 and S4-7 said "Carl's worst fight bout". The cell was CORE-033, which is Steve (CORE-006 is Coupon Carl). Both notes are corrected in place.
+
+**Tests.** The availability, docket and coming-soon walk expect Act IV as the act coming soon. The Night Shift's 13 December pin is re-recorded because the live rota grew.
+
+**Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 22 chapters and 503 slots: first play 10,098 (24.2%), ceiling 171,336.
+
+**Art.** None new: Mimen, Steve, Clip, Carl and Bento have portraits. The board keeps its landmarks (the interview guest stools, the microphone stand and the portable payment terminal).

@@ -19,7 +19,7 @@ import { docketFor } from "../../app/story/story-docket-words.ts";
 
 const ENV = demoEnv();
 const PKG = ENV.pkg;
-const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031", "arc-037", "arc-012", "arc-019", "arc-018", "arc-002", "arc-028", "arc-039", "arc-025", "arc-009", "arc-041", "arc-013"];
+const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031", "arc-037", "arc-012", "arc-019", "arc-018", "arc-002", "arc-028", "arc-039", "arc-025", "arc-009", "arc-041", "arc-013", "arc-024"];
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const FALLBACKS = JSON.parse(read("content/story/asset-fallbacks.json")).fallbacks;
 
@@ -38,13 +38,13 @@ function playOut(state) {
   return at;
 }
 
-test("one gate over the data: Act I's and Act II's cases and Act III's shipped cases are live; every other arc is coming soon", () => {
+test("one gate over the data: Acts I to III are live, every case in them; every other arc is coming soon", () => {
   assert.deepEqual([...PKG.arcs.keys()].filter((id) => arcLive(PKG, id)).sort(), [...LIVE].sort());
   assert.equal(PKG.meta.saga.actStatus.I, "live");
   assert.equal(PKG.meta.saga.actStatus.II, "live");
   assert.equal(PKG.meta.saga.actStatus.III, "live", "Act III ships case by case");
   for (const act of ["IV", "V", "VI"]) assert.equal(PKG.meta.saga.actStatus[act], "coming-soon", `Act ${act}`);
-  assert.equal(nextComingSoonAct(PKG), "III", "Act III has shipped only part-way, so it is still the act coming soon");
+  assert.equal(nextComingSoonAct(PKG), "IV", "Act III has shipped in full (S4-9), so Act IV is the act coming soon");
   // Unsaid is coming soon: a live act's arc with no status stays locked, and a package that stages nothing is all live.
   const meta = { actStatus: { I: "live" } };
   assert.equal(arcIsLive(meta, { act: "I" }), false);
@@ -76,14 +76,14 @@ test("nothing points into a coming-soon case: the docket, hand-offs, the ledger,
   let saga = emptySaga(PKG);
   for (let guard = 0; guard <= LIVE.length; guard += 1) {
     const next = nextOnDocket(PKG, saga);
-    if (next.kind === "caught-up") { assert.equal(next.comingSoon, "III"); break; }
+    if (next.kind === "caught-up") { assert.equal(next.comingSoon, "IV"); break; }
     assert.ok(arcLive(PKG, next.arcId), `the docket points at ${next.arcId}`);
     const arc = PKG.arcs.get(next.arcId);
     saga = { ...saga, arcs: { ...saga.arcs, [arc.id]: { chapters: { [next.chapterId]: { won: true } }, complete: true, flags: [] } } };
     const handoff = arcHandoff(PKG, saga, arc.id);
     if (handoff) assert.ok(arcLive(PKG, handoff.arcId), `${arc.id} hands off to ${handoff.arcId}`);
   }
-  assert.equal(docketFor(PKG, JSON.stringify(saga)).line, "Act III: coming soon");
+  assert.equal(docketFor(PKG, JSON.stringify(saga)).line, "Act IV: coming soon");
   // A run saved in a case now coming soon is never offered to continue.
   const stale = { ...emptySaga(PKG), run: { arcId: CLASSIC.arcId, chapterId: CLASSIC.chapters[0], seed: 3, actions: [], carry: {}, snapshot: null, bout: null } };
   assert.notEqual(nextOnDocket(PKG, stale).kind, "run");
@@ -125,7 +125,7 @@ test("every live case plays start to finish, seeded: from the docket, through th
     played.push(next.arcId);
   }
   assert.deepEqual([...played].sort(), [...LIVE].sort(), "each live case once");
-  assert.equal(nextOnDocket(PKG, saga).comingSoon, "III");
+  assert.equal(nextOnDocket(PKG, saga).comingSoon, "IV");
 });
 
 test("the Night Shift deals only live cases: every day of a year, and startNight goes through the gate", () => {

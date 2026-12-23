@@ -54,7 +54,7 @@ test("the Night Shift deals the same seeded board on weekends as it did on Story
   // and as each Act III side case goes live (S4-6 on).
   const before = {
     "2026-12-12": { day: "2026-12-12", arcId: "arc-bento", chapterId: "bento-1", seed: 1656960034 },
-    "2026-12-13": { day: "2026-12-13", arcId: "arc-019", chapterId: "ch-019-1", seed: 2060944677 },
+    "2026-12-13": { day: "2026-12-13", arcId: "arc-018", chapterId: "ch-018-1", seed: 2060944677 },
   };
   const days = recentNightShiftDays(new Date(2026, 11, 13));
   assert.deepEqual(days, ["2026-12-13", "2026-12-12", "2026-12-06", "2026-12-05"], "the record offers only weekend nights, newest first");

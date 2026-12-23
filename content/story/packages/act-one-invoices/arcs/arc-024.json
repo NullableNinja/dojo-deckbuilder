@@ -7,7 +7,7 @@
   ],
   "act": "III",
   "cover": "covers/arc-024",
-  "tease": "Master Mimen has been told he must speak. He has declined, at length.",
+  "tease": "Master Mimen has been told he must answer one interview out loud. He has replied, on a card, at length.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,12 +25,9 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-024-1",
-    "ch-024-2",
-    "ch-024-3",
-    "ch-024-4"
+    "ch-024-1"
   ],
   "next": [],
   "keepsake": {
@@ -41,10 +38,11 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 4,
+        "amount": 6,
         "for": "protagonist"
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

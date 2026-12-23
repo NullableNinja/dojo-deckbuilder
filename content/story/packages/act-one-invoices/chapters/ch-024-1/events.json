@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-024-1-c01-the-notice",
+    "title": "The Notice",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "DELIVERY: ONE NOTICE OF COMPULSORY INTERVIEW. FOR: MASTER MIMEN. REPLY: ALOUD, PLEASE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it quietly",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "File the notice face down",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c02-invisible-wall",
+    "title": "The Invisible Wall",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "(Master Mimen presses both palms against nothing. Then he holds up a card: IT'S HOLDING. LEAN ON IT.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Lean on it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk round it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c03-speak-here",
+    "title": "Speak Here",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Stuck to a microphone stand: “SPEAK HERE.” Under it, in pencil: “NO THANK YOU. —M.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave both notes",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Add “SAME. —NIGHT DESK”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c04-sound-tech",
+    "title": "Sound Check",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a sound check is required before each interview. The witness will say “one, two”. Substitutes not accepted."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait for the check to end",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the sound tech for the cable",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c05-did-he-say",
+    "title": "Did He Say",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Did he say yes?” “He held up a card.” “What did it say?” “It said ‘Did I say yes?’”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask to see the card",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the exchange",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c06-the-rope",
+    "title": "The Rope",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Mimen pulled an invisible rope across the corridor tonight. I stepped over it without thinking. So did the cleaner."
+      }
+    ],
+    "options": [
+      {
+        "label": "Step over it again",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Write down who else did",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c07-blank-card",
+    "title": "A Blank Card",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Mimen left a blank card on my desk. I turned it over. The other side was blank too. I think that was the point."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep it blank",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "File it as received",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c08-auditor-quiet",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! An interview is billable either way. I wasn't told what happens if it's very, very quiet.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the Auditor the card",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-saw-card"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a blank form",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c09-on-air",
+    "title": "On Air",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "ON AIR: INTERVIEWS IN PROGRESS. PLEASE BE QUIET. (THE WITNESS IS ALREADY DOING SO.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Turn the sign off",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the quiet room",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c10-questions-count",
+    "title": "Questions, Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Interview questions on the form: twelve. Questions that could be answered by holding up a card: twelve."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to allow cards",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-allow-cards"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c11-mirror-drill",
+    "title": "Mirror Drill",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "(Master Mimen raises a hand. Then a card: MIRROR ME. IF YOU CAN, SPAR ME.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Mirror, then spar",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk a quiet path",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c12-late-studio",
+    "title": "After Hours",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At one in the morning the recording studio was empty and the red light was still on. I recorded the silence. It ran well."
+      }
+    ],
+    "options": [
+      {
+        "label": "Turn the light off",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the silence",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-024-1-c13-first-form",
+    "title": "The First Form",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Mimen showed me the first form he ever learned. It is mostly standing still."
+      },
+      {
+        "delivery": "night_book",
+        "text": "Then he held up a card: THE HARD PART IS STAYING."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stand still with him",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.mimen-first-form"
+          }
+        ]
+      },
+      {
+        "label": "Ask how long",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-024-1-c14-invisible-chair",
+    "title": "An Invisible Chair",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A note on the quiet room door: “CHAIR INSIDE. INVISIBLE. VERY COMFORTABLE. SIT CAREFULLY. —M.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Sit carefully",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Save the seat",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-024-1-c15-card-tally",
+    "title": "The Card Tally",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I counted Mimen's cards tonight for my tally. Forty-one. He has said more to me this week than most people."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count them again",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Borrow one for my cuff",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-024-1-c16-form-filed",
+    "title": "Form, Filed",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: INTERVIEW FORM SURRENDERED TO THE BOARD. ANSWERS GIVEN: NONE ALOUD. FILED AS FOUND."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the annex",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-024-1-c17-boom-mic",
+    "title": "The Boom Microphone",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a boom microphone has been booked to follow the witness. It has followed him into the quiet room twice."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the operator for the pole",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Lower it gently",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-024-1-c18-loudest-card",
+    "title": "The Loudest Card",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-024-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Mimen's biggest card is the size of a door. It says WHY. He has never held it up. He keeps it for emergencies."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it by the door",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.why-card-kept"
+          }
+        ]
+      },
+      {
+        "label": "File it as a fire exit",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

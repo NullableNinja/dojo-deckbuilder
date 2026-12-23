@@ -62,33 +62,6 @@
       "Portable payment terminal"
     ]
   },
-  "ch-024-2": {
-    "setting": "theater",
-    "layout": "north",
-    "landmarks": [
-      "Trick handcuffs",
-      "Scarf-covered prop trunk",
-      "Locked backstage door"
-    ]
-  },
-  "ch-024-3": {
-    "setting": "hearing",
-    "layout": "center",
-    "landmarks": [
-      "Silent cue card",
-      "Witness lectern",
-      "Audience bench rows"
-    ]
-  },
-  "ch-024-4": {
-    "setting": "theater",
-    "layout": "south",
-    "landmarks": [
-      "Folded practice sign",
-      "Silent practice mat",
-      "Kwon's pencil"
-    ]
-  },
   "ch-025-1": {
     "setting": "theater",
     "layout": "east",
