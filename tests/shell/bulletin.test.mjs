@@ -27,10 +27,11 @@ test("featured picks are in range and the two fighters differ", () => {
 test("every Incident uses house rules and experiments the engine knows", () => {
   const variants = new Set(game.definition.tableOptions.find((option) => option.id === "houseRules").variants.map((variant) => variant.id));
   const modules = new Set(experiments.modules.map((module) => module.id));
-  for (const incident of INCIDENTS) {
-    for (const rule of incident.table.houseRules) assert.ok(variants.has(rule), `${incident.id}: ${rule}`);
-    for (const module of incident.table.experiments?.modules ?? []) assert.ok(modules.has(module), `${incident.id}: ${module}`);
-  }
+  const unknown = (incident) => [...incident.table.houseRules.filter((rule) => !variants.has(rule)), ...(incident.table.experiments?.modules ?? []).filter((module) => !modules.has(module))];
+  for (const incident of INCIDENTS) assert.deepEqual(unknown(incident), [], incident.id);
+  assert.ok(INCIDENTS.some((incident) => incident.table.houseRules.length), "some Incident uses house rules, so the check read one");
+  // No Incident uses an experiment today, so that half reads nothing on the shipped list: it is proved on a made-up one.
+  assert.deepEqual(unknown({ table: { houseRules: [], experiments: { modules: ["no-such-module", [...modules][0]] } } }), ["no-such-module"], "an unknown experiment is caught");
 });
 
 test("every Incident table deals a real Quick Duel", async () => {

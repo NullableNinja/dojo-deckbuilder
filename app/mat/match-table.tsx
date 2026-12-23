@@ -46,7 +46,7 @@ import { MatchNotice } from "../play/retired-match-notice";
 import { DUEL_SAVE_KEY } from "./auto-runner";
 import { liveBout, type ReleaseMode } from "./live-bout.ts";
 import { OneBoutGate } from "./live-bout-gate";
-import { fileFinishedMatch, filedResultId, type FiledMatch } from "../result/match-filing";
+import { fileFinishedMatch, filedPersonnelId, filedResultId, type FiledMatch } from "../result/match-filing";
 import { finishedFacts, reelable } from "./auto-finished-facts";
 import { AutoReelLayer } from "./auto-finished-card";
 import { EventContextStrip } from "./event-context-strip";
@@ -452,7 +452,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {/* The result (app/result/match-result.tsx): one short K.O. beat, then one settled sheet with one primary. The payroll,
         Incident Report, K.O. Comic and Sensei's Review open only when the player asks. */}
     {settled && !resultless && <MatchResult game={game} session={session} human={HUMAN} saved={finished} filed={filed} friendly={friendly} story={story}
-      matchId={matchIdFor(session.setup)} banterMode={banterMode(session.setup.event)} personnelId={finished ? filedResultId(session, filed) : ""}
+      matchId={matchIdFor(session.setup)} banterMode={banterMode(session.setup.event)} personnelId={finished ? filedPersonnelId(session, filed) : ""}
       reportable={game.players.length === 2 && session.setup.mode === "quick-duel"} reviewable={!friendly && !session.setup.position}
       arrivedFinished={sawEnding} still={reducedMotion} motion={motion}
       verdict={<>{computer.isBoss && <LiveBossRun game={game} setup={session.setup} human={HUMAN} finished />}<EventVerdict game={game} setup={session.setup} human={HUMAN} resultId={finished ? filedResultId(session, filed) : ""} assisted={session.turnSplit(HUMAN).autoTurns > 0} filed={filed} /></>}

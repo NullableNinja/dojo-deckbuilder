@@ -36,6 +36,8 @@ const STUBS = {
   // The real auto-close (Stay, the one-time notice): the behaviour under test (A11Y-D26).
   "./reel-auto-close": transpiledStub(join(root, "app/mat/reel-auto-close.tsx")),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
+  // No screen to match: the reel lays out as on a tall screen, Stay and the ticker before the controls.
+  "../ui/use-media-query": stub("export const useMediaQuery = () => false;"),
   // Records the shell holds the reel takes while it is mounted (app/shell/shell-busy.ts): the sign-in memo waits on them.
   "../shell/shell-busy-hooks": stub(`import { useEffect } from '${REACT}'; export const useShellHold = (reason, active = true) => useEffect(() => { if (!active) return undefined; globalThis.__holds.push(reason); return () => { globalThis.__holds.splice(globalThis.__holds.indexOf(reason), 1); }; }, [reason, active]);`),
 };

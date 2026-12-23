@@ -44,10 +44,12 @@
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
 //   npm run shell:check -- --part reach   (or pages, stand: CI runs the three parts on separate runners, behind one shell-check)
+//   PAPER_FU_LOCAL_FONTS=1 npm run shell:check   (this machine's own fonts; by default a local run takes CI's, ci-fonts.mjs)
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { pagesBase } from "../lib/pages-base.mjs";
+import { ciFontEnv, fontNotice } from "./ci-fonts.mjs";
 
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
@@ -123,7 +125,10 @@ async function serve() {
 
 const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await serve();
 const failures = [];
-const browser = await chromium.launch();
+// The fonts CI's runner gives the app's system fallbacks (scripts/check/ci-fonts.mjs): a local run lays out as CI does.
+const fonts = ciFontEnv();
+console.log(fontNotice(fonts));
+const browser = await chromium.launch({ env: fonts.env });
 let dockControls = { checked: 0, tooTall: [] };
 let stands = 0;
 let idleHands = 0;
