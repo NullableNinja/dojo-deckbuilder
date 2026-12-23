@@ -60,6 +60,7 @@ import { checkPlayDrawsNothing } from "./play-draws-nothing.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
+import { checkDailyFightReach } from "./daily-fight-reach.mjs";
 import { checkFileBack, checkHeroDismiss, checkRouteMoves } from "./route-moves.mjs";
 import { ROUTE_DRAWN_MS, routeDrawn, until } from "./check-waits.mjs";
 import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
@@ -138,6 +139,7 @@ let playViews = 0;
 let phoneScreens = 0;
 let liveBoutViews = 0;
 let termChips = 0;
+let dailyFights = 0;
 let routeMoves = 0;
 let payoffReels = 0;
 let reelWatches = 0;
@@ -358,6 +360,8 @@ try {
   if (runs("stand")) liveBoutViews = await timed("live pop-up", () => checkLiveBoutOverModal(browser, server.base, failures));
   // Term chips are 44px targets that cover nothing, and their notes keep focus: scripts/check/term-info-targets.mjs.
   if (runs("reach")) termChips = await timed("term chips", () => checkTermInfoTargets(browser, server.base, failures));
+  // Daily's Fight above the Thumb Tabs bar on two-column screens: scripts/check/daily-fight-reach.mjs.
+  if (runs("reach")) dailyFights = await timed("daily fight", () => checkDailyFightReach(browser, server.base, failures));
   // Moving between pages announces the new page once and strands no focus (A11Y-D25): scripts/check/route-moves.mjs.
   if (runs("stand")) routeMoves = await timed("page moves", () => checkRouteMoves(browser, server.base, failures));
   // A watched reel's payoff beat moves nothing on screen when it plays: scripts/check/reel-payoff-still.mjs.
@@ -377,7 +381,7 @@ try {
 // Each part reports only what it ran: a part that printed another's counts would claim checks it never made.
 const PART_COUNTS = {
   pages: () => [`${SIZES.length * THEMES.length * PAGES.length} page views`, `${SIZES.length * THEMES.length} Desk and ID card openings`, "PLAY on top at 3 phone widths", `${phoneScreens} phone screens whole`, `${srStops} Story Auto stops heard in order`],
-  reach: () => [`${idleHands} idle hands in reach`, `${sidewaysHands} sideways hands in reach with their sheets`, `${playViews} Play setups drawing no random number`, `${dockControls.checked} controls clear of pinned docks`, `${termChips} term chips clear`, `${marketCards} Market cards readable with 44px inspect targets and Escape closing the inner dialog`],
+  reach: () => [`${idleHands} idle hands in reach`, `${sidewaysHands} sideways hands in reach with their sheets`, `${playViews} Play setups drawing no random number`, `${dockControls.checked} controls clear of pinned docks`, `${termChips} term chips clear`, `${dailyFights} Daily Fight buttons above the tab bar`, `${marketCards} Market cards readable with 44px inspect targets and Escape closing the inner dialog`],
   stand: () => [`${stands} standing cards clear of the hand`, `${deskReturns} match Desk closes with focus back on its tab`, `the live pop-up usable under a sheet in ${liveBoutViews} views`, `${routeMoves} page moves announced once`, `${payoffReels} reel payoffs still`, `${reelWatches} watched Auto chain spoken briefly`, `${reelFinishes} reel finish rows in view`, `${heroDismissals} first-visit cards set aside with focus kept`, `${fileCloses} file closes with focus back`, `${handOffs} watched-bout hand-offs with focus kept`],
 };
 const ranCounts = Object.entries(PART_COUNTS).filter(([part]) => runs(part)).flatMap(([, counts]) => counts());

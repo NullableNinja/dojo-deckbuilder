@@ -207,8 +207,11 @@
     :is(.today-challenge-card, .daily-hero-card) { justify-self: center; width: min(62vw, 220px); }
   }
   @media (min-width: 861px) {
-    /* Fight on the first screen at 1180x820 and 1280x800 (Mobile-124): the challenge column is tightened by spacing alone,
-       never its type or the card face, and the pay line sits close under the button it belongs to. */
+    /* Fight clear of the Thumb Tabs bar at 1180x820 and 1280x800 (Mobile-124): the heading is sized from its own column
+       so THE DAILY BOUT sits on one line (it wrapped to two), the challenge column is tightened by spacing, never its type
+       or the card face, and the pay line sits close under the button it belongs to. */
+    .daily-hero-heading { container-type: inline-size; }
+    .daily-hero h1 { font-size: clamp(38px, 13.5cqi, 76px); }
     .daily-hero { row-gap: 8px; padding-top: 20px; }
     .daily-hero-challenge { column-gap: 16px; }
     .daily-hero .daily-challenge { gap: 4px; }
