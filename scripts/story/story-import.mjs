@@ -330,13 +330,17 @@ function files() {
     id, { ...curse, ...storyCopy.curses?.[id] },
   ]));
   put("package.json", { ...DEMO.package, curses });
+  const arcIndex = [];
   for (const arc of DEMO.arcs) {
     // A case (docs/story/rebuild-2026-12.md) is written by hand: its arc and chapter files are the writer's, never generated.
     // Its board design stays for the board renderer (scripts/story/render-story-boards.py).
     if (arc.authored) {
-      for (const chapterId of JSON.parse(readFileSync(join(OUT, "arcs", `${arc.id}.json`), "utf8")).chapters) designs.delete(chapterId);
+      const file = JSON.parse(readFileSync(join(OUT, "arcs", `${arc.id}.json`), "utf8"));
+      arcIndex.push(file);
+      for (const chapterId of file.chapters) designs.delete(chapterId);
       continue;
     }
+    arcIndex.push({ ...arc.file, ...storyCopy.arcs?.[arc.id] });
     put(`arcs/${arc.id}.json`, { ...arc.file, ...storyCopy.arcs?.[arc.id] });
     for (const chapter of arc.chapters) {
       const copy = storyCopy.chapters?.[chapter.id];
@@ -359,6 +363,8 @@ function files() {
   }
   if (unplacedCopy.size) throw new Error(`Story copy names unknown playable chapters: ${[...unplacedCopy].join(", ")}`);
   if (designs.size) throw new Error(`Unused board designs: ${[...designs.keys()].join(", ")}`);
+  // The few fields Home's first paint reads to gate Story (app/story/story-live.ts), so the arc files stay in Story's chunks.
+  put("arc-index.json", arcIndex.map(({ id, protagonistId, act, status }) => ({ id, protagonistId, act, status })).sort((a, b) => a.id.localeCompare(b.id)));
   for (const act of DEMO.acts) put(`events/act-${act}.json`, [...actPool(act, DEMO.arcs.flatMap((arc) => arc.chapters ?? [])), ...writerEvents(`events/act-${act}.json`)]);
   return out;
 }

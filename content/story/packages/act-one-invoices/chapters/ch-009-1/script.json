@@ -9,76 +9,85 @@
         {
           "id": "DDB-CHR-CORE-009",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-002",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "action",
-          "text": "Two people approach you from opposite ends of the ticket queue. Each has bought the same place at the same show."
-        },
-        {
-          "id": "b2",
           "kind": "caption",
-          "text": "Mr. Dan stared at their ticket design. He had kept the printing plate from the room they’d stolen it from.",
-          "delivery": "night_book"
+          "delivery": "night_book",
+          "text": "Entry. The Saturday floor plan went up in the hall tonight. I traced it twice with my finger before I believed it.",
+          "id": "o1",
+          "onstage": []
         },
         {
-          "id": "b3",
           "kind": "action",
-          "text": "Below the Saturday tickets hangs a Thursday booking. Reduced Happiness for Improved Efficiency."
+          "text": "On the plan, a stage covers the front of the floor and banquet tables cover the back. One square in front of the DJ booth is left blank.",
+          "id": "o2",
+          "onstage": []
         },
         {
-          "id": "b4",
-          "kind": "action",
-          "text": "You check the signature on the sound-system reservation. It came from the same events desk."
-        },
-        {
-          "id": "b5",
           "kind": "line",
-          "text": "They can have the seminar. The turntable knows what night it is, baby.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Baby, they drew tables over my floor and a stage over the tables. One square left. That's where I'm dancing Saturday.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-009"
+          ]
         },
         {
-          "id": "b6",
-          "kind": "action",
-          "text": "Dan takes out a record sleeve full of handwritten names. The Last Dance crew. Some had retired when the club closed. Some moved away."
-        },
-        {
-          "id": "b7",
-          "kind": "action",
-          "text": "You can still make out every member of the old crew by their handwriting."
-        },
-        {
-          "id": "b8",
           "kind": "line",
-          "text": "Nine years ago I handed out flyers outside that club while the landlord showed the lot to a buyer.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Agent, at the Last Dance, my old club, the floor belonged to whoever was moving. Help me keep one square of this one.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-009"
+          ]
         },
         {
-          "id": "b9",
-          "kind": "line",
-          "text": "This time the room gets a DJ who stays.",
-          "speaker": "DDB-CHR-CORE-009"
-        },
-        {
-          "id": "b10",
-          "kind": "action",
-          "text": "The Baron rehearses his entrance for you. It uses the whole stage before his other foot touches down."
-        },
-        {
-          "id": "b11",
-          "kind": "action",
-          "text": "You mark a clear strip at the edge, big enough for the paying audience to get to the door."
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the floor plan?",
+          "options": [
+            {
+              "label": "Chalk the square on the real floor",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.dan-square-chalked"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.dan-square-chalked"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Copy the plan for the Board",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.dan-plan-copied"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.dan-plan-on-file"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-009-1.mid": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -86,27 +95,41 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-002",
+          "id": "DDB-CHR-CORE-023",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Dan, all three Last Dance posters promise me a finale. We have one evening to fit them in. Naturally I shall open.",
-          "speaker": "DDB-CHR-CORE-002"
+          "kind": "action",
+          "text": "Master Bento Blitz, the Dojo's cook, wheels a banquet trolley to the edge of the floor. His booking slip says the hall is his from seven.",
+          "id": "m1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "An entrance is wasted on the middle.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "I was asked to cater a banquet on this floor. I was not asked whether anyone would be dancing on the soup.",
+          "id": "m2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Nobody dances on soup, Bento. I'm asking for one square. You can have the other ninety-nine.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "A few of the pupils Carl found on his lapsed list came back for Saturday. Dan knew every one of their names.",
+          "id": "m4",
+          "when": {
+            "worldFlag": "world.carl-found-the-lapsed"
+          }
         }
       ]
     },
     "ch-009-1.pre-boss": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -114,38 +137,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-002",
+          "id": "DDB-CHR-CORE-023",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Whoever opens sets the tempo for the whole night, Your Excellency. I'm not letting a chandelier set the tempo again.",
-          "speaker": "DDB-CHR-CORE-009"
-        },
-        {
-          "id": "b2",
-          "kind": "line",
-          "text": "Your knees still owe the last one an apology.",
-          "speaker": "DDB-CHR-CORE-009"
-        },
-        {
-          "id": "b3",
           "kind": "action",
-          "text": "The Baron rehearses a bow that begins before his entrance has finished. Dan counts it, and it comes out at nine."
+          "text": "Bento lines his tables up to the edge of the blank square and stops. Dan sets the needle on the slow side and stops too.",
+          "id": "p1"
         },
         {
-          "id": "b4",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "Two bookings, one square. One bout, Mr. Dan. If I win, the square gets a table. If you win, my tables move back a step.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Deal, baby. Loser still eats. Winner still dances. That's how the old club ran on a good night.",
+          "id": "p3"
+        },
+        {
           "kind": "caption",
-          "text": "Mr. Dan files a Demonstration Notice for the opening slot: a dance-fight on the eight-count. The winner opens Saturday. Entered.",
-          "delivery": "minutes"
+          "delivery": "minutes",
+          "text": "Entered: a demonstration bout for the square in front of the DJ booth. Both bookings to be produced afterwards.",
+          "id": "p4"
         }
       ]
     },
     "ch-009-1.vs": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -153,21 +176,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-002",
+          "id": "DDB-CHR-CORE-023",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Very well, Dan. Eight counts for Saturday's opening slot. If I come second, I expect my name in substantially larger type.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "Agent, you're in Dan's place tonight. Keep both feet on that square. I'll keep the soup off it.",
+          "id": "v1"
         }
       ]
     },
     "ch-009-1.won": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "policy-reference-library",
       "legacyIds": [
         "009-chapter-1:victory"
       ],
@@ -177,64 +200,84 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-002",
+          "id": "DDB-CHR-CORE-023",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I lead on the easy count. You can have the big end if there’s enough ceiling left to applaud afterward.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "The square stays a floor. Now, Bento, show me your slip and I'll show you mine. Agent, bring the deposit book.",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "You turn over the poster to write the running order. The job ticket on its back names the front office."
-        },
-        {
-          "id": "b3",
-          "kind": "action",
-          "text": "Venue owner, Lord Leasehold Commercial Properties.",
+          "text": "The two booking slips go side by side on the reading table, then the stage booking from the plan. All three carry one deposit number.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b4",
           "kind": "caption",
-          "text": "Entered: the hall's Saturday bookings are sold by the front office's events desk, under the name The Last Dance.",
-          "delivery": "minutes"
+          "delivery": "memo",
+          "text": "Sale of the hall floor, Saturday: to Exclusive Engagement, to Banquet Service, to the Last Dance Crew. One deposit book.",
+          "id": "w3"
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "The owner of the permits office. The one they built over my dance floor.",
-          "speaker": "DDB-CHR-CORE-009"
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Three names, three buyers, one deposit book. The floor was sold three times before anybody danced on it. I wrote down the book's number.",
+          "id": "w4"
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "Look inside the sleeve. My crew wrote their numbers on his demolition notice for me.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "Then I paid a deposit on a floor that was sold twice before my soup arrived. I'll serve from the stairs.",
+          "id": "w5"
         },
         {
-          "id": "b7",
           "kind": "line",
-          "text": "I’d like to use our room’s name for one honest show before we hear it bought by somebody else again.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Same as the Last Dance, except this time we found the book. Nobody leaves hungry, baby, and nobody leaves standing still.",
+          "id": "w6"
         },
         {
-          "id": "b8",
-          "kind": "line",
-          "text": "Then we shall work what we have, with as little risk to the ceiling as I can personally endure.",
-          "speaker": "DDB-CHR-CORE-002"
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The chalk square was still on the floor at midnight, and nobody had put a table on it.",
+          "id": "w7",
+          "when": {
+            "flag": "arc.dan-square-chalked"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The copied plan went to the Board with the three slips clipped to it.",
+          "id": "w7b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.dan-plan-copied"
+              },
+              {
+                "notFlag": "arc.dan-square-chalked"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board receives three booking slips with one deposit number, for the act's annex. Nothing is decided tonight.",
+          "id": "w8"
         }
       ]
     },
     "ch-009-1.lost": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "009-chapter-1:defeat"
       ],
@@ -244,22 +287,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-002",
+          "id": "DDB-CHR-CORE-023",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Okay, slick. You open. I get the final song.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Needle back to the start. The square's still blank, and blank is still mine.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "You may open next time. The floor needs a moment to recover from me.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "Eat something first. Then lose to me properly.",
+          "id": "l2"
         }
       ]
     }

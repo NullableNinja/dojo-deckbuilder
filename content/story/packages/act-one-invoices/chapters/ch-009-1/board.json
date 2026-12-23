@@ -27,8 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 12.48,
-      "y": 83.77,
-      "objective": true
+      "y": 83.77
     },
     {
       "id": "t04",
@@ -48,7 +47,7 @@
       "kind": "event",
       "x": 11.68,
       "y": 51.52,
-      "label": "Opening Call Sheet",
+      "label": "Saturday floor plan",
       "passing": [
         {
           "kind": "event.draw"
@@ -105,8 +104,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 83.32,
-      "y": 10,
-      "objective": true
+      "y": 10
     },
     {
       "id": "t15",
@@ -120,7 +118,7 @@
       "kind": "event",
       "x": 87.27,
       "y": 29.97,
-      "label": "Saturday Running Order",
+      "label": "Banquet trolley",
       "passing": [
         {
           "kind": "event.draw"
@@ -189,8 +187,7 @@
       "kind": "witness",
       "x": 46.34,
       "y": 44.98,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",
@@ -204,13 +201,21 @@
       "kind": "treasure",
       "x": 38.32,
       "y": 21.1,
-      "wing": "side-office"
+      "wing": "side-office",
+      "label": "The open square (land here exactly)",
+      "exact": {
+        "effects": [
+          {
+            "kind": "objective.progress"
+          }
+        ]
+      }
     }
   ],
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "The DJ booth"
     }
   },
   "edges": [

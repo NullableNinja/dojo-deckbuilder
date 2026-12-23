@@ -1,10 +1,11 @@
 // The Corporate Ladder's offer stops in the stage (a boon, the Supply Closet, a vending machine): the three offers, the
-// run's reroll and Leave it. When Standing Orders hand a boon back ("Ask me on boons", x-factor proposal 8;
-// docs/decisions/ladder-ask-on-boons.md), the offers move into the stop card, under its focused heading, and on a phone
-// they fan up as cards and a tap takes one, so auto-continue picks up again from a single thumb. Every take, fanned or not, is `takeByHand`. Presentation only: the offers are dealt
-// and taken by app/ladder/ladder-run.ts.
+// run's reroll and Leave it. When Standing Orders hand a boon back ("Ask me on boons", x-factor proposal 8,
+// docs/decisions/ladder-ask-on-boons.md; or a rare find, docs/decisions/ladder-big-moments.md), the offers move into the
+// stop card, under its focused heading, and on a phone they fan up as cards and a tap takes one, so auto-continue picks
+// up again from a single thumb. Every take, fanned or not, is `takeByHand`. Presentation only: the offers are dealt and
+// taken by app/ladder/ladder-run.ts.
 import { useState } from "react";
-import { askStopKind, type StopReason } from "./ladder-orders";
+import { offersHandedBackAt, type StopReason } from "./ladder-orders";
 import { CardFan } from "../mat/card-fan";
 import { canAfford, offersFor, passStop, rerollOffers, rerollsLeft, takeByHand, type FieldRun, type Offer } from "./ladder-run";
 import { OfferButton, OfferCard } from "./run-offers";
@@ -13,8 +14,8 @@ export type OfferKind = "boon" | "supply" | "vending";
 const OFFER_KINDS = new Set<string>(["boon", "supply", "vending"]);
 export const isOfferKind = (kind: string | undefined): kind is OfferKind => OFFER_KINDS.has(kind ?? "");
 
-/** Whether the chain handed this offer stop back as a "Your call" stop: its offers then belong in the stop card. */
-export const offersHandedBack = (reason: StopReason | null, kind: string | undefined) => isOfferKind(kind) && askStopKind(reason) === kind;
+/** Whether the chain handed this offer stop back with its offers (a "Your call" stop, a rare find): they then belong in the stop card. */
+export const offersHandedBack = (reason: StopReason | null, kind: string | undefined) => isOfferKind(kind) && offersHandedBackAt(reason) === kind;
 
 const HEADINGS: Record<OfferKind, string> = { supply: "Take one card for your deck", vending: "Buy one card with HP", boon: "Pick one reward" };
 

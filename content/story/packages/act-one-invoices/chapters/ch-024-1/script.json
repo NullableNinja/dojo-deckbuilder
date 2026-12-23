@@ -9,80 +9,87 @@
         {
           "id": "DDB-CHR-CORE-024",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-028",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Entry. A notice for Master Mimen tonight: one compulsory interview before the hearing. Spoken answers only.",
+          "id": "o1",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "You bring back the Board’s finding on voluntary testimony. The next delivery is a contract that claims Mimen volunteered already."
+          "text": "Master Mimen, who teaches the Dojo's silent forms, reads it twice, then pats it gently, the way you would a nervous dog.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-024"
+          ]
         },
         {
-          "id": "b2",
-          "kind": "action",
-          "text": "The original had numbered pages. You can tell the new page by the part of its corner they forgot."
-        },
-        {
-          "id": "b3",
           "kind": "caption",
-          "text": "The new Clause 4(b) calls for one spoken interview with the hearing's contracted host.",
-          "delivery": "narrator_caption"
+          "delivery": "memo",
+          "text": "Compulsory Interview. The witness will answer aloud. Consent: given (see box).",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-024"
+          ]
         },
         {
-          "id": "b4",
-          "kind": "caption",
-          "text": "It adds that if the performer declines, the host may answer for him. The interview is billable either way.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b5",
           "kind": "line",
-          "text": "(Reads the contract, lowers an invisible radio very slowly into a volcano.)",
-          "speaker": "DDB-CHR-CORE-024"
+          "speaker": "DDB-CHR-CORE-024",
+          "text": "(Holds up a card: I'LL ANSWER IF THEY LEAVE ME ROOM.)",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-024"
+          ]
         },
         {
-          "id": "b6",
-          "kind": "action",
-          "text": "You move the real microphone out of the path of the volcano, at his request."
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "(Holds up a card: I’LL ANSWER IF YOU LEAVE ME ROOM.)",
-          "speaker": "DDB-CHR-CORE-024"
-        },
-        {
-          "id": "b8",
-          "kind": "caption",
-          "text": "Two p. m. The interview stage, again. Mr. Pete is booked to conduct Clause 4(b). Two stools, one microphone.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b9",
-          "kind": "caption",
-          "text": "Master Mimen places the microphone in an invisible box.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b10",
-          "kind": "line",
-          "text": "Oh, the recording is in his contract! Page four, Clause 4(b). The press would love a quote.",
-          "speaker": "NPC-TEMP-AUDITOR"
-        },
-        {
-          "id": "b11",
-          "kind": "line",
-          "text": "If Master Mimen would prefer silence, Mr. Pete can read the answer for him. Same fee. Just reconciling!",
-          "speaker": "NPC-TEMP-AUDITOR"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the notice?",
+          "options": [
+            {
+              "label": "Move the microphones off his path",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.mimen-mics-moved"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.mimen-mics-moved"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Bring him a stack of blank cards",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.mimen-cards-given"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.mimen-cards-given"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-024-1.mid": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "compliance-recording-studio",
       "legacyIds": [],
       "cast": [
         {
@@ -90,27 +97,35 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-028",
+          "id": "DDB-CHR-CORE-033",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "Beside the interview stools, the auditor offers his payment terminal to Mimen, then to Pete."
+          "text": "Microphones stand all along the corridor, one outside every door, each with a small sign: SPEAK HERE.",
+          "id": "m1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "The Board says nobody speaks for anybody. This paper says you signed up to be spoken for. I'm a lot of things, partner.",
-          "speaker": "DDB-CHR-CORE-028"
+          "speaker": "DDB-CHR-CORE-024",
+          "text": "(Holds up a card: I KNOW WHERE THEY ARE. THEY DON'T KNOW WHERE I AM.)",
+          "id": "m2"
         },
         {
-          "id": "b3",
-          "kind": "line",
-          "text": "A ventriloquist isn't one of them.",
-          "speaker": "DDB-CHR-CORE-028"
+          "kind": "action",
+          "text": "Steve arrives for his lesson, early as ever, and walks straight into a microphone stand.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Steve looked at my white belt and retied his own the same way. Neither of us mentioned it.",
+          "id": "m4",
+          "when": {
+            "worldFlag": "world.agent-kept-the-white-belt"
+          }
         }
       ]
     },
@@ -123,22 +138,33 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-028",
+          "id": "DDB-CHR-CORE-033",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "(Master Mimen holds a card reading I WILL ANSWER FOR MYSELF, points from the guest stool to the mat, and bows.)",
-          "speaker": "DDB-CHR-CORE-024"
+          "kind": "action",
+          "text": "Mimen chalks a square on the mat and turns the last microphone outside it to face the wall.",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Deal. First the bout, then your answer. I'll keep the microphone on its stand, where it can't hurt anybody.",
-          "speaker": "DDB-CHR-CORE-028"
+          "speaker": "DDB-CHR-CORE-024",
+          "text": "(Holds up a card: MY ANSWER IS A FORM. IT NEEDS A PARTNER.)",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "I'll be your partner, Master. The loudest quiet bout this Dojo's ever had. I won't say a word.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Entered: a demonstration bout in place of a spoken answer. The interview form to be read afterwards.",
+          "id": "p4"
         }
       ]
     },
@@ -151,16 +177,16 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-028",
+          "id": "DDB-CHR-CORE-033",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "Entered as a demonstration: whether Master Mimen ever agreed to be spoken for.",
-          "delivery": "minutes"
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "Agent, you're in Master Mimen's place tonight. No talking. I'll try not to either.",
+          "id": "v1"
         }
       ]
     },
@@ -175,57 +201,79 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-028",
+          "id": "DDB-CHR-CORE-033",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "(hands Pete a card reading THANK YOU FOR THE QUIET)",
-          "speaker": "DDB-CHR-CORE-024"
+          "speaker": "DDB-CHR-CORE-024",
+          "text": "(Holds up a card: THAT WAS MY ANSWER. NOW READ THEIRS.)",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "I thought silence meant you needed help. Can I wait for you to ask next time?",
-          "speaker": "DDB-CHR-CORE-028"
-        },
-        {
-          "id": "b3",
           "kind": "action",
-          "text": "Mimen puts the new page on the stool and lifts the corner for you. The carbon stain is backwards."
+          "text": "Under the interview questions, the consent box is already ticked. The tick is printed, in the same ink as the box.",
+          "id": "w2",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
-          "id": "b4",
-          "kind": "line",
-          "text": "No page number, a carbon smudge, and it's typed in the ledger's typeface. Your signature's on page one.",
-          "speaker": "DDB-CHR-CORE-028"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "You already signed the other four pages. Agent, file the fifth one separately before anybody takes it for the rest of the sandwich.",
-          "speaker": "DDB-CHR-CORE-028"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "(Holds up a card: I NEVER AGREED TO TALK. I’D REMEMBER. IT WOULD HAVE BEEN HILARIOUS.)",
-          "speaker": "DDB-CHR-CORE-024"
-        },
-        {
-          "id": "b7",
           "kind": "caption",
-          "text": "Entered, on Master Mimen's card: the interview clause was never in his original contract.",
-          "delivery": "minutes"
+          "delivery": "memo",
+          "text": "Consent to compulsory interview: ticked (pre-printed). Witness signature: not required.",
+          "id": "w3"
         },
         {
-          "id": "b8",
           "kind": "caption",
-          "text": "The printed terms were added to a copy. The unsigned additional page is entered on its own.",
-          "delivery": "minutes"
+          "delivery": "night_book",
+          "text": "Nobody asked him. The form had answered for him before he read it. I recorded the tick, and that it was printed.",
+          "id": "w4"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "They ticked it for him? Master, that isn't consent. That's a printer.",
+          "id": "w5"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-024",
+          "text": "(Holds up a card: I WOULD HAVE TICKED NO. VERY SMALL. VERY NEAT.)",
+          "id": "w6"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The microphones stood against the corridor wall all night. Not one of them recorded a word.",
+          "id": "w7",
+          "when": {
+            "flag": "arc.mimen-mics-moved"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "He used every blank card I brought him, and gave the last one back with THANK YOU on it.",
+          "id": "w7b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.mimen-cards-given"
+              },
+              {
+                "notFlag": "arc.mimen-mics-moved"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board receives the interview form, its box ticked in print, for the act's annex. Nothing is decided tonight.",
+          "id": "w8"
         }
       ]
     },
@@ -240,22 +288,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-028",
+          "id": "DDB-CHR-CORE-033",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "(offers Pete an invisible applause sign, points to the consent form)",
-          "speaker": "DDB-CHR-CORE-024"
+          "speaker": "DDB-CHR-CORE-024",
+          "text": "(Holds up a card: AGAIN. QUIETER.)",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Another take. This time I will shut my spectacularly heroic mouth.",
-          "speaker": "DDB-CHR-CORE-028"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "Sorry, Master. I said “ow” out loud.",
+          "id": "l2"
         }
       ]
     }

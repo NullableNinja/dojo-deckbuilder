@@ -48,7 +48,7 @@
       "kind": "event",
       "x": 9.37,
       "y": 50.69,
-      "label": "Art Sale List",
+      "label": "Sample case",
       "passing": [
         {
           "kind": "event.draw"
@@ -120,7 +120,7 @@
       "kind": "event",
       "x": 86.82,
       "y": 27.7,
-      "label": "Sample Jar Instructions",
+      "label": "The cancelled stage",
       "passing": [
         {
           "kind": "event.draw"
@@ -149,7 +149,8 @@
       "id": "t20",
       "kind": "treasure",
       "x": 85.42,
-      "y": 71.7
+      "y": 71.7,
+      "objective": true
     },
     {
       "id": "t21",
@@ -210,7 +211,7 @@
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "Lost property"
     }
   },
   "edges": [

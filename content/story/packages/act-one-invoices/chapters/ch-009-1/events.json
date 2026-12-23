@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-009-1-c01-floor-plan",
+    "title": "The Floor Plan",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "SATURDAY FLOOR PLAN. STAGE: FRONT. BANQUET: BACK. DANCING: SEE PLAN. (THE PLAN DOES NOT SAY.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Measure the blank square",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Pin a copy by the door",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c02-slow-side",
+    "title": "The Slow Side",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The slow side of a record is for the end of the night. You play it when the room needs to land.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask for the slow side now",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Count the grooves",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c03-chalk",
+    "title": "A Stick of Chalk",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Taped to the DJ booth: one stick of chalk and a note. “FOR THE SQUARE. NOT FOR THE TABLES. —D.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Chalk the corners",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Chalk an arrow to it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c04-waiter-wanted",
+    "title": "Waiter Wanted",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one waiter required for Saturday's banquet. Must carry soup across a dance floor without dancing."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait for the soup to cool",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the waiter for the apron",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c05-which-night",
+    "title": "Which Night",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Which night is the banquet?” “Saturday.” “Which night is the show?” “Saturday.” “Which night is the dance?” “Ask Dan.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask Dan",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note all three",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c06-the-groove",
+    "title": "The Groove",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Dan says you can't book a groove, only a room. The groove turns up or it doesn't. I booked the room in pencil."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stay for the groove",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Book the room anyway",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c07-ladle",
+    "title": "The Ladle",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Bento left a ladle on my desk with a note: “Stir clockwise. Dancers go the other way.” I tried both."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the ladle",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Return it washed",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c08-auditor-floor",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! The floor is one floor. The bookings are three bookings. I have been asked to make those add up.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the Auditor the blank square",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-saw-square"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a booking",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c09-crew-sleeve",
+    "title": "The Crew Sleeve",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Dan showed me a record sleeve the old crew signed the night the club closed. Some of them are coming Saturday."
+      }
+    ],
+    "options": [
+      {
+        "label": "Read the names",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Take the long way to the booth",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c10-tables-count",
+    "title": "Tables, Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Banquet tables requested: twelve. Floor space for tables: eleven and a bit. The twelfth is noted as a problem for Saturday."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board where the twelfth goes",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-about-twelfth"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c11-dance-off",
+    "title": "A Dance-Off",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Old club rule, baby: you want the floor, you dance for it. Spar me first so I know you can keep time.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for the floor",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Tape the count on the floor",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c12-late-sweep",
+    "title": "After Hours",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At one in the morning the hall was empty, the tables were stacked, and the blank square was the only clean part of the floor."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sit on the square a while",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the empty hall",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-009-1-c13-first-record",
+    "title": "The First Record",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My first record was a single somebody left in the club's lost property. I've played it every Saturday since.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He won't say what it is. He hums the bass line."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let him hum",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.dan-first-record"
+          }
+        ]
+      },
+      {
+        "label": "Hum along",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-009-1-c14-spare-plate",
+    "title": "A Spare Plate",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A covered plate on the DJ booth: “FOR WHOEVER KEEPS THE SQUARE. EAT IT HOT. —B.B.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Eat it hot",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Save it for later",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-009-1-c15-eight-count",
+    "title": "The Eight-Count",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Dan taught me the eight-count. I lost it at five. He said five is where most people find out they were counting."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it again",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Write it on my cuff",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-009-1-c16-slips-filed",
+    "title": "Slips, Filed",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: THREE BOOKING SLIPS SURRENDERED TO THE BOARD. CONDITION: SOUP ON ONE. FILED AS FOUND."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the annex",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-009-1-c17-mirror-ball",
+    "title": "The Mirror Ball",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: the mirror ball is booked for Saturday by all three bookings. It has asked for nothing."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the rigger for the hook",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Leave it turning",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-009-1-c18-old-club",
+    "title": "The Old Club",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-009-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Dan says the Last Dance had a floor that lit up under your feet. Tonight he stood on the blank square and it didn't, and he danced anyway."
+      }
+    ],
+    "options": [
+      {
+        "label": "Dance with him",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.danced-on-square"
+          }
+        ]
+      },
+      {
+        "label": "Keep the time for him",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

@@ -1,7 +1,7 @@
 // How the difficulty bots buy at the Market (engine/bots/difficulty.mjs): each level's score for a card, and the best
 // set of cards a turn's Focus can buy.
 import { attackPower, cardScore, cost, focus, guard } from "./bots.mjs";
-import { cardWorth, chance, isAttackCard, isDefenseCard, isEquipment, isJunk, lastingAttack, maxBy, ownedCards, permanentDefensePoints, printedAmount, printedAttackBonus, printedGuardBonus, sum } from "./difficulty-reading.mjs";
+import { cardWorth, isAttackCard, isDefenseCard, isEquipment, isJunk, lastingAttack, maxBy, ownedCards, permanentDefensePoints, printedAmount, printedAttackBonus, printedGuardBonus, rollFor, sum } from "./difficulty-reading.mjs";
 
 // ---- Market ------------------------------------------------------------------------------
 
@@ -97,6 +97,6 @@ export function choosePurchase(game, player, legal, profile) {
   // "Spend it all": the set that buys the most cards (the best such set first), whatever each adds.
   if (profile.spendFocus === "all") return maxBy(bestPurchasePlan(candidates, budget, (entry) => score(entry) + EVERY_CARD_COUNTS), score)?.action ?? null;
   if (PLANNED_MARKETS.has(profile.market)) return maxBy(bestPurchasePlan(candidates, budget, score), score)?.action ?? null;
-  if (profile.market === "sticker-price") return maxBy(candidates, (entry) => score(entry) + chance(game, `buy:${entry.card.instanceId}`) * 3).action;
+  if (profile.market === "sticker-price") return maxBy(candidates, (entry) => score(entry) + rollFor(profile, game, `buy:${entry.card.instanceId}`) * 3).action;
   return maxBy(candidates, score).action;
 }
