@@ -97,7 +97,10 @@ test("the mat's card detail keeps its card whole, clear of the star row", () => 
 
 test("Hand list moves to the dock held sideways, except while Auto plays or a card stands", () => {
   const tsx = read("app/mat/phone-mat.tsx");
-  assert.match(tsx, /const listInDock = useMediaQuery\(SIDEWAYS_PHONE_QUERY\) && !autoOn;/);
+  // One dock choice decides both which dock renders and where Hand list lives, so no dock but PhoneDock can hide it.
+  assert.match(tsx, /const listInDock = useMediaQuery\(SIDEWAYS_PHONE_QUERY\) && dock === "phone";/);
+  assert.equal(tsx.match(/<PhoneDock /g)?.length, 1, "PhoneDock renders in one place");
+  assert.match(tsx, /dock === "auto" \? <footer[^\n]*\n\s*: <PhoneDock /, "PhoneDock is the dock whenever the dock choice is not Auto's bar");
   assert.match(tsx, /listButton=\{!listInDock\}/);
   assert.match(tsx, /onList=\{listInDock && !selected \? openList : undefined\}/);
   const dock = tsx.slice(tsx.indexOf("function PhoneDock("), tsx.indexOf("// ---------- Menu"));

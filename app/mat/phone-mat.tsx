@@ -136,8 +136,10 @@ export function PhoneMat(props: PhoneMatProps) {
   // The stood card's Read and To hand, in the dock row (design study W2-14).
   const stand = selected ? { name: selected.name, read: () => props.open.inspect(selected as MatCard), back: () => { const index = hand.cards.indexOf(selected); hand.select(null); focusHandCard(index); } } : undefined;
   // Held sideways, Hand list sits at the foot of the action column, under the right thumb; a stood card's pager browses
-  // instead. While Auto plays, the dock is Auto's bar, so Hand list stays in the hand (docs/decisions/sideways-hand-sheets.md).
-  const listInDock = useMediaQuery(SIDEWAYS_PHONE_QUERY) && !autoOn;
+  // instead. Only PhoneDock carries it: under any other dock (Auto's bar) Hand list stays in the hand, so it never
+  // disappears with the dock (docs/decisions/sideways-hand-sheets.md).
+  const dock: "phone" | "auto" = autoOn ? "auto" : "phone";
+  const listInDock = useMediaQuery(SIDEWAYS_PHONE_QUERY) && dock === "phone";
   const openList = () => setListOpen(true);
   return <div className={`phone-mat phase-${phase}${selected ? " has-stand" : ""}${hand.answering && !autoOn ? ` is-answering is-answering--${hand.answering}` : ""}${over ? " is-over" : ""}${still ? " is-still" : ""}${autoOn ? " is-auto" : ""}`}>
     <PhoneTopBar round={game.round} phase={phase} word={phaseWord(game, phase)} over={over} wear={wearOn} assist={carePackageOn(game.definition)} onMenu={() => setMenu("menu")} onPhase={() => setMenu("phase")} onLog={props.open.log} auto={auto && !over ? <AutoButton auto={auto} variant="phone" /> : null} />
@@ -153,7 +155,7 @@ export function PhoneMat(props: PhoneMatProps) {
     <div className="pm-side">
       {!over && <PhoneHandFan hand={hand} why={why} onList={openList} listButton={!listInDock} still={still} deck={me.deck.length} discard={me.discard.length} riffle={<DeckRiffle events={game.events} seat={me.id} still={still} />} onInspect={props.open.inspect} auto={autoOn ? { pickId: auto!.pickId } : null} />}
       {!over && !autoOn && props.slots && <MatSlotStrip area="actions" {...props.slots} />}
-      {!over && (autoOn ? <footer className="pm-dock pm-dock--auto" aria-label="Auto is playing your seat"><AutoTakeOverBar auto={auto!} variant="phone" checkpoint={`Round ${game.round} · ${nextAutoCard ? `Next: ${nextAutoCard.name}` : props.autoCheckpoint}`} merit={props.autoMerit} showEstimate={props.autoPays} /></footer>
+      {!over && (dock === "auto" ? <footer className="pm-dock pm-dock--auto" aria-label="Auto is playing your seat"><AutoTakeOverBar auto={auto!} variant="phone" checkpoint={`Round ${game.round} · ${nextAutoCard ? `Next: ${nextAutoCard.name}` : props.autoCheckpoint}`} merit={props.autoMerit} showEstimate={props.autoPays} /></footer>
         : <PhoneDock {...props.dock} seat={me} game={game} swipeTip={!swipeSeen && hand.cards.length > 1 && !hand.selectedId} commit={selected ? hand.hint(selected) ?? "Play selected card" : undefined} inspectHint={selected && props.arena.coach ? `Read ${selected.name} for its full rule.` : undefined} stand={stand} onList={listInDock && !selected ? openList : undefined} />)}
     </div>
     <PhoneStatGlossary game={game} seat={statsSeat === null ? null : game.players[statsSeat] ?? null} mine={statsSeat === me.id} onCombos={() => props.open.combos(me.id)} onClose={() => setStatsSeat(null)} />
