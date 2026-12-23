@@ -592,7 +592,7 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
 .phone-mat .pm-portrait-label { position: absolute; inset: 0 auto auto 0; padding: 1px 3px; color: var(--pm-dock-ink); background: var(--pf-ink-panel); font: 750 10px/1 var(--pf-label); }
 .phone-mat button.pm-result { min-height: 44px; cursor: pointer; }
 .phone-mat .pm-result-modifier { display: block; max-width: 128px; overflow: hidden; text-overflow: ellipsis; }
-.phone-mat .pm-chips-more { margin-inline-start: auto; color: var(--pf-brass-on-ink); font: 750 11px/1.2 var(--pf-label); white-space: nowrap; }
+.phone-mat .pm-chips-more { margin-inline-start: auto; color: var(--pf-brass-on-ink); font: 750 var(--pf-text-floor)/1.2 var(--pf-label); white-space: nowrap; }
 .phone-mat .pm-card-hint.is-unavailable { color: var(--pm-dock-ink); background: var(--pf-ink-panel); }
 
 .phone-mat .pm-lane-icon { font: normal 10px/1 var(--pf-sans); }

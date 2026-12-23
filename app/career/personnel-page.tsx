@@ -5,7 +5,6 @@
 // cards that mention them. Under the cabinet sits the Investigation Archive. Dossiers load
 // when a file is opened; locked text is never put on the page, so it cannot be found by search or hover.
 import { PagerSteps, PageTabs, usePager, usePageTab, type PageTab } from "../ui/page-tabs";
-import { RosterStrip } from "../play/roster-strip";
 import { jobsByFighter, jobsForClient, readJobProgress, trusts, TRUST_JOBS, type JobProgress } from "../today/job-progress";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useMediaQuery } from "../ui/use-media-query";
@@ -36,7 +35,9 @@ import "./personnel.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useShellHold } from "../shell/shell-busy-hooks";
 import { LAYER, TopLayer } from "../shell/top-layer";
-import { ClosestSealLink, FileNav, PersonnelFolder, SealRow, trapTab, useEscapeUnlessScene } from "./personnel-file-parts";
+import { FileNav, SealRow, trapTab, useEscapeUnlessScene } from "./personnel-file-parts";
+import { PersonnelFilesTab } from "./personnel-files-tab";
+import { usePfScreen } from "../ui/pf-screen";
 
 type Fighter = { catalogId: string; name: string; cardType: string; flavorText?: string | null; rulesText?: string | null; image?: string | null; stats?: Record<string, string | number> };
 const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
@@ -455,19 +456,11 @@ export default function PersonnelPage({ fighterId, routeTab }: { fighterId?: str
   // Where the clicked folder sat, so the file can fly out of it. Null when switching files inside the pop-up.
   const [origin, setOrigin] = useState<Origin | null>(null);
   const [caseFocus, setCaseFocus] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
   const returnTo = useFocusBackOnClose(open);
   const played = useMemo(() => FIGHTERS.filter((fighter) => personnel.fighters[fighter.catalogId]?.matches), [personnel]);
   const sealsEarned = FIGHTERS.reduce((sum, fighter) => sum + sealsFor(personnel.fighters[fighter.catalogId]).filter((seal) => seal.earned).length, 0);
   const campaigns = FIGHTERS.filter((fighter) => campaignDone(save, fighter.catalogId)).length;
   const chosen = open ? byId.get(open) : null;
-  const searchTerm = query.trim().toLowerCase();
-  // The strip leads with the files you have played, most recent first; the rest follow in drawer order.
-  const visibleFighters = useMemo(() => {
-    const matching = FIGHTERS.filter((fighter) => `${fighter.name} ${fighter.catalogId}`.toLowerCase().includes(searchTerm));
-    const last = (id: string) => personnel.fighters[id]?.matches ? personnel.fighters[id].lastPlayed : "";
-    return [...matching].sort((a, b) => (last(b.catalogId) > last(a.catalogId) ? 1 : last(b.catalogId) < last(a.catalogId) ? -1 : 0));
-  }, [personnel, searchTerm]);
   const archive = useArchive();
   const counts = archive ? archiveCounts(archive, facts) : null;
   const tabs: PageTab<FolderTab>[] = [
@@ -483,21 +476,15 @@ export default function PersonnelPage({ fighterId, routeTab }: { fighterId?: str
     if (from) { const rect = from.getBoundingClientRect(); setOrigin({ left: rect.left, top: rect.top, width: rect.width, height: rect.height }); returnTo.current = from; }
     (from ? navigate : replaceRoute)({ page: "personnel", fighterId: id });
   };
-  return <main className="page-shell shell personnel-page" aria-labelledby="personnel-title">
-    <header className="page-hero personnel-hero"><div><span className="eyebrow"><span className="personnel-eyebrow-full">Human resources · strictly confidential</span><span className="personnel-eyebrow-short">Human resources</span></span><h1 id="personnel-title">Personnel Files</h1><HeroIntro>Every fighter has a file: who they are, who they argue with, and three chapters of their own in Story Mode. Play them to build their record and earn Bronze, Silver and Gold seals. Win all of their chapters to open the classified pages.</HeroIntro></div><dl className="page-hero-tally"><div><dt>Stories completed</dt><dd>{campaigns}/{FIGHTERS.length}</dd></div><div><dt>Fighters played</dt><dd>{played.length}</dd></div><div><dt>Seals earned</dt><dd>{sealsEarned}</dd></div></dl></header>
+  // On a phone held upright the Files tab is a screen (app/career/personnel-files-tab.tsx); its head carries the tally.
+  const filesScreen = usePfScreen() && tab === "files";
+  return <main className={`page-shell shell personnel-page${filesScreen ? " is-files-screen" : ""}`} aria-labelledby="personnel-title">
+    <header className="page-hero personnel-hero"><div><span className="eyebrow"><span className="personnel-eyebrow-full">Human resources · strictly confidential</span><span className="personnel-eyebrow-short">Human resources</span></span><h1 id="personnel-title">Personnel Files</h1>{!filesScreen && <HeroIntro>Every fighter has a file: who they are, who they argue with, and three chapters of their own in Story Mode. Play them to build their record and earn Bronze, Silver and Gold seals. Win all of their chapters to open the classified pages.</HeroIntro>}</div><dl className="page-hero-tally"><div><dt>Stories completed</dt><dd>{campaigns}/{FIGHTERS.length}</dd></div><div><dt>Fighters played</dt><dd>{played.length}</dd></div><div><dt>Seals earned</dt><dd>{sealsEarned}</dd></div></dl></header>
     {chosen && <FileModal key={origin ? `${origin.left}:${origin.top}` : "file"} fighter={chosen} origin={origin} onClose={() => { replaceRoute({ page: "personnel", tab }); setOrigin(null); }}>{(close) =>
       <FileDetail key={chosen.catalogId} {...neighbours(chosen.catalogId)} fighter={chosen} record={personnel.fighters[chosen.catalogId]} save={save} facts={facts} onClose={close} onOpen={(id) => openFile(id)} onOpenCase={(id) => { close(); setCaseFocus(null); window.setTimeout(() => setCaseFocus(id), CLOSE_MS + 40); }} />}
     </FileModal>}
     <PageTabs id="personnel" label="Personnel Files" tabs={tabs} value={tab} onChange={setTab} route={(next) => ({ page: "personnel", tab: next })} sticky className="personnel-folder-tabs">
-      {tab === "files" && <>
-        <div className="reference-tools personnel-finder">
-          <label className="search-box large"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a fighter" aria-label="Find a fighter by name or file number" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear fighter search">×</button>}</label>
-          <span role="status">{visibleFighters.length} {visibleFighters.length === 1 ? "file" : "files"}</span>
-        </div>
-        {!searchTerm && <ClosestSealLink fighters={FIGHTERS} personnel={personnel} onShow={() => setTab("seals")} />}
-        {visibleFighters.length === 0 && <div className="empty-state"><strong>No matching files</strong><p>Try a fighter’s name or file number.</p></div>}
-        {visibleFighters.length > 0 && <RosterStrip label={searchTerm ? `Files matching “${query.trim()}”` : `All ${FIGHTERS.length} files`} items={visibleFighters} itemKey={(fighter) => fighter.catalogId} wrapWide className="personnel-cabinet" renderItem={(fighter, index) => <PersonnelFolder fighter={fighter} slot={index % 3} record={personnel.fighters[fighter.catalogId]} save={save} lifted={open === fighter.catalogId} onOpen={openFile} />} />}
-      </>}
+      {tab === "files" && <PersonnelFilesTab fighters={FIGHTERS} personnel={personnel} save={save} played={played.length} stories={campaigns} open={open} onOpen={openFile} onShowSeals={() => setTab("seals")} />}
       {tab === "seals" && <SealsGuide personnel={personnel} onOpen={(id, from) => openFile(id, from)} />}
       {tab === "archive" && <InvestigationArchive archive={archive} facts={facts} focus={caseFocus} />}
     </PageTabs>

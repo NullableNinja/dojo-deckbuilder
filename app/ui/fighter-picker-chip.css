@@ -3,7 +3,7 @@
    same tokens in light and dark. Every target is at least 44px; under reduced motion nothing moves. */
 @layer components {
   .fighter-pick { display: grid; gap: 6px; min-width: 0; }
-  .fighter-pick-label { color: var(--pf-muted); font: 800 11px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .fighter-pick-label { color: var(--pf-muted); font: 800 var(--pf-text-floor)/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
 
   .fighter-pick-chip { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 5px 12px 5px 5px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); text-align: start; cursor: pointer; }
   .fighter-pick-chip:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
@@ -11,7 +11,7 @@
   .fighter-pick-chip .fighter-pick-portrait { width: 44px; height: 44px; }
   .fighter-pick-name { display: grid; gap: 2px; min-width: 0; }
   .fighter-pick-name b { display: -webkit-box; overflow: hidden; font: 700 16px/1.15 var(--pf-sans); -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
-  .fighter-pick-name small, .fighter-pick-option small { color: var(--pf-muted); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
+  .fighter-pick-name small, .fighter-pick-option small { color: var(--pf-muted); font: 700 var(--pf-text-floor)/1.2 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
   .fighter-pick-change { color: var(--pf-action-text); font: 800 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
   .fighter-pick-change i { font-style: normal; }
 
@@ -31,7 +31,7 @@
   .fighter-pick-option { display: grid; align-content: start; gap: 4px; min-height: 44px; padding: 6px; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: center; cursor: pointer; }
   .fighter-pick-option b { font: 700 12px/1.15 var(--pf-sans); overflow-wrap: anywhere; }
   /* A tile's note is set tighter than the chip's, so "HP 25 · DEF 4" stays on one line in a phone's three columns. */
-  .fighter-pick-option small { font-size: 10px; letter-spacing: 0; }
+  .fighter-pick-option small { font-size: var(--pf-text-floor); letter-spacing: 0; }
   .fighter-pick-option[aria-selected="true"] { border-color: var(--pf-action); box-shadow: 3px 3px 0 var(--pf-action); }
   .fighter-pick-option[aria-selected="true"] b::before { content: "✓ " / ""; color: var(--pf-action-text); }
   .fighter-pick-option:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }

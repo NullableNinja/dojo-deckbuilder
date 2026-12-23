@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-025-1-c01-stage-door",
+    "title": "Stage Door Delivery",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "DELIVERY: ONE ENVELOPE, THICK. FOR: MISS DIRECTION. SENDER: SEE INSIDE. INSIDE: SEE SENDER."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log the delivery for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c02-trapdoor",
+    "title": "The Trapdoor",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I've stepped over that trapdoor for a year. It's the only thing on this stage I can't make disappear.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fix the hinge with her",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Measure it for the file",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c03-look-here",
+    "title": "Look Here",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On the prop table, in silver pen: “LOOK HERE. NO, HERE. —M.D.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Look there",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Add an arrow",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c04-stagehand",
+    "title": "Stagehand Wanted",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one stagehand required for a vanishing. Must not ask what vanished."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait for the curtain",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the stagehand for the job",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c05-where-did-it-go",
+    "title": "Where Did It Go",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Where did it go?” “Nowhere.” “Then where is it?” “Exactly where it was. You looked away.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Look back",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the trick",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c06-the-dent",
+    "title": "The Dent",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Copies I can do all night. An original has a dent where the pen pressed. I can't print a dent.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Feel for the dent",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the copies",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c07-red-silk",
+    "title": "The Red Silk",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Miss Direction left a red silk on my desk. When I lifted it, my pen was underneath. It had been in my hand."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the silk",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Return it folded",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c08-auditor-original",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! A copy is a page. An original is a page. Why does one cost more? I've been told not to wonder.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor about the dent",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-dent"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a copy",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c09-vanishing-bill",
+    "title": "The Vanishing Bill",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "TONIGHT: MISS DIRECTION MAKES SOMETHING DISAPPEAR. SEATS FREE. EXITS CLEAR. (V.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “not the originals” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the wings",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c10-originals-count",
+    "title": "Originals on File",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Originals in the building: few. Copies: many. The damp cabinet at the back: locked, undisturbed."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to seal the cabinet",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-seal-cabinet"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c11-volunteer",
+    "title": "A Volunteer",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I need a volunteer from the audience. Spar me first, so I know you'll stand still afterwards.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Volunteer for a spar",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the marks on the stage",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c12-lights-up",
+    "title": "Lights Up",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At one in the morning I turned the stage lights up and watched the table until nothing on it moved. Nothing did."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the lights on",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the table",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-025-1-c13-first-trick",
+    "title": "The First Trick",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My first trick was making my own name vanish from a poster. Nobody has put it back since.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "She smiles, and changes the subject to rabbits."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.md-first-trick"
+          }
+        ]
+      },
+      {
+        "label": "Ask what the name was",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-025-1-c14-your-mark",
+    "title": "Your Mark",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A tape cross on the stage, and a note: “STAND HERE. YOU WON'T SEE A THING. —M.D.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Stand there",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Book yourself a mark",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-025-1-c15-vanished-pen",
+    "title": "A Vanished Pen",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Miss Direction borrowed my pen and gave it back before I noticed it was gone. I added both to my tally."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hide it up my sleeve",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-025-1-c16-fee-counted",
+    "title": "Fee, Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: FEE SURRENDERED TO THE BOARD. TIME TO COUNT: FORTY MINUTES. ENVELOPE: KEPT AS EVIDENCE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-025-1-c17-fog-machine",
+    "title": "The Fog Machine",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a fog machine has been booked for the hearing. Nobody booked the hearing for fog."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the fog crew for the plug",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Unplug it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-025-1-c18-damp-cabinet",
+    "title": "The Damp Cabinet",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-025-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "There is a cabinet in the damp at the back. Tonight it was locked from the inside. I wrote that down and went home."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it locked",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.damp-cabinet-locked"
+          }
+        ]
+      },
+      {
+        "label": "File the key",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

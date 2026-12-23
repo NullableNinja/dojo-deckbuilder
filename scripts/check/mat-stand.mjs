@@ -95,12 +95,12 @@ function wordsUnderTwelve() {
 }
 
 /** Clicks past a phase's intro card. Not every phase shows one, so a missing intro is the normal case, not a failure. */
-function skipIntro(page, timeout) {
+export function skipIntro(page, timeout) {
   return page.locator(INTRO).filter({ visible: true }).first().click({ timeout }).then(() => true, () => false);
 }
 
 /** Opens #play, starts the seeded duel and clicks through its opening intros. */
-async function startDuel(page, base) {
+export async function startDuel(page, base) {
   await page.goto(`${base}#play`);
   await page.locator("button:has-text('Start duel')").filter({ visible: true }).first().click({ timeout: 20000 });
   for (let step = 0; step < 4; step += 1) { await page.waitForTimeout(1200); await skipIntro(page, 1200); }

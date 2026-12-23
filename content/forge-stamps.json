@@ -1,5 +1,5 @@
 {
-  "description": "Pride stamps for forged cards (app/forge/forge-ledger.ts). A card earns a stamp on one rules edition's record when every count in `when` reaches its threshold. The keys name fields of that record (matches, wins, auto, buys.you, buys.them, plays.you, plays.them, playedMatches, playedWins, hits, blocks, damage, prevented), never a card. `ink` is ember or brass: stamps are never green. Presentation only; no rule reads them.",
+  "$comment": "Pride stamps for forged cards (app/forge/forge-ledger.ts). A card earns a stamp on one rules edition's record when every count in `when` reaches its threshold. The keys name fields of that record (matches, wins, auto, buys.you, buys.them, plays.you, plays.them, playedMatches, playedWins, hits, blocks, damage, prevented), never a card. `ink` is ember or brass: stamps are never green. Presentation only; no rule reads them.",
   "stamps": [
     { "id": "first-printing", "label": "First Deal", "ink": "ember", "when": { "matches": 1 }, "blurb": "Dealt into its first real match." },
     { "id": "poached", "label": "Poached by Management", "ink": "brass", "when": { "buys.them": 1 }, "blurb": "Your opponent liked it enough to buy it." },

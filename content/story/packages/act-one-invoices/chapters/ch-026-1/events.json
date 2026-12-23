@@ -310,7 +310,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Just reconciling! A page with nothing clipped to it is incomplete. Isn't it? I'd love someone to tell me it isn't.”"
+        "text": "“Just reconciling! A page with nothing clipped to it is incomplete. A memo told me so. Is the memo right?”"
       }
     ],
     "options": [
@@ -506,7 +506,7 @@
         ]
       },
       {
-        "label": "Note the time for the Board",
+        "label": "Note when he passed the desk again",
         "effects": [
           {
             "kind": "xp",
@@ -536,7 +536,7 @@
       },
       {
         "delivery": "cast",
-        "text": "He won't say whose. Not yet."
+        "text": "Clip straightens, very slightly, and changes the subject to staples."
       }
     ],
     "options": [
@@ -668,7 +668,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Policy: one person, one file. Somebody has clipped two people's papers into one sleeve. Clip asks to undo it."
+        "text": "Two people's papers share one sleeve, clipped together by somebody in a hurry. Clip asks to undo it."
       }
     ],
     "options": [
@@ -712,7 +712,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "A three-ring binder from upstairs would like a word with Mr. Clip about efficiency. It has brought its own rings."
+        "text": "A three-ring binder from upstairs is here about efficiency. Its rings are already open."
       }
     ],
     "options": [
