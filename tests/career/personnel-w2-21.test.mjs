@@ -18,7 +18,8 @@ test("phone tiles show the chapter count as a pip", () => {
 });
 
 test("the Files tab links to the Seals tab's closest list, which takes focus", () => {
-  assert.match(page, /<ClosestSealLink fighters=\{FIGHTERS\} personnel=\{personnel\} onShow=\{\(\) => setTab\("seals"\)\} \/>/);
+  assert.match(read("app/career/personnel-files-tab.tsx"), /<ClosestSealLink fighters=\{fighters\} personnel=\{personnel\} onShow=\{onShowSeals\} \/>/);
+  assert.match(page, /<PersonnelFilesTab fighters=\{FIGHTERS\} [^>]*onShowSeals=\{\(\) => setTab\("seals"\)\} \/>/);
   assert.match(parts, /className="personnel-seal-link"/);
   assert.match(parts, /replaceRoute\(\{ page: "personnel", tab: "seals" \}\)/);
   assert.match(page, /id="seals-next-title" tabIndex=\{-1\}/);

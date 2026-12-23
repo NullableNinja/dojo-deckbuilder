@@ -72,5 +72,9 @@ test("Fight a Friend: pinned in landscape too, one-line phone hero, Player 1 is 
 test("Fundamentals: one Take the exam per screen, docked; no shortcut button", () => {
   assert.doesNotMatch(read("app/learn/fundamentals-page.tsx"), /exam-shortcut/);
   assert.doesNotMatch(read("app/learn/fundamentals.css"), /exam-shortcut/);
-  assert.match(read("app/learn/fundamentals-page.tsx"), /<div className="exhibit-action pf-pinned-cta">/);
+  // Pinned in the exhibit, or on a phone screen the screen's action row: one button either way.
+  const page = read("app/learn/fundamentals-page.tsx");
+  assert.match(page, /<div className=\{`exhibit-action\$\{actionInto \? "" : " pf-pinned-cta"\}`\}>/);
+  assert.match(page, /\{actionInto \? createPortal\(action, actionInto\) : action\}/);
+  assert.equal(page.match(/Take the exam/g)?.length, 1);
 });
