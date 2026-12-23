@@ -52,8 +52,9 @@ export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [32
 const SETTLE_MS = 700;
 
 /**
- * Runs in the page: resolves once the phone screen has stopped fitting itself (its height and its place unchanged over
- * three frames, at least 250ms in), or after `most` ms, so a quick page is measured as soon as it is still.
+ * Runs in the page: resolves once the phone screen has stopped fitting itself (its height and place, its action row's
+ * place and height, the page's scroll height and the font load all unchanged over three frames, at least 250ms in), or
+ * after `most` ms, so a quick page is measured as soon as everything the measure reads is still.
  */
 function screenSettled(most) {
   return new Promise((resolve) => {
@@ -61,7 +62,9 @@ function screenSettled(most) {
     let last = "", still = 0;
     const look = () => {
       const screen = document.querySelector(".pf-screen"), box = screen?.getBoundingClientRect();
-      const now = screen ? `${screen.style.getPropertyValue("--pf-screen-height")}|${Math.round(box.top)}|${Math.round(box.height)}|${screen.dataset.fit ?? ""}` : "none";
+      const action = screen?.querySelector(".pf-screen-action")?.getBoundingClientRect();
+      const page = `${document.scrollingElement.scrollHeight}|${document.fonts.status}|${action ? `${Math.round(action.top)}|${Math.round(action.height)}` : "no action"}`;
+      const now = screen ? `${screen.style.getPropertyValue("--pf-screen-height")}|${Math.round(box.top)}|${Math.round(box.height)}|${screen.dataset.fit ?? ""}|${page}` : "none";
       still = now === last ? still + 1 : 0;
       last = now;
       const waited = performance.now() - started;
