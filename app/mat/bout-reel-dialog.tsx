@@ -99,7 +99,8 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   onWatched?: (seconds: number) => void;
 }) {
   // A bout playing out has the player's attention, in a dialog or in the page: the sign-in memo waits (app/shell/shell-busy.ts).
-  useShellHold("match");
+  // "reel", not "match": only a live mat folds the shell's top bar (useShellMatch).
+  useShellHold("reel");
   const dialogRef = useRef<HTMLElement>(null);
   const inline = host === "inline";
   const inlineTitleId = useId();

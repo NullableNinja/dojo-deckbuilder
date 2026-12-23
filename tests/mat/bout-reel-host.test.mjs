@@ -159,7 +159,7 @@ test("host=\"inline\" plays the same reel in the page: a <section>, never opened
   assert.ok(reel.getAttribute("class").split(" ").includes("bout-reel--inline"));
   assert.notEqual(reel.getAttribute("aria-labelledby"), "bout-reel-title", "an inline reel never clashes with a pop-up's title id");
   assert.ok(reel.findAll((node) => node.tagName === "H2" && node.getAttribute("id") === reel.getAttribute("aria-labelledby")).length === 1);
-  assert.deepEqual(globalThis.__holds, ["match"], "a bout playing in the page holds the shell, so the sign-in memo waits");
+  assert.deepEqual(globalThis.__holds, ["reel"], "a bout playing in the page holds the shell, so the sign-in memo waits");
   await view.unmount();
   assert.deepEqual(globalThis.__holds, [], "and lets go when it leaves");
   assert.deepEqual(globalThis.__modal, [], "modal-dialog is never asked to open or close it");
