@@ -8,6 +8,11 @@ import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { fileFinishedMatch, filedMatch, resultIdOf } from "../../app/result/match-filing.ts";
 import { readFinishedBouts } from "../../app/result/finished-bouts.ts";
+import { readFileSync } from "node:fs";
+import { tableMatSource } from "../helpers/mat-source.mjs";
+import { saveKey } from "../../app/platform/save-manifest.ts";
+
+const LEDGER_KEY = saveKey("filed-matches-v1");
 
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => true;
@@ -111,4 +116,26 @@ test("every run files under its own result id, and a saved run keeps its id afte
   const ids = Object.values(runs).map(resultIdOf);
   assert.equal(new Set(ids).size, ids.length, `one id per run: ${ids.join(", ")}`);
   for (const [name, session] of Object.entries(runs)) assert.equal(resultIdOf(EngineSession.restore(session.save())), resultIdOf(session), `${name}: the same id once saved and restored`);
+});
+
+// Results filed before ids told runs apart are in players' ledgers under match and decision count; finding one there
+// must stop a second filing, or its Rivalry K.O.s and contract outcome would count twice.
+test("a result filed under the old id (match and decision count) is not filed again", async () => {
+  const storage = memoryStorage();
+  const session = finished(8, { event: { kind: "jobs", id: "contract-test" } });
+  const oldId = `quick-duel:8:${session.setup.fighters.join("+")}:${session.decisions.length}`;
+  assert.notEqual(resultIdOf(session), oldId, "the id has moved on");
+  storage.setItem(LEDGER_KEY, JSON.stringify([{ resultId: oldId, payroll: null }]));
+  const fresh = await import(`../../app/result/match-filing.ts?legacy=${Date.now()}`);
+  const { deps, calls } = recordingDeps(storage);
+  assert.equal(fresh.fileFinishedMatch(session, deps)?.resultId, oldId, "the old filing is what comes back");
+  assert.equal(calls.result, 0, "no payroll is asked for again");
+  assert.deepEqual(calls.events, [], "the contract is not settled again");
+});
+
+test("resultIdOf is the one builder of a result id: the mat's verdicts get the filed id, not one of their own", () => {
+  const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  assert.match(tableMatSource(), /<EventVerdict [^>]*resultId=\{finished \? resultIdOf\(session\) : ""\}/);
+  assert.doesNotMatch(read("app/result/match-verdicts.tsx"), /matchIdFor|decisions/, "the verdicts build no id");
+  assert.match(read("app/result/match-verdicts.tsx"), /verdict\(\{ game, setup, human, resultId, id,/);
 });

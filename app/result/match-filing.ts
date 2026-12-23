@@ -59,6 +59,9 @@ const LEDGER_KEY = saveKey("filed-matches-v1");
 const KEEP = 30;
 const filedNow = new Map<string, FiledMatch>();
 
+/** A practice redo never shares an id with the match it was cut from (the Daily's own practice is named apart). */
+const practicePrefix = (session: EngineSession) => (isPractice(session.setup) ? session.setup.event?.kind === "daily" ? "daily-practice:" : "redo:" : "");
+
 /**
  * A stable id for this result of this match: a rematch with the same seed is a different result, and a practice redo
  * never shares an id with the match it was cut from. Two runs of one match are told apart by what they file as (a Story
@@ -67,9 +70,17 @@ const filedNow = new Map<string, FiledMatch>();
  * reload keeps the id; who made each decision is left out, as a restore does not always bring that back.
  */
 export const resultIdOf = (session: EngineSession) => {
-  const practice = isPractice(session.setup) ? session.setup.event?.kind === "daily" ? "daily-practice:" : "redo:" : "";
   const event = session.setup.event?.kind ? `:${session.setup.event.kind}:${session.setup.event.id ?? ""}` : "";
-  return `${practice}${matchIdFor(session.setup)}${event}:${session.decisions.length}:${fingerprint(JSON.stringify(session.decisions))}`;
+  return `${practicePrefix(session)}${matchIdFor(session.setup)}${event}:${session.decisions.length}:${fingerprint(JSON.stringify(session.decisions))}`;
+};
+
+/**
+ * The id this result was filed under before ids told runs apart (match and decision count). A save filed before that
+ * change still holds it, and a result found under it must not file again: its Rivalry K.O.s and contract outcome would
+ * count twice. Remove once the 30-entry ledger has turned over (early 2027).
+ */
+const legacyResultIdOf = (session: EngineSession) => {
+  return `${practicePrefix(session)}${matchIdFor(session.setup)}:${session.decisions.length}`;
 };
 
 function readLedger(storage: Store | null): FiledMatch[] {
@@ -137,7 +148,7 @@ function finishedEvent(session: EngineSession, seat: number, resultId: string, p
 export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = browserDeps(), { pays = true }: { pays?: boolean } = {}): FiledMatch | null {
   if (!session.over || session.setup.humanSeats.length !== 1) return null;
   const resultId = resultIdOf(session);
-  const known = filedMatch(resultId, deps.storage);
+  const known = filedMatch(legacyResultIdOf(session), deps.storage) ?? filedMatch(resultId, deps.storage);
   if (known) return known;
   const { seat, assisted } = ownSeat(session);
   if (isPractice(session.setup)) return filePractice(session, resultId, seat, deps);
