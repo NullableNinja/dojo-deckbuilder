@@ -39,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Someone hangs a coat on Bobby",
+        "label": "Someone leaves a lost-and-found sign on Bobby",
         "effects": [
           {
             "kind": "board.plant",

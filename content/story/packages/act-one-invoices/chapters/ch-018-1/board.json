@@ -27,8 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 13.56,
-      "y": 82.64,
-      "objective": true
+      "y": 82.64
     },
     {
       "id": "t04",
@@ -105,8 +104,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 84.03,
-      "y": 9.21,
-      "objective": true
+      "y": 9.21
     },
     {
       "id": "t15",
@@ -149,7 +147,15 @@
       "id": "t20",
       "kind": "treasure",
       "x": 90.58,
-      "y": 72.27
+      "y": 72.27,
+      "exact": {
+        "effects": [
+          {
+            "kind": "objective.progress"
+          }
+        ]
+      },
+      "label": "The soft mat (land here exactly)"
     },
     {
       "id": "t21",
@@ -189,8 +195,7 @@
       "kind": "witness",
       "x": 53.9,
       "y": 41.5,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",

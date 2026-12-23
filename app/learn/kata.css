@@ -1,5 +1,7 @@
 /* Kata Problems: the list (#kata), the goal strip over the puzzle mat, and the solved / not-yet sheet. */
 .kata-page { display: grid; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
+/* A phone held upright: the page is one screen (kata-page.tsx), its parts spaced as the page spaces them. */
+.kata-page .pf-screen-body { --pf-screen-gap: 22px; }
 .kata-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .kata-list button { position: relative; width: 100%; height: 100%; min-height: 170px; display: grid; align-content: start; gap: 6px; padding: 16px 18px; border: 1.5px solid var(--pf-line-strong); border-top: 6px solid var(--pf-blue); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); text-align: left; cursor: pointer; }
 @media (hover: hover) { .kata-list button:hover { border-color: var(--pf-action); } }
@@ -18,7 +20,7 @@
 .kata-goal-actions { display: flex; gap: 6px; }
 .kata-goal-actions button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 2px solid var(--pf-line-strong); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface); font: 700 12px/1 var(--pf-label); text-transform: uppercase; cursor: pointer; }
 .kata-goal-actions button[aria-pressed="true"] { border-color: var(--pf-brass); }
-.kata-goal-actions button small { display: block; color: var(--pf-ink-soft); font-size: 11px; }
+.kata-goal-actions button small { display: block; color: var(--pf-ink-soft); font-size: 12px; }
 .kata-goal-actions button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 @media (max-width: 860px) {
   .kata-goal { top: 104px; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 10px; }
@@ -108,7 +110,7 @@
 .kata-ladder .wardrobe-frame i { width: 40px; height: 22px; }
 .kata-ladder .wardrobe-title { max-width: 80px; font-size: 9px; text-align: center; }
 .kata-ladder-copy { display: grid; gap: 2px; min-width: 0; }
-.kata-ladder-copy small { color: var(--pf-ink-soft); font: 700 10px/1 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.kata-ladder-copy small { color: var(--pf-ink-soft); font: 700 12px/1 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
 .kata-ladder-copy b { font: 400 18px/1.05 var(--pf-display); text-transform: uppercase; }
 .kata-ladder-copy span { color: var(--pf-ink-soft); font-size: 12px; }
 .kata-ladder li.is-earned .kata-ladder-copy span { color: var(--pf-brass-text); font-weight: 700; }
@@ -127,7 +129,7 @@
 .kata-unlocks .wardrobe-frame i { width: 34px; height: 18px; }
 .kata-unlocks .wardrobe-title { font-size: 9px; }
 .kata-unlocks b { display: block; font: 400 18px/1 var(--pf-display); text-transform: uppercase; }
-.kata-unlocks small { color: var(--pf-brass-text); font: 700 10px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.kata-unlocks small { color: var(--pf-brass-text); font: 700 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
 :root[data-theme="dark"] .kata-unlocks small { color: var(--pf-brass); }
 @media (max-width: 640px) {
   .kata-form > header { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
@@ -140,8 +142,6 @@
   .kata-list b { font-size: 20px; overflow-wrap: anywhere; }
   .kata-list-stamp { top: 8px; right: 8px; padding: 2px 4px; font-size: 12px; }
 }
-/* Phones: the problems come first; the reward ladder follows them (mobile audit). */
-@media (max-width: 600px) { .kata-page > .kata-ladder { order: 10; } }
 
 /* Kata Problems as a folder (docs/design/pages/pages-plan.md, M8): a tab per Form,
    the next problem first, the Form's problems as short rows, and a sealed Form as one card. */
@@ -174,11 +174,12 @@
 .kata-folder .kata-ladder { border-left-width: 2px; box-shadow: none; }
 @media (max-width: 600px) {
   .kata-page { gap: 14px; padding-block: 18px 40px; }
+  .kata-page .pf-screen-body { --pf-screen-gap: 14px; }
   /* A Form's six problems as a two-by-three map of small tiles; the next one is the card above it. */
   .kata-list.kata-list--rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kata-list--rows button { grid-template-columns: minmax(0, 1fr); grid-template-areas: "number" "title" "meta"; align-content: start; gap: 3px; min-height: 76px; padding: 8px 10px; }
   .kata-list--rows b { font-size: 15px; line-height: 1.05; }
-  .kata-list--rows .kata-list-stamp { top: 6px; right: 6px; padding: 2px 4px; font-size: 11px; translate: none; }
+  .kata-list--rows .kata-list-stamp { top: 6px; right: 6px; padding: 2px 4px; font-size: 12px; translate: none; }
   /* The reward ladder in its tab: one short row per unlock. */
   .kata-folder .kata-ladder { gap: 10px; padding: 12px; }
   .kata-folder .kata-ladder ol { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -191,13 +192,15 @@
   .kata-form > header p { font-size: 13.5px; }
   .kata-list--rows b { font-size: 16px; }
 }
+/* Its foot padding is dead space under a phone screen. */
+@media (max-width: 760px) and (min-height: 501px) { .kata-page { padding-block-end: 0; } }
 @media (prefers-reduced-motion: reduce) { .kata-sealed-stamp, .kata-list--rows .kata-list-stamp { transform: none; } }
 
 /* W2-22 (docs/design/design-study-2026-12.md, KATA-1). The hero tally says what unlocks next; a problem row leads with
    its number as a round position glyph (an empty ring when open, brass when solved, filled brass when clean); and on
    phones the folder strip's ‹ n of N › sit together in a row of their own under the tabs, the counter between the arrows. */
 .kata-page .page-hero-tally { flex-wrap: wrap; justify-content: center; }
-.kata-tally-next { flex-basis: 100%; color: var(--pf-ink-soft); font: 700 11px/1.3 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
+.kata-tally-next { flex-basis: 100%; color: var(--pf-ink-soft); font: 700 12px/1.3 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
 .kata-tally-next b { color: var(--pf-ink); font: inherit; }
 .kata-list-glyph { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface); font: 400 18px/1 var(--pf-display); }
 .kata-list-glyph.is-solved { border-color: var(--pf-brass); color: var(--pf-brass-text); }

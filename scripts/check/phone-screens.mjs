@@ -15,19 +15,81 @@ import { present, until } from "./check-waits.mjs";
 // has Story open; a player without Story keeps the Daily Bout, and the screen, on weekends too, as intended).
 export const SCREEN_PAGES = [
   { hash: "#home" },
-  { hash: "#cases" },
+  // On its side Boss Blitz keeps its two-column briefing: the screen has no room there.
+  { hash: "#cases", sideways: false },
   { hash: "#collection" },
   { hash: "#collection/cards" },
+  { hash: "#collection/wardrobe" },
+  { hash: "#collection/supply" },
+  { hash: "#collection/record" },
+  { hash: "#collection/unlocks" },
   { hash: "#ladder" },
+  { hash: "#forge" },
   { hash: "#forge/fighter" },
   { hash: "#play" },
+  { hash: "#play/friend" },
+  { hash: "#today/daily", clock: "2026-12-22T10:00:00" },
   { hash: "#cards" },
+  { hash: "#today/review" },
+  { hash: "#today/jobs" },
+  { hash: "#settings/play" },
+  { hash: "#manual" },
+  { hash: "#personnel" },
   { hash: "#today", clock: "2026-12-22T10:00:00" },
   { hash: "#today", clock: "2026-12-26T10:00:00", screen: false },
+  // The Learn group: each page is one screen, the whole page scrolling in its body.
+  { hash: "#learn" },
+  { hash: "#fundamentals" },
+  { hash: "#fundamentals/practice" },
+  { hash: "#quickstart" },
+  { hash: "#rules" },
 ];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
-export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [320, 700], [360, 800], [390, 844], [412, 915]];
+export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [320, 700], [360, 800], [390, 844], [412, 915], [844, 390], [915, 412]];
+
+/** The longest a view waits for a page to settle (the fixed wait it used to take every time). */
+const SETTLE_MS = 700;
+
+/**
+ * Runs in the page: resolves once the phone screen has stopped fitting itself (its height and place, its action row's
+ * place and height, the page's scroll height and the font load all unchanged over three frames, at least 250ms in), or
+ * after `most` ms, so a quick page is measured as soon as everything the measure reads is still.
+ */
+function screenSettled(most) {
+  return new Promise((resolve) => {
+    const started = performance.now();
+    let last = "", still = 0;
+    const look = () => {
+      const screen = document.querySelector(".pf-screen"), box = screen?.getBoundingClientRect();
+      const action = screen?.querySelector(".pf-screen-action")?.getBoundingClientRect();
+      const page = `${document.scrollingElement.scrollHeight}|${document.fonts.status}|${action ? `${Math.round(action.top)}|${Math.round(action.height)}` : "no action"}`;
+      const now = screen ? `${screen.style.getPropertyValue("--pf-screen-height")}|${Math.round(box.top)}|${Math.round(box.height)}|${screen.dataset.fit ?? ""}|${page}` : "none";
+      still = now === last ? still + 1 : 0;
+      last = now;
+      const waited = performance.now() - started;
+      if ((still >= 3 && waited >= 250) || waited >= most) resolve();
+      else requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+}
+
+/** Runs `task` on each item, at most `size` at a time. */
+async function inPool(items, size, task) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => { while (next < items.length) await task(items[next++]); }));
+}
+
+/**
+ * The views a check runs: every size in light, where the geometry is measured (page scroll, whole action rows, pinned
+ * rows, room above the bar), plus one dark sample (390x844 where the check has it, else its first size), as nothing
+ * these checks measure depends on the theme; the dark sample still catches a dark-only layout break on every route.
+ */
+export function themedViews(sizes, sample = [390, 844]) {
+  const dark = sizes.find(([width, height]) => width === sample[0] && height === sample[1]) ?? sizes[0];
+  return [...sizes.map(([width, height]) => [width, height, "light"]), [dark[0], dark[1], "dark"]];
+}
 
 /**
  * Runs in the page: the screen's fit, or null when the route shows no screen. `below` is the room left between the
@@ -125,13 +187,211 @@ const SCREEN_DRAWN_MS = 10_000;
 const ACTION_DRAWN_MS = 1_500;
 
 /**
+ * Fight a Friend is one screen on a phone held upright (app/play/friends-screen.tsx): each way tab keeps the page still
+ * with its action whole in the action row, and Open, portalled out of its form into that row, still belongs to the form
+ * (its form attribute names the tab panel), so a pasted invite opens from there. Returns how many tab views it checked.
+ */
+async function checkFriendWays(browser, base, failures) {
+  let checked = 0;
+  for (const [width, height, theme] of themedViews([[360, 640], [390, 844]])) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    await page.goto(base + "#play/friend");
+    await page.waitForSelector(".pf-screen-head .friend-ways");
+    await page.waitForTimeout(700);
+    for (const way of ["Pass & play", "By link", "Open invite"]) {
+      await page.getByRole("tab", { name: way }).click();
+      await page.waitForTimeout(400);
+      const fit = await page.evaluate(measure);
+      const where = `${width}x${height} ${theme} #play/friend ${way}`;
+      checked += 1;
+      if (!fit || fit.noAction) { failures.push(`${where}: no action row`); continue; }
+      if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
+      if (fit.top < 0 || fit.bottom > fit.bar + 1) failures.push(`${where}: the action row is not whole above the thumb bar (${JSON.stringify(fit)})`);
+      if (fit.covered.length) failures.push(`${where}: something covers the action row at ${fit.covered.join(" ")}`);
+    }
+    const owner = await page.evaluate(() => document.querySelector(".pf-screen-action button[type=submit]")?.form?.querySelector("#duel-paste") ? "form" : "none");
+    if (owner !== "form") failures.push(`${width}x${height} ${theme} #play/friend Open invite: Open in the action row does not submit the paste form`);
+    await context.close();
+  }
+  return checked;
+}
+
+/**
+ * Fight a Friend's desk and a code (#play/friend and #play/friend/<code>) are one page but two history entries: each is
+ * its own screen body with its own scroll memory (the PfScreen is keyed by the address). Upright 360x640: the desk
+ * scrolled 400px, an invite opened as a code shows its heading at the top of the body, and Back finds the desk at 400px.
+ */
+async function checkFriendCodeScroll(browser, base, failures) {
+  const open = async () => {
+    const context = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    await page.goto(base + "#play/friend");
+    await page.waitForSelector(".pf-screen-head .friend-ways");
+    await page.waitForTimeout(700);
+    return { context, page };
+  };
+  const host = await open();
+  await host.page.getByRole("tab", { name: "By link" }).click();
+  await host.page.locator(".pf-screen-action button", { hasText: "Write the invite" }).click();
+  await host.page.waitForSelector(".friend-postcard-link input");
+  const code = (await host.page.inputValue(".friend-postcard-link input")).split("#play/friend/")[1];
+  await host.context.close();
+  const { context, page } = await open();
+  const where = "360x640 #play/friend";
+  await page.evaluate(() => { document.querySelector(".pf-screen-body").scrollTop = 400; });
+  await page.waitForTimeout(400);
+  const desk = await page.evaluate(() => document.querySelector(".pf-screen-body").scrollTop);
+  await page.evaluate((invite) => { location.hash = `#play/friend/${invite}`; }, code);
+  await page.waitForSelector("#challenge-title");
+  await page.waitForTimeout(700);
+  const opened = await page.evaluate(() => { const heading = document.querySelector("#challenge-title").getBoundingClientRect(), body = document.querySelector(".pf-screen-body"); return { scroll: Math.round(body.scrollTop), inView: heading.top >= body.getBoundingClientRect().top - 1 && heading.bottom <= body.getBoundingClientRect().bottom }; });
+  if (!opened.inView || opened.scroll > 8) failures.push(`${where}: an invite opened from the scrolled desk starts ${opened.scroll}px down, its heading out of view`);
+  await page.goBack();
+  await page.waitForSelector(".pf-screen-head .friend-ways");
+  await page.waitForTimeout(900);
+  const back = await page.evaluate(() => Math.round(document.querySelector(".pf-screen-body").scrollTop));
+  if (Math.abs(back - desk) > 4) failures.push(`${where}: Back from an invite finds the desk at ${back}px, not where it was (${desk}px)`);
+  await context.close();
+  return 1;
+}
+
+/**
+ * The Job Board's contract sheet (app/today/job-board-page.tsx): on a phone held upright, Read brief opens the contract
+ * as a sheet whose foot holds Fight, whole on screen and on top; Back closes the sheet, stays on the board and gives
+ * focus back to Read brief. Returns how many sheets it checked.
+ */
+async function checkJobSheet(browser, base, failures) {
+  let checked = 0;
+  for (const [width, height, theme] of themedViews([[320, 568], [360, 640], [390, 844]])) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    const where = `${width}x${height} ${theme} #today/jobs sheet`;
+    await page.goto(base + "#today/jobs");
+    await page.waitForSelector(".pf-screen .job-more");
+    await page.waitForTimeout(700);
+    await page.locator(".job-more").first().click();
+    await page.waitForTimeout(500);
+    const fight = await page.evaluate(() => {
+      const button = document.querySelector("dialog.job-sheet[open] .file-sheet-foot .job-start");
+      if (!button) return null;
+      const box = button.getBoundingClientRect(), hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return { top: Math.round(box.top), bottom: Math.round(box.bottom), height: Math.round(box.height), onTop: button.contains(hit) };
+    });
+    checked += 1;
+    if (!fight) failures.push(`${where}: Read brief opened no sheet with Fight in its foot`);
+    else {
+      if (fight.top < 0 || fight.bottom > height + 1) failures.push(`${where}: Fight is not whole on screen (${JSON.stringify(fight)})`);
+      if (!fight.onTop) failures.push(`${where}: something covers Fight in the sheet's foot`);
+      if (fight.height < 44) failures.push(`${where}: Fight is ${fight.height}px tall, under 44px`);
+    }
+    await page.goBack();
+    await page.waitForTimeout(600);
+    const after = await page.evaluate(() => ({ open: Boolean(document.querySelector("dialog.job-sheet[open]")), hash: location.hash, focus: document.activeElement?.classList.contains("job-more") ?? false }));
+    if (after.open || after.hash !== "#today/jobs") failures.push(`${where}: Back did not close the sheet onto the board (${JSON.stringify(after)})`);
+    else if (!after.focus) failures.push(`${where}: closing the sheet did not give focus back to Read brief`);
+    await context.close();
+  }
+  return checked;
+}
+
+/**
+ * A contract's address (#today/jobs/<day>/<contract>, the verdict's "Back to this contract") on an upright phone opens its
+ * sheet once: closed, a tab switch never reopens it. Closing it, by ✕ or by Back, gives focus to that contract's Read
+ * brief with the row in view. Upright 390x844, light and dark, on the board's last contract. Returns the views checked.
+ */
+async function checkJobDeepLink(browser, base, failures) {
+  let checked = 0;
+  for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    await page.goto(base + "#today/jobs");
+    await page.waitForSelector(".pf-screen .job-row h2");
+    const id = await page.evaluate(() => [...document.querySelectorAll(".job-row h2")].at(-1).id.replace(/-title$/, ""));
+    const parts = id.split("-"), address = `#today/jobs/${parts.slice(-3).join("-")}/${parts.slice(0, -3).join("-")}`;
+    const where = `390x844 ${theme} ${address}`;
+    const look = () => page.evaluate((title) => {
+      const body = document.querySelector(".pf-screen-body").getBoundingClientRect(), focused = document.activeElement;
+      const row = document.getElementById(title)?.closest(".job-row"), box = row?.getBoundingClientRect();
+      return { sheet: Boolean(document.querySelector("dialog.job-sheet[open]")), onReadBrief: Boolean(row && focused?.classList.contains("job-more") && row.contains(focused)), inView: Boolean(box && box.top >= body.top - 1 && box.top < body.bottom - 40) };
+    }, `${id}-title`);
+    const closed = async (how) => {
+      const state = await look();
+      if (state.sheet) failures.push(`${where}: ${how} left the contract's sheet open`);
+      else if (!state.onReadBrief || !state.inView) failures.push(`${where}: after ${how}, focus is not on the contract's Read brief with its row in view (${JSON.stringify(state)})`);
+    };
+    await page.goto("about:blank");
+    await page.goto(base + address);
+    await page.waitForSelector("dialog.job-sheet[open]");
+    await page.waitForTimeout(500);
+    await page.locator("dialog.job-sheet[open] .file-sheet-close").click();
+    await page.waitForTimeout(500);
+    await closed("✕");
+    await page.getByRole("tab", { name: "Expiring" }).click();
+    await page.waitForTimeout(300);
+    await page.getByRole("tab", { name: "Today" }).click();
+    await page.waitForTimeout(600);
+    if ((await look()).sheet) failures.push(`${where}: a tab switch reopened the contract's sheet after it was closed`);
+    await page.goto("about:blank");
+    await page.goto(base + "#today");
+    await page.waitForSelector(".shell-top");
+    await page.evaluate((next) => { location.hash = next; }, address);
+    await page.waitForSelector("dialog.job-sheet[open]");
+    await page.waitForTimeout(500);
+    await page.goBack();
+    await page.waitForTimeout(800);
+    await closed("Back");
+    checked += 1;
+    await context.close();
+  }
+  return checked;
+}
+
+/**
+ * Back to a screen finds its body where it was (app/ui/pf-screen.tsx useScrollMemory): scroll the body, leave for another
+ * page, come Back. Some leaves go to a sub-route of the same page (#learn to an examiner's lesson, #rules to a chapter),
+ * where the page stays mounted and only a screen keyed per entry starts afresh and restores on the way back. Returns how
+ * many it checked.
+ */
+const SCROLL_KEPT = [["#learn", "#manual"], ["#learn", "#learn/training-alice"], ["#fundamentals", "#manual"], ["#fundamentals/practice", "#manual"], ["#quickstart", "#manual"], ["#rules", "#manual"], ["#rules", "#rules/2-components-card-types"]];
+
+async function checkScrollKept(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+  const page = await context.newPage();
+  const bodyScroll = () => page.evaluate(() => document.querySelector(".pf-screen-body")?.scrollTop ?? null);
+  for (const [from, to] of SCROLL_KEPT) {
+    const where = `390x844 ${from} Back from ${to}`;
+    await page.goto("about:blank");
+    await page.goto(base + from);
+    if (!(await until(page, present(page, ".pf-screen-body"), SCREEN_DRAWN_MS))) { failures.push(`${where}: no phone screen`); continue; }
+    await page.waitForTimeout(700);
+    const left = await page.evaluate(() => { const body = document.querySelector(".pf-screen-body"); body.scrollTop = Math.min(300, body.scrollHeight - body.clientHeight); return body.scrollTop; });
+    await page.waitForTimeout(400); // the screen saves its scroll once the body has been still for 150ms
+    if (left < 100) { failures.push(`${where}: the body scrolls only ${left}px, too little to check`); continue; }
+    await page.evaluate((hash) => { window.location.hash = hash; }, to);
+    await page.waitForTimeout(900);
+    await page.goBack();
+    await page.waitForTimeout(1000);
+    const back = await bodyScroll();
+    if (back === null || Math.abs(back - left) > 2) failures.push(`${where}: the body came back at ${back}px, not ${left}px`);
+  }
+  await context.close();
+  return SCROLL_KEPT.length;
+}
+
+/**
  * A Story run in progress is an app screen on a phone held upright (mobile app-feel #1): the page does not scroll, the
  * head is short, the dock ends above the bar, and a sheet over the map (a space's card here) leaves the peg's square in
  * view above it (app/story/story-board.tsx usePegAboveSheets). Returns how many board views it checked.
  */
 async function checkStoryBoard(browser, base, failures) {
   let checked = 0;
-  for (const [width, height] of [[360, 800], [390, 844], [412, 915]]) for (const theme of ["light", "dark"]) {
+  for (const [width, height, theme] of themedViews([[360, 800], [390, 844], [412, 915]])) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     const page = await context.newPage();
@@ -238,7 +498,7 @@ function storyPickerCovered() {
 
 async function checkStoryPicker(browser, base, failures) {
   let checked = 0;
-  for (const [width, height] of [[360, 800], [390, 844], [412, 915]]) for (const theme of ["light", "dark"]) {
+  for (const [width, height, theme] of themedViews([[360, 800], [390, 844], [412, 915]])) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     const page = await context.newPage();
@@ -279,39 +539,49 @@ export async function checkPhoneScreens(browser, base, failures) {
   const save = veteranSave();
   const roomBelow = sameRoomAtEverySize();
   let checked = 0;
-  for (const [width, height] of SCREEN_SIZES) for (const theme of ["light", "dark"]) {
+  // Each view is its own context, three at a time: the checks wait on the page, never on the clock, so a busier CPU
+  // only makes a view slower, never wrong.
+  await inPool(themedViews(SCREEN_SIZES), 3, async ([width, height, theme]) => {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
     const page = await context.newPage();
-    for (const { hash, clock, screen = true } of SCREEN_PAGES) {
+    for (const { hash, clock, screen: screenAnyWay = true, sideways = true } of SCREEN_PAGES) {
+      const screen = screenAnyWay && (sideways || height > width);
       await page.clock.setFixedTime(clock ? new Date(clock) : new Date());
       // A fresh document for each entry: the same address twice is a hash change, which would keep the last day's page.
       await page.goto("about:blank");
       await page.goto(base + hash);
       await page.waitForSelector(".shell-top");
       // A page that should be a phone screen may take a while to load on a busy CPU: wait for its action row
-      // (the measure below still fails one that never comes), then let it settle as before.
+      // (the measure below still fails one that never comes), then until the screen has stopped fitting itself.
       if (screen && await until(page, present(page, ".pf-screen"), SCREEN_DRAWN_MS)) await until(page, present(page, ".pf-screen .pf-screen-action"), ACTION_DRAWN_MS);
-      await page.waitForTimeout(700);
+      if (screen) await page.evaluate(screenSettled, SETTLE_MS); else await page.waitForTimeout(SETTLE_MS);
       const fit = await page.evaluate(measure);
       const where = `${width}x${height} ${theme} ${hash}${clock ? ` at ${clock}` : ""}`;
       if (!screen) { if (fit) failures.push(`${where}: a phone screen where the page should flow`); continue; }
       if (!fit) { failures.push(`${where}: no phone screen`); continue; }
       checked += 1;
       if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
-      if (!fit.flow) roomBelow.record(`${theme} ${hash}${clock ? ` at ${clock}` : ""}`, `${width}x${height}`, fit.below);
+      // Upright and on its side are compared apart: a phone on its side has its own page margins.
+      if (!fit.flow) roomBelow.record(`${theme} ${hash}${clock ? ` at ${clock}` : ""} ${width > height ? "on its side" : "upright"}`, `${width}x${height}`, fit.below);
       if (fit.noAction) { if (!fit.reachesEnd) failures.push(`${where}: the screen's body does not scroll to its end`); continue; }
       if (fit.waiting) continue;
       if (fit.top < 0 || fit.bottom > fit.bar + 1) failures.push(`${where}: the action row is not whole above the thumb bar (${JSON.stringify(fit)})`);
       if (fit.covered.length) failures.push(`${where}: something covers the action row at ${fit.covered.join(" ")}`);
     }
     await context.close();
-  }
+  });
   roomBelow.report(failures);
   await checkDoubleTapFiles(browser, base, failures);
   await checkPlayRotation(browser, base, failures);
+  checked += await checkTurnKeepsSheet(browser, base, failures);
   checked += await checkStoryBoard(browser, base, failures);
   checked += await checkStoryPicker(browser, base, failures);
+  checked += await checkFriendWays(browser, base, failures);
+  checked += await checkFriendCodeScroll(browser, base, failures);
+  checked += await checkJobSheet(browser, base, failures);
+  checked += await checkJobDeepLink(browser, base, failures);
+  checked += await checkScrollKept(browser, base, failures);
   return checked + await checkTurnBeforeLoad(browser, base, save, failures);
 }
 
@@ -327,6 +597,30 @@ function sameRoomAtEverySize() {
       }
     },
   };
+}
+
+/**
+ * A phone on its side is a screen too (PF_SCREEN_QUERY), and a screen is one tree: turning the phone with a sheet open
+ * keeps the sheet open, both ways round (the review of #511 and #513 found turns remounting a page and closing its
+ * sheet). The Card Library's Filters sheet stands for every screen's sheets.
+ */
+async function checkTurnKeepsSheet(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+  const page = await context.newPage();
+  await page.goto(base + "#cards");
+  await page.waitForSelector(".sp-filters-open");
+  await page.waitForTimeout(500);
+  await page.locator(".sp-filters-open").click();
+  await page.waitForSelector("dialog.sp-filter-sheet[open]");
+  const turns = [[844, 390, "to its side"], [390, 844, "back upright"]];
+  for (const [width, height, when] of turns) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(700);
+    if (!(await page.locator("dialog.sp-filter-sheet[open]").count())) failures.push(`#cards: turning the phone ${when} closed the open Filters sheet`);
+  }
+  await context.close();
+  return turns.length;
 }
 
 /**

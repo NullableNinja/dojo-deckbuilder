@@ -242,8 +242,10 @@ existing Certified, Master and Quarterly Review games do not move.
 ### 3.4 Measuring the styles
 
 A seeded report, **`scripts/measure/auto-styles-report.mjs`** (`npm run auto:styles`), plays each style in seat 0 against the
-same opponents (Student, Certified and Master, each fighter pair from a fixed list, 60 seeds per cell, both printings,
-the default Quick Duel table with Tempo, Locations and the balanced Market) and prints one row per style and printing:
+same opponents (Student, Certified and Master, each fighter pair from a fixed list, 60 seeds per cell, on the Second
+Printing, the default Quick Duel table with Tempo, Locations and the balanced Market) and prints one row per style and
+opponent. A win-rate window fails only when its whole 95% interval is outside it (`scripts/lib/clustered-interval.mjs`):
+at 40 games a cell a win rate's interval is about ±15 points:
 
 - **attacks per own turn**, **Defense use** (share of Defense windows in which it held a Defense that it answered with
   one), **Reactions used per game**;

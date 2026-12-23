@@ -27,8 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 13.17,
-      "y": 83.41,
-      "objective": true
+      "y": 83.41
     },
     {
       "id": "t04",
@@ -105,8 +104,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 84.66,
-      "y": 8.98,
-      "objective": true
+      "y": 8.98
     },
     {
       "id": "t15",
@@ -190,7 +188,7 @@
       "x": 53.55,
       "y": 39.5,
       "wing": "side-office",
-      "objective": true
+      "label": "Lost Property hook, side office (the shared gi)"
     },
     {
       "id": "a4",

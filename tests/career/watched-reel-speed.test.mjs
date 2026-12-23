@@ -1,12 +1,14 @@
 // A Ladder reel watched to its end (the free ladder-watched source) counts toward the level by the speed it was watched
 // at, like watched Auto on the mat (earnRules.clearance.watchedBySpeed): at 2x it counts half, so per minute it never
-// out-levels a bout played by hand (lead review of PR #106, B1).
+// out-levels a bout played by hand (lead review of PR #106, B1). That is Auto's everyday rate: on full pay
+// (earnRules.fullPay) a watched reel counts in full, so these run on a career whose full pay is used up.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
+import { spendFullPay } from "../helpers/full-pay.mjs";
 
 const economy = loadEconomy();
-const fresh = () => economy.newCareer({ profileId: "reel", createdAt: "2027-01-01T00:00:00Z", rngSeed: 5 });
+const fresh = () => spendFullPay(economy.newCareer({ profileId: "reel", createdAt: "2027-01-01T00:00:00Z", rngSeed: 5 }), "2027-01-02");
 let serial = 0;
 const bout = (extra) => ({ matchId: `reel-${(serial += 1)}`, mode: "quick-duel", result: "win", rounds: 4, difficulty: "certified", promotions: 0, opponents: 1, event: "field-test", day: "2027-01-02", ...extra });
 const reel = (speed) => economy.applyMatchResult(fresh(), bout({ table: "auto-battle", played: {}, timesheet: { source: "ladder-watched", ...(speed > 1 ? { speed } : {}) } })).payroll;

@@ -5,8 +5,9 @@
 // Two kinds of hold:
 // - overlays (a modal, sheet or dialog, the Desk, the ID card, search, a pack opening, a reveal) cover the page, so
 //   toasts queue behind them as well;
-// - activities (a live match, Story Mode's autopilot, a tour, the Card Forge's builder, a first-visit introduction) fill
-//   the page but leave room for toasts. Cosmetic news (a new look, never a result) waits for these as well.
+// - activities (a live match, a bout reel playing in or over the page, Story Mode's autopilot, a tour, the Card Forge's
+//   builder, a first-visit introduction) fill the page but leave room for toasts. Cosmetic news (a new look, never a
+//   result) waits for these as well. Only a live match folds the shell's top bar (useShellMatch).
 //
 // Framework-free: React hooks live in app/shell-busy-hooks.ts. Nothing here touches the DOM unless asked to, so the
 // registry is testable in node.
@@ -14,11 +15,11 @@ import { softFailure } from "../platform/soft-failure.ts";
 
 export type ShellHoldReason =
   | "modal" | "desk" | "agent-card" | "search" | "sealed" | "pack" | "reveal"
-  | "match" | "autopilot" | "tour" | "builder" | "intro";
+  | "match" | "reel" | "autopilot" | "tour" | "builder" | "intro";
 
-const ACTIVITY_REASONS: ReadonlySet<ShellHoldReason> = new Set(["match", "autopilot", "tour", "builder", "intro"]);
+const ACTIVITY_REASONS: ReadonlySet<ShellHoldReason> = new Set(["match", "reel", "autopilot", "tour", "builder", "intro"]);
 /** Activities that cosmetic news waits out: the player is reading or playing at the top of the page. */
-const COSMETIC_WAITS: ReadonlySet<ShellHoldReason> = new Set(["match", "autopilot", "tour", "intro"]);
+const COSMETIC_WAITS: ReadonlySet<ShellHoldReason> = new Set(["match", "reel", "autopilot", "tour", "intro"]);
 
 /** Whether a hold of this reason covers the page (and so also holds back toasts). */
 export const isOverlayReason = (reason: ShellHoldReason) => !ACTIVITY_REASONS.has(reason);

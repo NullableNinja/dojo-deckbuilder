@@ -7,7 +7,7 @@
   ],
   "act": "II",
   "cover": "covers/arc-019",
-  "tease": "A promoter has sent Knuckleton a contract in a cheerful font.",
+  "tease": "A promoter has sent Knuckleton a contract in a cheerful font. It books his fists, and Steve for scale.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,14 +25,24 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-019-1",
-    "ch-019-2",
-    "ch-019-3",
-    "ch-019-4"
+    "ch-019-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-018"
+    },
+    {
+      "arcId": "arc-031"
+    },
+    {
+      "arcId": "arc-037"
+    },
+    {
+      "arcId": "arc-012"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -41,10 +51,11 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 4,
+        "amount": 6,
         "for": "protagonist"
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

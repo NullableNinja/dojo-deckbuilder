@@ -113,6 +113,11 @@ const EVENT_LINES: Record<string, (event: EngineEvent, w: LogWords) => string | 
   "status": (event, w) => event.kind === "applied" && event.status === "Stapled" && event.zone ? `${w.name(event.player)} ${w.verb(event.player, "are", "is")} Stapled to ${event.zone}: ${w.possessive(event.player)} next Attack must go ${event.zone}.` : null,
 };
 
+/** One event's fight-log line as the human seat reads it, or null for an event the log leaves out. */
+export function fightLogLine(game: EngineGame, human: number, event: EngineEvent): string | null {
+  return Object.hasOwn(EVENT_LINES, event.type) ? EVENT_LINES[event.type](event, logWords(game, human)) : null;
+}
+
 /** The fight log, newest first, as entries. */
 export function fightLogEntries(game: EngineGame, human: number, limit = 32): FightLogEntry[] {
   const words = logWords(game, human);

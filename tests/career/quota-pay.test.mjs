@@ -8,6 +8,7 @@ import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { matchReceipt } from "../../app/career/career-match.ts";
 import { quotaReceipt } from "../../engine/table-rules/quota.mjs";
+import { spendFullPay } from "../helpers/full-pay.mjs";
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const packs = readJson("../../content/packs.json");
@@ -49,9 +50,10 @@ test("Quota pays at most unitsPerDay quarters a day, and a new day pays again", 
   assert.equal(quotaLine(tomorrow.payroll).times, 3);
 });
 
-test("nothing while the rule is off, and nothing for a bout played without its player", () => {
+test("nothing while the rule is off; a bout played without its player earns it on full pay, and nothing past it", () => {
   assert.equal(quotaLine(off.applyMatchResult(fresh(off), receipt(3)).payroll), undefined);
-  assert.equal(quotaLine(on.applyMatchResult(fresh(on), receipt(3, { table: "auto-battle" })).payroll), undefined);
+  assert.equal(quotaLine(on.applyMatchResult(fresh(on), receipt(3, { table: "auto-battle" })).payroll).times, 3, "full pay keeps the bonuses of Auto's Merit");
+  assert.equal(quotaLine(on.applyMatchResult(spendFullPay(fresh(on), receipt(3).day), receipt(3, { table: "auto-battle" })).payroll), undefined);
   assert.equal(fresh(off).receipts.length, 0);
   assert.ok(!("quotaPaid" in off.applyMatchResult(fresh(off), receipt(3)).state.receipts.at(-1)), "no stored field when nothing is paid");
 });

@@ -1,0 +1,8 @@
+/* Settings as a phone screen (app/shell/settings-screen.tsx): the open tab's rows scroll in the body. Tokens only,
+   so light and dark are the same rules. */
+@layer responsive {
+  @media (max-width: 760px) and (min-height: 501px) {
+    .settings-page:has(.settings-screen) { padding-bottom: 0; }
+    .settings-screen .pf-screen-body { padding-bottom: 12px; }
+  }
+}
