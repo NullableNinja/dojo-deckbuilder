@@ -119,3 +119,12 @@ Each of these reads the First Printing catalog (`app/data/cards.json`) and keeps
 - `scripts/measure/balance-report.mjs` and `docs/BALANCE.md` measure the First Printing. A Second Printing balance pass belongs to Phase 7 of `docs/second-printing-plan.md`.
 
 **Done looks like:** each of these either reads the printing of the match or card it shows, or is retired.
+
+## 13. Cards that wait for content, not the engine
+
+Two Second Printing cards can't be played on any card the edition prints, so they stay unwired (not dealt) until content gives them one (lead, Dec 23; CARDS lane audit):
+
+- DDB-CMB-CORE-004 Blitzed Expectations: "Play a bounded multi-strike Attack from hand." No Attack in the edition prints more than one strike (`printedStrikeFacts`), so it would enter the Market as a Combo that can never be used. Its engine pieces are small: a `printedStrikeCountAtLeast` filter, and a fixed Power rider over several strike ordinals, which the runtime already applies.
+- DDB-LOC-CORE-041 Mail-Canal Sorting Dock: it answers the first Hit of a Push Attack, and no Attack of the edition prints Push.
+
+**Done looks like:** a printed multi-strike Attack and a printed Push Attack exist, and these two are wired and trialled.
