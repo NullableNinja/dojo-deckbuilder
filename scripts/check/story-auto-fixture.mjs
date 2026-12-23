@@ -1,6 +1,7 @@
 // The Story Auto path the accessibility checks play (scripts/check/reel-watch.mjs, scripts/check/sr-path.mjs): a
 // Level 30 career, a seeded Story save stopped just before a chapter's second fight, Autopilot on Auto-continue with
-// Ringside watched, and a keyboard player who answers the sheets Auto stops on.
+// Ringside watched, and a keyboard player who answers the sheets Auto stops on. The nightly Auto soak
+// (scripts/check/auto-soak.mjs) seeds the same career and Autopilot at the first space of any chapter.
 import { loadCatalog, loadPackage } from "../lib/story-package-fs.mjs";
 import { indexPackage } from "../../engine/story/package.mjs";
 import { createChapterRun, step } from "../../engine/story/chapter-run.mjs";
@@ -32,12 +33,33 @@ function storySave() {
   throw new Error("no seed wins the chapter with three fights");
 }
 
-/** Seeds `context` with the save, Auto-continue watched at `speed` (1, 2 or 4) and the seeded random the shots use. */
-export async function openStoryAuto(context, speed) {
-  const entries = [...saveEntries(veteranSave()), storySave(), prefs(speed), { key: "paper-fu:paper-fu-reprints-seen-v1", value: JSON.stringify({ seen: true }) }];
-  await context.addInitScript(SEEDED_RANDOM, 20261218);
+/** A Story save at the first space of a chapter (`seed` deals its board), as a player who opens it finds it. */
+function chapterStart({ arcId, chapterId, seed }) {
+  const pkg = indexPackage(loadPackage(STORY.packageId));
+  const saga = emptySaga(pkg);
+  const carry = { ...carryFor(pkg, saga, arcId, undefined, chapterId), outcomeScenes: true };
+  return { key: SAGA_KEY, value: JSON.stringify({ ...saga, run: { arcId, chapterId, seed, actions: [], carry, bout: null } }) };
+}
+
+/** The shots' page seed (scripts/probes/shots.mjs). */
+const PAGE_SEED = 20261218;
+
+/** Seeds `context` with the Level 30 career, any `more` records, and seeded randomness (`random`), once a tab. */
+export async function seedCareer(context, more = [], random = PAGE_SEED) {
+  const entries = [...saveEntries(veteranSave()), ...more, { key: "paper-fu:paper-fu-reprints-seen-v1", value: JSON.stringify({ seen: true }) }];
+  await context.addInitScript(SEEDED_RANDOM, random);
   await context.addInitScript((list) => { if (sessionStorage.getItem("story-auto")) return; sessionStorage.setItem("story-auto", "1"); for (const { key, value } of list) localStorage.setItem(key, value); }, entries);
 }
+
+/** Seeds `context` with the career, `story` and Auto-continue watched at `speed`. */
+const seedStory = (context, speed, story, random) => seedCareer(context, [story, prefs(speed)], random);
+
+/** Seeds `context` with the save, Auto-continue watched at `speed` (1, 2 or 4) and the seeded random the shots use. */
+export const openStoryAuto = (context, speed) => seedStory(context, speed, storySave());
+
+/** Seeds `context` as openStoryAuto does, but at the first space of `chapter` ({ arcId, chapterId, seed }), with the
+ *  page's randomness seeded by `random`. */
+export const openStoryChapter = (context, speed, chapter, random) => seedStory(context, speed, chapterStart(chapter), random);
 
 /** A keyboard player answers whatever sheet Auto stops on: Enter on the focused choice, then on the sheet's main button. */
 export async function answerSheet(page) {

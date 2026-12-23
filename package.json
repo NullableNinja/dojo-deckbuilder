@@ -58,6 +58,7 @@
     "measure:story": "node scripts/story/measure-story-mode.mjs",
     "auto:styles": "node --experimental-strip-types scripts/measure/auto-styles-report.mjs",
     "shell:check": "node scripts/check/shell-check.mjs",
+    "soak:auto": "node scripts/check/auto-soak.mjs",
     "a11y:check": "node scripts/probes/a11y-axe.mjs",
     "a11y:manual": "node scripts/probes/a11y-manual.mjs",
     "reminder:check": "node scripts/check/reminder-check.mjs",
