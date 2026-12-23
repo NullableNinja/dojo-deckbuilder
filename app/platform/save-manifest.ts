@@ -219,6 +219,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     "cloud-arrival",
     // The service signed this device out and the page reloaded: the card says why, once (app/platform/cloud-runtime.ts).
     "cloud-signed-out",
+    // Kept-aside notices not yet dismissed (app/platform/unreadable-saves.ts), so a reload never drops one unseen.
+    "paper-fu-kept-aside-v1",
     // A sync brought progress the page shows only after a refresh, and the note saying so has shown (app/platform/sync-notice.ts).
     "cloud-arrival-noted",
     // The phone pages' folder tabs (docs/design/pages/pages-plan.md): Home's lower folder, Personnel Files.
