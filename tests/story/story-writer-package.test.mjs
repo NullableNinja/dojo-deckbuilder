@@ -22,8 +22,11 @@ test("a package written only in JSON passes the validator with no errors", () =>
 
 test("no engine or loader code names the writer's package, arc, chapters or scenes", () => {
   const names = ["late-shift", "arc-late", "late-1", "late1."];
+  // Every .mjs below each folder: the scripts keep their code in subfolders (scripts/story, scripts/lib), none at the top.
   for (const dir of ["engine/story", "scripts"]) {
-    for (const name of readdirSync(dir).filter((file) => file.endsWith(".mjs"))) {
+    const files = readdirSync(dir, { recursive: true }).filter((file) => file.endsWith(".mjs"));
+    assert.ok(files.length > 0, `${dir} has loader code to read`);
+    for (const name of files) {
       const source = readFileSync(`${dir}/${name}`, "utf8");
       for (const id of names) assert.ok(!source.includes(id), `${dir}/${name} names ${id}`);
     }
