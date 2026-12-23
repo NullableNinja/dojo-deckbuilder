@@ -155,17 +155,10 @@ export function matFiles(shell, assets, readAsset) {
   return play && routeFiles(MAT_ROUTE.entry, assets, readAsset, [...shellLoaded, ...play.js, ...play.css]);
 }
 
-/**
- * A file's gzip size with every hashed asset name it mentions ("./main-B3s3qmBP.js") read as one placeholder. The
- * shell's chunk names change with each commit (the build embeds its id), and how well a different hash compresses
- * moved the mat by a few bytes a commit: a one-byte ratchet must not fail on a change it never saw.
- */
-export const gzipWithoutHashes = (text) => gzipSync(text.replace(/-[A-Za-z0-9_-]{8}\.(js|css)\b/g, "-#.$1"), { level: 9 }).length;
-
 /** The mat against its recorded size (`baseline`, gzip bytes): breaches as sentences, and whether it shrank. */
 export function checkMat(files, baseline, readAsset) {
   if (!files) return { jsGzip: 0, cssGzip: 0, problems: [`${MAT_ROUTE.name}: no ${MAT_ROUTE.entry} or ${MAT_ROUTE.after} chunk in the build; update MAT_ROUTE.`], improved: false };
-  const gzip = (file) => gzipWithoutHashes(readAsset(file));
+  const gzip = (file) => gzipSync(readAsset(file), { level: 9 }).length;
   const jsGzip = files.js.reduce((sum, file) => sum + gzip(file), 0);
   const cssGzip = files.css.reduce((sum, file) => sum + gzip(file), 0);
   const problems = [];
