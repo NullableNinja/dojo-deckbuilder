@@ -3,6 +3,13 @@
   "entries": [
     {
       "date": "2026-12-23",
+      "title": "Ladder on Auto hands you the big moments",
+      "body": "With Standing Orders on, an Auto run stops and hands control back at a floor boss and at a rare find, or at every choice if you switch on deciding everything yourself. During a run, a one-line header shows where you are, and \"Finish it?\" fits a phone held sideways.",
+      "tryIt": "#ladder",
+      "prs": [626]
+    },
+    {
+      "date": "2026-12-23",
       "title": "Story: Act III's side cases",
       "body": "Act III's four side cases are open: Disco Dojo Dan, Whirlwind Wynn, Glitterpunch and Master Mimen. Each side case now points you to the next one you haven't filed yet.",
       "tryIt": "#campaigns",
