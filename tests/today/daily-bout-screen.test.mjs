@@ -23,5 +23,5 @@ test("in the action row the bar leaves its poster grid area and fills the row", 
 });
 
 test("shell:check measures it on a weekday", () => {
-  assert.match(read("scripts/check/phone-screens.mjs"), /\{ hash: "#today\/daily", clock: "2026-12-22T10:00:00" \},/);
+  assert.match(read("scripts/check/phone-screens.mjs"), /\{ hash: "#today\/daily", action: true, clock: "2026-12-22T10:00:00" \},/);
 });
