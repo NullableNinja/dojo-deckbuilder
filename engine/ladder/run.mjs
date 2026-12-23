@@ -217,7 +217,7 @@ function rivalOpponent(run) {
     }
     return opponentAt(run, stop);
 }
-const stakesFor = (run, variant) => `No Merit: off the clock. Win: ${effectWords(dealFor(run, variant.win, rngFor(run, 17)))}, plus ${PETTY_CASH.perWin.rival ?? 0} Per Diem. Lose: you limp on at ${Math.round(RIVAL.lossHpShare * 100)}% of Max HP, not out of the run.`;
+const stakesFor = (run, variant) => `No Merit: off the clock. Win: ${effectWords(dealFor(run, variant.win, rngFor(run, 17)))}, plus ${PETTY_CASH.perWin.rival ?? 0} Per Diem. Lose: you limp on at no more than ${Math.round(RIVAL.lossHpShare * 100)}% of Max HP (a loss never heals you), not out of the run.`;
 /** The grudge match at this stop: its variant's words, the rival and the stakes. Null elsewhere. */
 export function rivalFor(run) {
     const stop = currentStop(run);
@@ -264,6 +264,8 @@ export function boutSetup(run) {
         opponentId: staffed.opponentId,
         seed: (rngFor(run, 3 + tries.length).next() * 2 ** 31) >>> 0 || 1,
         difficulty: step ? stepUp(floor.difficulty, step) : floor.difficulty,
+        // A step up asked for on a floor already at the top level (Floors 5-7 are master): the bout says so, never "one above".
+        ...(step > 0 && stepUp(floor.difficulty, step) === floor.difficulty ? { topLevel: true } : {}),
         // A Spare Uniform retry is the same fight going on: the opponent keeps the damage from the last try.
         position: { seats: [you, staffSeat({ ...them, ...opponentSeat(them.hp, tries.at(-1)?.opponentHpAfter) }, staffed.seat)] },
         event: { kind: rival ? GRUDGE_EVENT_KIND : "field-test", id: `${run.id}:${run.stop}:${tries.length}`, runId: run.id },
