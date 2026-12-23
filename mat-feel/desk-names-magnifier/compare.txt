@@ -1,0 +1,13 @@
+✗ desk-new-desktop-dark.png: 137689 of 5201280 pixels differ, in 2674x658 at 114,796
+✗ desk-new-desktop-light.png: 137920 of 5201280 pixels differ, in 2674x658 at 114,796
+✗ desk-new-tablet-dark.png: 81196 of 3870400 pixels differ, in 1460x658 at 88,1116
+✗ desk-new-tablet-landscape-dark.png: 117491 of 3884560 pixels differ, in 2175x658 at 103,748
+✗ desk-new-tablet-landscape-light.png: 119540 of 3884560 pixels differ, in 2175x658 at 103,748
+✗ desk-new-tablet-light.png: 82026 of 3870400 pixels differ, in 1460x658 at 88,1116
+✗ desk-veteran-desktop-dark.png: 137689 of 5201280 pixels differ, in 2674x658 at 114,796
+✗ desk-veteran-desktop-light.png: 137920 of 5201280 pixels differ, in 2674x658 at 114,796
+✗ desk-veteran-tablet-dark.png: 81196 of 3870400 pixels differ, in 1460x658 at 88,1116
+✗ desk-veteran-tablet-landscape-dark.png: 117491 of 3884560 pixels differ, in 2175x658 at 103,748
+✗ desk-veteran-tablet-landscape-light.png: 119540 of 3884560 pixels differ, in 2175x658 at 103,748
+✗ desk-veteran-tablet-light.png: 82026 of 3870400 pixels differ, in 1460x658 at 88,1116
+20 identical, 12 different; diff images in ../dnm/shots/desk-after-diff

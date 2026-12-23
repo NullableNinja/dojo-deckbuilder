@@ -1,0 +1,3 @@
+Tap to next frame, interleaved: base 48 taps p50 51.2 ms, head 48 taps p50 50.7 ms (0.2%), one-sided p 0.4898.
+Raw taps: (raw taps not kept)
+Base: origin/main @ 53fb4e9e5, head: fix/desk-names-magnifier after merging it (affea08f7), both npx vite build; phone profile, interleaved.

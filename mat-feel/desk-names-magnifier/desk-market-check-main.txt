@@ -1,0 +1,267 @@
+768x1024 light Acquisition Desk: Form 27-B: "sf-summary" text runs into "b" text
+768x1024 light Acquisition Desk: Form 27-B: "sf-summary" text runs into "small" text
+768x1024 light Acquisition Desk: Form 27-B: inspect target 28x28, under 44x44
+768x1024 light Acquisition Desk: Form 27-B: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+768x1024 light Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "b" text
+768x1024 light Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "small" text
+768x1024 light Acquisition Desk: Herbal Carbon Tea: inspect target 28x28, under 44x44
+768x1024 light Acquisition Desk: Herbal Carbon Tea: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+768x1024 light Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "b" text
+768x1024 light Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "small" text
+768x1024 light Acquisition Desk: Folding Chair of Destiny: inspect target 28x28, under 44x44
+768x1024 light Acquisition Desk: Folding Chair of Destiny: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+768x1024 light Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "b" text
+768x1024 light Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "small" text
+768x1024 light Acquisition Desk: Binder-Ring Knuckles: inspect target 28x28, under 44x44
+768x1024 light Acquisition Desk: Binder-Ring Knuckles: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+768x1024 light Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "b" text
+768x1024 light Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "small" text
+768x1024 light Acquisition Desk: Utility-Knife Shortsword: inspect target 28x28, under 44x44
+768x1024 light Acquisition Desk: Utility-Knife Shortsword: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+768x1024 light Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "b" text
+768x1024 light Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "small" text
+768x1024 light Acquisition Desk: Emergency Exit Elbow: inspect target 28x28, under 44x44
+768x1024 light Acquisition Desk: Emergency Exit Elbow: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+768x1024 light Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "b" text
+768x1024 light Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "small" text
+768x1024 light Acquisition Desk: Reply-All Side Kick: inspect target 28x28, under 44x44
+768x1024 light Acquisition Desk: Reply-All Side Kick: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+768x1024 dark Acquisition Desk: Form 27-B: "sf-summary" text runs into "b" text
+768x1024 dark Acquisition Desk: Form 27-B: "sf-summary" text runs into "small" text
+768x1024 dark Acquisition Desk: Form 27-B: inspect target 28x28, under 44x44
+768x1024 dark Acquisition Desk: Form 27-B: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+768x1024 dark Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "b" text
+768x1024 dark Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "small" text
+768x1024 dark Acquisition Desk: Herbal Carbon Tea: inspect target 28x28, under 44x44
+768x1024 dark Acquisition Desk: Herbal Carbon Tea: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+768x1024 dark Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "b" text
+768x1024 dark Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "small" text
+768x1024 dark Acquisition Desk: Folding Chair of Destiny: inspect target 28x28, under 44x44
+768x1024 dark Acquisition Desk: Folding Chair of Destiny: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+768x1024 dark Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "b" text
+768x1024 dark Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "small" text
+768x1024 dark Acquisition Desk: Binder-Ring Knuckles: inspect target 28x28, under 44x44
+768x1024 dark Acquisition Desk: Binder-Ring Knuckles: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+768x1024 dark Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "b" text
+768x1024 dark Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "small" text
+768x1024 dark Acquisition Desk: Utility-Knife Shortsword: inspect target 28x28, under 44x44
+768x1024 dark Acquisition Desk: Utility-Knife Shortsword: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+768x1024 dark Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "b" text
+768x1024 dark Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "small" text
+768x1024 dark Acquisition Desk: Emergency Exit Elbow: inspect target 28x28, under 44x44
+768x1024 dark Acquisition Desk: Emergency Exit Elbow: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+768x1024 dark Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "b" text
+768x1024 dark Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "small" text
+768x1024 dark Acquisition Desk: Reply-All Side Kick: inspect target 28x28, under 44x44
+768x1024 dark Acquisition Desk: Reply-All Side Kick: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+820x1180 light Acquisition Desk: Form 27-B: "sf-summary" text runs into "b" text
+820x1180 light Acquisition Desk: Form 27-B: "sf-summary" text runs into "small" text
+820x1180 light Acquisition Desk: Form 27-B: inspect target 28x28, under 44x44
+820x1180 light Acquisition Desk: Form 27-B: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+820x1180 light Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "b" text
+820x1180 light Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "small" text
+820x1180 light Acquisition Desk: Herbal Carbon Tea: inspect target 28x28, under 44x44
+820x1180 light Acquisition Desk: Herbal Carbon Tea: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+820x1180 light Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "b" text
+820x1180 light Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "small" text
+820x1180 light Acquisition Desk: Folding Chair of Destiny: inspect target 28x28, under 44x44
+820x1180 light Acquisition Desk: Folding Chair of Destiny: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+820x1180 light Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "b" text
+820x1180 light Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "small" text
+820x1180 light Acquisition Desk: Binder-Ring Knuckles: inspect target 28x28, under 44x44
+820x1180 light Acquisition Desk: Binder-Ring Knuckles: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+820x1180 light Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "b" text
+820x1180 light Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "small" text
+820x1180 light Acquisition Desk: Utility-Knife Shortsword: inspect target 28x28, under 44x44
+820x1180 light Acquisition Desk: Utility-Knife Shortsword: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+820x1180 light Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "b" text
+820x1180 light Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "small" text
+820x1180 light Acquisition Desk: Emergency Exit Elbow: inspect target 28x28, under 44x44
+820x1180 light Acquisition Desk: Emergency Exit Elbow: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+820x1180 light Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "b" text
+820x1180 light Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "small" text
+820x1180 light Acquisition Desk: Reply-All Side Kick: inspect target 28x28, under 44x44
+820x1180 light Acquisition Desk: Reply-All Side Kick: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+820x1180 dark Acquisition Desk: Form 27-B: "sf-summary" text runs into "b" text
+820x1180 dark Acquisition Desk: Form 27-B: "sf-summary" text runs into "small" text
+820x1180 dark Acquisition Desk: Form 27-B: inspect target 28x28, under 44x44
+820x1180 dark Acquisition Desk: Form 27-B: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+820x1180 dark Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "b" text
+820x1180 dark Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "small" text
+820x1180 dark Acquisition Desk: Herbal Carbon Tea: inspect target 28x28, under 44x44
+820x1180 dark Acquisition Desk: Herbal Carbon Tea: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+820x1180 dark Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "b" text
+820x1180 dark Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "small" text
+820x1180 dark Acquisition Desk: Folding Chair of Destiny: inspect target 28x28, under 44x44
+820x1180 dark Acquisition Desk: Folding Chair of Destiny: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+820x1180 dark Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "b" text
+820x1180 dark Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "small" text
+820x1180 dark Acquisition Desk: Binder-Ring Knuckles: inspect target 28x28, under 44x44
+820x1180 dark Acquisition Desk: Binder-Ring Knuckles: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+820x1180 dark Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "b" text
+820x1180 dark Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "small" text
+820x1180 dark Acquisition Desk: Utility-Knife Shortsword: inspect target 28x28, under 44x44
+820x1180 dark Acquisition Desk: Utility-Knife Shortsword: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+820x1180 dark Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "b" text
+820x1180 dark Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "small" text
+820x1180 dark Acquisition Desk: Emergency Exit Elbow: inspect target 28x28, under 44x44
+820x1180 dark Acquisition Desk: Emergency Exit Elbow: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+820x1180 dark Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "b" text
+820x1180 dark Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "small" text
+820x1180 dark Acquisition Desk: Reply-All Side Kick: inspect target 28x28, under 44x44
+820x1180 dark Acquisition Desk: Reply-All Side Kick: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1024x768 light Acquisition Desk: Form 27-B: "sf-summary" text runs into "b" text
+1024x768 light Acquisition Desk: Form 27-B: "sf-summary" text runs into "small" text
+1024x768 light Acquisition Desk: Form 27-B: inspect target 28x28, under 44x44
+1024x768 light Acquisition Desk: Form 27-B: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1024x768 light Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "b" text
+1024x768 light Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "small" text
+1024x768 light Acquisition Desk: Herbal Carbon Tea: inspect target 28x28, under 44x44
+1024x768 light Acquisition Desk: Herbal Carbon Tea: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1024x768 light Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "b" text
+1024x768 light Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "small" text
+1024x768 light Acquisition Desk: Folding Chair of Destiny: inspect target 28x28, under 44x44
+1024x768 light Acquisition Desk: Folding Chair of Destiny: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1024x768 light Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "b" text
+1024x768 light Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "small" text
+1024x768 light Acquisition Desk: Binder-Ring Knuckles: inspect target 28x28, under 44x44
+1024x768 light Acquisition Desk: Binder-Ring Knuckles: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1024x768 light Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "b" text
+1024x768 light Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "small" text
+1024x768 light Acquisition Desk: Utility-Knife Shortsword: inspect target 28x28, under 44x44
+1024x768 light Acquisition Desk: Utility-Knife Shortsword: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1024x768 light Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "b" text
+1024x768 light Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "small" text
+1024x768 light Acquisition Desk: Emergency Exit Elbow: inspect target 28x28, under 44x44
+1024x768 light Acquisition Desk: Emergency Exit Elbow: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1024x768 light Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "b" text
+1024x768 light Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "small" text
+1024x768 light Acquisition Desk: Reply-All Side Kick: inspect target 28x28, under 44x44
+1024x768 light Acquisition Desk: Reply-All Side Kick: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1024x768 dark Acquisition Desk: Form 27-B: "sf-summary" text runs into "b" text
+1024x768 dark Acquisition Desk: Form 27-B: "sf-summary" text runs into "small" text
+1024x768 dark Acquisition Desk: Form 27-B: inspect target 28x28, under 44x44
+1024x768 dark Acquisition Desk: Form 27-B: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1024x768 dark Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "b" text
+1024x768 dark Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "small" text
+1024x768 dark Acquisition Desk: Herbal Carbon Tea: inspect target 28x28, under 44x44
+1024x768 dark Acquisition Desk: Herbal Carbon Tea: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1024x768 dark Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "b" text
+1024x768 dark Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "small" text
+1024x768 dark Acquisition Desk: Folding Chair of Destiny: inspect target 28x28, under 44x44
+1024x768 dark Acquisition Desk: Folding Chair of Destiny: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1024x768 dark Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "b" text
+1024x768 dark Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "small" text
+1024x768 dark Acquisition Desk: Binder-Ring Knuckles: inspect target 28x28, under 44x44
+1024x768 dark Acquisition Desk: Binder-Ring Knuckles: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1024x768 dark Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "b" text
+1024x768 dark Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "small" text
+1024x768 dark Acquisition Desk: Utility-Knife Shortsword: inspect target 28x28, under 44x44
+1024x768 dark Acquisition Desk: Utility-Knife Shortsword: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1024x768 dark Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "b" text
+1024x768 dark Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "small" text
+1024x768 dark Acquisition Desk: Emergency Exit Elbow: inspect target 28x28, under 44x44
+1024x768 dark Acquisition Desk: Emergency Exit Elbow: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1024x768 dark Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "b" text
+1024x768 dark Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "small" text
+1024x768 dark Acquisition Desk: Reply-All Side Kick: inspect target 28x28, under 44x44
+1024x768 dark Acquisition Desk: Reply-All Side Kick: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1180x820 light Acquisition Desk: Form 27-B: "sf-summary" text runs into "b" text
+1180x820 light Acquisition Desk: Form 27-B: "sf-summary" text runs into "small" text
+1180x820 light Acquisition Desk: Form 27-B: inspect target 28x28, under 44x44
+1180x820 light Acquisition Desk: Form 27-B: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1180x820 light Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "b" text
+1180x820 light Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "small" text
+1180x820 light Acquisition Desk: Herbal Carbon Tea: inspect target 28x28, under 44x44
+1180x820 light Acquisition Desk: Herbal Carbon Tea: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1180x820 light Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "b" text
+1180x820 light Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "small" text
+1180x820 light Acquisition Desk: Folding Chair of Destiny: inspect target 28x28, under 44x44
+1180x820 light Acquisition Desk: Folding Chair of Destiny: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1180x820 light Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "b" text
+1180x820 light Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "small" text
+1180x820 light Acquisition Desk: Binder-Ring Knuckles: inspect target 28x28, under 44x44
+1180x820 light Acquisition Desk: Binder-Ring Knuckles: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1180x820 light Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "b" text
+1180x820 light Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "small" text
+1180x820 light Acquisition Desk: Utility-Knife Shortsword: inspect target 28x28, under 44x44
+1180x820 light Acquisition Desk: Utility-Knife Shortsword: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1180x820 light Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "b" text
+1180x820 light Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "small" text
+1180x820 light Acquisition Desk: Emergency Exit Elbow: inspect target 28x28, under 44x44
+1180x820 light Acquisition Desk: Emergency Exit Elbow: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1180x820 light Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "b" text
+1180x820 light Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "small" text
+1180x820 light Acquisition Desk: Reply-All Side Kick: inspect target 28x28, under 44x44
+1180x820 light Acquisition Desk: Reply-All Side Kick: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1180x820 dark Acquisition Desk: Form 27-B: "sf-summary" text runs into "b" text
+1180x820 dark Acquisition Desk: Form 27-B: "sf-summary" text runs into "small" text
+1180x820 dark Acquisition Desk: Form 27-B: inspect target 28x28, under 44x44
+1180x820 dark Acquisition Desk: Form 27-B: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1180x820 dark Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "b" text
+1180x820 dark Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "small" text
+1180x820 dark Acquisition Desk: Herbal Carbon Tea: inspect target 28x28, under 44x44
+1180x820 dark Acquisition Desk: Herbal Carbon Tea: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1180x820 dark Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "b" text
+1180x820 dark Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "small" text
+1180x820 dark Acquisition Desk: Folding Chair of Destiny: inspect target 28x28, under 44x44
+1180x820 dark Acquisition Desk: Folding Chair of Destiny: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1180x820 dark Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "b" text
+1180x820 dark Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "small" text
+1180x820 dark Acquisition Desk: Binder-Ring Knuckles: inspect target 28x28, under 44x44
+1180x820 dark Acquisition Desk: Binder-Ring Knuckles: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1180x820 dark Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "b" text
+1180x820 dark Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "small" text
+1180x820 dark Acquisition Desk: Utility-Knife Shortsword: inspect target 28x28, under 44x44
+1180x820 dark Acquisition Desk: Utility-Knife Shortsword: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1180x820 dark Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "b" text
+1180x820 dark Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "small" text
+1180x820 dark Acquisition Desk: Emergency Exit Elbow: inspect target 28x28, under 44x44
+1180x820 dark Acquisition Desk: Emergency Exit Elbow: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1180x820 dark Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "b" text
+1180x820 dark Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "small" text
+1180x820 dark Acquisition Desk: Reply-All Side Kick: inspect target 28x28, under 44x44
+1180x820 dark Acquisition Desk: Reply-All Side Kick: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1440x900 light Acquisition Desk: Form 27-B: "sf-summary" text runs into "small" text
+1440x900 light Acquisition Desk: Form 27-B: inspect target 28x28, under 44x44
+1440x900 light Acquisition Desk: Form 27-B: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1440x900 light Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "small" text
+1440x900 light Acquisition Desk: Herbal Carbon Tea: inspect target 28x28, under 44x44
+1440x900 light Acquisition Desk: Herbal Carbon Tea: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1440x900 light Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "small" text
+1440x900 light Acquisition Desk: Folding Chair of Destiny: inspect target 28x28, under 44x44
+1440x900 light Acquisition Desk: Folding Chair of Destiny: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1440x900 light Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "small" text
+1440x900 light Acquisition Desk: Binder-Ring Knuckles: inspect target 28x28, under 44x44
+1440x900 light Acquisition Desk: Binder-Ring Knuckles: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1440x900 light Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "small" text
+1440x900 light Acquisition Desk: Utility-Knife Shortsword: inspect target 28x28, under 44x44
+1440x900 light Acquisition Desk: Utility-Knife Shortsword: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1440x900 light Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "small" text
+1440x900 light Acquisition Desk: Emergency Exit Elbow: inspect target 28x28, under 44x44
+1440x900 light Acquisition Desk: Emergency Exit Elbow: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1440x900 light Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "small" text
+1440x900 light Acquisition Desk: Reply-All Side Kick: inspect target 28x28, under 44x44
+1440x900 light Acquisition Desk: Reply-All Side Kick: inspect lens fill null, not the ink panel rgb(14, 41, 67)
+1440x900 dark Acquisition Desk: Form 27-B: "sf-summary" text runs into "small" text
+1440x900 dark Acquisition Desk: Form 27-B: inspect target 28x28, under 44x44
+1440x900 dark Acquisition Desk: Form 27-B: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1440x900 dark Acquisition Desk: Herbal Carbon Tea: "sf-summary" text runs into "small" text
+1440x900 dark Acquisition Desk: Herbal Carbon Tea: inspect target 28x28, under 44x44
+1440x900 dark Acquisition Desk: Herbal Carbon Tea: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1440x900 dark Acquisition Desk: Folding Chair of Destiny: "sf-summary" text runs into "small" text
+1440x900 dark Acquisition Desk: Folding Chair of Destiny: inspect target 28x28, under 44x44
+1440x900 dark Acquisition Desk: Folding Chair of Destiny: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1440x900 dark Acquisition Desk: Binder-Ring Knuckles: "sf-summary" text runs into "small" text
+1440x900 dark Acquisition Desk: Binder-Ring Knuckles: inspect target 28x28, under 44x44
+1440x900 dark Acquisition Desk: Binder-Ring Knuckles: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1440x900 dark Acquisition Desk: Utility-Knife Shortsword: "sf-summary" text runs into "small" text
+1440x900 dark Acquisition Desk: Utility-Knife Shortsword: inspect target 28x28, under 44x44
+1440x900 dark Acquisition Desk: Utility-Knife Shortsword: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1440x900 dark Acquisition Desk: Emergency Exit Elbow: "sf-summary" text runs into "small" text
+1440x900 dark Acquisition Desk: Emergency Exit Elbow: inspect target 28x28, under 44x44
+1440x900 dark Acquisition Desk: Emergency Exit Elbow: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+1440x900 dark Acquisition Desk: Reply-All Side Kick: "sf-summary" text runs into "small" text
+1440x900 dark Acquisition Desk: Reply-All Side Kick: inspect target 28x28, under 44x44
+1440x900 dark Acquisition Desk: Reply-All Side Kick: inspect lens fill null, not the ink panel rgb(29, 51, 82)
+exit 1
