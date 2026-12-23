@@ -134,7 +134,7 @@ function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: Fiel
   const title = rival ? `${rival.title}: ${opponent?.name ?? ""}` : `${opponent?.name}${stop.kind === "boss" ? `, ${bossTitle(stop.floor) ?? "floor boss"}` : stop.kind === "elite" ? ", elite" : ""}`;
   // On a phone the two long notes fold under one line; the controls they explain stay in view.
   const notes = <BoutNotes run={run} rival={Boolean(rival)} handFloor={chain.handFloor} />;
-  const payEstimate = useLadderPayPreview(run);
+  const payEstimate = useLadderPayPreview(run, watch);
   const handPayId = useId();
   const autoPayId = useId();
   const actions = <>
