@@ -8,7 +8,7 @@ import { firstWinBonusDay, streakStamp, streakWithWinDays } from "./career-schem
 import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { autoMeritShare, autoPaysAsHand, effortAttendance, effortParts } from "./effort.mjs";
 import { watchedSourceWeight } from "./watched-source.mjs";
-import { chapterReplayShare, countSlotPay, replayShare, storyActScale } from "./story-replay.mjs";
+import { chapterReplayShare, countSlotPay, replayShare, storyActScale, storyBoutShare } from "./story-replay.mjs";
 import { handsOnLine } from "./hands-on.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, bookReceipt, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
@@ -488,4 +488,4 @@ export function applySparringSheet(e, state, { sheetId, reports, difficulty = "c
 }
 
 /** The functions here that read the economy context, for createEconomy to bind. */
-export const payrollOps = { tableRule, tableEntry, tableShare, timesheet, chargeLines, modeRule, qualifyingBonuses, autoPlayShare, autoMeritShare, controlShares, clearanceWeight, watchedWeightAt, watchedTurnsWeight, countLines, paidTimeOff, applyPaidTimeOffHours, paidTimeOffLine, unattendedSource, replayShare, storyActScale, chapterReplayShare, applyMatchResult, applyFieldTestRun, applySparringSheet };
+export const payrollOps = { tableRule, tableEntry, tableShare, timesheet, chargeLines, modeRule, qualifyingBonuses, autoPlayShare, autoMeritShare, controlShares, clearanceWeight, watchedWeightAt, watchedTurnsWeight, countLines, paidTimeOff, applyPaidTimeOffHours, paidTimeOffLine, unattendedSource, replayShare, storyActScale, storyBoutShare, chapterReplayShare, applyMatchResult, applyFieldTestRun, applySparringSheet };

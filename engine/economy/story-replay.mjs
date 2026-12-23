@@ -49,5 +49,17 @@ export function storyActScale(e, receipt) {
   return Number.isFinite(scale) && scale >= 0 ? scale : 1;
 }
 
+/**
+ * What a story bout would pay if won, as a share of its unscaled Merit, by the same two rules the payroll applies (the
+ * replay share and the act's scale): the bout card's forecast, so it can never promise more or less than the receipt.
+ */
+export function storyBoutShare(e, state, event, chapter, finishedBefore = 0, slot = undefined, act = undefined) {
+  const { replayShare, storyActScale } = e;
+  const receipt = { event, chapter, finishedBefore, result: "win", ...(slot ? { slot } : {}), ...(act ? { act } : {}) };
+  const replay = replayShare(state, receipt).share;
+  const scale = storyActScale(receipt);
+  return { replay, act: scale, share: replay * scale };
+}
+
 /** The career's fight pays with one more for `slotKey`. */
 export const countSlotPay = (slots, slotKey) => ({ ...(slots ?? {}), [slotKey]: count(slots?.[slotKey]) + 1 });

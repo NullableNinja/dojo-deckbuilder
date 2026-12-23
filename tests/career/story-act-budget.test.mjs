@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { economy } from "../../app/career/career.ts";
 import { boutChapter } from "../../app/story/story-chapter.ts";
+import { storyForecastWords } from "../../app/replay/replay-merit.ts";
 import { createEconomy } from "../../engine/economy/collection.mjs";
 import { loadEconomyInputs } from "../../scripts/lib/economy-inputs.mjs";
 import { measuredArcs, plannedStoryDocket, storyCreditCeiling, storyEnv } from "../../scripts/measure/story-credit-measure.mjs";
@@ -56,10 +57,10 @@ test("the live pin is unchanged by the act budget (every act at scale 1)", () =>
 const { packs, cards, options } = loadEconomyInputs();
 const withScale = (act, payScale) => createEconomy({ ...packs, earnRules: { ...packs.earnRules, storyActs: { ...packs.earnRules.storyActs, acts: { ...packs.earnRules.storyActs.acts, [act]: { ...packs.earnRules.storyActs.acts[act], payScale } } } } }, cards, null, options);
 
-function storyWin(economyUnderTest, extra) {
-  const base = { mode: "quick-duel", table: "vs-bots", rounds: 7, difficulty: "student", promotions: 2, opponents: 1, day: "2027-03-02" };
-  const warm = economyUnderTest.applyMatchResult(economyUnderTest.newCareer({ profileId: "act-budget", createdAt: "2027-03-01T09:00:00Z", rngSeed: 7 }), { ...base, result: "win", matchId: "warm" }).state;
-  return economyUnderTest.applyMatchResult(warm, { ...base, result: "win", matchId: "priced", ...extra }).payroll;
+const BASE = { mode: "quick-duel", table: "vs-bots", rounds: 7, difficulty: "student", promotions: 2, opponents: 1, day: "2027-03-02" };
+const warmCareer = (economyUnderTest) => economyUnderTest.applyMatchResult(economyUnderTest.newCareer({ profileId: "act-budget", createdAt: "2027-03-01T09:00:00Z", rngSeed: 7 }), { ...BASE, result: "win", matchId: "warm" }).state;
+function storyWin(economyUnderTest, extra, state = warmCareer(economyUnderTest)) {
+  return economyUnderTest.applyMatchResult(state, { ...BASE, result: "win", matchId: "priced", ...extra }).payroll;
 }
 
 test("an act's pay scale scales its Story bouts' Merit, and nothing else", () => {
@@ -76,4 +77,35 @@ test("an act's pay scale scales its Story bouts' Merit, and nothing else", () =>
 test("a Story bout carries its chapter's act from the engine to the receipt's event", () => {
   assert.deepEqual(boutChapter({ kind: "fight", chapterId: "ch-002-1", slot: "fight1", act: "I" }), { chapter: "ch-002-1", slot: "fight1", act: "I" });
   assert.deepEqual(boutChapter({ kind: "fight", chapterId: "ch-002-1", act: null }), { chapter: "ch-002-1" });
+});
+
+// ---------- The bout card's forecast reads the same rules as the receipt ----------
+
+test("the card's forecast is the receipt's share: at a 0.5 act scale it forecasts half, and the receipt pays half", () => {
+  const half = withScale("V", 0.5);
+  const state = warmCareer(half);
+  const story = { event: "saga", chapter: "ch-003-1", slot: "fight1" };
+  const unscaled = storyWin(half, { ...story, act: "I" }, state).merit;
+  const forecast = half.storyBoutShare(state, "saga", "ch-003-1", 0, "fight1", "V");
+  assert.deepEqual(forecast, { replay: 1, act: 0.5, share: 0.5 });
+  assert.ok(Math.abs(storyWin(half, { ...story, act: "V" }, state).merit - forecast.share * unscaled) <= 1, "the receipt pays what the card forecast");
+  assert.deepEqual(storyForecastWords(forecast), { replay: null, act: "This act pays 50% Merit" });
+});
+
+test("a replayed fight in a scaled act forecasts the whole share (replay times act), as the receipt pays it", () => {
+  const half = withScale("V", 0.5);
+  const story = { event: "saga", chapter: "ch-003-1", slot: "fight1", act: "V" };
+  const first = half.applyMatchResult(warmCareer(half), { ...BASE, result: "win", matchId: "first", ...story });
+  const unscaled = storyWin(half, { event: "saga", chapter: "ch-003-2", slot: "fight1", act: "I" }, first.state).merit;
+  const forecast = half.storyBoutShare(first.state, "saga", "ch-003-1", 0, "fight1", "V");
+  assert.deepEqual(forecast, { replay: 0.5, act: 0.5, share: 0.25 });
+  assert.ok(Math.abs(storyWin(half, story, first.state).merit - forecast.share * unscaled) <= 2, "the replayed receipt pays the forecast share");
+  assert.deepEqual(storyForecastWords(forecast), { replay: "Replay: 25% Merit", act: null });
+});
+
+test("at today's scales the card's words are unchanged: full pay says nothing, a replay says its share", () => {
+  for (const act of Object.keys(acts)) assert.deepEqual(economy.storyBoutShare(warmCareer(economy), "saga", "ch-002-1", 0, "fight1", act), { replay: 1, act: 1, share: 1 });
+  assert.deepEqual(storyForecastWords({ replay: 1, act: 1, share: 1 }), { replay: null, act: null });
+  assert.deepEqual(storyForecastWords({ replay: 0.5, act: 1, share: 0.5 }), { replay: "Replay: half Merit", act: null });
+  assert.deepEqual(storyForecastWords({ replay: 0, act: 1, share: 0 }), { replay: "Replay: no Merit", act: null });
 });
