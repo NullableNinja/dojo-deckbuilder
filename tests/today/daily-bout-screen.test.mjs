@@ -17,7 +17,7 @@ test("the fight bar is the screen's action on an upright phone and stays in the 
 
 test("in the action row the bar leaves its poster grid area and fills the row", () => {
   assert.match(css, /@media \(max-width: 760px\) and \(min-height: 501px\)/);
-  assert.match(css, /\.daily-page\.is-screen \.daily-hero \{ grid-template-areas: "heading" "ring" "challenge" "actions"; \}/);
+  assert.match(css, /\.daily-page\.is-screen \.daily-hero \{ grid-template-areas: "heading" "pay" "ring" "challenge" "actions"; \}/, "what a win pays keeps its row under the heading (Mobile-121)");
   assert.match(css, /\.daily-page\.is-screen \.pf-screen-action \.daily-hero-fight \{ grid-area: auto; justify-items: stretch;/);
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
 });

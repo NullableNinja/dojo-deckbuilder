@@ -536,9 +536,6 @@
 :root[data-motion="reduced"] .qd-hand-pop { animation: none; }
 @keyframes qd-hand-pop-in { from { opacity: 0; } }
 
-/* The Market row: a whole shelf face with its price tag; only a raster tile draws the art-window crop and its meta line. */
-.play-card.is-digital .play-card-face { display: block; width: 100%; }
-
 /* The table pill's settle window (app/mat/dock-settle.ts): new dock buttons fade in while taps are held. Full motion only. */
 @media (prefers-reduced-motion: no-preference) {
   .motion-full .qd-action-pill-buttons[data-settling] > button { animation: qd-pill-arrive 450ms ease-out both; }

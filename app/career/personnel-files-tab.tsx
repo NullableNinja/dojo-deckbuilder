@@ -1,11 +1,11 @@
 // Personnel Files' Files tab (app/career/personnel-page.tsx): the fighter finder, the way to the nearest seal and the
-// drawer of folders. On a phone held upright it is one screen (app/ui/pf-screen.tsx, app-feel A): the roster count and
-// the finder head it, the drawer scrolls in the body as a grid of folders, and there is no action row (a folder is the
-// action). A dossier opens over the screen, so Back from it finds the drawer where it was. Wider screens keep the
-// page's flow and the drawer's sideways strip.
+// drawer of folders. Where the page is a phone screen (app/ui/pf-screen.tsx: the whole page is one, every tab scrolling
+// in its body) the roster count and the finder lead the tab and the drawer is a grid of folders; a dossier opens over
+// the screen, so Back from it finds the drawer where it was. Wider screens keep the page's flow and the drawer's
+// sideways strip. One tree either way, so a turned phone keeps the finder and its query.
 import { useMemo, useState } from "react";
 import { RosterStrip } from "../play/roster-strip";
-import { PfScreen, usePfScreen } from "../ui/pf-screen";
+import { usePfScreen } from "../ui/pf-screen";
 import type { LivingSave } from "./living-dojo";
 import { ClosestSealLink, PersonnelFolder } from "./personnel-file-parts";
 import type { Personnel } from "./personnel.ts";
@@ -38,10 +38,9 @@ export function PersonnelFilesTab({ fighters, personnel, save, played, stories, 
     {visible.length === 0 && <div className="empty-state"><strong>No matching files</strong><p>Try a fighter’s name or file number.</p></div>}
     {visible.length > 0 && <RosterStrip label={searchTerm ? `Files matching “${query.trim()}”` : `All ${fighters.length} files`} items={visible} itemKey={(fighter) => fighter.catalogId} wrapWide className="personnel-cabinet" renderItem={(fighter, index) => <PersonnelFolder fighter={fighter} slot={index % 3} record={personnel.fighters[fighter.catalogId]} save={save} lifted={open === fighter.catalogId} onOpen={onOpen} />} />}
   </>;
-  if (!screen) return <>{finder}{drawer}</>;
-  const head = <>
-    <p className="personnel-screen-count" aria-hidden="true"><b>{searchTerm ? `${visible.length} of ${fighters.length}` : fighters.length} files</b> · {played} played · {stories}/{fighters.length} stories done</p>
+  return <div className={`personnel-files${screen ? " is-screen" : ""}`}>
+    {screen && <p className="personnel-screen-count" aria-hidden="true"><b>{searchTerm ? `${visible.length} of ${fighters.length}` : fighters.length} files</b> · {played} played · {stories}/{fighters.length} stories done</p>}
     {finder}
-  </>;
-  return <PfScreen className="personnel-screen" head={head}>{drawer}</PfScreen>;
+    {drawer}
+  </div>;
 }

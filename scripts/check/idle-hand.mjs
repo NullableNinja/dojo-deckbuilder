@@ -91,7 +91,7 @@ function fanProblems(cards, { sideways, barred, screenWidth }) {
 
 /** Brings each card of the hand upright in turn (Home, then → as a keyboard does) and measures the hand each time,
  *  focus let go first so no card is raised by its focus ring. */
-async function everyUpright(page, onHand) {
+export async function everyUpright(page, onHand) {
   const count = await page.locator(".phone-mat .pm-fan .pm-slot").count();
   for (let at = 0; at < count; at += 1) {
     await page.locator(".phone-mat .pm-fan .pm-card").first().focus();

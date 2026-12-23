@@ -37,12 +37,12 @@
   /* ---- Index: reading record and certified seals ---- */
   .chapter-nav { scrollbar-width: thin; }
   .reader-progress { display: grid; gap: 6px; border-bottom: 1px solid var(--pf-line); padding: 14px; background: var(--pf-surface); }
-  .reader-progress > span:first-child { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+  .reader-progress > span:first-child { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
   .reader-progress b { color: var(--pf-ink); font: 400 28px/1 var(--pf-display); }
   .reader-progress b small { color: var(--pf-muted); font: 600 12px/1 var(--pf-sans); }
   .reader-progress-meter { position: relative; height: 8px; overflow: hidden; border: 1px solid var(--pf-line-strong); border-radius: 2px; background: var(--pf-surface-dim); }
   .reader-progress-meter i { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(135deg, var(--pf-brass) 0 6px, color-mix(in srgb, var(--pf-brass) 78%, var(--pf-surface-raised)) 6px 12px); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
-  .chapter-nav .reader-progress-reset { width: auto; min-height: 32px; display: inline-flex; align-items: center; justify-self: start; border: 0; padding: 0; color: var(--pf-muted); background: none; box-shadow: none; font-size: 11px; text-decoration: underline; cursor: pointer; }
+  .chapter-nav .reader-progress-reset { width: auto; min-height: 32px; display: inline-flex; align-items: center; justify-self: start; border: 0; padding: 0; color: var(--pf-muted); background: none; box-shadow: none; font-size: 12px; text-decoration: underline; cursor: pointer; }
   @media (hover: hover) { .chapter-nav .reader-progress-reset:hover { color: var(--pf-action); } }
   .chapter-nav > button { position: relative; grid-template-columns: 26px 1fr 18px; align-items: start; }
   .chapter-seal { width: 18px; height: 18px; display: grid; place-items: center; border: 1.5px solid var(--pf-brass); border-radius: 50%; color: var(--pf-brass-text); font-size: 10px; font-style: normal; font-weight: 900; transform: rotate(-8deg); }
@@ -60,7 +60,7 @@
   @media (hover: hover) { .section-permalink:hover { border-color: var(--pf-line-strong); color: var(--pf-action); opacity: 1; } }
 
   .rule-notice { position: relative; display: grid; gap: 6px; margin-block: 20px; border: 1px solid color-mix(in srgb, var(--pf-brass) 55%, var(--pf-line)); border-left: 6px solid var(--pf-brass); padding: 16px 18px 15px; background: color-mix(in srgb, var(--pf-brass-soft) 70%, var(--pf-surface-raised)); box-shadow: 4px 5px 0 var(--pf-line); }
-  .rule-notice-label { position: absolute; top: -11px; right: 14px; border: 1px solid var(--pf-brass); padding: 3px 7px; color: var(--pf-brass-text); background: var(--pf-surface-raised); font: 700 11px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
+  .rule-notice-label { position: absolute; top: -11px; right: 14px; border: 1px solid var(--pf-brass); padding: 3px 7px; color: var(--pf-brass-text); background: var(--pf-surface-raised); font: 700 12px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
   .rule-notice strong { color: var(--pf-ink); font: 400 17px/1.1 var(--pf-impact); letter-spacing: .03em; }
   .rule-article .rule-notice p { margin: 0; color: var(--pf-ink); font-weight: 600; }
 
@@ -94,7 +94,7 @@
   .rule-article .chapter-footer { align-items: center; flex-wrap: wrap; gap: 18px; padding-top: 22px; }
   .chapter-stamp { display: grid; gap: 4px; border: 2px dashed var(--pf-line-strong); border-radius: 4px; padding: 10px 14px; color: var(--pf-muted); }
   .chapter-stamp b { font: 400 15px/1 var(--pf-impact); letter-spacing: .04em; text-transform: uppercase; }
-  .chapter-stamp small { font-size: 11px; }
+  .chapter-stamp small { font-size: 12px; }
   .chapter-stamp.is-certified { border: 4px double var(--pf-action); color: var(--pf-action); transform: rotate(-4deg); }
   .chapter-stamp.is-certified b { font-size: 20px; }
   .chapter-stamp.is-fresh { animation: pf-cert-slam .5s cubic-bezier(.2, .9, .3, 1.2) both; }
