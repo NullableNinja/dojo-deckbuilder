@@ -77,6 +77,7 @@ test("Diploma and Timesheet are folded into Clearance Level and Merit, and still
   assert.equal(entry("timesheet"), undefined);
   assert.ok(entry("clearance-level").alias.includes("diploma") && /Diploma/.test(entry("clearance-level").meaning));
   assert.ok(entry("merit").alias.includes("timesheet") && /Timesheet/.test(entry("merit").meaning) && /Paid Time Off/.test(entry("merit").meaning));
+  assert.ok(manual.entries.some((each) => each.related?.length), "entries relate to others, so the folded names were looked for");
   for (const each of manual.entries) for (const id of each.related ?? []) assert.ok(!["diploma", "timesheet"].includes(id), `${each.id} still relates to the folded ${id}`);
 });
 
