@@ -43,6 +43,9 @@ export const SCREEN_PAGES = [
   { hash: "#fundamentals/practice" },
   { hash: "#quickstart" },
   { hash: "#rules" },
+  // Boss Blitz's Your ladder (the Boss preview's address shows it too, since Bosses V3 went live): a phone screen whose
+  // launch row carries the folds-under-pressure note above Enter Boss room.
+  { hash: "#play/boss-blitz" },
 ];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.

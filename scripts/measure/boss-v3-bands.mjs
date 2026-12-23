@@ -10,10 +10,11 @@
 // Fights run on worker threads (scripts/measure/boss-v3-band-worker.mjs), so the gate costs minutes, not an hour.
 // Deterministic: fixed seeds and teams give the same numbers on every machine and every worker count.
 //
-// Only the Student judgement draws on the bot's rolls (engine/bots/difficulty-reading.mjs chance), which are keyed on
-// the match's event count, so a change that adds one event anywhere deals a Student fight's later rolls anew. Re-keyed
-// five ways, Certified Auto, memo off, the ladders, the Cases and the Regional Manager came out identical, while a
-// Student number at 96 seeds moved with an SD of 3.3 points (ranges up to 12). So the Student checks read more seeds,
+// The bot's rolls (engine/bots/difficulty-reading.mjs chance) are keyed on the match's event count, so a change that
+// adds one event anywhere deals a fight's later rolls anew. Student rolls the most: re-keyed five ways, a Student number
+// at 96 seeds moved with an SD of 3.3 points (ranges up to 12), while Certified Auto came out identical (#606). Balanced
+// Auto, the agent the gate measures since #557, rolls a little too: its checks that miss recorded spreads of 0.5 to
+// 1.0 points (the batch's re-record). So the Student checks read more seeds,
 // and the recorder measures every check's noise: it plays the whole measurement again with its rolls dealt anew
 // (ROLL_KEYS, a policy's rollKey) and keeps each check's mean miss and its spread. A check that records any spread may
 // move NOISE_CAP points from its recorded miss; one whose rolls change nothing records none and stays exact, and so
