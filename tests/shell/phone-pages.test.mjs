@@ -64,8 +64,10 @@ test("Personnel Files is one folder: Your files (one sideways strip), Seals said
   assert.match(page, /\{ id: "archive", label: "Archive"/);
   assert.match(page, /<RosterStrip label=/);
   // The repeated "win all of any one of these fighters' chapters" line is said once, in the Archive's header.
-  assert.equal(page.match(/Win all of any one of/g)?.length, 1);
-  assert.match(page, /<details className="archive-sealed" open=\{focusSealed \|\| undefined\}>/);
+  const archive = read("app/career/personnel-archive.tsx");
+  assert.equal(`${page}${archive}`.match(/Win all of any one of/g)?.length, 1);
+  assert.match(archive, /<details className="archive-sealed" open=\{focusSealed \|\| undefined\}>/);
+  assert.match(page, /<InvestigationArchive archive=\{archive\}/);
   // A case opened from a file lands on the Archive tab; file addresses (#personnel/<catalog ID>) are unchanged.
   assert.match(page, /if \(caseFocus\) \{ setTab\("archive"\); replaceRoute\(\{ page: "personnel", tab: "archive" \}\); \}/);
   assert.match(page, /\{ page: "personnel", fighterId: id \}/);
