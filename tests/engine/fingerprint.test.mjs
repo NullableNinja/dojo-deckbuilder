@@ -12,12 +12,14 @@ import { baseRosterData } from "../fixtures/base-roster.mjs";
 // Recorded Dec 12 on sp-retire (from sp-switch 87896e89). Re-recorded Dec 18 (mat-clunky PR 3) for logging only: a
 // card's "no more Attacks" restriction now logs fighter-restricted and Stapled's status event names its zone. With
 // those two lines switched off the Dec 12 digests come back byte-identical, so no move or outcome changed. The
-// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does.
+// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does. Re-recorded Dec 23 (CARDS W2):
+// "put the rest on the bottom in your choice of order" now asks for that order, the card taken is revealed, and Archive
+// Basement asks how many to inspect (a bot keeps the order seen), and these games play those cards (docs/decisions/cards-printed-text-wins.md CARDS-W2).
 const GOLDEN = {
-  "quick-duel": "ed22a37f5253e3defeef5074",
-  "tag-team": "cea32d6605203cf0c6dcaa74",
-  "standard-clash": "583ecdb4d2ab67d54bf77269",
-  "dojo-drama": "ff32023e9481b3c25148718a",
+  "quick-duel": "9a6716131b5a8afff9276334",
+  "tag-team": "d115f83b01a073cd407a930e",
+  "standard-clash": "3b1faea694057307e01889df",
+  "dojo-drama": "69cb31267792e75b818b422e",
 };
 
 test("seeded Second Printing games in every mode play move for move as recorded, and every one finishes", async () => {

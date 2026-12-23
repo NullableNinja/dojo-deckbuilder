@@ -76,8 +76,10 @@ test("a special match's filing carries Auto's control only when Auto played a tu
   assert.equal(hand.calls.events.length, 1);
   assert.equal(hand.calls.events[0].event.control, undefined, "played by hand: no control");
   assert.equal(hand.calls.events[0].event.foughtYourself, true);
+  // Another seed: a result's id is its match and decision count, and filings are remembered for the session, so the same
+  // seed played to the same length by hand and by Auto would read back as the one already filed.
   const auto = recordingDeps(memoryStorage());
-  fileFinishedMatch(finished(8, { event, auto: true }), auto.deps);
+  fileFinishedMatch(finished(9, { event, auto: true }), auto.deps);
   assert.ok(auto.calls.events[0].event.control?.autoTurns > 0, "handed to Auto: its control is filed");
 });
 
