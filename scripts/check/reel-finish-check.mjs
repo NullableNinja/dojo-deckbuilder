@@ -4,9 +4,7 @@
 // payoff on a phone held sideways, Dec 23). Run by scripts/check/shell-check.mjs on a Story chapter on Auto with Ringside
 // watched (the owner's path), skipped to its end; or alone against a running preview:
 // `node scripts/check/reel-finish-check.mjs --base URL`.
-import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
-import { SEEDED_RANDOM } from "../probes/shots.mjs";
-import { PREFS, storySave } from "./reel-watch.mjs";
+import { openStoryAuto } from "./story-auto-fixture.mjs";
 
 export const REEL_FINISH_SIZES = [
   { name: "360x800", width: 360, height: 800, touch: true },
@@ -73,14 +71,12 @@ function overlappingRows() {
 }
 
 export async function checkReelFinish(browser, base, failures) {
-  const entries = [...saveEntries(veteranSave()), storySave(), PREFS, { key: "paper-fu:paper-fu-reprints-seen-v1", value: JSON.stringify({ seen: true }) }];
   const measured = [];
   for (const size of REEL_FINISH_SIZES) for (const theme of ["light", "dark"]) {
     const where = `${size.name} ${theme}`;
     const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, isMobile: size.touch, hasTouch: size.touch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
     try {
-      await context.addInitScript(SEEDED_RANDOM, 20261218);
-      await context.addInitScript((list) => { if (sessionStorage.getItem("reel-finish")) return; sessionStorage.setItem("reel-finish", "1"); for (const { key, value } of list) localStorage.setItem(key, value); }, entries);
+      await openStoryAuto(context, 4);
       const page = await context.newPage();
       page.on("pageerror", (error) => failures.push(`${where}: page error ${error.message}`));
       await page.goto(`${base}#campaigns/story/board`);
