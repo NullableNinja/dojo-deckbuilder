@@ -112,11 +112,18 @@ function ReprintNote({ workshop }: { workshop: Workshop }) {
   </p>;
 }
 
-type CompareProps = { id: string; header: Header; choice: RefinableCard; cap: number; balance: number; price: number; level: Parameters<typeof nextStampLine>[0]; onBack: () => void; onRefine: () => void };
+type CompareProps = { id: string; header: Header; choice: RefinableCard; cap: number; balance: number; price: number; level: Parameters<typeof nextStampLine>[0]; onBack: () => void; onRefine: () => void; screen: boolean };
 
 /** The picked card beside its improved copy, with the button that spends the Gold Star. */
-function compareView({ id, header, choice, cap, balance, price, level, onBack, onRefine }: CompareProps) {
-  return <div className="workshop forge-gold">
+function compareView({ id, header, choice, cap, balance, price, level, onBack, onRefine, screen }: CompareProps) {
+  // On a phone the compare is one screen: the balance heads it and Back / Improve are its action row (APP-FEEL).
+  const actions = <div className="forge-gold-actions">
+      <button type="button" className="button ghost" onClick={onBack}>Back</button>
+      <button type="button" className="button forge-gold-spend" aria-disabled={balance < price || undefined} onClick={onRefine}>
+        <span aria-hidden="true">★ </span>Improve for {goldStars(price)} <small>{balance} left</small>
+      </button>
+    </div>;
+  return <div className={`workshop forge-gold${screen ? " is-screen" : ""}`}><PfScreen head={screen ? balanceChip(balance) : undefined} action={screen ? actions : undefined}>
     {header("Improve a card", ["Pick", "Compare"], 1)}
     <section className="workshop-section" aria-labelledby={`${id}-compare`}>
       <h2 id={`${id}-compare`}>{choice.card.name}</h2>
@@ -130,15 +137,13 @@ function compareView({ id, header, choice, cap, balance, price, level, onBack, o
       <RefineCompare entry={choice} refined={false} />
       <p className="forge-heads-up">An improved card is placed once in your opening Market row and shares the five Forge slots with your Forge Five ({plural(cap, "improved card")} a match at most). If your opponent buys it, they get the printed card.</p>
     </section>
-    <div className="forge-gold-actions">
-      <button type="button" className="button ghost" onClick={onBack}>Back</button>
-      <button type="button" className="button forge-gold-spend" aria-disabled={balance < price || undefined} onClick={onRefine}>
-        <span aria-hidden="true">★ </span>Improve for {goldStars(price)} <small>{balance} left</small>
-      </button>
-    </div>
+    {!screen && actions}
     {balance < price && <p className="workshop-note">You have no Gold Star to spend yet. {nextStampLine(level)}</p>}
-  </div>;
+  </PfScreen></div>;
 }
+
+/** The balance a Gold Stars screen keeps in its head while its body scrolls. */
+const balanceChip = (balance: number) => <span className="forge-gold-chip"><span aria-hidden="true">★ </span>{goldStars(balance)}</span>;
 
 /** Improve a card: pick one of your Market cards, then compare it with its improved copy and spend one Gold Star. */
 export function ForgeImproveScreen({ cardId, report, header }: { cardId?: string; report: (notice: GoldNotice) => void; header: Header }) {
@@ -165,9 +170,11 @@ export function ForgeImproveScreen({ cardId, report, header }: { cardId?: string
   const lead = (entry: RefinableCard) => keep(carryFirst(workshop, entry.card.catalogId), `${entry.card.name} now plays in your matches. The other improved cards wait.`);
   const giveBack = (entry: RefinableCard) => keep(returnSpend(workshop, "refinement", entry.card.catalogId, WORKSHOP_VISIT), `Gold Star returned. ${entry.card.name} is printed again.`);
 
-  if (choice) return compareView({ id, header, choice, cap, balance: wallet.balance, price, level, onBack: () => setPicked(null), onRefine: () => refine(choice) });
+  const screen = usePfScreen();
+  if (choice) return compareView({ id, header, choice, cap, balance: wallet.balance, price, level, onBack: () => setPicked(null), onRefine: () => refine(choice), screen });
 
-  return <div className="workshop forge-gold">
+  // On a phone the pick list is one screen (APP-FEEL), the balance in its head; each card is its own way in.
+  return <div className={`workshop forge-gold${screen ? " is-screen" : ""}`}><PfScreen head={screen ? balanceChip(wallet.balance) : undefined}>
     {header("Improve a card", ["Pick", "Compare"], 0)}
     <StampLedger workshop={workshop} />
     <ReprintNote workshop={workshop} />
@@ -198,7 +205,7 @@ export function ForgeImproveScreen({ cardId, report, header }: { cardId?: string
       </ul>
       {matching.length > shown && <button type="button" className="button ghost workshop-more" onClick={() => setShown((count) => count + LIST_CHUNK)}>Show {Math.min(LIST_CHUNK, matching.length - shown)} more</button>}
     </section>
-  </div>;
+  </PfScreen></div>;
 }
 
 /**
@@ -247,7 +254,7 @@ export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: 
   </>;
   // One tree in both modes (a phone turned keeps the track's state): the screen passes through when it is not one. The
   // head keeps the balance in view while the body scrolls; the header's own chip steps aside for it (workshop.css).
-  const balance = screen ? <span className="forge-gold-chip"><span aria-hidden="true">★ </span>{goldStars(wallet.balance)}</span> : undefined;
+  const balance = screen ? balanceChip(wallet.balance) : undefined;
   return <div className={`workshop forge-gold${screen ? " is-screen" : ""}`}>
     <PfScreen head={balance} action={<div className="forge-track-action" ref={setActionRow} />}>{page}</PfScreen>
   </div>;

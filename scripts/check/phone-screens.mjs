@@ -23,8 +23,13 @@ export const SCREEN_PAGES = [
   { hash: "#collection/unlocks" },
   { hash: "#ladder" },
   { hash: "#forge/fighter" },
+  { hash: "#forge/improve" },
+  { hash: "#forge/binder" },
+  { hash: "#forge/recipes" },
   { hash: "#play" },
   { hash: "#cards" },
+  { hash: "#quickstart" },
+  { hash: "#today/schedule", clock: "2026-12-22T10:00:00" },
   { hash: "#today", clock: "2026-12-22T10:00:00" },
   { hash: "#today", clock: "2026-12-26T10:00:00", screen: false },
 ];
@@ -126,6 +131,32 @@ async function checkPlayRotation(browser, base, failures) {
  *  none (the Card Library: a card is the action) waits out the shorter limit only. */
 const SCREEN_DRAWN_MS = 10_000;
 const ACTION_DRAWN_MS = 1_500;
+
+/**
+ * Today's Jobs tab is a screen too (app/today/today-page.tsx), though it has no address of its own: on a phone held upright
+ * (390x844, light and dark), the page stays still and the tab's body scrolls to its end. Returns the views checked.
+ */
+async function checkTodayJobsTab(browser, base, failures) {
+  let checked = 0;
+  for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date("2026-12-22T10:00:00"));
+    await page.goto(base + "#today");
+    await page.waitForSelector(".today-tabs [role=tab]");
+    await page.locator(".today-tabs [role=tab]", { hasText: "Jobs" }).first().click();
+    await page.waitForTimeout(700);
+    const fit = await page.evaluate(measure);
+    const where = `390x844 ${theme} #today Jobs tab`;
+    checked += 1;
+    if (!fit) failures.push(`${where}: no phone screen`);
+    else if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
+    else if (fit.noAction && !fit.reachesEnd) failures.push(`${where}: the tab's body does not scroll to its end`);
+    await context.close();
+  }
+  return checked;
+}
 
 /**
  * A Story run in progress is an app screen on a phone held upright (mobile app-feel #1): the page does not scroll, the
@@ -315,6 +346,7 @@ export async function checkPhoneScreens(browser, base, failures) {
   await checkPlayRotation(browser, base, failures);
   checked += await checkStoryBoard(browser, base, failures);
   checked += await checkStoryPicker(browser, base, failures);
+  checked += await checkTodayJobsTab(browser, base, failures);
   return checked + await checkTurnBeforeLoad(browser, base, save, failures);
 }
 

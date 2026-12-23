@@ -14,7 +14,8 @@ test("the fighter upgrade renders one PfScreen in both modes, so a turned phone 
   assert.match(gold, /<PfScreen head=\{balance\} action=\{<div className="forge-track-action" ref=\{setActionRow\} \/>\}>\{page\}<\/PfScreen>/);
   assert.doesNotMatch(gold, /if \(screen\) return <div className="workshop forge-gold is-screen">/, "no second tree for the phone");
   assert.match(gold, /\{\.\.\.\(screen \? \{ actionsInto: actionRow \} : \{\}\)\}/, "only the phone screen moves the buttons");
-  assert.match(gold, /const balance = screen \? <span className="forge-gold-chip">/, "the head keeps the balance in view on a phone");
+  assert.match(gold, /const balance = screen \? balanceChip\(wallet\.balance\) : undefined;/, "the head keeps the balance in view on a phone");
+  assert.match(gold, /const balanceChip = \(balance: number\) => <span className="forge-gold-chip">/);
 });
 
 test("a PfScreen that is not a screen right now passes through and measures nothing", () => {
