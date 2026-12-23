@@ -19,6 +19,24 @@ What it is: `.github/workflows/auto-soak.yml` runs `npm run soak:auto` (`scripts
 | On a failure it uploads `summary.md` and a screenshot per failed scenario (14 days); the summary goes to the run's page every night | The brief. A clear night uploads nothing. | Lead's brief | Done |
 | The site is built with `vite build` alone | `npm run build` also runs the type check and the bundle budgets, which verify already gates. The soak fails only on what it plays. | Claude (soak lane) | Done |
 
-## First local run
+## First local run (Dec 23, a 4-core container, with main at a24a7377)
 
-See the PR for the times. The first run found one real problem: on a Job Board mat, which has no opening scene card, pressing "Fight! →" on the Face-off leaves focus on `<body>` (`app/mat/match-table.tsx` closes the Face-off without placing focus). The Daily Bout's mat opens a scene card, which takes focus, so it passes. Left for the mat's owner; the soak will report it each night until it is fixed.
+| Scenario | Time | Stops answered | Result |
+|---|---:|---:|---|
+| Story Act I parry-1 | 105 s | 18 | ok |
+| Story Act I bento-1 | 97 s | 16 | ok |
+| Story Act I ch-006-1 | 107 s | 16 | ok |
+| Story Act I ch-033-1 | 106 s | 19 | ok |
+| Story Act I ch-005-1 | 117 s | 17 | ok |
+| Story Act II ch-040-1 | 110 s | 18 | ok |
+| Story Act II ch-007-1 | 112 s | 19 | ok |
+| Story Act II ch-036-1 | 107 s | 20 | ok |
+| Story Act II ch-026-1 | 117 s | 18 | ok |
+| Story Act II ch-031-1 | 124 s | 20 | ok |
+| Ladder run on auto-continue (7 of 7 floors) | 404 s | 12 | ok |
+| Daily Bout on Auto | 28 s | 2 | ok (on the rerun; see below) |
+| Job Board contract on Auto | 117 s | 3 | FAIL: focus on `<body>` |
+
+All 13 in 27.2 min (1631 s wall, with start-up). A rerun of the last three gave 407 s, 28 s and 117 s with the same stops. The Daily Bout first failed on the soak's own race (it looked for Fight while the desk was still on its loading card); the soak now waits for each start button.
+
+It found one real problem: on a Job Board mat, which has no opening scene card, pressing "Fight! →" on the Face-off leaves focus on `<body>` (`app/mat/match-table.tsx` closes the Face-off without placing focus). The Daily Bout's mat opens a scene card, which takes focus, so it passes. Left for the mat's owner; the soak will report it each night until it is fixed.

@@ -35,6 +35,12 @@ export async function press(page, pattern, scope = "body") {
   return true;
 }
 
+/** As press, once the button shows (a page still loading its desk or mat); throws when it never does. */
+export async function pressWhenShown(page, pattern, scope = "body", timeoutMs = 30_000) {
+  await page.locator(`${scope} button:visible:not(:disabled)`, { hasText: pattern }).first().waitFor({ state: "visible", timeout: timeoutMs });
+  return press(page, pattern, scope);
+}
+
 /**
  * Plays until `done(page)` or `limitMs`. `answers` are the player's replies to Auto's stops, tried in order: each
  * `{ name, reply(page) }` returns true when it answered. Focus on <body> is recorded once per stop and play goes on;

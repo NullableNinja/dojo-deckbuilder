@@ -7,7 +7,7 @@ import { indexPackage } from "../../engine/story/package.mjs";
 import { arcLive } from "../../engine/story/availability.mjs";
 import { loadPackage } from "../lib/story-package-fs.mjs";
 import { openStoryChapter, seedCareer } from "./story-auto-fixture.mjs";
-import { press } from "./auto-soak-driver.mjs";
+import { press, pressWhenShown } from "./auto-soak-driver.mjs";
 
 const STORY_PACKAGE = "act-one-invoices";
 const SOAK_ACTS = new Set(["I", "II"]);
@@ -66,9 +66,8 @@ export const ladderScenario = () => ({
   hash: "#ladder",
   seed: (context) => seedCareer(context),
   start: async (page) => {
-    if (!(await press(page, /^Clock in as/))) throw new Error("no Clock in button on the Ladder");
-    await page.waitForTimeout(1500);
-    if (!(await press(page, /^Auto-continue/))) throw new Error("no Auto-continue button on the Ladder");
+    await pressWhenShown(page, /^Clock in as/);
+    await pressWhenShown(page, /^Auto-continue/);
     // The chain's reel opens at 2× and keeps the speed picked for the visit: the player picks 4×, as on Story.
     await page.getByRole("radio", { name: `${SPEED}×`, exact: true }).first().click();
   },
@@ -91,7 +90,7 @@ const matScenario = (name, hash, fight) => ({
   name,
   hash,
   seed: (context) => seedCareer(context),
-  start: async (page) => { if (!(await press(page, fight, ".view-stage"))) throw new Error(`no ${fight} button on ${hash}`); },
+  start: (page) => pressWhenShown(page, fight, ".view-stage"),
   answers: MAT_ANSWERS,
   done: matDone,
   limitMs: 5 * 60_000,

@@ -47,7 +47,7 @@ async function playScenario(browser, server, scenario, opts) {
   let run;
   try {
     await page.goto(`${server.origin}${server.base}${scenario.hash}`);
-    await page.waitForFunction(() => (document.querySelector(".view-stage")?.textContent ?? "").trim().length > 40, null, { timeout: LOAD_MS });
+    await page.waitForFunction(() => { const stage = document.querySelector(".view-stage"); return stage && !stage.querySelector(".mat-loading") && (stage.textContent ?? "").trim().length > 40; }, null, { timeout: LOAD_MS });
     await touchPage(page);
     await scenario.start(page);
     run = await playOnAuto(page, { done: scenario.done, answers: scenario.answers, limitMs: scenario.limitMs, log });
