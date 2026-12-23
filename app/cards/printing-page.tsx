@@ -141,7 +141,7 @@ type CatalogTileProps = { card: ProofCard; look: OwnershipLook; series: string |
 /** One card on the catalog grid: its face as owned, its ownership mark and a "Not in play yet" stamp. */
 function CatalogTile({ card, look, series, runs, foil, refined, onOpen }: CatalogTileProps) {
   return <button type="button" className={`sp-tile ${ownershipClass(look)}`} onClick={() => onOpen(card)} aria-label={`Open ${card.name}. ${ownershipLabel(look, series)}${runs === false ? " Not in play yet." : ""}`}>
-    <CardFace card={look === "unfiled" ? card : asYours(card, refined)} stampKey={stampKeyOf(card)} finish={look === "unfiled" ? "plain" : foil ? "foil" : undefined} price />
+    <CardFace card={look === "unfiled" ? card : asYours(card, refined)} stampKey={stampKeyOf(card)} finish={look === "unfiled" ? "plain" : foil ? "foil" : undefined} price tile />
     <OwnershipMark look={look} seriesName={series} />
     {runs === false && <span className="sp-tile-pending">Preview · not in play yet</span>}
   </button>;

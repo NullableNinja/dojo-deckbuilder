@@ -300,3 +300,24 @@
 .pf-face[data-face="standard"][data-finish="foil"] .sf-series::after { color: var(--pf-brass-text); }
 @media (prefers-reduced-motion: reduce) { .pf-face[data-face="standard"][data-finish="foil"] .sf-edge { animation: none; --foil-turn: 40deg; } }
 :root[data-motion="reduced"] .pf-face[data-face="standard"][data-finish="foil"] .sf-edge { animation: none; --foil-turn: 40deg; }
+
+/* ---------- tile: a card shown as the item itself (a Library or binder tile, the card of the day; `tile` on CardFace),
+   in the pip and shelf versions (under 210 px; the read version already keeps its words at 11 px and up). Its words
+   keep the 12 px floor (Mobile-2's 12 px sweep): a long name wraps (three lines in a pip's taller head, two on a
+   shelf) instead of shrinking, the spine and badge words and the one-line effect are 12 px, and the Focus and Cost
+   words become an icon beside their number (the words stay for a screen reader; the face's label says both in
+   full). A hand fan's pip is not a tile: it keeps the floors the strip a fan leaves needs. ---------- */
+@container pf-face (width < 210px) {
+  .pf-face[data-face="standard"][data-tile] .sf-card { --label: 12px; --word: 12px; }
+  .pf-face[data-face="standard"][data-tile] .sf-word { max-width: calc(var(--bw) + 4px); letter-spacing: .02em; } /* "POWER" at 12 px is wider than the tab a 10 px word needed */
+  .pf-face[data-face="standard"][data-tile] .sf-name { font-size: max(12px, var(--name)); }
+  .pf-face[data-face="standard"][data-tile] .sf-name[data-long] { font-size: max(12px, calc(var(--name) - 1px)); }
+  .pf-face[data-face="standard"][data-tile] :is(.sf-summary, .sf-summary b, .sf-price-other i) { font-size: 12px; }
+  .pf-face[data-face="standard"][data-tile] .sf-art :is(.pf-face-stamp, .pf-face-forged, .pf-face-wip) { font-size: 12px; }
+  .pf-face[data-face="standard"][data-tile] :is(.sf-focus, .sf-price) { display: inline-flex; align-items: center; gap: 3px; }
+  .pf-face[data-face="standard"][data-tile] :is(.sf-focus, .sf-price) small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pf-face[data-face="standard"][data-tile] :is(.sf-focus, .sf-price)::before { content: ""; flex: none; width: 11px; height: 11px; background: currentColor; }
+  /* Focus is the aim (a bullseye); Cost is a coin (a solid disc). Drawn in currentColor, so both themes follow the pill. */
+  .pf-face[data-face="standard"][data-tile] .sf-focus::before { mask: radial-gradient(circle, #000 0 20%, transparent 22% 44%, #000 46% 68%, transparent 70%); }
+  .pf-face[data-face="standard"][data-tile] .sf-price::before { mask: radial-gradient(circle, #000 0 66%, transparent 69%); }
+}

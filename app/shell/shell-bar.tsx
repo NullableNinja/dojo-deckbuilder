@@ -10,6 +10,7 @@ import type { OpenTask } from "../today/open-tasks.ts";
 import { pageScroll, scrollPageTo } from "../ui/page-scroll";
 import { paperScrollBehavior } from "../ui/paper-toast-context";
 import { tabTap } from "./tab-tap";
+import { useKeyboardOpen } from "./keyboard-open";
 
 export const DESK_ID = "shell-desk";
 
@@ -53,7 +54,9 @@ function useTabTap(onNavigate: (route: SiteRoute) => void) {
 export function ShellBar({ route, deskOpen, onNavigate, onDesk, sealed = () => false, dots = () => [], packs }: Props) {
   const tabs = barTabs(sealed);
   const { tapTab, announcement } = useTabTap(onNavigate);
-  return <nav className="shell-bar" aria-label="Main">
+  // While the on-screen keyboard is up the bar steps aside (app/shell/keyboard-open.ts); its space stays reserved.
+  const keyboard = useKeyboardOpen();
+  return <nav className="shell-bar" aria-label="Main" data-keyboard={keyboard || undefined}>
     <div className="shell-tabs">
       {tabs.map((tab) => {
         // A stand-in (a closed tab's slot) carries no dot: the work it would count is behind the closed tab.
