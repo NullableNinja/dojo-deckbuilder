@@ -15,7 +15,11 @@ export function dailyBoutAction(bout: DailyChallenge, practice: boolean) {
   return activityIsSaved(dailyEvent(bout, practice)) ? "Resume today's bout" : practice ? "Retry for the card" : "Fight";
 }
 
-/** Queue the challenge's table and starting position, or continue the exact saved issue. */
-export function launchDailyBout(bout: DailyChallenge = todaysBout(), practice = false, from = "#today/daily") {
-  withMatchTable((matchTable) => { openActivityBout(dailyLaunchRequest(bout, practice, from, matchTable)); });
+/**
+ * Queue the challenge's table and starting position, or continue the exact saved issue. Resolves once the table builder
+ * has loaded: true when the bout opened, false when the player kept a saved match instead (the launch button is offered
+ * again). A failed load shows its own notice and never resolves.
+ */
+export function launchDailyBout(bout: DailyChallenge = todaysBout(), practice = false, from = "#today/daily"): Promise<boolean> {
+  return new Promise((opened) => withMatchTable((matchTable) => { opened(openActivityBout(dailyLaunchRequest(bout, practice, from, matchTable))); }));
 }

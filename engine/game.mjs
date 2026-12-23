@@ -408,7 +408,14 @@ export class SecondPrintingGame extends Game {
     const ignored = attack && attack.defenderId === player.id ? this.sp().strikeMods[attack.cardId]?.ignoreCharacterDefense ?? 0 : 0;
     return Math.max(0, player.def + characterDefenseDelta(this.sp().ledger, player.id) - ignored);
   }
-  trainingAttackPower(attacker, card, power) { return Math.max(0, power + this.attackPowerAfterDefense(attacker, card) + this.heardAttackPower(card) - (this.sp().attack?.powerPenalty ?? 0)); }
+  /** This strike's Second Printing changes to Attack Power, as breakdown parts: the card's answer to the Defense and what
+   * heard the declaration ("Effect"), Laminate's first-strike penalty ("Status"), and the floor at 0. Runs once a strike. */
+  trainingAttackParts(attacker, card, power) {
+    const effect = this.attackPowerAfterDefense(attacker, card) + this.heardAttackPower(card);
+    const status = -(this.sp().attack?.powerPenalty ?? 0);
+    const raw = power + effect + status;
+    return [{ label: "Effect", value: effect }, { label: "Status", value: status }, { label: "Power minimum", value: Math.max(0, raw) - raw }].filter((part) => part.value);
+  }
 
   /** What sources that heard this Attack declared gave it ("each player's second Attack against this Boss gets -2"). */
   heardAttackPower(card) { return this.sp().strikeMods[card?.instanceId]?.heardPower ?? 0; }
@@ -874,6 +881,9 @@ export class SecondPrintingGame extends Game {
       // "Wholly Blocked" (a Learned Combo's word): the Attack cost its target no actual HP, whatever absorbed it
       // (a Defense, Barrier, DEF or Armor; decision 226): every strike of it, once its last has resolved.
       const attackDamage = this.noteAttackDamage(card, result);
+      // A later strike of the Attack whose earlier Block is held Hit: the Attack did not end Blocked.
+      const heldBlock = this.sp().heldBlock;
+      if (heldBlock?.cardId === card.instanceId && result?.damage > 0) heldBlock.laterStrikeHit = true;
       if (result && attackDamage === 0 && !options.reversal && !this.sp().attack.repeatFollows) ((this.sp().whollyBlocked ??= {})[attacker.id] ??= []).push(card.instanceId);
       if (landed && landed.damage === 0 && landed.defense) {
         this.sp().blockedSinceHide[landed.attacker] = true;
@@ -1010,7 +1020,11 @@ export class SecondPrintingGame extends Game {
     delete this.sp().heldBlock;
     if (this.queuedReversal) return;
     super.afterDefenseBlocked(this.players[held.defenderId], this.players[held.attackerId], held.details);
-    if (this.queuedReversal) this.queuedReversal.defenseCardId = held.defenseCardId;
+    if (!this.queuedReversal) return;
+    this.queuedReversal.defenseCardId = held.defenseCardId;
+    // A Reversal needs the Attack to end Blocked (definition.combat.reversalNeedsFinalStrikeBlocked): after-Block
+    // Reactions still answer the Blocked strike, but no Reversal follows an Attack a later strike of which Hit.
+    if (held.laterStrikeHit && this.definition.combat.reversalNeedsFinalStrikeBlocked) this.queuedReversal.reversalAllowed = false;
   }
 
   /** The Attack's printed Focus, replaced by a Location: taken back (never below 0). */

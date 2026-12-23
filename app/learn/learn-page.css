@@ -1,4 +1,7 @@
 .learn-page { display: grid; gap: 24px; padding-block: 18px 36px; }
+/* A phone held upright: the page is one screen (learn-page.tsx). Its sections keep their spacing in the scrolling body,
+   and the page's foot padding, dead space under a screen, goes. */
+@media (max-width: 760px) and (min-height: 501px) { .learn-page { padding-block-end: 0; } .learn-page .pf-screen-body { --pf-screen-gap: 24px; } }
 .learn-heading h1, .learn-page h2, .learn-page h3 { margin: 0; font-family: var(--pf-display); font-weight: 400; line-height: 1.1; }
 .learn-heading h1 { font-size: clamp(30px, 5vw, 56px); text-transform: uppercase; }
 .learn-page h2 { font-size: clamp(22px, 3vw, 34px); }
@@ -38,7 +41,7 @@
 .learn-step-lock { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 16px; border-radius: 3px; background: var(--pf-ink-soft); box-shadow: 0 0 0 2px var(--pf-surface-raised); }
 .learn-step-lock::before { content: ""; position: absolute; left: 4px; top: -8px; width: 12px; height: 10px; border: 2.5px solid var(--pf-ink-soft); border-bottom: 0; border-radius: 7px 7px 0 0; box-sizing: border-box; }
 .learn-step-copy { display: grid; justify-items: start; gap: 2px; min-width: 0; }
-.learn-step-state { color: var(--pf-ink-soft); font: 700 11px/1.4 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+.learn-step-state { color: var(--pf-ink-soft); font: 700 12px/1.4 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
 .learn-step.is-next .learn-step-state { color: var(--pf-action-text); }
 .learn-step-stamp { display: inline-block; padding: 1px 7px; border: 2px solid var(--pf-brass-text); border-radius: 3px; color: var(--pf-brass-text); font-style: normal; transform: rotate(-3deg); }
 .learn-step.is-sealed :is(h3, p) { color: var(--pf-muted); }

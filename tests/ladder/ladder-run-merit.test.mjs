@@ -15,13 +15,13 @@ setSaveBackend("local", () => local);
 const { autoBattle } = await import("../../app/ladder/ladder-bout.ts");
 const { newRun, recordBout } = await import("../../app/ladder/ladder-run.ts");
 const { withEdition } = await import("../../app/play/editions.ts");
-const { createCareerStore } = await import("../../app/career/career.ts");
+const { createCareerStore, economy } = await import("../../app/career/career.ts");
 const { runMeritFiled } = await import("../../app/ladder/ladder-run-merit.ts");
 
 const TABLE = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing");
 const AT = "2026-12-01T08:00:00Z";
-/** All the Merit the career holds: what counts toward the level (merit) and what was paid but not counted (meritOnly). */
-const meritPaid = (state) => state.merit + (state.meritOnly ?? 0);
+/** All the Merit the career was paid (economy.lifetimeMerit): counted toward the level, and Spare Merit. */
+const meritPaid = (state) => economy.lifetimeMerit(state);
 const freshStore = () => { const data = new Map(); const storage = { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: (key) => data.delete(key) }; return createCareerStore({ storage: () => storage, now: () => new Date(2026, 11, 1, 12), random: () => 0.42 }); };
 
 /** Files a run the way the Ladder does: its bouts (a Spare Uniform retry when one is lost), its commendation, an award. */

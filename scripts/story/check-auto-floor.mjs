@@ -2,7 +2,8 @@
 // The Story Auto floor check (docs/decisions/story-auto-floor.md): every live chapter's Auto runs on the real engine
 // (scripts/story/auto-floor.mjs), spread over a few workers, against the floors in the package's rules. It fails on a
 // cell under its floor that the known list does not name (a new chapter, or a bout that got harder), and on a known
-// cell that now passes, which must come off the list: the list only shrinks. The same bouts calibrate the simulator's
+// cell that now passes, which must come off the list: the list only shrinks. A kind's average is under its floor only
+// when its whole clustered 95% interval is; under it but reaching it prints a "near floor" notice and passes. The same bouts calibrate the simulator's
 // stand-in bout (scripts/story/auto-odds-fit.mjs), and the check fails when that calibration has drifted from them.
 //
 //   npm run story:auto-floor                  check (exit 1 on a new failure or a cleared one)
@@ -11,7 +12,7 @@
 //   AUTO_FLOOR_WORKERS=2 npm run story:auto-floor
 import { readFileSync, writeFileSync } from "node:fs";
 import { floorWorkers, playOnWorkers } from "../lib/worker-jobs.mjs";
-import { cellKey, compareKnown, floorFailures, floorJobs, floorsFor, KNOWN_FILE, readKnown } from "./auto-floor.mjs";
+import { cellKey, compareKnown, floorFailures, floorJobs, floorsFor, KNOWN_FILE, nearFloor, readKnown } from "./auto-floor.mjs";
 import { liveArcs, measuredStoryEnv } from "./auto-floor-env.mjs";
 import { fitAutoOdds, ODDS_FILE, readAutoOdds } from "./auto-odds-fit.mjs";
 
@@ -23,19 +24,25 @@ export async function runFloorCheck({ workers = floorWorkers(), root = "." } = {
   const runs = await playOnWorkers(new URL("./auto-floor-worker.mjs", import.meta.url), jobs, workers);
   const actOf = new Map(jobs.map((job) => [job.chapterId, env.pkg.arcs.get(job.arcId).act]));
   const bouts = runs.flatMap((run) => run.bouts);
-  const failures = floorFailures(bouts, (chapterId) => floorsFor(env.pkg.rules, actOf.get(chapterId)));
+  const floorsOf = (chapterId) => floorsFor(env.pkg.rules, actOf.get(chapterId));
+  const failures = floorFailures(bouts, floorsOf);
   const odds = fitAutoOdds(bouts);
   const drifted = JSON.stringify(odds) !== JSON.stringify(readAutoOdds(root));
-  return { ...compareKnown(failures, readKnown(root)), failures, runs, odds, drifted, workers, minutes: (Date.now() - started) / 60000 };
+  return { ...compareKnown(failures, readKnown(root)), failures, near: nearFloor(bouts, floorsOf), runs, odds, drifted, workers, minutes: (Date.now() - started) / 60000 };
 }
 
 const pct = (share) => `${Math.round(share * 100)}%`;
 
-/** One line per cell: chapter, kind, opponent, what it measured against its floor. */
+/** A min failure's note on the most-lost odds seed, when any of its bouts lose on it (empty otherwise). */
+const mostLostNote = (cell) => (cell.onMostLostSeed ? `; ${cell.onMostLostSeed} of them lose on odds seed ${cell.mostLostSeed}, the one bouts lose on most` : "");
+
+/** One line per cell: chapter, kind, opponent, what it measured against its floor (a near-floor notice has no weakest). */
 export function describeCell(cell) {
+  const interval = cell.halfWidth === undefined ? "" : ` ±${pct(cell.halfWidth)}`;
+  const weakest = cell.weakest ? ` (weakest: ${cell.weakest.slice(0, 3).map((foe) => `${foe.opponentId} ${pct(foe.win)} ×${foe.n}`).join(", ")})` : "";
   const measured = cell.rule === "mean"
-    ? `average ${pct(cell.value)} < ${pct(cell.floor)} (weakest: ${cell.weakest.slice(0, 3).map((foe) => `${foe.opponentId} ${pct(foe.win)} ×${foe.n}`).join(", ")})`
-    : `${cell.under} of ${cell.of} bouts under ${pct(cell.floor)} (lowest ${pct(cell.value)})`;
+    ? `average ${pct(cell.value)}${interval} < ${pct(cell.floor)}${weakest}`
+    : `${cell.under} of ${cell.of} bouts under ${pct(cell.floor)} (lowest ${pct(cell.value)}${mostLostNote(cell)})`;
   return `${cellKey(cell)}: ${measured}`;
 }
 
@@ -60,6 +67,8 @@ async function main() {
   console.log(`Story Auto floor: ${result.runs.length} runs, ${bouts} bouts, ${result.workers} workers, ${result.minutes.toFixed(1)} min.`);
   console.log(`${result.failures.length} cells under their floor; ${result.failures.length - result.fresh.length} of them known.`);
   for (const cell of result.fresh) console.log(`NEW  ${describeCell(cell)}`);
+  // Under the floor, but the interval reaches it: the odds seeds and runs cannot tell. A notice, never a failure.
+  for (const cell of result.near) console.log(`near floor  ${describeCell(cell)}`);
   for (const key of result.cleared) console.log(`PASSES NOW (remove from ${KNOWN_FILE}): ${key}`);
   if (shrink && result.cleared.length) { shrinkKnown(result.cleared, "."); console.log(`Removed ${result.cleared.length} cleared cells.`); }
   const rewrite = process.argv.includes("--write-odds");

@@ -9,74 +9,87 @@
         {
           "id": "DDB-CHR-CORE-039",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-020",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "action",
-          "text": "You put Friday’s bookings on three chairs. There is a paying group attached to each and space for one in the small hall."
-        },
-        {
-          "id": "b2",
-          "kind": "action",
-          "text": "Then Val takes you to Tuesday. Tuesday is a single line on a whole different page. It still has no date."
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "I kept the exits clear for the Last Dance. I thought never again would be a workable operating plan.",
-          "speaker": "DDB-CHR-CORE-039"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "Somebody at the events desk saw the deposits and wrote repeat next week.",
-          "speaker": "DDB-CHR-CORE-039"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "Three fees could patch that roof. Every week I hear what it costs us to leave it open.",
-          "speaker": "DDB-CHR-CORE-039"
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "Set Friday aside, Agent. I need one minute before I decide what to do with it.",
-          "speaker": "DDB-CHR-CORE-039"
-        },
-        {
-          "id": "b8",
           "kind": "caption",
-          "text": "On Friday’s ledger the office offers one command. “Resolve automatically?” Val puts a pencil across the key.",
-          "delivery": "narrator_caption"
+          "delivery": "night_book",
+          "text": "Entry. Every booking in this building goes into one ledger at the front desk. Tonight its keeper asked for the Agent, and the docket.",
+          "id": "o1",
+          "onstage": []
         },
         {
-          "id": "b9",
           "kind": "action",
-          "text": "Lee brings you two slips for Tuesday. The bell at his hip gives one frightened tap."
+          "text": "Venue Val keeps the hall's ledger: every event, every exit, every deposit. It holds three copies of one Saturday, and one Tuesday too many.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-039"
+          ]
         },
         {
-          "id": "b10",
           "kind": "line",
-          "text": "This one says I’m early. This one says I’m late. Both use the same clock. Can I go home in either of them?",
-          "speaker": "DDB-CHR-CORE-020"
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "The Saturdays I can explain: the events desk sold them. The Tuesday I can't. It has no date, so I can't say which week to cancel.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-039"
+          ]
         },
         {
-          "id": "b11",
           "kind": "line",
-          "text": "Agent, the next hand to ring that bell doesn’t have to be mine.",
-          "speaker": "DDB-CHR-CORE-020"
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "Agent, find me all three Saturday pages. I want them side by side on my desk before anyone sells a fourth.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-039"
+          ]
+        },
+        {
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does Val do with the extra Saturdays?",
+          "options": [
+            {
+              "label": "Mark all three VOID, in her own hand",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.val-voided"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.val-voided-saturdays"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Keep all three for the Board, unmarked",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.val-kept-copies"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.val-saturdays-on-file"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-039-1.mid": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -84,33 +97,49 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-020",
+          "id": "DDB-CHR-CORE-028",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "One of Lee's two papers is the recording secretary's booking, filed in Ms. Val's ledger on the Tuesday with no date.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "On the ledger's Tuesday page, one booking: “Hall. Tuesday, 7:00 p.m. First sitting. Timekeeper: premises bell.” A signature. No date.",
+          "id": "m1"
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "The other is the Board's counterfoil of the same form. She signed it before the hearing began. The Board sat without her.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b3",
           "kind": "line",
-          "text": "Lee, I am begging you to use the calendar with today's date.",
-          "speaker": "DDB-CHR-CORE-039"
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "Every Tuesday at seven the hall bell rings by itself, and the hall is empty. I stopped going to look.",
+          "id": "m2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "Pete says you read his script aloud, Agent. Read me this slip, then. Slowly. I want to hear what it leaves out.",
+          "id": "m3",
+          "when": {
+            "worldFlag": "world.pete-script-read-aloud"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "Pete says you kept his script shut for the Board. Do the same with my Saturdays: nobody opens them but us.",
+          "id": "m3b",
+          "when": {
+            "worldFlag": "world.pete-script-for-board"
+          }
+        },
+        {
+          "kind": "action",
+          "text": "Three copies of Saturday's booking are loose in the hall, one for each crowd. Val wants them on her desk.",
+          "id": "m4"
         }
       ]
     },
     "ch-039-1.pre-boss": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -118,32 +147,37 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-020",
+          "id": "DDB-CHR-CORE-028",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Let's pick a clock, Val. I've spent the day being early on one slip and late on the other.",
-          "speaker": "DDB-CHR-CORE-020"
-        },
-        {
-          "id": "b2",
           "kind": "action",
-          "text": "Val sets her stopwatch beside the hall clock and checks them against each other twice."
+          "text": "The Agent opens the docket. Inside is the Board's counterfoil of the same slip: the same signature, the same words, no date.",
+          "id": "p1"
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "We'll time one match by the hall clock. Once we know it can get us to the right minute, I'll put the date on the form.",
-          "speaker": "DDB-CHR-CORE-039"
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "Her slip says Tuesday, seven. No date. The only Tuesday in this ledger with no date is the one the copier made. So I'm giving her one.",
+          "id": "p2"
+        },
+        {
+          "kind": "action",
+          "text": "Val writes tonight's date on the counterfoil and strikes the extra Tuesday from the ledger. The hall clock says ten to seven.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Entered: the extra Tuesday cancelled by the ledger's keeper. The counterfoil dated in her hand.",
+          "id": "p4"
         }
       ]
     },
     "ch-039-1.vs": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -151,21 +185,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-020",
+          "id": "DDB-CHR-CORE-028",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Deal. If the Tuesday with no date tries to sneak into the schedule, I'm giving you the bell and running.",
-          "speaker": "DDB-CHR-CORE-020"
+          "speaker": "DDB-CHR-CORE-028",
+          "text": "Agent, you're in Val's place tonight: exits clear, clock honest. I'll take the other corner. No script, I promise.",
+          "id": "v1"
         }
       ]
     },
     "ch-039-1.won": {
-      "backdrop": "night-shift-reception-kiosk",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "039-chapter-1:victory"
       ],
@@ -175,63 +209,97 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-020",
+          "id": "STORY-RECORDING-SECRETARY",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Keep both slips open, Agent. One is the first hearing. One is the date the copier left blank.",
-          "speaker": "DDB-CHR-CORE-039"
-        },
-        {
-          "id": "b2",
           "kind": "action",
-          "text": "You hold the undated booking beside the signed counterfoil. Val stamps the actual date and cancels the repeat."
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "The bell rings once. The door opens. A woman is holding a notebook with “7 p.m. Hall empty” on every page.",
-          "delivery": "minutes",
+          "text": "Seven o'clock. The hall bell rings once, with no hand on it. The hall door opens from the inside.",
+          "id": "w1",
           "cue": {
-            "visual": "quiet"
+            "visual": "reveal"
           }
         },
         {
-          "id": "b4",
-          "kind": "line",
-          "text": "Have you been keeping the record while I was away?",
-          "speaker": "STORY-RECORDING-SECRETARY"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "I wrote down what they said. There was a clean page whenever somebody came to the desk.",
-          "speaker": "NPC-NIGHT-RECEPTIONIST"
-        },
-        {
-          "id": "b6",
           "kind": "action",
-          "text": "The Secretary turns the Minutes toward the lamp. She reads to the last line without moving to take the chair."
+          "text": "A woman walks out holding a notebook. Every page reads “7 p.m. Hall empty.” She is the Department's recording secretary.",
+          "id": "w2",
+          "onstage": [
+            "STORY-RECORDING-SECRETARY"
+          ]
         },
         {
-          "id": "b7",
+          "kind": "line",
+          "speaker": "STORY-RECORDING-SECRETARY",
+          "text": "And you are?",
+          "id": "w3",
+          "onstage": [
+            "STORY-RECORDING-SECRETARY"
+          ]
+        },
+        {
           "kind": "caption",
-          "text": "She put her finger on the blank next page and said, “You’ve been awake for all of it.”",
-          "delivery": "minutes"
+          "delivery": "night_book",
+          "text": "“Night desk,” I said.",
+          "id": "w4"
         },
         {
-          "id": "v05-iii-val-two-chairs",
           "kind": "action",
-          "text": "You put two glasses of water on the desk. The Secretary draws her own chair up beside the night desk’s chair."
+          "text": "She turns the Minutes toward the lamp and reads to the last line. Then she draws a chair up beside the night desk's chair, not into it.",
+          "id": "w5",
+          "onstage": [
+            "STORY-RECORDING-SECRETARY"
+          ]
+        },
+        {
+          "kind": "line",
+          "speaker": "STORY-RECORDING-SECRETARY",
+          "text": "You've been awake for all of it. Keep writing. I'll take the exhibits when the Board sits.",
+          "id": "w6",
+          "onstage": [
+            "STORY-RECORDING-SECRETARY"
+          ]
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Val's three Saturdays lie on her desk, each with VOID across it in her capitals.",
+          "id": "w7",
+          "when": {
+            "flag": "arc.val-voided"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Val's three Saturdays went to the Board in one folder, unmarked, as found.",
+          "id": "w7b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.val-kept-copies"
+              },
+              {
+                "notFlag": "arc.val-voided"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "Agent, someone has booked the hall for a magician. Paid in an envelope, no name on it. I don't book what I can't name.",
+          "id": "w8",
+          "onstage": [
+            "DDB-CHR-CORE-039"
+          ]
         }
       ]
     },
     "ch-039-1.lost": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "039-chapter-1:defeat"
       ],
@@ -241,22 +309,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-020",
+          "id": "DDB-CHR-CORE-028",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Keep the bell. We will check the original ledger together.",
-          "speaker": "DDB-CHR-CORE-039"
+          "speaker": "DDB-CHR-CORE-039",
+          "text": "Exits clear, clock wrong. We go again at the top of the hour.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "I'll bring both papers again. Please don't book the next round yesterday.",
-          "speaker": "DDB-CHR-CORE-020"
+          "speaker": "DDB-CHR-CORE-028",
+          "text": "No punchline. Just: get up.",
+          "id": "l2"
         }
       ]
     }

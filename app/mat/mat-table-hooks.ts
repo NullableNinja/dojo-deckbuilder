@@ -3,6 +3,8 @@
 // Each is called where its block used to sit in the component, so the mat's effects still run in the same order.
 import { useEffect, useRef, type MutableRefObject, type RefObject } from "react";
 import { softFailure } from "../platform/soft-failure.ts";
+import { landFocus } from "../ui/focus-landing";
+import { whatNeedsYou } from "./auto-battle-ui";
 import { comboOffersOpenAtOnce, commentaryEnabled } from "../platform/local-toggle";
 import { haptic } from "../ui/haptics.ts";
 import { playFoleyCues } from "../ui/paper-foley";
@@ -37,7 +39,7 @@ export function usePreloadInspector() {
  * Take over from the start: once the first bell's face-off is over, focus goes to the mat's heading (§3.11). The opening
  * scene's reveal hands focus back to its chip when it closes, so the heading waits while anything is `held` on screen.
  */
-export function useHeadingFocusAfterRestart(restarted: boolean | undefined, held: boolean) {
+export function useHeadingFocusAfterRestart(restarted: boolean | undefined, held: boolean, facingOff = false) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const headingFocused = useRef(false);
   useEffect(() => {
@@ -45,7 +47,30 @@ export function useHeadingFocusAfterRestart(restarted: boolean | undefined, held
     const timer = window.setTimeout(() => { headingFocused.current = true; headingRef.current?.focus(); }, 120);
     return () => window.clearTimeout(timer);
   }, [restarted, held]);
+  useFocusAfterFaceOff(facingOff, headingRef);
   return headingRef;
+}
+
+const FACE_OFF_SETTLE_MS = 200;
+
+/**
+ * The face-off's "Fight!" closes it and takes the focused button with it. A scene card that opens next takes focus
+ * itself (the Daily's); with none (a Job Board bout), focus would stay on <body>. It goes to what needs the player
+ * (the same order as taking the seat back from Auto: auto-battle-ui.tsx), else to the mat's heading (A11Y-D29), on a
+ * page the player has used (focus-landing.ts).
+ */
+function useFocusAfterFaceOff(facingOff: boolean, heading: RefObject<HTMLElement | null>) {
+  const wasFacingOff = useRef(facingOff);
+  useEffect(() => {
+    const closed = wasFacingOff.current && !facingOff;
+    wasFacingOff.current = facingOff;
+    if (!closed) return undefined;
+    const timer = window.setTimeout(() => {
+      if (document.querySelector("dialog:modal")) return;
+      landFocus(whatNeedsYou(null) ?? heading.current);
+    }, FACE_OFF_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [facingOff, heading]);
 }
 
 type CeremonyOptions = {

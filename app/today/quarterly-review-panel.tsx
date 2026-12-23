@@ -34,10 +34,12 @@ import { attemptMilestones, attemptSetup, handoffLaunch } from "./quarterly-raid
 import { CoachCall, MilestoneMeter } from "./quarterly-coaching-fan";
 import "./quarterly-review.css";
 import { softFailure } from "../platform/soft-failure";
+import { landFocus } from "../ui/focus-landing";
 import { openActivityBout } from "./event-handoff";
 import { activityHandoff } from "../result/match-events.ts";
 import { duelSlotOccupied, readSavedMatch } from "../mat/saved-match";
 import { saveStorage } from "../platform/save-store.ts";
+import { HostPortal } from "../ui/host-portal";
 
 type Card = { catalogId: string; name: string; cardType: string };
 const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
@@ -100,7 +102,8 @@ function weeklyAttempt(week: string, lead: string | undefined, roster: IndexedFi
   return { owned, setup, bench: setup?.rosters?.[0].slice(1) ?? [] };
 }
 
-export function QuarterlyReview() {
+/** `actionRow`: on a phone screen, the row Start (and what it costs and pays) moves into; in place elsewhere. */
+export function QuarterlyReview({ actionRow = null }: { actionRow?: HTMLElement | null } = {}) {
   const [week] = useState(weekKey);
   const edition = useMatchEdition("weekly");
   const review = reviewFor(week, edition);
@@ -117,6 +120,9 @@ export function QuarterlyReview() {
   const selectedFighter = record.active?.fighterId ?? fighterId;
   const { owned, setup, bench } = weeklyAttempt(week, selectedFighter, roster, record.active, edition);
   const { attempt, report, issue, start, call, close, takeOver, saveBeat, pause, abandon } = useReviewAttempt(week, selectedFighter, owned, () => setRecord(readReview(week)));
+  // "Pause and save review" closes the reel and its opener with it: focus goes to Resume, never <body> (A11Y-D29).
+  const startButton = useRef<HTMLButtonElement>(null);
+  const pauseAndLand = () => { pause(); window.requestAnimationFrame(() => landFocus(startButton.current)); };
   const boss = setup?.opponentId ?? review.bossId;
   const bossArt = portrait(boss);
   return <section className="qr-panel" aria-labelledby="qr-title">
@@ -140,10 +146,12 @@ export function QuarterlyReview() {
         </div>
         <p className="qr-rules">Coach every {COACHING.every} rounds · score = damage</p>
         {record.active && <p className="qr-rules qr-checkpoint" role="status">{record.active.handoff ? "Saved on the mat. Finish this review by hand." : `Review paused. ${record.active.plans.length} coaching ${record.active.plans.length === 1 ? "call" : "calls"} saved.`} Resuming uses no extra attempt.</p>}
-        {(record.active || left > 0) && <button type="button" className="bout-fight qr-start" aria-describedby={!record.active ? "qr-attempt-cost" : undefined} onClick={start} disabled={!record.active && !setup}>{record.active?.handoff ? "Resume on the mat" : record.active ? "Resume your review" : "Start the review"} <span aria-hidden="true">→</span></button>}
+        <HostPortal host={actionRow}>
+        {(record.active || left > 0) && <button type="button" ref={startButton} className="bout-fight qr-start" aria-describedby={!record.active ? "qr-attempt-cost" : undefined} onClick={start} disabled={!record.active && !setup}>{record.active?.handoff ? "Resume on the mat" : record.active ? "Resume your review" : "Start the review"} <span aria-hidden="true">→</span></button>}
         {(record.active || left > 0) && <p className="qr-next-pay">{nextPayWords(nextMilestone(week, record.best, attemptMilestones(edition, record.active)))}</p>}
         {!record.active && <p className="qr-rules" id="qr-attempt-cost">{left ? "Uses one attempt." : nextReset()}</p>}
         {record.active && <button type="button" className="button ghost" onClick={abandon}>Abandon this attempt</button>}
+        </HostPortal>
       </div>
       {issue && <p className="qr-save-trouble" role="alert">{issue}</p>}{report && <ReviewReport report={report} week={week} />}
       <div className="qr-scorecard">
@@ -175,7 +183,7 @@ export function QuarterlyReview() {
       fighters={[{ card: BY_ID.get(attempt.fighterId) as unknown as ArtCard, name: shortName(attempt.fighterId), maxHp: attempt.maxHp[0] }, { card: BY_ID.get(attempt.bossId) as unknown as ArtCard, name: shortName(attempt.bossId), maxHp: attempt.maxHp[1] }]}
       stamp={reviewDone(attempt.review) ? `${reviewDamage(attempt.review)} dmg` : undefined}
       onTakeOver={(eventIndex) => takeOver(eventIndex)}
-      initialBeat={attempt.initialBeat} onBeat={saveBeat} onDismiss={pause} dismissLabel="Pause and save review"
+      initialBeat={attempt.initialBeat} onBeat={saveBeat} onDismiss={pauseAndLand} dismissLabel="Pause and save review"
       between={<CoachCall review={attempt.review} beats={attempt.beats} names={[shortName(attempt.fighterId), shortName(attempt.bossId)]} milestones={attemptMilestones(edition, record.active)} onCall={call} onTakeOver={() => takeOver(null)} />} />}
   </section>;
 }

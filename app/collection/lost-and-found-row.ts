@@ -1,5 +1,5 @@
 // Lost & Found's row on Today (app/today/today-rows.ts): read from the install record and the career, never written.
-import packsJson from "../../content/packs.json" with { type: "json" };
+import packsJson from "../data/packs-rules.json" with { type: "json" };
 import { careerStore, economy, type CareerState } from "../career/career.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import type { TodayRow } from "../today/today-rows.ts";

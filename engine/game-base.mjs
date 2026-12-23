@@ -1,4 +1,5 @@
 import { attackPower, chooseAttack, chooseDefense, choosePractice, choosePurchase, cost, focus, guard } from "./bots/bots.mjs";
+import { suddenDeathWinner } from "./game/sudden-death.mjs";
 import { comboTimingAllows, comboContext, comboEffects, evaluateCombo } from "./combos/combo-runtime.mjs";
 import { CHARACTER_ABILITIES, ZONE_GRANT_SPENT_ON_ELIGIBLE_ATTACK, characterZoneGrants } from "./effects/character-abilities.mjs";
 import { applyHouseRuleCosts, effectiveDefinition, pooledDecks, resolveTableOptions, tableOption, tableOptionsAreDefault } from "./table-options.mjs";
@@ -2088,13 +2089,16 @@ export class Game {
     const answer = this.characterEvent(defender, "incomingAttack", { attacker, card, zone, context: {}, temporaryAttackBonus, modifierBonus: temporaryAttackBonus + modifierAt(attackContext) - nextAttackStatus });
     const defenderCharacter = answer.context.attackPowerAdjustment ?? 0;
     const nativeAttack = attackPower(card) + attacker.atk + weaponBonus + tempo + attacker.nextAttackPower + standingAttackStatus + (context.attackPowerModifier ?? 0) + reactionAttackModifier + reversalBonus + defenderCharacter;
-    const attack = this.trainingAttackPower?.(attacker, card, nativeAttack) ?? nativeAttack;
+    // A ruleset's own changes to the total (an optional seam: Second Printing statuses and answers), each a labelled part.
+    const rulesetAttackParts = this.trainingAttackParts?.(attacker, card, nativeAttack) ?? [];
+    const attack = nativeAttack + rulesetAttackParts.reduce((total, part) => total + part.value, 0);
     attackParts.add("Tempo", tempo);
     attackParts.add("Next Attack", attacker.nextAttackPower);
     attackParts.add("Status", standingAttackStatus);
     attackParts.add("Reaction", reactionAttackModifier);
     attackParts.add("Reversal", reversalBonus);
     attackParts.add("Defender Character", defenderCharacter);
+    for (const part of rulesetAttackParts) attackParts.add(part.label, part.value);
     attacker.nextAttackPower = 0;
 
     // Three layers: standing DEF (Character DEF and DEF modifiers), the Defense card's Guard (never
@@ -2120,13 +2124,17 @@ export class Game {
     blockParts.add("Location", counted(defenseBase) - counted(defenseEquipment));
     blockParts.add("Effect", counted(defenseContext) - counted(defenseBase));
     blockParts.add("Guard minimum", cardGuard - (defenseCard ? guardWithModifiers : 0));
-    const unpiercedBlock = (this.trainingCharacterDefense?.(defender) ?? defender.def) + defenseStatus + (defenseContext.defenseModifier ?? 0) + cardGuard + armor;
+    const characterDefense = this.trainingCharacterDefense?.(defender) ?? defender.def;
+    blockParts.add("DEF change", characterDefense - defender.def);
+    const unpiercedBlock = characterDefense + defenseStatus + (defenseContext.defenseModifier ?? 0) + cardGuard + armor;
     const piercing = (context.piercing ?? 0) + this.statusValue(attacker, "piercing");
     const piercedArmor = Math.max(0, Math.min(piercing, armor));
     const prevention = (defenseContext.damagePrevention ?? 0) + this.statusValue(defender, "preventDamage") + reactionPrevention;
     // A Signature Finisher (the Personnel Track) cannot be blocked while the defender is at a third of their HP or less.
     const unblockable = Boolean(this.combat?.marks?.includes(`mark:${UNBLOCKABLE_BELOW_THIRD}`)) && defender.hp <= defender.maxHp / 3;
     const block = unblockable ? 0 : Math.max(0, unpiercedBlock - piercedArmor);
+    blockParts.add("Piercing", -piercedArmor);
+    blockParts.add(unblockable ? "Unblockable" : "Defense minimum", block - (unpiercedBlock - piercedArmor));
     const unreduced = Math.max(this.definition.combat.damageFloor, attack - block - prevention);
     // Character damage reduction ("when you would take 4 or more damage", "the first time each round you are Hit").
     const nativeDamage = unreduced > 0 ? Math.max(this.definition.combat.damageFloor, this.characterEvent(defender, "damageIncoming", { attacker, card, damage: unreduced }).damage) : unreduced;
@@ -3406,16 +3414,7 @@ export class Game {
     let pool = [...players];
     for (const key of order) {
       if (pool.length < 2) break;
-      if (key === "suddenDeath") {
-        while (pool.length > 1) {
-          const reveals = pool.map((player) => { const source = player.deck.length ? player.deck : player.discard.length ? player.discard : player.leftGame ?? []; return { player, value: source.length ? cost(this.rng.pick(source)) : 0 }; });
-          const top = Math.max(...reveals.map((entry) => entry.value));
-          const next = reveals.filter((entry) => entry.value === top).map((entry) => entry.player);
-          if (next.length === pool.length) { pool = [this.rng.pick(pool)]; break; }
-          pool = next;
-        }
-        break;
-      }
+      if (key === "suddenDeath") return suddenDeathWinner(pool, { costOf: cost, rng: this.rng });
       const score = keys[key]; if (!score) continue;
       const top = Math.max(...pool.map(score)); pool = pool.filter((player) => score(player) === top);
     }

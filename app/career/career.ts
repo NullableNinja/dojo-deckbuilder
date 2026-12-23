@@ -10,7 +10,7 @@
 //   - Every read and write is wrapped in try/catch; blocked storage means no career, never a crash.
 //   - A corrupt primary is restored from the backup. A record from a newer schema is never overwritten:
 //     the career opens read-only so it can still be exported.
-import packsJson from "../../content/packs.json" with { type: "json" };
+import packsJson from "../data/packs-rules.json" with { type: "json" };
 import { FIGHTER_CARDS, SECOND_PRINTING_COLLECTIBLE, SHELL_BOSS_CARDS } from "../cards/card-index.ts";
 import cardStamps from "../../content/card-stamps.json" with { type: "json" };
 import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy/collection.mjs";
@@ -75,7 +75,7 @@ export type CareerState = {
   /** Merit that counted toward the Clearance Level (packs.json earnRules.clearance): the level is read from this. */
   merit: number;
   /** Merit paid that did not count toward the level (time away, Auto finished unwatched): still the player's, in Petty Cash. */
-  meritOnly?: number;
+  meritOnly?: number; /** Level progress a track move granted that is not Merit (engine/economy/wallet.mjs lifetimeMerit). */ trackCredit?: number;
   claimedLevels: number[];
   /** Series whose one-time completion rewards (wallet kinds such as Foil Sheets) were paid. */
   claimedSeries?: string[];
@@ -294,7 +294,7 @@ export { canCompress, codeWithinLimit, crc32, decodeCardSet, encodeCardSet, from
 export async function exportCode(state: CareerState) {
   const payload = JSON.stringify({
     v: state.schema, id: state.profileId, c: state.createdAt, r: state.packsRevision, s: state.rngSeed, n: state.packSerial,
-    k: state.starterKits, o: encodeCardSet(state.opened), w: state.wallet, m: state.merit, ...(state.meritOnly ? { mo: state.meritOnly } : {}), l: state.claimedLevels,
+    k: state.starterKits, o: encodeCardSet(state.opened), w: state.wallet, m: state.merit, ...(state.meritOnly ? { mo: state.meritOnly } : {}), ...(state.trackCredit ? { tc: state.trackCredit } : {}), l: state.claimedLevels,
     b: state.bonusRewards, st: state.streak, x: state.stats,
     ...(state.foils?.length ? { f: state.foils } : {}), ...(state.usage && Object.keys(state.usage).length ? { u: state.usage } : {}),
     ...(state.claimedSeries?.length ? { cs: state.claimedSeries } : {}), ...(state.purchases?.length ? { pu: state.purchases } : {}),
@@ -380,7 +380,7 @@ export async function parseCode(code: string): Promise<CareerState> {
   return normalizeState({
     schema: CAREER_SCHEMA, profileId: data.id, createdAt: data.c, packsRevision: data.r, rngSeed: data.s, packSerial: data.n,
     starterKits: data.k, opened: decodeCardSet((data.o ?? {}) as { bits?: Record<string, string>; loose?: string[] }), wallet: data.w,
-    merit: data.m, meritOnly: data.mo, claimedLevels: data.l, bonusRewards: data.b, streak: data.st, stats: data.x, foils: data.f, usage: data.u,
+    merit: data.m, meritOnly: data.mo, ...(data.tc ? { trackCredit: data.tc } : {}), claimedLevels: data.l, bonusRewards: data.b, streak: data.st, stats: data.x, foils: data.f, usage: data.u,
     claimedSeries: data.cs, purchases: data.pu,
     claimedQuarters: data.q, curveRevision: data.cv, milestoneLedger: data.ml === 1, levelFloor: data.lf, keptRoster: data.kr, modesUsed: data.mu, collectionMigration: data.cm,
     ledger: data.lg, claimedGrants: data.cg, storyFinishes: data.sf, storySlots: data.ss, timesheet: data.ts, pto: data.pt, latestDay: data.ld, paidIds: data.pi,
@@ -414,7 +414,7 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     wallet: Object.fromEntries(Object.entries(wallet).map(([currency, amount]) => [currency, Math.max(0, Math.floor(asNumber(amount)))])),
     merit: Math.max(0, Math.floor(asNumber(raw.merit))),
     // A career from before the Clearance weights had every Merit counted toward its level: none is Spare Merit.
-    meritOnly: Math.max(0, Math.floor(asNumber(raw.meritOnly))),
+    meritOnly: Math.max(0, Math.floor(asNumber(raw.meritOnly))), ...(asNumber(raw.trackCredit) >= 1 ? { trackCredit: Math.floor(asNumber(raw.trackCredit)) } : {}),
     claimedLevels: Array.isArray(raw.claimedLevels) ? raw.claimedLevels.filter((level): level is number => Number.isInteger(level)) : [],
     claimedSeries: [...new Set(asStrings(raw.claimedSeries))].sort(),
     purchases: asPurchases(raw.purchases),

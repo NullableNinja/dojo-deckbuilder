@@ -11,6 +11,7 @@ import { flushSync } from "react-dom";
 import { routeMove, type RouteMove } from "./route-move";
 import { readRoute, subscribeToRoute, type SiteRoute } from "./routing";
 import { routeOf } from "./routes";
+import { pageShown } from "./page-shown";
 import "./route-motion.css";
 
 export { routeMove, type RouteMove };
@@ -35,15 +36,6 @@ function skippedIsExpected(error: unknown) {
 
 /** The move in flight, so a quick second move is never cleared by the first one's end. */
 let current: ViewTransition | null = null;
-
-/** Wait until the stage shows the page, not its loading note (a lazy page resolving), at most `limit` ms. */
-function pageShown(limit: number): Promise<void> {
-  const until = performance.now() + limit;
-  return new Promise((resolve) => {
-    const look = () => (!document.querySelector(".view-stage .mat-loading") || performance.now() > until ? resolve() : requestAnimationFrame(look));
-    look();
-  });
-}
 
 /**
  * Show the next route: inside a view transition when one fits, else at once (exactly as before transitions). The next

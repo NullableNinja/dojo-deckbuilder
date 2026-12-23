@@ -213,7 +213,7 @@ function leaveOrBottomTopCard(op) {
 function keepUpToOneOnTop(op) {
   if (op.action !== "inspect" || !Number.isInteger(op.amount) || op.amount < 1 || (op.target ?? "self") !== "self"
     || !exactly(op.options, { from: "ownDeckTop", reshuffle: false, countsAsDraw: false, chooseTop: { min: 0, max: 1 }, remainder: "deckBottom" })) return null;
-  return { ...frame(op), action: "inspect", target: "self", amount: op.amount, options: { countsAsDraw: false, chooseTop: { min: 0, max: 1 }, remainder: "deckBottom" } };
+  return { ...frame(op), action: "inspect", target: "self", amount: op.amount, options: { upTo: true, countsAsDraw: false, chooseTop: { min: 0, max: 1 }, remainder: "deckBottom" } };
 }
 
 /** Printed Location patterns with no resolver name: (op) => plain operation, or null. */

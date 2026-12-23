@@ -6,6 +6,7 @@ import { activityIsSaved, openActivityBout } from "../today/event-handoff.ts";
 import { type Incident } from "./bulletin.ts";
 import { filedIncident, type weeklyActivity } from "./weekly-activity.ts";
 import { Term } from "../ui/term";
+import { formatAmount } from "../ui/amount.ts";
 
 type IncidentProps = {
   details: ReturnType<typeof weeklyActivity>;
@@ -28,7 +29,7 @@ export function WeeklyIncident({ details, origin, articleRef, headingRef }: Inci
     <p>{board.incident.notice}</p>
     <FieldSettings table={board.incident.table} />
     <p className="bulletin-matchup">You play <b>{you.name}</b> against <b>{them.name}</b>, a Certified computer rival. Finish the bout to file this week’s incident.</p>
-    {filed && <p><b>{filed.won ? "Won" : "Lost"} · incident filed</b>{filed.merit !== undefined && ` · ${filed.merit} Merit paid`}</p>}
+    {filed && <p><b>{filed.won ? "Won" : "Lost"} · incident filed</b>{filed.merit !== undefined && ` · ${formatAmount(filed.merit)} Merit paid`}</p>}
     <button type="button" className="button primary" onClick={answer}>{activityIsSaved(event) ? "Resume the incident" : filed ? "Fight the incident again" : "Answer the incident"}</button>
   </article>;
 }
