@@ -70,9 +70,12 @@ test("sideways, the finish-it offer leaves the stage its height and the controls
 
 // The shortest phones (the lead, Dec 23): the strip is one line that scrolls on its own, the facts that matter most
 // first, a fade on the side with more, a tab stop while there is more, and every fact still read out.
-test("on the shortest phones the strip is one sideways line, most important facts first", () => {
+test("on the shortest phones, upright or held sideways, the strip is one sideways line, most important facts first", () => {
   const css = read("app/mat/bout-reel-dialog.css");
-  const shortest = css.slice(css.indexOf("@media (orientation: portrait) and (max-height: 700px) {\n  .bout-reel__head h2"));
+  // Sideways too: a second line of facts would take the room the controls beside the stage need (Step's two rows).
+  const head = "@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {\n  .reel-status { flex-wrap: nowrap";
+  assert.ok(css.includes(head), "one block for the shortest upright phones and a phone held sideways");
+  const shortest = css.slice(css.indexOf(head), css.indexOf("\n}\n", css.indexOf(head)));
   assert.match(shortest, /\.reel-status \{ flex-wrap: nowrap;[^}]*overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x;/, "the strip scrolls, never the page");
   for (const [fact, order] of [["momentum", 1], ["belt", 2], ["hand", 3], ["location", 4]]) assert.ok(shortest.includes(`.reel-status > [data-fact="${fact}"] { order: ${order}; }`), `${fact} comes at ${order}`);
   assert.match(shortest, /\.reel-status\.has-more-after \{ mask-image:/);

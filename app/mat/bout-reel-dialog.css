@@ -15,7 +15,7 @@
 .bout-reel__round { padding: 4px 10px; color: #fffaf0; background: var(--pf-ink-panel); border-radius: 3px; font: 800 11px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 
 /* The stage: an ink-blue spotlight over a paper floor. The fighters stand on the floor line. */
-.bout-reel__stage { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-height: clamp(250px, min(46vw, 40dvh), 340px); padding: 12px 18px 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, var(--pf-stage-glow), var(--pf-stage) 62%, var(--pf-stage-deep)); isolation: isolate; }
+.bout-reel__stage { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-height: clamp(250px, min(46vw, 36dvh), 340px); padding: 12px 18px 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, var(--pf-stage-glow), var(--pf-stage) 62%, var(--pf-stage-deep)); isolation: isolate; }
 .bout-reel__stage::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 22%; background: var(--pf-surface-dim); border-top: 3px solid var(--pf-line-strong); }
 .reel-fighter { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-width: 0; }
 .reel-hp { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 10px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
@@ -240,11 +240,10 @@
 @media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {
   .bout-reel__head .eyebrow { display: none; }
 }
-/* The shortest phones: the strip is one line that scrolls sideways on its own (never the page), the facts that matter
-   most first (Round, HP, Momentum) and a fade on the side that has more; the heading keeps to one line, the plates sit
-   tighter and the caption a size smaller, so the fighters keep room to stand. */
-@media (orientation: portrait) and (max-height: 700px) {
-  .bout-reel__head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The strip as one line that scrolls sideways on its own (never the page), the facts that matter most first and a fade
+   on the side that has more: on the shortest upright phones, and on a phone held sideways, where a second line of
+   facts would take the room the controls beside the stage need (Step's two rows). */
+@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {
   .reel-status { flex-wrap: nowrap; gap: 0 12px; padding: 5px 12px; overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; }
   .reel-status::-webkit-scrollbar { display: none; }
   .reel-status:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: -3px; }
@@ -257,6 +256,11 @@
   .reel-status.has-more-after { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
   .reel-status.has-more-before { mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
   .reel-status.has-more-before.has-more-after { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+}
+/* The shortest upright phones: the heading keeps to one line, the plates sit tighter and the caption a size smaller, so
+   the fighters keep room to stand. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .bout-reel__head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bout-reel[open] .reel-hp { padding: 4px 8px 14px; }
   .bout-reel__caption { font-size: 14px; }
   /* The big moment's nudge (first in the controls, its choice under it) sits a size smaller; the K.O. lands on the fighters, not the plates. */
