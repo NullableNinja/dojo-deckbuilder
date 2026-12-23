@@ -6,7 +6,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
-import { fileFinishedMatch, filedMatch, filedResultId } from "../../app/result/match-filing.ts";
+import { fileFinishedMatch, filedMatch, filedPersonnelId, filedResultId } from "../../app/result/match-filing.ts";
+import { personnelFiling } from "../../app/career/personnel-filing.ts";
 import { resultIdOf } from "../../app/result/result-id.ts";
 import { readFinishedBouts } from "../../app/result/finished-bouts.ts";
 import { readFileSync } from "node:fs";
@@ -137,7 +138,7 @@ test("a result filed under the old id (match and decision count) is not filed ag
 test("resultIdOf is the one builder of a result id: the mat's verdicts and banter get the filed id, not one of their own", () => {
   const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
   assert.match(tableMatSource(), /<EventVerdict [^>]*resultId=\{finished \? filedResultId\(session, filed\) : ""\}/);
-  assert.match(tableMatSource(), /personnelId=\{finished \? filedResultId\(session, filed\) : ""\}/, "banter finds the win Personnel filed");
+  assert.match(tableMatSource(), /personnelId=\{finished \? filedPersonnelId\(session, filed\) : ""\}/, "banter finds the win Personnel filed");
   assert.doesNotMatch(tableMatSource(), /`\$\{matchIdFor\(session\.setup\)\}:\$\{finished\.decisions\.length\}`/, "no old-format id is built on the mat");
   assert.doesNotMatch(read("app/result/match-verdicts.tsx"), /matchIdFor|decisions/, "the verdicts build no id");
   assert.match(read("app/result/match-verdicts.tsx"), /verdict\(\{ game, setup, human, resultId, id,/);
@@ -147,4 +148,17 @@ test("the result sheet goes by the id the match was filed under, old format or n
   const session = finished(8, { event: { kind: "jobs", id: "contract-test" } });
   assert.equal(filedResultId(session, null), resultIdOf(session), "not filed yet: the id it files under");
   assert.equal(filedResultId(session, { resultId: "quick-duel:8:old:234" }), "quick-duel:8:old:234", "filed: the id it was filed under");
+});
+
+// Personnel files a bout from a position (a Story bout, a Spare Uniform retry) under its match id, so every way of
+// playing it files once; banter must look for that id, or it misses the win Personnel counted and counts it again.
+test("the result sheet's banter looks for the id Personnel filed the match under, from the opening or a position", () => {
+  const opening = finished(8, { event: { kind: "jobs", id: "contract-test" } });
+  assert.equal(personnelFiling(opening, 0, resultIdOf(opening)).id, filedPersonnelId(opening, null), "from the opening: its result id");
+  assert.equal(filedPersonnelId(opening, null), resultIdOf(opening));
+  const saved = opening.save();
+  const fromPosition = { save: () => ({ ...saved, setup: { ...saved.setup, position: { seats: [] }, event: { kind: "saga", id: "parry-1:test", filesPersonnel: true } } }), game: opening.game, setup: { ...saved.setup, position: { seats: [] } }, decisions: opening.decisions };
+  const filing = personnelFiling(fromPosition, 0, resultIdOf(opening));
+  assert.equal(filing.id, `quick-duel:8:${saved.setup.fighters.join("+")}`, "from a position: its match id");
+  assert.equal(filedPersonnelId(fromPosition, null), filing.id, "and banter looks for the same id");
 });
