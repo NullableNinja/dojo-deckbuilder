@@ -3,6 +3,13 @@
   "entries": [
     {
       "date": "2026-12-23",
+      "title": "Ladder: switch between Watch and Brief mid-run",
+      "body": "During a Ladder Auto run, the chain bar offers \"Brief from here\" while you watch and \"Watch from here\" while on Brief, and it remembers your choice. Ladder text is never smaller than 12px, and screen readers and the Tab key go through the fight reel's status strip in the order you see it.",
+      "tryIt": "#ladder",
+      "prs": [656]
+    },
+    {
+      "date": "2026-12-23",
       "title": "Story on Auto beats the bosses",
       "body": "Story on Auto now heals before a boss and picks better cards; every boss is beaten 97%+ of the time.",
       "tryIt": "#campaigns",
