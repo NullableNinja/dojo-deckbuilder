@@ -110,6 +110,7 @@ Each phase ends with `npm run build`, `npm test`, both themes on desktop and pho
 **Phase 7: Bots, balance and certification.**
 - Simulator runs per edition: win rates by fighter, first-player advantage, average match length, status uptime, and a dead-card report.
 - Tune numbers with ChatGPT, then certify (section 8).
+- Fighter pass, to re-check at a larger sample: Auntie Parry (DDB-CHR-CORE-001) is 61% with CARDS R3 (Breathe In's and Three Breaths' next Attack pays Focus and Momentum), up from 59%, inside the ±8% band of `npm run balance`'s 160 games. Every whole-number stat step overshoots (Speed 3→2: 38%, DEF 4→3: 21%; Starting HP is the mode's, not the fighter's), so she is left as she is (lead, Dec 23).
 
 **Phase 8: Release.**
 - Second Printing is selectable as "Second Printing (preview)" from Phase 4 onward.
