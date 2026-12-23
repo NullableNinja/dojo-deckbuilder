@@ -284,7 +284,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     return () => bout.matShown(false);
   }, []);
   useEffect(() => { if (auto.finished) setAwayCard(true); }, [auto.finished]);
-  const headingRef = useHeadingFocusAfterRestart(restarted, facingOff || packOpen || Boolean(sceneReveal));
+  const headingRef = useHeadingFocusAfterRestart(restarted, facingOff || packOpen || Boolean(sceneReveal), facingOff);
   // A reveal or a decision sheet covers the AUTO button, so each offers "Let Auto play" itself. Auto takes the seat in
   // the style it played last; a decision waiting on the player is then Auto's to answer, with its own judgement, so the
   // bout goes on exactly as if Auto had held the seat from the start.

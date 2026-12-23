@@ -35,6 +35,8 @@ const REEL_STUBS = {
   // The real auto-close (Stay, the one-time notice): the behaviour under test (A11Y-D26).
   "./reel-auto-close": transpiledStub(join(root, "app/mat/reel-auto-close.tsx")),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
+  // The reel holds the shell's sign-in memo while it runs (#568); the hold is not what this test is about.
+  "../shell/shell-busy-hooks": stub("export const useShellHold = () => {};"),
 };
 
 /** A module's source transpiled with its relative imports swapped for stubs. */
