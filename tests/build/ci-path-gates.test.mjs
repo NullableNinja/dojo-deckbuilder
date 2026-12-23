@@ -1,41 +1,68 @@
 // A plain pull request (no batch/ branch, no full-ci label) runs the slow checks its change can break, and nothing else
-// (the lead, Dec 23): auto-floors when Story content, the Story engine, a floor script or the calibration changes, and
-// boss-bands when boss content or the engine changes; both when card content changes (the canonical card JSON or the
-// generated data in app/data/: Cards' #583 moved a boss cell through them). Both jobs start on every pull request and decide in their first
-// step; these dry runs play that step's own shell for made-up pull requests (tests/helpers/workflow-jobs.mjs).
+// (the lead, Dec 23): auto-floors and boss-bands start on every pull request and decide in their first step whether the
+// change touches anything the check loads. A filter skips only what can't move its check, and over-triggers when in
+// doubt (the code desk's review of #636): each is checked here against a trace of the files its check really loads
+// (tests/helpers/trace-loads/), and dry runs play each decision step's own shell for made-up pull requests
+// (tests/helpers/workflow-jobs.mjs dryRunPaths).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { dryRunPaths, jobRuns, workflowJob } from "../helpers/workflow-jobs.mjs";
 import { filesForTier, jobTestFiles } from "../../scripts/check/run-tests.mjs";
 
-const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const read = (path) => readFileSync(join(root, path), "utf8");
 const ci = read(".github/workflows/ci.yml");
 const plain = (changed) => ({ event: "pull_request", headRef: "speed/some-fix", changed });
 const plays = async (job, event) => (await dryRunPaths(ci, job, event)).plays;
-/** Card content: the canonical JSON and the generated data the engine loads (the files #583 changed among them). */
-const CARD_CONTENT = ["content/editions/second-printing/effects.json", "content/editions/second-printing/runtime.json", "content/editions/second-printing/source/published-models.json", "content/cards.json", "content/card-effects.json", "content/card-effects/strikes.json", "content/effects.json", "app/data/second-printing-play.json", "app/data/cards.json"];
+/** The filter a job's decision step applies on a plain pull request, as a RegExp (grep -E and JS agree on its forms). */
+const plainFilter = { "auto-floors": "wide", "boss-bands": "own" };
+const filterOf = (job) => new RegExp(workflowJob(ci, job).match(new RegExp(`\\n {10}${plainFilter[job]}='([^']+)'\\n`))[1]);
+
+/** The repository files a check loads as it starts, its worker threads included (tests/helpers/trace-loads/run.mjs). */
+function tracedLoads(check) {
+  const dir = mkdtempSync(join(tmpdir(), "trace-loads-"));
+  try {
+    const out = join(dir, "loads");
+    execFileSync(process.execPath, ["--import", "./tests/helpers/trace-loads/preload.mjs", "tests/helpers/trace-loads/run.mjs", check], { cwd: root, env: { ...process.env, TRACE_LOADS_FILE: out }, stdio: ["ignore", "ignore", "inherit"] });
+    const paths = readFileSync(out, "utf8").split("\n").filter((path) => path.startsWith(root)).map((path) => path.slice(root.length));
+    return [...new Set(paths)].filter((path) => !path.startsWith("node_modules/") && !path.startsWith("tests/helpers/trace-loads/")).sort();
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+for (const [check, expected] of [["auto-floors", ["engine/story/", "content/story/", "app/story/story-bout-play.ts", "scripts/lib/clustered-interval.mjs", "scripts/measure/story-credit-measure.mjs"]], ["boss-bands", ["engine/bosses/", "content/bosses/", "app/mat/engine-session.ts", "app/today/quarterly-raid.ts", "scripts/measure/boss-v3-bands.mjs"]]]) {
+  test(`every file ${check} loads, its workers' included, puts it in play on a plain pull request`, { timeout: 120_000 }, () => {
+    const loads = tracedLoads(check);
+    for (const part of expected) assert.ok(loads.some((path) => path.startsWith(part)), `the trace reaches ${part} (${loads.length} files)`);
+    const filter = filterOf(check);
+    assert.deepEqual(loads.filter((path) => !filter.test(path)), [], `${check}'s filter misses files its check loads: widen it`);
+  });
+}
+
+test("auto-floors on a plain pull request plays for anything the floor's bouts load", async () => {
+  for (const path of ["content/story/packages/act-one-invoices/package.json", "content/story/auto-odds.json", "engine/story/chapter-run.mjs", "engine/bout/play.mjs", "engine/bots/policies.mjs", "engine/game.mjs", "scripts/story/auto-floor.mjs", "scripts/story/auto-odds-fit.mjs", "scripts/lib/clustered-interval.mjs", "scripts/measure/story-credit-measure.mjs", "app/story/story-bout-play.ts", "app/mat/engine-session.ts", "content/bosses/v3/encounters.json", "package-lock.json", "tests/story/story-auto-floor.test.mjs", ".github/workflows/ci.yml"]) assert.equal(await plays("auto-floors", plain([path])), true, `${path} plays the Story floor`);
+  for (const path of ["README.md", "app/ui/globals.css", "app/shell/routing.ts", "docs/decisions/story-auto-floor.md", "tests/story/story-engine.test.mjs"]) assert.equal(await plays("auto-floors", plain([path])), false, `${path} stays light`);
+  assert.match((await dryRunPaths(ci, "auto-floors", plain(["README.md"]))).printed, /not in play/, "a light run says why it did not play");
+});
+
+test("boss-bands on a plain pull request plays for anything the bands load", async () => {
+  for (const path of ["content/bosses/v3/encounters.json", "engine/bosses/v3/content.mjs", "engine/bout/play.mjs", "engine/bots/policies.mjs", "app/mat/engine-session.ts", "app/today/quarterly-raid.ts", "app/ladder/run-seeds.ts", "app/ui/amount.ts", "package.json", "package-lock.json", "app/package.json", "scripts/measure/boss-v3-bands.mjs", "scripts/measure/boss-v3-band-worker.mjs", "tests/engine/boss-v3-balance.baseline.json", ".github/workflows/ci.yml"]) assert.equal(await plays("boss-bands", plain([path])), true, `${path} plays the bands`);
+  for (const path of ["README.md", "app/ui/globals.css", "app/story/story-bout-play.ts", "scripts/story/auto-floor.mjs", "docs/bosses-v3.md"]) assert.equal(await plays("boss-bands", plain([path])), false, `${path} stays light`);
+  assert.match((await dryRunPaths(ci, "boss-bands", plain(["README.md"]))).printed, /not in play/);
+});
 
 test("card content plays both gated jobs on a plain pull request", async () => {
-  for (const job of ["auto-floors", "boss-bands"]) for (const path of CARD_CONTENT) assert.equal(await plays(job, plain([path])), true, `${path} plays ${job}`);
-  for (const job of ["auto-floors", "boss-bands"]) for (const path of ["content/cosmetics.json", "app/ui/card-face.tsx", "docs/decisions/cards-printed-text-wins.md"]) assert.equal(await plays(job, plain([path])), false, `${path} stays light for ${job}`);
-});
-
-test("auto-floors on a plain pull request plays for Story content, the Story engine, the floor scripts and the calibration", async () => {
-  for (const path of ["content/story/packages/act-one-invoices/package.json", "content/story/auto-odds.json", "content/story/auto-floor-known.json", "engine/story/chapter-run.mjs", "scripts/story/auto-floor.mjs", "scripts/story/check-auto-floor.mjs", "scripts/story/auto-odds-fit.mjs", "scripts/today/job-floor.mjs", "tests/story/story-auto-floor.test.mjs", ".github/workflows/ci.yml"]) assert.equal(await plays("auto-floors", plain([path])), true, `${path} plays the Story floor`);
-  for (const path of ["README.md", "app/ui/globals.css", "app/mat/engine-session.ts", "engine/bout/play.mjs", "content/bosses/v3/encounters.json", "docs/decisions/story-auto-floor.md", "tests/story/story-engine.test.mjs"]) assert.equal(await plays("auto-floors", plain([path])), false, `${path} stays light`);
-  const { printed } = await dryRunPaths(ci, "auto-floors", plain(["README.md"]));
-  assert.match(printed, /not in play/, "a light run says why it did not play");
-});
-
-test("boss-bands on a plain pull request plays for boss content or the engine", async () => {
-  for (const path of ["content/bosses/v3/encounters.json", "content/bosses/roster.json", "engine/bosses/v3/content.mjs", "engine/bout/play.mjs", "engine/story/chapter-run.mjs", "scripts/measure/boss-v3-bands.mjs", "tests/engine/boss-v3-balance.baseline.json", ".github/workflows/ci.yml"]) assert.equal(await plays("boss-bands", plain([path])), true, `${path} plays the bands`);
-  for (const path of ["README.md", "app/play/play-setup.tsx", "content/story/auto-odds.json", "scripts/story/auto-floor.mjs", "docs/bosses-v3.md"]) assert.equal(await plays("boss-bands", plain([path])), false, `${path} stays light`);
+  const cards = ["content/editions/second-printing/effects.json", "content/editions/second-printing/runtime.json", "content/editions/second-printing/source/published-models.json", "content/cards.json", "content/card-effects.json", "content/effects.json", "app/data/second-printing-play.json", "app/data/cards.json"];
+  for (const job of ["auto-floors", "boss-bands"]) for (const path of cards) assert.equal(await plays(job, plain([path])), true, `${path} plays ${job}`);
 });
 
 test("a batch/ branch, the full-ci label, main and a manual run keep the full suite's reach", async () => {
   for (const event of [{ event: "pull_request", headRef: "batch/mat-polish" }, { event: "pull_request", headRef: "speed/x", labels: ["full-ci"] }]) {
-    assert.equal(await plays("auto-floors", { ...event, changed: ["app/mat/engine-session.ts"] }), true, "the wide filter: anything the floor's bouts load");
+    assert.equal(await plays("auto-floors", { ...event, changed: ["app/mat/engine-session.ts"] }), true);
     assert.equal(await plays("auto-floors", { ...event, changed: ["README.md"] }), false, "still nothing to play for a docs change");
     assert.equal(await plays("boss-bands", { ...event, changed: ["README.md"] }), true, "the bands were in the slow tier, which a full run always plays");
   }
