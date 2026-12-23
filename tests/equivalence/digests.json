@@ -1333,34 +1333,34 @@
           }
         },
         "combo-hunter/seed-1": {
-          "boutHash": "68b4504ae5aa72aa",
-          "hp": 73,
-          "merit": 464,
-          "orderLogHash": "7ccb494067b819f4",
-          "receiptsHash": "b2df7bd5d1a33252",
-          "status": "won",
-          "stop": 117,
+          "boutHash": "0a711753c3c8da96",
+          "hp": 0,
+          "merit": 463,
+          "orderLogHash": "850cbad47d3aeb73",
+          "receiptsHash": "ed12dc1ae334575f",
+          "status": "lost",
+          "stop": 79,
           "stopReason": "run-over",
           "tally": {
-            "bouts": 28,
-            "choices": 90,
+            "bouts": 21,
+            "choices": 59,
             "merit": 1350,
             "unpaid": 0,
-            "won": 28
+            "won": 19
           }
         },
         "combo-hunter/seed-2": {
-          "boutHash": "c78595e4499bfca4",
-          "hp": 50,
-          "merit": 465,
-          "orderLogHash": "22e0bf4dad052014",
-          "receiptsHash": "b70e0b8f388df298",
+          "boutHash": "88d6dcf7aaf5651b",
+          "hp": 40,
+          "merit": 464,
+          "orderLogHash": "7de64e24d18cc68b",
+          "receiptsHash": "1cb4363e75682721",
           "status": "won",
           "stop": 117,
           "stopReason": "run-over",
           "tally": {
             "bouts": 29,
-            "choices": 87,
+            "choices": 88,
             "merit": 1350,
             "unpaid": 0,
             "won": 29
