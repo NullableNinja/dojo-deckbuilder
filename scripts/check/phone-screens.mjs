@@ -29,6 +29,7 @@ export const SCREEN_PAGES = [
   { hash: "#fundamentals" },
   { hash: "#fundamentals/practice" },
   { hash: "#quickstart" },
+  { hash: "#rules" },
 ];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
@@ -323,10 +324,11 @@ export async function checkPhoneScreens(browser, base, failures) {
 
 /**
  * Back to a screen finds its body where it was (app/ui/pf-screen.tsx useScrollMemory): scroll the body, leave for another
- * page, come Back. One leave goes to a sub-route of the same page (#learn to an examiner's lesson), where the page stays
- * mounted and only a screen keyed per entry starts afresh and restores on the way back. Returns how many it checked.
+ * page, come Back. Some leaves go to a sub-route of the same page (#learn to an examiner's lesson, #rules to a chapter),
+ * where the page stays mounted and only a screen keyed per entry starts afresh and restores on the way back. Returns how
+ * many it checked.
  */
-const SCROLL_KEPT = [["#learn", "#manual"], ["#learn", "#learn/training-alice"], ["#fundamentals", "#manual"], ["#fundamentals/practice", "#manual"], ["#quickstart", "#manual"]];
+const SCROLL_KEPT = [["#learn", "#manual"], ["#learn", "#learn/training-alice"], ["#fundamentals", "#manual"], ["#fundamentals/practice", "#manual"], ["#quickstart", "#manual"], ["#rules", "#manual"], ["#rules", "#rules/2-components-card-types"]];
 
 async function checkScrollKept(browser, base, failures) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });

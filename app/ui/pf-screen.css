@@ -18,6 +18,9 @@
     /* The shell's header and thumb bar sit outside the screen, not over its body: a sticky strip inside (a folder's tabs)
        pins at the body's top, and a page's pinned action (a Fundamentals exhibit's Take the exam) at its bottom. */
     .pf-screen-body { --pf-mobile-header-space: 0px; --pf-pinned-bottom: 0px; }
+    /* Each of the body's rows is its content's height: an auto row shrinks a child that clips its overflow (a page's
+       poster hero) to nothing once the body overflows. */
+    .pf-screen-body { grid-auto-rows: max-content; }
     .pf-screen-action { grid-row: 3; }
     /* The action is part of the layout: a hairline over it says the body scrolls beneath, never a floating bar. */
     .pf-screen-action { padding-top: 10px; border-top: 1px solid var(--pf-line); }
