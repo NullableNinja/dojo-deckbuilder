@@ -6,7 +6,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { setupMeritPreview, useCareerSummary } from "../career/career-ui";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
-import { characterStats } from "../cards/character-card-model";
+import { characterModel, characterSpeech, characterStats } from "../cards/character-card-model";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { useModalDialog } from "../ui/modal-dialog";
 import { useBackCloses } from "../shell/use-back-closes";
@@ -190,7 +190,9 @@ function MatchTicket({ props, modes, onSheet }: { props: Props; modes: OpenMode[
       <div className="play-ticket-phone__who">
         <span className="play-phone-label">{tagMode ? `Your team · ${team.length} of 3` : "Your fighter"}</span>
         <b className={`play-ticket-phone__name${tagMode ? " is-team" : ""}`} aria-live="polite">{tagMode ? (team.length ? teamNames : "Pick three") : firstName(selected)}</b>
-        {!tagMode && <span className="play-ticket-phone__stats">{characterStats(selected as unknown as CharacterCardData).map((stat) => <span key={stat.word}>{stat.value} {stat.word}</span>)}</span>}
+        {/* The hidden card's whole description (every power, not only the first the ability row shows) for screen readers. */}
+        {!tagMode && <span className="sr-only">{characterSpeech(selected as unknown as CharacterCardData, characterModel(selected as unknown as CharacterCardData))}</span>}
+        {!tagMode && <span className="play-ticket-phone__stats" aria-hidden="true">{characterStats(selected as unknown as CharacterCardData).map((stat) => <span key={stat.word}>{stat.value} {stat.word}</span>)}</span>}
         {!tagMode && power && <FighterAbility power={power} powerOpen={powerOpen} onToggle={() => setPowerOpen(!powerOpen)} />}
         <div className="play-ticket-phone__actions">
           <button type="button" className="play-phone-row is-compact" onClick={() => onSheet("fighter")} aria-haspopup="dialog">
