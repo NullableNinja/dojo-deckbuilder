@@ -1,0 +1,34 @@
+# Acquisition Desk shots
+
+- desk-veteran-phone-360-light.png
+- desk-veteran-phone-360-dark.png
+- desk-veteran-phone-390-light.png
+- desk-veteran-phone-390-dark.png
+- desk-veteran-phone-412-light.png
+- desk-veteran-phone-412-dark.png
+- desk-veteran-phone-landscape-light.png
+- desk-veteran-phone-landscape-dark.png
+- desk-veteran-tablet-light.png
+- desk-veteran-tablet-dark.png
+- desk-veteran-desktop-light.png
+- desk-veteran-desktop-dark.png
+- desk-veteran-tablet-landscape-light.png
+- desk-veteran-tablet-landscape-dark.png
+- desk-veteran-phone-landscape-915-light.png
+- desk-veteran-phone-landscape-915-dark.png
+- desk-new-phone-360-light.png
+- desk-new-phone-360-dark.png
+- desk-new-phone-390-light.png
+- desk-new-phone-390-dark.png
+- desk-new-phone-412-light.png
+- desk-new-phone-412-dark.png
+- desk-new-phone-landscape-light.png
+- desk-new-phone-landscape-dark.png
+- desk-new-tablet-light.png
+- desk-new-tablet-dark.png
+- desk-new-desktop-light.png
+- desk-new-desktop-dark.png
+- desk-new-tablet-landscape-light.png
+- desk-new-tablet-landscape-dark.png
+- desk-new-phone-landscape-915-light.png
+- desk-new-phone-landscape-915-dark.png

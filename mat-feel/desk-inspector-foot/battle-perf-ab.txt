@@ -1,0 +1,2 @@
+Tap to next frame, interleaved: base 48 taps p50 44.2 ms, head 48 taps p50 44.1 ms (-0.9%), one-sided p 0.5626.
+Raw taps: ../ifoot/battle-perf-ab.json

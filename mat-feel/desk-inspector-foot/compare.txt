@@ -1,0 +1,13 @@
+✗ desk-new-desktop-dark.png: 956748 of 5201280 pixels differ, in 2692x546 at 96,932
+✗ desk-new-desktop-light.png: 957156 of 5201280 pixels differ, in 2692x695 at 96,783
+✗ desk-new-tablet-dark.png: 557081 of 3870400 pixels differ, in 1492x554 at 70,1244
+✗ desk-new-tablet-landscape-dark.png: 839912 of 3884560 pixels differ, in 2192x595 at 86,835
+✗ desk-new-tablet-landscape-light.png: 840061 of 3884560 pixels differ, in 2192x595 at 86,835
+✗ desk-new-tablet-light.png: 557134 of 3870400 pixels differ, in 1492x554 at 70,1244
+✗ desk-veteran-desktop-dark.png: 956748 of 5201280 pixels differ, in 2692x546 at 96,932
+✗ desk-veteran-desktop-light.png: 957156 of 5201280 pixels differ, in 2692x695 at 96,783
+✗ desk-veteran-tablet-dark.png: 557081 of 3870400 pixels differ, in 1492x554 at 70,1244
+✗ desk-veteran-tablet-landscape-dark.png: 839912 of 3884560 pixels differ, in 2192x595 at 86,835
+✗ desk-veteran-tablet-landscape-light.png: 840061 of 3884560 pixels differ, in 2192x595 at 86,835
+✗ desk-veteran-tablet-light.png: 557134 of 3870400 pixels differ, in 1492x554 at 70,1244
+20 identical, 12 different; diff images in diff/
