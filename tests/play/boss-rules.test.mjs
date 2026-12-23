@@ -1,7 +1,7 @@
 // Which Boss rules a new Boss Blitz setup deals (app/play/boss-rules.ts): one data switch, content/bosses/v3/roster.json
-// `live`, ships off until the whole Bosses V3 stack is reviewed. Off, "Your ladder" and the Cases deal the original
-// rules (no stamp); on, they deal revision 3 encounters (a seeded random ladder; a Case's fixed three). The Preview tab
-// always deals revision 3, so V3 can be played before it is live.
+// `live`, is on now the Bosses V3 stack is reviewed (docs/decisions/bosses-v3-flip.md). On, "Your ladder" and the Cases
+// deal revision 3 encounters (a seeded random ladder; a Case's fixed three); off, they deal the original rules (no
+// stamp). The Preview tab always deals revision 3.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -18,12 +18,14 @@ const team = clashData().cards.filter((card) => card.cardType === "Character").m
 const defaults = { rulesVersion: "test", table: { tempo: true }, difficulty: "certified" };
 const launch = (rules) => ({ mode: "dojo-drama", fighterId: team[0], opponentId: team[0], team, ...rules });
 
-test("the switch ships off: Your ladder and the Cases deal the original Boss rules", () => {
-  assert.equal(roster.live, false);
-  assert.equal(V3_LIVE, false);
-  assert.deepEqual(ladderBossRules(), {});
-  assert.deepEqual(caseBossRules("the-cabinet"), {});
-  assert.equal("bossRevision" in matSetup(launch(ladderBossRules()), defaults), false);
+test("the switch is on: Your ladder and the Cases deal revision 3; switched off they deal the original Boss rules", () => {
+  assert.equal(roster.live, true);
+  assert.equal(V3_LIVE, true);
+  assert.equal(ladderBossRules().bossRevision, 3);
+  assert.equal(caseBossRules("the-cabinet").bossRevision, 3);
+  assert.deepEqual(ladderBossRules(false), {});
+  assert.deepEqual(caseBossRules("the-cabinet", false), {});
+  assert.equal("bossRevision" in matSetup(launch(ladderBossRules(false)), defaults), false);
 });
 
 test("switched on, Your ladder deals a seeded revision 3 ladder: a Rival, a Mini-Boss, a Final Boss", () => {
@@ -58,13 +60,13 @@ test("the Preview tab always deals revision 3, at the tier asked for", () => {
 
 test("a Case's briefing shows the Bosses it will deal", () => {
   const file = { id: "the-cabinet", bosses: ["old-1", "old-2", "old-3"] };
-  assert.deepEqual(caseLineup(file), file.bosses, "off: the original lineup");
+  assert.deepEqual(caseLineup(file, false), file.bosses, "off: the original lineup");
   assert.deepEqual(caseLineup(file, true), caseEncountersV3("the-cabinet").map((encounter) => encounter.profile));
 });
 
 test("a Case's briefing describes each Boss by the rules it will deal (lead review of #224)", () => {
   const printed = "Stage Fit: Rival. Once per round, its printed trick.";
-  assert.equal(caseBossRule("the-cabinet", "DDB-BPR-CORE-009", printed), "Once per round, its printed trick.", "off: the printed rule, without its Stage Fit");
+  assert.equal(caseBossRule("the-cabinet", "DDB-BPR-CORE-009", printed, false), "Once per round, its printed trick.", "off: the printed rule, without its Stage Fit");
   for (const profile of caseLineup({ id: "the-cabinet", bosses: [] }, true)) {
     const summary = rosterSummaryV3(profile);
     assert.ok(summary, `${profile} has a V3 summary`);
@@ -94,7 +96,7 @@ test("a Case's briefing tells the story of the Bosses it deals: the real 11-A to
   const named = (text) => words.filter((word) => new RegExp(`\\b${word}\\b`, "i").test(text));
   for (const id of ["refund-denial", "traffic-court", "seating-chart"]) {
     const file = files.find((entry) => entry.id === id);
-    assert.equal(caseBriefing(file), file.briefing, `${id}, switch off: the original`);
+    assert.equal(caseBriefing(file, false), file.briefing, `${id}, switch off: the original`);
     assert.deepEqual(named(caseBriefing(file, true)), [], `${id}, switch on: no retired Boss`);
   }
   // The check can fail: the original 11-B and 11-C stories are the retired Bosses'.

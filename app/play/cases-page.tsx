@@ -12,7 +12,7 @@ import { matchTable } from "../result/match-edition";
 import { newSeed } from "../mat/engine-session.ts";
 import { openActivityBout } from "../today/event-handoff.ts";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
-import { BossRunBrief } from "./boss-run-brief";
+import { BossRunBrief, TeamPressureNote } from "./boss-run-brief";
 import { caseBossRule, caseBossRules, caseBriefing, caseLineup } from "./boss-rules";
 import "./cases.css";
 import { useMediaQuery } from "../ui/use-media-query";
@@ -123,7 +123,10 @@ function Briefing({ file, record, compact }: { file: CaseFile; record: CaseRecor
     {rival && <p className="case-opening-rival" id="case-opening-rival">First rival: {shortName(rival.name)}</p>}
   </>;
   // On a phone screen the button is the screen's action row, never pinned over the art (mobile app-feel #1).
-  const fight = <button type="button" className={`bout-fight${screen ? "" : " pf-pinned-cta"}`} aria-describedby={rival ? "case-opening-rival" : undefined} onClick={() => openCase(file, team)}>{record?.closed ? "Replay stage 1" : "Start stage 1"} <span aria-hidden="true">→</span></button>;
+  const note = <TeamPressureNote fighters={team.map((id) => FIGHTERS_BY_ID.get(id))} />;
+  const startButton = <button type="button" className={`bout-fight${screen ? "" : " pf-pinned-cta"}`} aria-describedby={rival ? "case-opening-rival" : undefined} onClick={() => openCase(file, team)}>{record?.closed ? "Replay stage 1" : "Start stage 1"} <span aria-hidden="true">→</span></button>;
+  // The note sits on the action row, just above Start, so it is on screen before the tap (UX desk, #574).
+  const fight = <div className="case-fight-row">{note}{startButton}</div>;
   return <section className={`case-briefing${record?.closed ? " is-closed" : ""}${screen ? " is-screen" : ""}`} aria-labelledby="case-briefing-title">
     <span className="case-stamp" aria-hidden="true">{record?.closed ? "CLOSED" : `CASE ${file.number}`}</span>
     {screen

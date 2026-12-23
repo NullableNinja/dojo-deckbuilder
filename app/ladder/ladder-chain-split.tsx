@@ -16,7 +16,9 @@ import { shortName } from "./ladder-fighters";
 import { FieldVersus } from "./ladder-stop-panel";
 import { ChainReel, type ReelRate } from "./ladder-reel-slot";
 import { autoStyleById } from "../mat/auto-styles";
+import { useShellHold } from "../shell/shell-busy-hooks";
 import "./ladder-chain-split.css";
+import { formatAmount } from "../ui/amount";
 
 const RATES: ReelRate[] = [0, 1, 2, 4];
 const RATE_WORDS: Record<ReelRate, string> = { 0: "Step", 1: "1×", 2: "2×", 4: "4×" };
@@ -74,12 +76,14 @@ function LogDrawer({ entries: lines, onEditOrders }: { entries: readonly OrderLo
  */
 function ChainLine({ run, orders, onEditOrders }: { run: FieldRun; orders: StandingOrders; onEditOrders: () => void }) {
   return <div className="chain-split__line">
-    <p className="chain-split__total"><b>+{chainTally(run).merit.toLocaleString("en-US")} Merit</b> this run</p>
+    <p className="chain-split__total"><b>+{formatAmount(chainTally(run).merit)} Merit</b> this run</p>
     <button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick={onEditOrders}>Orders: <b>{autoStyleById(orders.style).name}</b> <span aria-hidden="true">·</span> <span className="chain-split__edit">edit</span></button>
   </div>;
 }
 
 export function ChainSplit({ run, chain }: { run: FieldRun; chain: AutoContinue }) {
+  // The chain is mounted only while it runs: like Story's autopilot, it holds the shell, so the sign-in memo waits.
+  useShellHold("autopilot");
   const heading = useRef<HTMLHeadingElement>(null);
   const [speed, setSpeed] = useState<ReelRate>(2);
   // The chain starts: focus goes once to the split's heading, and the board (with the pane and bar under or beside it)

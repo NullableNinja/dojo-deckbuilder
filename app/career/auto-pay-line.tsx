@@ -1,6 +1,6 @@
 // What a bout pays on Auto, in plain words, before Fight (owner priority B, "Auto must not be punished"; lead, Dec 22):
-// the Daily Bout and the Job Board keep the Auto pay rules (content/packs.json earnRules.autoPlay) because they are
-// gameplay modes, and say them up front. The words are app/career/auto-pay-words.ts; the ⓘ opens the Field Manual's Auto battle.
+// the Daily Bout and the Job Board say up front that Auto you watch pays as by hand (content/packs.json
+// earnRules.fullPay). The words are app/career/auto-pay-words.ts; the ⓘ opens the Field Manual's Auto battle.
 import { autoPayWords } from "./auto-pay-words.ts";
 import { Term } from "../ui/term-lazy";
 

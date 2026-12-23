@@ -4,6 +4,7 @@
 // mat's result imports it: the mat loads this and its one rule, never the review page, its coaching fan or its styles.
 import { useEffect } from "react";
 import { careerStore, type Payroll } from "../career/career";
+import { weeklyMilestonesPaid } from "../../engine/economy/wallet.mjs";
 import { PayrollReceipt } from "../career/career-payroll";
 import { FoldPay, LeadOn } from "../result/result-primary";
 import { navigate } from "../shell/routing";
@@ -14,11 +15,13 @@ import type { FiledMatch } from "../result/match-filing";
 import "./quarterly-verdict.css";
 
 export type Milestone = ReturnType<typeof reviewMilestones>[number];
-const paidMilestone = (week: string, damage: number) => Boolean(careerStore.get().state?.receipts.some((entry) => entry.matchId === `weekly:${week}:${damage}`));
-/** Whether the week has reached `damage`: the best score passed it, or its milestone was paid. */
-export const reached = (week: string, best: number, damage: number) => best >= damage || paidMilestone(week, damage);
+/** How many of the week's milestones are paid. The career counts a week's milestones by rank (engine/economy/wallet.mjs
+ * applyWeeklyBoss), so a rank paid under another Boss rules table counts as reached here too. */
+const paidRanks = (week: string) => { const state = careerStore.get().state; return state ? weeklyMilestonesPaid(state, week) : 0; };
+/** Whether the week has reached the milestone at `rank` (from the lowest): the best score passed it, or that rank is paid. */
+export const reached = (week: string, best: number, milestones: readonly Milestone[], rank: number) => best >= milestones[rank].damage || rank < paidRanks(week);
 /** The next milestone in `milestones`: the table of the Boss rules the attempt is dealt on (reviewMilestones). */
-export const nextMilestone = (week: string, best: number, milestones: readonly Milestone[]) => milestones.find((milestone) => !reached(week, best, milestone.damage));
+export const nextMilestone = (week: string, best: number, milestones: readonly Milestone[]) => milestones.find((_, rank) => !reached(week, best, milestones, rank));
 
 export function RewardGap({ week, best, paid, milestones }: { week: string; best: number; paid: boolean; milestones: readonly Milestone[] }) {
   const next = nextMilestone(week, best, milestones);

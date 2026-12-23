@@ -1,5 +1,8 @@
 // What counts toward the Clearance Level (owner, Dec 12: "Stretch the curve we want online playing to be prioritized
 // for level increases"; content/packs.json earnRules.clearance, docs/progression.md "What counts toward your level").
+// Since Auto's full pay (docs/decisions/auto-rewards/auto-full-pay.md), these weights are how Auto pays once the day's
+// full pay is used up, by the minute. The mechanism tests run on `base`, the earn rules without full pay or the
+// Hands-on bonus (tests/helpers/full-pay.mjs); what full pay changes is pinned on the live economy.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Rng } from "../../engine/rng.mjs";
@@ -10,15 +13,19 @@ import { CAREER_KEY, createCareerStore, crc32, economy, exportCode, normalizeSta
 import { clearanceGoalLabel, clearanceSplitWords, meritOnlyNote, meritOnlyReasons } from "../../app/career/clearance-words.ts";
 import { levelMeritOf, revealBeats, revealState } from "../../app/result/payroll-reveal.ts";
 import { FIT_AWAY, SESSION, simulate, TARGET_HOURS, typicalHoursToLevels } from "../../scripts/measure/progression-measure.mjs";
+import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
 import shopJson from "../../content/shop.json" with { type: "json" };
+import { withoutFullPay, withoutHandsOn } from "../helpers/full-pay.mjs";
 
 const packs = economy.packs;
 const rules = packs.earnRules.clearance;
 const DAY = "2027-03-02";
+const base = loadEconomy({ packs: withoutHandsOn(withoutFullPay(packs)) });
 const fresh = (seed = 7) => economy.newCareer({ profileId: `profile-${seed}`, createdAt: "2027-03-01T09:00:00Z", rngSeed: seed });
 const receipt = (overrides = {}) => ({ matchId: `m-${Math.random()}`, mode: "quick-duel", table: "vs-bots", result: "win", rounds: 7, difficulty: "certified", promotions: 2, opponents: 1, day: DAY, ...overrides });
-const pay = (state, overrides) => economy.applyMatchResult(state, receipt(overrides)).payroll;
-const lifetime = (state) => state.merit + (state.meritOnly ?? 0);
+const pay = (state, overrides) => base.applyMatchResult(state, receipt(overrides)).payroll;
+const payLive = (state, overrides) => economy.applyMatchResult(state, receipt(overrides)).payroll;
+const lifetime = (state) => economy.lifetimeMerit(state);
 
 test("the final Clearance Level leads to repeat bonus rewards rather than an extra level", () => {
   const top = economy.levels.at(-1);
@@ -51,7 +58,7 @@ test("the rules are data: every Timesheet source and the Paid Time Off bonus say
   assert.throws(() => createEconomy({ ...packs, earnRules: { ...packs.earnRules, clearance: { ...rules, weights: missing } } }, [], null), /no weight for offline/);
 });
 
-test("property: a bout played by hand counts in full, and no way of handing it to Auto counts more toward the level", () => {
+test("property: past today's full pay, a bout played by hand counts in full, and no way of handing it to Auto counts more toward the level", () => {
   const rng = new Rng(2027);
   for (let trial = 0; trial < 300; trial += 1) {
     const turns = 6 + Math.floor(rng.next() * 14);
@@ -96,14 +103,14 @@ test("the hand-off gap is closed: tapping the first turns and skipping the rest 
   const half = pay(fresh(), { control: { turns, autoTurns: 6, unwatchedTurns: 6 } });
   assert.ok(half.counted > full.counted / 2 - 1);
   // The simulated hand-off player (a bout every half minute) levels far slower per hour than playing.
-  const rate = (auto) => { const { trace } = simulate(economy, { hours: 12, seed: 5, only: "quick-duel", auto }); return trace.at(-1).merit / trace.at(-1).minutes; };
+  const rate = (auto) => { const { trace } = simulate(base, { hours: 12, seed: 5, only: "quick-duel", auto }); return trace.at(-1).merit / trace.at(-1).minutes; };
   assert.ok(rate("handoff") < rate("none") / 2, `${rate("handoff")} vs ${rate("none")} a minute`);
 });
 
-test("property: hand play always out-levels unattended play per minute, however long the day", () => {
+test("property: past today's full pay, hand play always out-levels unattended play per minute, however long the day", () => {
   for (const minutesPerDay of [10, 20, 45, 90, 180]) {
     const session = { ...SESSION, minutesPerDay };
-    const perMinute = (options) => { const { trace } = simulate(economy, { hours: 15, seed: 3, session: { ...session }, ...options }); return trace.at(-1).merit / trace.at(-1).minutes; };
+    const perMinute = (options) => { const { trace } = simulate(base, { hours: 15, seed: 3, session: { ...session }, ...options }); return trace.at(-1).merit / trace.at(-1).minutes; };
     const hand = perMinute({ auto: "none" });
     const handoff = perMinute({ auto: "handoff" });
     const watched = perMinute({ auto: "all" });
@@ -112,36 +119,42 @@ test("property: hand play always out-levels unattended play per minute, however 
   }
 });
 
-test("time away is fully paid as Merit but counts little toward the level", () => {
+test("time away is fully paid as Merit; the Sparring Sheet counts as full pay counts it, the Paid Time Off bonus little", () => {
   let state = fresh();
   const reports = Array.from({ length: 8 }, (_, index) => ({ won: index % 2 === 0 }));
-  const sheet = economy.applySparringSheet(state, { sheetId: "s1", reports, day: DAY });
-  assert.ok(sheet.payroll.merit > 0);
-  assert.equal(sheet.payroll.counted, Math.round(sheet.payroll.merit * rules.weights.offline));
-  assert.equal(lifetime(sheet.state) - lifetime(state), sheet.payroll.merit, "every Merit paid is kept");
-  assert.equal(sheet.state.merit - state.merit, sheet.payroll.counted, "only the counted part moves the level");
+  // The Sparring Sheet always pays on full pay's rules (engine/economy/collection.mjs applySparringSheet), and past
+  // them, on the base rules, it counts at the offline weight.
+  for (const [rulesOf, sheetOf] of [[packs.earnRules.fullPay.rules.clearance, economy], [rules, base]]) {
+    const sheet = sheetOf.applySparringSheet(state, { sheetId: "s1", reports, day: DAY });
+    assert.ok(sheet.payroll.merit > 0);
+    assert.equal(sheet.payroll.counted, Math.round(sheet.payroll.merit * rulesOf.weights.offline));
+    assert.equal(lifetime(sheet.state) - lifetime(state), sheet.payroll.merit, "every Merit paid is kept");
+    assert.equal(sheet.state.merit - state.merit, sheet.payroll.counted, "only the counted part moves the level");
+  }
   state = economy.applyPaidTimeOffHours(state, 24).state;
-  const withBonus = pay(state, {});
+  const withBonus = payLive(state, {});
   const bonus = withBonus.lines.find((line) => line.id === "paid-time-off");
   assert.ok(bonus.merit > 0);
   assert.equal(bonus.counted, Math.round(bonus.merit * rules.weights["paid-time-off"]));
   assert.deepEqual(meritOnlyReasons(withBonus.lines), [`the Paid Time Off bonus (${Math.round(rules.weights["paid-time-off"] * 100)}%)`]);
 });
 
-test("the measured table: 60 minutes a day reaches Level 30 near its target with time away, slower without, much slower all on Auto", () => {
-  // The capped curve (curve revision 4, lead's call delegated by the owner, Dec 18) at the decided 60-minute session:
-  // the same bounds the 100-hour curve was held to, around the new Level 30 target (TARGET_HOURS, 50 h).
+test("the measured table: 60 minutes a day reaches Level 30 near its target with time away, slower without, much slower all skipped on Auto", () => {
+  // Curve revision 5 (docs/decisions/auto-rewards/auto-full-pay.md AFP-6: refit to typical play with the Hands-on bonus)
+  // at the decided 60-minute session, around the Level 30 target (TARGET_HOURS, 50 h). Without time away is measured at
+  // 58.6 h: the refit fits the typical mix with time away, so the gap without it widened from 1.15x to 1.2x.
   const target = TARGET_HOURS[30];
   const at30 = (options) => typicalHoursToLevels(economy, options)[29].hours;
   const withAway = at30({ away: FIT_AWAY });
   const without = at30({});
   const allAuto = at30({ auto: "handoff", horizon: 400 });
   assert.ok(withAway >= target * 0.95 && withAway <= target * 1.05, `with time away: ${withAway.toFixed(1)} h against ${target} h`);
-  assert.ok(without > withAway && without <= target * 1.15, `without time away: ${without.toFixed(1)} h`);
-  // Hand play stays well ahead (owner, Dec 17: "Hand play should still earn more than Auto, but Auto should feel good").
-  assert.ok(allAuto > withAway * 2, `all on Auto, never away: ${allAuto?.toFixed(1)} h`);
-  // ...but Auto still gets there: measured 155.1 h (lead review of #126, item 6; #106 held it at 185 on the old curve).
-  assert.ok(allAuto <= 170, `all on Auto reaches Level 30 within 170 h: ${allAuto?.toFixed(1)} h`);
+  assert.ok(without > withAway && without <= target * 1.2, `without time away: ${without.toFixed(1)} h`);
+  // Hand play stays well ahead of skipping every bout (owner, Dec 17: "Hand play should still earn more than Auto, but
+  // Auto should feel good"; lead's option B: the skip button never out-levels playing, full pay or not).
+  assert.ok(allAuto > withAway * 2, `all skipped on Auto, never away: ${allAuto?.toFixed(1)} h`);
+  // ...but it still gets there: measured 226.2 h on revision 5's costlier track (155.1 h on revision 4).
+  assert.ok(allAuto <= 240, `all skipped on Auto reaches Level 30 within 240 h: ${allAuto?.toFixed(1)} h`);
 });
 
 function memoryStorage() {
@@ -172,11 +185,17 @@ test("property: no level ever drops on load, and a career saved before the weigh
 
 test("save codes and stored records carry Spare Merit; a damaged value reads as none", async () => {
   let state = fresh(11);
-  state = economy.applySparringSheet(state, { sheetId: "s", reports: [{ won: true }, { won: false }], day: DAY }).state;
+  state = base.applySparringSheet(state, { sheetId: "s", reports: [{ won: true }, { won: false }], day: DAY }).state;
   assert.ok(state.meritOnly > 0);
   const back = await parseCode(await exportCode(state));
   assert.equal(back.meritOnly, state.meritOnly);
   assert.equal(back.merit, state.merit);
+  // A career moved to a costlier track carries its level credit (trackCredit) the same way, and it is never Merit.
+  const credited = { ...state, trackCredit: 640 };
+  const credit = await parseCode(await exportCode(credited));
+  assert.equal(credit.trackCredit, 640);
+  assert.equal(economy.lifetimeMerit(credit), economy.lifetimeMerit(credited));
+  assert.equal(normalizeState({ ...state, trackCredit: -3 }).trackCredit, undefined, "a damaged value reads as none");
   assert.equal(normalizeState({ ...state, meritOnly: "lots" }).meritOnly, 0);
   assert.equal(normalizeState({ ...state, meritOnly: -5 }).meritOnly, 0);
 });
@@ -195,6 +214,24 @@ test("merge rules: two devices keep the copy with the larger lifetime Merit (cou
   assert.equal(swapped.meritOnly, merged.meritOnly);
   // Merging a copy with itself pays nothing twice.
   assert.equal(lifetime(economy.mergeCareers(phone, phone)), lifetime(phone));
+});
+
+// Code review of #544: level credit from a track move (trackCredit) travels with its copy's Merit, so a merge never
+// keeps the losing copy's credit next to the winner's Merit, which would take Petty Cash away.
+test("merge rules carry trackCredit with its copy: the merged lifetime Merit is the winner's, in either order", () => {
+  const credited = { ...fresh(31), merit: 15_000, trackCredit: 7_466 };
+  const plain = { ...fresh(31), merit: 20_000 };
+  for (const [left, right] of [[credited, plain], [plain, credited]]) {
+    const merged = economy.mergeCareers(left, right);
+    assert.equal(lifetime(merged), 20_000, "the plain copy's 20,000 wins over the credited copy's 7,534");
+    assert.equal(merged.trackCredit, undefined, "and no stale credit stays behind");
+  }
+  const richer = { ...fresh(31), merit: 30_000, trackCredit: 2_000 };
+  for (const [left, right] of [[richer, plain], [plain, richer]]) {
+    const merged = economy.mergeCareers(left, right);
+    assert.equal(lifetime(merged), 28_000, "the credited copy wins, its credit with it");
+    assert.equal(merged.trackCredit, 2_000);
+  }
 });
 
 test("Petty Cash is filled by every Merit paid, counted or not", () => {
@@ -220,7 +257,7 @@ test("the payroll says in plain words what counted toward the level and what is 
 test("the payroll meter moves by the counted Merit only", () => {
   let state = fresh();
   state = { ...state, merit: 900 };
-  const filed = economy.applyMatchResult(state, receipt({ control: { turns: 12, autoTurns: 12, unwatchedTurns: 12 } }));
+  const filed = base.applyMatchResult(state, receipt({ control: { turns: 12, autoTurns: 12, unwatchedTurns: 12 } }));
   const meritAfter = filed.state.merit;
   assert.equal(meritAfter - levelMeritOf(filed.payroll), 900);
   const input = { payroll: filed.payroll, meritAfter, before: economy.levelProgress(900), after: economy.levelProgress(meritAfter) };
@@ -229,7 +266,7 @@ test("the payroll meter moves by the counted Merit only", () => {
   assert.equal(revealState(input, beats, beats.length).merit, meritAfter);
 });
 
-test("watched Auto counts less the faster it is watched, so it never out-levels playing per minute at any speed", () => {
+test("past today's full pay, watched Auto counts less the faster it is watched, so it never out-levels playing per minute at any speed", () => {
   const speeds = Object.keys(rules.watchedBySpeed).map(Number);
   assert.deepEqual(speeds.sort((a, b) => a - b), [1, 2, 4]);
   assert.equal(rules.watchedBySpeed["1"], rules.weights.watched);
@@ -249,13 +286,13 @@ test("watched Auto counts less the faster it is watched, so it never out-levels 
   assert.match(clearanceSplitWords(mixed).detail, /Auto turns you watched at 4× \(25%\)/);
   assert.doesNotMatch(clearanceSplitWords(mixed).detail, /watched \(100%\)/, "Auto watched at 1x counts in full, so it is not listed as counting less");
   // A receipt's speeds are data: never more fast turns than watched Auto turns, and nonsense is dropped.
-  const capped = economy.applyMatchResult(fresh(), receipt({ control: { turns: 12, autoTurns: 4, unwatchedTurns: 1, watchedSpeeds: { 4: 9, x: 3, 1: 5 } } }));
+  const capped = base.applyMatchResult(fresh(), receipt({ control: { turns: 12, autoTurns: 4, unwatchedTurns: 1, watchedSpeeds: { 4: 9, x: 3, 1: 5 } } }));
   assert.deepEqual(capped.state.receipts.at(-1).control.watchedSpeeds, { 4: 3 });
 });
 
-test("property: hand play out-levels watching every turn on Auto per minute, at 1x, 2x and 4x, however long the day", () => {
+test("property: past today's full pay, hand play out-levels watching every turn on Auto per minute, at 1x, 2x and 4x, however long the day", () => {
   for (const minutesPerDay of [20, 45, 120]) for (const autoSpeed of [1, 2, 4]) {
-    const perMinute = (auto) => { const { trace } = simulate(economy, { hours: 12, seed: 9, auto, session: { ...SESSION, minutesPerDay, autoSpeed } }); return trace.at(-1).merit / trace.at(-1).minutes; };
+    const perMinute = (auto) => { const { trace } = simulate(base, { hours: 12, seed: 9, auto, session: { ...SESSION, minutesPerDay, autoSpeed } }); return trace.at(-1).merit / trace.at(-1).minutes; };
     assert.ok(perMinute("all") < perMinute("none"), `${minutesPerDay} min a day at ${autoSpeed}x`);
   }
 });
@@ -273,7 +310,7 @@ test("the turn ledger records the speed Auto turns were watched at; unwatched tu
   assert.deepEqual(turnSplit(marks.slice(0, 1), 0), { turns: 1, autoTurns: 0 });
 });
 
-test("revision 3: a career saved on the Dec 11 track keeps its level and share of the way, and every Merit it earned", () => {
+test("a career saved on the Dec 11 track keeps its level, its share of the way where the track allows, and every Merit it earned", () => {
   const old = packs.levelTrack.previousRevisions.find((entry) => entry.revision === 2).meritTotals;
   const rng = new Rng(267);
   for (let trial = 0; trial < 60; trial += 1) {
@@ -292,8 +329,10 @@ test("revision 3: a career saved on the Dec 11 track keeps its level and share o
     assert.equal(economy.levelOf(loaded), level, `level ${level} stays level ${level}`);
     assert.equal(lifetime(loaded), merit + (saved.meritOnly ?? 0), "no Merit is lost: what the new track does not need is Spare Merit");
     if (level < 30) {
+      // The same share of the way on the new track, however much more it needs: level progress is a measure, and what
+      // the career did not earn is level credit, never Merit (engine/economy/migrations.mjs).
       const share = (merit - low) / (high - low);
-      const progress = economy.levelProgress(loaded.merit);
+      const progress = economy.progressOf(loaded);
       assert.ok(Math.abs(progress.into / progress.span - share) < 0.01, `share ${share.toFixed(3)} kept`);
     }
     // Written back once: a second load changes nothing.
@@ -325,8 +364,9 @@ test("the effort bonus pays for effort: Auto turns finished unwatched earn none 
 // Story pays as by hand (earnRules.autoPlay.handRateEvents), so at the typical Auto mix Story levels a little faster
 // than the Ladder. The lead accepted up to 1.10x over the measure's seeds, bounded at 1.11x for seed noise (review of
 // #404): Story is finite content. Measured 913.1 against 828.75 (1.102x).
-// By hand Story stays under the Ladder at seed 11; over every seed that is not so on main either (a known item,
-// docs/decisions/story-auto-pays-as-hand.md).
+// By hand, Story and the Ladder are held to the same bound: the Hands-on bonus is a share of each bout's own pay, so
+// Story's richer bouts edge the Ladder by hand (measured 1745 against 1684 at seed 11, 1.036x; docs/decisions/
+// story-auto-pays-as-hand.md).
 test("Story Mode levels near the Corporate Ladder an hour: at most 1.11x at the typical mix over the measure's seeds", async () => {
   const { modeRate, SEEDS } = await import("../../scripts/measure/progression-measure.mjs");
   const mean = (mode, auto) => SEEDS.reduce((sum, seed) => sum + modeRate(economy, mode, { auto, seed }), 0) / SEEDS.length;
@@ -334,7 +374,7 @@ test("Story Mode levels near the Corporate Ladder an hour: at most 1.11x at the 
   assert.ok(typical.story <= typical.ladder * 1.11, `typical: Story ${typical.story.toFixed(0)} vs Ladder ${typical.ladder.toFixed(0)} an hour`);
   assert.ok(typical.story >= typical.ladder * 0.9, `typical: Story ${typical.story.toFixed(0)} is within 10% of the Ladder's ${typical.ladder.toFixed(0)}`);
   const byHand = { story: modeRate(economy, "story", { auto: "none" }), ladder: modeRate(economy, "ladder", { auto: "none" }) };
-  assert.ok(byHand.story < byHand.ladder, `by hand at seed 11: Story ${byHand.story} vs Ladder ${byHand.ladder}`);
+  assert.ok(byHand.story <= byHand.ladder * 1.11, `by hand at seed 11: Story ${byHand.story} vs Ladder ${byHand.ladder}`);
 });
 
 test("the effort bonus kept for attended turns is never charged to the Timesheet or weighted as unwatched (Codex, PR #62)", () => {
@@ -342,19 +382,19 @@ test("the effort bonus kept for attended turns is never charged to the Timesheet
   const control = { turns: 8, autoTurns: 4, unwatchedTurns: 4 };
   const bout = (index) => receipt({ matchId: `effort-${index}`, mode: "quick-duel", event: "field-test", control });
   const effortOf = (payroll) => payroll.lines.find((line) => line.id === "effort");
-  const empty = economy.applyMatchResult(fresh(), bout(0)).payroll;
+  const empty = base.applyMatchResult(fresh(), bout(0)).payroll;
   let state = fresh();
   // Fill the day's Timesheet room for skipped Auto turns with bouts handed to Auto and skipped.
-  for (let index = 0; index < 200; index += 1) state = economy.applyMatchResult(state, receipt({ matchId: `fill-${index}`, event: "field-test", control: { turns: 8, autoTurns: 8, unwatchedTurns: 8 } })).state;
-  const full = economy.applyMatchResult(state, bout(1)).payroll;
+  for (let index = 0; index < 200; index += 1) state = base.applyMatchResult(state, receipt({ matchId: `fill-${index}`, event: "field-test", control: { turns: 8, autoTurns: 8, unwatchedTurns: 8 } })).state;
+  const full = base.applyMatchResult(state, bout(1)).payroll;
   assert.ok(full.lines.some((line) => line.id === "timesheet" && line.short > 0), "the Timesheet is full");
   assert.ok(effortOf(empty).merit > 0);
   assert.equal(effortOf(full).merit, effortOf(empty).merit, "the same effort bonus whatever the Timesheet holds");
   assert.ok(effortOf(full).counted >= effortOf(full).merit * rules.weights.watched, "counted as attended play, not as unwatched");
   // Story (earnRules.autoPlay.handRateEvents, owner Dec 22): the whole bonus is paid, skipped turns included, and the
   // attended half of it counts as attended play; only the skipped half counts at the unwatched weight.
-  const story = economy.applyMatchResult(fresh(), receipt({ matchId: "effort-story", event: "saga", control })).payroll;
-  const handStory = economy.applyMatchResult(fresh(), receipt({ matchId: "effort-story-hand", event: "saga" })).payroll;
+  const story = base.applyMatchResult(fresh(), receipt({ matchId: "effort-story", event: "saga", control })).payroll;
+  const handStory = base.applyMatchResult(fresh(), receipt({ matchId: "effort-story-hand", event: "saga" })).payroll;
   assert.equal(effortOf(story).merit, effortOf(handStory).merit, "Story's Auto keeps the whole bonus");
   assert.ok(effortOf(story).counted >= Math.floor(effortOf(story).merit / 2));
 });
@@ -368,11 +408,11 @@ test("Story watched on Auto: 1x counts in full, and an hour at 2x or 4x levels w
   const hand = pay(fresh(), { event: "saga" });
   const atOne = pay(fresh(), { event: "saga", control: watched });
   assert.deepEqual([atOne.merit, atOne.counted], [hand.merit, hand.counted], "1x: full Merit and full level credit");
-  const byHand = modeRates(economy, "story", { auto: "none" }).counted;
+  const byHand = modeRates(base, "story", { auto: "none" }).counted;
   for (const autoSpeed of [2, 4]) {
     const atSpeed = pay(fresh(), { event: "saga", control: { ...watched, watchedSpeeds: { [autoSpeed]: 8 } } });
     assert.equal(atSpeed.merit, hand.merit, `${autoSpeed}x pays full Merit`);
-    const perHour = modeRates(economy, "story", { auto: "all", session: { ...SESSION, autoSpeed } }).counted;
+    const perHour = modeRates(base, "story", { auto: "all", session: { ...SESSION, autoSpeed } }).counted;
     assert.ok(Math.abs(perHour - byHand) <= byHand * 0.05, `${autoSpeed}x: ${perHour} an hour against ${byHand} by hand`);
   }
 });

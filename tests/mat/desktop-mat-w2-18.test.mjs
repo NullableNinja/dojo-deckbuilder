@@ -9,8 +9,10 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 
 test("on a tall desktop table the calls sit in a lane the combat column keeps free, one row, up to two lines each", () => {
   const css = read("app/mat/commentary-desk.css");
-  const lane = css.slice(css.indexOf("@media (min-width: 1101px) and (min-height: 1000px) {"));
-  assert.ok(css.includes("@media (min-width: 1101px) and (min-height: 1000px) {"), "only where the stage has the height to spare");
+  const query = "@media (min-width: 1101px) and (min-height: 1000px)";
+  const lane = css.slice(css.indexOf(query));
+  assert.match(css, /@media \(min-width: 1101px\) and \(min-height: 1000px\)[,\s{]/, "only where the stage has the height to spare");
+  assert.match(lane.slice(0, lane.indexOf("{")), /\(orientation: portrait\) and \(min-height: 1100px\)/, "an upright tablet tall enough shares the lane");
   assert.match(lane, /\.combat-stage-column \{ --commentary-lane: 54px; padding-top: var\(--commentary-lane\); \}/);
   assert.match(lane, /\.commentary-chyron \{ top: 0; left: 0; right: 0; height: var\(--commentary-lane\);/);
   assert.match(lane, /\.commentary-line \{ grid-row: 1;/, "both calls share the lane's one row, whichever arrives first");

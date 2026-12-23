@@ -20,7 +20,7 @@ const table = withEdition({ tempo: true, locations: false, balancedMarket: true,
 
 test("the switch off, or a review outside the Second Printing, keeps today's Quick Duel", () => {
   const quick = reviewSetup(WEEK, LEAD, "second-printing");
-  assert.deepEqual(weeklySetup(WEEK, LEAD, OWNED, "second-printing"), { ...quick, mode: "quick-duel", fighters: [quick.fighterId, quick.opponentId] });
+  assert.deepEqual(weeklySetup(WEEK, LEAD, OWNED, "second-printing", false), { ...quick, mode: "quick-duel", fighters: [quick.fighterId, quick.opponentId] });
   assert.equal(weeklySetup(WEEK, LEAD, OWNED, LEGACY_EDITION, true).mode, "quick-duel", "V3 deals only in the Second Printing");
 });
 
