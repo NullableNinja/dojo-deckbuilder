@@ -99,7 +99,7 @@
     .replay-portrait { width: clamp(72px, 24vw, 120px); max-width: 100%; }
     /* Phones read "25/25 · White"; the seat's label still names HP, Belt and XP. */
     .replay-seat-unit, .replay-seat-xp { display: none; }
-    :root[data-shows-replay-transport] { --pf-pinned-dock-height: 64px; } /* focus lands clear of it (A11Y-K1) */
+    :root[data-shows-replay-transport] { --pf-pinned-dock-height: 104px; } /* its two rows on a phone (the scrub wraps): focus lands clear of it (A11Y-K1) */
     .replay-transport { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 3; column-gap: 4px; row-gap: 0; padding: 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
     .replay-transport .is-play, .replay-transport button:nth-of-type(4) { flex: 1; }
     .replay-scrub { flex: 1 0 50%; }

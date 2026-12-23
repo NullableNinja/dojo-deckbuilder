@@ -3,8 +3,8 @@
 // square centred on it, and no other control may sit in that square, where the pad would steal its taps. Then the first
 // ⓘ is opened: on a touch phone it opens the sheet above the thumb bar with focus inside, on a desktop the slip beside
 // it with focus left on the ⓘ; Escape closes either and focus is back on the ⓘ. From the Daily pay sheet, the Timesheet ⓘ
-// must open the Manual at its part of Merit (MP-2), marked and in view. Phones at 360 and 390 and a 1440
-// desktop, light and dark, with a Level 30 save.
+// must open the Manual at its part of Merit (MP-2), marked and in view. Phones at 360 and 390, one on its side (844x390:
+// the Collection's one-line head keeps its Clearance ⓘ there) and a 1440 desktop, light and dark, with a Level 30 save.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { PLAYED_STATES } from "../probes/a11y-states.mjs";
 import { openStatsSheet } from "../probes/mat-steps.mjs";
@@ -28,7 +28,7 @@ async function openPaySheet(page) {
   await page.waitForSelector(".payroll-slip .term-info", { timeout: 10_000 });
 }
 
-const SIZES = [{ width: 360, height: 800, phone: true }, { width: 390, height: 844, phone: true }, { width: 1440, height: 900, phone: false }];
+const SIZES = [{ width: 360, height: 800, phone: true }, { width: 390, height: 844, phone: true }, { width: 844, height: 390, phone: true }, { width: 1440, height: 900, phone: false }];
 const CONTROLS = "a[href], button, input, select, textarea, summary, [role=button], [tabindex='0']";
 
 /** Runs in the page: every visible ⓘ and term chip (both are tap targets, so both keep the 44px rule: the lead, Dec 23),

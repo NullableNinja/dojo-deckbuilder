@@ -4,7 +4,8 @@
 // and replaces the rest; a career written by a newer build is never overwritten, a save a newer build made is refused,
 // and a page that keeps no career refuses a save rather than dropping its career. The Forge
 // binder travels as text (store v3; an older bundle's v1 binder is migrated as it loads). Pictures uploaded to forged
-// cards stay on the device they were made on (IndexedDB), so a loaded binder shows their scenes instead.
+// cards stay on the device they were made on (IndexedDB), so a loaded binder shows their scenes instead. Every record is
+// read by its own reader first (app/platform/record-screen.ts): one this build can't read is kept aside, not loaded.
 // No account and no server: cloud sync can later upload exactly this package.
 import { CAREER_BACKUP_KEY, CAREER_KEY, careerLevel, careerRecordText, careerStore, crc32, parseStoredRecord, pipeBytes, type CareerState } from "../career/career.ts";
 import { exportableRecords, saveStorage } from "./save-store.ts";
@@ -13,6 +14,7 @@ import { autoStyleRecord, isExported, legacyAutoStyleRecord, recordSpec, SAVE_PR
 import { isNewerCareer } from "./cloud-sync.ts";
 import { asObject } from "./save-record.ts";
 import { RECORD_MAX_CHARS } from "./record-limits.ts";
+import { isRecordText, keepArrivalsAside, unreadableRecords, withoutRecords } from "./record-screen.ts";
 
 export const PREFIX = SAVE_PREFIX;
 // What a bundle carries is decided by the record list (app/platform/save-manifest.ts): bookkeeping (the career's own backup,
@@ -59,7 +61,7 @@ export function isBundle(value: unknown): value is ProfileBundle {
   if (entries.length > LIMITS.records) return false;
   let total = 0;
   for (const [key, entry] of entries) {
-    if (!KEY_PATTERN.test(key) || typeof entry !== "string" || entry.length > LIMITS.recordBytes) return false;
+    if (!KEY_PATTERN.test(key) || !isRecordText(entry)) return false;
     total += entry.length;
   }
   return total <= LIMITS.payloadBytes;
@@ -95,8 +97,9 @@ function inProgress(name: string, raw: string) {
 export function previewBundle(bundle: ProfileBundle, storage: Pick<Storage, "getItem"> = saveStorage) {
   const groups = new Map<string, { name: string; added: number; replaced: number; merged: number }>();
   const protectedRuns = new Set<string>();
+  const unreadable = unreadableRecords(bundle.keys);
   for (const [name, text] of Object.entries(bundle.keys)) {
-    if (!isExported(name)) continue;
+    if (!isExported(name) || (name !== CAREER && unreadable.includes(name))) continue;
     if (name === CAREER && !parseStoredRecord(text)) continue;
     const previous = storage.getItem(PREFIX + name);
     if (previous === text) continue;
@@ -215,8 +218,10 @@ export async function loadBundle(bundle: ProfileBundle, storage: Pick<Storage, "
   // The Forge binder's reader (it carries the Forge's rules) loads only when a save is loaded, never with the shell
   // (docs/performance-audit.md).
   const { withBinderV3 } = await import("../forge/forge-binder.ts");
+  const arriving = Object.fromEntries(Object.entries(withBinderV3(bundle.keys)).filter(([key]) => key !== CAREER && isExported(key)));
+  const unreadable = unreadableRecords(arriving);
   // Staged: remember what each record held, and if any write fails (storage full) put every record back as it was.
-  const records: Writes = Object.entries(withBinderV3(bundle.keys)).filter(([key]) => key !== CAREER && isExported(key)).map(([key, value]) => [PREFIX + key, value]);
+  const records: Writes = Object.entries(withoutRecords(arriving, unreadable)).map(([key, value]) => [PREFIX + key, value]);
   const previous: Writes = [...records.map(([key]) => key), CAREER_KEY, CAREER_BACKUP_KEY].map((key) => [key, storage.getItem(key)]);
   try {
     writeAll(storage, records);
@@ -226,5 +231,6 @@ export async function loadBundle(bundle: ProfileBundle, storage: Pick<Storage, "
     for (const write of previous) { try { writeAll(storage, [write]); } catch { /* best effort */ } }
     throw new Error("This browser ran out of room for that save. Nothing was changed.", { cause: error });
   }
+  keepArrivalsAside(arriving, unreadable, storage);
   if (incoming) careerStore.adoptImport();
 }

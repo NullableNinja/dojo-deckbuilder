@@ -1,8 +1,10 @@
 // The card inspector's dialog behaviour (app/cards/card-inspector.tsx): it holds the shell while open, locks the page's
 // scroll, focuses the first control, closes on Escape, pages with the arrow keys and keeps Tab inside, then gives focus
-// back to whatever opened it.
+// back to whatever opened it. Escape is an escape layer (app/shell/escape-layers.ts): opened over another dialog (a
+// Market card's inspector over the Acquisition Desk), it closes alone.
 import { useEffect, useRef } from "react";
 import { useShellHold } from "../shell/shell-busy-hooks";
+import { openEscapeLayer } from "../shell/escape-layers.ts";
 
 type InspectorPaging = { onPrevious?: () => void; onNext?: () => void; previousDisabled?: boolean; nextDisabled?: boolean };
 
@@ -70,12 +72,8 @@ export function useInspectorDialog(onClose: () => void, paging: InspectorPaging 
     const firstControl = dialogRef.current?.querySelector<HTMLElement>(FIRST_CONTROL);
     (firstControl ?? dialogRef.current)?.focus({ preventScroll: true });
 
+    const releaseEscape = openEscapeLayer(() => onCloseRef.current());
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onCloseRef.current();
-        return;
-      }
       // Modified arrows stay with the browser and the system (Alt+Left is Back, Ctrl or Cmd+Arrow jumps by word).
       if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && !event.altKey && !event.ctrlKey && !event.metaKey) {
         pageWithArrows(event, pagingRef.current);
@@ -86,6 +84,7 @@ export function useInspectorDialog(onClose: () => void, paging: InspectorPaging 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+      releaseEscape();
       unlockBodyScroll();
       if (previouslyFocused?.isConnected) previouslyFocused.focus({ preventScroll: true });
     };
