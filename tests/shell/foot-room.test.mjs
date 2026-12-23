@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { onlyFootMarginOverflows } from "../../app/shell/foot-room.ts";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 const read = (path) => readFileSync(path, "utf8");
 
@@ -16,5 +17,5 @@ test("the margin goes only when it is all that overflows, and comes back as soon
 
 test("the sheet's foot margin drops on phones only, the frame's bar clearance stays", () => {
   assert.match(read("app/shell/mobile-pages.css"), /@media \(max-width: 760px\) \{\s*\.site-frame > \.view-stage \.page-shell\[data-fits\] \{ margin-block-end: 0; \}/);
-  assert.match(read("app/shell/companion-app.tsx"), /useFootRoomTrim\(stageRef, route\);/);
+  assert.match(shellAppSource(), /useFootRoomTrim\(stageRef, route\);/);
 });
