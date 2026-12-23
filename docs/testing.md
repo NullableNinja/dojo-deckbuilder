@@ -14,7 +14,7 @@ Cleanup wave 0h added three guardrails. They let the rest of the cleanup move co
 | `npm run test:slow` | the slow tier: long simulations and sweeps (`tests/slow-tests.json`) | before merging to `main`; `npm run verify` runs both |
 | `npm run test:all` | both tiers in one run | when you want everything at once |
 
-In CI the two tiers run in separate jobs beside each other (`.github/workflows/deploy-pages.yml`): `verify` runs `npm run verify:fast` (the checks, the fast tier and the build) and `test-slow` runs the slow tier as two parts in parallel, `test-slow (1 of 2)` and `test-slow (2 of 2)` (`npm run test:slow -- --part k/2`, balanced by the `seconds` in `tests/slow-tests.json`, so keep those measured). The deploy waits for all of them. Locally, `npm run verify` is `verify:fast` followed by the slow tier: everything the two jobs run.
+In CI the two tiers run in separate jobs beside each other (`.github/workflows/ci.yml`): `verify` runs `npm run verify:fast` (the checks, the fast tier and the build) and `test-slow` runs the slow tier as two parts in parallel, `test-slow (1 of 2)` and `test-slow (2 of 2)` (`npm run test:slow -- --part k/2`, balanced by the `seconds` in `tests/slow-tests.json`, so keep those measured). The deploy waits for all of them. Locally, `npm run verify` is `verify:fast` followed by the slow tier: everything the two jobs run.
 
 `scripts/check/run-tests.mjs` finds the test files itself:
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The CI perf check (.github/workflows/deploy-pages.yml, battle-perf): compares two runs of the battle probe
+// The CI perf check (.github/workflows/ci.yml, battle-perf): compares two runs of the battle probe
 // (scripts/measure/battle-perf.mjs) made on the same runner, the pull request's base and its head, and fails when the
 // phone bout's p95 frame time or the tap's p50 to the paint that answers it got more than 15% worse. Same machine, same
 // seed, so the comparison holds where a stored number from another machine would not.
