@@ -70,11 +70,11 @@ function nextReset() {
 
 function Milestones({ week, best, milestones }: { week: string; best: number; milestones: readonly Milestone[] }) {
   return <>
-    <MilestoneMeter damage={best} milestones={milestones} isReached={(damage) => reached(week, best, damage)} label="Your best this week" />
+    <MilestoneMeter damage={best} milestones={milestones} isReached={(damage) => reached(week, best, milestones, milestones.findIndex((milestone) => milestone.damage === damage))} label="Your best this week" />
     <details className="qr-details">
       <summary>All damage milestones</summary>
-      <ul className="qr-rewards">{milestones.map((milestone) => <li key={milestone.damage}>
-        {milestone.damage} damage · {rewardLabel(milestone)}{reached(week, best, milestone.damage) && " · Reached"}
+      <ul className="qr-rewards">{milestones.map((milestone, rank) => <li key={milestone.damage}>
+        {milestone.damage} damage · {rewardLabel(milestone)}{reached(week, best, milestones, rank) && " · Reached"}
       </li>)}</ul>
     </details>
   </>;

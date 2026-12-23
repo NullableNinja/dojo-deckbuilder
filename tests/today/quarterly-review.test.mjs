@@ -91,6 +91,20 @@ test("milestones pay once a week each: a better attempt pays only the milestones
   assert.equal(economy.applyWeeklyBoss(better.state, { week: "2026-W50", damage: milestones[0].damage }).payroll.lines.length, 1, "a new week pays again");
 });
 
+test("a week whose milestone table changes mid-week (V2 filed, then a V3 attempt) pays each rank once", () => {
+  const economy = loadEconomy({ packs, stamps: null });
+  const v2 = packs.earnRules.weeklyBoss.milestones;
+  const v3 = packs.earnRules.weeklyBoss.milestonesByBossRevision["3"];
+  let state = economy.newCareer({ profileId: "qr-flip", createdAt: "2026-12-05T00:00:00Z", rngSeed: 2 });
+  state = economy.applyWeeklyBoss(state, { week: "2026-W52", damage: v2[2].damage }).state;
+  const v3Attempt = economy.applyWeeklyBoss(state, { week: "2026-W52", damage: v3[2].damage, bossRevision: 3 });
+  assert.equal(v3Attempt.payroll.reason, "already-paid", "V3's first three ranks are the three V2 already paid");
+  const better = economy.applyWeeklyBoss(state, { week: "2026-W52", damage: v3[3].damage, bossRevision: 3 });
+  assert.deepEqual(better.payroll.lines.map((line) => line.times), [v3[3].damage], "only rank 4 pays");
+  assert.equal(better.payroll.merit, v3[3].merit ?? 0);
+  assert.equal(economy.applyWeeklyBoss(better.state, { week: "2026-W53", damage: v3[0].damage, bossRevision: 3 }).payroll.lines.length, 1, "a new week pays rank 1 again");
+});
+
 test("W2-08: the line under Start names the next milestone and what it pays", () => {
   assert.equal(nextPayWords({ damage: 20, merit: 40 }), "Next: 20 damage → 40 Merit");
   assert.equal(nextPayWords({ damage: 40, merit: 60, "ticket-stub": 1 }), "Next: 40 damage → 60 Merit + a Ticket Stub");
