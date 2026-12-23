@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { badgeAccount, badgeSentence, badgeWord } from "../../app/platform/agent-badge.ts";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
@@ -45,7 +46,7 @@ test("the old header, profile button, thumb bar, Index drawer and search palette
     const hits = read(file).split("\n").filter((line) => OLD_SHELL.test(line));
     assert.deepEqual(hits, [], file);
   }
-  const app = read("app/shell/companion-app.tsx");
+  const app = shellAppSource();
   for (const gone of ["site-header", "thumb-bar", "reading-progress", "gameplay-menu-tab", "header-play", "index-button"]) assert.ok(!app.includes(gone), gone);
 });
 
@@ -113,7 +114,7 @@ test("the Card Forge builder puts the Thumb Tabs bar and its space aside on phon
 
 test("the site footer is drawn only at desktop width; on phones its lines close the Desk (decision 271)", async () => {
   const { COLOPHON, SHELL_DESKTOP_QUERY } = await import("../../app/shell/site-navigation.ts");
-  const app = read("app/shell/companion-app.tsx");
+  const app = shellAppSource();
   const desk = read("app/shell/desk.tsx");
   const shell = read("app/shell/shell.css");
   const styles = read("app/ui/globals.css");
@@ -122,7 +123,8 @@ test("the site footer is drawn only at desktop width; on phones its lines close 
   assert.match(shell, new RegExp(`Desktop \\(${rail}\\+\\)[^\\n]*\\n(?:\\s*[^@\\n]*\\n)*?\\s*@media \\(min-width: ${rail}px\\)`), "desktop starts at the footer's width");
   // Phone width: not rendered at all. Desktop width: rendered, as before.
   assert.match(app, /const footer = useMediaQuery\(SHELL_DESKTOP_QUERY\);/);
-  assert.match(app, /\{footer && <footer className="site-footer">/);
+  assert.match(app, /\{footer && <SiteFooter \/>\}/);
+  assert.match(app, /export function SiteFooter\(\) \{\n  return <footer className="site-footer">/);
   assert.equal((app.match(/<footer className="site-footer"/g) ?? []).length, 1, "one footer, behind the desktop query");
   // Everything the footer carried is reachable on a phone: it has no links, and its words are on the Desk.
   const footer = app.slice(app.indexOf('<footer className="site-footer"'), app.indexOf("</footer>"));
@@ -138,7 +140,7 @@ test("the site footer is drawn only at desktop width; on phones its lines close 
 });
 
 test("closing the Desk puts focus back on a control at once, at every width", () => {
-  const app = read("app/shell/companion-app.tsx");
+  const app = shellAppSource();
   assert.match(app, /useLayoutEffect\(\(\) => \{\s*if \(desk \|\| !deskFocusReturn\.current\) return;/, "in the commit that removes the Desk, not a later frame");
   assert.doesNotMatch(app, /requestAnimationFrame\(\(\) => \(opener\?\.isConnected/, "no frame-late focus return");
   assert.match(app, /element !== document\.body && element\.getClientRects\(\)\.length > 0/, "never back to the page body or a hidden control");
@@ -168,20 +170,20 @@ test("the phone's Back closes the Desk and the ID card instead of changing the p
   assert.match(hook, /openOverlays\.size === 0\) stepBack\(\)/, "an entry left behind is stepped over");
   assert.match(read("app/shell/use-back-closes.ts"), /return holdOverlayEntry\(id, \(\) => closeRef\.current\(\)\);/);
   assert.match(read("app/shell/routing.ts"), /const routeState = \(transient = false\) => \(transient \? \{ ddbTransientRoute: true \} : \{ ddbRoute: true \}\);/, "a page reached from an open sheet does not inherit its mark (nor anything else of that entry's)");
-  const app = read("app/shell/companion-app.tsx");
+  const app = shellAppSource();
   assert.match(app, /useBackCloses\("desk", deskOpen, closeDesk\);/);
   assert.match(app, /useBackCloses\("agent-card", userMenuOpen && cardHoldsBack, closeCard\);/, "held unless a sign-in's arrival opened it (tests/shell/back-closes-sheets.test.mjs)");
   assert.match(app, /useEffect\(\(\) => skipStaleOverlayEntries\(\), \[\]\);/);
 });
 
 test("the shell only renders the ID card's lazy boundary when the badge is open", () => {
-  const app = read("app/shell/companion-app.tsx");
+  const app = shellAppSource();
   assert.match(app, /const AgentCard = .*=> props\.open \? <Suspense fallback=\{null\}><LazyAgentCard \{\.\.\.props\} \/><\/Suspense> : null;/);
   assert.match(app, /<AgentCard open=\{userMenuOpen\}/);
 });
 
 test("automatic reprint and series notices stay quiet after a failed import", () => {
-  const app = read("app/shell/companion-app.tsx");
+  const app = shellAppSource();
   assert.match(app, /catch \(error\) \{\s*softFailure\(label, error\);\s*return \{ default: \(\) => null \};/);
   assert.match(app, /lazyOptional\("reprinted-cards-load", async \(\) => \(await import\("\.\.\/cards\/reprinted-cards"\)\)/);
   assert.match(app, /lazyOptional\("series-celebration-load", async \(\) => \(await import\("\.\.\/collection\/series-celebration-host"\)\)/);
@@ -210,5 +212,5 @@ test("A11Y-K1: focus clears a pinned dock through one token each dock sets, neve
     assert.ok(read(file).includes(`:root${dock} { --pf-pinned-dock-height:`), `${dock} sets the token`);
   }
   assert.doesNotMatch(read("app/play/friends.css"), /scroll-margin-bottom: calc\(var\(--pf-pinned-bottom\)/, "no per-field workaround");
-  assert.match(read("scripts/check/shell-check.mjs"), /dockControls = await checkPinnedDocks\(browser, server\.base, failures\);/);
+  assert.match(read("scripts/check/shell-check.mjs"), /if \(runs\("pages"\)\) dockControls = await timed\("pinned docks", \(\) => checkPinnedDocks\(browser, server\.base, failures\)\);/);
 });
