@@ -39,7 +39,7 @@ const INTRO = "button.face-off-go, button.scene-reveal-dismiss, button:has-text(
 
 /** Runs in the page: the stood card, the fan's cards (each one's tappable area, sampled every 2px), the empty slot, the
  *  marks behind, and how much of each fighter the stood card covers. */
-function measureStand() {
+export function measureStand() {
   const stand = document.querySelector(".pm-stand-card")?.getBoundingClientRect();
   const area = (box) => Math.max(0, box.width) * Math.max(0, box.height);
   const meet = (a, b) => ({ width: Math.min(a.right, b.right) - Math.max(a.left, b.left), height: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) });
