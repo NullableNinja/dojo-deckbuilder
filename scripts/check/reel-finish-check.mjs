@@ -94,6 +94,9 @@ function watchedParts() {
 /** The reel's progress bar width: it moves on with every beat. */
 const progressNow = () => document.querySelector("dialog.bout-reel[open] .bout-reel__progress i")?.style.width ?? "";
 
+/** Beats a Step run may take before the check calls the reel stuck: a bout is a few dozen at most. */
+const MAX_BEATS = 300;
+
 /** Two frames on, so a resize the beat set off (the stage's room follows the caption and controls) has been drawn. */
 const drawn = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
@@ -112,7 +115,7 @@ async function checkWhileWatching(page, where, size, failures) {
   await step.click();
   const seenProblems = new Set();
   let beats = 0, shortestFighter = playing.shortestFighter;
-  for (; beats < 300; beats += 1) {
+  for (; beats < MAX_BEATS; beats += 1) {
     await drawn(page);
     const stepped = await page.evaluate(watchedParts);
     shortestFighter = Math.min(shortestFighter, stepped.shortestFighter);
@@ -123,6 +126,7 @@ async function checkWhileWatching(page, where, size, failures) {
     await next.click();
     await page.waitForFunction((width) => (document.querySelector("dialog.bout-reel[open] .bout-reel__progress i")?.style.width ?? "") !== width || !document.querySelector("dialog.bout-reel[open] .bout-reel__controls .button.primary:not(.bout-reel__finish)"), before, { timeout: 5_000 }).catch((error) => failures.push(`${where}: Next beat did not move the reel on at beat ${beats + 1} (${error.message.split("\n")[0]})`));
   }
+  if (beats >= MAX_BEATS) failures.push(`${where}: the reel was still going after ${MAX_BEATS} beats in Step mode`);
   return { playing, beats, shortestFighter };
 }
 
@@ -224,7 +228,7 @@ async function checkFinishItOffer(browser, base, size, theme, failures) {
     // The offer follows the HP bars, which drop once the hit lands, a moment after the beat is drawn.
     const offered = () => page.locator("dialog.bout-reel[open] .bout-reel__nudge").waitFor({ timeout: 1_500 }).then(() => true, () => false);
     let beat = 1;
-    for (; beat < 300 && !(await offered()); beat += 1) {
+    for (; beat < MAX_BEATS && !(await offered()); beat += 1) {
       const next = page.locator("dialog.bout-reel[open] .bout-reel__controls button", { hasText: "Next beat" });
       if (!(await next.count())) { failures.push(`${where}: the reel ended without the finish-it offer`); return { where, offerBeat: 0 }; }
       const width = await page.evaluate(progressNow);
@@ -232,6 +236,7 @@ async function checkFinishItOffer(browser, base, size, theme, failures) {
       await page.waitForFunction((was) => (document.querySelector("dialog.bout-reel[open] .bout-reel__progress i")?.style.width ?? "") !== was, width, { timeout: 5_000 });
       await drawn(page);
     }
+    if (beat >= MAX_BEATS) { failures.push(`${where}: no finish-it offer within ${MAX_BEATS} beats`); return { where, offerBeat: 0 }; }
     await drawn(page);
     const after = await stageHeight();
     if (Math.abs(after - before) > 1) failures.push(`${where}: at beat ${beat} the stage went from ${before}px to ${after}px`);
@@ -246,10 +251,13 @@ async function checkFinishItOffer(browser, base, size, theme, failures) {
   }
 }
 
-/** In the page: the offer and each control, scrolled into view in turn, sit inside the controls and the screen; buttons are 44px or taller. */
+/** In the page: the offer in view as it fires, then the offer and each control, scrolled into view in turn, sit inside the controls and the screen; buttons are 44px or taller. */
 function offerReachable() {
   const controls = document.querySelector("dialog.bout-reel[open] .bout-reel__controls");
   const problems = [];
+  // The offer is on screen the moment it fires, before anything is scrolled.
+  const offer = controls.querySelector(".bout-reel__nudge"), shown = offer.getBoundingClientRect(), frame = controls.getBoundingClientRect();
+  if (shown.top < frame.top - 1 || shown.bottom > frame.bottom + 1 || shown.bottom > innerHeight) problems.push(`the offer (${Math.round(shown.top)}-${Math.round(shown.bottom)}) is not in view without scrolling (controls ${Math.round(frame.top)}-${Math.round(frame.bottom)})`);
   for (const part of controls.querySelectorAll(".bout-reel__nudge, button")) {
     part.scrollIntoView({ block: "nearest" });
     const [box, room] = [part.getBoundingClientRect(), controls.getBoundingClientRect()];

@@ -317,14 +317,19 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
   speeds: boolean; rate: ReelSpeed; pickRate: (next: ReelSpeed) => void; stepOn: () => void; fast: boolean; toggleFast: () => void;
   onTakeOver?: () => void; bigMoment: "yours" | "theirs" | null; fighters: [Fighter, Fighter]; skip: () => void; skipLabel: string;
 }) {
-  return <footer className="bout-reel__controls">
+  const footer = useRef<HTMLElement>(null);
+  const more = useScrollEdges(footer, "block");
+  const offer = bigMoment && (bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`);
+  return <footer ref={footer} className={`bout-reel__controls${more.end ? " has-more-after" : ""}`}>
+    {/* The offer is announced as it fires, never by moving focus; the line on screen is the same words, read once. */}
+    <p className="sr-only" aria-live="polite">{offer || ""}</p>
     {!finished && !speeds && <button type="button" className="button ghost" aria-pressed={fast} onClick={toggleFast}>{fast ? "Normal speed" : "2× speed"}</button>}
     {!finished && speeds && <div className="bout-reel__speeds" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}>
       {REEL_SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={rate === value} tabIndex={rate === value ? 0 : -1} className="button ghost" onClick={() => pickRate(value)}>{SPEED_WORDS[value]}</button>)}
     </div>}
     {!finished && speeds && rate === 0 && <button type="button" className="button primary" onClick={stepOn}>Next beat</button>}
     {!finished && onTakeOver && <button type="button" className={`button ${bigMoment ? "primary" : "ghost"} bout-reel__takeover`} onClick={onTakeOver}>Take over</button>}
-    {bigMoment && <p className="bout-reel__nudge">{bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`}</p>}
+    {offer && <p className="bout-reel__nudge" aria-hidden="true">{offer}</p>}
     {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{skipLabel}</button>}
     {onBreak && between}
     {finished && !onBreak && <button type="button" ref={finishRef} className="button primary bout-reel__finish" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
@@ -355,24 +360,28 @@ function ReelStatusStrip({ status, round, hp, fighters }: { status: ReelStatus; 
 }
 
 /**
- * Whether a row that scrolls sideways has more to show before or after what is in view (the strip's one line on the
- * shortest phones): its edges fade on that side, and it takes a tab stop only while there is more, so a keyboard can scroll it.
+ * Whether a box that scrolls has more to show before or after what is in view, along `axis` (the strip's one line on
+ * the shortest phones, sideways; the controls beside a sideways stage, down): its edge fades on that side. The strip
+ * also takes a tab stop only while there is more, so a keyboard can scroll it.
  */
-function useScrollEdges(rowRef: { current: HTMLElement | null }) {
+function useScrollEdges(boxRef: { current: HTMLElement | null }, axis: "inline" | "block" = "inline") {
   const [edges, setEdges] = useState({ start: false, end: false });
   useEffect(() => {
-    const row = rowRef.current;
-    if (!row || typeof ResizeObserver === "undefined") return;
+    const box = boxRef.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
     const measure = () => {
-      const start = row.scrollLeft > 1, end = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+      const [scrolled, shown, whole] = axis === "inline" ? [box.scrollLeft, box.clientWidth, box.scrollWidth] : [box.scrollTop, box.clientHeight, box.scrollHeight];
+      const start = scrolled > 1, end = scrolled + shown < whole - 1;
       setEdges((was) => (was.start === start && was.end === end ? was : { start, end }));
     };
     const resized = new ResizeObserver(measure);
-    resized.observe(row);
-    for (const fact of row.children) resized.observe(fact);
-    row.addEventListener("scroll", measure, { passive: true });
+    const watch = () => { resized.disconnect(); resized.observe(box); for (const part of box.children) resized.observe(part); };
+    const parts = typeof MutationObserver === "undefined" ? null : new MutationObserver(() => { watch(); measure(); });
+    watch();
+    parts?.observe(box, { childList: true });
+    box.addEventListener("scroll", measure, { passive: true });
     measure();
-    return () => { resized.disconnect(); row.removeEventListener("scroll", measure); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { resized.disconnect(); parts?.disconnect(); box.removeEventListener("scroll", measure); };
+  }, [axis]); // eslint-disable-line react-hooks/exhaustive-deps
   return edges;
 }
