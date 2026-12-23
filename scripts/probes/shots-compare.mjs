@@ -10,7 +10,7 @@
 //
 // --tolerance N: how far a colour channel may move (0-255) before the pixel counts as changed (default 0).
 // Exits 1 when any pair differs, a size changed, or a shot is in only one folder.
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadPlaywright } from "../measure/perf-audit.mjs";
 
@@ -58,6 +58,20 @@ export function parseArgs(argv) {
   return opts;
 }
 
+/** Each shot's recorded duel in a folder's shots.json (written by npm run shots), by file name; empty for an older run without one. */
+function duels(folder) {
+  const file = join(folder, "shots.json");
+  if (!existsSync(file)) return new Map();
+  return new Map(JSON.parse(readFileSync(file, "utf8")).map((shot) => [shot.file, shot.duel]));
+}
+
+/** Why a differing shot differs, when its duel dealt another seed or hand on the two runs; "" when the deal was the same. */
+export function dealNote(before, after) {
+  if (!before || !after) return "";
+  const show = (duel) => `seed ${duel.seed ?? "none"}, hand ${duel.hand.join(" / ") || "none"}`;
+  return before.seed === after.seed && before.hand.join("|") === after.hand.join("|") ? "" : ` (the duel dealt differently: ${show(before)} vs ${show(after)})`;
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const [before, after] = opts.folders.map((folder) => resolve(folder));
@@ -65,18 +79,20 @@ async function main() {
   const pngs = (folder) => new Set(readdirSync(folder).filter((name) => name.endsWith(".png")));
   const [a, b] = [pngs(before), pngs(after)];
   const problems = [...a].filter((name) => !b.has(name)).map((name) => `${name}: only in ${before}`).concat([...b].filter((name) => !a.has(name)).map((name) => `${name}: only in ${after}`));
+  const [dealtBefore, dealtAfter] = [duels(before), duels(after)];
+  const deal = (name) => dealNote(dealtBefore.get(name), dealtAfter.get(name));
   const browser = await loadPlaywright().chromium.launch();
   const page = await browser.newPage();
   let same = 0;
   try {
     for (const name of [...a].filter((entry) => b.has(entry)).sort()) {
       const result = await page.evaluate(COMPARE, { before: readFileSync(join(before, name)).toString("base64"), after: readFileSync(join(after, name)).toString("base64"), tolerance: opts.tolerance });
-      if (result.sizeChanged) { problems.push(`${name}: size ${result.sizeChanged}`); continue; }
+      if (result.sizeChanged) { problems.push(`${name}: size ${result.sizeChanged}${deal(name)}`); continue; }
       if (!result.changed) { same += 1; continue; }
       mkdirSync(diffDir, { recursive: true });
       writeFileSync(join(diffDir, name), Buffer.from(result.diff, "base64"));
       const { left, top, right, bottom } = result.box;
-      problems.push(`${name}: ${result.changed} of ${result.total} pixels differ, in ${right - left + 1}x${bottom - top + 1} at ${left},${top}`);
+      problems.push(`${name}: ${result.changed} of ${result.total} pixels differ, in ${right - left + 1}x${bottom - top + 1} at ${left},${top}${deal(name)}`);
     }
   } finally {
     await browser.close();

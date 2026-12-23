@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { boutSetup, createChapterRun, step } from "../../engine/story/chapter-run.mjs";
 import { autoAction } from "../../engine/story/sim.mjs";
 import { ODDS_SEEDS } from "../../engine/story/odds.mjs";
-import { againstFloor, clusteredInterval, combinedHalfWidth } from "../lib/clustered-interval.mjs";
+import { againstFloor, twoWayHalfWidth } from "../lib/clustered-interval.mjs";
 
 /** The run seeds of every chapter (the #472 method: 14 Auto runs). */
 export const FLOOR_RUN_SEEDS = Object.freeze(Array.from({ length: 14 }, (_, at) => at + 1));
@@ -73,13 +73,12 @@ export const cellKey = ({ chapterId, kind, opponentId, rule }) => `${chapterId} 
 
 /**
  * A kind's average over a chapter and the half-width of its 95% interval: clustered by run (a run's bouts share its HP
- * and level) and by odds seed (every bout plays the same ODDS_SEEDS), the two in quadrature.
+ * and level) and by odds seed (every bout plays the same ODDS_SEEDS), the two ways at once, less their overlap (twoWayHalfWidth).
  */
 export function kindInterval(group) {
-  const byRun = clusteredInterval(group, { keyOf: (bout) => bout.runSeed, valueOf: (bout) => bout.win }).halfWidth;
-  const seedResults = group.flatMap((bout) => (bout.perSeed ?? []).map((won, at) => ({ at, won })));
-  const bySeed = clusteredInterval(seedResults, { keyOf: (result) => result.at, valueOf: (result) => result.won }).halfWidth;
-  return { average: mean(group.map((bout) => bout.win)), halfWidth: combinedHalfWidth(byRun, bySeed) };
+  const seedResults = group.flatMap((bout) => (bout.perSeed ?? []).map((won, at) => ({ runSeed: bout.runSeed, at, won })));
+  const halfWidth = twoWayHalfWidth(seedResults, { keysOf: [(result) => result.runSeed, (result) => result.at], valueOf: (result) => result.won });
+  return { average: mean(group.map((bout) => bout.win)), halfWidth };
 }
 
 /** The odds seed (an index into `seeds`) the bouts lose on most often: one shared seed can sink every bout's odds. */

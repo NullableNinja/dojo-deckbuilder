@@ -364,7 +364,7 @@ try {
   if (runs("pages")) payoffReels = await timed("reel payoff", () => checkReelPayoffStill(browser, server.base, failures));
   if (runs("pages")) reelWatches = await timed("reel watch", () => checkReelWatch(browser, server.base, failures));
   // A reel's finish row, and the button focus lands on, are in view at every size: scripts/check/reel-finish-check.mjs.
-  if (runs("pages")) reelFinishes = (await timed("reel finish", () => checkReelFinish(browser, server.base, failures))).length;
+  if (runs("pages")) reelFinishes = (await timed("reel finish", () => checkReelFinish(browser, server.base, failures))).filter((row) => !("offerBeat" in row)).length;
   if (runs("pages")) heroDismissals = await timed("first-visit cards", () => checkHeroDismiss(browser, server.base, failures));
   if (runs("pages")) srStops = await timed("screen-reader path", () => checkSrPath(browser, server.base, failures));
   if (runs("pages")) handOffs = await timed("watched-bout hand-offs", () => checkWatchedFocus(browser, server.base, failures));
