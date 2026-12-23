@@ -22,10 +22,10 @@ import { MEMOS, memoOfTheDay } from "../run/memo.mjs";
 import { pickByWeight } from "../run/seeds.mjs";
 import { gradeDifficultySteps, gradeTwist } from "./pay-grades.mjs";
 import { staffFloor } from "./floor-staffing.mjs";
-import { advance, applyPlain, BOONS, currentStop, resolverOf, dealFor, dealsOffers, effectWords, EVENTS, FLOOR_STOP_COUNT, FLOORS, HALF_FLOORS, isFight, layoutsFor, rngAt, rngFor, sentence, stopsFor } from "./walk.mjs";
+import { advance, applyPlain, BOONS, currentStop, resolverOf, dealFor, dealsOffers, offTheClockStop, effectWords, EVENTS, FLOOR_STOP_COUNT, FLOORS, HALF_FLOORS, isFight, layoutsFor, rngAt, rngFor, sentence, stopsFor } from "./walk.mjs";
 import { chooseInfirmary, incidentFor } from "./stop-choices.mjs";
 export { cardName } from "./kit.mjs";
-export { BOONS, currentStop, effectWords, FLOORS, floorReached, isFight, outcomesOf, pettyCash, resolverOf, spendsCash, STOPS, stopsFor } from "./walk.mjs";
+export { BOONS, currentStop, effectWords, FLOORS, floorReached, isFight, offTheClockStop, outcomesOf, pettyCash, resolverOf, spendsCash, stopDefaultView, STOPS, stopsFor } from "./walk.mjs";
 export { afterBuying, buyOffer, chooseIncident, chooseInfirmary, chooseLane, errandOutcome, forkFor, incidentFor, infirmaryFor, leaveShop, shopFor } from "./stop-choices.mjs";
 export { autoContinueFloor, handFloorOf, handShare, nextBest, readSavedRecord, references, savedForm } from "./career-record.mjs";
 export { chooseCorridor, corridorFor, gambleDie } from "./corridor.mjs";
@@ -261,7 +261,8 @@ export function boutSetup(run) {
         difficulty: step ? stepUp(floor.difficulty, step) : floor.difficulty,
         // A Spare Uniform retry is the same fight going on: the opponent keeps the damage from the last try.
         position: { seats: [you, staffSeat({ ...them, ...opponentSeat(them.hp, tries.at(-1)?.opponentHpAfter) }, staffed.seat)] },
-        event: { kind: rival ? GRUDGE_EVENT_KIND : "field-test", id: `${run.id}:${run.stop}:${tries.length}`, runId: run.id },
+        // An off-the-clock stop's bouts (stopKinds offTheClock) carry the grudge event kind, which never pays or charges.
+        event: { kind: offTheClockStop(stop.kind) ? GRUDGE_EVENT_KIND : "field-test", id: `${run.id}:${run.stop}:${tries.length}`, runId: run.id },
         ...(staffed.source ? { staffedBy: { source: staffed.source, handle: staffed.handle ?? "", floor: staffed.floor ?? stop.floor + 1 } } : {}),
     };
 }

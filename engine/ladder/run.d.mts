@@ -68,6 +68,10 @@ export declare const isFight: (kind: StopKind | string | undefined) => kind is "
 export declare const resolverOf: (kind: StopKind | string | undefined) => string;
 /** Whether a stop spends Petty Cash (the merchant). */
 export declare const spendsCash: (kind: StopKind | string | undefined) => boolean;
+/** A fight that is off the clock (stopKinds offTheClock): it never pays Merit and is never charged to the Timesheet. */
+export declare const offTheClockStop: (kind: StopKind | string | undefined) => boolean;
+/** The view a stop's auto-battle always plays in, when its stop kind names one ("reel"), else null. */
+export declare const stopDefaultView: (kind: StopKind | string | undefined) => string | null;
 /** `opponentHpAfter`: the opponent's HP when the bout ended; a Spare Uniform retry starts them there (absent on older runs). */
 type BoutRecord = {
     stop: number;
