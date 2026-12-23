@@ -45,8 +45,9 @@
 // phone keeps max-height: 500px and every phone keeps pointer: coarse. Glyphs are placed on whole pixels
 // (--disable-font-subpixel-positioning, STEADY_RENDERING): with subpixel placement a line of text whose baseline falls
 // within a few hundredths of a pixel boundary was drawn a pixel up or down at random, about one page load in 25 (#daily's
-// week dates). Layout is the same either way; only where the rasteriser puts each glyph changes. A capture that stalls
-// fails its shot after two minutes instead of hanging the run. Each shot records the window and its media as
+// week dates). Layout is the same either way; only where the rasteriser puts each glyph changes. Text is also laid out
+// again once the fonts have loaded (relayTextOut): a line laid out mid font swap could keep a baseline a pixel off.
+// A capture that stalls fails its shot after two minutes instead of hanging the run. Each shot records the window and its media as
 // they were during the capture, and fails if they are not the size's or changed while it was taken. Known limit: the Ladder's Building
 // Notice is rotated, and Chromium draws its text one of two ways a fraction of a pixel apart, at random, on full-page
 // shots (the landscape phone and tablet most often). A compare that differs only there is that, not a change.
@@ -57,7 +58,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadPlaywright, saveEntries, serveDist, veteranSave } from "../measure/perf-audit.mjs";
-import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, captureWholePage, clearMediaFlips, fontsSettled, readWindow, watchMedia, windowProblems } from "./shots-capture.mjs";
+import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, captureWholePage, clearMediaFlips, fontsSettled, readWindow, relayTextOut, watchMedia, windowProblems } from "./shots-capture.mjs";
 
 export { LANDSCAPE_PHONE_QUERY, windowProblems };
 
@@ -336,6 +337,7 @@ async function capture(page, shot, { size, path, opts }) {
   const animations = opts.live ? "allow" : "disabled";
   await clearMediaFlips(page);
   if (!(await withLimit(fontsSettled(page), CAPTURE_LIMIT_MS, () => `the fonts did not finish loading in ${CAPTURE_LIMIT_MS / 1000} s`))) shot.warnings.push("a font was still loading at the capture");
+  await relayTextOut(page);
   if (opts.fullPage) {
     const whole = await withLimit(captureWholePage(page, { animations }), CAPTURE_LIMIT_MS, () => `the capture did not finish in ${CAPTURE_LIMIT_MS / 1000} s`);
     writeFileSync(path, whole.png);
