@@ -255,6 +255,9 @@ async function checkFinishItOffer(browser, base, size, theme, failures) {
 function offerReachable() {
   const controls = document.querySelector("dialog.bout-reel[open] .bout-reel__controls");
   const problems = [];
+  // Tab reaches the choice first, in the order it is seen (WCAG 2.4.3).
+  const firstStop = [...controls.querySelectorAll("button")].find((button) => button.tabIndex >= 0);
+  if (!firstStop?.matches(".bout-reel__takeover")) problems.push(`Tab reaches "${firstStop?.textContent.trim()}" before Take over`);
   // The offer is on screen the moment it fires, before anything is scrolled.
   const offer = controls.querySelector(".bout-reel__nudge"), shown = offer.getBoundingClientRect(), frame = controls.getBoundingClientRect();
   if (shown.top < frame.top - 1 || shown.bottom > frame.bottom + 1 || shown.bottom > innerHeight) problems.push(`the offer (${Math.round(shown.top)}-${Math.round(shown.bottom)}) is not in view without scrolling (controls ${Math.round(frame.top)}-${Math.round(frame.bottom)})`);

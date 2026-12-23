@@ -259,8 +259,8 @@
   .reel-status.has-more-before.has-more-after { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
   .bout-reel[open] .reel-hp { padding: 4px 8px 14px; }
   .bout-reel__caption { font-size: 14px; }
-  /* The big moment's nudge leads the controls, so Take over and Skip still share a row; the K.O. lands on the fighters, not the plates. */
-  .bout-reel__controls .bout-reel__nudge { order: -1; font-size: 13px; line-height: 1.25; }
+  /* The big moment's nudge (first in the controls, its choice under it) sits a size smaller; the K.O. lands on the fighters, not the plates. */
+  .bout-reel__controls .bout-reel__nudge { font-size: 13px; line-height: 1.25; }
   .bout-reel[open] .bout-reel__ko { top: 64%; font-size: 40px; }
 }
 @media (orientation: portrait) and (max-height: 720px) and (max-width: 340px) {
@@ -277,9 +277,7 @@
   .bout-reel[open] > .bout-reel__progress { grid-area: progress; align-self: end; }
   /* The stage keeps the reel's height less the strip; when a beat adds to the controls (the finish-it offer), they scroll on their own. */
   .bout-reel[open] > .bout-reel__controls { grid-area: controls; align-content: start; max-height: var(--reel-controls-room, none); padding-block: 5px; overflow-y: auto; overscroll-behavior-y: contain; }
-  /* While the finish-it offer is up it leads the column, so the choice is on screen the moment it fires; a fade marks more below. */
-  .bout-reel[open] > .bout-reel__controls .bout-reel__nudge { order: -2; }
-  .bout-reel[open] > .bout-reel__controls:has(> .bout-reel__nudge) :is(.bout-reel__takeover, .bout-reel__skip) { order: -1; }
+  /* The column fades at its foot while it has more below (the finish-it offer, first in it, adds a row). */
   .bout-reel[open] > .bout-reel__controls.has-more-after { mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
   .bout-reel[open] > .reel-status { grid-area: strip; }
   .bout-reel[open] > :is(.bout-reel__stay, .bout-reel__ticker, .saga-stopbar) { grid-column: 1 / -1; }

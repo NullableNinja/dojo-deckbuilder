@@ -59,9 +59,11 @@ test("sideways, the finish-it offer leaves the stage its height and the controls
   assert.match(check, /is \$\{Math\.round\(box\.height\)\}px tall, under 44px/);
   assert.match(check, /the reel ended without the finish-it offer/, "a run that never reaches the offer fails, never passes as clear");
   assert.match(check, /is not in view without scrolling/, "the offer is on screen as it fires");
+  assert.match(check, /before Take over/, "the browser check reads the tab order while the offer is up");
   assert.match(check, /no finish-it offer within \$\{MAX_BEATS\} beats/);
   assert.match(check, /the reel was still going after \$\{MAX_BEATS\} beats in Step mode/, "a run that never ends fails, never passes as clear");
-  assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__controls \.bout-reel__nudge \{ order: -2; \}\n  \.bout-reel\[open\] > \.bout-reel__controls:has\(> \.bout-reel__nudge\) :is\(\.bout-reel__takeover, \.bout-reel__skip\) \{ order: -1; \}/, "the offer leads the column, its choice right under it");
+  assert.match(hook, /\{offer \? \[choice, playback\] : \[playback, choice\]\}/, "the offer and its choice come first in the DOM, so Tab reaches them in the order they are seen");
+  assert.doesNotMatch(css, /\.bout-reel__nudge[^{]*\{[^}]*order:/, "no CSS order: what is seen first is what Tab reaches first");
   assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__controls\.has-more-after \{ mask-image: linear-gradient\(to bottom,/, "a fade marks more below");
   assert.match(hook, /<p className="sr-only" aria-live="polite">\{offer \|\| ""\}<\/p>/, "the offer is announced politely, focus stays put");
 });

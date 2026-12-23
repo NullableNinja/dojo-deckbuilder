@@ -13,7 +13,7 @@
 // made inert, Escape works only while focus is inside it, and the finish button takes focus only from inside the reel.
 import { closeModal, openModal } from "../ui/modal-dialog";
 import { useShellHold } from "../shell/shell-busy-hooks";
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
 import { blockedRun, spokenLine, type ReelBeat, type ReelStatus } from "./bout-reel";
@@ -320,17 +320,23 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
   const footer = useRef<HTMLElement>(null);
   const more = useScrollEdges(footer, "block");
   const offer = bigMoment && (bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`);
-  return <footer ref={footer} className={`bout-reel__controls${more.end ? " has-more-after" : ""}`}>
-    {/* The offer is announced as it fires, never by moving focus; the line on screen is the same words, read once. */}
-    <p className="sr-only" aria-live="polite">{offer || ""}</p>
+  const playback = <Fragment key="playback">
     {!finished && !speeds && <button type="button" className="button ghost" aria-pressed={fast} onClick={toggleFast}>{fast ? "Normal speed" : "2× speed"}</button>}
     {!finished && speeds && <div className="bout-reel__speeds" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}>
       {REEL_SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={rate === value} tabIndex={rate === value ? 0 : -1} className="button ghost" onClick={() => pickRate(value)}>{SPEED_WORDS[value]}</button>)}
     </div>}
     {!finished && speeds && rate === 0 && <button type="button" className="button primary" onClick={stepOn}>Next beat</button>}
-    {!finished && onTakeOver && <button type="button" className={`button ${bigMoment ? "primary" : "ghost"} bout-reel__takeover`} onClick={onTakeOver}>Take over</button>}
+  </Fragment>;
+  const choice = <Fragment key="choice">
     {offer && <p className="bout-reel__nudge" aria-hidden="true">{offer}</p>}
+    {!finished && onTakeOver && <button type="button" className={`button ${bigMoment ? "primary" : "ghost"} bout-reel__takeover`} onClick={onTakeOver}>Take over</button>}
     {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{skipLabel}</button>}
+  </Fragment>;
+  return <footer ref={footer} className={`bout-reel__controls${more.end ? " has-more-after" : ""}`}>
+    {/* The offer is announced as it fires, never by moving focus; the line on screen is the same words, read once. */}
+    <p className="sr-only" aria-live="polite">{offer || ""}</p>
+    {/* While the offer is up it comes first, with its choice (Take over, Skip) right under it, in the order Tab reaches them. */}
+    {offer ? [choice, playback] : [playback, choice]}
     {onBreak && between}
     {finished && !onBreak && <button type="button" ref={finishRef} className="button primary bout-reel__finish" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
     {finished && !onBreak && aside && <button type="button" className="button ghost bout-reel__aside" onClick={aside.onPress}>{aside.label}</button>}
