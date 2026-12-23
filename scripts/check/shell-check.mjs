@@ -32,6 +32,8 @@
 //     every house size and 1180x820, light and dark (scripts/check/reel-finish-check.mjs).
 //   - "Not now" on a first-visit card leaves focus on the page's heading, and a Personnel file closed by Back or Escape
 //     gives focus back to its folder (scripts/check/route-moves.mjs).
+//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, and each
+//     inspect control is a 44px target in its own card (scripts/check/desk-market.mjs).
 //   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //   - Take over, the Ladder's "Finish it?", pausing a Quarterly Review and a Job Board face-off keep focus off <body>
 //     (scripts/check/watched-focus.mjs).
@@ -47,6 +49,8 @@ import { pagesBase } from "../lib/pages-base.mjs";
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
 import { checkIdleHand } from "./idle-hand.mjs";
+import { checkDeskMarket } from "./desk-market.mjs";
+import { checkPlayDrawsNothing } from "./play-draws-nothing.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
@@ -57,6 +61,7 @@ import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
 import { checkReelWatch } from "./reel-watch.mjs";
 import { checkReelFinish } from "./reel-finish-check.mjs";
 import { checkSrPath } from "./sr-path.mjs";
+import { checkMatchDesk } from "./match-desk.mjs";
 import { checkWatchedFocus } from "./watched-focus.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -65,7 +70,8 @@ const flag = (name) => { const index = args.indexOf(name); return index >= 0 ? a
 
 /**
  * Which half runs. CI runs the two on separate runners (.github/workflows/ci.yml, shell-check-part), split
- * by measured time: "mat" is the phone mat's standing card and idle hand, "pages" everything else. No --part runs both.
+ * by measured time: "mat" is the phone mat's standing card and idle hand and the Acquisition Desk's Market, "pages"
+ * everything else. No --part runs both.
  */
 const PART = flag("--part") ?? "all";
 if (!["all", "pages", "mat"].includes(PART)) throw new Error(`--part is pages or mat, not ${PART}`);
@@ -130,6 +136,8 @@ const browser = await chromium.launch();
 let dockControls = 0;
 let stands = 0;
 let idleHands = 0;
+let deskReturns = 0;
+let playViews = 0;
 let phoneScreens = 0;
 let liveBoutViews = 0;
 let termChips = 0;
@@ -138,6 +146,7 @@ let payoffReels = 0;
 let reelWatches = 0;
 let reelFinishes = 0;
 let heroDismissals = 0;
+let marketCards = 0;
 let srStops = 0;
 let handOffs = 0;
 let fileCloses = 0;
@@ -335,8 +344,14 @@ try {
   if (runs("pages")) dockControls = await timed("pinned docks", () => checkPinnedDocks(browser, server.base, failures));
   // The standing card never hides the hand (mat-clunky PR 1): scripts/check/mat-stand.mjs.
   if (runs("mat")) stands = await timed("standing card", () => checkStandingCard(browser, server.base, failures));
+  // The live match's DESK tab gets focus back when the Desk closes: scripts/check/match-desk.mjs.
+  if (runs("mat")) deskReturns = await timed("match desk", () => checkMatchDesk(browser, server.base, failures));
   // With nothing standing, every card of the hand is on screen and in reach: scripts/check/idle-hand.mjs.
   if (runs("mat")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
+  // The Acquisition Desk's Market cards read cleanly and their inspect controls are 44px: scripts/check/desk-market.mjs.
+  if (runs("mat")) marketCards = await timed("desk market", () => checkDeskMarket(browser, server.base, failures));
+  // The Play setup draws no random number on the way to a duel, so a seeded deal stays the same: scripts/check/play-draws-nothing.mjs.
+  if (runs("mat")) playViews = await timed("Play draws nothing", () => checkPlayDrawsNothing(browser, server.base, failures));
   // A fixed phone screen keeps its action row on screen and the page still (scripts/check/phone-screens.mjs).
   if (runs("pages")) phoneScreens = await timed("phone screens", () => checkPhoneScreens(browser, server.base, failures));
   // A sheet opened over a bout playing in the live pop-up never shuts it out: scripts/check/live-bout-over-modal.mjs.
@@ -359,5 +374,5 @@ try {
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${reelFinishes} reel finish rows in view, ${heroDismissals} first-visit cards set aside with focus kept, ${fileCloses} file closes with focus back, ${srStops} Story Auto stops heard in order, ${handOffs} watched-bout hand-offs with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${marketCards} Market cards readable with 44px inspect targets, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${playViews} Play setups drawing no random number, ${deskReturns} match Desk closes with focus back on its tab, ${reelWatches} watched Auto chain spoken briefly, ${reelFinishes} reel finish rows in view, ${heroDismissals} first-visit cards set aside with focus kept, ${fileCloses} file closes with focus back, ${srStops} Story Auto stops heard in order, ${handOffs} watched-bout hand-offs with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }

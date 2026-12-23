@@ -1,0 +1,13 @@
+/* Fight a Friend on an upright phone (app/play/friends-screen.tsx): the way tabs head the screen, the slip scrolls in
+   its body and the way's action fills the action row. Tokens only; both themes come from the tokens. */
+@layer responsive {
+  @media (max-width: 760px) and (min-height: 501px) {
+    .friends-page.is-screen { gap: 0; padding-block: 12px 0; }
+    .friends-page.is-screen .pf-screen-body { gap: 14px; }
+    .friend-screen-head .friend-ways { margin: 0; }
+    .friend-screen-action, .friend-screen-action .friend-start-dock { display: grid; justify-items: stretch; }
+    .friend-screen-action .bout-fight { width: 100%; margin: 0; }
+    /* A way with nothing to do yet (the invite is written; an older postcard to open) leaves no empty row behind. */
+    .pf-screen-action:has(> .friend-screen-action:empty), .pf-screen-head:has(> .friend-screen-head:empty) { display: none; }
+  }
+}

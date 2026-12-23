@@ -18,7 +18,7 @@ import { SeriesBinder } from "./series-binder";
 import { SupplyCabinet } from "../story/supply-cabinet";
 import { ReprintedCardsLink } from "../cards/reprinted-cards";
 import "./collection-page.css";
-import { DiplomaWall, Wardrobe } from "./wardrobe";
+import { WardrobeTab } from "./wardrobe-screen";
 import { PageTabs, usePageTab, type PageTab } from "../ui/page-tabs";
 import { PfScreen, usePfScreen } from "../ui/pf-screen";
 import { SeriesScreen } from "./series-screen";
@@ -162,10 +162,7 @@ export default function CollectionPage({ routeTab, seriesId }: { routeTab?: stri
         <CollectionUnlocks unlocks={unlocks} showAllUnlocks={showAllUnlocks} onShowAll={setShowAllUnlocks} />
       </PfScreen>}
       {tab === "cards" && <SeriesTab series={shownSeries} chosen={binderSeries} tally={tally} state={state} onChoose={setBinderId} />}
-      {tab === "wardrobe" && <>
-        <Wardrobe level={summary.position} />
-        <DiplomaWall level={summary.level} inSheet />
-      </>}
+      {tab === "wardrobe" && <WardrobeTab level={summary.position} diplomaLevel={summary.level} />}
     </PageTabs>
   </main>;
 }

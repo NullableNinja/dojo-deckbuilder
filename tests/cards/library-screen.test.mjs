@@ -29,8 +29,10 @@ test("on a screen the search row heads it and the links, About, view row and gri
 
 test("the screen's rules undo the page's foot room and sticky search, with tokens only", () => {
   const css = read("app/cards/library-screen.css").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(css, /\.sp-page\.is-embedded:has\(> \.library-screen\) \{ padding-bottom: 0; \}/);
-  assert.match(css, /\.library-screen \.sp-filters \{ position: static;/);
-  assert.match(css, /\.library-screen :is\(\.sp-totals, \.sp-count\) \{ position: absolute; width: 1px;/, "the live count stays for screen readers");
+  // Keyed on the screen's own mark, so they follow it upright and on its side (app/ui/pf-screen.tsx).
+  assert.match(css, /\.sp-page\.is-embedded:has\(> \.library-screen\[data-screen\]\) \{ padding-bottom: 0; \}/);
+  assert.match(css, /\.library-screen\[data-screen\] \.sp-filters \{ position: static;/);
+  assert.match(css, /\.library-screen\[data-screen\] :is\(\.sp-totals, \.sp-count\) \{ position: absolute; width: 1px;/, "the live count stays for screen readers");
+  assert.doesNotMatch(css, /@media/, "no copy of the screen's query");
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(/i);
 });

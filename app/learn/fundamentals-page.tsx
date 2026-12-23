@@ -6,10 +6,12 @@
 // Printing problems and cards (#cards/second-printing/<id>). Passed exhibits are stamped and stay open to review; the
 // next ones are sealed, not hidden. Which page opens, and the turn after a pass: app/learn/fundamentals-file.ts.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { fighterIllustrationUrl } from "../cards/card-art";
 import { CharacterCard } from "../cards/character-card";
 import { examinerCharacter } from "../cards/character-card-model.ts";
 import { matchEdition } from "../result/match-edition";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
 import type { Edition } from "../play/editions";
 import { EXAMINERS, FUNDAMENTALS, passedCount, practiceFor, readFundamentals, techniquesFor, type Examiner, type FundamentalsProgress } from "./fundamentals";
 import { CERTIFICATE_PAGE, exhibitLetter, exhibitState, FILE_PAGES, fileShift, openingPage, readSeenPassed, rememberSeenPassed, sealedUntil, shiftAnnouncement, type ExhibitState, type FileShift } from "./fundamentals-file";
@@ -91,13 +93,19 @@ function useShiftAfterPass(shift: FileShift | null) {
   return { advance, cancel: () => setPending(false) };
 }
 
-type ExhibitProps = { examiner: Examiner; index: number; progress: FundamentalsProgress; fighterId: string; edition: Edition; justPassed: boolean; studyProblem?: string };
+type ExhibitProps = { examiner: Examiner; index: number; progress: FundamentalsProgress; fighterId: string; edition: Edition; justPassed: boolean; studyProblem?: string; actionInto?: HTMLElement | null };
 
-function Exhibit({ examiner, index, progress, fighterId, edition, justPassed, studyProblem }: ExhibitProps) {
+function Exhibit({ examiner, index, progress, fighterId, edition, justPassed, studyProblem, actionInto }: ExhibitProps) {
   const state = exhibitState(progress, index);
   const attempts = progress.attempts[examiner.id] ?? 0;
   const portrait = portraitOf(examiner);
   const titleId = `${examiner.id}-title`;
+  // The exam button: the screen's action row on a phone held upright (actionInto), else pinned in the exhibit.
+  const action = <div className={`exhibit-action${actionInto ? "" : " pf-pinned-cta"}`}>
+    <button type="button" className={`button ${state === "passed" ? "ghost" : "primary"}`} onClick={() => launchExam(examiner, fighterId, edition)} disabled={state === "sealed" || !fighterId}>
+      {state === "sealed" ? sealedUntil(index) : state === "passed" ? "Take it again" : "Take the exam"} {state !== "sealed" && <span aria-hidden="true">→</span>}
+    </button>
+  </div>;
   return <article className={`exhibit paper-stack is-${state}${justPassed ? " is-just-passed" : ""}`} aria-labelledby={titleId}>
     <figure className="exhibit-photo" aria-hidden="true">
       <span className="tape-strip exhibit-tape" />
@@ -120,11 +128,7 @@ function Exhibit({ examiner, index, progress, fighterId, edition, justPassed, st
       <blockquote className="exhibit-intro">{examiner.intro}</blockquote>
       {/* The facts sit above the pinned box, so on a phone only the button rides above the thumb bar (mobile audit reference-3). */}
       <p className="exhibit-facts">{examiner.hp} HP · {examiner.difficulty === "student" ? "Student opponent · Suited to a first fight" : "Certified opponent · Uses more card combinations"}{attempts ? ` · ${attempts} attempt${attempts === 1 ? "" : "s"}` : ""}</p>
-      <div className="exhibit-action pf-pinned-cta">
-        <button type="button" className={`button ${state === "passed" ? "ghost" : "primary"}`} onClick={() => launchExam(examiner, fighterId, edition)} disabled={state === "sealed" || !fighterId}>
-          {state === "sealed" ? sealedUntil(index) : state === "passed" ? "Take it again" : "Take the exam"} {state !== "sealed" && <span aria-hidden="true">→</span>}
-        </button>
-      </div>
+      {actionInto ? createPortal(action, actionInto) : action}
       <StudyNotes examiner={examiner} edition={edition} studyProblem={studyProblem} />
     </div>
   </article>;
@@ -224,9 +228,13 @@ export default function FundamentalsPage({ study }: { study?: FundamentalsStudy 
   const { advance, cancel } = useShiftAfterPass(shift);
   usePortraitsPreloaded();
   const at = FILE_PAGES.indexOf(page);
+  // On a phone screen an exhibit's exam button is the screen's action row; the certificate has no exam, so no row.
+  const screen = usePfScreen();
+  const [actionRow, setActionRow] = useState<HTMLDivElement | null>(null);
   const turn = (next: string) => { cancel(); setPage(next); };
 
-  return <main className="page-shell shell fundamentals-page" aria-labelledby="fundamentals-title">
+  // A study link is its own history entry on a mounted page: a fresh screen, so Back finds each entry's own scroll.
+  return <main className="page-shell shell fundamentals-page" aria-labelledby="fundamentals-title"><PfScreen key={study ? `${study.examinerId}/${study.problemId}` : ""} action={screen && at !== CERTIFICATE_PAGE ? <div ref={setActionRow} /> : undefined}>
     <header className="page-hero">
       <div>
         <span className="eyebrow">Train · the four introductory encounters</span>
@@ -239,10 +247,10 @@ export default function FundamentalsPage({ study }: { study?: FundamentalsStudy 
     <PageTabs id={FILE_ID} label="The Fundamentals case file" className="exam-file" tabs={fileTabs(progress)} value={page} onChange={turn} advance={advance}>
       {at === CERTIFICATE_PAGE
         ? <Certificate progress={progress} />
-        : <Exhibit examiner={EXAMINERS[at]} index={at} progress={progress} fighterId={fighterId} edition={edition} justPassed={shift?.from === at} studyProblem={page === studyPage ? study?.problemId : undefined} />}
+        : <Exhibit examiner={EXAMINERS[at]} index={at} progress={progress} fighterId={fighterId} edition={edition} justPassed={shift?.from === at} studyProblem={page === studyPage ? study?.problemId : undefined} actionInto={screen ? actionRow : null} />}
     </PageTabs>
     <PracticeShelf />
-  </main>;
+  </PfScreen></main>;
 }
 
 /**

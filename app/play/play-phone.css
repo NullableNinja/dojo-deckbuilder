@@ -16,6 +16,9 @@
   .play-ticket-phone__card { width: 100%; }
   .play-ticket-phone__who { display: grid; gap: 6px; align-content: start; min-width: 0; }
   .play-ticket-phone__name { overflow-wrap: anywhere; font: 400 22px/1 var(--pf-display); text-transform: uppercase; }
+  /* The card beside is a picture: its stats are read here, at the text floor. */
+  .play-ticket-phone__stats { display: flex; flex-wrap: wrap; gap: 0 8px; color: var(--pf-ink-soft); font: 700 var(--pf-text-floor)/1.3 var(--pf-sans); letter-spacing: .02em; text-transform: uppercase; }
+  .play-ticket-phone__stats > span { white-space: nowrap; }
   .play-ticket-phone__name.is-team { font-size: 17px; line-height: 1.1; }
   /* The power and its disclosure chevron side by side: no "Full ability" text link (app-feel P2). */
   .play-ticket-phone__ability { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start; gap: 0 4px; }
@@ -199,19 +202,15 @@
   @keyframes play-sheet-dim { from { opacity: 0; } }
 }
 
-/* A phone held upright (mobile app-feel #1): Play is one screen. Start is the screen's action row, so it is not pinned
-   over the page, and the page's own foot room is no longer dead space under it. */
+/* A phone, upright or on its side (mobile app-feel #1): Play is one screen (is-screen, from usePfScreen). Start is the
+   screen's action row, so it is not pinned over the page, and the page's own foot room is no longer dead space under it. */
 @layer responsive {
-  @media (max-width: 760px) and (min-height: 501px) {
-    .play-phone.is-screen .pf-screen-action .play-phone-launch { position: static; box-shadow: none; }
-    .play-phone.is-screen .pf-screen-action .play-phone-launch::after { content: none; }
-    .play-phone.is-screen .pf-screen-action .play-phone-fight { margin: 0; }
-  }
+  .play-phone.is-screen .pf-screen-action .play-phone-launch { position: static; box-shadow: none; }
+  .play-phone.is-screen .pf-screen-action .play-phone-launch::after { content: none; }
+  .play-phone.is-screen .pf-screen-action .play-phone-fight { margin: 0; }
 }
 
-/* Under the upright screen the setup shell's own foot room and full-height minimum (app/mat/mat.css) would only leave the
+/* Under the screen the setup shell's own foot room and full-height minimum (app/mat/mat.css) would only leave the
    page scrolling: the screen measures the room between the bars itself. Unlayered, to meet those unlayered rules; kept
    here, in Play's own lazy sheet, so the shell's stylesheet does not carry it. */
-@media (max-width: 760px) and (min-height: 501px) {
-  .playtest-shell--setup.play-phone.is-screen { min-height: 0; padding-bottom: 0; }
-}
+.playtest-shell--setup.play-phone.is-screen { min-height: 0; padding-bottom: 0; }
