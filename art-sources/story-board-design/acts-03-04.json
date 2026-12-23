@@ -26,33 +26,6 @@
       "Retaped landing square"
     ]
   },
-  "ch-041-2": {
-    "setting": "theater",
-    "layout": "center",
-    "landmarks": [
-      "Slow rehearsal record",
-      "Relocated floor lamp",
-      "Sound cupboard door"
-    ]
-  },
-  "ch-041-3": {
-    "setting": "gym",
-    "layout": "east",
-    "landmarks": [
-      "Rebound chalk circle",
-      "Davey's spring mount",
-      "Witness benches"
-    ]
-  },
-  "ch-041-4": {
-    "setting": "theater",
-    "layout": "south",
-    "landmarks": [
-      "Shared stage squares",
-      "Spring rehearsal station",
-      "Parked floor lamps"
-    ]
-  },
   "ch-028-1": {
     "setting": "theater",
     "layout": "north",

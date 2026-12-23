@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-041-1.open": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "renovation-procurement-bay",
       "legacyIds": [
         "041-chapter-1:preMatch"
       ],
@@ -9,86 +9,87 @@
         {
           "id": "DDB-CHR-CORE-041",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-002",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Entry. A ribboned envelope came for Wynn tonight. The plain one for the same policy came two weeks ago. The ribbon is new.",
+          "id": "o1",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "You sign for a ribboned envelope from the insurer. Wynn brings the ordinary envelope they sent for the same policy two weeks ago."
+          "text": "Whirlwind Wynn, who teaches the Dojo's spinning kicks, reads it on one foot, turning a scuffed club token through her fingers.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-041"
+          ]
         },
         {
-          "id": "b2",
           "kind": "caption",
-          "text": "I have noticed the more a deadline matters to them, the nicer they’re prepared to make the envelope.",
-          "delivery": "night_book"
+          "delivery": "memo",
+          "text": "Fairly Reasonable Mutual. Exclusive Performer Policy. Insured: Whirlwind Wynn, sole rotational performer on the premises. Sign by Friday.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-041"
+          ]
         },
         {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Fairly Reasonable Mutual. Exclusive Performer Policy. Insured: Whirlwind Wynn, sole rotational performer on the premises.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b4",
-          "kind": "caption",
-          "text": "Final notice: please sign by Friday.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b5",
           "kind": "line",
-          "text": "They want to insure my spin and ban everyone else's.",
-          "speaker": "DDB-CHR-CORE-041"
+          "speaker": "DDB-CHR-CORE-041",
+          "text": "They want to insure my spin and ban everyone else's. It's flattering, Agent. So is a very expensive cage.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-041"
+          ]
         },
         {
-          "id": "b6",
-          "kind": "action",
-          "text": "You see the scuffed club token turn through her fingers. She has it pinched against the line excluding every other spinner."
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "It's flattering. So is a very expensive cage.",
-          "speaker": "DDB-CHR-CORE-041"
-        },
-        {
-          "id": "b8",
-          "kind": "line",
-          "text": "The room they’re selling me might be big enough to stand in, Agent. I’d like to see what it looks like with other people.",
-          "speaker": "DDB-CHR-CORE-041"
-        },
-        {
-          "id": "b9",
-          "kind": "caption",
-          "text": "Eleven a. m. The Baron announces a solo finale for Friday's exhibition: a reverse somersault from the lighting rig.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b10",
-          "kind": "action",
-          "text": "You test the mat mark beneath the rig. The hardware above it is still dripping into a wash bowl."
-        },
-        {
-          "id": "b11",
-          "kind": "line",
-          "text": "The audience applauded my landing last Saturday. This Friday they'll see the same landing from considerably higher. Alone.",
-          "speaker": "DDB-CHR-CORE-002"
-        },
-        {
-          "id": "b12",
-          "kind": "line",
-          "text": "Restraint, my dear, but with altitude.",
-          "speaker": "DDB-CHR-CORE-002"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the policy?",
+          "options": [
+            {
+              "label": "Leave it unsigned on her desk",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.wynn-left-unsigned"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.wynn-policy-unsigned"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Read the exclusions out loud",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.wynn-exclusions-read"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.wynn-exclusions-read"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-041-1.mid": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -96,32 +97,41 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-002",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "That Friday rig is the problem, Your Excellency. Show me the landing on the floor first.",
-          "speaker": "DDB-CHR-CORE-041"
-        },
-        {
-          "id": "b2",
-          "kind": "line",
-          "text": "I'm scoring this one on landings.",
-          "speaker": "DDB-CHR-CORE-041"
-        },
-        {
-          "id": "b3",
           "kind": "action",
-          "text": "Wynn re-tapes Saturday's square; one corner has lifted. Then she adjusts the Baron's stance, his cape and his chin, in that order."
+          "text": "Coach Karen arrives with a folder: one complaint for every spinner in the Dojo the policy would put off the floor.",
+          "id": "m1"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Eleven complaints, Wynn, and they all say the same thing. Other people spin here, and they'd like to keep doing it.",
+          "id": "m2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-041",
+          "text": "Then I'm not signing for a floor I'd have to keep empty. I learned to spin in a crowd.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Three of Carl's regulars came to watch the rehearsal. Two of them spin. Neither is insured.",
+          "id": "m4",
+          "when": {
+            "worldFlag": "world.carl-kept-the-regulars"
+          }
         }
       ]
     },
     "ch-041-1.pre-boss": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -129,27 +139,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-002",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "My dear, this is a landing drill. Why are you correcting my chin? My chin has never once been wrong.",
-          "speaker": "DDB-CHR-CORE-002"
+          "kind": "action",
+          "text": "Karen chalks a square on the hall floor and writes FRIDAY beside it. Every spinner on the premises, one at a time, scored on landings.",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Practice bout inside the square, Your Excellency. You may keep the flourish if you finish on your feet.",
-          "speaker": "DDB-CHR-CORE-041"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "If the policy's right, you're the only one here who can land. Show me. Then I'll show you somebody else can.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-041",
+          "text": "You first, Coach. Land in that square and I'll take the ribbon off myself.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Entered: an exhibition bout, scored on controlled landings. The policy to be read in full afterwards.",
+          "id": "p4"
         }
       ]
     },
     "ch-041-1.vs": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -157,21 +178,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-002",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "Entered as an exhibition bout, scored on controlled landings.",
-          "delivery": "minutes"
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Agent, you're in Wynn's place tonight. Spin as much as you like. Just finish on your feet.",
+          "id": "v1"
         }
       ]
     },
     "ch-041-1.won": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "renovation-procurement-bay",
       "legacyIds": [
         "041-chapter-1:victory"
       ],
@@ -181,64 +202,84 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-002",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "You can keep the applause. Just finish on your feet.",
-          "speaker": "DDB-CHR-CORE-041"
+          "speaker": "DDB-CHR-CORE-041",
+          "text": "We both landed. So the policy's wrong about the floor. Agent, read me the part they printed smallest.",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "You check the terms against the chalk marks. One insured performer. The rest must clear the floor before they hear the count."
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Every other rotating, airborne or rebounding act is excluded.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "I tried the entrance alone this morning. I kept turning at the point where Dan coughs just before the eighth beat.",
-          "speaker": "DDB-CHR-CORE-041"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "On Saturday I kept a landing square clear by the stage while three shows collided. That square was for anybody who needed it.",
-          "speaker": "DDB-CHR-CORE-041"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "The square was big enough for anyone we could get on their feet. I don’t know why I thought owning it would feel any better.",
-          "speaker": "DDB-CHR-CORE-041"
-        },
-        {
-          "id": "b7",
-          "kind": "action",
-          "text": "You file the hazard price sheet separately. Recoverable Assets Ltd. A division. No parent name supplied.",
+          "text": "Under the ribbon, in grey type, is the line the premium is priced on. Beside it, a time, to the minute.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b8",
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "Rating basis: previous damage (Wellness Exhibition). Incident time: 19:52.",
+          "id": "w3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "A time to the minute, for a night ten years ago. I wrote 19:52 in my margin and left it there.",
+          "id": "w4"
+        },
+        {
           "kind": "line",
-          "text": "Alone is a dreadful place to land, my dear. I have tried it. The applause is very thin up there.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "I keep every complaint from that night. Not one of them has a time on it.",
+          "id": "w5"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-041",
+          "text": "Then I'm not signing anything that knows more about that night than we do. The ribbon can go to the Board.",
+          "id": "w6"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The policy stayed on her desk, unsigned, until the Board came for it.",
+          "id": "w7",
+          "when": {
+            "flag": "arc.wynn-left-unsigned"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The exclusions had been read aloud once already. The Board heard them a second time.",
+          "id": "w7b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.wynn-exclusions-read"
+              },
+              {
+                "notFlag": "arc.wynn-left-unsigned"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board receives the unsigned policy for the act's annex. Nothing is decided tonight.",
+          "id": "w8"
         }
       ]
     },
     "ch-041-1.lost": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "041-chapter-1:defeat"
       ],
@@ -248,22 +289,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-002",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Fine, you had style. Now show me the safer version.",
-          "speaker": "DDB-CHR-CORE-041"
+          "speaker": "DDB-CHR-CORE-041",
+          "text": "Off my feet and still unsigned. I'll call that half a landing.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "The square remains intact. Permit me one more spectacular attempt at restraint.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Again. I'll file the complaint about my knees in the morning.",
+          "id": "l2"
         }
       ]
     }

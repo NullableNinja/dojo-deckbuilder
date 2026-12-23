@@ -206,3 +206,42 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 **Pay.** 8 Gold Stars on first clear and 6 on the arc (the side arcs' rule). The Story content pin moves to 19 chapters and 440 slots: first play 8,721 (20.9%), ceiling 149,655.
 
 **Art.** None new: Dan, Bento and Davey have portraits, and the board keeps its landmarks (the show posters, the chandelier and the crew's record sleeve).
+
+## S4-7. Whirlwind Wynn's case, "Wind Advisory for Inflated Egos" (ch-041-1)
+
+**Live with the key line,** as S4-6 set out for the side cases. Clip's case now opens Act III on three live arcs. Wynn's case hands off to nothing. It follows Dan's in the Saga order. The Classic chapters 2–4 are archived in `docs/story/archive/act-three/`, and their copy overlays, board designs and boards are removed.
+
+**Canon order.** The case leans on Act I and Act II's key line only. The Classic chapter's Baron scenes are gone (his case may be unplayed), and so is the Last Dance (Dan's case may be unplayed).
+- **Wynn's first appearance:** she is introduced by what she does ("who teaches the Dojo's spinning kicks").
+- **Karen** was met in her own case (Act I) and is not introduced again. Her line from Act II's side case is not reused.
+- **The one new name is the insurer, Fairly Reasonable Mutual** (BIBLE glossary). The Wellness Exhibition was already cited in Parry's case.
+
+**The story.**
+- **The opener.** A ribboned envelope: "Fairly Reasonable Mutual. Exclusive Performer Policy. Insured: Whirlwind Wynn, sole rotational performer on the premises. Sign by Friday." Wynn: "They want to insure my spin and ban everyone else's."
+  - The choice: leave it unsigned, or read the exclusions aloud. Each sets a world flag (`world.wynn-policy-unsigned`, `world.wynn-exclusions-read`).
+- **The mid stop.** Karen brings eleven complaints, one for every spinner the policy would put off the floor.
+  - One Act I echo, behind `world.carl-kept-the-regulars` (AT3-5).
+- **The set piece.** Friday's exhibition, scored on landings. If the policy is right, Wynn is the only one who can land.
+- **The bout.** Karen: "Agent, you're in Wynn's place tonight."
+- **The reveal at the fight.** Under the ribbon, the line the premium is priced on: "Rating basis: previous damage (Wellness Exhibition). Incident time: 19:52."
+  - Ida writes 19:52 in her margin and leaves it there. Karen: "Not one of them has a time on it."
+  - Nobody explains the time. It is a side-case aside, and the key path meets it in Lee's case (Act VI).
+  - The Board takes the unsigned policy for the act's annex.
+
+**The goal: `underRolls` 15.** "Sign nothing by Friday: reach Karen's bout in 15 rolls or fewer." The goal is done 56% of the time on the simulator (1,000 runs); 14 rolls gave 37%, 16 gave 73%.
+
+**The fights (Act III's floors and the ceilings).** The cast is unchanged: Carl and Steve, the Rebooter (Act II key) and Karen. Only the numbers moved.
+- **The fights and Carbons** are Carl and Steve at 8 HP. At 10, Carl's worst fight bout read 75%.
+- **The elite, the Rebooter,** is at 20 HP.
+- **The boss, Karen,** is at 15 HP. At 20 and 18 her worst bout read 75%; at 12 she read 99%.
+- **On the Auto floor check:** boss 97% (worst bout 88%), elite 81%, fights and Carbons 100%, 14 of 14 won. No new cell joins the known list.
+- **On 80 runs:** the elite reads **77%** (29 bouts), inside 70–95%. The boss reads **98%**, and all 80 runs were won.
+  - **Named miss:** 1 of the 80 boss bouts is under 85% (63%, seed 31, with 18 HP to spare). It is the same dice tail as S4-3 and S4-6.
+
+**Events.** 18 of the case's own: 12 first-run and 6 replay-only. No first-run event says the reveal.
+
+**Tests.** The seeded play-through of every live case now runs one seed per live case, rather than a fixed 19.
+
+**Pay.** 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 20 chapters and 461 slots: first play 9,180 (22%), ceiling 156,882.
+
+**Art.** None new: Wynn, Karen and the Rebooter have portraits. The board keeps its landmarks (the Friday lighting rig, the ribboned policy envelope and the retaped landing square).

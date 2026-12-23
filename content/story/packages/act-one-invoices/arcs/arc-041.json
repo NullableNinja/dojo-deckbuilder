@@ -7,7 +7,7 @@
   ],
   "act": "III",
   "cover": "covers/arc-041",
-  "tease": "Ms. Wynn has received a very flattering insurance policy.",
+  "tease": "Whirlwind Wynn has been sent a very flattering insurance policy, with a ribbon on it and a deadline.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,12 +25,9 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-041-1",
-    "ch-041-2",
-    "ch-041-3",
-    "ch-041-4"
+    "ch-041-1"
   ],
   "next": [],
   "keepsake": {
@@ -41,10 +38,11 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 4,
+        "amount": 6,
         "for": "protagonist"
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }
