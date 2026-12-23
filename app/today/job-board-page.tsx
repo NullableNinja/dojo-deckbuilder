@@ -28,6 +28,7 @@ import { currentWorldFlags } from "../story/world-state.ts";
 import { DetailModal } from "../ui/detail-modal";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { AutoPayLine } from "../career/auto-pay-line";
+import { useWarmMat } from "../mat/warm-mat";
 
 type Card = { catalogId: string; name: string };
 const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
@@ -223,6 +224,7 @@ function JobRecords({ progress }: { progress: JobProgress }) {
 }
 
 export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: string; contractId: string } } = {}) {
+  useWarmMat();
   const today = boardDay();
   const [progress, setProgress] = useState(openJobBoard);
   const [backupPosting, setBackupPosting] = useState<Posting | null>(null);
