@@ -1,4 +1,5 @@
 import { economy, forecastMatchPay, matchIdFor, type CareerState, type MatchReceipt } from "../career/career.ts";
+import { timesheetReceipt } from "../../engine/economy/timesheet.mjs";
 import { isTestBench } from "../career/career-match.ts";
 import type { TableOptions } from "../mat/engine-session.ts";
 import { boutSetup } from "./ladder-run.ts";
@@ -18,8 +19,12 @@ function forecast(state: CareerState, input: MatchReceipt): OutcomePay {
   return { merit: payroll.merit, clearance: payroll.counted ?? payroll.merit };
 }
 
-/** Preview the current stop with the same tables and career rules as its real receipts. No career is written. */
-export function ladderPayPreview(state: CareerState, setup: BoutSetup, table: TableOptions, day: string) {
+/**
+ * Preview the current stop with the same tables and career rules as its real receipts. No career is written. `watch`:
+ * whether Auto-battle plays its reel on screen (the run view's switch, on by default), so the chip prices the source the
+ * tap files: a watched reel (ladder-watched: free, paid as by hand under full pay) or an unwatched bout (ladder-auto).
+ */
+export function ladderPayPreview(state: CareerState, setup: BoutSetup, table: TableOptions, day: string, { watch }: { watch: boolean }) {
   if (setup.event.kind !== "field-test" || isTestBench(table)) return null;
   const mode = "quick-duel" as const;
   const matchId = matchIdFor({ mode, seed: setup.seed, fighters: [setup.fighterId, setup.opponentId] });
@@ -27,9 +32,9 @@ export function ladderPayPreview(state: CareerState, setup: BoutSetup, table: Ta
     matchId, mode, event: setup.event.kind, day, at: `${day}T12:00:00.000Z`, promotions: 0, opponents: 1, difficulty: setup.difficulty,
     rounds: economy.packs.earnRules.eligibility.minimumCompletedRounds,
   };
-  const estimate = (table: string) => ({
-    loss: forecast(state, { ...common, table, result: "loss" }),
-    win: forecast(state, { ...common, table, result: "win" }),
+  const estimate = (table: string, source: "hand" | "ladder-watched" | "ladder-auto") => ({
+    loss: forecast(state, timesheetReceipt({ ...common, table, result: "loss" }, source)),
+    win: forecast(state, timesheetReceipt({ ...common, table, result: "win" }, source)),
   });
-  return { hand: estimate("vs-bots"), auto: estimate("auto-battle") };
+  return { hand: estimate("vs-bots", "hand"), auto: estimate("auto-battle", watch ? "ladder-watched" : "ladder-auto"), watch };
 }
