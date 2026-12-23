@@ -11,7 +11,7 @@
     {
       "date": "2026-12-23",
       "title": "Ladder on Auto hands you the big moments",
-      "body": "With Standing Orders on, an Auto run stops and hands control back at a floor boss and at a rare find, or at every choice if you switch on deciding everything yourself. During a run, a one-line header shows where you are, and \"Finish it?\" fits a phone held sideways.",
+      "body": "With Standing Orders on, an Auto run stops and hands control back at a floor boss and at a rare find (switch on Let orders decide everything for a fully hands-off run). During a run, a one-line header shows where you are, and \"Finish it?\" fits a phone held sideways.",
       "tryIt": "#ladder",
       "prs": [626]
     },
