@@ -51,7 +51,7 @@ async function clickIfShown(page, selector, timeout) {
 }
 
 /** Runs in the page: each card of the fan, as a finger and the tour find it. */
-export function measureFan() {
+function measureFan() {
   const dock = document.querySelector(".phone-mat .pm-dock")?.getBoundingClientRect();
   const sideways = innerWidth > innerHeight;
   const hand = document.querySelector(".phone-mat .pm-hand");

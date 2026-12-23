@@ -77,13 +77,22 @@ test("the card detail changes only as the mat opens it: the Card Library keeps i
   for (const host of ["app/cards/printing-page.tsx", "app/collection/pack-card-dossier.tsx"]) assert.doesNotMatch(read(host), /host=/, `${host} keeps the Library's layout`);
 });
 
-test("a fighter's name takes up to two lines held sideways, and is never cut with an ellipsis", () => {
+test("a fighter's name has the strip's first row held sideways, up to three lines, never an ellipsis", () => {
   const block = sidewaysBlocks.find((one) => one.path === "app/mat/phone-mat.css" && one.query === SIDEWAYS_PHONE_QUERY);
-  const rule = block.body.match(/\.phone-mat \.pm-hud-name > b \{([^}]*)\}/)?.[1] ?? "";
-  assert.match(rule, /max-height: 2lh;/, "clamped at two lines");
-  assert.match(rule, /white-space: normal;/, "it wraps");
-  assert.doesNotMatch(rule, /line-clamp/, "a line clamp draws an ellipsis");
+  const rule = (selector) => block.body.match(new RegExp(`${selector.replace(/[.>]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+  const name = rule(".phone-mat .pm-hud .pm-hud-name > b");
+  assert.match(name, /flex: 1 0 100%;/, "the name has a line of its own; the effect chips wrap under it");
+  assert.match(name, /max-height: 3lh;/, "up to three lines");
+  assert.match(name, /white-space: normal;/, "it wraps");
+  assert.doesNotMatch(name, /line-clamp|overflow-wrap/, "no ellipsis, and no word broken mid-word");
+  assert.match(rule(".phone-mat .pm-hud .pm-hud-name"), /flex-wrap: wrap;/);
   assert.match(block.body, /\.phone-mat \.pm-hud \{ grid-template-areas: "portrait name name name stats"/, "the name has the strip's first row");
+  assert.match(read("app/mat/phone-mat.tsx"), /<p className="pm-hud-name" title=\{title\}>/, "the full name is the line's title");
+});
+
+test("the mat's card detail keeps its card whole, clear of the star row", () => {
+  const block = sidewaysBlocks.find((one) => one.path === "app/cards/card-inspector.css");
+  assert.match(block.body, /\[data-host="mat"\] \.card-inspector-card-wrap \{ max-height: none; \}/);
 });
 
 test("Hand list moves to the dock held sideways, except while Auto plays or a card stands", () => {

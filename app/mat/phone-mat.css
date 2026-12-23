@@ -405,10 +405,13 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
   .phone-mat .pm-side > .pm-dock .pm-dock-list:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 2px; }
   /* The slimmer column can overflow the chip rail, which shows its "N more actions" hint: at the mat's 12px floor. */
   .phone-mat .pm-side > .pm-dock .pm-chips-more { font-size: 12px; }
-  /* The narrower field: the name has the strip's whole first row (Focus moves down beside HP) and takes up to two lines,
-     clamped there without an ellipsis (the full name is the strip's title and label). */
+  /* The narrower field: the name has the strip's whole first row (Focus moves down beside HP), and its effect chips wrap
+     to a line of their own under it, in both strips. The name takes as many lines as it needs, up to three, never an
+     ellipsis: every Character's name fits (the longest needs three only at 667 wide). The full name is the strip's
+     title and label too. */
   .phone-mat .pm-hud { grid-template-areas: "portrait name name name stats" "portrait hp hp-value side stats" "meter meter meter meter meter" "roster roster roster roster roster"; }
-  .phone-mat .pm-hud-name > b { max-height: 2lh; overflow-wrap: break-word; white-space: normal; }
+  .phone-mat .pm-hud .pm-hud-name { flex-wrap: wrap; row-gap: 2px; }
+  .phone-mat .pm-hud .pm-hud-name > b { flex: 1 0 100%; max-height: 3lh; white-space: normal; }
 }
 /* The smallest sideways phones (667x375): the field gives up a little more, so a hand of 8 still meets the 44px-square
    tap bar. */
