@@ -56,3 +56,6 @@ next-env.d.ts
 __pycache__/
 .story-audit/
 shots/
+
+# Screenshots belong in shots/ or a scratch folder, never the repo root.
+/*.png
