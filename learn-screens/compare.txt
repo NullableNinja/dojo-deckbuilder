@@ -1,0 +1,29 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/before shots/after
+
+✗ fundamentals-practice-veteran-phone-360-dark.png: size 720x2690 -> 720x1600
+✗ fundamentals-practice-veteran-phone-360-light.png: size 720x2690 -> 720x1600
+✗ fundamentals-practice-veteran-phone-390-dark.png: size 780x2690 -> 780x1688
+✗ fundamentals-practice-veteran-phone-390-light.png: size 780x2690 -> 780x1688
+✗ fundamentals-practice-veteran-phone-412-dark.png: size 824x2690 -> 824x1830
+✗ fundamentals-practice-veteran-phone-412-light.png: size 824x2690 -> 824x1830
+✗ fundamentals-veteran-phone-360-dark.png: size 720x3250 -> 720x1600
+✗ fundamentals-veteran-phone-360-light.png: size 720x3250 -> 720x1600
+✗ fundamentals-veteran-phone-390-dark.png: size 780x3180 -> 780x1688
+✗ fundamentals-veteran-phone-390-light.png: size 780x3180 -> 780x1688
+✗ fundamentals-veteran-phone-412-dark.png: size 824x3184 -> 824x1830
+✗ fundamentals-veteran-phone-412-light.png: size 824x3184 -> 824x1830
+✗ learn-veteran-phone-360-dark.png: size 720x3806 -> 720x1600
+✗ learn-veteran-phone-360-light.png: size 720x3806 -> 720x1600
+✗ learn-veteran-phone-390-dark.png: size 780x3812 -> 780x1688
+✗ learn-veteran-phone-390-light.png: size 780x3812 -> 780x1688
+✗ learn-veteran-phone-412-dark.png: size 824x3682 -> 824x1830
+✗ learn-veteran-phone-412-light.png: size 824x3682 -> 824x1830
+✗ quickstart-veteran-phone-360-dark.png: size 720x2564 -> 720x1600
+✗ quickstart-veteran-phone-360-light.png: size 720x2564 -> 720x1600
+✗ quickstart-veteran-phone-390-dark.png: size 780x2578 -> 780x1688
+✗ quickstart-veteran-phone-390-light.png: size 780x2578 -> 780x1688
+✗ quickstart-veteran-phone-412-dark.png: size 824x2590 -> 824x1830
+✗ quickstart-veteran-phone-412-light.png: size 824x2590 -> 824x1830
+24 identical, 24 different; diff images in /home/user/dojo-deckbuilder/shots/after-diff
