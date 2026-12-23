@@ -24,8 +24,8 @@ test("an upright phone or short screen fits the heading, both fighters, the stat
   assert.ok(css.includes(`@media ${upright} {`), "the upright one-column layout has the same reach");
   assert.ok(read("app/mat/bout-reel-dialog.tsx").includes(`const SHORT_UPRIGHT = "${upright}";`), "and so does the hook that sizes its stage");
   assert.match(short, /\.bout-reel:not\(\.bout-reel--inline\) \.bout-reel__controls \{ position: static;/, "nothing is pinned");
-  assert.match(short, /\.reel-status \{ display: flex; flex-wrap: wrap;/, "the strip's facts flow in a row");
-  assert.match(short, /\.reel-status > div \{ display: flex; flex: 0 1 auto; align-items: baseline;/, "each label beside its value");
+  assert.match(short, /\.reel-status__facts \{ display: flex; flex-wrap: wrap;/, "the strip's facts flow in a row");
+  assert.match(short, /\.reel-status__facts > div \{ display: flex; flex: 0 1 auto; align-items: baseline;/, "each label beside its value");
   assert.match(short, /\.bout-reel\[open\] :is\(\.bout-reel__stage, \.reel-standee\) \{ grid-template-rows: minmax\(0, 1fr\); \}\n  \.bout-reel\[open\] \.reel-standee img \{ height: 100%; max-height: 100%; \}/, "each standee fills its stage and never more");
   assert.match(short, /\.bout-reel\[open\] > \.bout-reel__stage \{ height: var\(--reel-stage-room, auto\); min-height: 0; \}/, "the stage takes the room the rest leave");
   assert.match(short, /\.bout-reel\[open\] > \.bout-reel__stage \{ grid-area: stage; position: relative;/, "sideways, the stage keeps its floor and stamps inside it");
@@ -76,11 +76,12 @@ test("sideways, the finish-it offer leaves the stage its height and the controls
 test("on the shortest phones, upright or held sideways, the strip is one sideways line, most important facts first", () => {
   const css = read("app/mat/bout-reel-dialog.css");
   // Sideways too: a second line of facts would take the room the controls beside the stage need (Step's two rows).
-  const head = "@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {\n  .reel-status { flex-wrap: nowrap";
+  const head = "@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {\n  .reel-status { padding: 5px 12px; overflow: auto hidden";
   assert.ok(css.includes(head), "one block for the shortest upright phones and a phone held sideways");
   const shortest = css.slice(css.indexOf(head), css.indexOf("\n}\n", css.indexOf(head)));
-  assert.match(shortest, /\.reel-status \{ flex-wrap: nowrap;[^}]*overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x;/, "the strip scrolls, never the page");
-  for (const [fact, order] of [["momentum", 1], ["belt", 2], ["hand", 3], ["location", 4]]) assert.ok(shortest.includes(`.reel-status > [data-fact="${fact}"] { order: ${order}; }`), `${fact} comes at ${order}`);
+  assert.match(shortest, /\.reel-status \{[^}]*overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x;/, "the strip scrolls, never the page");
+  assert.match(shortest, /\.reel-status__facts \{ flex-wrap: nowrap;/, "its facts keep to one line");
+  for (const [fact, order] of [["momentum", 1], ["belt", 2], ["hand", 3], ["location", 4]]) assert.ok(shortest.includes(`.reel-status__facts > [data-fact="${fact}"] { order: ${order}; }`), `${fact} comes at ${order}`);
   assert.match(shortest, /\.reel-status\.has-more-after \{ mask-image:/);
   assert.match(shortest, /\.reel-status\.has-more-before \{ mask-image:/);
   assert.match(shortest, /\.reel-status:focus-visible \{ outline: 3px solid var\(--pf-focus-on-stage\);/);
