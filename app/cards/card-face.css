@@ -41,13 +41,16 @@
   box-shadow: var(--pf-shadow-paper);
 }
 
+/* Foot room: a host that lays its own controls over a face's foot (the Market tile's Buy chip and inspect lens,
+   app/mat/mat.css) sets --face-foot-room, and every face (Case File, Standard Issue, Two Faces, in every print) keeps
+   that much of its paper's foot free of words. Unset, it is 0 and nothing moves. */
 .pf-face-sheet {
   position: relative;
   height: 100%;
   display: flex;
   flex-direction: column;
   gap: 2cqw;
-  padding: 3.6cqw 3.8cqw 2.6cqw;
+  padding: 3.6cqw 3.8cqw calc(2.6cqw + var(--face-foot-room, 0px));
   overflow: hidden;
   background: var(--face-sheet);
   border: 1px solid var(--pf-line-strong);
@@ -321,7 +324,7 @@
 /* ---------- Fight Poster: full-bleed art, big title, rules on a paper slip. The poster is printed on stage ink
    in both themes, so its own text uses the brass-on-ink token; the slip is theme paper. ---------- */
 .pf-face[data-layout="poster"]::before { background: var(--pf-stage-edge); }
-.pf-face[data-layout="poster"] .pf-face-sheet { gap: 0; padding: 0; background: var(--pf-stage); border: 1px solid var(--pf-stage-edge); border-bottom: 1.6cqw solid var(--face-accent); }
+.pf-face[data-layout="poster"] .pf-face-sheet { gap: 0; padding: 0 0 var(--face-foot-room, 0px); background: var(--pf-stage); border: 1px solid var(--pf-stage-edge); border-bottom: 1.6cqw solid var(--face-accent); }
 .pf-face[data-layout="poster"] .pf-face-art { position: absolute; inset: 0 0 30% 0; margin: 0; }
 .pf-face[data-layout="poster"] .pf-face-art > img { object-fit: cover; filter: none; }
 .pf-face[data-layout="poster"] .pf-face-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--pf-stage) 92%, transparent) 0%, transparent 30%, transparent 58%, var(--pf-stage) 100%); }
@@ -343,7 +346,7 @@
 /* ---------- Index Card: ruled lines and a red margin, typed text, a taped photo, a rubber-stamp cost. ---------- */
 .pf-face[data-layout="index"]::before { transform: rotate(-1.6deg); background: var(--pf-surface-dim); }
 .pf-face[data-layout="index"] .pf-face-sheet {
-  gap: 1.6cqw; padding: 4.5cqw 4.5cqw 3cqw 13cqw; border-top: 1px solid var(--pf-line-strong); border-radius: 1.4cqw;
+  gap: 1.6cqw; padding: 4.5cqw 4.5cqw calc(3cqw + var(--face-foot-room, 0px)) 13cqw; border-top: 1px solid var(--pf-line-strong); border-radius: 1.4cqw;
   background:
     linear-gradient(90deg, transparent 10cqw, color-mix(in srgb, var(--pf-danger) 55%, transparent) 10cqw 10.4cqw, transparent 10.4cqw),
     repeating-linear-gradient(180deg, transparent 0 calc(6cqw - 1px), color-mix(in srgb, var(--pf-blue) 26%, transparent) calc(6cqw - 1px) 6cqw),
@@ -370,7 +373,7 @@
    rules in a speech bubble. ---------- */
 .pf-face[data-layout="comic"]::before { background: var(--pf-stage-edge); transform: none; inset: 1.6cqw -1.6cqw -1.6cqw 1.6cqw; border-radius: 1.4cqw; }
 .pf-face[data-layout="comic"] .pf-face-sheet {
-  gap: 2cqw; padding: 3.4cqw; border: .9cqw solid var(--pf-stage-edge); border-radius: 1.4cqw; box-shadow: none;
+  gap: 2cqw; padding: 3.4cqw 3.4cqw calc(3.4cqw + var(--face-foot-room, 0px)); border: .9cqw solid var(--pf-stage-edge); border-radius: 1.4cqw; box-shadow: none;
   background: radial-gradient(color-mix(in srgb, var(--pf-stage-edge) 24%, transparent) 22%, transparent 24%) 0 0 / 2.6cqw 2.6cqw, var(--face-accent);
 }
 .pf-face[data-layout="comic"] .pf-face-head { padding: 2.4cqw 14cqw 2.6cqw 3cqw; color: var(--pf-stage-edge); background: var(--pf-brass); border: .6cqw solid var(--pf-stage-edge); border-radius: .6cqw; box-shadow: 1cqw 1cqw 0 var(--pf-stage-edge); transform: rotate(-1deg); }
