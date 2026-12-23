@@ -18,7 +18,12 @@ const allSteps = (name) => steps(scripts[name]).flatMap((step) => {
   const nested = step.match(/^npm run ([\w:-]+)$/)?.[1];
   return nested && /^verify:/.test(nested) ? allSteps(nested) : [step];
 });
-const STRUCTURE = ["npm run check:node", "npm run health", "npm run game:generate", "npm run game:check", "npm run content:check", "npm run workflow:check"];
+/** verify:structure, step by step: the quick checks both verify jobs run before the build (the generated-data diff too). */
+const STRUCTURE = ["npm run check:node", "npm run health", "npm run game:generate", "npm run game:check", "npm run content:check", "git diff --exit-code -- content/card-effects.json app/data", "npm run workflow:check"];
+
+test("verify:structure is exactly the quick checks, the generated-data drift check included", () => {
+  assert.deepEqual(steps(scripts["verify:structure"]), STRUCTURE);
+});
 
 test("verify:fast is verify without the slow tier, and verify is verify:fast then the slow tier", () => {
   assert.equal(scripts.verify, "npm run verify:fast && npm run test:slow");
