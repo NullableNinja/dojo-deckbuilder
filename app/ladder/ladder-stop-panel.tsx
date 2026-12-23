@@ -157,6 +157,8 @@ function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: Fiel
     {briefing}
     <FormerEmployeeTag staffedBy={setup.staffedBy} />{stop.kind === "boss" && <BossDossier floorIndex={stop.floor} />}
     {twist && <TwistChip name={twist.name} text={twist.text} kind={twist.kind} />}
+    {/* Rules audit #8: Floors 5-7 are already at the top level, so an elite or grudge match there cannot play one above. */}
+    {setup.topLevel && <p className="field-top-level">Already at the top level: this {rival ? "grudge match" : stop.kind === "elite" ? "elite" : "bout"} plays at {setup.difficulty}, like the floor.</p>}
     {run.buildingNotice && <p className="field-bout-notice"><span className="field-bout-notice__stamp">Building Notice</span> {run.buildingNotice.line}</p>}
     {rival && <p>{rival.text}</p>}
     {stillHurt && !compact && <p>{opponentHpWords(them)}.</p>}

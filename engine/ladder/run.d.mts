@@ -340,6 +340,8 @@ export declare function boutSetup(run: FieldRun): {
     opponentId: string;
     seed: number;
     difficulty: string;
+    /** A step up was asked for (an elite, a grudge match, a Pay Grade) on a floor already at the top level. */
+    topLevel?: true;
     position: {
         seats: (import("./kit.mjs").SeatPosition | {
             maxHp: number;
