@@ -509,6 +509,24 @@
             "slotShares": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 1, "description": "A chapter fight's Merit share by its pays so far across runs (engine/economy/story-replay.mjs); the lower of this and meritShares applies." }
           }
         },
+        "storyActs": {
+          "type": "object", "description": "Story's act budget (docs/decisions/economy-story-curve.md): each act's share of the level curve, its planned chapter count and the scale on its bouts' Merit (engine/economy/story-replay.mjs storyActScale).",
+          "required": ["acts"], "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "acts": {
+              "type": "object", "description": "By act id (the arcs' `act`, I to VI).",
+              "additionalProperties": {
+                "type": "object", "required": ["budget", "plannedChapters", "payScale"], "additionalProperties": false,
+                "properties": {
+                  "budget": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "The most the act's docket first play may count toward the top level, as a share of it." },
+                  "plannedChapters": { "type": "integer", "minimum": 1, "description": "The act's chapters once every arc is converted (one chapter per arc)." },
+                  "payScale": { "type": "number", "minimum": 0, "maximum": 4, "description": "The scale on every Story bout's Merit in the act. Acts already live keep 1: pay is never cut retroactively." }
+                }
+              }
+            }
+          }
+        },
         "tables": {
           "type": "array",
           "items": {

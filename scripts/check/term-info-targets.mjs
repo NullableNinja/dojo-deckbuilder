@@ -91,6 +91,32 @@ async function checkNotes(page, phone, where, failures, scope = "body") {
 
 /** From a pay sheet: closing the Timesheet ⓘ's note returns focus to it, and its Open lands at its part of Merit
  *  (#manual/rewards/merit/timesheet, MP-2), the paragraph marked and in view, so a folded term's ⓘ explains that term. */
+/** How long the marked part may keep moving once it is drawn (the sheet's slide and the page's scroll to it). */
+const PART_SETTLE_MS = 3000;
+
+/**
+ * Runs in the page: the marked part once it has come to rest. The sheet draws it a frame before the page scrolls it to
+ * the sheet's top (app/learn/field-manual-page.tsx useOpenPart, in a requestAnimationFrame), and the sheet then slides
+ * up, so its first frame is off the screen (y 980 of 800, then 405, 343 … 236): reading it there failed one run in a few
+ * (the test-integrity lane, Dec 23). It is judged where it stops: still on two frames running, or failed as unsettled.
+ */
+function partAtRest(settleMs) {
+  return new Promise((resolve) => {
+    const part = document.querySelector(".manual-meaning.is-part");
+    const read = () => { const box = part.getBoundingClientRect(); return { top: Math.round(box.top), inView: box.top >= 0 && box.top < innerHeight - 40 }; };
+    const end = performance.now() + settleMs;
+    let last = read(), still = 0;
+    const step = () => {
+      const now = read();
+      still = now.top === last.top ? still + 1 : 0;
+      last = now;
+      if (still >= 2 || performance.now() > end) resolve({ ...now, settled: still >= 2, hash: location.hash, name: part.querySelector(".manual-part-name")?.textContent });
+      else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 async function checkPartLanding(page, phone, where, failures) {
   const chip = page.locator(".payroll-slip .term-info[aria-label='About Timesheet']").first();
   if (!(await chip.count())) { failures.push(`${where}: the pay sheet has no Timesheet ⓘ`); return; }
@@ -105,11 +131,8 @@ async function checkPartLanding(page, phone, where, failures) {
   await chip.click();
   await note.getByRole("button", { name: /^Open/ }).click({ timeout: 3000 });
   await page.waitForSelector(".manual-meaning.is-part", { timeout: 10000 });
-  const landed = await page.evaluate(() => {
-    const part = document.querySelector(".manual-meaning.is-part");
-    const box = part.getBoundingClientRect();
-    return { hash: location.hash, name: part.querySelector(".manual-part-name")?.textContent, inView: box.top >= 0 && box.top < innerHeight - 40 };
-  });
+  const landed = await page.evaluate(partAtRest, PART_SETTLE_MS);
+  if (!landed.settled) failures.push(`${where}: the Timesheet part was still moving ${PART_SETTLE_MS}ms after the sheet opened (top ${landed.top}px)`);
   if (!landed.hash.endsWith("#manual/rewards/merit/timesheet")) failures.push(`${where}: the Timesheet ⓘ opened ${landed.hash}, not its part of Merit`);
   if (landed.name !== "Timesheet") failures.push(`${where}: the marked part reads "${landed.name}", not Timesheet`);
   if (!landed.inView) failures.push(`${where}: the Timesheet part is not in view when the sheet opens`);
