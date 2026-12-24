@@ -1,6 +1,8 @@
 // The axe probe audits the screens only play reaches (scripts/probes/a11y-states.mjs, A11Y-D18): #236 broke the Story
 // receipt in light mode and CI passed, because no route opens it. Each state's save must lead where it says: a Story run
 // that ends in the named outcome, and a finished match.
+// First, before any module reads the date: "today" is a fixed day before the 40 checked ones (tests/helpers/fixed-today.mjs).
+import { FIXED_TODAY } from "../helpers/fixed-today.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -76,10 +78,14 @@ test("the Daily Bout result the probe opens is that day's official bout, run to 
 
 // A fixed run of 40 days, not the next 40 from the real date, so CI checks the same days whenever it runs (two pull
 // requests failed on days the date had moved them to). It starts on Dec 23, 2026, whose bout ends in round 2 on the
-// default style, and takes in Dec 25, which ends early on every style.
+// default style, and takes in Dec 25, which ends early on every style. The process's own today is pinned to the day
+// before (FIXED_TODAY): read from the real clock, it became the game's day floor, and from Dec 24 on every run refused
+// Dec 23's Daily as a past day.
 const FIRST_CHECKED_DAY = Math.round(Date.UTC(2026, 11, 23) / 86_400_000);
 
 test("from each of 40 fixed days, the probe finds a paid Daily Bout within its window", () => {
+  assert.ok(localDayNumber() < FIRST_CHECKED_DAY, "this process's today is before every checked day");
+  assert.equal(Date.now(), FIXED_TODAY);
   const minimum = packs.earnRules.eligibility.minimumCompletedRounds;
   for (let from = FIRST_CHECKED_DAY; from < FIRST_CHECKED_DAY + 40; from += 1) {
     const found = paidDailyFrom(from);
