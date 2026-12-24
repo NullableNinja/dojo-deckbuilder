@@ -12,6 +12,7 @@ import { sagaBoutSession, playOnTape } from "../../app/story/story-bout-play.ts"
 import { reelBeats } from "../../app/mat/bout-reel.ts";
 import { reelBeatMs } from "../../app/mat/reel-timing.ts";
 import { KO_HOLD_MS } from "../../app/mat/impact.ts";
+import { REEL_SAMPLE_DAY } from "./ladder-reels.mjs";
 
 const OLD = { attack: 1050, promotion: 900, status: 950, finish: 0, break: 450 };
 const TABLE = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing");
@@ -29,7 +30,7 @@ const report = (name, rows) => console.log(`${name}: n ${rows.length}; before ${
 
 const ladder = [];
 for (const fighter of FIGHTERS) for (let seed = 1; seed <= 6; seed += 1) {
-  const bout = autoBattle(newRun(fighter, seed), { table: TABLE, names: String });
+  const bout = autoBattle(newRun(fighter, seed, `${REEL_SAMPLE_DAY}T12:00:00.000Z`), { table: TABLE, names: String });
   ladder.push(seconds(bout.reel.beats, bout.reel.maxHp));
 }
 report("Ladder, first stop (6 fighters x 6 seeds)", ladder);
