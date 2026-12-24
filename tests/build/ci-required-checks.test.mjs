@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { checkNames, jobRuns } from "../helpers/workflow-jobs.mjs";
+import { checkNames, jobRuns, workflowJob } from "../helpers/workflow-jobs.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
@@ -35,7 +35,7 @@ test("the deploy workflow never runs on a pull request, so it can hold no requir
  * only when their paths changed on a plain one: tests/build/ci-path-gates.test.mjs) or full (the whole suite).
  */
 const LIGHT = ["verify", "accessibility"];
-const GATED = ["auto-floors", "boss-bands"];
+const GATED = ["auto-floor-part", "boss-bands"];
 const FULL = ["shell-check-part", "test-slow", "job-floor", "battle-perf"];
 
 test("a pull request runs verify, accessibility and the path-gated jobs; a batch/ branch, the full-ci label, main or a manual run runs the full suite", () => {
@@ -49,4 +49,7 @@ test("a pull request runs verify, accessibility and the path-gated jobs; a batch
   assert.deepEqual(runs({ event: "workflow_dispatch" }), [...LIGHT, ...GATED, ...FULL.filter((job) => job !== "battle-perf")]);
   // The shell check's required summary skips (reported "skipped") when its parts did, and passes only when they passed.
   assert.match(ci, /\n  shell-check:\n    needs: shell-check-part\n    if: \$\{\{ always\(\) && needs\.shell-check-part\.result != 'skipped' \}\}\n/);
+  // The Story floor's required verdict judges its two parts' runs (decision B44): it runs when they ran, and fails when either did.
+  assert.match(ci, /\n  auto-floors:\n    needs: auto-floor-part\n    if: \$\{\{ always\(\) && needs\.auto-floor-part\.result != 'skipped' \}\}\n/);
+  assert.match(workflowJob(ci, "auto-floors"), /run: test "\$\{\{ needs\.auto-floor-part\.result \}\}" = success\n/);
 });
