@@ -12,27 +12,83 @@
 //   npm run story:auto-floor -- --shrink      also remove the cleared cells from the known list (never adds one)
 //   npm run story:auto-floor -- --write-odds  also rewrite the simulator's calibration (content/story/auto-odds.json)
 //   AUTO_FLOOR_WORKERS=2 npm run story:auto-floor
+//   npm run story:auto-floor -- --shard 1/2 --out a.json   play every second chapter and write its runs (CI's parts)
+//   npm run story:auto-floor -- --join a.json b.json       the verdict over shard files, as one whole run's
 import { readFileSync, writeFileSync } from "node:fs";
 import { floorWorkers, playOnWorkers } from "../lib/worker-jobs.mjs";
 import { cellKey, compareKnown, CONFIRM_SEEDS, confirmedFailures, confirmJobs, floorFailures, floorJobs, floorsFor, KNOWN_FILE, nearFloor, readKnown } from "./auto-floor.mjs";
 import { liveArcs, measuredStoryEnv } from "./auto-floor-env.mjs";
 import { fitAutoOdds, ODDS_FILE, readAutoOdds } from "./auto-odds-fit.mjs";
 
-/** Runs the check: the failures, the ratchet's verdict against the known list, and how long it took. */
-export async function runFloorCheck({ workers = floorWorkers(), root = "." } = {}) {
+/** A shard written `1/2`: its 1-based index and the shard count; no text means every chapter. */
+export function parseShard(text) {
+  if (!text) return { index: 1, count: 1 };
+  const [index, count] = text.split("/").map(Number);
+  if (!(Number.isInteger(index) && Number.isInteger(count) && index >= 1 && index <= count)) throw new Error(`a shard is written like 1/2, not "${text}"`);
+  return { index, count };
+}
+
+/** Shard `index` of `count`'s chapters: every count-th live chapter, in the package's order, so each gets every act. */
+export function shardChapters(jobs, { index, count }) {
+  const chapters = [...new Set(jobs.map((job) => job.chapterId))];
+  return new Set(chapters.filter((_, at) => at % count === index - 1));
+}
+
+/** Each live chapter's floors, by its arc's act. */
+const floorsOfChapters = (env, jobs) => {
+  const actOf = new Map(jobs.map((job) => [job.chapterId, env.pkg.arcs.get(job.arcId).act]));
+  return (chapterId) => floorsFor(env.pkg.rules, actOf.get(chapterId));
+};
+
+/**
+ * Plays one shard (CI runs two side by side): its chapters' runs, and the confirmation replays of its cells under their
+ * floor on the odds seeds. Floors are per chapter, so a shard finds exactly the cells a whole run would replay there.
+ * What it returns is plain data (judgeFloor reads it, or a CI job writes it for the one that judges).
+ */
+export async function playFloorShard({ shard = { index: 1, count: 1 }, workers = floorWorkers() } = {}) {
   const started = Date.now();
   const env = measuredStoryEnv();
-  const jobs = floorJobs(env, liveArcs());
+  const all = floorJobs(env, liveArcs());
+  const mine = shardChapters(all, shard);
+  const jobs = all.filter((job) => mine.has(job.chapterId));
   const play = (batch) => playOnWorkers(new URL("./auto-floor-worker.mjs", import.meta.url), batch, workers);
   const runs = await play(jobs);
-  const actOf = new Map(jobs.map((job) => [job.chapterId, env.pkg.arcs.get(job.arcId).act]));
+  const confirmStarted = Date.now();
+  const underOnOddsSeeds = floorFailures(runs.flatMap((run) => run.bouts), floorsOfChapters(env, jobs));
+  const confirmRuns = underOnOddsSeeds.length ? await play(confirmJobs(underOnOddsSeeds, jobs)) : [];
+  return { shard, chapters: [...mine], runs, confirmRuns, workers, minutes: (Date.now() - started) / 60000, confirmMinutes: (Date.now() - confirmStarted) / 60000 };
+}
+
+/**
+ * The verdict over every shard's runs, the same as one whole run's: the runs are put back in the board's job order
+ * before anything is measured, so the failures, the confirmation and the calibration's fit (a least-squares sum, which
+ * depends on order) come out byte for byte as unsharded. Throws unless every live chapter's runs are here exactly once.
+ */
+export async function judgeFloor(parts, root = ".") {
+  const env = measuredStoryEnv();
+  const jobs = floorJobs(env, liveArcs());
+  const keyOf = (run) => `${run.chapterId} ${run.seed}`;
+  const order = new Map(jobs.map((job, at) => [keyOf(job), at]));
+  const inOrder = (runs) => [...runs].sort((a, b) => order.get(keyOf(a)) - order.get(keyOf(b)));
+  const runs = inOrder(parts.flatMap((part) => part.runs));
+  const keys = runs.map(keyOf);
+  if (keys.length !== jobs.length || new Set(keys).size !== keys.length || keys.some((key) => !order.has(key))) throw new Error(`the shards hold ${keys.length} runs (${new Set(keys).size} distinct) of the ${jobs.length} live ones`);
+  const floorsOf = floorsOfChapters(env, jobs);
   const bouts = runs.flatMap((run) => run.bouts);
-  const floorsOf = (chapterId) => floorsFor(env.pkg.rules, actOf.get(chapterId));
-  const confirmation = await confirmFloor({ failures: floorFailures(bouts, floorsOf), jobs, floorsOf, play });
+  // The shards already played the replays: the confirmation reads them instead of playing again.
+  const replayed = inOrder(parts.flatMap((part) => part.confirmRuns));
+  const confirmed = await confirmFloor({ failures: floorFailures(bouts, floorsOf), jobs, floorsOf, play: async () => replayed });
+  const confirmation = { ...confirmed, minutes: Math.max(...parts.map((part) => part.confirmMinutes)) };
   const { failures } = confirmation;
   const odds = fitAutoOdds(bouts);
   const drifted = JSON.stringify(odds) !== JSON.stringify(readAutoOdds(root));
-  return { ...compareKnown(failures, readKnown(root)), failures, confirmation, near: nearFloor(bouts, floorsOf), runs, odds, drifted, workers, minutes: (Date.now() - started) / 60000 };
+  const workers = Math.max(...parts.map((part) => part.workers));
+  return { ...compareKnown(failures, readKnown(root)), failures, confirmation, near: nearFloor(bouts, floorsOf), runs, odds, drifted, workers, minutes: Math.max(...parts.map((part) => part.minutes)) };
+}
+
+/** Runs the whole check on this machine: the failures, the ratchet's verdict against the known list, and how long it took. */
+export async function runFloorCheck({ workers = floorWorkers(), root = "." } = {}) {
+  return judgeFloor([await playFloorShard({ workers })], root);
 }
 
 /**
@@ -93,9 +149,33 @@ function shrinkKnown(cleared, root) {
   writeFileSync(path, `${JSON.stringify({ ...file, cells: file.cells.filter((cell) => !gone.has(cellKey(cell))) }, null, 2)}\n`);
 }
 
+/** The argument after `flag`, or the arguments after it up to the next flag (`many`), or null. */
+function argument(flag, many = false) {
+  const at = process.argv.indexOf(flag);
+  if (at < 0) return null;
+  const rest = process.argv.slice(at + 1);
+  const end = rest.findIndex((value) => value.startsWith("--"));
+  const values = end < 0 ? rest : rest.slice(0, end);
+  return many ? values : values[0] ?? null;
+}
+
+/** The result to report: a whole run, or the verdict over shard files (--join). A shard (--shard i/n --out file) writes its runs and stops. */
+async function resultOrShard() {
+  const out = argument("--out");
+  if (argument("--shard")) {
+    const part = await playFloorShard({ shard: parseShard(argument("--shard")) });
+    writeFileSync(out, JSON.stringify(part));
+    console.log(`Story Auto floor, shard ${part.shard.index} of ${part.shard.count}: ${part.chapters.length} chapters, ${part.runs.length} runs and ${part.confirmRuns.length} confirmation runs on ${part.workers} workers in ${part.minutes.toFixed(1)} min, written to ${out}.`);
+    return null;
+  }
+  const files = argument("--join", true);
+  return files ? judgeFloor(files.map((file) => JSON.parse(readFileSync(file, "utf8")))) : runFloorCheck();
+}
+
 async function main() {
   const shrink = process.argv.includes("--shrink");
-  const result = await runFloorCheck();
+  const result = await resultOrShard();
+  if (!result) return;
   const bouts = result.runs.reduce((sum, run) => sum + run.bouts.length, 0);
   console.log(`Story Auto floor: ${result.runs.length} runs, ${bouts} bouts, ${result.workers} workers, ${result.minutes.toFixed(1)} min.`);
   console.log(confirmationLine(result.confirmation));

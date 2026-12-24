@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Route smoke for the load split (docs/performance-audit.md): every main route of a built site, on a phone
 // (390 x 844), in light and in dark, with a veteran's career (every mode open). Each route must render its page with
-// its data and log no error. Home is also checked wide (1360 x 900), where the Bulletin is its own column.
+// its data and log no error. Home is also checked wide (1360 x 900), where the Desk shows all four drawers at once.
 // Screenshots go to --shots DIR when given.
 //
 // Home and Cards walk the page the way a player sees it (R1 in the Dec 15 roadmap): Home dismisses the one-time
-// "Your cards were reprinted" sheet on purpose and then needs a Department Bulletin a tap can reach; Cards checks the
-// phone's List view, proves the check can fail with a search that matches nothing, then picks Cards and counts tiles.
+// "Your cards were reprinted" sheet on purpose and then needs a Department Bulletin a tap can reach, behind the Desk
+// since W2-03 (Dec 18); Cards checks the card faces the Library opens on (W1-22, Dec 18), proves the check can fail
+// with a search that matches nothing, then picks List and counts rows.
 //
 //   node scripts/probes/route-smoke.mjs [--dist dist] [--shots DIR] [--only home,cards]
 import { mkdirSync } from "node:fs";
@@ -39,18 +40,26 @@ async function dismissReprintNotice(page) {
   return "reprint notice dismissed";
 }
 
-/** Home: the Bulletin is a region named "Department Bulletin" (in the phone's folder or the wide column) holding at
- *  least one notice, and nothing covers it (a trial tap must land on it). */
+/** Home: the Department Bulletin is its own page behind the Desk (W2-03): from Home, the Desk (on a phone, its Office
+ *  drawer) leads to it, and it holds at least one notice that nothing covers (a trial tap must land on it). */
 async function checkHome(page) {
   const notes = [await dismissReprintNotice(page)];
-  const bulletin = page.getByRole("region", { name: /^Department Bulletin/ });
-  await waitOrFail(bulletin.first(), "attached", 15_000, "no Department Bulletin on Home");
-  expectThat(await bulletin.count() === 1, `expected one Department Bulletin, found ${await bulletin.count()}`);
-  await bulletin.scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: /^Desk/ }).first().click();
+  // On phones and tablets the Desk's drawers are tabs (the Bulletin is in Office); on a desktop all four sit side by
+  // side. Wait for whichever the Desk draws once it has opened.
+  const office = page.getByRole("tab", { name: /^Office/ });
+  const link = page.getByRole("link", { name: /^Department Bulletin/ });
+  await waitOrFail(office.or(link).first(), "visible", 10_000, "the Desk did not open");
+  if (await office.isVisible()) await office.click();
+  await waitOrFail(link.first(), "visible", 10_000, "the Desk offers no Department Bulletin");
+  await link.first().click();
+  const bulletin = page.getByRole("main", { name: /^Department Bulletin/ });
+  await waitOrFail(bulletin, "visible", 15_000, "the Desk's Department Bulletin link did not open the Bulletin");
   const notices = bulletin.locator("h3");
   expectThat(await notices.count() > 0, "the Department Bulletin has no notices");
+  await notices.first().scrollIntoViewIfNeeded();
   await notices.first().click({ trial: true, timeout: 5_000 }).catch(() => { throw new Error("the Bulletin's first notice cannot be tapped (covered or hidden)"); });
-  notes.push(`bulletin with ${await notices.count()} notices`);
+  notes.push(`bulletin (through the Desk) with ${await notices.count()} notices`);
   return notes.join(", ");
 }
 
@@ -62,28 +71,28 @@ async function expectAtLeast(locator, count, what) {
   return locator.count();
 }
 
-/** Cards: the phone opens in List view with real rows; a search with no match empties it (so the count can fail);
- *  choosing Cards shows tiles. */
+/** Cards: the Library opens on card faces at every width (W1-22) with real tiles; a search with no match empties it (so
+ *  the count can fail); choosing List shows rows. */
 async function checkCards(page) {
   const layouts = page.getByRole("group", { name: "Card Library layout" });
   const listButton = layouts.getByRole("button", { name: "List", exact: true });
   const cardsButton = layouts.getByRole("button", { name: "Cards", exact: true });
-  await waitOrFail(listButton, "visible", 15_000, "the Card Library has no List layout button");
-  await waitOrFail(cardsButton, "visible", 5_000, "the Card Library has no Cards layout button");
-  expectThat(await listButton.getAttribute("aria-pressed") === "true", "the phone should open the Card Library in List view");
-  const rows = await expectAtLeast(cardRows(page), MIN_CARDS, "list rows");
+  await waitOrFail(cardsButton, "visible", 15_000, "the Card Library has no Cards layout button");
+  await waitOrFail(listButton, "visible", 5_000, "the Card Library has no List layout button");
+  expectThat(await cardsButton.getAttribute("aria-pressed") === "true", "the Card Library should open on card faces (Cards)");
+  const tiles = await expectAtLeast(cardTiles(page), MIN_CARDS, "card tiles");
 
   const search = page.locator("#catalog-search");
   await search.fill(NO_SUCH_CARD);
   await waitOrFail(page.getByText("No cards match."), "visible", 5_000, `a search for "${NO_SUCH_CARD}" did not say "No cards match."`);
-  expectThat(await cardRows(page).count() === 0, `a search for "${NO_SUCH_CARD}" should list no cards`);
+  expectThat(await cardTiles(page).count() === 0, `a search for "${NO_SUCH_CARD}" should show no cards`);
   await page.getByRole("button", { name: "Clear the search" }).click();
-  await expectAtLeast(cardRows(page), MIN_CARDS, "list rows after clearing the search");
+  await expectAtLeast(cardTiles(page), MIN_CARDS, "card tiles after clearing the search");
 
-  await cardsButton.click();
-  expectThat(await cardsButton.getAttribute("aria-pressed") === "true", "Cards did not become the chosen layout");
-  const tiles = await expectAtLeast(cardTiles(page), MIN_CARDS, "card tiles");
-  return `${rows} list rows, empty search, ${tiles} tiles`;
+  await listButton.click();
+  expectThat(await listButton.getAttribute("aria-pressed") === "true", "List did not become the chosen layout");
+  const rows = await expectAtLeast(cardRows(page), MIN_CARDS, "list rows");
+  return `${tiles} tiles, empty search, ${rows} list rows`;
 }
 
 /** What each route must show once its data is in: a check, or a selector and how many of it at least, or a text. */
