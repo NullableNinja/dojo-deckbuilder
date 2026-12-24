@@ -7,9 +7,12 @@ import { UPLOAD_LIMIT } from "../../app/platform/avatar-picture.ts";
 import { autoStyleRecord, legacyAutoStyleRecord, SAVE_RECORDS } from "../../app/platform/save-manifest.ts";
 import { saveKey } from "../../app/platform/save-store.ts";
 import { cleanPicture, PICTURE_RECORD } from "../../app/platform/picture-store.ts";
+import { readableRecords } from "./veteran-records.mjs";
 
 export const PROFILE_ID = "c985fe8bbc61c3537c78a92e3be4d320";
 const AT = "2026-12-12T06:04:00.000Z";
+/** The career's cards: the ones it has opened, played and stamped. */
+const CARDS = Array.from({ length: 420 }, (_, index) => `DDB-SP-${String(index).padStart(4, "0")}`);
 
 /** A random-looking base64 picture of exactly `length` characters (an upload is a data: URI, base64 of WebP bytes). */
 export function uploadedPicture(length = UPLOAD_LIMIT - 1) {
@@ -23,7 +26,7 @@ export function uploadedPicture(length = UPLOAD_LIMIT - 1) {
 /** A Level 12 career with a long history: hundreds of receipts, packs, card stamps and cards. */
 export function veteranCareer() {
   const base = economy.newCareer({ profileId: PROFILE_ID, createdAt: "2026-11-20T00:00:00Z", rngSeed: 77 });
-  const cards = Array.from({ length: 420 }, (_, index) => `DDB-SP-${String(index).padStart(4, "0")}`);
+  const cards = CARDS;
   const state = {
     ...base,
     merit: 48_000,
@@ -40,13 +43,18 @@ export function veteranCareer() {
 
 const filler = (name, size) => JSON.stringify({ record: name, entries: Array.from({ length: Math.ceil(size / 40) }, (_, index) => `${name.slice(0, 12)}-${index}-${"z".repeat(16)}`) });
 
-/** The veteran's records, by storage key: every local record in the manifest, plus Auto's style under its old name. */
+/**
+ * The veteran's records, by storage key: every local record in the manifest, plus Auto's style under its old name. A
+ * record the app reads with a reader of its own holds a value that reader reads (tests/fixtures/veteran-records.mjs);
+ * the rest hold filler of a realistic size.
+ */
 export function veteranStorageEntries({ picture = uploadedPicture() } = {}) {
   const entries = {};
+  const readable = readableRecords({ profileId: PROFILE_ID, cards: CARDS });
   for (const spec of SAVE_RECORDS) {
     // The device is from before account slots (app/platform/account-slots.ts): it has no slot records yet.
     if (spec.area !== "local" || spec.family || ["save-format", "save-stamps", "save-prints", "paper-fu-slots-v1"].includes(spec.name)) continue;
-    entries[saveKey(spec.name)] = filler(spec.name, spec.heavy ? 40_000 : 3_000);
+    entries[saveKey(spec.name)] = readable[spec.name] ?? filler(spec.name, spec.heavy ? 40_000 : 3_000);
   }
   entries[saveKey("paper-fu-career-v1")] = veteranCareer();
   entries[saveKey("paper-fu-user-profile-v1")] = JSON.stringify({ name: "Laminated Tiger", avatar: "ink-fist", title: "founder" });

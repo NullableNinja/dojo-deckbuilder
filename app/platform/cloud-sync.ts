@@ -14,12 +14,16 @@
 //   - Writes say which revision they last saw; if another device wrote in between, download, merge and try again.
 //   - Before anything is sent, the save is checked against the database's own rules (app/platform/cloud-save-rules.ts). A
 //     record whose name the database refuses stays on the device instead of blocking the whole save.
+//   - Before the merge, every record is read by its own reader (app/platform/record-screen.ts). A cloud record this build
+//     can't read is kept aside on this device and never merged (the device's copy stays, and the next upload replaces
+//     it); a device record it can't read is never uploaded.
 import { CAREER_KEY, canonicalCareer, careerRecordText, crc32, economy, parseStoredRecord } from "../career/career.ts";
 import { CAREER_SCHEMA } from "../../engine/economy/collection.mjs";
 import { isHeavy, isSynced, recordName, recordSpec } from "./save-manifest.ts";
 import { stampOf, type SaveStamps } from "./save-store.ts";
 import { softFailure } from "./soft-failure.ts";
 import { CLOUD_RECORD_NAME, CLOUD_SAVE_MAX_BYTES, cloudSaveProblem } from "./cloud-save-rules.ts";
+import { isRecordText, keepArrivalsAside, unreadableRecords, withoutRecords } from "./record-screen.ts";
 
 export type CloudSave = { format: "paper-fu-profile"; version: 1; savedAt: string; keys: Record<string, string>; stamps: SaveStamps };
 export type CloudRow = { save: CloudSave; revision: number; updatedAt: string };
@@ -66,7 +70,7 @@ export function isCloudSave(value: unknown): value is CloudSave {
   const save = value as CloudSave;
   if (!save || save.format !== "paper-fu-profile" || save.version !== 1 || typeof save.savedAt !== "string") return false;
   if (!save.keys || typeof save.keys !== "object" || Array.isArray(save.keys)) return false;
-  if (!Object.values(save.keys).every((entry) => typeof entry === "string")) return false;
+  if (!Object.values(save.keys).every(isRecordText)) return false;
   const stamps = save.stamps ?? {};
   return typeof stamps === "object" && !Array.isArray(stamps) && Object.values(stamps).every((entry) => typeof entry === "string");
 }
@@ -163,6 +167,16 @@ function recordsToApply(local: Record<string, string>, merged: CloudSave, ledger
   return Object.fromEntries(Object.entries(merged.keys).filter(([name, value]) => travelsToCloud(name) && !sameRecord(name, local[name], value, ledgerSource)));
 }
 
+/** The records that would travel which their own reader can't read. */
+const unreadableTravellers = (records: Record<string, string>) => unreadableRecords(Object.fromEntries(Object.entries(records).filter(([name]) => travelsToCloud(name))));
+
+/** The cloud's save without the records this build can't read (nor their change times), and those records' names. */
+function readableCloudSave(save: CloudSave | null): { readable: CloudSave | null; unreadable: string[] } {
+  const unreadable = save ? unreadableTravellers(save.keys) : [];
+  if (!save || !unreadable.length) return { readable: save, unreadable };
+  return { readable: { ...save, keys: withoutRecords(save.keys, unreadable), stamps: withoutRecords(save.stamps ?? {}, unreadable) }, unreadable };
+}
+
 /** A thrown failure in the sync's words: the service saying the player is signed out, or else no connection. */
 const thrownFailure = (error: unknown): StoreFailure => ((error as { kind?: unknown } | null)?.kind === "signed-out" ? "signed-out" : "offline");
 
@@ -196,12 +210,17 @@ export async function syncOnce(backend: CloudBackend, device: SyncDevice, { atte
     const { records, stamps } = device.read();
     if (isNewerCareer(records[CAREER]) || isNewerCareer(remoteSave?.keys[CAREER])) return { status: "outdated", applied: [...applied] };
     const ledgerSource = device.ledgerSource?.();
-    const merged = mergeSaves(cloudSaveOf(records, stamps, now()), remoteSave, now(), ledgerSource);
+    const readable = withoutRecords(records, unreadableTravellers(records));
+    const arriving = readableCloudSave(remoteSave);
+    const merged = mergeSaves(cloudSaveOf(readable, stamps, now()), arriving.readable, now(), ledgerSource);
     const changes = recordsToApply(records, merged, ledgerSource);
     if (Object.keys(changes).length) {
       device.apply(changes, merged.stamps);
       for (const name of Object.keys(changes)) applied.add(name);
     }
+    // Only once the readable records are written: a stash is optional and must never take the room they need. One that
+    // doesn't fit is told as "no room" through the kept-aside notice.
+    if (remoteSave) keepArrivalsAside(remoteSave.keys, arriving.unreadable);
     if (remote && remoteSave && sameRecords(merged, remoteSave, ledgerSource)) return { status: "up-to-date", revision: remote.revision, applied: [...applied] };
     // Pre-flight: never send a save the database would refuse; say which rule it breaks instead.
     const problem = cloudSaveProblem(merged);

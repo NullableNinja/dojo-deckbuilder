@@ -1446,6 +1446,18 @@
   },
   "stopKinds": {
     "summary": "A closed set of resolvers for an open set of stop kinds: Standing Orders and the walk switch on the resolver, never on a stop's name. Fields: resolver (required); label; currency \"cash\" (the stop spends Per Diem); from (a choice stop reads its choices there); offTheClock (a fight that never pays Merit and is never charged to the Timesheet: its bouts carry the event kind ladder-grudge, app/result/match-events.ts); defaultView \"reel\" (its auto-battle always plays in the reel, whatever the Watch switch says).",
+    "bout": {
+      "resolver": "fight",
+      "label": "Bout"
+    },
+    "elite": {
+      "resolver": "fight",
+      "label": "Elite"
+    },
+    "boss": {
+      "resolver": "fight",
+      "label": "Floor boss"
+    },
     "boon": {
       "resolver": "offers",
       "label": "Lucky find"
