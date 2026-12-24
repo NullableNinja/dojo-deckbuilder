@@ -15,6 +15,7 @@ import { ladderSession, storySession } from "../../scripts/measure/owner-path-au
 import { sessionYield } from "../../scripts/measure/auto-pacing-measure.mjs";
 import { storyCreditCeiling, storyEnv } from "../../scripts/measure/story-credit-measure.mjs";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
+import { REEL_SAMPLE_DAY } from "../../scripts/measure/ladder-reels.mjs";
 import { withoutFullPay, withoutHandsOn } from "../helpers/full-pay.mjs";
 
 test("Story on Auto at 1x pays every bout exactly as by hand: Merit, level progress, Tickets; Gold Stars by chapter", () => {
@@ -75,4 +76,25 @@ test("the Ladder's watched auto-battle pays Tickets on full pay; past it, Merit 
   assert.ok(ladderSession(economy).tickets > 0, "a half hour of the watched chain pays Tickets");
   assert.ok(sessionYield(economy, "ladder-hand", { sessionMinutes: 30 }).tickets > 0, "as the Ladder by hand does");
   assert.equal(ladderSession(loadEconomy({ packs: withoutHandsOn(withoutFullPay(economy.packs)) })).tickets, 0, "past full pay, none");
+});
+
+// The audit runs on a pinned day (lead, Dec 24): the Ladder's reels are dealt on ladder-reels REEL_SAMPLE_DAY, never on
+// the clock, whose Building Notice changed the reels and so this suite's verdict from one day to the next.
+test("the Ladder's chain is measured on a pinned day and reads no clock", () => {
+  const base = loadEconomy({ packs: withoutHandsOn(withoutFullPay(economy.packs)) });
+  const RealDate = Date;
+  const clockRead = () => { throw new Error("the audit read the clock"); };
+  globalThis.Date = class extends RealDate {
+    constructor(...args) { if (!args.length) clockRead(); super(...args); }
+    static now() { return clockRead(); }
+  };
+  try {
+    // A day no other test has dealt, so its reel sample is made here, with the clock refused.
+    const pinned = ladderSession(base, { minutes: 30, reelDay: REEL_SAMPLE_DAY });
+    const other = ladderSession(base, { minutes: 30, reelDay: "2026-12-24" });
+    assert.ok(pinned.level > 0 && other.level > 0);
+    assert.deepEqual(ladderSession(base, { minutes: 30 }), pinned, "the default is the pinned day");
+  } finally {
+    globalThis.Date = RealDate;
+  }
 });
