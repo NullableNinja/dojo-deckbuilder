@@ -29,6 +29,29 @@ auto-pacing-measure's chain way.
 | OPA-3 | **The Ladder pays by time.** On the Ladder time is the limit, so an hour (or half hour) of the auto-continue chain watched at 1× levels within −5%..0% of the Ladder by hand. | Yes: −4.5% in 30 minutes, −1.7% in 60 (#423). | `tests/career/owner-path-audit.test.mjs`; `tests/career/reel-seconds-credit.test.mjs` |
 | OPA-4 | **Ladder Tickets stay hand-only** (owner row 145, kept by the lead): the auto-battle table pays Merit only, watched or not. | Yes, as decided | `tests/career/owner-path-audit.test.mjs` |
 
+## Pinned day (lead, Dec 24)
+
+The Ladder rows are dealt on a pinned day, `REEL_SAMPLE_DAY` (2027-01-01, the pacing measure's own first session day,
+`scripts/measure/ladder-reels.mjs`), passed in as an input: `newRun` had read the clock, and the day's Building Notice
+changes the reels, so OPA-3's test passed on Dec 23 and failed on Dec 24. The 5% band is unchanged. A test refuses any
+clock read while the chain is measured (`tests/career/owner-path-audit.test.mjs`).
+
+Across 30 real days (Dec 10, 2026 to Jan 8, 2027), the chain past the day's full pay against the Ladder by hand, by the
+day's notice:
+
+| Building Notice | Days | 30 min | 60 min |
+|---|---|---|---|
+| Casual Friday (the pinned day's) | 6 | 659 / 690 = 95.5% | 1,308 / 1,330 = 98.3% |
+| Fire Drill | 6 | 656 / 690 = 95.1% | 1,292 / 1,330 = 97.1% |
+| All-Hands | 6 | 656 / 690 = 95.1% | 1,292 / 1,330 = 97.1% |
+| Quiet Floor | 5 | 656 / 690 = 95.1% | 1,284 / 1,330 = 96.5% |
+| **Wellness Week** | 7 | **648 / 690 = 93.9%** | 1,284 / 1,330 = 96.5% |
+
+**Open with the lead:** on Wellness Week days (7 of 30) half an hour of the chain past full pay levels 6.1% under the
+Ladder by hand, outside OPA-3's −5%..0%. Its reels run longer than Casual Friday's (18.9 s mean against 18.6 s), so fewer
+bouts fit the half hour; Quiet Floor's are as long on average and land just inside. An hour stays inside the band on
+every day.
+
 ## Flagged
 
 - **Tickets on the Ladder's watched auto-battle: deliberate, owner row 145.** 0 per 30 minutes against 4 by hand. docs/owner-decisions.md row 145 (owner, Dec 4) makes the `auto-battle` table "Merit only … no tickets, and no card stamps, since the computer played the cards" (`earnRules.tables` auto-battle `rewards: "merit-only"`), and the run commendation needs half its bouts fought yourself for its Tickets (`fieldTestRun.ticketsNeedFoughtShare`). The lead keeps it (Dec 22): it is the owner's own standing call for the Ladder, and Story, the subject of the owner's complaint, already pays Tickets in full per bout on Auto. The lead tells the owner it stands and that he can change it. Pinned in `tests/career/owner-path-audit.test.mjs`, so a change is a visible decision.
