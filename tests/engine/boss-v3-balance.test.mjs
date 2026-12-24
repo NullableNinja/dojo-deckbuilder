@@ -59,8 +59,9 @@ test("5 points worse than its recorded miss fails every check that misses, noisy
 
 test("a check drifting within its recorded noise is not a regression; a check with none moving a point is", () => {
   const noisy = rateChecks().filter((check) => baseline.noise[check.key]);
-  // Every noisy rate check the baseline records is exercised, Auto and Student alike.
-  const recordedNoisy = Object.keys(baseline.noise).filter((key) => moved(report, key, 0));
+  // Every noisy MISSING rate check the baseline records is exercised, Auto and Student alike (a noisy holding check may
+  // wobble at most HOLD_CAP, 2.4, past its edge, so the 5-point test above already holds it).
+  const recordedNoisy = Object.keys(baseline.noise).filter((key) => baseline.misses[key] !== undefined && moved(report, key, 0));
   assert.deepEqual(noisy.map((check) => check.key).sort(), recordedNoisy.sort(), "each recorded noisy rate check is exercised");
   assert.ok(noisy.some((check) => check.key.endsWith(" student")) && noisy.some((check) => check.key.endsWith(" auto")), "a Student and an Auto check among them");
   assert.ok(NOISE_CAP < 5, "the cap keeps a 5-point move a regression");

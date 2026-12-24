@@ -4,7 +4,7 @@
 // allowance: three times its spread, at least 1 point, at most 4.5, so never 5. A hand-built report, so this runs in the fast tier without the sim.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allowance, bandBaseline, bandProblems, bandRegressions, NOISE_CAP } from "../../scripts/measure/boss-v3-bands.mjs";
+import { allowance, bandBaseline, bandProblems, bandRegressions, HOLD_CAP, NOISE_CAP, NOISE_MIN } from "../../scripts/measure/boss-v3-bands.mjs";
 
 const report = (caseRate, rivalAuto = 88) => ({
   roster: [{ id: "a-rival", stage: "rival", auto: rivalAuto, byTeam: [rivalAuto], memoOff: 80, student: 75 }],
@@ -35,12 +35,17 @@ test("a check whose miss spreads over re-dealt runs records its mean and noise, 
   assert.match(bandRegressions(report(19), exact).join(), /case one: Auto 19%/, "with no recorded noise, one point is a regression");
 });
 
-test("a check that holds in the plain run stays exact, even when a re-dealt run misses", () => {
-  const baseline = bandBaseline(report(35), [report(26), report(36), report(31)]);
-  assert.equal(baseline.misses["case one"], undefined, "recorded as holding");
-  assert.equal(baseline.noise["case one"], undefined, "with no noise, so no 4.5-point allowance");
-  assert.match(bandRegressions(report(28), baseline).join(), /case one: Auto 28%.*misses by -2, recorded 0/, "any miss is a regression");
-  assert.deepEqual(bandRegressions(report(35), baseline), [], "holding is clear");
+test("a holding check records the spread of its value; with none it stays exact", () => {
+  // 35, 26, 36, 31: holds in the plain run (35), so it records no miss, but its value spreads (SD 4.5 → allowance 2.4).
+  const wobbly = bandBaseline(report(35), [report(26), report(36), report(31)]);
+  assert.equal(wobbly.misses["case one"], undefined, "recorded as holding");
+  assert.ok(wobbly.noise["case one"] > 0, "its value's spread is recorded, holding or not (P6-16)");
+  assert.deepEqual(bandRegressions(report(28), wobbly).filter((line) => line.startsWith("case one")), [], "2 past the band edge: within its capped 2.4");
+  assert.match(bandRegressions(report(27), wobbly).join(), /case one: Auto 27%.*misses by -3, recorded 0 \(allowed 2\.4\)/, "3 past: a regression");
+  const steady = bandBaseline(report(35), [report(35), report(35)]);
+  assert.equal(steady.noise["case one"], undefined, "a value that never moves records no noise");
+  assert.match(bandRegressions(report(29), steady).join(), /case one: Auto 29%.*misses by -1, recorded 0/, "so any miss is a regression");
+  assert.deepEqual(bandRegressions(report(35), steady), [], "holding is clear");
 });
 
 test("a noisy check's allowance is at most three times its recorded spread (at least 1 point), never past the cap", () => {
@@ -52,8 +57,20 @@ test("a noisy check's allowance is at most three times its recorded spread (at l
     assert.ok(allowed <= NOISE_CAP, `spread ${noise}: ${allowed} stays under the cap`);
     assert.ok(allowed >= Math.min(1, NOISE_CAP), `spread ${noise}: at least a point`);
   }
-  assert.deepEqual([0.5, 0.6, 1, 1.4].map(allowance), [1.5, 1.8, 3, 4.2], "a barely noisy check gets a small allowance");
+  assert.deepEqual([0.5, 0.6, 1, 1.4].map((noise) => allowance(noise)), [1.5, 1.8, 3, 4.2], "a barely noisy check gets a small allowance");
   const baseline = { misses: { "case one": -10 }, noise: { "case one": 0.5 } };
   const report = (auto) => ({ roster: [], ladder: { auto: 40, byTeam: [55], playerTeams: { p10: 25, median: 55, p90: 70, lowest: 20 }, student: 20 }, cases: [{ id: "one", auto }], raid: { median: 70, over120: 15, fullKill: 3 } });
   assert.match(bandRegressions(report(18), baseline).join(), /case one: Auto 18%/, "spread 0.5 allows 1.5, so 2 points worse is a regression");
+});
+
+test("a holding check's allowance is exactly three times its spread, no minimum, never past 2.4", () => {
+  assert.equal(allowance(0, true), 0, "a holding check with no spread is exact");
+  for (const noise of [0.1, 0.2, 0.3, 0.5, 0.8, 1, 2.3, 4]) {
+    const allowed = allowance(noise, true);
+    assert.ok(allowed <= Math.ceil(3 * noise * 10 - 1e-9) / 10 + 1e-9, `spread ${noise}: ${allowed} is at most three times it`);
+    assert.ok(allowed <= HOLD_CAP, `spread ${noise}: ${allowed} never past ${HOLD_CAP}`);
+  }
+  assert.deepEqual([0.1, 0.2, 0.5, 0.8, 1].map((noise) => allowance(noise, true)), [0.3, 0.6, 1.5, 2.4, 2.4], "no 1-point minimum, capped at 2.4");
+  assert.equal(HOLD_CAP, 2.4);
+  assert.ok(NOISE_MIN <= HOLD_CAP, "a missing check's minimum is at most the holding cap");
 });

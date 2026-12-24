@@ -63,6 +63,12 @@ export const BANDS = Object.freeze({
 });
 /** Random player-like teams for the ladder: how many, and the seeds each plays. */
 export const PLAYER_TEAMS = { count: 32, seeds: 24 };
+/** Seeds for a cell whose measured wobble needs more deals than the rest (P6-16): a holding check may land past its band
+ * edge by three spreads, capped at 2.4, so a holding cell whose three spreads would pass 2.4 is dealt more seeds here,
+ * in data, rather than given a wider cap. Keyed like the checks ("<encounter> auto" per fixed team, "<encounter> memo
+ * off", "case <id>", "ladder player teams" per player-like team); the count is at SEEDS (PLAYER_TEAMS.seeds for the
+ * player-like teams) and scales with a smaller tuning run. */
+export const CELL_SEEDS = Object.freeze({});
 export const RAID_WEEKS = Array.from({ length: 52 }, (_, at) => `2027-W${String(at + 1).padStart(2, "0")}`);
 
 const percent = (runs) => Math.round((100 * runs.filter((run) => run.won).length) / Math.max(1, runs.length));
@@ -81,21 +87,24 @@ function randomTeam(fighters, seed) {
 function jobsFor(seeds, studentSeeds, fighters, rollKey) {
   const jobs = [];
   const add = (row, column, job) => jobs.push({ row, column, job: rollKey ? { ...job, rollKey } : job });
-  const perTeam = (row, encountersFor, judgement = "auto") => TEAMS.forEach((team, index) => seedsOf(seeds).forEach((seed) => add(row, `${judgement}:${index}`, { kind: "fight", encounters: encountersFor(seed), team, seed, judgement })));
+  // A cell listed in CELL_SEEDS is dealt its own count, scaled to this run's seeds.
+  const cell = (key) => (CELL_SEEDS[key] ? Math.round((CELL_SEEDS[key] * seeds) / SEEDS) : seeds);
+  const perTeam = (row, encountersFor, judgement = "auto", count = seeds) => TEAMS.forEach((team, index) => seedsOf(count).forEach((seed) => add(row, `${judgement}:${index}`, { kind: "fight", encounters: encountersFor(seed), team, seed, judgement })));
   const pooled = (row, encountersFor, judgement, count = seeds) => seedsOf(count).forEach((seed) => add(row, judgement, { kind: "fight", encounters: encountersFor(seed), team: teamFor(seed), seed, judgement }));
   for (const encounter of V3_ENCOUNTERS) {
-    perTeam(encounter.id, () => [encounter]);
-    pooled(encounter.id, () => [encounter], "memoOff");
+    perTeam(encounter.id, () => [encounter], "auto", cell(`${encounter.id} auto`));
+    pooled(encounter.id, () => [encounter], "memoOff", cell(`${encounter.id} memo off`));
     pooled(encounter.id, () => [encounter], "student", studentSeeds);
   }
   const ladder = (seed) => drawLadderV3(new Rng(seed));
-  perTeam("ladder", ladder);
+  perTeam("ladder", ladder, "auto", cell("ladder auto"));
   pooled("ladder", ladder, "student", studentSeeds);
+  const playerSeeds = CELL_SEEDS["ladder player teams"] ? Math.round((CELL_SEEDS["ladder player teams"] * seeds) / SEEDS) : PLAYER_TEAMS.seeds;
   for (let index = 0; index < PLAYER_TEAMS.count; index += 1) {
     const team = randomTeam(fighters, 1000 + index);
-    seedsOf(PLAYER_TEAMS.seeds).forEach((seed) => add("ladder", `player:${index}`, { kind: "fight", encounters: ladder(seed), team, seed, judgement: "auto" }));
+    seedsOf(playerSeeds).forEach((seed) => add("ladder", `player:${index}`, { kind: "fight", encounters: ladder(seed), team, seed, judgement: "auto" }));
   }
-  for (const entry of V3_CASES) pooled(`case ${entry.id}`, () => caseEncountersV3(entry.id), "auto");
+  for (const entry of V3_CASES) pooled(`case ${entry.id}`, () => caseEncountersV3(entry.id), "auto", cell(`case ${entry.id}`));
   for (const week of RAID_WEEKS) TEAMS.forEach((team) => add("raid", "auto", { kind: "raid", week, team, judgement: "auto" }));
   return jobs;
 }
@@ -172,10 +181,10 @@ function rosterChecks(report) {
   return report.roster.flatMap((row) => {
     const band = BANDS[row.stage];
     return [
-      { key: `${row.id} auto`, miss: outside(row.auto, band.auto), text: `${row.id}: Auto ${row.auto}% (band ${band.auto.join("-")}; teams ${row.byTeam.join(", ")})` },
-      { key: `${row.id} student`, miss: under(row.student, band.student), text: `${row.id}: Student ${row.student}% (floor ${band.student})` },
-      ...(row.stage === "final-boss" ? [{ key: `${row.id} final floor`, miss: under(row.auto, BANDS.finalFloor), text: `${row.id}: Auto ${row.auto}% (a Final never under ${BANDS.finalFloor})` }] : []),
-      { key: `${row.id} memo off`, miss: under(row.memoOff, BANDS.memo.memoOffFloor), text: `${row.id}: memo off ${row.memoOff}% (floor ${BANDS.memo.memoOffFloor})` },
+      { key: `${row.id} auto`, value: row.auto, miss: outside(row.auto, band.auto), text: `${row.id}: Auto ${row.auto}% (band ${band.auto.join("-")}; teams ${row.byTeam.join(", ")})` },
+      { key: `${row.id} student`, value: row.student, miss: under(row.student, band.student), text: `${row.id}: Student ${row.student}% (floor ${band.student})` },
+      ...(row.stage === "final-boss" ? [{ key: `${row.id} final floor`, value: row.auto, miss: under(row.auto, BANDS.finalFloor), text: `${row.id}: Auto ${row.auto}% (a Final never under ${BANDS.finalFloor})` }] : []),
+      { key: `${row.id} memo off`, value: row.memoOff, miss: under(row.memoOff, BANDS.memo.memoOffFloor), text: `${row.id}: memo off ${row.memoOff}% (floor ${BANDS.memo.memoOffFloor})` },
     ];
   });
 }
@@ -186,17 +195,17 @@ function runChecks(report) {
   const gains = report.roster.filter((row) => row.auto - row.memoOff >= BANDS.memo.gain).length;
   const spread = Math.max(...cases.map((entry) => entry.auto)) - Math.min(...cases.map((entry) => entry.auto));
   return [
-    { key: "memo gain", miss: under(gains, BANDS.memo.bosses), text: `reading the memo gains ${BANDS.memo.gain}+ points on ${gains} of ${report.roster.length} Bosses (need ${BANDS.memo.bosses})` },
-    { key: "ladder auto", miss: outside(ladder.auto, BANDS.ladder.auto), text: `random ladder: Auto ${ladder.auto}% (band ${BANDS.ladder.auto.join("-")}; teams ${ladder.byTeam.join(", ")})` },
-    ...ladder.byTeam.map((rate, index) => ({ key: `ladder team ${index + 1}`, miss: under(rate, BANDS.ladder.teamFloor), text: `random ladder, team ${index + 1} (${TEAMS[index].join(" ")}): Auto ${rate}% (floor ${BANDS.ladder.teamFloor})` })),
-    { key: "ladder player teams p10", miss: under(ladder.playerTeams.p10, BANDS.ladder.playerTeams.p10), text: `random ladder, player-like teams: 10th percentile ${ladder.playerTeams.p10}% (floor ${BANDS.ladder.playerTeams.p10})` },
-    { key: "ladder player teams median", miss: outside(ladder.playerTeams.median, BANDS.ladder.playerTeams.median), text: `random ladder, player-like teams: median ${ladder.playerTeams.median}% (band ${BANDS.ladder.playerTeams.median.join("-")})` },
-    { key: "ladder student", miss: under(ladder.student, BANDS.ladder.student), text: `random ladder: Student ${ladder.student}% (floor ${BANDS.ladder.student})` },
-    ...cases.map((entry) => ({ key: `case ${entry.id}`, miss: outside(entry.auto, BANDS.case.auto), text: `case ${entry.id}: Auto ${entry.auto}% (band ${BANDS.case.auto.join("-")})` })),
-    { key: "case spread", miss: over(spread, BANDS.case.spread), text: `the Cases spread ${spread} points (at most ${BANDS.case.spread})` },
-    { key: "raid median", miss: outside(raid.median, BANDS.raid.median), text: `Regional Manager: median damage ${raid.median} (band ${BANDS.raid.median.join("-")})` },
-    { key: "raid 120+", miss: outside(raid.over120, BANDS.raid.over120), text: `Regional Manager: 120+ damage in ${raid.over120}% of weeks (band ${BANDS.raid.over120.join("-")})` },
-    { key: "raid full kill", miss: over(raid.fullKill, BANDS.raid.fullKill), text: `Regional Manager: a full kill in ${raid.fullKill}% of weeks (at most ${BANDS.raid.fullKill})` },
+    { key: "memo gain", value: gains, miss: under(gains, BANDS.memo.bosses), text: `reading the memo gains ${BANDS.memo.gain}+ points on ${gains} of ${report.roster.length} Bosses (need ${BANDS.memo.bosses})` },
+    { key: "ladder auto", value: ladder.auto, miss: outside(ladder.auto, BANDS.ladder.auto), text: `random ladder: Auto ${ladder.auto}% (band ${BANDS.ladder.auto.join("-")}; teams ${ladder.byTeam.join(", ")})` },
+    ...ladder.byTeam.map((rate, index) => ({ key: `ladder team ${index + 1}`, value: rate, miss: under(rate, BANDS.ladder.teamFloor), text: `random ladder, team ${index + 1} (${TEAMS[index].join(" ")}): Auto ${rate}% (floor ${BANDS.ladder.teamFloor})` })),
+    { key: "ladder player teams p10", value: ladder.playerTeams.p10, miss: under(ladder.playerTeams.p10, BANDS.ladder.playerTeams.p10), text: `random ladder, player-like teams: 10th percentile ${ladder.playerTeams.p10}% (floor ${BANDS.ladder.playerTeams.p10})` },
+    { key: "ladder player teams median", value: ladder.playerTeams.median, miss: outside(ladder.playerTeams.median, BANDS.ladder.playerTeams.median), text: `random ladder, player-like teams: median ${ladder.playerTeams.median}% (band ${BANDS.ladder.playerTeams.median.join("-")})` },
+    { key: "ladder student", value: ladder.student, miss: under(ladder.student, BANDS.ladder.student), text: `random ladder: Student ${ladder.student}% (floor ${BANDS.ladder.student})` },
+    ...cases.map((entry) => ({ key: `case ${entry.id}`, value: entry.auto, miss: outside(entry.auto, BANDS.case.auto), text: `case ${entry.id}: Auto ${entry.auto}% (band ${BANDS.case.auto.join("-")})` })),
+    { key: "case spread", value: spread, miss: over(spread, BANDS.case.spread), text: `the Cases spread ${spread} points (at most ${BANDS.case.spread})` },
+    { key: "raid median", value: raid.median, miss: outside(raid.median, BANDS.raid.median), text: `Regional Manager: median damage ${raid.median} (band ${BANDS.raid.median.join("-")})` },
+    { key: "raid 120+", value: raid.over120, miss: outside(raid.over120, BANDS.raid.over120), text: `Regional Manager: 120+ damage in ${raid.over120}% of weeks (band ${BANDS.raid.over120.join("-")})` },
+    { key: "raid full kill", value: raid.fullKill, miss: over(raid.fullKill, BANDS.raid.fullKill), text: `Regional Manager: a full kill in ${raid.fullKill}% of weeks (at most ${BANDS.raid.fullKill})` },
   ];
 }
 
@@ -206,39 +215,56 @@ export const bandChecks = (report) => [...rosterChecks(report), ...runChecks(rep
 /** Every band the measurement misses (empty when all hold), each as one readable line. */
 export const bandProblems = (report) => bandChecks(report).filter((check) => check.miss !== 0).map((check) => check.text);
 
-/** How far a check may move from its recorded miss before it counts as a regression: for a check that recorded a
- * spread over the re-dealt runs (`noise`, its SD), three times that spread, at least 1 point and at most NOISE_CAP, to
- * the tenth; 0 for an exact one. */
-export const allowance = (noise) => (noise > 0 ? Math.min(NOISE_CAP, Math.max(1, Math.ceil(3 * noise * 10) / 10)) : 0);
+/** The least a noisy MISSING check may move (data; at most HOLD_CAP, so no minimum lets a check pass worse than main's
+ * recorded miss by more than a holding check may wobble). */
+export const NOISE_MIN = 1;
+/** The most a HOLDING check may wobble past its band edge: a holding check stays meaningful (lead decision, P6-16). */
+export const HOLD_CAP = 2.4;
+const tenthUp = (value) => Math.ceil(value * 10 - 1e-9) / 10;
+
+/**
+ * How far a check may move before it counts as a regression, from its recorded spread over the re-dealt runs (`noise`,
+ * the sample SD of its measured value): 0 for an exact check (no spread). A check that MISSES in the recorded run may
+ * move three times its spread from its recorded miss, at least NOISE_MIN and at most NOISE_CAP. A check that HOLDS
+ * may land past its band edge by exactly three times its spread, no minimum, at most HOLD_CAP: it absorbs its measured
+ * noise and nothing more. A holding check whose three spreads would pass HOLD_CAP is dealt more seeds (CELL_SEEDS).
+ */
+export function allowance(noise, holding = false) {
+  if (!(noise > 0)) return 0;
+  const three = tenthUp(3 * noise);
+  return holding ? Math.min(HOLD_CAP, three) : Math.min(NOISE_CAP, Math.max(NOISE_MIN, three));
+}
 
 /** The ratchet (like npm run health): each check's miss may only shrink toward its band, on the side it was recorded
  * (`baseline`: { misses: { key: signed miss }, noise?: { key: SD } }). Crossing the band to miss on the other side is
  * no progress (a Case that was too hard must not become too easy), and a check missing from the baseline must hold.
- * A check may move within its allowance: a move its rolls alone could make is not a regression. Returns every check
- * that regressed. */
+ * A check may move within its allowance (a move its rolls alone could make is not a regression): a missing check from
+ * its recorded miss, a holding check past its band edge. Returns every check that regressed. */
 export function bandRegressions(report, { misses, noise = {} }) {
+  const allowed = (key) => allowance(noise[key], (misses[key] ?? 0) === 0);
   return bandChecks(report).filter((check) => {
     const recorded = misses[check.key] ?? 0;
     if (check.miss === 0) return false;
-    if (recorded !== 0 && Math.sign(check.miss) !== Math.sign(recorded) && Math.abs(check.miss) > allowance(noise[check.key])) return true;
-    return Math.abs(check.miss) > Math.abs(recorded) + allowance(noise[check.key]);
-  }).map((check) => `${check.text}: misses by ${check.miss}, recorded ${misses[check.key] ?? 0}${noise[check.key] ? ` (allowed ${allowance(noise[check.key])})` : ""}`);
+    if (recorded === 0) return Math.abs(check.miss) > allowed(check.key);
+    if (Math.sign(check.miss) !== Math.sign(recorded) && Math.abs(check.miss) > allowed(check.key)) return true;
+    return Math.abs(check.miss) > Math.abs(recorded) + allowed(check.key);
+  }).map((check) => `${check.text}: misses by ${check.miss}, recorded ${misses[check.key] ?? 0}${noise[check.key] ? ` (allowed ${allowed(check.key)})` : ""}`);
 }
 
-/** The baseline to record from the plain report and its re-dealt runs: for each check that misses in the plain run,
- * its mean miss over them all and the spread of that miss where it is not 0 (sample SD, to 0.1 point). A check that
- * holds in the plain run is left out, so it stays exact (must hold) even when a re-dealt run misses. */
+/** The baseline to record from the plain report and its re-dealt runs. `misses`: for each check that misses in the
+ * plain run, its mean miss over them all, to 0.1 point (a check that holds in the plain run is left out and must hold).
+ * `noise`: for EVERY check, holding ones included, the spread of its measured value over the runs (sample SD, to 0.1
+ * point) where it is not 0 (P6-16): a holding check's measured wobble is its allowance past the band edge. */
 export function bandBaseline(report, redealt = []) {
-  const runs = [report, ...redealt].map((each) => Object.fromEntries(bandChecks(each).map((check) => [check.key, check.miss])));
-  const keys = Object.keys(runs[0]).filter((key) => runs[0][key] !== 0);
+  const all = [report, ...redealt].map((each) => bandChecks(each));
   const tenth = (value) => Math.round(value * 10) / 10;
+  const sd = (values) => { const mean = values.reduce((total, value) => total + value, 0) / values.length; return values.length > 1 ? Math.sqrt(values.reduce((total, value) => total + (value - mean) ** 2, 0) / (values.length - 1)) : 0; };
   const misses = {}, noise = {};
-  for (const key of keys) {
-    const values = runs.map((run) => run[key]);
-    const mean = values.reduce((total, value) => total + value, 0) / values.length;
-    const spread = values.length > 1 ? Math.sqrt(values.reduce((total, value) => total + (value - mean) ** 2, 0) / (values.length - 1)) : 0;
-    misses[key] = tenth(mean);
-    if (tenth(spread) > 0) noise[key] = tenth(spread);
+  for (const check of all[0]) {
+    const same = all.map((run) => run.find((each) => each.key === check.key));
+    if (check.miss !== 0) misses[check.key] = tenth(same.reduce((total, each) => total + each.miss, 0) / same.length);
+    const spread = tenth(sd(same.map((each) => each.value)));
+    if (spread > 0) noise[check.key] = spread;
   }
   return { misses, noise };
 }
