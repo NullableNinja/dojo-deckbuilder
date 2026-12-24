@@ -3,6 +3,68 @@
   "entries": [
     {
       "date": "2026-12-23",
+      "title": "Personnel and Search fit your phone, and sideways gets more room",
+      "body": "On a phone, Personnel and Search each fit one screen, and the tab bar steps aside when the keyboard opens. Held sideways, headings fit on one line, and the mat gets a wider hand. When a card asks you to put things in order, the mat names the card that is asking.",
+      "tryIt": "#personnel",
+      "prs": [630]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Ladder: Auto's pay, said exactly",
+      "body": "On the Ladder, the Auto pay chip now shows exactly what a watched fight pays at 1x, 2x and 4x. With Watch off and the Timesheet full, it names the switch that turns watching back on. A few rules lines now read correctly.",
+      "tryIt": "#ladder",
+      "prs": [658]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Story: Act IV opens",
+      "body": "Act IV's key cases are live after Miss Direction: Panda's case, \"The Holy Grail Is a Yogurt Cup\", then the Belt Collector's, \"Mint Condition, Morally Damaged\". Act IV's side cases and Act V are coming soon.",
+      "tryIt": "#campaigns",
+      "prs": [650]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Ladder: switch between Watch and Brief mid-run",
+      "body": "During a Ladder Auto run, the chain bar offers \"Brief from here\" while you watch and \"Watch from here\" while on Brief, and it remembers your choice. Ladder text is never smaller than 12px, and screen readers and the Tab key go through the fight reel's status strip in the order you see it.",
+      "tryIt": "#ladder",
+      "prs": [656]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Story on Auto beats the bosses",
+      "body": "Story on Auto now heals before a boss and picks better cards; every boss is beaten 97%+ of the time.",
+      "tryIt": "#campaigns",
+      "prs": [632]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "The Forge and Today fit your phone, and the fight reel fits too",
+      "body": "On a phone, the Forge and Today each fit one screen, and a watched fight fits short and sideways phones with a status strip you can read. Touch tablets held sideways get the tablet mat. Screen readers now hear the finish-it offer with the round, and hear when a quick knockout filed no Merit.",
+      "tryIt": "#today",
+      "prs": [624]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Ladder on Auto hands you the big moments",
+      "body": "With Standing Orders on, an Auto run stops and hands control back at a floor boss and at a rare find (switch on Let orders decide everything for a fully hands-off run). During a run, a one-line header shows where you are, and \"Finish it?\" fits a phone held sideways.",
+      "tryIt": "#ladder",
+      "prs": [626]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Story: Act III's side cases",
+      "body": "Act III's four side cases are open: Disco Dojo Dan, Whirlwind Wynn, Glitterpunch and Master Mimen. Each side case now points you to the next one you haven't filed yet.",
+      "tryIt": "#campaigns",
+      "prs": [618]
+    },
+    {
+      "date": "2026-12-23",
+      "title": "Anonymous crash reports",
+      "body": "Signed-in players now send anonymous crash reports so we can fix errors faster.",
+      "prs": [533]
+    },
+    {
+      "date": "2026-12-23",
       "title": "Every main page fits your phone",
       "body": "On a phone, the main pages each fit one screen: Settings, the Wardrobe, Personnel Files, the Daily Bout, the Job Board, the Quarterly Review, Learn and the Rules. The page stays still, only its content scrolls, and the main button sits whole above the thumb bar. Held sideways, they still fit.",
       "tryIt": "#settings",
