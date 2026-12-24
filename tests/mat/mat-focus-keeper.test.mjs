@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { focusReturnTarget, keepsHandPlace, movedOffByPlayer } from "../../app/mat/mat-focus-keeper.ts";
+import { closeControl, focusReturnTarget, keepsHandPlace, movedOffByPlayer, slotTarget } from "../../app/mat/mat-focus-keeper.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const body = { id: "body" };
@@ -72,4 +72,22 @@ test("the hand's place is kept on the way to a play, and forgotten once focus go
   assert.equal(keepsHandPlace(element("button", true)), true, "a sheet the play opened");
   assert.equal(keepsHandPlace(element('[data-tour="dock-to-ascend"]')), false, "another dock step");
   assert.equal(keepsHandPlace(element("button")), false, "any other control: a later discard must not land on a hand card");
+});
+
+test("a control that goes from an open sheet: its peer now in that slot takes focus (a Market card after a buy)", () => {
+  const slots = ["a", "b", "c"].map((name) => ({ name, disabled: false }));
+  assert.equal(slotTarget(slots, 1).name, "b", "the card that took the bought card's slot");
+  assert.equal(slotTarget(slots, 3).name, "c", "the bought card was last: the one before");
+  const blocked = [{ name: "a", disabled: false }, { name: "b", disabled: true }, { name: "c", disabled: false }];
+  assert.equal(slotTarget(blocked, 1).name, "c", "a card out of reach cannot take focus: the nearest one after it");
+  assert.equal(slotTarget([{ name: "a", disabled: false }, { name: "b", disabled: true }], 1).name, "a", "then the nearest before it");
+  assert.equal(slotTarget([{ name: "a", disabled: true }], 0), null, "none can take focus");
+  assert.equal(slotTarget([], 0), null, "the Market is empty");
+});
+
+test("with no peer left, the sheet's Close control takes focus", () => {
+  const button = (label, text = "") => ({ getAttribute: (name) => (name === "aria-label" ? label : null), textContent: text });
+  assert.equal(closeControl([button(null, "Buy"), button("Close the Upgrade desk", "×"), button(null, "Next")]).getAttribute("aria-label"), "Close the Upgrade desk");
+  assert.equal(closeControl([button(null, "Close")]).textContent, "Close");
+  assert.equal(closeControl([button(null, "Buy")]), null);
 });
