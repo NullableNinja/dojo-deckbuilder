@@ -7,7 +7,7 @@ import { creditPaidTimeOff, readPaidTimeOff, spendPaidTimeOff } from "./paid-tim
 import { firstWinBonusDay, streakStamp, streakWithWinDays } from "./career-schema.mjs";
 import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { autoMeritShare, autoPaysAsHand, effortAttendance, effortParts } from "./effort.mjs";
-import { watchedSourceWeight } from "./watched-source.mjs";
+import { ditheredMerit, watchedSourceWeight } from "./watched-source.mjs";
 import { chapterReplayShare, countSlotPay, replayShare, storyActScale, storyBoutShare } from "./story-replay.mjs";
 import { handsOnLine } from "./hands-on.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, bookReceipt, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
@@ -195,9 +195,10 @@ export function watchedTurnsWeight(e, watched, speeds, table = undefined) {
  * Set each line's `counted`: the Merit of it that counts toward the Clearance Level. `before[i]` is the line's Merit
  * before the Timesheet trimmed it and `parts[i]` the part of that earned without the player (charged to `source`);
  * what the Timesheet paid of that part counts at the source's weight, the attended rest at the hand and watched
- * weights in the proportion of `shares`. A line never counts more than it paid.
+ * weights in the proportion of `shares`. A line never counts more than it paid. With `sourceWeight` (a watched reel)
+ * and `ditherKey` (the receipt's id), the whole credit is dithered (ditheredMerit); every other line is rounded.
  */
-export function countLines(e, lines, before, parts, shares, source, sourceWeight = null) {
+export function countLines(e, lines, before, parts, shares, source, sourceWeight = null, ditherKey = null) {
   const { clearanceWeight, watchedWeightAt } = e;
   const unattendedWeight = sourceWeight ?? clearanceWeight(source);
   const attendedShares = shares.hand + shares.watched;
@@ -206,7 +207,8 @@ export function countLines(e, lines, before, parts, shares, source, sourceWeight
   lines.forEach((line, index) => {
     const unattendedPaid = Math.max(0, parts[index] - (before[index] - line.merit));
     const attended = Math.max(0, line.merit - unattendedPaid);
-    line.counted = Math.min(line.merit, wholeMerit(attended * attendedWeight + unattendedPaid * unattendedWeight));
+    const exact = attended * attendedWeight + unattendedPaid * unattendedWeight;
+    line.counted = Math.min(line.merit, sourceWeight !== null && ditherKey !== null ? ditheredMerit(exact, ditherKey, index) : wholeMerit(exact));
   });
   // A watched reel counted by its time on screen (watched-source.mjs) says so, so the payroll can give the reason.
   if (sourceWeight !== null && sourceWeight < clearanceWeight(source)) lines.push({ id: "watched-time", merit: 0, tickets: 0, stubs: 0, counted: 0, source, share: Math.round((100 * sourceWeight) / clearanceWeight(source)) / 100 });
@@ -349,7 +351,7 @@ export function applyMatchResult(e, state, receipt) {
   // what was earned without the player still counts toward the level at its source's weight (countLines).
   const exempt = timesheetExempt(timesheetRules, receipt.event);
   const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid });
-  countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelSeconds));
+  countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelSeconds), String(receipt.matchId ?? ""));
   // The Hands-on bonus (hands-on.mjs) for the turns played by hand, from the bout's own lines; then Paid Time Off
   // (paid-time-off.mjs), scaled the same way, so neither pays on the other. Play wholly without the player gets neither.
   const handsOn = handsOnLine(earn.handsOn, lines, unattended ? 0 : shares.hand * autoShare.rate, e.stubRate);

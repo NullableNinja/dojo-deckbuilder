@@ -69,7 +69,10 @@ test("Watch on: the forecast is exact at the reel's speed, 2x counting what a fu
   const share = Number(earn.clearance.watchedReelShare["ladder-watched"]);
   for (const speed of [2, 4]) {
     const win = at(speed);
-    assert.equal(win.clearance, Math.round(win.merit * weight * Math.min(1, share / speed)), `${speed}x`);
+    // Dithered by the bout's match id, the one its receipt files under, so the forecast is the filed credit itself.
+    const exact = win.merit * weight * Math.min(1, share / speed);
+    assert.ok(win.clearance === Math.floor(exact) || win.clearance === Math.ceil(exact), `${speed}x: ${win.clearance} for ${exact}`);
+    assert.deepEqual(at(speed), win, `${speed}x: the same forecast every time`);
   }
   assert.ok(at(2).clearance < at(1).clearance, "a 2x watch counts less past full pay");
   assert.deepEqual(at(0), at(1), "Step is watched at the player's own pace: as 1x");

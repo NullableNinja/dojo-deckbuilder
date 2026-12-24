@@ -20,8 +20,10 @@ test("a watched reel at 2x and 4x counts by watchedBySpeed; the Merit paid is th
   const [one, two, four] = [1, 2, 4].map(reel);
   assert.equal(two.merit, one.merit);
   assert.equal(four.merit, one.merit);
-  assert.equal(two.counted, Math.round(one.merit * rules.watchedBySpeed["2"]));
-  assert.equal(four.counted, Math.round(one.merit * rules.watchedBySpeed["4"]));
+  // A watched reel's whole credit is dithered by its receipt's id (engine/economy/watched-source.mjs): either side of exact.
+  const near = (value, exact) => value === Math.floor(exact) || value === Math.ceil(exact);
+  assert.ok(near(two.counted, one.merit * rules.watchedBySpeed["2"]), `2x: ${two.counted} for ${one.merit * rules.watchedBySpeed["2"]}`);
+  assert.ok(near(four.counted, one.merit * rules.watchedBySpeed["4"]), `4x: ${four.counted} for ${one.merit * rules.watchedBySpeed["4"]}`);
   assert.ok(!two.lines.some((line) => line.id === "timesheet"), "still never charged");
 });
 
@@ -44,7 +46,8 @@ test("the run commendation pays its watched reels like a watched reel: not charg
   const unwatched = run({}), watched = run({ watchedShare: 1 }), half = run({ watchedShare: 0.5 });
   assert.equal(watched.merit, unwatched.merit, "the same pay");
   assert.ok(!watched.lines.some((line) => line.id === "timesheet"), "every reel watched: nothing charged");
-  assert.equal(watched.counted, Math.round(watched.merit * economy.packs.earnRules.clearance.watchedReelShare["ladder-watched"]), "and it counts as a whole 1x reel does (lead, Dec 22: by time)");
+  const asReel = watched.merit * economy.packs.earnRules.clearance.watchedReelShare["ladder-watched"];
+  assert.ok(Math.abs(watched.counted - asReel) < 1, `and it counts as a whole 1x reel does (lead, Dec 22: by time): ${watched.counted} for ${asReel}`);
   const charged = (payroll) => payroll.lines.find((line) => line.id === "timesheet")?.charged ?? 0;
   assert.ok(charged(half) > 0 && charged(half) < charged(unwatched), `half watched charges about half: ${charged(half)} of ${charged(unwatched)}`);
   assert.ok(half.counted > unwatched.counted && half.counted < watched.counted);
