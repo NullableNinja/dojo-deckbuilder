@@ -59,7 +59,12 @@ test("the Ladder's watched chain pays as by hand until the day's full pay is use
   assert.ok(chain.level >= dayMerit && chain.level < chain.merit, `the full pay counts in full, the rest by the minute: ${chain.level} of ${chain.merit}`);
   assert.ok(chain.level > hand.counted, `per bout as by hand, so faster than by hand per minute: ${chain.level} against ${hand.counted}`);
   // Past the day's full pay the base rules pay: an hour, or a half hour, of the chain at 1x levels within -5%..0% of the
-  // Ladder by hand on every Building Notice, one pinned day each (OPA-3): tests/career/ladder-notice-pacing.test.mjs.
+  // Ladder by hand (OPA-3). The fast guard, on the pinned day; every Building Notice: tests/career/ladder-notice-pacing.test.mjs.
+  for (const minutes of [30, 60]) {
+    const byHand = sessionYield(base, "ladder-hand", { sessionMinutes: minutes }).counted;
+    const late = ladderSession(base, { minutes, reelDay: REEL_SAMPLE_DAY }).level;
+    assert.ok(late <= byHand && late >= byHand * 0.95, `${minutes} min past full pay on ${REEL_SAMPLE_DAY}: chain ${late} against ${byHand} by hand`);
+  }
 });
 
 // Owner row 145 (Dec 4) made the auto-battle "Merit only … no tickets". The owner's Dec 22 call ("Auto must not be
