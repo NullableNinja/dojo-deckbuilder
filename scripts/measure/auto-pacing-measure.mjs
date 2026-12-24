@@ -18,7 +18,7 @@
 import { Rng } from "../../engine/rng.mjs";
 import { createEconomy } from "../../engine/economy/collection.mjs";
 import { loadEconomyInputs } from "../lib/economy-inputs.mjs";
-import { ladderReelSeconds } from "./ladder-reels.mjs";
+import { ladderReelSeconds, REEL_SAMPLE_DAY } from "./ladder-reels.mjs";
 import { typicalHoursToLevels, FIT_AWAY } from "./progression-measure.mjs";
 
 /**
@@ -189,9 +189,10 @@ export function levelCost(economy, level) {
 }
 
 /** Play `way` for one session of `sessionMinutes` on `day`; returns the state and the minutes used, stopping at `goal`. */
-function playSession(economy, state, way, { rng, day, sessionMinutes, proposal, counter, goal = Infinity }) {
-  // A watched reel takes its own seconds at its speed, plus the time between reels (`gapSeconds`).
-  const reels = way.reels && !proposal ? ladderReelSeconds() : null;
+function playSession(economy, state, way, { rng, day, sessionMinutes, proposal, counter, goal = Infinity, reelDay = REEL_SAMPLE_DAY }) {
+  // A watched reel takes its own seconds at its speed, plus the time between reels (`gapSeconds`), from the reel
+  // sample dealt on `reelDay` (never the clock: the day's Building Notice changes the reels).
+  const reels = way.reels && !proposal ? ladderReelSeconds({ day: reelDay }) : null;
   const reelAt = (serial) => (reels ? reels[serial % reels.length] : null);
   const minutesOf = (reel) => (reel ? (reel / (way.speed ?? 1) + way.gapSeconds) / 60 : proposal && way.clock ? way.clock : way.minutes);
   let used = 0;
@@ -243,13 +244,16 @@ export function minutesPerLevelUp(economy, wayId, level, { sessionMinutes = SESS
   return { minutes: minutes + more * sessionMinutes, sessions: MAX_SESSIONS + more, extrapolated: true };
 }
 
-/** Merit counted toward the level and paid, Tickets and bouts, in one fresh-day session at Level 10. */
-export function sessionYield(economy, wayId, { sessionMinutes = SESSION_MINUTES, proposal = null, speed = 1 } = {}) {
+/**
+ * Merit counted toward the level and paid, Tickets and bouts, in one fresh-day session at Level 10. `reelDay`: the day
+ * the watched Ladder reels are dealt on (default REEL_SAMPLE_DAY), so the result is the same whatever the clock says.
+ */
+export function sessionYield(economy, wayId, { sessionMinutes = SESSION_MINUTES, proposal = null, speed = 1, reelDay = REEL_SAMPLE_DAY } = {}) {
   let state = careerAt(economy, 10);
   const merit = state.merit;
   const paid = economy.lifetimeMerit(state);
   const counter = { serial: 0, tickets: 0 };
-  state = playSession(economy, state, { ...WAYS[wayId], speed }, { rng: new Rng(5), day: dayName(0), sessionMinutes, proposal, counter }).state;
+  state = playSession(economy, state, { ...WAYS[wayId], speed }, { rng: new Rng(5), day: dayName(0), sessionMinutes, proposal, counter, reelDay }).state;
   return { counted: state.merit - merit, paid: economy.lifetimeMerit(state) - paid, tickets: counter.tickets, bouts: counter.serial };
 }
 
