@@ -110,7 +110,7 @@
     .friend-panel .friend-start-dock { position: sticky; bottom: calc(var(--pf-pinned-bottom) - var(--pf-pinned-collar)); z-index: 2; justify-items: stretch; margin: calc(-1 * var(--pf-pinned-collar)); padding: calc(var(--pf-pinned-collar) + 6px) var(--pf-pinned-collar); background: var(--pf-canvas); }
     /* Focus scrolls clear of the dock through the shell's scroll padding (A11Y-K1, app/shell/shell.css). The flag is
        named twice to outrank the other docks' one-flag heights, as .friend-panel .friend-start-dock did. */
-    :root[data-shows-friend-start-dock][data-shows-friend-start-dock] { --pf-pinned-dock-height: 80px; }
+    :root[data-shows-friend-start-dock][data-shows-friend-start-dock] { --pf-pinned-dock-height: 88px; } /* its collar too */
     /* The way tabs already name the panel: its eyebrow and title stay for screen readers only. */
     .friends-page .friend-panel > :is(.eyebrow, h2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }

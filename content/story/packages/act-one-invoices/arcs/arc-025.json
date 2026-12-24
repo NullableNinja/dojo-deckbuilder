@@ -16,7 +16,12 @@
   "chapters": [
     "ch-025-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-015",
+      "tease": "The front office has posted a salvage register on the lost-property door. A raccoon is reading it."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
