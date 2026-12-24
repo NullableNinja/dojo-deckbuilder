@@ -30,7 +30,10 @@ const stopAfter = (() => {
 /** The "Stop after this fight" toggle: in the dock between fights, and in the Watch reel's ticker during one. */
 export function StopAfterToggle() {
   const on = useSyncExternalStore(stopAfter.subscribe, stopAfter.get, stopAfter.get);
-  return <button type="button" className="saga-ghost saga-continue-stop" aria-pressed={on} onClick={() => stopAfter.set(!on)}>Stop after this fight</button>;
+  // A phone on its side shows "Stop after" in the Watch reel's one row (story-auto-continue.css); the name stays whole.
+  return <button type="button" className="saga-ghost saga-continue-stop" aria-pressed={on} aria-label="Stop after this fight" onClick={() => stopAfter.set(!on)}>
+    Stop after<span className="saga-continue-stop-rest"> this fight</span>
+  </button>;
 }
 
 /** The Watch reel's pay note behind a ghost button (lead, #671): the reel's trailing row stays one row of controls and

@@ -53,7 +53,13 @@ test("a pop-up reel never scrolls: Stay and the ticker take their room from the 
   assert.match(css, /\.bout-reel\[open\] > \.bout-reel__after > :is\(\.bout-reel__slot, \.bout-reel__stay, \.bout-reel__ticker\) \{ display: contents; \}/, "the host's control, Stay and the ticker's button share the row");
   assert.match(dialog, /const shared = reel\.clientHeight - flowEnd\(reel\) \+ stage\.offsetHeight/, "the stage's room counts every row in the flow");
   assert.match(dialog, /Math\.min\(stageFloor\(stage\), shared - Math\.min\(needed, firstRow\(after\)\)\)/, "the stage keeps its floor, the trailing rows their first row");
-  assert.match(dialog, /Math\.min\(needed, Math\.max\(firstRow\(after\), room - above - CONTROLS_KEEP\)\)/, "sideways too, beside the controls");
+  assert.match(dialog, /Math\.min\(needed, Math\.max\(firstRow\(after\), room - above - Math\.min\(CONTROLS_KEEP, controlsNeed\(controls\)\)\)\)/, "sideways too, beside the controls, which keep what their rows need");
+  assert.match(css, /\.bout-reel\[open\] > \.bout-reel__caption \{ display: -webkit-box; overflow: hidden;[^}]*-webkit-line-clamp: 2;/, "sideways the beat's line keeps to two");
+  assert.match(read("app/story/story-auto-continue.css"), /@media \(orientation: landscape\) and \(max-height: 500px\) \{ \.bout-reel__after \.saga-continue-stop-rest \{ display: none; \} \}/, "sideways it reads Stop after");
+  assert.match(read("app/story/story-auto-continue.tsx"), /aria-label="Stop after this fight"/, "its name stays whole");
+  const sidewaysCheck = read("scripts/check/reel-finish-check.mjs");
+  assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.rowShown).map((size) => size.name), ["844x390", "932x430"], "on a phone on its side every trailing-row control is whole on screen");
+  assert.match(sidewaysCheck, /in the trailing row is not whole on screen/);
   assert.match(css, /\.bout-reel\[open\]\[data-fit="beside"\] \{ display: grid; width: min\(1120px, calc\(100vw - 24px\)\);/, "a tablet or desktop reel that outgrows its box is laid out beside its stage, its fighters kept (lead, #671)");
   assert.match(dialog, /\{trailing \|\| beside \? \[controls, after, sideways && strip\] : \[after, controls\]\}/, "and its DOM order follows, so Tab does too");
   assert.match(dialog, /return fighters\.length \? stage\.offsetHeight - Math\.min\(\.\.\.fighters\) \+ FIGHTER_FLOOR : 0;/, "upright the stage's floor is a FIGHTER_FLOOR fighter");
@@ -81,7 +87,7 @@ test("a pop-up reel never scrolls: Stay and the ticker take their room from the 
 // fighters and the strip went below the fold. The stage keeps the reel's height less the strip; the controls scroll.
 test("sideways, the finish-it offer leaves the stage its height and the controls scroll to reach it", () => {
   const css = read("app/mat/bout-reel-dialog.css");
-  const rows = css.indexOf(".bout-reel[open] { grid-template-rows: repeat(6, auto) max-content;");
+  const rows = css.indexOf(".bout-reel[open] { grid-template-rows: repeat(6, auto) minmax(0, 1fr) max-content;");
   assert.ok(rows > 0, "sideways, the strip's row is sized by its content: a scroll box an auto row could squeeze to nothing");
   const sideways = css.slice(css.lastIndexOf("@media (orientation: landscape) and (max-height: 420px) {", rows));
   assert.match(sideways, /\.bout-reel\[open\] > \.bout-reel__stage \{ grid-area: stage; position: relative; height: var\(--reel-stage-room, auto\);[^}]*align-self: start; \}/);

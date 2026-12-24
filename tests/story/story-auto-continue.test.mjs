@@ -64,10 +64,10 @@ test("Stop after this fight hands back to Auto-path once the fight is filed, not
   const world = { on: true, view: "watch", decision: bout("fight"), ready: true, step: 7 };
   const chain = hostChain(world);
   const html = () => renderToStaticMarkup(createElement(AutoContinueBar, { view: "watch", onView: () => {}, merit: 0 }));
-  assert.match(html(), /aria-pressed="false"[^>]*>Stop after this fight/);
+  assert.match(html(), /aria-pressed="false" aria-label="Stop after this fight">Stop after<span class="saga-continue-stop-rest"> this fight<\/span>/);
   // The toggle is one value for the visit: the reel's ticker and the dock show the same one. Press it as a click does.
   hostHook(() => StopAfterToggle()).current.props.onClick();
-  assert.match(html(), /aria-pressed="true"[^>]*>Stop after this fight/);
+  assert.match(html(), /aria-pressed="true" aria-label="Stop after this fight">Stop after<span class="saga-continue-stop-rest"> this fight<\/span>/);
   chain.host.rerender();
   assert.equal(chain.stops, 0, "the fight is still on");
   world.step = 8;
@@ -75,7 +75,7 @@ test("Stop after this fight hands back to Auto-path once the fight is filed, not
   chain.host.rerender();
   assert.equal(chain.stops, 1, "filed: Auto-continue steps back");
   assert.equal(chain.fights.length, 1, "before the next bout could launch");
-  assert.match(html(), /aria-pressed="false"[^>]*>Stop after this fight/, "and the toggle is ready for next time");
+  assert.match(html(), /aria-pressed="false" aria-label="Stop after this fight">Stop after<span class="saga-continue-stop-rest"> this fight<\/span>/, "and the toggle is ready for next time");
 });
 
 test("Stop after this fight pressed on the result, while the reel still holds the board, stops before the next bout", () => {

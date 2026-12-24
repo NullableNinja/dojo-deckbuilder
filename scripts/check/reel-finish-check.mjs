@@ -9,6 +9,7 @@ import { openStoryAuto, openStoryChapter } from "./story-auto-fixture.mjs";
 /** `whole`: the reel never scrolls, at any beat or at its finish (#630: a scrolled reel hid its heading and plates under
  *  Story's Stop bar). Stay and the ticker take their room from the stage, and scroll on their own below its floor.
  *  `rowWhole`: its trailing row (Stop, Stay, the ticker) never scrolls inside its own box either.
+ *  `rowShown`: a phone on its side, where that row may scroll: each of its controls is still whole on screen (UX desk).
  *  `fighter`: the least its shorter fighter stands while it plays (lead, #671): 200px on an upright phone from 360 wide,
  *  and elsewhere never less than before #671 (main at 734b234e: 87, 146, 250, 230, 250; at 641e849f, 932x430: 161, 1024x510: 170). */
 export const REEL_FINISH_SIZES = [
@@ -17,10 +18,10 @@ export const REEL_FINISH_SIZES = [
   { name: "360x800", width: 360, height: 800, touch: true, whole: true, fighter: 200 },
   { name: "390x844", rowWhole: true, width: 390, height: 844, touch: true, whole: true, fighter: 200 },
   { name: "412x915", rowWhole: true, width: 412, height: 915, touch: true, whole: true, fighter: 200 },
-  { name: "844x390", width: 844, height: 390, touch: true, short: true, offer: true, whole: true, fighter: 146 },
+  { name: "844x390", width: 844, height: 390, touch: true, short: true, offer: true, whole: true, fighter: 146, rowShown: true },
   // Phones on their side 861px or wider, phones to Story (coarse pointer): Stop in the reel, whole, never the wide bar's
   // shape (Codex on #671: at 1024x510 the wide bar's width and centring pushed it out of its row; 932x430 clipped it).
-  { name: "932x430", width: 932, height: 430, touch: true, whole: true, fighter: 161 },
+  { name: "932x430", width: 932, height: 430, touch: true, whole: true, fighter: 161, rowShown: true },
   { name: "1024x510", width: 1024, height: 510, touch: true, whole: true, fighter: 170 },
   { name: "820x1180", rowWhole: true, width: 820, height: 1180, touch: true, whole: true, fighter: 250 },
   { name: "1180x820", rowWhole: true, width: 1180, height: 820, touch: true, whole: true, fighter: 230 },
@@ -131,6 +132,17 @@ function stopProblems(phone) {
 /** In the page: how far the reel's trailing row (Stop on a phone, Stay, the ticker) scrolls inside its own box. */
 const trailingHidden = () => { const row = document.querySelector("dialog.bout-reel[open] > .bout-reel__after"); return row ? Math.max(0, row.scrollHeight - row.clientHeight) : 0; };
 
+/** In the page: each control of the reel's trailing row whole inside that row and the screen, none scrolled away. */
+function trailingControlsCut() {
+  const row = document.querySelector("dialog.bout-reel[open] > .bout-reel__after");
+  if (!row) return [];
+  const room = row.getBoundingClientRect();
+  return [...row.querySelectorAll("button")].filter((button) => {
+    const box = button.getBoundingClientRect();
+    return box.top < Math.max(room.top, 0) - 1 || box.bottom > Math.min(room.bottom, innerHeight) + 1 || box.left < Math.max(room.left, 0) - 1 || box.right > Math.min(room.right, innerWidth) + 1;
+  }).map((button) => `"${button.textContent.trim().slice(0, 30)}" in the trailing row is not whole on screen`);
+}
+
 /** One read of the reel while it plays: its watched parts, Story's Stop autopilot, and from 390x844 up the trailing
  *  row whole (only a smaller phone's may scroll in its own box, code desk on #671). */
 async function readWatched(page, size) {
@@ -138,6 +150,7 @@ async function readWatched(page, size) {
   const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size))];
   const hidden = size.rowWhole ? await page.evaluate(trailingHidden) : 0;
   if (hidden > 1) problems.push(`the trailing row scrolls ${hidden}px inside its own box`);
+  if (size.rowShown) problems.push(...await page.evaluate(trailingControlsCut));
   return { ...watched, problems };
 }
 
