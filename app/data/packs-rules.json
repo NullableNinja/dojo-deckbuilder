@@ -359,6 +359,40 @@
         0
       ]
     },
+    "storyActs": {
+      "acts": {
+        "I": {
+          "budget": 0.055,
+          "plannedChapters": 5,
+          "payScale": 1
+        },
+        "II": {
+          "budget": 0.095,
+          "plannedChapters": 9,
+          "payScale": 1
+        },
+        "III": {
+          "budget": 0.085,
+          "plannedChapters": 8,
+          "payScale": 1
+        },
+        "IV": {
+          "budget": 0.065,
+          "plannedChapters": 6,
+          "payScale": 1
+        },
+        "V": {
+          "budget": 0.085,
+          "plannedChapters": 8,
+          "payScale": 1
+        },
+        "VI": {
+          "budget": 0.065,
+          "plannedChapters": 6,
+          "payScale": 1
+        }
+      }
+    },
     "fieldTestRun": {
       "meritPerFloorCleared": 50,
       "pass": {

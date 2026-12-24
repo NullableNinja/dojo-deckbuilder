@@ -77,7 +77,7 @@ export function setupReceipt(setup: EngineSession["setup"], { auto = false }: { 
     ...(setup.event?.runId ? { runId: setup.event.runId } : {}),
     ...(auto && setup.event?.kind === "weekly" ? { timesheet: { source: "quarterly-review" } } as const : {}),
     // A story chapter's bout names its chapter, and whether winning it finishes the chapter (earnRules.storyReplay).
-    ...(setup.event?.chapter ? { chapter: setup.event.chapter, ...(setup.event.finishes ? { finishes: true } : {}), ...(setup.event.finishedBefore ? { finishedBefore: setup.event.finishedBefore } : {}), ...(setup.event.slot ? { slot: setup.event.slot } : {}) } : {}),
+    ...(setup.event?.chapter ? { chapter: setup.event.chapter, ...(setup.event.finishes ? { finishes: true } : {}), ...(setup.event.finishedBefore ? { finishedBefore: setup.event.finishedBefore } : {}), ...(setup.event.slot ? { slot: setup.event.slot } : {}), ...(setup.event.act ? { act: setup.event.act } : {}) } : {}),
     // A Care Package match pays like any other; the receipt only notes it, so it never counts as a clean win.
     ...(carePackageUsed(setup) ? { assist: CARE_PACKAGE } : {}),
     difficulty: setup.difficulty,

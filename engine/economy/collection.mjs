@@ -234,6 +234,6 @@ export function createEconomy(packs, cards, stamps = null, { secondPrintingSerie
       "ownedCards", "seriesStatus", "unlockedRoster", "editionUnlockLevel", "editionUnlocked", "forgeSlotsOpen", "unlockSource", "revealPlan", "collectionScore",
       "collectionComplete", "foilsComplete", "nothingLeftToCollect", "foilPool", "foilDrawBlocker", "drawFoil", "ticketUse", "foilTally", "settle", "migrateCurve", "newCareer", "boosterBlocker", "openBooster", "firstPackOffer", "claimCard",
       "applyMatchResult", "applyFieldTestRun", "applyWeeklyBoss", "applyJobBoard", "applyPunchCard", "grantRewards", "timesheet", "fullPay", "paidTimeOff", "clearanceWeight", "autoMeritShare", "applyPaidTimeOffHours", "applySparringSheet",
-      "manifest", "poolIsPlayable", "resolveMatchPool", "mergeCareers", "chapterReplayShare"]),
+      "manifest", "poolIsPlayable", "resolveMatchPool", "mergeCareers", "chapterReplayShare", "storyBoutShare"]),
   };
 }
