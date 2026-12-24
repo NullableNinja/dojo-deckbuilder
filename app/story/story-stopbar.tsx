@@ -1,7 +1,7 @@
 // Stop autopilot (owner, Dec 12: no big red button to get out of auto-roll). One ember control, in the same place for
 // as long as Autopilot is on: a bar under the header on tablets and desktops; on a phone (upright or on its side) a 44px
-// control in the board's dock, or the last item of an open sheet, so it never takes room from the board or covers a
-// sheet's head or options (lead, Dec 22). Turning Autopilot off takes effect at the next safe point: a hop already moving
+// control in the board's dock, the last item of an open sheet or the first of a bout reel's trailing row, so it never
+// takes room from the board or the reel or covers a sheet's head or options (lead, Dec 22 and #630). Turning Autopilot off takes effect at the next safe point: a hop already moving
 // finishes, then nothing more is rolled. The run is saved after every step, so nothing is lost. Pressed, the control
 // stays where it is as a status (same element, still focusable) until the stop has landed.
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -44,16 +44,21 @@ export function StopAutopilot({ on, busy, onStop }: { on: boolean; busy: boolean
 }
 
 /**
- * Where Stop goes while `watching`: an open modal makes the rest of the page inert, so it goes into the modal (at a
- * Story sheet's foot on a phone, else as the bar); otherwise into the dock on a phone, else the bar under the header.
+ * Where Stop goes while `watching`: an open modal makes the rest of the page inert, so it goes into the modal (on a
+ * phone at a Story sheet's foot, or first in a bout reel's trailing row; else as the bar); otherwise into the dock on a
+ * phone, else the bar under the header.
  */
-function useStopPlace(watching: boolean): { kind: "bar" | "dock" | "sheet"; into: HTMLElement | null } {
+function useStopPlace(watching: boolean): { kind: "bar" | "dock" | "sheet" | "reel"; into: HTMLElement | null } {
   const phone = useMediaQuery(PHONE_QUERY);
   const dock = stopSlot.useSlot();
   const host = useModalHost(watching);
   if (host?.isConnected) {
     const paper = phone && host.matches(".saga-sheet") ? host.querySelector<HTMLElement>(".saga-sheet-paper") : null;
-    return paper ? { kind: "sheet", into: paper } : { kind: "bar", into: host };
+    if (paper) return { kind: "sheet", into: paper };
+    // A bout reel on a phone: the slot first in its trailing row, before Stay (app/mat/bout-reel-dialog.tsx; #630: a
+    // bar above the reel took its room).
+    const reelRow = phone ? host.querySelector<HTMLElement>(":scope > .bout-reel__after > .bout-reel__slot") : null;
+    return reelRow ? { kind: "reel", into: reelRow } : { kind: "bar", into: host };
   }
   return phone && dock ? { kind: "dock", into: dock } : { kind: "bar", into: null };
 }
