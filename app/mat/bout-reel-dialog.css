@@ -192,6 +192,29 @@
 .bout-reel__speeds .button[aria-checked="true"] { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action); }
 /* Take over (Story Mode, SM2-133/139): the nudge at a big moment is a plain line beside the button, never a focus grab. */
 .bout-reel__nudge { flex: 1 1 100%; margin: 0; color: var(--pf-action-text); font-weight: 700; font-size: 14px; }
+/* Stay and a host's ticker (Story's Stop after this fight) under the controls of a pop-up reel: their buttons share a
+   row, their notes under it; where the reel is short they scroll on their own (--reel-after-room, useStageRoom), so the
+   reel itself never scrolls (#630). */
+.bout-reel[open] > .bout-reel__after { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 6px 10px; max-height: var(--reel-after-room, none); padding: 10px 18px 0; overflow-y: auto; overscroll-behavior-y: contain; }
+.bout-reel[open] > .bout-reel__after:not(:has(button)) { display: none; }
+.bout-reel[open] > .bout-reel__after > :is(.bout-reel__slot, .bout-reel__stay, .bout-reel__ticker) { display: contents; }
+.bout-reel[open] > .bout-reel__after > * > p:not(.sr-only) { flex: 1 1 100%; order: 1; }
+.bout-reel[open] > .bout-reel__after .bout-reel__paused:empty { display: none; }
+/* A pop-up reel on a tablet or desktop whose rows outgrew its box (Story's Stop bar above it; useStageRoom marks it):
+   laid out as a phone held sideways, wider, so its fighters keep their size (lead, #671). The stage on the left at the
+   box's height less the strip; the heading, the line, the payoff, the controls and Stay beside it; the strip under both. */
+.bout-reel[open][data-fit="beside"] { display: grid; width: min(1120px, calc(100vw - 24px)); height: 100dvh; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); grid-template-rows: repeat(6, auto) minmax(0, 1fr) max-content; grid-template-areas: "stage head" "stage caption" "stage progress" "stage payoff" "stage controls" "stage after" "stage ." "strip strip"; }
+.bout-reel[open][data-fit="beside"] > * { min-width: 0; }
+.bout-reel[open][data-fit="beside"] > .bout-reel__stage { grid-area: stage; align-self: start; height: var(--reel-stage-room, auto); min-height: 0; }
+.bout-reel[open][data-fit="beside"] :is(.bout-reel__stage, .reel-standee) { grid-template-rows: minmax(0, 1fr); }
+.bout-reel[open][data-fit="beside"] .reel-standee img { height: 100%; max-height: 100%; }
+.bout-reel[open][data-fit="beside"] > .bout-reel__head { grid-area: head; }
+.bout-reel[open][data-fit="beside"] > .bout-reel__caption { grid-area: caption; }
+.bout-reel[open][data-fit="beside"] > .bout-reel__progress { grid-area: progress; }
+.bout-reel[open][data-fit="beside"] > .reel-payoff { grid-area: payoff; }
+.bout-reel[open][data-fit="beside"] > .bout-reel__controls { grid-area: controls; position: static; border-top: 0; }
+.bout-reel[open][data-fit="beside"] > .bout-reel__after { grid-area: after; padding-bottom: 10px; }
+.bout-reel[open][data-fit="beside"] > .reel-status { grid-area: strip; }
 /* Phones held sideways (W1-10), in the pop-up and in the page: two columns at the screen's height, no scrolling inside the reel. The stage (both
    standees under their HP plates) fills the left; the title and round, the status strip, the caption, the progress and
    the controls stack on the right, so nothing the reel says ever scrolls out of view. */
@@ -209,14 +232,14 @@
   .bout-reel__progress { margin-inline: 12px; }
   .reel-status { padding: 6px 12px; }
   .reel-status__facts { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
-  .bout-reel__ticker, .bout-reel__stay { padding: 6px 12px 0; }
+  .bout-reel__ticker, .bout-reel__stay, .bout-reel[open] > .bout-reel__after { padding: 6px 12px 0; }
   .bout-reel__controls { gap: 6px; padding: 8px 12px 10px; }
 }
 
 /* A short screen (Mobile-2, Dec 23): the pop-up reel shows its heading, both fighters whole, the status strip, the caption
    and the controls at once, nothing over anything and nothing pinned. The strip's facts flow in a row, each label
    beside its value; on the shortest phones the eyebrow steps aside (the page above names the chapter, the plates name
-   the fighters). What follows the controls (Stay, the ticker, Story's stop bar) scrolls. */
+   the fighters). Upright, the stage also leaves room for what follows the controls (Stay, the ticker), so nothing scrolls. */
 @media (orientation: portrait) and (max-height: 720px), (orientation: portrait) and (max-width: 600px), (orientation: landscape) and (max-height: 420px) {
   .reel-status { padding: 6px 12px; }
   .reel-status__facts { display: flex; flex-wrap: wrap; gap: 2px 14px; }
@@ -239,6 +262,7 @@
   .bout-reel[open] { display: flex; flex-direction: column; height: 100dvh; }
   .bout-reel[open] > * { flex: none; }
   .bout-reel[open] > .bout-reel__stage { height: var(--reel-stage-room, auto); min-height: 0; }
+  .bout-reel[open] > .bout-reel__after { padding: 8px 12px; }
 }
 @media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {
   .bout-reel__head .eyebrow { display: none; }
@@ -281,7 +305,7 @@
 @media (orientation: landscape) and (max-height: 420px) {
   /* The strip's row is its one line whole: a strip that scrolls sideways is a scroll box, which an auto row may squeeze
      to nothing (and the stage, measured from it, would take the rest). */
-  .bout-reel[open] { grid-template-rows: repeat(4, auto) max-content; grid-template-areas: "stage head" "stage caption" "stage progress" "stage controls" "strip strip"; }
+  .bout-reel[open] { grid-template-rows: repeat(6, auto) max-content; grid-template-areas: "stage head" "stage caption" "stage progress" "stage payoff" "stage controls" "stage after" "strip strip"; }
   .bout-reel[open] > .bout-reel__stage { grid-area: stage; position: relative; height: var(--reel-stage-room, auto); min-height: 0; contain: size; align-self: start; }
   .bout-reel[open] > .bout-reel__head { grid-area: head; }
   .bout-reel[open] > .bout-reel__caption { grid-area: caption; }
@@ -303,5 +327,9 @@
   /* The column fades at its foot while it has more below (the finish-it offer, first in it, adds a row). */
   .bout-reel[open] > .bout-reel__controls.has-more-after { mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
   .bout-reel[open] > .reel-status { grid-area: strip; }
-  .bout-reel[open] > :is(.bout-reel__stay, .bout-reel__ticker, .saga-stopbar) { grid-column: 1 / -1; }
+  /* Stay and the ticker (Stop autopilot first) under the controls, beside the stage: the reel never scrolls (#630). */
+  .bout-reel[open] > .bout-reel__after { grid-area: after; }
+  /* The payoff at the finish, over the controls beside the stage (never under the strip, where the reel would scroll). */
+  .bout-reel[open] > .reel-payoff { grid-area: payoff; }
+  .bout-reel[open] > .saga-stopbar { grid-column: 1 / -1; }
 }
