@@ -155,19 +155,23 @@ export function StreakChip({ text }: { text: string | null }) {
 /**
  * The Daily Bout desk's fight bar: today's result, the one fight button and the streak at stake. On an upright phone it
  * is the screen's action row; elsewhere it is pinned above the thumb bar on phones (`.pf-pinned-cta`) so the action is
- * in reach however far the poster scrolls.
+ * in reach however far the poster scrolls. What a win pays is not in it (DailyWinPay), so the bar stays one button tall.
  */
 function DailyFight({ bout, result, streak, pinned }: { bout: ReturnType<typeof todaysBout>; result: DailyResult | undefined; streak: ReturnType<typeof streaks>; pinned: boolean }) {
   const { stake } = streakWords(streak, Boolean(result));
   const fight = useLaunchPress(() => launchDailyBout(bout, Boolean(result)));
-  // The official bout pays once; a practice retry pays nothing, so only the official one says what a win pays.
-  const winLine = result ? null : winPayLine(dailyLaunchRequest(bout, false, "#today/daily", (_activity, table) => table));
   return <div className={`daily-hero-fight${pinned ? " pf-pinned-cta" : ""}`}>
     {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
     <button type="button" className="bout-fight" {...WARM_ON_INTENT} {...fight.buttonProps} onClick={fight.press}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span><LaunchNote shown={fight.settingUp} /></button><LaunchStatus shown={fight.settingUp} />
-    {winLine && <p className="daily-win-pay">{winLine}</p>}
     {stake && <p className="daily-stake">{stake}</p>}
   </div>;
+}
+
+/** What a win pays, in the card above the fight bar, never in the pinned bar or the screen's action row (Mobile-121). The
+ *  official bout pays once; a practice retry pays nothing, so only the official one says what a win pays. */
+function DailyWinPay({ bout, result }: { bout: ReturnType<typeof todaysBout>; result: DailyResult | undefined }) {
+  const winLine = result ? null : winPayLine(dailyLaunchRequest(bout, false, "#today/daily", (_activity, table) => table));
+  return winLine ? <p className="daily-win-pay">{winLine}</p> : null;
 }
 
 /** The Daily Bout's attendance record: the streak facts and the last 14 days (the Daily Bout page and Today share it). */
@@ -216,6 +220,7 @@ export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNod
         <h1 id="daily-title">The Daily Bout</h1>
         <p className="daily-deckline">{bout.type.name} <span aria-hidden="true">·</span> {dayLabel(today)}</p>
       </header>
+      <DailyWinPay bout={bout} result={result} />
       <div className="daily-ring" role="group" aria-label={`${fighterName(bout.fighterId)} versus ${fighterName(bout.opponentId)}`}>
         <Standee catalogId={bout.fighterId} side="left" />
         <b className="daily-vs" aria-hidden="true">VS</b>

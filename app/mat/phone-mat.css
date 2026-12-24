@@ -389,6 +389,35 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
   .phone-mat :is(.pm-decision-owner small, .pm-lineup li.is-active .pm-lineup-status) { display: none; }
   /* Sideways the strip is wide and the arena short: Focus and Combos stand beside every row but the name. */
 }
+/* A phone held sideways, up to 1099px wide so no tablet takes it (docs/decisions/sideways-hand-sheets.md; the same
+   query as app/mat/sideways-phone.ts). The field gives the hand 8% of the width and the action column slims to 164px,
+   so the hand column grows from ~246px to ~342px at 844 wide and fitHand refits the fan to it. Hand list leaves the
+   hand's top row for the action column's foot, just above the answers (phone-mat.tsx), so the hand keeps only the
+   piles' row unless the lock tab, or Hand list while Auto plays, still lives there. Every sheet of the mat becomes a
+   right-hand panel the full height of the screen, its answers in a foot that never scrolls away, and the field stays in
+   view at the left under a lighter scrim: the mat menu below, the choice sheet in choice-dialog.css and the card
+   detail in card-inspector.css. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1099px) {
+  .phone-mat { grid-template-columns: minmax(0, 1fr) minmax(300px, 60%); }
+  .phone-mat .pm-side { grid-template-columns: minmax(0, 1fr) 164px; }
+  .phone-mat:not(.has-stand) .pm-side > .pm-hand:not(:has(> .pm-hand-list-trigger, > .pm-lock-tab)) { padding-top: 34px; }
+  .phone-mat .pm-side > .pm-dock .pm-dock-list { flex: none; min-height: 44px; padding: 4px 10px; border-radius: var(--pf-radius-small); font: 800 13px/1.1 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; cursor: pointer; }
+  .phone-mat .pm-side > .pm-dock .pm-dock-list:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 2px; }
+  /* The slimmer column can overflow the chip rail, which shows its "N more actions" hint: at the mat's 12px floor. */
+  .phone-mat .pm-side > .pm-dock .pm-chips-more { font-size: 12px; }
+  /* The narrower field: the name has the strip's whole first row (Focus moves down beside HP), and its effect chips wrap
+     to a line of their own under it, in both strips. The name takes as many lines as it needs, up to three, never an
+     ellipsis: every Character's name fits (the longest needs three only at 667 wide). The full name is the strip's
+     title and label too. */
+  .phone-mat .pm-hud { grid-template-areas: "portrait name name name stats" "portrait hp hp-value side stats" "meter meter meter meter meter" "roster roster roster roster roster"; }
+  .phone-mat .pm-hud .pm-hud-name { flex-wrap: wrap; row-gap: 2px; }
+  .phone-mat .pm-hud .pm-hud-name > b { flex: 1 0 100%; max-height: 3lh; white-space: normal; }
+}
+/* The smallest sideways phones (667x375): the field gives up a little more, so a hand of 8 still meets the 44px-square
+   tap bar. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 699px) {
+  .phone-mat { grid-template-columns: minmax(0, 1fr) minmax(300px, 66%); }
+}
 
 /* ---------- Motion ---------- */
 @keyframes pm-stand-up { from { opacity: 0; transform: translateY(40px) scale(.7); } }
@@ -462,6 +491,17 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
   .pm-menu { max-width: min(760px, calc(100vw - 24px)); }
   .pm-menu-sheet { gap: 10px; padding-block: 12px calc(12px + env(safe-area-inset-bottom)); }
   .pm-menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* The mat menu on a phone held sideways (docs/decisions/sideways-hand-sheets.md): a right-hand panel the full height of
+   the screen, the field in view at its left. Its options scroll; Back to the fight is pinned at the bottom right, under
+   the thumb, with Leave the mat beside it. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1099px) {
+  .pm-menu { width: min(60vw, 560px); max-width: none; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; }
+  .pm-menu::backdrop { background: color-mix(in srgb, var(--pf-scrim) 70%, transparent); }
+  .pm-menu-sheet { display: flex; flex-direction: column; gap: 8px; height: 100%; overflow-y: auto; padding: 12px 16px 0; border-top: 0; border-left: 4px solid var(--pf-action); border-radius: 0; }
+  .pm-menu-grid { grid-template-columns: 1fr 1fr; }
+  .pm-menu footer { position: sticky; bottom: 0; grid-template-columns: 1fr 1.4fr; margin: auto -16px 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--pf-surface-raised); border-top: 1px dashed var(--pf-line-strong); }
+  .pm-menu footer .pm-leave { order: -1; }
 }
 /* The only way off the mat: never narrower than a 44px target, even where its column sizes to it. */
 .phone-mat .pm-menu-button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: auto; min-width: 44px; padding: 0 10px 0 8px; }
@@ -659,9 +699,10 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
 /* W1-01: the dock keeps one height between turns, so the hand above it never jumps under the thumb. Sideways the hand
    sits beside the arena instead and fits whatever height the dock leaves it (W2-01). */
 @media not ((orientation: landscape) and (max-height: 520px)) { .phone-mat .pm-dock { min-height: 120px; } }
-/* Up to 400px wide the Focus pip is its glyph and number (the Focus mark the cards use); the word stays in the strip's
-   label and the pip's title. It gives the name and its first effect the ~45px they need to both read whole. */
-@media (max-width: 400px) { .phone-mat .pm-focus small { display: none; } .phone-mat .pm-focus { padding-inline: 5px; } }
+/* Up to 400px wide, and in the narrower field of a phone held sideways, the Focus pip is its glyph and number (the Focus
+   mark the cards use); the word stays in the strip's label and the pip's title. It gives the name and its first effect
+   the ~45px they need to both read whole. */
+@media (max-width: 400px), (orientation: landscape) and (max-height: 520px) and (max-width: 1099px) { .phone-mat .pm-focus small { display: none; } .phone-mat .pm-focus { padding-inline: 5px; } }
 /* The Stats sheet's effects, as whole chips that wrap (never cut), and its way to Known Combos (W1-01). */
 /* Each effect is a 44px pill that clips its term's tap pad, so two chips' pads can never overlap (SN-121 review): the
    sheet's general "ul is a grid" rule is outranked so the pills wrap in rows. */

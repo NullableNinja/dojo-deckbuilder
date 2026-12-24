@@ -15,6 +15,7 @@ import { ladderSession, storySession } from "../../scripts/measure/owner-path-au
 import { sessionYield } from "../../scripts/measure/auto-pacing-measure.mjs";
 import { storyCreditCeiling, storyEnv } from "../../scripts/measure/story-credit-measure.mjs";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
+import { REEL_SAMPLE_DAY } from "../../scripts/measure/ladder-reels.mjs";
 import { withoutFullPay, withoutHandsOn } from "../helpers/full-pay.mjs";
 
 test("Story on Auto at 1x pays every bout exactly as by hand: Merit, level progress, Tickets; Gold Stars by chapter", () => {
@@ -38,7 +39,7 @@ test("Story on Auto at 2x pays the same Merit, Tickets and level progress as by 
 
 test("Story's content bound: one docket play-through and the replay ceiling, from the live chapters, are pinned", () => {
   const bound = storyCreditCeiling(economy, storyEnv());
-  assert.deepEqual({ chapters: bound.chapters, slots: bound.slots, firstPlay: bound.firstPlay, ceiling: Math.round(bound.ceiling) }, { chapters: 22, slots: 503, firstPlay: 19206, ceiling: 325506 }, "content or pay changed: restate docs/decisions/story-slot-pay.md SSP-3 and this pin");
+  assert.deepEqual({ chapters: bound.chapters, slots: bound.slots, firstPlay: bound.firstPlay, ceiling: Math.round(bound.ceiling) }, { chapters: 24, slots: 547, firstPlay: 20952, ceiling: 354219 }, "content or pay changed: restate docs/decisions/story-slot-pay.md SSP-3 and this pin");
   assert.ok(bound.firstPlay <= bound.ceiling);
   // The lead's target for a full first play-through by hand is about 70% of the curve (economy-story-curve.md).
   assert.ok(bound.firstPlayShare <= 0.7, `one docket play-through is ${(100 * bound.firstPlayShare).toFixed(1)}% of the curve`);
@@ -75,4 +76,25 @@ test("the Ladder's watched auto-battle pays Tickets on full pay; past it, Merit 
   assert.ok(ladderSession(economy).tickets > 0, "a half hour of the watched chain pays Tickets");
   assert.ok(sessionYield(economy, "ladder-hand", { sessionMinutes: 30 }).tickets > 0, "as the Ladder by hand does");
   assert.equal(ladderSession(loadEconomy({ packs: withoutHandsOn(withoutFullPay(economy.packs)) })).tickets, 0, "past full pay, none");
+});
+
+// The audit runs on a pinned day (lead, Dec 24): the Ladder's reels are dealt on ladder-reels REEL_SAMPLE_DAY, never on
+// the clock, whose Building Notice changed the reels and so this suite's verdict from one day to the next.
+test("the Ladder's chain is measured on a pinned day and reads no clock", () => {
+  const base = loadEconomy({ packs: withoutHandsOn(withoutFullPay(economy.packs)) });
+  const RealDate = Date;
+  const clockRead = () => { throw new Error("the audit read the clock"); };
+  globalThis.Date = class extends RealDate {
+    constructor(...args) { if (!args.length) clockRead(); super(...args); }
+    static now() { return clockRead(); }
+  };
+  try {
+    // A day no other test has dealt, so its reel sample is made here, with the clock refused.
+    const pinned = ladderSession(base, { minutes: 30, reelDay: REEL_SAMPLE_DAY });
+    const other = ladderSession(base, { minutes: 30, reelDay: "2026-12-24" });
+    assert.ok(pinned.level > 0 && other.level > 0);
+    assert.deepEqual(ladderSession(base, { minutes: 30 }), pinned, "the default is the pinned day");
+  } finally {
+    globalThis.Date = RealDate;
+  }
 });

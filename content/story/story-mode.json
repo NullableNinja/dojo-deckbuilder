@@ -344,10 +344,10 @@
         {
           "bossProfileId": "DDB-BPR-CORE-007",
           "stage": "final-boss",
-          "page": "DDB-CHR-CORE-034",
+          "page": "DDB-CHR-CORE-011",
           "placement": {
             "type": "beforeNode",
-            "node": "034-chapter-3"
+            "node": "011-chapter-3"
           },
           "eventId": "EVT-18",
           "reason": "Her trolley carries off catalogue lots at checkout. She wants the permanent license her trolley never had. She is a customer, not Foldwell.",

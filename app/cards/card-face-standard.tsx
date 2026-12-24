@@ -16,7 +16,7 @@ import "./card-face-standard.css";
 
 type StandardProps = {
   card: FaceCard; model: FaceModel; finish: "plain" | "foil"; print: CardPrint; look: CardLook | null; label: string;
-  state?: PlayState; price: boolean; className: string; style?: CSSProperties;
+  state?: PlayState; price: boolean; tile?: boolean; className: string; style?: CSSProperties;
 };
 
 /** Rail cells the read version prints: the zone is under the badge, and the buy price is on the price tag. */
@@ -65,12 +65,12 @@ function Rail({ card }: { card: FaceCard }) {
   </dl>;
 }
 
-export function StandardFace({ card, model, finish, print, look, label, state, price, className, style }: StandardProps) {
+export function StandardFace({ card, model, finish, print, look, label, state, price, tile = false, className, style }: StandardProps) {
   const { frame } = model;
   const off = state && !state.playable ? state.why : null;
   const shapes = { "--sf-badge": badgeMask(frame.badge), "--sf-icon": iconMask(frame.icon), ...style } as CSSProperties;
   return <article className={`pf-face ${className}`} data-face="standard" data-family={frame.family} data-badge={frame.badge} data-silhouette={frame.silhouette}
-    data-spine={frame.spine} data-colour={frame.colour} data-print={print} data-finish={finish} data-off={off ? "" : undefined} data-price={price || undefined}
+    data-spine={frame.spine} data-colour={frame.colour} data-print={print} data-finish={finish} data-off={off ? "" : undefined} data-price={price || undefined} data-tile={tile || undefined}
     style={shapes} aria-label={label}>
     <div className="sf-card">
       <span className="sf-edge" aria-hidden="true" />

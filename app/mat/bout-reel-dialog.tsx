@@ -12,6 +12,7 @@
 // `host="inline"` plays the same reel in the page instead of a pop-up (a <section>, not a modal <dialog>): nothing is
 // made inert, Escape works only while focus is inside it, and the finish button takes focus only from inside the reel.
 import { closeModal, openModal } from "../ui/modal-dialog";
+import { useMediaQuery } from "../ui/use-media-query";
 import { useShellHold } from "../shell/shell-busy-hooks";
 import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
@@ -104,6 +105,10 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const dialogRef = useRef<HTMLElement>(null);
   const inline = host === "inline";
   useStageRoom(dialogRef, !inline);
+  // On an upright phone or a short screen, Stay and the ticker sit under the controls, and sideways the strip does too,
+  // so they come after them in the DOM as well: Tab reaches what is on screen first.
+  const trailing = useMediaQuery(`${SHORT_UPRIGHT}, ${SHORT_SIDEWAYS}`) && !inline;
+  const sideways = useMediaQuery(SHORT_SIDEWAYS) && !inline;
   const inlineTitleId = useId();
   const titleId = inline ? inlineTitleId : "bout-reel-title";
   const [still] = useState(() => cardMotionDisabled());
@@ -191,6 +196,14 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const hostProps = inline
     ? { onKeyDown: (event: KeyboardEvent) => { if (event.key === "Escape" && onEscape()) { event.preventDefault(); event.stopPropagation(); } } }
     : { onCancel: (event: { preventDefault(): void }) => { event.preventDefault(); onEscape(); }, onClick: onDismiss ? (event: { target: unknown; currentTarget: unknown }) => { if (event.target === event.currentTarget) onDismiss(); } : undefined };
+  const strip = (beat?.status ?? startStatus) && <ReelStatusStrip key="strip" status={(beat?.status ?? startStatus)!} round={beat?.round ?? 1} hp={hp} fighters={fighters} />;
+  const after = <Fragment key="after">
+    {closeAfterMs !== undefined && !onBreak && <AutoCloseBar {...autoClose} finishLabel={finishLabel} />}
+    {ticker && <div className="bout-reel__ticker">{ticker}</div>}
+  </Fragment>;
+  const controls = <ReelControls key="controls" finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} aside={aside} onClose={onClose}
+    speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
+    onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />;
   return <Host ref={dialogRef as never} className={className} style={style} aria-labelledby={titleId} {...hostProps}>
     <header className="bout-reel__head">
       <span className="eyebrow">{eyebrow ?? `Auto-battle · ${place}`}</span>
@@ -204,7 +217,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
         <img src={AVATAR_IMAGES[ANNOUNCERS[line.voice].avatar as AvatarKey]} alt="" /><span><b>{ANNOUNCERS[line.voice].name}</b>{line.text}</span>
       </p>)}</div>}
     </BoutReel>
-    {(beat?.status ?? startStatus) && <ReelStatusStrip status={(beat?.status ?? startStatus)!} round={beat?.round ?? 1} hp={hp} fighters={fighters} />}
+    {!sideways && strip}
     <p className="sr-only" aria-live="polite">{stepping ? "" : spoken}</p>
     <p className="bout-reel__caption" aria-live={stepping ? "polite" : "off"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))}
       {talk && <span className="sr-only">{talk.map((line, side) => line ? ` ${fighters[side].name}: “${line}”` : "").join("")}</span>}
@@ -212,11 +225,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
     <p className="sr-only" aria-live="polite">{stamped && !onBreak ? [stampSaid, paidOff && payoffSentence(paidOff)].filter(Boolean).join(" ") : ""}</p>
     {finished && !onBreak && payoff && <ReelPayoff payoff={payoff} waiting={!stamped} />}
-    {closeAfterMs !== undefined && !onBreak && <AutoCloseBar {...autoClose} finishLabel={finishLabel} />}
-    {ticker && <div className="bout-reel__ticker">{ticker}</div>}
-    <ReelControls finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} aside={aside} onClose={onClose}
-      speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
-      onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />
+    {trailing ? [controls, sideways && strip, after] : [after, controls]}
   </Host>;
 }
 
@@ -364,7 +373,8 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
 /**
  * The watched bout's status strip (Story Mode's Ringside, SM2-132): the round, both fighters' HP, Belt and training
  * stripes, Momentum where the printing has it, the location in play and how many cards the opponent holds. It follows
- * the beat on screen; a screen reader reads it as one line per change.
+ * the beat on screen; a screen reader reads it as one line per change. The group, its name and its tab stop sit on a
+ * wrapper: a role on the <dl> would replace the list and orphan its label and value pairs.
  */
 function ReelStatusStrip({ status, round, hp, fighters }: { status: ReelStatus; round: number; hp: [number, number]; fighters: [Fighter, Fighter] }) {
   const pips = (count: number) => (count > 0 ? ` ${"●".repeat(Math.min(count, 5))}` : "");
@@ -376,11 +386,13 @@ function ReelStatusStrip({ status, round, hp, fighters }: { status: ReelStatus; 
     ["location", "Location", status.location ?? "None in play"],
     ["hand", `${fighters[1].name.split(",")[0]}'s hand`, `${status.hands[1]} card${status.hands[1] === 1 ? "" : "s"}`],
   ];
-  const strip = useRef<HTMLDListElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const edges = useScrollEdges(strip);
-  return <dl ref={strip} className={`reel-status${edges.start ? " has-more-before" : ""}${edges.end ? " has-more-after" : ""}`} role="group" aria-label="Bout status" tabIndex={edges.start || edges.end ? 0 : undefined}>
-    {facts.map(([fact, label, value]) => <div key={fact} data-fact={fact}><dt>{label}</dt><dd>{value}</dd></div>)}
-  </dl>;
+  return <div ref={strip} className={`reel-status${edges.start ? " has-more-before" : ""}${edges.end ? " has-more-after" : ""}`} role="group" aria-label="Bout status" tabIndex={edges.start || edges.end ? 0 : undefined}>
+    <dl className="reel-status__facts">
+      {facts.map(([fact, label, value]) => <div key={fact} data-fact={fact}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+  </div>;
 }
 
 /**

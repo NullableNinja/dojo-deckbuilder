@@ -61,3 +61,6 @@ shots/
 
 # A probe whose output folder was never set writes to undefined/ (c62d3adb committed one); never keep it.
 /undefined/
+
+# Screenshots belong in shots/ or a scratch folder, never the repo root.
+/*.png

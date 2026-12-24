@@ -21,6 +21,8 @@
 //   - a sheet opened over a bout playing in the live pop-up never shuts the pop-up out (scripts/check/live-bout-over-modal.mjs).
 //   - with nothing standing, every card of the phone hand is on screen and in reach, and Orientation's hand step lights
 //     a card a tap at its centre stands up (scripts/check/idle-hand.mjs).
+//   - held sideways, every card of a hand of 5 or 8 is in reach (idle and with a card standing), Hand list is under the
+//     right thumb, and every sheet's answers are on screen without a scroll (scripts/check/sideways-mat.mjs).
 //   - a watched reel's payoff beat moves nothing on screen when it plays (scripts/check/reel-payoff-still.mjs).
 //   - every term ⓘ is a 44px target that covers no other control, and opens and closes its note with focus kept
 //     (scripts/check/term-info-targets.mjs).
@@ -32,8 +34,9 @@
 //     every house size and 1180x820, light and dark (scripts/check/reel-finish-check.mjs).
 //   - "Not now" on a first-visit card leaves focus on the page's heading, and a Personnel file closed by Back or Escape
 //     gives focus back to its folder (scripts/check/route-moves.mjs).
-//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, and each
-//     inspect control is a 44px target in its own card (scripts/check/desk-market.mjs).
+//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, each
+//     inspect control is a 44px target in its own card, no tile keeps a band of bare paper, and Escape in a card's
+//     inspector closes only the inspector (scripts/check/desk-market.mjs).
 //   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //   - Take over, the Ladder's "Finish it?", pausing a Quarterly Review and a Job Board face-off keep focus off <body>
 //     (scripts/check/watched-focus.mjs).
@@ -41,14 +44,17 @@
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
 //   npm run shell:check -- --part reach   (or pages, stand: CI runs the three parts on separate runners, behind one shell-check)
+//   PAPER_FU_LOCAL_FONTS=1 npm run shell:check   (this machine's own fonts; by default a local run takes CI's, ci-fonts.mjs)
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { pagesBase } from "../lib/pages-base.mjs";
+import { ciFontEnv, fontNotice } from "./ci-fonts.mjs";
 
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
 import { checkIdleHand } from "./idle-hand.mjs";
+import { checkSidewaysMat } from "./sideways-mat.mjs";
 import { checkDeskMarket } from "./desk-market.mjs";
 import { checkPlayDrawsNothing } from "./play-draws-nothing.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
@@ -119,10 +125,14 @@ async function serve() {
 
 const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await serve();
 const failures = [];
-const browser = await chromium.launch();
-let dockControls = 0;
+// The fonts CI's runner gives the app's system fallbacks (scripts/check/ci-fonts.mjs): a local run lays out as CI does.
+const fonts = ciFontEnv();
+console.log(fontNotice(fonts));
+const browser = await chromium.launch({ env: fonts.env });
+let dockControls = { checked: 0, tooTall: [] };
 let stands = 0;
 let idleHands = 0;
+let sidewaysHands = 0;
 let deskReturns = 0;
 let playViews = 0;
 let phoneScreens = 0;
@@ -336,6 +346,8 @@ try {
   if (runs("stand")) deskReturns = await timed("match desk", () => checkMatchDesk(browser, server.base, failures));
   // With nothing standing, every card of the hand is on screen and in reach: scripts/check/idle-hand.mjs.
   if (runs("reach")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
+  // Held sideways, the hand is in reach and every sheet's answers are on screen: scripts/check/sideways-mat.mjs.
+  if (runs("reach")) sidewaysHands = await timed("sideways mat", () => checkSidewaysMat(browser, server.base, failures));
   // The Acquisition Desk's Market cards read cleanly and their inspect controls are 44px: scripts/check/desk-market.mjs.
   if (runs("reach")) marketCards = await timed("desk market", () => checkDeskMarket(browser, server.base, failures));
   // The Play setup draws no random number on the way to a duel, so a seeded deal stays the same: scripts/check/play-draws-nothing.mjs.
@@ -365,9 +377,10 @@ try {
 // Each part reports only what it ran: a part that printed another's counts would claim checks it never made.
 const PART_COUNTS = {
   pages: () => [`${SIZES.length * THEMES.length * PAGES.length} page views`, `${SIZES.length * THEMES.length} Desk and ID card openings`, "PLAY on top at 3 phone widths", `${phoneScreens} phone screens whole`, `${srStops} Story Auto stops heard in order`],
-  reach: () => [`${idleHands} idle hands in reach`, `${playViews} Play setups drawing no random number`, `${dockControls} controls clear of pinned docks`, `${termChips} term chips clear`, `${marketCards} Market cards readable with 44px inspect targets`],
+  reach: () => [`${idleHands} idle hands in reach`, `${sidewaysHands} sideways hands in reach with their sheets`, `${playViews} Play setups drawing no random number`, `${dockControls.checked} controls clear of pinned docks`, `${termChips} term chips clear`, `${marketCards} Market cards readable with 44px inspect targets and Escape closing the inner dialog`],
   stand: () => [`${stands} standing cards clear of the hand`, `${deskReturns} match Desk closes with focus back on its tab`, `the live pop-up usable under a sheet in ${liveBoutViews} views`, `${routeMoves} page moves announced once`, `${payoffReels} reel payoffs still`, `${reelWatches} watched Auto chain spoken briefly`, `${reelFinishes} reel finish rows in view`, `${heroDismissals} first-visit cards set aside with focus kept`, `${fileCloses} file closes with focus back`, `${handOffs} watched-bout hand-offs with focus kept`],
 };
 const ranCounts = Object.entries(PART_COUNTS).filter(([part]) => runs(part)).flatMap(([, counts]) => counts());
 console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${ranCounts.join(", ")}${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+if (dockControls.tooTall.length) console.log(`pinned docks: ${dockControls.tooTall.length} focused controls are taller than the room between the top bar and a dock (reported, not failed):\n  ${dockControls.tooTall.join("\n  ")}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
