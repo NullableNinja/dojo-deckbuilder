@@ -2,7 +2,8 @@ name: Nightly Auto soak
 
 # The owner plays mostly on Auto. Once a night this plays on Auto through the real UI of a fresh build, on a 390x844
 # phone: every live Story chapter of Act I and Act II with Auto-continue on, one Ladder run on auto-continue, one Daily
-# Bout, one Job Board contract and one Quick Duel (scripts/check/auto-soak.mjs, docs/decisions/soak/auto-soak.md).
+# Bout, one Job Board contract and one Quick Duel (scripts/check/auto-soak.mjs, docs/decisions/soak/auto-soak.md), in
+# two parts that run side by side: the Story chapters, and the Ladder run with the mat bouts.
 # Each night plays one seed-and-day variant, by the date; a run by hand can name one. It fails only on a
 # page error, a screen with no visible progress for more than 60 s, focus left on <body> at a stop, or a stop that
 # never resolves, and then uploads its summary and screenshots. It never runs on a pull request or a push, so it is in
@@ -27,6 +28,15 @@ concurrency:
 jobs:
   soak:
     if: github.repository == 'NullableNinja/dojo-deckbuilder'
+    # Two parts side by side, each with its own 36-minute ceiling: the Story chapters (about 30 min, growing as chapters
+    # go live) never leave the Ladder run and the mat bouts unplayed (docs/decisions/speed-battle.md B46).
+    name: soak (${{ matrix.part.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { key: story, name: Story, only: story }
+          - { key: ladder-mat, name: Ladder and the mat, only: 'ladder,daily,job board,quick duel' }
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -50,12 +60,13 @@ jobs:
       - name: Build the site
         run: npx --no-install vite build
 
-      - name: Play on Auto (Story Acts I and II, a Ladder run, a Daily Bout, a Job Board contract, a Quick Duel)
+      - name: Play on Auto (${{ matrix.part.name }})
         env:
           VARIANT: ${{ inputs.variant }}
+          ONLY: ${{ matrix.part.only }}
         run: |
           if [[ -n "$VARIANT" && ! "$VARIANT" =~ ^[0-9]$ ]]; then echo 'The variant must be one digit.' >&2; exit 1; fi
-          npm run soak:auto -- --out "$RUNNER_TEMP/auto-soak" ${VARIANT:+--variant "$VARIANT"}
+          npm run soak:auto -- --only "$ONLY" --out "$RUNNER_TEMP/auto-soak" ${VARIANT:+--variant "$VARIANT"}
 
       - name: Summary
         if: ${{ !cancelled() }}
@@ -65,7 +76,7 @@ jobs:
         if: ${{ failure() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: auto-soak
+          name: auto-soak-${{ matrix.part.key }}
           path: ${{ runner.temp }}/auto-soak/
           if-no-files-found: ignore
           retention-days: 14

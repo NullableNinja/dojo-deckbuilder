@@ -309,7 +309,9 @@ async function finishCase(browser, base, size, theme, { open, label }, failures)
     if (shortestFighter < size.fighter) failures.push(`${where}: a fighter stands ${shortestFighter}px while the reel plays (needs ${size.fighter})`);
     if (!inView(seen.row, seen.height)) failures.push(`${where}: the reel's finish row is at ${seen.row.top}-${seen.row.bottom} on a ${seen.height}px screen`);
     for (const button of seen.buttons) if (!inView(button, seen.height)) failures.push(`${where}: a finish button is at ${button.top}-${button.bottom} on a ${seen.height}px screen`);
-    if (seen.focus && !inView(seen.focus, seen.height)) failures.push(`${where}: focus landed on "${seen.focus.name}" at ${seen.focus.top}-${seen.focus.bottom}, off a ${seen.height}px screen`);
+    // The reel is a modal dialog: focus outside it is a failure in itself, and would leave nothing here to check.
+    if (!seen.focus) failures.push(`${where}: focus is not in the finished reel, so where it landed was not checked`);
+    else if (!inView(seen.focus, seen.height)) failures.push(`${where}: focus landed on "${seen.focus.name}" at ${seen.focus.top}-${seen.focus.bottom}, off a ${seen.height}px screen`);
     // Hold the reel open (its Stay toggle) once the payoff is drawn, then read its rows at the top and scrolled.
     const stay = page.locator("dialog.bout-reel[open] .bout-reel__stay button").first();
     if (await stay.count()) await stay.click();
