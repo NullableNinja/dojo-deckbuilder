@@ -7,9 +7,9 @@
 // sheet the play opens): focus anywhere else forgets it, so a later discard cannot land on a card. The play's result is
 // still announced by the mat's live region. An empty hand, a passed turn or any other step hands focus to the turn
 // heading. A control that goes from a sheet still open (a card bought in the Upgrade desk) leaves focus in that sheet:
-// on the peer now in its slot (the Market card that replaced it, or the one before), else the sheet's Close control,
-// else its first enabled button. A focus the player still has, or one they moved off the mat themselves (a tap on blank
-// paper), is never moved.
+// on the peer now in its slot (the Market card that replaced it, or the one before; when that card is out of reach, its
+// own Inspect lens, so the player stays put), else the sheet's Close control, else its first enabled button. A focus
+// the player still has, or one they moved off the mat themselves (a tap on blank paper), is never moved.
 
 import { useEffect, useRef, type RefObject } from "react";
 import { focusDropped } from "../ui/focus-landing.ts";
@@ -57,12 +57,15 @@ export function movedOffByPlayer({ target, related, active, body }: { target: Re
 type Slot = { disabled?: boolean };
 
 /**
- * The peer that takes over a slot whose control went (a Market card bought and replaced): the one now in `place`, or
- * the one before when it was last. One that cannot take focus (a card out of reach) passes to the nearest that can,
- * after it first, then before it. Null when none can.
+ * What takes over a slot whose control went (a Market card bought and replaced): the peer now in `place`, or the one
+ * before when it was last. When that peer cannot take focus (a refill out of reach), another control of the same slot
+ * does (`alongside`: the card's Inspect lens), so the player stays where they were. Only a slot with nothing that can
+ * take focus passes to the nearest peer that can, after it first. Null when the slot is gone or nothing can.
  */
-export function slotTarget<T extends Slot>(peers: readonly T[], place: number): T | null {
+export function slotTarget<T extends Slot>(peers: readonly T[], place: number, alongside: (peer: T) => readonly T[] = () => []): T | null {
   const start = Math.min(place, peers.length - 1);
+  const mate = peers[start]?.disabled ? alongside(peers[start]).find((control) => control !== peers[start] && !control.disabled) : undefined;
+  if (mate) return mate;
   for (let step = 0; step < peers.length; step += 1) {
     for (const at of [start + step, start - step]) if (peers[at] && !peers[at].disabled) return peers[at];
   }
@@ -78,21 +81,23 @@ export const closeControl = <T extends Named>(buttons: readonly T[]): T | null =
 /** A control's role class: its class names less the state ones (`is-*`, `has-*`) that come and go, such as is-selected. */
 export const roleClass = (className: string): string => className.split(/\s+/).filter((name) => name && !/^(is|has)-/.test(name)).join(" ");
 
-type SheetScene<T> = { peers: readonly T[]; place: number; buttons: readonly T[]; sheet: T };
+type SheetScene<T> = { peers: readonly T[]; place: number; buttons: readonly T[]; sheet: T; alongside?: (peer: T) => readonly T[] };
 
 /**
  * Where focus goes in a sheet still open whose control went: its peer in that slot, else the sheet's Close control,
  * else its first enabled button (a decision sheet has neither a tabindex nor a Close), else the sheet itself.
  */
-export function sheetFallback<T extends Slot & Named>({ peers, place, buttons, sheet }: SheetScene<T>): T {
-  return slotTarget(peers, place) ?? closeControl(buttons) ?? buttons.find((button) => !button.disabled) ?? sheet;
+export function sheetFallback<T extends Slot & Named>({ peers, place, buttons, sheet, alongside }: SheetScene<T>): T {
+  return slotTarget(peers, place, alongside) ?? closeControl(buttons) ?? buttons.find((button) => !button.disabled) ?? sheet;
 }
 
 /** The buttons of `sheet` that share `group`, its lost control's role class (none when that control had no role class). */
 const peersIn = (sheet: HTMLElement, group: string) => (group ? [...sheet.querySelectorAll<HTMLButtonElement>("button")].filter((button) => roleClass(button.className) === group) : []);
 
 function inSheetTarget(sheet: HTMLElement, peer: { group: string; place: number } | null): HTMLElement {
-  return sheetFallback<HTMLElement & Slot>({ peers: peer ? peersIn(sheet, peer.group) : [], place: peer?.place ?? 0, buttons: [...sheet.querySelectorAll<HTMLButtonElement>("button")], sheet });
+  return sheetFallback<HTMLElement & Slot>({ peers: peer ? peersIn(sheet, peer.group) : [], place: peer?.place ?? 0, buttons: [...sheet.querySelectorAll<HTMLButtonElement>("button")], sheet,
+    // The slot is the peer's own box: a Market card's Buy button and its Inspect lens.
+    alongside: (peer) => [...(peer.parentElement?.querySelectorAll<HTMLButtonElement>("button") ?? [])] });
 }
 
 const handCards = () => [...document.querySelectorAll<HTMLElement>(HAND_CARD)].filter((card) => !card.closest(SHEET));

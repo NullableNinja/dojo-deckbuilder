@@ -79,7 +79,7 @@ test("a control that goes from an open sheet: its peer now in that slot takes fo
   assert.equal(slotTarget(slots, 1).name, "b", "the card that took the bought card's slot");
   assert.equal(slotTarget(slots, 3).name, "c", "the bought card was last: the one before");
   const blocked = [{ name: "a", disabled: false }, { name: "b", disabled: true }, { name: "c", disabled: false }];
-  assert.equal(slotTarget(blocked, 1).name, "c", "a card out of reach cannot take focus: the nearest one after it");
+  assert.equal(slotTarget(blocked, 1).name, "c", "with nothing else in its slot, a card out of reach passes to the nearest one after it");
   assert.equal(slotTarget([{ name: "a", disabled: false }, { name: "b", disabled: true }], 1).name, "a", "then the nearest before it");
   assert.equal(slotTarget([{ name: "a", disabled: true }], 0), null, "none can take focus");
   assert.equal(slotTarget([], 0), null, "the Market is empty");
@@ -107,4 +107,13 @@ test("peers match on their role class, not on state classes that come and go", (
   assert.equal(roleClass("qd-order__card is-selected"), "qd-order__card");
   assert.equal(roleClass("is-card has-glyph qd-choice__option"), "qd-choice__option");
   assert.equal(roleClass("  is-ready  "), "", "a control with state classes only has no role class");
+});
+
+test("a refill out of reach: the same slot's other control (its Inspect lens) takes focus, so the player stays put", () => {
+  const lens = { name: "Inspect b", disabled: false };
+  const slots = [{ name: "a", disabled: false }, { name: "b", disabled: true }, { name: "c", disabled: false }];
+  const alongside = (peer) => (peer.name === "b" ? [peer, lens] : [peer]);
+  assert.equal(slotTarget(slots, 1, alongside), lens, "not another slot, not Close");
+  assert.equal(slotTarget(slots, 0, alongside).name, "a", "a refill in reach takes focus itself");
+  assert.equal(slotTarget([], 0, alongside), null, "the slot is gone: the caller goes on to Close");
 });
