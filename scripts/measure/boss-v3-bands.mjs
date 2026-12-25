@@ -254,8 +254,8 @@ export const bandChecks = (report) => [...rosterChecks(report), ...runChecks(rep
 /** Every band the measurement misses (empty when all hold), each as one readable line. */
 export const bandProblems = (report) => bandChecks(report).filter((check) => check.miss !== 0).map((check) => check.text);
 
-/** The least a noisy MISSING check may move (data; at most HOLD_CAP, so no minimum lets a check pass worse than main's
- * recorded miss by more than a holding check may wobble). */
+/** The least a noisy MISSING check may move from its recorded miss (data; kept at most HOLD_CAP, the most a holding
+ * check may wobble). */
 export const NOISE_MIN = 1;
 /** The most a HOLDING check may wobble past its band edge: a holding check stays meaningful (lead decision, P6-16). */
 export const HOLD_CAP = 2.4;
@@ -265,8 +265,9 @@ const tenthUp = (value) => Math.ceil(value * 10 - 1e-9) / 10;
  * How far a check may move before it counts as a regression, from its recorded spread over the re-dealt runs (`noise`,
  * the sample SD of its measured value): 0 for an exact check (no spread). A check that MISSES in the recorded run may
  * move three times its spread from its recorded miss, at least NOISE_MIN and at most NOISE_CAP. A check that HOLDS
- * may land past its band edge by exactly three times its spread, no minimum, at most HOLD_CAP: it absorbs its measured
- * noise and nothing more. A holding check whose three spreads would pass HOLD_CAP is dealt more seeds (CELL_SEEDS).
+ * may land past its band edge by exactly three times its spread, no minimum, at most HOLD_CAP. Either way it is a
+ * three-sigma allowance on this measurement's own noise, not a promise that a passing run is no worse than main's
+ * baseline. A holding check whose three spreads would pass HOLD_CAP is dealt more seeds (CELL_SEEDS).
  */
 export function allowance(noise, holding = false) {
   if (!(noise > 0)) return 0;
