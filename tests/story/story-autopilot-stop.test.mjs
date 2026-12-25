@@ -68,6 +68,7 @@ test("on a phone Stop is a 44px control in the dock, at an open sheet's foot or 
   const reelCss = readFileSync("app/story/story.css", "utf8");
   assert.match(reelCss, /\.saga-stopbar\.is-reel \{ position: static; flex: 1 1 auto;/, "in the reel's flow, in one compact row with Stay");
   assert.match(reelCss, /\.saga-stopbar\.is-reel \.saga-stopbar-button \{ min-height: 44px;/);
+  assert.match(reelCss, /\.saga-stopbar:is\(\.is-dock, \.is-sheet, \.is-reel\) \{ width: auto; translate: none; box-shadow: none; \}/, "in the flow it drops the wide bar's shape, on a phone 861px or wider too");
   assert.match(bar, /return phone && dock \? \{ kind: "dock", into: dock \} : \{ kind: "bar", into: null \};/, "tablets and desktops keep the bar");
   const play = readFileSync("app/story/story-play.tsx", "utf8");
   assert.match(play, /<footer className="saga-dock"><StopSlot \/>/, "the dock offers Stop its place, first");
