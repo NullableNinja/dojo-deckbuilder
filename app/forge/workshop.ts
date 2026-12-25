@@ -91,13 +91,27 @@ const MAX_ENTRIES = 512;
 /** The most Gold Stars one grant may carry (a Story case pays 8 and its arc 6). */
 export const MAX_GRANT = 20;
 
+type Dated = { at: string | null };
+/**
+ * At most MAX_ENTRIES of a list, in their stored order: the newest by `at` (an entry with no readable time counts as the
+ * oldest). The newest, never the first: a merged list is not in time order, and the newest spend or returned spend is
+ * the one a cap must not lose (a dropped tombstone would let another device's copy of its spend come back).
+ */
+function newestEntries<T extends Dated>(entries: T[]): T[] {
+  if (entries.length <= MAX_ENTRIES) return entries;
+  const timeOf = (entry: T) => { const time = Date.parse(entry.at ?? ""); return Number.isFinite(time) ? time : -Infinity; };
+  const byAge = entries.map((entry, index) => ({ index, time: timeOf(entry) })).sort((left, right) => left.time - right.time || left.index - right.index);
+  const kept = new Set(byAge.slice(-MAX_ENTRIES).map((entry) => entry.index));
+  return entries.filter((_, index) => kept.has(index));
+}
+
 /** A stored record made safe: anything malformed is dropped, never guessed. */
 export function cleanWorkshop(raw: unknown): Workshop {
   const source = (raw && typeof raw === "object" ? raw : {}) as Partial<Workshop>;
-  const list = <T>(value: unknown, keep: (entry: Record<string, unknown>) => T | null) => (Array.isArray(value) ? value : []).slice(0, MAX_ENTRIES).flatMap((entry) => {
+  const list = <T extends Dated>(value: unknown, keep: (entry: Record<string, unknown>) => T | null) => newestEntries((Array.isArray(value) ? value : []).flatMap((entry) => {
     const kept = entry && typeof entry === "object" ? keep(entry as Record<string, unknown>) : null;
     return kept ? [kept] : [];
-  });
+  }));
   const grants = list(source.grants, (entry) => isText(entry.source) && Number.isInteger(entry.count) && Number(entry.count) > 0 && Number(entry.count) <= MAX_GRANT
     ? { source: entry.source as string, count: entry.count as number, at: isText(entry.at, 40) ? entry.at as string : null, ...(isText(entry.fighter) ? { fighter: entry.fighter as string } : {}) } : null);
   const spendOf = (entry: Record<string, unknown>) => (entry.kind === "track" || entry.kind === "refinement" || entry.kind === "commendation") && isText(entry.target) && isText(entry.option, 40) && isText(entry.at, 40)
