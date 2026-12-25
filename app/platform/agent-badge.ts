@@ -33,3 +33,11 @@ export function badgeSentence(account: BadgeAccount, state: CloudState): string 
     case "attention": return state === "offline" ? "Signed in, offline for now" : "Signed in, sync needs a look";
   }
 }
+
+/** The badge's accessible name: the words it shows come first, so the name holds its visible label (WCAG 2.5.3). */
+export function badgeLabel({ name, level, word, sentence, ticketsWaiting, news = false }: { name: string; level: number | null; word: string; sentence: string; ticketsWaiting: number; news?: boolean }): string {
+  const shown = level !== null ? `${name}, CL ${level}, ${word}` : `${name}, ${word}`;
+  const clearance = level !== null ? `, Clearance Level ${level}` : "";
+  const waiting = ticketsWaiting > 0 ? ` ${ticketsWaiting} Booster ${ticketsWaiting === 1 ? "Ticket" : "Tickets"} waiting.` : "";
+  return `${shown}. Your Field Agent ID card${clearance}. ${sentence}.${waiting}${news ? " New updates in What's new." : ""}`;
+}

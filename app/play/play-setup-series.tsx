@@ -30,7 +30,9 @@ export function BossSeriesTabs({ tab, onTab, children, phone = false }: { tab: B
     onTab(next.id);
     list.current?.querySelector<HTMLButtonElement>(`#boss-tab-${next.id}`)?.focus();
   };
-  return <div className={`boss-series${phone ? " boss-series--phone" : ""}`}>
+  // On a phone the ladder tab shows the match ticket, which is the page's <main>; Cases and Preview replace it, so the
+  // tabs and their panel are the main landmark then (A11Y-D33). The desk always sits inside the setup page's <main>.
+  return <div className={`boss-series${phone ? " boss-series--phone" : ""}`} role={phone && tab !== "ladder" ? "main" : undefined}>
     <div className="boss-series__tabs" role="tablist" aria-label="Boss Blitz" ref={list} onKeyDown={move}>
       {TABS.map((entry) => <button type="button" role="tab" key={entry.id} id={`boss-tab-${entry.id}`} aria-selected={entry.id === tab} aria-controls={`boss-panel-${entry.id}`} tabIndex={entry.id === tab ? 0 : -1} onClick={() => onTab(entry.id)}>
         <b>{entry.label}</b><small>{entry.hint}</small>

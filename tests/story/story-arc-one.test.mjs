@@ -379,11 +379,11 @@ test("Act II's key line hands off case by case into Act III, and never into a ca
   assert.equal(arcHandoff(PKG, valFiled, "arc-039")?.arcId, "arc-025", "Val's case hands off to Miss Direction's");
   const missDirectionFiled = win(valFiled, "arc-025", "ch-025-1");
   assert.equal(arcHandoff(PKG, missDirectionFiled, "arc-025")?.arcId, "arc-015", "Miss Direction's case closes Act III's key line and hands off to Panda's, Act IV's first case");
-  assert.deepEqual(actsOpened(PKG, valFiled, missDirectionFiled), [{ act: "IV", arcs: 1, comingSoon: false }], "it opens Act IV on Panda's case; the side cases are still coming soon");
+  assert.deepEqual(actsOpened(PKG, valFiled, missDirectionFiled), [{ act: "IV", arcs: 5, comingSoon: false }], "it opens Act IV on Panda's case and its four side cases");
   const pandaFiled = win(missDirectionFiled, "arc-015", "ch-015-1");
   assert.equal(arcHandoff(PKG, pandaFiled, "arc-015")?.arcId, "arc-034", "Panda's case hands off to the Belt Collector's");
   const collectorFiled = win(pandaFiled, "arc-034", "ch-034-1");
-  assert.equal(arcHandoff(PKG, collectorFiled, "arc-034"), null, "the Belt Collector's case closes Act IV's key line and hands off to nothing");
+  assert.equal(arcHandoff(PKG, collectorFiled, "arc-034")?.arcId, "arc-032", "the Belt Collector's case closes Act IV's key line and points at its first side case");
   assert.deepEqual(actsOpened(PKG, pandaFiled, collectorFiled).map(({ act, comingSoon }) => ({ act, comingSoon })), [{ act: "V", comingSoon: true }], "it opens Act V, coming soon");
 });
 

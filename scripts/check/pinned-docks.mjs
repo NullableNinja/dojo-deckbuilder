@@ -137,6 +137,7 @@ async function checkPage(page, base, [hash, route], where, result, failures) {
     const fit = await page.evaluate(inPage, [DOCKS, "measure"]);
     if (fit.skipped) { failures.push(`${where}: Tab did not reach "${label}" (it landed on "${fit.skipped}")`); continue; }
     result.checked += 1;
+    result.checkedOn.set(hash, (result.checkedOn.get(hash) ?? 0) + 1);
     if (fit.tooTall) result.tooTall.push(`${where} "${label}"`);
     else if (fit.covered || fit.underHeader) failures.push(`${where}: focused "${label}" is not clear of the pinned dock (${JSON.stringify(fit)})`);
   }
@@ -145,7 +146,8 @@ async function checkPage(page, base, [hash, route], where, result, failures) {
 
 export async function checkPinnedDocks(browser, base, failures) {
   const save = veteranSave();
-  const result = { checked: 0, tooTall: [] };
+  // `checkedOn`: by page as well as in all, so a page that shows its dock but checks no control near it fails.
+  const result = { checked: 0, tooTall: [], checkedOn: new Map() };
   const docked = new Set();
   const replayCode = await seededReplayCode();
   const routes = DOCK_PAGES.map((hash) => [hash, hash === "#replay" ? `#replay/${replayCode}` : hash]);
@@ -158,5 +160,6 @@ export async function checkPinnedDocks(browser, base, failures) {
   }
   if (!result.checked) failures.push("pinned docks: no control near a pinned dock was found to check");
   for (const hash of DOCK_PAGES) if (!docked.has(hash)) failures.push(`pinned docks: ${hash} showed no pinned dock at any size, so nothing on it was checked`);
+    else if (!result.checkedOn.get(hash)) failures.push(`pinned docks: ${hash} showed a pinned dock but no control near it was checked at any size`);
   return result;
 }

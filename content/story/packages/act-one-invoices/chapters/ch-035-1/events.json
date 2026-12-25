@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-035-1-c01-rule-delivery",
+    "title": "The Rule in the Post",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "DELIVERY: ONE RULEBOOK PAGE, LOOSE. EFFECTIVE: ON RECEIPT. APPROVED BY: (BLANK)."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c02-foam-hammer",
+    "title": "The Foam Hammer",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“It's foam, Agent. I'm not a monster. It just makes a very satisfying noise.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Try the noise",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Measure the hammer",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c03-marked-down",
+    "title": "Marked Down",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A sticky note on a locker: “OVERTUNED. —N.” Under it, smaller: “I'VE BEEN HERE TWO WEEKS.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Add your initials",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Take the note down",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c04-rank-runner",
+    "title": "The Rank Runner",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one runner required to carry cut ranks to the office. Must not ask which office."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let the runner pass",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the runner for the bag",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c05-one-roll-sample",
+    "title": "One Roll",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“She beat me once.” “So she's overtuned?” “The page says one result is enough.” “One result is a coin.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Toss the coin",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the sample size",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c06-satisfying-noise",
+    "title": "A Satisfying Noise",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The trouble with a hammer is that everything starts to look like a complaint.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Put the hammer down",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the complaints",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c07-pen-overtuned",
+    "title": "My Pen, Overtuned",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The Nerfhammer marked my pen overtuned because it never runs out. I told him it runs out all the time. He apologised to it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Accept the apology",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add it to the tally",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c08-auditor-patch",
+    "title": "The Auditor's Patch",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! If a rank is cut, it's… returned stock? Somewhere? I'm told not to ask where. I'd quite like to.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the Auditor the blank line",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-shown-blank"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a rank slip",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c09-patch-notes",
+    "title": "Patch Notes",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "PATCH NOTES, TONIGHT: SIX FIGHTERS ADJUSTED. REASON: SEE PAGE. PAGE: SEE REASON."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “who approved this?” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Take the long corridor",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c10-ranks-count",
+    "title": "Ranks Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Ranks cut tonight: six. Ranks the page had the right to cut: to be determined."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to check the page",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-check-page"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c11-ref-spar",
+    "title": "A Referee's Spar",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Spar me, Agent. If I can't call a fair bout on myself, I shouldn't call one on anybody.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the referee",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the lines straight",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c12-conference-lights",
+    "title": "Conference Room Lights",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At two in the morning the Nerfhammer was still reading the page under the conference room lights, one line at a time."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave him the lights",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the reading",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c13-first-call",
+    "title": "The First Call",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The first call I ever made was wrong. A kid cried. I never forgot it, and I never said sorry.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He holds the hammer by the wrong end for a moment."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.nh-first-call"
+          }
+        ]
+      },
+      {
+        "label": "Ask if he found the kid",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c14-approval-form",
+    "title": "The Approval Form",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A stack of approval forms, and a note: “THREE SIGNATURES. READ FIRST. —N.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign one, having read it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a spare",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c15-hammer-on-desk",
+    "title": "Left on My Desk",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The Nerfhammer left his hammer on my desk overnight with a note: please don't let me use this. I logged the note."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hide it under the desk",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c16-ranks-restored",
+    "title": "Ranks Restored",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: SIX RANKS RESTORED. ONE APOLOGY, IN PERSON, TO A BEGINNER. ONE HAMMER, RETIRED FOR THE NIGHT."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c17-rules-crew",
+    "title": "The Rules Crew",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-035-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a rules crew is booked to reprint the page in bulk. Nobody booked the rule."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the printer",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Unplug the printer",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-035-1-c18-pencil-line",
+    "title": "The Pencil Line",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-035-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The Nerfhammer's pencil line is still under the rule on the noticeboard. Somebody has traced over it in ink."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it there",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.nh-pencil-line"
+          }
+        ]
+      },
+      {
+        "label": "File the page",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

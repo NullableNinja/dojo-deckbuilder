@@ -1,7 +1,6 @@
 {
   "id": "ch-011-1",
-  "title": "Honor Under the Helmet",
-  "source": "classic",
+  "title": "The Chicken Is Not Company Property",
   "livingDojoNode": "011-chapter-1",
   "canonId": "ch-011-1",
   "location": "assembly-chair-storage-room",
@@ -11,9 +10,9 @@
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "File three statements about the mask",
+    "kind": "avoid",
+    "allowed": 0,
+    "label": "Get round one lap without stopping on an auction lot tag",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The claim letters crowd the dressing room",
+        "label": "More crates arrive, tagged for auction",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,83 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-015",
-        "DDB-CHR-CORE-034"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "certified"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-035",
+      "opponentId": "DDB-BPR-CORE-007",
+      "bossProfileId": "DDB-BPR-CORE-007",
+      "stage": "final-boss",
+      "encounter": {
+        "id": "story-iv-madam-misdemeanor",
+        "title": "Madam Misdemeanor",
+        "phases": [
+          {
+            "id": "checkout",
+            "name": "Checkout",
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "temporary-permit",
+            "name": "Temporary Permit",
+            "at": {
+              "hpFractionAtMost": 0.6
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "permanent-license",
+            "name": "Permanent License",
+            "at": {
+              "hpFractionAtMost": 0.3
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          }
+        ]
+      },
       "difficultySteps": 1
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-032",
-      "difficulty": "certified",
+      "opponentId": "DDB-CHR-CORE-007",
+      "difficulty": "student",
       "scene": "ch-011-1.vs",
       "onWin": "ch-011-1.won",
-      "onLoss": "ch-011-1.lost"
+      "onLoss": "ch-011-1.lost",
+      "opponentHp": 12
     },
     "carbons": [
-      "DDB-CHR-CORE-015",
-      "DDB-CHR-CORE-034"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "IV",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +155,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +163,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-011-1",
-      "title": "No Return Address",
-      "text": "A witness form with room to describe the mask and no request for the wearer’s legal name."
+      "title": "Lot Tags",
+      "text": "Every mascot head in the crate had a lot number on its ear. By morning, half of them had names instead. Pollo wrote them in red."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "011-chapter-1",
+    "011-chapter-2",
+    "011-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-011-1.pre-boss",
+    "label": "Every head on its own hook, named"
+  }
 }

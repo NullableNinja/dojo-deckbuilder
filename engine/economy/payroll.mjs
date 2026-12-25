@@ -396,7 +396,7 @@ export function applyMatchResult(e, state, receipt) {
  * bonus for passing, and a first-pass bonus the first time a fighter passes (the caller knows the fighter's record).
  * Paid once per run id, like a match. The bouts themselves are paid as matches.
  */
-export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firstPassWithFighter = false, foughtShare = 1, watchedShare = 0, watchedPace = 1, day = null, at = null, timesheetSource = "ladder-auto", unpaid = false }) {
+export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firstPassWithFighter = false, foughtShare = 1, watchedShare = 0, watchedPace = 1, chainWatchedShare, chainWatchedPace = 1, day = null, at = null, timesheetSource = "ladder-auto", unpaid = false }) {
   const { chargeLines, countLines, earn, levelOf, settle, tableShare, unlockEverything, unlockedRoster } = e;
   const rules = earn.fieldTestRun;
   const level = levelOf(state);
@@ -408,8 +408,17 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
   // table's rate: the part whose reels were watched to the end (`watchedShare`) like a watched reel (never charged, and
   // counted by the share of their 1x length they played, `watchedPace`, as each reel is: watched-source.mjs), the rest
   // charged to the Timesheet, so auto-played runs cannot farm Merit past it.
+  // Watched reels count by who played them: a one-tap reel as ladder-watched, a reel Standing Orders played as
+  // auto-continue-watched, each at its own source's weight (the Ladder rules audit: a watched one-tap reel is never
+  // second-class because the run also used orders). A caller that names no chain share files every watched reel under
+  // the run's source, as before.
   const fought = Math.min(1, Math.max(0, Number(foughtShare) || 0));
-  const watched = Math.min(1 - fought, Math.max(0, Number(watchedShare) || 0));
+  const unit = (value) => Math.max(0, Number(value) || 0);
+  const split = chainWatchedShare !== undefined;
+  const reels = split
+    ? [{ share: unit(watchedShare), pace: watchedPace, source: "ladder-watched" }, { share: unit(chainWatchedShare), pace: chainWatchedPace, source: "auto-continue-watched" }]
+    : [{ share: unit(watchedShare), pace: watchedPace, source: timesheetSource === "auto-continue" ? "auto-continue-watched" : "ladder-watched" }];
+  const watched = Math.min(1 - fought, reels.reduce((sum, reel) => sum + reel.share, 0));
   const autoRate = (1 - fought - watched) * tableShare("auto-battle");
   const attendedRate = fought + watched * tableShare("auto-battle");
   const ticketsEarned = fought + (rules.ticketsCountWatched ? watched : 0) >= (rules.ticketsNeedFoughtShare ?? 0);
@@ -429,8 +438,9 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
   if (!lines.length) return none("too-short");
   const paidBefore = lines.map((line) => line.merit);
   const charged = chargeLines(state, lines, autoParts, { day, source: timesheetSource, unpaid });
-  const watchedSource = timesheetSource === "auto-continue" ? "auto-continue-watched" : "ladder-watched";
-  const watchedWeight = watchedSourceWeight(e, watchedSource, 1, Math.min(1, Math.max(0, Number(watchedPace) || 0)), 1) ?? 1;
+  const reelWeight = (reel) => watchedSourceWeight(e, reel.source, 1, Math.min(1, unit(reel.pace)), 1) ?? 1;
+  const reelShares = reels.reduce((sum, reel) => sum + reel.share, 0);
+  const watchedWeight = reelShares > 0 ? reels.reduce((sum, reel) => sum + reel.share * reelWeight(reel), 0) / reelShares : 1;
   countLines(lines, paidBefore, autoParts, { hand: fought, watched: watched * tableShare("auto-battle"), unwatched: 0, watchedWeight }, timesheetSource);
   if (charged.line) lines.push(charged.line);
   const totals = tally(lines);

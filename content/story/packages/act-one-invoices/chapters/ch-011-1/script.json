@@ -9,63 +9,82 @@
         {
           "id": "DDB-CHR-CORE-011",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-032",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "action",
-          "text": "You bring a delivery slip to the dressing room. The package is from Pollo’s former employer and too thin to contain an actual costume."
-        },
-        {
-          "id": "b2",
           "kind": "caption",
-          "text": "It claims his mask, each feather and any egg laid on company time. At this point I asked if they had ever met him.",
-          "delivery": "night_book"
+          "text": "Entry. A crate of retired mascot heads came into the chair store tonight, each one with an auction lot tag on its ear.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
         },
         {
-          "id": "b3",
-          "kind": "line",
-          "text": "They bought the booking. Read between the letters, amigo. Does any part of that look like the chicken?",
-          "speaker": "DDB-CHR-CORE-011"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "This mask has survived a fryer sponsorship, a lobster and a piñata. If they want it, it is war. I have the declaration pre-written.",
-          "speaker": "DDB-CHR-CORE-011"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "In glitter.",
-          "speaker": "DDB-CHR-CORE-011"
-        },
-        {
-          "id": "b6",
           "kind": "action",
-          "text": "He shows you an old tour sheet. Fox, Big Taco Tony and Muffin all have a number under their names."
+          "text": "El Pollo Rojo, a luchador in a red rooster mask nobody has ever seen him take off, lifts the crate's lid and goes very quiet.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-011"
+          ]
         },
         {
-          "id": "b7",
           "kind": "line",
-          "text": "Ask where the storage is, Agent. You can collect a costume and leave the person who wore it exactly where they stand.",
-          "speaker": "DDB-CHR-CORE-011"
+          "speaker": "DDB-CHR-CORE-011",
+          "text": "These are my old colleagues, Agent: the pretzel, the coupon, the fry. We worked every half-time show together.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-011"
+          ]
         },
         {
-          "id": "b8",
-          "kind": "action",
-          "text": "You set a witness sheet on the bench. Kixalot offers to see who performs under the mask."
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-011",
+          "text": "My old employer bought a claim to my mask as well. And the feathers. And every egg laid on company time. I have never laid an egg.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-011"
+          ]
         },
         {
-          "id": "b9",
-          "kind": "caption",
-          "text": "Pollo draws a border around his declaration of war. Kixalot has brought a statement form and no cushion.",
-          "delivery": "minutes"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do about the lot tags?",
+          "options": [
+            {
+              "label": "Untie them, one by one",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.pollo-tags-off"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.pollo-tags-off"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Count them for the Board",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.pollo-tags-counted"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.pollo-tags-counted"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -78,16 +97,45 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-032",
+          "id": "DDB-CHR-CORE-007",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Thy employer bought a costume appearance. Thy face did not come with the booking. Let me put that on the statement.",
-          "speaker": "DDB-CHR-CORE-032"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "I pressed my own stop button once. A mask is a kind of stop button. Nobody else should press it.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.c07-holds-its-stop"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "My stop card is on file with the Board. A mask can be on file too. Yours, not theirs.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.c07-stop-on-file"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-011",
+          "text": "A mask is a face you choose, C-07. Who decides when it comes off is the whole fight.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "Madam Misdemeanor, who carts off whatever a salvage order names, parks her trolley by the crate. Its permit is temporary.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "text": "Her permit runs out at midnight. Each order she carries renews it for a day. She has never had a permanent one.",
+          "id": "m4",
+          "delivery": "night_book"
         }
       ]
     },
@@ -100,16 +148,33 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-032",
+          "id": "DDB-CHR-CORE-007",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "action",
+          "text": "Pollo hangs every head on a hook of its own and writes a card for each in big red capitals: a name, not a lot number.",
+          "id": "p1"
+        },
+        {
           "kind": "line",
-          "text": "You can see me do the work. For the report, ask who gets to decide when I stop doing it.",
-          "speaker": "DDB-CHR-CORE-011"
+          "speaker": "DDB-CHR-CORE-011",
+          "text": "An independent league. No meal deals, no half-time tricks, and nobody's face for sale. Agent, you are our first witness.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "I have taken seven thousand hits for other people's tests. I will take one bout for your league. Properly.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: the founding of an independent mascot league, its members named, not numbered.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
@@ -122,21 +187,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-032",
+          "id": "DDB-CHR-CORE-007",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Agreed. The bout establishes the wearer. Neither of us lays a claim to the other's helmet.",
-          "speaker": "DDB-CHR-CORE-032"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "Agent, you're in Pollo's place tonight. The mask stays on. That is the only rule I am adding.",
+          "id": "v1"
         }
       ]
     },
     "ch-011-1.won": {
-      "backdrop": "assembly-chair-storage-room",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "011-chapter-1:victory"
       ],
@@ -146,45 +211,73 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-032",
+          "id": "DDB-CHR-CORE-007",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "That’s Pollo on the witness sheet, amigo. I worked some birthdays for the company. They never worked one for me.",
-          "speaker": "DDB-CHR-CORE-011"
+          "speaker": "DDB-CHR-CORE-011",
+          "text": "Agent, the claim on my mask. Read it to me. I want to hear who thinks they own my face.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "You can hold the mirror where I ask, Agent. The mask comes off on my time.",
-          "speaker": "DDB-CHR-CORE-011"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "The employer bought a copy of the mascot’s license from Sunnyfold.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b4",
           "kind": "action",
-          "text": "You match the copied registration to the existing claim on that letterhead. The mask is not listed as sold."
+          "text": "The claim was copied from his old licensing record. It lists the mask as company property, and the face under it as a fixture.",
+          "id": "w2",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "The knight recognizes thy right to be ridiculous without royalties.",
-          "speaker": "DDB-CHR-CORE-032"
+          "kind": "caption",
+          "text": "Claim acquired: one mascot persona, with mask, feathers and comb. Face: a fixture of the mask.",
+          "id": "w3",
+          "delivery": "memo"
         },
         {
-          "id": "b6",
+          "kind": "caption",
+          "text": "A face listed as a fixture. The letterhead was in a typeface I keep meeting on other people's claims. I pinned it with the rest.",
+          "id": "w4",
+          "delivery": "night_book"
+        },
+        {
           "kind": "line",
-          "text": "We can sign under that, amigo. Leave the restaurant out of the picture.",
-          "speaker": "DDB-CHR-CORE-011"
+          "speaker": "DDB-CHR-CORE-011",
+          "text": "My face is not a fixture. It is not evidence either. It stays where it is, and so do I.",
+          "id": "w5"
+        },
+        {
+          "kind": "caption",
+          "text": "Every tag came off by hand. Pollo kept them in a jar marked NEVER AGAIN.",
+          "id": "w6",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.pollo-tags-off"
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The tags went to the Board, counted and bundled, with a name card clipped to every one.",
+          "id": "w6b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.pollo-tags-counted"
+              },
+              {
+                "notFlag": "arc.pollo-tags-off"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The Board receives the league's oath and the copied claim for the act's annex. The face under the mask is not evidence and stays sealed.",
+          "id": "w7",
+          "delivery": "minutes"
         }
       ]
     },
@@ -199,22 +292,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-032",
+          "id": "DDB-CHR-CORE-007",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "File what you saw. The bout didn't change which side of the mask my face is on.",
-          "speaker": "DDB-CHR-CORE-011"
+          "speaker": "DDB-CHR-CORE-011",
+          "text": "The mask stayed on. That's a draw where I come from.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Gladly. Thy helmet stays with thee. We can take a second pass when ready.",
-          "speaker": "DDB-CHR-CORE-032"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "Again. I have plenty of hits left.",
+          "id": "l2"
         }
       ]
     }

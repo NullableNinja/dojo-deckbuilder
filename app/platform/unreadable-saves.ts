@@ -4,7 +4,8 @@
 // in a save file, code, bundle or account stash), within a size cap for one record and for the whole stash family. A
 // stash that would stop the real write is undone. Progress records tell the player once per record and text per visit
 // (again when the outcome changes) in the words below, and a notice not yet dismissed survives a reload of the tab;
-// settings and the device's own chores are kept quietly. Not a migration: nothing reads a kept copy back.
+// settings and the device's own chores are kept quietly. Not a migration: nothing reads a kept copy back. The same
+// notice also tells of an arriving copy this build reads that had no room to be written (`tellNotStored`).
 import { recordName, recordSpec, saveKey } from "./save-manifest.ts";
 import { onBeforeReplace, saveStorage, visitStorage, type StorageBackend } from "./save-store.ts";
 import { softFailure } from "./soft-failure.ts";
@@ -18,8 +19,9 @@ export const STASH_FAMILY_MAX_CHARS = 1_000_000;
 export const stashKeyFor = (key: string) => saveKey(`${UNREADABLE_PREFIX}${recordName(key) ?? key}`);
 
 type Store = Pick<StorageBackend, "getItem" | "setItem"> & Partial<Pick<StorageBackend, "removeItem" | "key" | "length">>;
-/** How keeping went: kept, too large for one record, or no room left in the stash family. */
-const KEPT_RESULTS = ["kept", "too-large", "no-room"] as const;
+/** How keeping went: kept, too large for one record, or no room left in the stash family. `not-stored`: nothing was
+ *  unreadable, but an arriving copy this build reads had no room to be written here (a cloud merge tries it again). */
+const KEPT_RESULTS = ["kept", "too-large", "no-room", "not-stored"] as const;
 export type KeptResult = typeof KEPT_RESULTS[number];
 /** What the record does next: starts fresh, was restored from its own backup (the career), was replaced by a copy
  *  arriving from a save file or the cloud, or keeps this device's copy while the arriving one is kept aside (`kept-here`). */
@@ -35,9 +37,16 @@ const NEXT_WORDS: Record<KeptOutcome, string> = {
   replaced: "Your other saved copy took its place.",
   "kept-here": "The copy on this device stays as it was.",
 };
-/** The notice's words, in one place: "A saved Story Mode save couldn't be read; it's been kept aside." */
-export function keptAsideWords({ label, result, outcome }: KeptAside): { title: string; message: string } {
+/** The notice's words, in one place: its heading ("Kept aside"), and "A saved Story Mode save couldn't be read; it's been kept aside." */
+export function keptAsideWords(entry: KeptAside): { heading: string; title: string; message: string } {
+  const heading = entry.result === "not-stored" ? "Not saved on this device" : "Kept aside";
+  return { heading, ...noticeBody(entry) };
+}
+
+/** The notice's title and message for one record. */
+function noticeBody({ label, result, outcome }: KeptAside): { title: string; message: string } {
   const next = NEXT_WORDS[outcome];
+  if (result === "not-stored") return { title: `An arriving copy of your ${label} couldn't be saved on this device`, message: `There was no room left on this device to save it. ${next} The next sync tries again.` };
   const unread = outcome === "kept-here" ? "The copy that couldn't be read" : "The old copy";
   if (result === "kept") return { title: `A saved ${label} couldn't be read; it's been kept aside`, message: `${next} ${unread} stays on this device.` };
   const why = result === "too-large" ? "It was too large to keep aside on this device." : "There was no room left on this device to keep it aside.";
@@ -125,6 +134,12 @@ export function keepAside(key: string, text: string, label: string, store: Store
   announce({ key, label, result, outcome }, text);
   return result === "kept" ? { stash, before } : null;
 }
+
+/**
+ * Tell the player that `text`, an arriving copy of `key` this build can read, could not be written here (storage full):
+ * the same notice and rules as a record kept aside, with this device's copy left as it was.
+ */
+export function tellNotStored(key: string, text: string, label: string) { announce({ key, label, result: "not-stored", outcome: "kept-here" }, text); }
 
 /** Undo a stash write whose real write then failed (the original record is still in place). */
 export function undoKeep(write: StashWrite, store: Store | null = saveStorage) {

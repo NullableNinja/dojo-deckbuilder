@@ -9,7 +9,7 @@ import { navigate } from "../shell/routing";
 import { LockedEntry, useOpensAt } from "../play/mode-link";
 import { goldStarUse } from "../career/gold-star-words.ts";
 import { sagaNames, sagaSprite } from "./story-assets";
-import type { ActPageView } from "./story-act-page.ts";
+import { actNotices, type ActPageView, type OpenedAct } from "./story-act-page.ts";
 import { scrollPageTo } from "../ui/page-scroll";
 
 export type ArcCompleteView = {
@@ -20,7 +20,7 @@ export type ArcCompleteView = {
   retired: string | null;
   handoff: { protagonistId: string; title: string; tease: string | null; stamp: string | null } | null;
   /** The acts this completion opened (engine actsOpened), each with how many of its arcs are open now, or coming soon. */
-  opened: { act: string; arcs: number; comingSoon?: boolean }[];
+  opened: OpenedAct[];
   /** The Night Book page of the act this completion closed (package `saga.actPages`), shown first; null otherwise. */
   filed: ActPageView | null;
 };
@@ -48,7 +48,7 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters, extra }: { 
       {view.stars > 0 ? <p className="saga-receipt-stars"><b>+ {view.stars} Gold Stars</b> for {sagaNames.fighter(view.protagonistId)}, {goldStarUse(forgeOpensAt)} (first time)</p>
         : <p className="saga-receipt-stars is-none">This arc's Gold Stars were paid when it was first completed.</p>}
       {view.retired && <p className="saga-note">Keepsake retired with the arc: {view.retired}</p>}
-      {view.opened.map(({ act, arcs, comingSoon }) => <p className="saga-act-opened" key={act}>{comingSoon
+      {actNotices(view.opened, Boolean(view.handoff && next)).map(({ act, arcs, comingSoon }) => <p className="saga-act-opened" key={act}>{comingSoon
         ? <><b>Act {act}: coming soon</b> Replay a filed case, or climb the Corporate Ladder while it is written.</>
         : <><b>Act {act} is open</b> {arcs} new {arcs === 1 ? "arc" : "arcs"} on the Saga.</>}</p>)}
       {view.handoff && next && <div className="saga-handoff">

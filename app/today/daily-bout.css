@@ -6,7 +6,7 @@
   .daily-hero {
     display: grid;
     grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-    grid-template-areas: "heading ring" "challenge ring" "pay ring" "fight ring" "actions ring";
+    grid-template-areas: "heading ring" "challenge ring" "fight ring" "pay ring" "actions ring";
     align-items: center;
     gap: 16px clamp(20px, 3vw, 32px);
     padding: clamp(18px, 3.4vw, 35px);
@@ -38,9 +38,9 @@
   .daily-hero-fight { grid-area: fight; display: grid; align-self: start; justify-items: start; gap: 6px; min-width: 0; padding-block: 6px; background: var(--pf-surface-raised); }
   .daily-stake { margin: 0; color: var(--pf-ink-soft); font: 700 12px/1.25 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
   /* What a win pays, in the result's own numbers (app/result/win-pay.ts), never in the pinned bar, so the bar stays one
-     button tall on a phone. Beside the ring it sits just above the fight bar; in one column (860px and under) it comes
-     right under the heading, because there the bar pins far above its own place and the line must be read before Fight
-     on the first screen. */
+     button tall on a phone. In one column (860px and under) it comes right under the heading, read on the first screen
+     before Fight. Beside the ring it sits just under the fight bar, read with the button ("Fight · a win pays…"), so
+     Fight itself stays on the first screen (lead's call, Mobile-124). */
   .daily-win-pay { grid-area: pay; margin: 0; color: var(--pf-ink); font-size: 14px; line-height: 1.35; }
   .daily-streak-chip { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border: 1.5px solid var(--pf-brass); border-radius: 999px; color: var(--pf-brass-text); background: color-mix(in srgb, var(--pf-brass) 12%, var(--pf-surface)); font: 800 var(--pf-text-floor)/1.3 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
   .daily-hero-fight .bout-fight { min-height: 52px; width: 100%; justify-content: center; padding-inline: 12px; font-size: clamp(17px, 4.6vw, 27px); line-height: 1.12; transform: none; }
@@ -205,5 +205,18 @@
   @media (max-width: 520px) {
     :is(.today-challenge, .daily-hero-challenge) { grid-template-columns: minmax(0, 1fr); }
     :is(.today-challenge-card, .daily-hero-card) { justify-self: center; width: min(62vw, 220px); }
+  }
+  @media (min-width: 861px) {
+    /* Fight clear of the Thumb Tabs bar at 1180x820 and 1280x800 (Mobile-124): the heading is sized from its own column
+       so THE DAILY BOUT sits on one line (it wrapped to two), the challenge column is tightened by spacing, never its type
+       or the card face, and the pay line sits under the button it belongs to, clear of the bar's collar, which paints past
+       the bar's box (a line pulled up into it was cut through the middle). */
+    .daily-hero-heading { container-type: inline-size; }
+    .daily-hero h1 { font-size: clamp(38px, 13.5cqi, 76px); }
+    .daily-hero { row-gap: 8px; padding-top: 20px; }
+    .daily-hero-challenge { column-gap: 16px; }
+    .daily-hero .daily-challenge { gap: 4px; }
+    .daily-hero .daily-challenge-reward { padding-block: 6px; }
+    .daily-win-pay { margin-top: var(--pf-pinned-collar); }
   }
 }

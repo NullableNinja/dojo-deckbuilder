@@ -15,3 +15,14 @@ export function actPageClosedBy(pkg: any, before: unknown, after: unknown): ActP
   const page = closed ? pkg.meta.saga?.actPages?.[closed] : undefined;
   return closed && page ? { act: closed, title: page.title, lines: [...page.lines], comingSoon: first.comingSoon ? opened : null } : null;
 }
+
+/** An act line on the arc complete screen (engine actsOpened's entries). */
+export type OpenedAct = { act: string; arcs: number; comingSoon?: boolean };
+
+/**
+ * The act lines the arc complete screen shows: an act still coming soon is said only when no next lead is offered, so a
+ * live case still to play never sits under "coming soon" (UX review, #665). Read from the data; acts that open always show.
+ */
+export function actNotices(opened: OpenedAct[], hasNextLead: boolean): OpenedAct[] {
+  return hasNextLead ? opened.filter((act) => !act.comingSoon) : opened;
+}

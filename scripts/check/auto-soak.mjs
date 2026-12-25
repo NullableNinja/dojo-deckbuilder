@@ -83,6 +83,8 @@ async function main() {
   mkdirSync(opts.out, { recursive: true });
   const variant = SOAK_VARIANTS[opts.variant];
   const scenarios = soakScenarios(variant).filter((scenario) => !opts.only || opts.only.some((word) => scenario.name.toLowerCase().includes(word)));
+  // Nothing to play (a mistyped --only) is never "all clear".
+  if (!scenarios.length) throw new Error(`no scenario to play${opts.only ? ` matches --only ${opts.only.join(",")}` : ""}`);
   const server = await serveDist(opts.dist);
   const browser = await loadPlaywright().chromium.launch();
   const started = Date.now();
