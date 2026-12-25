@@ -11,7 +11,7 @@ import config from "../../content/field-test.json" with { type: "json" };
 import { boutSetup, GRUDGE_EVENT_KIND, isFight, newRun, offTheClockStop, rerollOffers, spendsCash, stopDefaultView, stopsFor } from "../../engine/ladder/run.mjs";
 import { dealsOffers } from "../../engine/ladder/walk.mjs";
 
-const KNOWN_FIELDS = new Set(["resolver", "label", "currency", "from", "offTheClock", "defaultView"]);
+const KNOWN_FIELDS = new Set(["resolver", "label", "currency", "from", "offTheClock", "defaultView", "namedTwist", "stepUp", "hpBonus", "lockerKeys", "floorBoss", "grudge", "limpsOnLoss", "limpTitle", "wonTitle"]);
 const kinds = Object.entries(config.stopKinds).filter(([key]) => key !== "summary");
 
 test("every stop kind's fields are ones the code reads, and the flat infirmaryHeal knob is gone", () => {

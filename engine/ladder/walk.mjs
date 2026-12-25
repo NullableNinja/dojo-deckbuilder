@@ -31,6 +31,8 @@ if (UNDECLARED.length)
 export const resolverOf = (kind) => STOP_KINDS[kind ?? ""]?.resolver ?? "pass";
 /** Stops fought as a bout (stopKinds resolver "fight": a bout, an elite, a floor boss, a grudge match). */
 export const isFight = (kind) => resolverOf(kind) === "fight";
+/** A fight kind's rules (stopKinds): namedTwist, stepUp, hpBonus, lockerKeys, floorBoss, grudge, limpsOnLoss and its titles. */
+export const fightRulesOf = (kind) => (isFight(kind) ? STOP_KINDS[kind] : {});
 /** Whether a stop spends Per Diem (the merchant). */
 export const spendsCash = (kind) => STOP_KINDS[kind ?? ""]?.currency === "cash";
 /** Stops that deal three free offers (and can be rerolled): an "offers" stop that spends no Per Diem. */
