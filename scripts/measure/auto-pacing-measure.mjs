@@ -18,7 +18,7 @@
 import { Rng } from "../../engine/rng.mjs";
 import { createEconomy } from "../../engine/economy/collection.mjs";
 import { loadEconomyInputs } from "../lib/economy-inputs.mjs";
-import { ladderReelSeconds, REEL_SAMPLE_DAY } from "./ladder-reels.mjs";
+import { ladderReelSeconds, noticeDays, REEL_SAMPLE_DAY } from "./ladder-reels.mjs";
 import { typicalHoursToLevels, FIT_AWAY } from "./progression-measure.mjs";
 
 /**
@@ -257,25 +257,52 @@ export function sessionYield(economy, wayId, { sessionMinutes = SESSION_MINUTES,
   return { counted: state.merit - merit, paid: economy.lifetimeMerit(state) - paid, tickets: counter.tickets, bouts: counter.serial };
 }
 
+/** OPA-3's band: a watched way at 1x, past full pay, counts −5%..0% of the Ladder by hand. */
+export const WATCHED_BAND = [0.95, 1];
 /**
- * The factor of a watched way of the Ladder (earnRules.clearance.watchedReelShare[its source]): the largest, to a
- * hundredth, at which an hour of that way at 1x counts toward the level no more than an hour of the Ladder by hand,
- * both played through the real payroll over the seeded reels with the way's own time between them (each reel, and the
- * run's commendation for its watched bouts, as the game files them).
+ * The sessions each watched way is held to: the auto-continue chain at a half hour and an hour (OPA-3), the stop's reel
+ * at an hour (a half hour by hand is four whole bouts, which no reel factor can match within 5% at both lengths).
  */
-export function watchedReelShareFor(economy, wayId, { sessionMinutes = SESSION_MINUTES } = {}) {
+export const BAND_SESSIONS = { "ladder-chain-watched": [30, 60], "ladder-watched": [60] };
+
+/**
+ * A watched way's level credit against the Ladder by hand on each notice's pinned day (ladder-reels noticeDays) and
+ * session length: `[{ notice, day, minutes, ratio }]`. Pure: every day is passed in.
+ */
+export function watchedBandRatios(economy, wayId, { days = noticeDays(), sessions = BAND_SESSIONS[wayId] } = {}) {
+  return sessions.flatMap((minutes) => {
+    const hand = sessionYield(economy, "ladder-hand", { sessionMinutes: minutes }).counted;
+    return days.map(({ notice, day }) => ({ notice, day, minutes, ratio: sessionYield(economy, wayId, { sessionMinutes: minutes, reelDay: day }).counted / hand }));
+  });
+}
+
+/**
+ * The factor of a watched way of the Ladder (earnRules.clearance.watchedReelShare[its source]), to a thousandth: the
+ * middle of the factors at which every notice's pinned day, at the way's sessions (BAND_SESSIONS), lands inside the band
+ * (lead, Dec 24: Auto is never second-class on any Building Notice), both played through the real payroll over the
+ * seeded reels with the way's own time between them. Null when no factor fits every day.
+ */
+export function watchedReelShareFor(economy, wayId, { days = noticeDays(), sessions = BAND_SESSIONS[wayId] } = {}) {
   const inputs = loadEconomyInputs();
   const { source } = WAYS[wayId];
-  const hand = sessionYield(economy, "ladder-hand", { sessionMinutes }).counted;
-  const countedAt = (share) => {
+  const ratiosAt = (thousandths) => {
     const packs = structuredClone(economy.packs);
-    packs.earnRules.clearance.watchedReelShare = { ...packs.earnRules.clearance.watchedReelShare, [source]: share };
-    return sessionYield(createEconomy(packs, inputs.cards, inputs.stamps, inputs.options), wayId, { sessionMinutes }).counted;
+    packs.earnRules.clearance.watchedReelShare = { ...packs.earnRules.clearance.watchedReelShare, [source]: thousandths / 1000 };
+    return watchedBandRatios(createEconomy(packs, inputs.cards, inputs.stamps, inputs.options), wayId, { days, sessions }).map(({ ratio }) => ratio);
   };
-  // Counted Merit rises with the factor: bisect in hundredths for the last factor at or under hand.
-  let [low, high] = [1, 200];
-  while (low < high) { const mid = Math.ceil((low + high) / 2); if (countedAt(mid / 100) <= hand) low = mid; else high = mid - 1; }
-  return low / 100;
+  // Credit rises with the factor: bisect for the lowest factor whose every ratio reaches the floor, and the highest
+  // whose every ratio stays under the ceiling; the factor is their middle.
+  const bisect = (fits, low, high, lowest) => {
+    while (low < high) {
+      const mid = lowest ? Math.floor((low + high) / 2) : Math.ceil((low + high) / 2);
+      if (fits(mid) === lowest) high = lowest ? mid : mid - 1; else low = lowest ? mid + 1 : mid;
+    }
+    return low;
+  };
+  const floor = bisect((k) => Math.min(...ratiosAt(k)) >= WATCHED_BAND[0], 1, 2000, true);
+  const ceiling = bisect((k) => Math.max(...ratiosAt(k)) <= WATCHED_BAND[1], 1, 2000, false);
+  if (floor > ceiling) return null;
+  return Math.round((floor + ceiling) / 2) / 1000;
 }
 
 /** The economy as it is (no id) or under a proposal. */

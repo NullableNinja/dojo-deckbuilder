@@ -11,10 +11,11 @@ import { timesheetReceipt } from "../../engine/economy/timesheet.mjs";
 import { ladderFiling, watchPace } from "../../app/ladder/ladder-merit-stamp.ts";
 import { reelWatch } from "../../app/ladder/ladder-reel-watch.ts";
 import { reelPlannedSeconds } from "../../app/mat/reel-timing.ts";
-import { sessionYield, watchedReelShareFor } from "../../scripts/measure/auto-pacing-measure.mjs";
+import { sessionYield } from "../../scripts/measure/auto-pacing-measure.mjs";
 import { ladderReelSeconds, reelSpread } from "../../scripts/measure/ladder-reels.mjs";
 import { spendFullPay, withoutFullPay, withoutHandsOn } from "../helpers/full-pay.mjs";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
+import { ditheredCredit } from "../helpers/dithered-credit.mjs";
 
 const SHARES = economy.packs.earnRules.clearance.watchedReelShare;
 const economyPacks = economy.packs;
@@ -31,8 +32,11 @@ test("a reel counts k times the share of its 1x length it played, never more tha
     for (const won of [true, false]) {
       const { merit } = payroll(won, source, { watchedSeconds: 20, reelSeconds: 20 });
       const counted = (watchedSeconds, reelSeconds) => payroll(won, source, { watchedSeconds, reelSeconds }).counted;
-      assert.equal(counted(20, 20), Math.round(merit * k), `${source}: a whole 1x reel counts k`);
-      assert.equal(counted(10, 20), Math.round(merit * k / 2), `${source}: at 2x, half that`);
+      // Exactly the dithered credit of its fixed id (watched-source.mjs ditheredMerit), never plain rounding.
+      const weight = economy.packs.earnRules.clearance.weights[source];
+      const exact = (watchedSeconds, reelSeconds) => ditheredCredit(payroll(won, source, { watchedSeconds, reelSeconds }), weight * Math.min(1, (k * watchedSeconds) / reelSeconds), bout(won).matchId);
+      assert.equal(counted(20, 20), exact(20, 20), `${source}: a whole 1x reel counts k (${merit} x ${k}, dithered)`);
+      assert.equal(counted(10, 20), exact(10, 20), `${source}: at 2x, half that`);
       assert.equal(counted(40, 10), merit, `${source}: never more than in full`);
       assert.equal(counted(12, 12), counted(30, 30), `${source}: a short reel and a long one, both whole at 1x, count the same`);
     }
@@ -82,13 +86,13 @@ test("the seeded reels spread like real reels, timed as the reel times itself", 
   assert.ok(reelPlannedSeconds([], [20, 20]) > 0, "a reel's face-off counts");
 });
 
-test("an hour of either way at 1x counts within 5% under an hour of the Ladder by hand; 2x and 4x count less; data = calibration", () => {
-  // Auto's everyday rate is the base earn rules (past full pay), so its calibration is measured on them alone.
+test("an hour of either way at 1x counts within 5% under an hour of the Ladder by hand; 2x and 4x count less", () => {
+  // Auto's everyday rate is the base earn rules (past full pay), so it is measured on them alone. The fast guard: the
+  // data's factors inside the band on the pinned day (the chain's half hour: owner-path-audit). Every Building Notice
+  // and the data as the calibration: tests/career/ladder-notice-pacing.test.mjs (slow tier).
   const economy = loadEconomy({ packs: withoutHandsOn(withoutFullPay(economyPacks)) });
   const hand = sessionYield(economy, "ladder-hand").counted;
   for (const [way, label] of WAYS) {
-    const source = way === "ladder-watched" ? "ladder-watched" : "auto-continue-watched";
-    assert.equal(SHARES[source], watchedReelShareFor(economy, way), `${label}: the data is the measure's calibration`);
     const [one, two, four] = [1, 2, 4].map((speed) => sessionYield(economy, way, { speed }).counted);
     assert.ok(one <= hand && one >= hand * 0.95, `${label}: ${one} an hour at 1x against ${hand} by hand`);
     assert.ok(two < one && four < two, `${label}: 2x ${two} and 4x ${four} under 1x ${one}`);
