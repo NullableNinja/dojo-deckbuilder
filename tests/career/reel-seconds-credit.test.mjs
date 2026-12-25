@@ -11,7 +11,7 @@ import { timesheetReceipt } from "../../engine/economy/timesheet.mjs";
 import { ladderFiling, watchPace } from "../../app/ladder/ladder-merit-stamp.ts";
 import { reelWatch } from "../../app/ladder/ladder-reel-watch.ts";
 import { reelPlannedSeconds } from "../../app/mat/reel-timing.ts";
-import { sessionYield, watchedReelShareFor } from "../../scripts/measure/auto-pacing-measure.mjs";
+import { sessionYield } from "../../scripts/measure/auto-pacing-measure.mjs";
 import { ladderReelSeconds, reelSpread } from "../../scripts/measure/ladder-reels.mjs";
 import { spendFullPay, withoutFullPay, withoutHandsOn } from "../helpers/full-pay.mjs";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
@@ -87,14 +87,12 @@ test("the seeded reels spread like real reels, timed as the reel times itself", 
 });
 
 test("an hour of either way at 1x counts within 5% under an hour of the Ladder by hand; 2x and 4x count less", () => {
-  // Auto's everyday rate is the base earn rules (past full pay), so it is measured on them alone, on the pinned day;
-  // every Building Notice: tests/career/ladder-notice-pacing.test.mjs.
+  // Auto's everyday rate is the base earn rules (past full pay), so it is measured on them alone. The fast guard: the
+  // data's factors inside the band on the pinned day (the chain's half hour: owner-path-audit). Every Building Notice
+  // and the data as the calibration: tests/career/ladder-notice-pacing.test.mjs (slow tier).
   const economy = loadEconomy({ packs: withoutHandsOn(withoutFullPay(economyPacks)) });
   const hand = sessionYield(economy, "ladder-hand").counted;
   for (const [way, label] of WAYS) {
-    // The fast guard: a change to the payroll or the reels that moves the calibration fails here, in every PR's CI.
-    const source = way === "ladder-watched" ? "ladder-watched" : "auto-continue-watched";
-    assert.equal(SHARES[source], watchedReelShareFor(economy, way), `${label}: the data is the measure's calibration (every notice)`);
     const [one, two, four] = [1, 2, 4].map((speed) => sessionYield(economy, way, { speed }).counted);
     assert.ok(one <= hand && one >= hand * 0.95, `${label}: ${one} an hour at 1x against ${hand} by hand`);
     assert.ok(two < one && four < two, `${label}: 2x ${two} and 4x ${four} under 1x ${one}`);

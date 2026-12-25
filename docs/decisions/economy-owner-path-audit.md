@@ -66,7 +66,17 @@ The chain past full pay, and the stop's reel, against the Ladder by hand (690 a 
 The notices' own spread (about 1.6 points between them, and about 2.5 between a half hour and an hour) fills most of
 the 5-point band, so the margins are thin at both edges: Wellness Week's half hour at 95.1% and Casual Friday's hour
 at 99.8%. `tests/career/ladder-notice-pacing.test.mjs` (slow tier) holds every notice inside the band and the data
-as the calibration; a notice added to the deck is measured there automatically.
+as the calibration; a notice added to the deck is measured there automatically. The fast tier checks the pinned day
+only: the chain at 30 and 60 minutes (`owner-path-audit`) and both ways at an hour (`reel-seconds-credit`).
+
+**Known brittleness (lead, Dec 24: accepted for now).** For the chain, the window of factors that put every notice
+inside the band is one thousandth wide: 0.544 leaves Wellness Week's half hour at 94.93%, 0.546 takes Casual Friday's
+hour to 100.23%, and only 0.545 fits. The notices' own spread uses the whole band, so almost any change to the reels'
+lengths (a new notice, a fighter, reel timing) or to the Ladder by hand can close it: the calibration then returns
+null and the slow test fails. That test is the tripwire; the lead decides then. Averaging across notices was rejected
+(Auto is never second-class on any day). Next: the 30-minute hand session counts its last, partial bout by time (a
+measure accuracy fix, no pay change), which should narrow the 30-vs-60 gap and widen the window. The stop's reel has
+room: 0.883 to 0.885 all land at 98.0-98.4% on the pinned day.
 
 ## Flagged
 
