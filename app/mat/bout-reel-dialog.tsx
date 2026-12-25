@@ -26,6 +26,7 @@ import { AVATAR_IMAGES } from "../platform/avatar-catalog";
 import type { AvatarKey } from "../platform/user-preferences";
 import { radioArrowKeys } from "../ui/radio-keys";
 import { payoffSentence, type Payoff } from "../career/reel-payoff-model.ts";
+import { uprightFighterFloor } from "./reel-fighter-floors";
 import { AutoCloseBar, useAutoClose } from "./reel-auto-close";
 import "./bout-reel-dialog.css";
 
@@ -203,9 +204,11 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   // Larger text on a short phone: the trailing row may fold to its first line and More (useStageRoom's foldTrailing).
   const [unfolded, setUnfolded] = useState(false);
   const unfold = () => {
-    const first = dialogRef.current?.querySelector<HTMLElement>("[data-folded]");
+    // Focus goes to the first control More shows (a button, never a line of text), else the row's first one showing.
+    const row = dialogRef.current?.querySelector<HTMLElement>(":scope > .bout-reel__after");
+    const first = row?.querySelector<HTMLElement>("button[data-folded], [data-folded] button");
     setUnfolded(true);
-    requestAnimationFrame(() => (first?.matches("button") ? first : first?.querySelector<HTMLElement>("button"))?.focus());
+    requestAnimationFrame(() => (first ?? [...(row?.querySelectorAll<HTMLElement>("button:not(.bout-reel__more)") ?? [])].find((button) => button.getClientRects().length > 0))?.focus());
   };
   const after = (holding || ticker || !inline) && <div key="after" className="bout-reel__after">
     {!inline && <div className="bout-reel__slot" />}
@@ -281,8 +284,6 @@ const SHORT_SIDEWAYS = "(orientation: landscape) and (max-height: 420px)";
  *  finish-it offer's line, its choice and the playback row (about 131px in CI's fonts); the trailing row's two rows
  *  (Stop autopilot, Stay, Stop after; About pay) then show whole on a phone on its side (UX desk, PR 671). */
 const CONTROLS_KEEP = 140;
-/** The least a fighter stands on an upright phone before the beat's line gives up its second line (keepFighterFloor). */
-const FIGHTER_FLOOR = 200;
 /** Under this height a fighter's effect tabs give way to one count chip at its feet and its Rush Order sticker sits
  *  small beside its head (UX desk, PR 695: at 320x568 they covered the figure). */
 const SMALL_FIGHTER = 160;
@@ -378,13 +379,14 @@ function fitColumn(reel: HTMLElement, stage: HTMLElement, after: HTMLElement | n
 
 /**
  * The room a fighter's floor needs comes from the beat's line, never from the fighters (lead, PR 695): when the stage
- * would stand its shorter fighter under FIGHTER_FLOOR, the line keeps to one (`data-tight`, still read whole), and it
+ * would stand its shorter fighter under its floor (reel-fighter-floors.ts), the line keeps to one (`data-tight`, still read whole), and it
  * lets go only once two lines' worth is spare again, so it never flickers between the two.
  */
 function keepFighterFloor(reel: HTMLElement, stage: HTMLElement, room: number, after: HTMLElement | null) {
   const drawn = [...stage.querySelectorAll<HTMLImageElement>(".reel-standee img")].filter((image) => image.complete && image.naturalHeight > 0);
   if (!drawn.length) return;
-  const floor = stage.offsetHeight - Math.min(...drawn.map((image) => image.offsetHeight)) + FIGHTER_FLOOR;
+  // This phone's own floor (the shared table), so a 320-wide phone never folds to keep a 360-wide phone's 200px.
+  const floor = stage.offsetHeight - Math.min(...drawn.map((image) => image.offsetHeight)) + uprightFighterFloor(innerWidth);
   const caption = reel.querySelector<HTMLElement>(":scope > .bout-reel__caption");
   const line = caption ? parseFloat(getComputedStyle(caption).lineHeight) || 20 : 20;
   // The second lever (larger text, lead PR 695): the line already at one and the stage still short, the trailing row
@@ -422,16 +424,24 @@ function controlsNeed(controls: HTMLElement) {
 /** Folds the trailing row to what fits on its first line beside More (shown by `data-fold`); the rest is marked
  *  `data-folded`, kept in order: once one item folds, every one after it does. */
 function foldTrailing(reel: HTMLElement, after: HTMLElement) {
-  reel.dataset.fold = "";
   const more = after.querySelector<HTMLElement>(":scope > .bout-reel__more");
-  const items = [...after.querySelectorAll<HTMLElement>(":scope > * > *")].filter((item) => !item.classList.contains("sr-only") && item.offsetWidth > 0);
+  // Only controls fold (a button, or the wrapper a host's button sits in): a status line ("Paused · …") or a live
+  // region stays shown and heard (code desk, PR 700).
+  const items = [...after.querySelectorAll<HTMLElement>(":scope > * > *")]
+    .filter((item) => item.offsetWidth > 0 && (item.matches("button") || item.querySelector("button")) && !item.matches("[role=status], [aria-live]"));
   const style = getComputedStyle(after);
   const width = after.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), gap = parseFloat(style.columnGap) || 0;
+  // More is laid out unseen until the row folds, so its width is known before anything is hidden.
   let used = more?.offsetWidth ?? 0, folding = false;
-  items.forEach((item, index) => {
+  const folded = items.filter((item, index) => {
     folding ||= index > 0 && used + gap + item.offsetWidth > width;
-    if (folding) item.dataset.folded = ""; else used += gap + item.offsetWidth;
+    if (!folding) used += gap + item.offsetWidth;
+    return folding;
   });
+  // More only shows when it has something to show (code desk, PR 700).
+  if (!folded.length) return;
+  for (const item of folded) item.dataset.folded = "";
+  reel.dataset.fold = "";
 }
 
 function unfoldTrailing(reel: HTMLElement) {

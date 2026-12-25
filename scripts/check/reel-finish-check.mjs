@@ -6,27 +6,28 @@
 // Ringside watched (the owner's path), skipped to its end; or alone against a running preview:
 // `node scripts/check/reel-finish-check.mjs --base URL`.
 import { openStoryAuto, openStoryChapter } from "./story-auto-fixture.mjs";
+import { REEL_FIGHTER_FLOORS } from "../../app/mat/reel-fighter-floors.ts";
 
 /** `whole`: the reel never scrolls, at any beat or at its finish (#630: a scrolled reel hid its heading and plates under
  *  Story's Stop bar). Stay and the ticker take their room from the stage, and scroll on their own below its floor.
  *  `rowWhole`: its trailing row (Stop, Stay, the ticker) never scrolls inside its own box either.
  *  `rowShown`: a phone on its side, where that row may scroll: each of its controls is still whole on screen (UX desk).
- *  `fighter`: the least its shorter fighter stands while it plays (lead, #671): 200px on an upright phone from 360 wide,
- *  and elsewhere never less than before #671 (main at 734b234e: 87, 146, 250, 230, 250; at 641e849f, 932x430: 161, 1024x510: 170). */
+ *  `fighter`: the least its shorter fighter stands while it plays, from the table the reel itself keeps
+ *  (app/mat/reel-fighter-floors.ts), so the two never drift. */
 export const REEL_FINISH_SIZES = [
-  { name: "320x568", width: 320, height: 568, touch: true, short: true, whole: true, fighter: 87, rowShown: true },
-  { name: "360x640", width: 360, height: 640, touch: true, short: true, whole: true, fighter: 200, rowShown: true },
-  { name: "360x800", width: 360, height: 800, touch: true, whole: true, fighter: 200, rowShown: true },
-  { name: "390x844", rowWhole: true, width: 390, height: 844, touch: true, whole: true, fighter: 200 },
-  { name: "412x915", rowWhole: true, width: 412, height: 915, touch: true, whole: true, fighter: 200 },
-  { name: "844x390", width: 844, height: 390, touch: true, short: true, offer: true, whole: true, fighter: 146, rowShown: true },
+  { name: "320x568", width: 320, height: 568, touch: true, short: true, whole: true, fighter: REEL_FIGHTER_FLOORS["320x568"], rowShown: true },
+  { name: "360x640", width: 360, height: 640, touch: true, short: true, whole: true, fighter: REEL_FIGHTER_FLOORS["360x640"], rowShown: true },
+  { name: "360x800", width: 360, height: 800, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["360x800"], rowShown: true },
+  { name: "390x844", rowWhole: true, width: 390, height: 844, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["390x844"] },
+  { name: "412x915", rowWhole: true, width: 412, height: 915, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["412x915"] },
+  { name: "844x390", width: 844, height: 390, touch: true, short: true, offer: true, whole: true, fighter: REEL_FIGHTER_FLOORS["844x390"], rowShown: true },
   // Phones on their side 861px or wider, phones to Story (coarse pointer): Stop in the reel, whole, never the wide bar's
   // shape (Codex on #671: at 1024x510 the wide bar's width and centring pushed it out of its row; 932x430 clipped it).
-  { name: "932x430", width: 932, height: 430, touch: true, whole: true, fighter: 161, rowShown: true },
-  { name: "1024x510", width: 1024, height: 510, touch: true, whole: true, fighter: 170 },
-  { name: "820x1180", rowWhole: true, width: 820, height: 1180, touch: true, whole: true, fighter: 250 },
-  { name: "1180x820", rowWhole: true, width: 1180, height: 820, touch: true, whole: true, fighter: 230 },
-  { name: "1440x900", rowWhole: true, width: 1440, height: 900, touch: false, whole: true, fighter: 250 },
+  { name: "932x430", width: 932, height: 430, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["932x430"], rowShown: true },
+  { name: "1024x510", width: 1024, height: 510, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["1024x510"] },
+  { name: "820x1180", rowWhole: true, width: 820, height: 1180, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["820x1180"] },
+  { name: "1180x820", rowWhole: true, width: 1180, height: 820, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["1180x820"] },
+  { name: "1440x900", rowWhole: true, width: 1440, height: 900, touch: false, whole: true, fighter: REEL_FIGHTER_FLOORS["1440x900"] },
 ];
 
 /** In the page: wait for the reel's finish button, then measure its row and the focused control against the viewport. */
@@ -223,11 +224,23 @@ async function checkRotation(browser, base, failures) {
   }
 }
 
+/** In the page: a standee's status tab draws its words whole, at any text size (UX desk, PR 700: "RUSH ORDE"). */
+function tabWordsClipped() {
+  const problems = [];
+  for (const tab of document.querySelectorAll("dialog.bout-reel[open] .reel-standee-status .fx-tab")) {
+    const words = tab.querySelector("b");
+    if (!words || !words.getClientRects().length) continue;
+    const box = words.getBoundingClientRect(), stage = tab.closest(".bout-reel__stage").getBoundingClientRect();
+    if (words.scrollWidth > words.clientWidth + 1 || box.left < stage.left - 1 || box.right > stage.right + 1) problems.push(`the status tab "${words.textContent.trim()}" clips its words`);
+  }
+  return problems;
+}
+
 /** One read of the reel while it plays: its watched parts, Story's Stop autopilot, and from 390x844 up the trailing
  *  row whole (only a smaller phone's may scroll in its own box, code desk on #671). */
 async function readWatched(page, size) {
   const watched = await page.evaluate(watchedParts, Boolean(size.whole));
-  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size)), ...await page.evaluate(wordsUnderFloor), ...await page.evaluate(stripScrolls), ...await page.evaluate(smallFighterCovered)];
+  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size)), ...await page.evaluate(wordsUnderFloor), ...await page.evaluate(stripScrolls), ...await page.evaluate(smallFighterCovered), ...await page.evaluate(tabWordsClipped)];
   const hidden = size.rowWhole ? await page.evaluate(trailingHidden) : 0;
   if (hidden > 1) problems.push(`the trailing row scrolls ${hidden}px inside its own box`);
   if (size.rowShown) problems.push(...await page.evaluate(trailingControlsCut));
@@ -389,12 +402,17 @@ const LARGE_TEXT_SIZES = ["360x640"];
 
 async function largeText(context) {
   await context.addInitScript(() => {
+    // Not compounding: each element's own size, read before any is scaled, times 1.25; an element whose size only
+    // follows its parent's is left to follow the scaled parent (lead, PR 700).
     const scaled = new WeakSet();
     const scale = (root) => {
-      for (const element of [root, ...root.querySelectorAll("*")]) {
-        if (scaled.has(element) || !(element instanceof HTMLElement)) continue;
+      const batch = [root, ...root.querySelectorAll("*")].filter((element) => element instanceof HTMLElement && !scaled.has(element));
+      const original = new Map(batch.map((element) => [element, parseFloat(getComputedStyle(element).fontSize)]));
+      for (const element of batch) {
+        const parent = element.parentElement, size = original.get(element);
+        const parentSize = parent ? original.get(parent) ?? parseFloat(getComputedStyle(parent).fontSize) : Number.NaN;
         scaled.add(element);
-        element.style.fontSize = `${parseFloat(getComputedStyle(element).fontSize) * 1.25}px`;
+        if (size !== parentSize) element.style.fontSize = `${size * 1.25}px`;
       }
     };
     addEventListener("DOMContentLoaded", () => new MutationObserver((records) => {

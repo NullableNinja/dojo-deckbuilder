@@ -190,8 +190,23 @@ test("larger text folds the trailing row to its first line and More before the f
   const dialog = read("app/mat/bout-reel-dialog.tsx"), css = read("app/mat/bout-reel-dialog.css"), check = read("scripts/check/reel-finish-check.mjs");
   assert.match(dialog, /if \(room < floor && "tight" in reel\.dataset && after && !\("fold" in reel\.dataset\) && reel\.dataset\.more !== "open"\) foldTrailing\(reel, after\);/, "the second lever, only once the line is at one");
   assert.match(dialog, /<button type="button" className="button ghost bout-reel__more" aria-expanded=\{unfolded\} onClick=\{unfold\}>More<\/button>/);
-  assert.match(css, /\.bout-reel\[data-fold\]:not\(\[data-more="open"\]\) > \.bout-reel__after > \.bout-reel__more \{ display: inline-flex; min-width: 44px; min-height: 44px; \}/);
+  assert.match(css, /\.bout-reel__more \{ position: absolute; min-width: 44px; min-height: 44px; visibility: hidden; pointer-events: none; \}/, "More is laid out unseen, so its width is known before the row folds");
+  assert.match(css, /\.bout-reel\[data-fold\]:not\(\[data-more="open"\]\) > \.bout-reel__after > \.bout-reel__more \{ position: static; display: inline-flex; visibility: visible; pointer-events: auto; \}/);
+  // Code desk, PR 700: More shows only with something to show, only controls fold, and it focuses a control.
+  assert.match(dialog, /if \(!folded\.length\) return;\n  for \(const item of folded\) item\.dataset\.folded = "";\n  reel\.dataset\.fold = "";/, "data-fold only when an item folded");
+  assert.match(dialog, /\(item\.matches\("button"\) \|\| item\.querySelector\("button"\)\) && !item\.matches\("\[role=status\], \[aria-live\]"\)/, "a status line or live region never folds");
+  assert.match(dialog, /row\?\.querySelector<HTMLElement>\("button\[data-folded\], \[data-folded\] button"\)/, "More focuses the first control it shows, never a line of text");
+  assert.match(dialog, /const floor = stage\.offsetHeight - Math\.min\(\.\.\.drawn\.map\(\(image\) => image\.offsetHeight\)\) \+ uprightFighterFloor\(innerWidth\);/, "each phone folds against its own floor");
+  const floors = read("app/mat/reel-fighter-floors.ts");
+  assert.match(floors, /export const REEL_FIGHTER_FLOORS: Record<string, number> = \{/, "one floor table");
+  assert.match(check, /import \{ REEL_FIGHTER_FLOORS \} from "\.\.\/\.\.\/app\/mat\/reel-fighter-floors\.ts";/, "the check reads the same table");
+  assert.match(check, /if \(size !== parentSize\) element\.style\.fontSize = `\$\{size \* 1\.25\}px`;/, "the stand-in does not compound: a size that only follows its parent's is left to follow it");
+  assert.match(check, /the status tab "\$\{words\.textContent\.trim\(\)\}" clips its words/, "a status tab never clips its words, at any text size");
+  assert.match(css, /\.reel-standee-status\.fx-compact \.fx-tab b \{ min-width: 0; white-space: normal; overflow-wrap: anywhere; \}/);
+  // Codex, PR 700: More opened from the keyboard hands its hold to the control it focuses; a pointer never holds.
+  const close = read("app/mat/reel-auto-close.tsx");
+  assert.match(close, /const handedOn = !pointing && event\.relatedTarget !== null && event\.relatedTarget === tabbedTo\.current;/);
   assert.match(css, /\.bout-reel\[data-fold\]:not\(\[data-more="open"\]\) > \.bout-reel__after \[data-folded\] \{ display: none; \}/);
   assert.match(check, /const LARGE_TEXT_SIZES = \["360x640"\];/, "a larger-text run at 360x640");
-  assert.match(check, /element\.style\.fontSize = `\$\{parseFloat\(getComputedStyle\(element\)\.fontSize\) \* 1\.25\}px`;/, "text scaled as the system scales it, px included");
+  
 });
