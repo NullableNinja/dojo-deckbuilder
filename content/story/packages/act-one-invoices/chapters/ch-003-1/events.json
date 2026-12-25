@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-003-1-c01-register-copy",
+    "title": "The Register",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "ATTENDANCE REGISTER, COPIED. SIGNATURES: FORTY. ATTENDEES: SEE SIGNATURES."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c02-afterimage",
+    "title": "An Afterimage",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“That one owes for a towel, Agent. I've never used a towel. He uses all of them.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Hand the afterimage a towel",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Count the towels",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c03-sign-here",
+    "title": "Sign Here",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A sticky note on the register: “SIGN ONCE. ONLY ONCE. I MEAN IT. —B.M.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign once",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Add an arrow",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c04-register-clerk",
+    "title": "The Register Clerk",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one clerk required to count attendees. Must count fast. Must not count twice."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let the clerk pass",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the clerk for the register",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c05-which-monk",
+    "title": "Which Monk",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Which one's the Monk?” “The one standing still.” “None of them are standing still.” “Then wait.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note which one stops",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c06-too-fast",
+    "title": "Too Fast",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I was taught to move faster than trouble, Agent. Nobody told me trouble would start signing my name.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Slow down with him",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the steps",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c07-pen-blurred",
+    "title": "A Blurred Pen",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "My pen signed three entries in the register before I picked it up. The Monk apologised to it. I logged the apology."
+      }
+    ],
+    "options": [
+      {
+        "label": "Accept it",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add it to the tally",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c08-auditor-count",
+    "title": "The Auditor Counts",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! Forty attendees, forty invoices, forty… oh, they're all him. Do I bill him forty times? Sorry. I'll stop.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the Auditor the one chair",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-shown-chair"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a duplicate",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c09-register-closes",
+    "title": "The Register Closes",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "THE REGISTER CLOSES AT DAWN. LATE ARRIVALS WILL BE COUNTED AS AFTERIMAGES."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “one person” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the lobby",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c10-names-count",
+    "title": "Names Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Names in the register: forty-one. People they belong to: two. One of them is the Agent."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to strike the copies",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-strike-copies"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c11-lobby-spar",
+    "title": "A Lobby Spar",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Spar me in the lobby, Agent. Slowly. If I can lose slowly, I can win standing still.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar slowly",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk one square",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c12-front-desk-night",
+    "title": "The Front Desk at Night",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At three in the morning the Monk was still in one chair by my desk. I did not see him move once. Neither did anyone else."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave him be",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the stillness",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c13-old-name",
+    "title": "The Old Name",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I had another name, before I was quick. I'd like to keep it, the way you keep a coat that doesn't fit.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He does not say it, and nobody asks."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.monk-old-name"
+          }
+        ]
+      },
+      {
+        "label": "Ask what it was",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c14-one-chair-card",
+    "title": "The One Chair",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A card on a single chair, and a note: “RESERVED. ONE PERSON. —B.M.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it reserved",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep the card",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c15-photo-copy",
+    "title": "A Copy of the Photograph",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I keep a copy of the lobby photograph in my drawer now. I look at the edge, not the middle."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hide it in the drawer",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c16-duplicates-void",
+    "title": "Duplicates Void",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: THIRTY-NINE REGISTRATIONS VOIDED. ONE PERSON CONFIRMED. ONE EMPLOYEE OF THE MONTH AWARD, RETURNED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c17-second-register",
+    "title": "A Second Register",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-003-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a second blank register is due for the front desk. Nobody has said who will sign it first."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the pen",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send it back blank",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-003-1-c18-photo-edge",
+    "title": "The Edge of the Photograph",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-003-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Tonight I looked at the lobby photograph's edge again. The sleeve is still there. The clipboard is still half full."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it hanging",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.monk-photo-edge"
+          }
+        ]
+      },
+      {
+        "label": "File the time",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

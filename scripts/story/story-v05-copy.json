@@ -1,21 +1,4 @@
 {
-  "ch-003-3": {
-    "ch-003-3.pre-boss": {
-      "lines": {
-        "b1": "One voluntary appearance in my own name. Miss Direction, will you meet me on the mat where the witnesses can see me?"
-      }
-    },
-    "ch-003-3.won": {
-      "lines": {
-        "b6": "In the lobby, you tilt the photograph toward the lamp. At the door, a sleeve carries the badge of Fairly Reasonable Mutual.",
-        "b7": "Past the sleeve, a shadow and a clipboard. Writing already fills half of it.",
-        "b8": "Four hundred times past that photograph. Eighteen forty-one. This time I looked at what his hand was doing."
-      },
-      "omit": [
-        "b3"
-      ]
-    }
-  },
   "ch-010-3": {
     "ch-010-3.pre-boss": {
       "lines": {

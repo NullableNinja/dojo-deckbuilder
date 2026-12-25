@@ -4,7 +4,7 @@
  * economy context the facade built; the rest are pure.
  */
 import { Rng } from "../rng.mjs";
-import { TICKET, WALLET_REWARDS, addWallet, alreadyPaid, bookWallet, milestoneSource, sortedUnique, withGrants } from "./wallet.mjs";
+import { TICKET, WALLET_REWARDS, addWallet, alreadyPaid, bookReceipt, bookWallet, milestoneSource, sortedUnique, withGrants } from "./wallet.mjs";
 
 const ZONES = ["High", "Mid", "Low"];
 /** Each teaser's test, by the reveal rules' `when` vocabulary. `before` is what the profile owned before this pack. */
@@ -173,6 +173,17 @@ export function boosterBlocker(e, state, seriesId) {
 }
 
 /**
+ * A pack's (or foil draw's) own receipt id: the career's seed, the pack's kind, series and serial, and the cards it
+ * holds. Two offline copies of one career roll the same pack from (seed, serial), so they book its ticket (or sheet)
+ * under the same receipt source and a merge charges it once (SP-1). Anything else is a different pack with its own
+ * charge: another career's pack at the same serial, or a copy that rolled other cards because it owned other cards.
+ */
+export const packReceiptId = (state, entry) => `pack:${state.rngSeed}:${entry.kind ?? "booster"}:${entry.series}:${entry.serial}:${entry.cards.join(",")}`;
+
+/** `after` is `before` with one pack opened: the pack's wallet spend booked to the pack's own receipt source. */
+const bookPackSpend = (before, after, entry) => bookReceipt(before, after, packReceiptId(before, entry), entry.at);
+
+/**
  * Spend one Booster Ticket on a series. The pack holds only cards the profile does not own,
  * at most cardsPerPack of them (a series' last pack holds what is left), rolled from
  * (profile seed, pack serial), and is saved into the state before anyone sees it. With a `grantId` (the first pack's)
@@ -197,8 +208,9 @@ export function openBooster(e, state, seriesId, at = null, { grantId = null } = 
   const held = ownedFoils(state);
   const foils = foilRules ? pack.filter(() => rng.next() < foilChance).filter((id) => !held.has(id)) : [];
   const serial = state.packSerial + 1;
-  const opened = { ...state, packSerial: serial, opened: [...state.opened, ...pack], ...(foils.length ? { foils: [...(state.foils ?? []), ...foils] } : {}), wallet: addWallet(state.wallet, TICKET, -1), packHistory: [...state.packHistory, { serial, series: seriesId, cards: pack, ...(foils.length ? { foils } : {}), at }], ...(grantId ? { claimedGrants: withGrants(state, [grantId]) } : {}) };
-  const settled = settle(opened);
+  const entry = { serial, series: seriesId, cards: pack, ...(foils.length ? { foils } : {}), at };
+  const opened = { ...state, packSerial: serial, opened: [...state.opened, ...pack], ...(foils.length ? { foils: [...(state.foils ?? []), ...foils] } : {}), wallet: addWallet(state.wallet, TICKET, -1), packHistory: [...state.packHistory, entry], ...(grantId ? { claimedGrants: withGrants(state, [grantId]) } : {}) };
+  const settled = settle(bookPackSpend(state, opened, entry));
   return { state: settled.state, cards: pack, foils, error: null, report: settled.report };
 }
 
@@ -248,8 +260,9 @@ export function drawFoil(e, state, at = null) {
   // The clamp covers a roll no weight spends (every weight 0, or float rounding at the top): the pool's first card.
   const key = pool[Math.max(0, weights.findIndex((weight) => (roll -= weight) < 0))];
   const serial = state.packSerial + 1;
-  const next = { ...state, packSerial: serial, foils: [...(state.foils ?? []), key], wallet: addWallet(state.wallet, foilCurrency, -(foilDraw.cost ?? 1)), packHistory: [...state.packHistory, { serial, series: packOfCard.get(key)?.id ?? "catalog", cards: [key], foils: [key], kind: "foil-draw", at }] };
-  const settled = settle(next);
+  const entry = { serial, series: packOfCard.get(key)?.id ?? "catalog", cards: [key], foils: [key], kind: "foil-draw", at };
+  const next = { ...state, packSerial: serial, foils: [...(state.foils ?? []), key], wallet: addWallet(state.wallet, foilCurrency, -(foilDraw.cost ?? 1)), packHistory: [...state.packHistory, entry] };
+  const settled = settle(bookPackSpend(state, next, entry));
   return { state: settled.state, cards: [key], foils: [key], error: null, report: settled.report };
 }
 
