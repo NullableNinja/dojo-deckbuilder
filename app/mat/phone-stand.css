@@ -11,6 +11,15 @@
   .phone-mat .pm-hand > .pm-stand .pm-stand-card { max-height: 19dvh; overflow: hidden; }
 }
 
+/* Blocking on a short phone (mobile audit mat-5): the stood guard and the incoming attack are read together, so the
+   arena keeps its room and the card stands clear of the attack. Its two answers (Block, Take the hit) share the dock row
+   evenly, so Take the hit's damage line wraps to a few lines, not seven, and the dock does not grow into the arena; and
+   the card stands at the hand's left, away from the incoming panel at the arena's right. */
+@media (orientation: portrait) and (max-height: 760px) {
+  .phone-mat .pm-dock-row .pm-dock-buttons > :is(.pm-dock-primary, .pm-dock-secondary) { flex: 1 1 0; }
+  .phone-mat.is-answering--defense .pm-hand > .pm-stand { left: var(--pm-gutter); translate: none; }
+}
+
 /* The picked card's place in the fan: an empty dashed slot, narrowed by the fan (EMPTY_SLOT_W) so the cards behind
    spread into the room it leaves, and lift clear of the dock (BEHIND_LIFT, phone-hand-fan.tsx). Pressing it puts the
    card back. */
