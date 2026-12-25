@@ -29,5 +29,5 @@ test("the row is a .qr-actions, so Start keeps its size; upright only, unlayered
 });
 
 test("shell:check measures it as a screen", () => {
-  assert.match(read("scripts/check/phone-screens.mjs"), /\{ hash: "#today\/review" \},/);
+  assert.match(read("scripts/check/phone-screens.mjs"), /\{ hash: "#today\/review", action: true \},/);
 });
