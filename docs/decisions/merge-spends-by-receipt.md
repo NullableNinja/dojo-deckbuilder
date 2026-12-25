@@ -49,3 +49,11 @@ Before the union, it removes from each copy every spend with the same id whose t
 So another device's copy of a returned spend never comes back, while a spend bought again after the return (a later
 time) stands. The refinement and the Specialty or Cross-Training pick of a removed spend go with it, because
 `cleanWorkshop` keeps a refinement only on its spend and a pick only while its own level is filed.
+
+### The Workshop's list cap keeps the newest entries
+
+`cleanWorkshop` caps each list at 512 entries. It used to keep the first 512 stored. Past the cap that dropped the newest
+spends and tombstones, and a dropped tombstone lets another device's copy of its spend come back. It now keeps the 512
+newest by `at`, in their stored order: a merged list is not in time order, so the end of the list is not the newest.
+An entry with no readable time counts as the oldest. Only a tombstone more than 512 returns old can be dropped, and only
+the spend it cancelled can then return.

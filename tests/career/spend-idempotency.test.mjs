@@ -272,3 +272,36 @@ test("Gold Stars: a level filed under its old id on one copy and its new id on a
   const merged = mergedWorkshop(saveOf({ ...forStorage(starred()), spends: [spendOn(oldId)] }, AT), saveOf({ ...forStorage(starred()), spends: [spendOn(newId)] }, LATER));
   assert.deepEqual(merged.spends.map((spend) => spend.option), [newId]);
 });
+
+// ---- The Workshop's list cap keeps the newest entries, never the first --------------------------------------------
+const OVER_CAP = 520;
+const minuteAfter = (minutes) => new Date(Date.parse(AT) + minutes * 60_000).toISOString();
+/** `count` old returned refinements of made-up cards, oldest first, then shuffled so the record is not in time order. */
+const oldReturns = (count) => Array.from({ length: count }, (_, index) => ({ kind: "refinement", target: `OLD-${index}`, option: "power", at: minuteAfter(-10_000 + index) })).reverse();
+
+test("Gold Stars: past the cap a record keeps its newest returned spend, so a sync still never brings it back", () => {
+  const spent = refine(starred()).workshop;
+  const returned = giveBack(spent, "refinement");
+  const tombstone = returned.returned.at(-1);
+  // The newest tombstone first, then over 512 older ones: a cap that kept the first entries would still hold it, so
+  // put it last, where a merge (the newer copy's entries first) can leave it.
+  const crowded = { ...forStorage(returned), returned: [...oldReturns(OVER_CAP), tombstone] };
+  assert.ok(crowded.returned.length > 512, "the case is over the cap");
+  const kept = cleanWorkshop(JSON.parse(JSON.stringify(crowded)));
+  assert.ok(kept.returned.some((entry) => entry.target === tombstone.target && entry.at === tombstone.at), "the newest tombstone is kept");
+  assert.equal(kept.returned.length, 512);
+  const before = workshopHoldings(starred());
+  const phone = saveOf(crowded, RETURNED_AT);
+  const laptop = saveOf(spent, LATER);
+  assert.deepEqual(workshopHoldings(mergedWorkshop(phone, laptop)), before, "the refinement stays returned, the star back");
+  assert.deepEqual(workshopHoldings(mergedWorkshop(laptop, phone)), before);
+});
+
+test("Gold Stars: past the cap a record keeps its newest spends, in their stored order", () => {
+  // Stored oldest first, the way spends are appended: a cap that kept the first 512 would keep the oldest.
+  const spends = Array.from({ length: OVER_CAP }, (_, index) => ({ kind: "refinement", target: `CARD-${index}`, option: "power", at: minuteAfter(index) }));
+  const kept = cleanWorkshop({ ...emptyWorkshop(), spends }).spends;
+  assert.equal(kept.length, 512);
+  assert.deepEqual(kept.map((spend) => spend.target), spends.slice(-512).map((spend) => spend.target), "the newest 512, in stored order");
+  assert.ok(!kept.some((spend) => spend.target === "CARD-0"), "the oldest is the one left out");
+});

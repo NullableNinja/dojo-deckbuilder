@@ -194,12 +194,36 @@
 .bout-reel__nudge { flex: 1 1 100%; margin: 0; color: var(--pf-action-text); font-weight: 700; font-size: 14px; }
 /* The reel's words keep the 12px floor (UX desk, PR 690): the standee's status tabs and the Rush Order sticker come from
    the mat's card effects (arena-card-fx.css, drawn smaller on the mat's compact cards), so the reel sizes its own. */
-.reel-standee-status.fx-compact .fx-tab { min-height: 20px; font-size: var(--pf-text-floor); }
+.reel-standee-status.fx-compact .fx-tab { min-height: 20px; max-width: 100%; font-size: var(--pf-text-floor); }
+/* A tab grows with its words, never clips them (UX desk, PR 700: at larger text "Rush Order" read "RUSH ORDE"): its
+   name wraps inside the tab, and the tabs' row is not clipped by the card effects' box. */
+.reel-standee-status.fx-compact .fx-tab b { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.reel-standee-status.fx-compact .arena-card-fx:has(> .fx-tabs) { overflow: visible; }
 .reel-standee-status.fx-compact .fx-tab svg { width: 12px; height: 12px; }
 .reel-standee-status.fx-compact .fx-tab em { font-size: var(--pf-text-floor); }
 .reel-standee-status.fx-compact .lam-label { font-size: var(--pf-text-floor); }
 .reel-standee-status.fx-compact .rush-sticker { font-size: 15px; }
 .reel-standee-status.fx-compact .rush-sticker small { font-size: var(--pf-text-floor); letter-spacing: .08em; }
+/* Larger text on a short phone (lead, PR 695): with the beat's line already at one and the fighters still short of
+   their floor, the trailing row folds to its first line and More (useStageRoom's foldTrailing); More shows the rest.
+   Nothing scrolls inside the reel. */
+/* More is laid out unseen (no room taken, no tab stop, nothing read) until the row folds, so its width is known. */
+.bout-reel__more { position: absolute; min-width: 44px; min-height: 44px; visibility: hidden; pointer-events: none; }
+.bout-reel[data-more="open"] > .bout-reel__after > .bout-reel__more { display: none; }
+.bout-reel[data-fold]:not([data-more="open"]) > .bout-reel__after > .bout-reel__more { position: static; display: inline-flex; visibility: visible; pointer-events: auto; }
+.bout-reel[data-fold]:not([data-more="open"]) > .bout-reel__after [data-folded] { display: none; }
+/* A small fighter (under 160px; useStageRoom marks the reel): its effects show as one chip at its feet, the figure
+   clear, and the Rush Order sticker sits small at the outer corner, beside the head (UX desk, PR 695). The full list
+   is the HP plate's description for a screen reader. */
+.reel-standee-count { display: none; }
+.bout-reel[data-small] .reel-standee-status .fx-tabs { display: none; }
+.bout-reel[data-small] .reel-standee-count { position: absolute; bottom: 2px; left: 50%; z-index: 2; display: block; max-width: calc(100% - 4px); padding: 1px 6px; overflow: hidden; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 3px; font: 700 var(--pf-text-floor)/1.4 var(--pf-label); letter-spacing: .04em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; translate: -50% 0; }
+/* A beat's notes (+1 card) stand at the fighter's feet too: they rise over the chip, so however many rows they wrap to
+   none of them covers it (Codex, PR 698). */
+.bout-reel[data-small] .reel-fighter:has(.reel-standee-count) > .reel-notes { bottom: 28px; }
+.bout-reel[data-small] .reel-standee-status.fx-compact .rush-sticker { top: 0; padding: 1px 4px; font-size: var(--pf-text-floor); line-height: 1.1; }
+.bout-reel[data-small] .reel-standee-status.fx-inner-right .rush-sticker { right: auto; left: 0; }
+.bout-reel[data-small] .reel-standee-status.fx-inner-left .rush-sticker { right: 0; left: auto; }
 /* Stay and a host's ticker (Story's Stop after this fight) under the controls of a pop-up reel: their buttons share a
    row, their notes under it; where the reel is short they scroll on their own (--reel-after-room, useStageRoom), so the
    reel itself never scrolls (#630). */
@@ -281,35 +305,39 @@
   .bout-reel[open] > .bout-reel__stage { height: var(--reel-stage-room, auto); min-height: 0; }
   .bout-reel[open] > .bout-reel__after { padding: 8px 12px; }
 }
-@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {
+@media (orientation: portrait) and (max-height: 820px), (orientation: landscape) and (max-height: 420px) {
   .bout-reel__head .eyebrow { display: none; }
 }
-/* The strip as one line that scrolls sideways on its own (never the page), the facts that matter most first and a fade
-   on the side that has more: on the shortest upright phones, and on a phone held sideways, where a second line of
-   facts would take the room the controls beside the stage need (Step's two rows). */
-@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {
-  .reel-status { padding: 5px 12px; overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; }
-  .reel-status__facts { flex-wrap: nowrap; gap: 0 12px; width: max-content; min-width: 100%; }
-  .reel-status::-webkit-scrollbar { display: none; }
-  .reel-status:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: -3px; }
-  .reel-status__facts > div { flex: none; white-space: nowrap; }
-  .reel-status dd { overflow-wrap: normal; }
-  .reel-status__facts > [data-fact="momentum"] { order: 1; }
-  .reel-status__facts > [data-fact="belt"] { order: 2; }
-  .reel-status__facts > [data-fact="hand"] { order: 3; }
-  .reel-status__facts > [data-fact="location"] { order: 4; }
-  .reel-status.has-more-after { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
-  .reel-status.has-more-before { mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
-  .reel-status.has-more-before.has-more-after { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+/* The strip on a short upright phone (up to 820px tall) and a phone held sideways: one line that fits, never a sideways
+   scroll (lead, PR 692): the bout's key three, Round, HP and Momentum. Belt, the location and the opponent's hand step
+   off the visible line but stay in the strip's text, so a screen reader still reads every fact; taller screens show
+   them all, and Momentum's cap (the same all bout) is kept as text too, so the three stay on one line at 360 in a wide
+   fallback font (lead, PR 695). Where they still run past the line (the narrowest phones), they wrap. */
+@media (orientation: portrait) and (max-height: 820px), (orientation: landscape) and (max-height: 420px) {
+  .reel-status { padding: 5px 12px; }
+  .reel-status__facts { flex-wrap: wrap; gap: 0 8px; }
+  .reel-status__facts > div { flex: none; gap: 4px; white-space: nowrap; }
+  .reel-status dt { letter-spacing: 0; }
+  .reel-status dd { overflow-wrap: normal; font-size: var(--pf-text-floor); word-spacing: -.3em; }
+  .reel-status__facts > :not([data-fact="round"], [data-fact="hp"], [data-fact="momentum"]), .reel-status__cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* The shortest upright phones: the heading keeps to one line, the plates sit tighter and the caption a size smaller, so
    the fighters keep room to stand. */
-@media (orientation: portrait) and (max-height: 700px) {
+@media (orientation: portrait) and (max-height: 820px) {
+  /* The trailing row (Stop autopilot, Stay, Stop after this fight, About pay) shows whole beside the fighters' floor
+     (lead, PR 691): the beat's line keeps to two (still read whole), and the rows sit closer. */
+  .bout-reel[open] > .bout-reel__caption { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  /* When the fighters' floor needs it, the line keeps to one (useStageRoom's keepFighterFloor). */
+  .bout-reel[open][data-tight] > .bout-reel__caption { min-height: auto; -webkit-line-clamp: 1; line-clamp: 1; }
+  .bout-reel[open] > .bout-reel__after { padding-block: 4px; gap: 4px 8px; }
+  .bout-reel:not(.bout-reel--inline) .bout-reel__controls { padding-block: 4px; gap: 4px; }
+  .bout-reel[open] > .bout-reel__stage { padding-top: 6px; }
+  .bout-reel[open] .reel-fighter { gap: 4px; }
   .bout-reel__head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bout-reel[open] .reel-hp { padding: 4px 8px 14px; }
   .bout-reel__caption { font-size: 14px; }
   /* The big moment's nudge (first in the controls, its choice under it) sits a size smaller; the K.O. lands on the fighters, not the plates. */
-  .bout-reel__controls .bout-reel__nudge { font-size: 13px; line-height: 1.25; }
+  .bout-reel__controls .bout-reel__nudge { font-size: 13px; line-height: 1.15; }
   .bout-reel[open] .bout-reel__ko { top: 64%; font-size: 40px; }
 }
 @media (orientation: portrait) and (max-height: 720px) and (max-width: 340px) {

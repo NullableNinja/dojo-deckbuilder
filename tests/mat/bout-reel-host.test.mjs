@@ -35,6 +35,7 @@ const STUBS = {
   "../platform/avatar-catalog": stub("export const AVATAR_IMAGES = {};"),
   // The real auto-close (Stay, the one-time notice): the behaviour under test (A11Y-D26).
   "./reel-auto-close": transpiledStub(join(root, "app/mat/reel-auto-close.tsx")),
+  "./reel-fighter-floors": transpiledStub(join(root, "app/mat/reel-fighter-floors.ts")),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
   // No screen to match: the reel lays out as on a tall screen, Stay and the ticker before the controls.
   "../ui/use-media-query": stub("export const useMediaQuery = () => false;"),
