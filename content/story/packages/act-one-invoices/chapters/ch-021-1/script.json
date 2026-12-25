@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-021-1.open": {
-      "backdrop": "archive-basement",
+      "backdrop": "policy-reference-library",
       "legacyIds": [
         "021-chapter-1:preMatch"
       ],
@@ -9,86 +9,87 @@
         {
           "id": "DDB-CHR-CORE-021",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-004",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "v03-field-agent",
-          "kind": "action",
-          "text": "You bring a copy of the sale log to the cabinet marked TAX RECEIPTS. Lin holds the door so the hinge won’t wake whoever is in there."
-        },
-        {
-          "id": "v03-act-open",
           "kind": "caption",
+          "text": "Entry. A destruction order came for the library tonight: the restricted cabinet to burn by Friday, its shelves to become a brochure.",
+          "id": "o1",
           "delivery": "night_book",
-          "text": "The Archive meant one rusty cabinet when I started. I wish I had asked who would come looking for it."
+          "onstage": []
         },
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "A destruction order arrived for the oldest papers we have. The address was right. I checked twice.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b2",
           "kind": "action",
-          "text": "In the packet, a cassette transcript and a box of matches. You tuck the matches away and read the transcript."
+          "text": "Librarian Lin, who has catalogued every page in the building and reshelved most of them twice, reads the order through reading glasses.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-021"
+          ]
         },
         {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Dictated by the Front Office. All materials susceptible to fire will be removed by incineration.",
-          "delivery": "memo"
-        },
-        {
-          "id": "b4",
-          "kind": "caption",
-          "text": "A brochure will summarize whatever was important. Please thank the librarian for her years of service.",
-          "delivery": "memo"
-        },
-        {
-          "id": "b5",
           "kind": "line",
-          "text": "Did he put that sentence where the fire instructions usually go?",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "A brochure. Agent, a brochure is a library that has given up. Somebody upstairs would like us to forget in colour.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-021"
+          ]
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "I kept the cabinet locked so no one could get hurt. I didn’t ask who needed the records on the other side.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "The top shelf burns first. The manual on it is the only copy. If it goes, the building forgets how it was taught.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-021"
+          ]
         },
         {
-          "id": "b7",
-          "kind": "line",
-          "text": "Agent, put my key on the table. The dangerous thing in this room is the order.",
-          "speaker": "DDB-CHR-CORE-021"
-        },
-        {
-          "id": "b8",
-          "kind": "caption",
-          "text": "I waited for the click of the key. Lin asked whether I would witness what was inside.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b9",
-          "kind": "action",
-          "text": "Under glass, the oldest original waiver in the building. You spot a word the destruction order left out: RESIDENT."
-        },
-        {
-          "id": "b10",
-          "kind": "line",
-          "text": "I was always rather proud of being hard to get rid of. That’s the first paper that’s made me wonder.",
-          "speaker": "DDB-CHR-CORE-004"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the destruction order?",
+          "options": [
+            {
+              "label": "Catalogue it, like any document",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.lin-order-catalogued"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.lin-order-catalogued"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "File it with the Board",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.lin-order-filed"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.lin-order-filed"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-021-1.mid": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "policy-reference-library",
       "legacyIds": [],
       "cast": [
         {
@@ -96,27 +97,50 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-004",
+          "id": "DDB-CHR-CORE-034",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The destruction order covers inactive files. Boo-Fu, does the borrower named on this waiver still use the Archive?",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "I read every name sewn into a crate of belts once. A list of things to burn is a list of names too.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.bc-names-read"
+          }
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "I have three overdue books and a personal grudge against the returns slot. Extremely active.",
-          "speaker": "DDB-CHR-CORE-004"
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "I sealed a crate for the Board once instead of opening it. Seal this cabinet before anyone strikes a match.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.bc-crate-sealed"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "Nobody strikes anything in my library, Collector. The manual is coming out, and the Agent is carrying it.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "The burn queue is a trolley by the back door, stacked high. The restricted manual sits on top, wrapped in brown paper.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "text": "The order is stamped and countersigned. It came down the back stairs, not across my desk. I wrote down which stairs.",
+          "id": "m4",
+          "delivery": "night_book"
         }
       ]
     },
     "ch-021-1.pre-boss": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "policy-reference-library",
       "legacyIds": [],
       "cast": [
         {
@@ -124,26 +148,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-004",
+          "id": "DDB-CHR-CORE-034",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "Boo-Fu peers through the glass at his waiver. Lin sets the destruction tag beside the sign-in ledger."
+          "text": "Lin unlocks the reading room for the first time in years and lays the rescued manual on the long table, open at page one.",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "The original is intact. Take part in a supervised bout so I can record you as an active witness.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "A library is a promise that what was written stays written. Collector, you'll test that promise for me.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "Gladly. I know a little about keeping what isn't mine. Let's see you keep what is.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: the reading room opened for the hearing's evidence; one restricted manual received.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
     "ch-021-1.vs": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "policy-reference-library",
       "legacyIds": [],
       "cast": [
         {
@@ -151,21 +187,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-004",
+          "id": "DDB-CHR-CORE-034",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "One supervised bout, under my own name. If my elbow goes through you, please waive the shelving fine.",
-          "speaker": "DDB-CHR-CORE-004"
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "Agent, you're in Lin's place tonight. Keep that manual on the table. I'll try to take it off.",
+          "id": "v1"
         }
       ]
     },
     "ch-021-1.won": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "021-chapter-1:victory"
       ],
@@ -175,53 +211,84 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-004",
+          "id": "DDB-CHR-CORE-034",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Boo-Fu was in the demonstration. His use of this room goes in the register alongside his waiver.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "Agent, the destruction order. Turn it over. Every order has a back, and the back says where it came from.",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "Boo-Fu puts a finger through the order and points to the routing slip from inside the page. ROOM 6.",
+          "text": "On the back, a routing stamp: from Room 6, by the back stairs, for the burn queue. No reason given, only a date.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b3",
-          "kind": "line",
-          "text": "Agent, add that number to the sale log. The same office is trying to buy our claims and burn our witnesses.",
-          "speaker": "DDB-CHR-CORE-004"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "The Archive started with a fallen-over cabinet. We had two receipts and one rule. Keep the one it was written on.",
-          "speaker": "DDB-CHR-CORE-021"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "Open the cabinet with me. Supervise the originals. Put a good copy where someone can reach it.",
-          "speaker": "DDB-CHR-CORE-021"
-        },
-        {
-          "id": "b6",
           "kind": "caption",
-          "text": "Boo-Fu’s waiver is withdrawn from the burn list. Entry witnessed in person.",
+          "text": "Destruction order. Origin: Room 6. Reason: space required. Copies retained: none.",
+          "id": "w3",
+          "delivery": "memo"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "The Archive's founding rule, from the night the tax receipts fell: the original outranks the copy. They cannot burn their way past it.",
+          "id": "w4"
+        },
+        {
+          "kind": "caption",
+          "text": "I asked Lin whether a diary counts. Mine, written at night, by hand, at this desk.",
+          "id": "w5",
+          "delivery": "night_book"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "A first-hand record is an original. Keep writing, Ida.",
+          "id": "w6"
+        },
+        {
+          "kind": "caption",
+          "text": "The order went into the catalogue under D, for destruction, declined.",
+          "id": "w7",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.lin-order-catalogued"
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The order went to the Board with the manual, routing stamp facing up.",
+          "id": "w7b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.lin-order-filed"
+              },
+              {
+                "notFlag": "arc.lin-order-catalogued"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The Board receives the order and the manual. Ruled for the record: a first-hand record is an original.",
+          "id": "w8",
           "delivery": "minutes"
         }
       ]
     },
     "ch-021-1.lost": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "policy-reference-library",
       "legacyIds": [
         "021-chapter-1:defeat"
       ],
@@ -231,22 +298,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-004",
+          "id": "DDB-CHR-CORE-034",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The waiver remains in supervised custody, Boo-Fu. Take a minute. We can try again.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "Overdue. Not lost.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "I'm not going anywhere. That is both comforting and legally inconvenient.",
-          "speaker": "DDB-CHR-CORE-004"
+          "speaker": "DDB-CHR-CORE-034",
+          "text": "Again. The manual's still on the table.",
+          "id": "l2"
         }
       ]
     }

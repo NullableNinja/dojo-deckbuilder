@@ -1,7 +1,8 @@
 // What the nightly Auto soak plays (docs/decisions/soak/auto-soak.md), each through the real UI at 390x844 on Auto:
-// every live Story chapter of Act I and Act II with Auto-continue on, one Ladder run on auto-continue, one Daily Bout,
-// one Job Board contract and one Quick Duel. Each scenario says how to seed its browser, how to start Auto, the
-// player's answers to the stops Auto leaves to a person, and when it is done. Never branches on a chapter, fighter or
+// every live Story chapter with Auto-continue on, one Ladder run on auto-continue, one Daily Bout, one Job Board
+// contract and one Quick Duel. Each scenario says how to seed its browser, how to start Auto, the player's answers to
+// the stops Auto leaves to a person, when it is done, and the part of the nightly run it plays in: one part per Story
+// act, read from the package, and one for the Ladder with the mat bouts (B46, B47 in docs/decisions/speed-battle.md). Never branches on a chapter, fighter or
 // contract ID: the chapters come from the package's own live flags, and every answer is read off the screen's words.
 // Each night plays one variant (a run seed, a page seed and a day), chosen by the date, so nights cover different paths.
 import { indexPackage } from "../../engine/story/package.mjs";
@@ -11,7 +12,6 @@ import { openStoryChapter, seedCareer } from "./story-auto-fixture.mjs";
 import { press, pressWhenShown } from "./auto-soak-driver.mjs";
 
 const STORY_PACKAGE = "act-one-invoices";
-const SOAK_ACTS = new Set(["I", "II"]);
 /** Every bout is watched at 4×: Auto's real reel, at the fastest speed a player can pick. */
 const SPEED = 4;
 const REEL = "dialog.bout-reel[open]";
@@ -33,14 +33,14 @@ export const SOAK_VARIANTS = Object.freeze([
 export const variantIndexFor = (date) => Math.floor(date.getTime() / DAY_MS) % SOAK_VARIANTS.length;
 const SHEET = "dialog[open]:not(.bout-reel)";
 
-/** The live chapters of the soak's acts, in the Saga's order. */
+/** Every live chapter, in the Saga's order. */
 export function soakChapters() {
   const pkg = indexPackage(loadPackage(STORY_PACKAGE));
   const order = pkg.meta.saga.arcs ?? [...pkg.arcs.keys()];
-  const chapters = order.filter((arcId) => pkg.arcs.has(arcId) && arcLive(pkg, arcId) && SOAK_ACTS.has(pkg.arcs.get(arcId).act))
+  const chapters = order.filter((arcId) => pkg.arcs.has(arcId) && arcLive(pkg, arcId))
     .flatMap((arcId) => pkg.arcs.get(arcId).chapters.map((chapterId) => ({ arcId, chapterId, act: pkg.arcs.get(arcId).act })));
-  // No live chapter in the soaked acts would drop every Story scenario without a word.
-  if (!chapters.length) throw new Error(`no live Story chapter in acts ${[...SOAK_ACTS].join(", ")} to soak`);
+  // No live chapter would drop every Story part without a word.
+  if (!chapters.length) throw new Error("no live Story chapter to soak");
   return chapters;
 }
 
@@ -69,9 +69,15 @@ async function answerFocusedSheet(page) {
 
 const storyDone = (page) => page.locator(".saga-receipt, .saga-arc-complete").first().isVisible();
 
+/** A Story act's part of the nightly run: its chapters, under the part's own ceiling. */
+const storyPart = (act) => ({ key: `story-act-${act.toLowerCase()}`, name: `Story Act ${act}` });
+/** The Ladder run and the mat bouts share one part: together about 12 minutes. */
+const LADDER_AND_MAT = Object.freeze({ key: "ladder-mat", name: "Ladder and the mat" });
+
 /** One Story chapter from its first space, Auto-continue on, every bout watched. */
 export const storyScenario = ({ arcId, chapterId, act }, variant) => ({
   name: `Story Act ${act} ${chapterId}`,
+  part: storyPart(act),
   hash: "#campaigns/story/board",
   seed: (context) => openStoryChapter(context, SPEED, { arcId, chapterId, seed: variant.seed }, variant.random),
   start: async () => {},
@@ -86,6 +92,7 @@ const goBackIn = { name: "Auto-continue back in", reply: (page) => press(page, /
 /** One Ladder run on auto-continue, from clocking in to the run's end. */
 export const ladderScenario = (variant) => ({
   name: "Ladder run on auto-continue",
+  part: LADDER_AND_MAT,
   hash: "#ladder",
   seed: (context) => seedCareer(context, [], variant.random),
   start: async (page) => {
@@ -118,6 +125,7 @@ const matDone = (page) => page.locator(".mr-dock .mr-btn-primary").first().isVis
 /** A bout opened from its page's own Fight or Start button and played on Auto to its result. */
 const matScenario = (name, hash, fight, variant) => ({
   name,
+  part: LADDER_AND_MAT,
   hash,
   seed: (context) => seedCareer(context, [MAT_SPEED], variant.random),
   start: (page) => pressWhenShown(page, fight, ".view-stage"),
@@ -134,3 +142,9 @@ export const soakScenarios = (variant = SOAK_VARIANTS[0]) => [
   matScenario("Job Board contract on Auto", "#today/jobs", /^Fight$/, variant),
   matScenario("Quick Duel on Auto", "#play", /^Start duel →$/, variant),
 ];
+
+/** The parts of the nightly run, in play order, each once: the workflow runs one job per part. */
+export function soakParts(variant = SOAK_VARIANTS[0]) {
+  const parts = new Map(soakScenarios(variant).map(({ part }) => [part.key, part]));
+  return [...parts.values()];
+}
