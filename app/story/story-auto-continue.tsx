@@ -4,7 +4,7 @@
 // computer played (story-play.tsx fileAuto: the Auto rate, as Watch pays today). It stops where Autopilot already stops,
 // for a story choice, a scene, a tier-up or the end of the case, and also for an elite or a boss, by bout kind. The
 // dock carries the Ladder's controls: Watch or Brief, "Stop after this fight", and the run's Merit so far.
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { radioArrowKeys } from "../ui/radio-keys";
 import type { FightView } from "./story-prefs";
 import type { Decision, RunAction } from "./story-view.ts";
@@ -31,6 +31,17 @@ const stopAfter = (() => {
 export function StopAfterToggle() {
   const on = useSyncExternalStore(stopAfter.subscribe, stopAfter.get, stopAfter.get);
   return <button type="button" className="saga-ghost saga-continue-stop" aria-pressed={on} onClick={() => stopAfter.set(!on)}>Stop after this fight</button>;
+}
+
+/** The Watch reel's pay note behind a ghost button (lead, #671): the reel's trailing row stays one row of controls and
+ *  its fighters keep their room; a tap shows the note under them. */
+export function PayNote({ words }: { words: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return <>
+    <button type="button" className="saga-ghost saga-pay-toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>About pay</button>
+    <p id={id} className="saga-note" hidden={!open}>{words}</p>
+  </>;
 }
 
 /**

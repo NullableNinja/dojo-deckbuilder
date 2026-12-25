@@ -10,9 +10,11 @@
 //   node scripts/check/run-tests.mjs fast -- --test-name-pattern=Ladder   (anything after -- goes to node --test)
 //   node scripts/check/run-tests.mjs slow --part 1/2   one of n parts of the slow tier, balanced by measured seconds (CI)
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { deathNotice, testFileDeaths } from "./test-deaths.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SLOW_LIST = join(ROOT, "tests", "slow-tests.json");
@@ -108,7 +110,20 @@ function main(argv) {
   const part = partOption(own);
   if (part && tier !== "slow") { console.error("--part splits the slow tier only"); return 2; }
   const files = part ? slowTierPart(part.part, part.parts) : filesForTier(tier);
-  const run = spawnSync(process.execPath, ["--experimental-strip-types", "--test", ...passThrough, ...files], { cwd: ROOT, stdio: "inherit" });
+  return runFiles(files, passThrough);
+}
+
+/**
+ * Runs the files under node --test with the spec report on screen and a TAP copy aside, so a file whose process died
+ * without a failing test is named with its exit code or signal (scripts/check/test-deaths.mjs). A caller that picks
+ * its own reporter (after --) keeps it alone.
+ */
+function runFiles(files, passThrough) {
+  const ownReporter = passThrough.some((arg) => arg.startsWith("--test-reporter"));
+  const tapFile = join(mkdtempSync(join(tmpdir(), "run-tests-")), "report.tap");
+  const reporters = ownReporter ? [] : ["--test-reporter=spec", "--test-reporter-destination=stdout", "--test-reporter=tap", `--test-reporter-destination=${tapFile}`];
+  const run = spawnSync(process.execPath, ["--experimental-strip-types", "--test", ...reporters, ...passThrough, ...files], { cwd: ROOT, stdio: "inherit" });
+  if (run.status !== 0 && existsSync(tapFile)) for (const death of testFileDeaths(readFileSync(tapFile, "utf8"))) console.error(deathNotice(death));
   return run.status ?? 1;
 }
 
