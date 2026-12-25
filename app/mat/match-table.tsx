@@ -88,8 +88,8 @@ import { matHeldAfterKnockout, useMatTimers } from "./use-mat-timers";
 import { MatSlotStrip } from "./mat-slot-strip";
 import { PhoneDesk } from "./phone-desk";
 import { matHeading, seatsInView, stageDress, turnWords } from "./mat-table-view.ts";
-import { ActionPill, BeatCue, DeskHud, EquipChoiceSheet, MatStage, MatUtilities, phoneDeskPropsFor } from "./mat-table-parts";
-import { beatReader, useBotPacing, useClashInView, useComboOfferAtOnce, useEscapeLowersHand, useHeadingFocusAfterRestart, usePreloadInspector, usePromotionCeremony } from "./mat-table-hooks.ts";
+import { ActionPill, BeatCue, DeskHud, EquipChoiceSheet, MatSkipLink, MatStage, MatUtilities, phoneDeskPropsFor } from "./mat-table-parts";
+import { beatReader, useBotPacing, useClashInView, useComboOfferAtOnce, useEscapeLowersHand, useHeadingFocusAfterRestart, useMatFocusKeeper, usePreloadInspector, usePromotionCeremony } from "./mat-table-hooks.ts";
 
 const CardInspector = lazyWithRetry(() => import("../cards/card-inspector").then((module) => ({ default: module.CardInspector })));
 
@@ -284,7 +284,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     return () => bout.matShown(false);
   }, []);
   useEffect(() => { if (auto.finished) setAwayCard(true); }, [auto.finished]);
-  const headingRef = useHeadingFocusAfterRestart(restarted, facingOff || packOpen || Boolean(sceneReveal), facingOff);
+  const headingRef = useMatFocusKeeper(useHeadingFocusAfterRestart(restarted, facingOff || packOpen || Boolean(sceneReveal), facingOff), (game.pendingChoice?.playerId ?? game.activePlayer) === HUMAN && !over);
   // A reveal or a decision sheet covers the AUTO button, so each offers "Let Auto play" itself. Auto takes the seat in
   // the style it played last; a decision waiting on the player is then Auto's to answer, with its own judgement, so the
   // bout goes on exactly as if Auto had held the seat from the start.
@@ -424,7 +424,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   };
   const pill = !over && <ActionPill game={game} seat={HUMAN} phase={phase} selected={selected} handChoice={handChoice} buttons={buttons} extras={extras} still={reducedMotion} slots={slotProps} />;
 
-  return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><WearTableContext.Provider value={wearTable}><main ref={shellRef} inert={matHeldAfterKnockout({ over, lastBeatDone, awayCard })} style={{ "--reel-speed": autoOn ? auto.speed : 1 } as CSSProperties} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""}${phone ? " phone-shell" : " shell"}`}><ShellHold reason="match" />
+  return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><WearTableContext.Provider value={wearTable}><main ref={shellRef} inert={matHeldAfterKnockout({ over, lastBeatDone, awayCard })} style={{ "--reel-speed": autoOn ? auto.speed : 1 } as CSSProperties} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""}${phone ? " phone-shell" : " shell"}`}><ShellHold reason="match" />{!phone && <MatSkipLink />}
     {cue && !over && <MatchCue key={cue.id} said={cue} name={game.players.find((seat) => seat.character.catalogId === cue.speakerId)?.character.name ?? ""} side={game.players[HUMAN]?.character.catalogId === cue.speakerId ? "player" : "ai"} still={reducedMotion} />}
     {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} briefing={session.setup.event?.kind === "exam" ? session.setup.event.context : undefined} brief={orienting} onDone={() => setFacingOff(false)} />}
     {packOpen && !facingOff && <CarePackageReveal game={game} seat={HUMAN} still={reducedMotion} onDone={() => setPackOpen(false)} />}

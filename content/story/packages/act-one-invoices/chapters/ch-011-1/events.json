@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-011-1-c01-crate-manifest",
+    "title": "The Crate Manifest",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "MANIFEST: ONE CRATE, MASCOT HEADS, RETIRED. FOR AUCTION BY THE LOT. HEADS: FACING AWAY."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c02-feather-count",
+    "title": "Feather Count",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“They counted my feathers, Agent. Forty-one. I have forty-three. Two are not for sale.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Count them with him",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Note the two",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c03-ear-tag",
+    "title": "An Ear Tag",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A lot tag on a pretzel's ear: “LOT 3.” Under it, in red marker: “HE HAS A NAME. —P.R.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Say hello to the pretzel",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Turn the tag over",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c04-auction-porter",
+    "title": "The Auction Porter",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one porter required to move lots. Must not look the lots in the eye."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let the porter pass",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the porter for the crate",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c05-whose-face",
+    "title": "Whose Face",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Whose face is it?” “The company's, it says.” “Has the company ever worn it?” “Not to a half-time show.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the company",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the answer",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c06-chosen-face",
+    "title": "A Chosen Face",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I chose this face when I was nine. It has fought for me ever since. It has never once asked for a raise.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Salute the mask",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the bouts",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c07-rooster-pen",
+    "title": "A Rooster Pen",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Pollo gave me a pen with a rooster on the end. It crows when you click it. I have stopped clicking it at night."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep it quiet",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add it to the tally",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c08-auditor-mask",
+    "title": "The Auditor and the Mask",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! A mask is an asset, a face is a fixture, and I am, er, starting to feel this is the wrong job. Sorry.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor about the league",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-league"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a lot tag",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c09-half-time-bill",
+    "title": "The Half-Time Bill",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "HALF-TIME SHOW CANCELLED. MASCOTS TO BE SOLD BY THE LOT. REFRESHMENTS AS USUAL."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “not for sale” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the chair racks",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c10-lots-count",
+    "title": "Lots Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Lots in the crate: twelve. Lots with a name: twelve. Lots that asked to be sold: none."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to call each mascot by name",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-for-mascot-names"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c11-mascot-spar",
+    "title": "A Mascot's Spar",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Spar me, Agent. The pretzel has not had a bout in eleven years. He would like one before he retires again.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for the pretzel",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the hooks on the wall",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c12-chair-store-lights",
+    "title": "Chair Store Lights",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At one in the morning Pollo was still in the chair store, telling each head what the league would be like."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave him the lights",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the meeting",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c13-first-mask",
+    "title": "The First Mask",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My first mask was a paper plate with a beak drawn on. My grandmother cut the eye holes. Crooked.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He touches the left eye hole of the mask he wears now."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.pollo-first-mask"
+          }
+        ]
+      },
+      {
+        "label": "Ask about the grandmother",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c14-league-card",
+    "title": "The League Card",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A membership card on the hook, and a note: “NAME HERE. NO NUMBER. NO MEAL DEAL. —P.R.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Write a name in",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a spare",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c15-feather-on-desk",
+    "title": "A Feather on My Desk",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "One red feather on my desk this morning, with a note: not for sale, but yours. I logged it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hide it in the drawer",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c16-lots-withdrawn",
+    "title": "Lots Withdrawn",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: TWELVE LOTS WITHDRAWN FROM AUCTION. TWELVE NAMES ENTERED. ONE TROLLEY, EMPTY."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c17-second-crate",
+    "title": "A Second Crate",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-011-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a second crate of retired heads is due. Nobody has said whose heads, or whose half-time."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the manifest",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send it back unopened",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-011-1-c18-empty-trolley",
+    "title": "The Empty Trolley",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-011-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Madam Misdemeanor's trolley stood empty by the door all night. Her permit had run out. She did not tear it up."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the trolley be",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.empty-trolley"
+          }
+        ]
+      },
+      {
+        "label": "File the permit",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

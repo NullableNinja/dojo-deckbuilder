@@ -51,10 +51,10 @@ test("the Night Shift deals the same seeded board on weekends as it did on Story
   // when Act I became cases (the rota is the package's playable chapters, so it shortened; the seeds are the day's own),
   // again when everything after Act I became coming soon (the rota holds live cases only: story-availability.test.mjs),
   // once more as each Act II case goes live, as Act III's key line moved ahead of Act II's side cases (S4-1),
-  // and as each Act III side case goes live (S4-6 on).
+  // as each Act III side case goes live (S4-6 on), and as Act IV's side cases go live (S5-5).
   const before = {
     "2026-12-12": { day: "2026-12-12", arcId: "arc-bento", chapterId: "bento-1", seed: 1656960034 },
-    "2026-12-13": { day: "2026-12-13", arcId: "arc-018", chapterId: "ch-018-1", seed: 2060944677 },
+    "2026-12-13": { day: "2026-12-13", arcId: "arc-013", chapterId: "ch-013-1", seed: 2060944677 },
   };
   const days = recentNightShiftDays(new Date(2026, 11, 13));
   assert.deepEqual(days, ["2026-12-13", "2026-12-12", "2026-12-06", "2026-12-05"], "the record offers only weekend nights, newest first");

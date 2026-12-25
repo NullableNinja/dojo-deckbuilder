@@ -4,7 +4,8 @@
 // app/mat/auto-finished-card.tsx, so the app shell can show it without the mat. One set of parts for the phone, tablet and desktop mats; each mat places them
 // (app/mat/phone-mat.tsx, app/mat/match-table.tsx). `useAutoSeat` holds the mat's Auto state and paces Auto's play; the
 // session is reached only through app/mat/auto-battle-controls.ts.
-import { memo, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
+import { memo, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type RefObject, type SyntheticEvent } from "react";
+import { trapTab } from "../ui/focus-trap";
 import { useModalDialog } from "../ui/modal-dialog";
 import { useBackCloses } from "../shell/use-back-closes";
 import { careerStore, economy } from "../career/career";
@@ -325,7 +326,7 @@ export function AutoStyleSheet({ open, purpose = "play", initial, variant, setup
     setPicked(styles[to].id);
     radios.current[to]?.focus();
   };
-  return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant}`} aria-labelledby={titleId} onClose={onBrowserClose} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+  return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant}`} aria-labelledby={titleId} {...sheetHandlers(ref, onBrowserClose, onClose)}>
     <form className="auto-sheet-paper" onSubmit={(event) => { event.preventDefault(); onStart(picked); }}>
       <header className="auto-sheet-head">
         <span className="eyebrow">{drilling ? "Away sparring" : leaving ? AUTO_WORDS.leaveEyebrow : AUTO_WORDS.sheetEyebrow}</span>
@@ -398,7 +399,7 @@ function TakeOverDialog({ open, variant, style, position, onHere, onRestart, onC
   useEffect(() => { if (open) setConfirming(false); }, [open]);
   // `autoFocus={open}`: a choice mounted while the sheet is open (Start over, Back) takes focus; the mat's own mount, with
   // the sheet closed, focuses nothing (a closed dialog cannot take focus, and trying forced a whole-mat layout on entry).
-  return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant} auto-takeover-sheet`} aria-labelledby={titleId} onClose={onBrowserClose} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+  return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant} auto-takeover-sheet`} aria-labelledby={titleId} {...sheetHandlers(ref, onBrowserClose, onClose)}>
     <div className="auto-sheet-paper">
       <header className="auto-sheet-head">
         <span className="eyebrow">{style ? `Auto · ${style.name}` : "Auto"}</span>
@@ -433,7 +434,7 @@ export function LeaveMatSheet({ open, variant, auto, onKeep, onAbandon, onClose 
   useBackCloses("mat-leave", open, onClose);
   const handOff = auto.handOff;
   // `autoFocus={open}`, as in the take-over sheet above: no focus attempt while the mat mounts with this sheet closed.
-  return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant} auto-leave-sheet`} aria-labelledby={titleId} onClose={onBrowserClose} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+  return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant} auto-leave-sheet`} aria-labelledby={titleId} {...sheetHandlers(ref, onBrowserClose, onClose)}>
     <div className="auto-sheet-paper">
       <header className="auto-sheet-head">
         <span className="eyebrow">The match is still on</span>
@@ -447,6 +448,20 @@ export function LeaveMatSheet({ open, variant, auto, onKeep, onAbandon, onClose 
       <footer className="auto-sheet-foot auto-sheet-foot--single"><button type="button" className="auto-cancel" onClick={onClose}>{AUTO_WORDS.leaveStay}</button></footer>
     </div>
   </dialog>;
+}
+
+/**
+ * What every Auto sheet answers: the browser's own close, Escape (onClose), a tap on the backdrop, and Tab kept inside
+ * the sheet like the game's other sheets (app/ui/focus-trap.ts), where it used to leave once for the browser's own
+ * controls (A11Y-D32).
+ */
+function sheetHandlers(ref: RefObject<HTMLDialogElement | null>, onBrowserClose: () => void, onClose: () => void) {
+  return {
+    onClose: onBrowserClose,
+    onCancel: (event: SyntheticEvent<HTMLDialogElement>) => { event.preventDefault(); onClose(); },
+    onClick: (event: MouseEvent<HTMLDialogElement>) => { if (event.target === event.currentTarget) onClose(); },
+    onKeyDown: (event: ReactKeyboardEvent<HTMLDialogElement>) => trapTab(event, ref.current),
+  };
 }
 
 // ---------- The fight log with Auto's plays marked ----------

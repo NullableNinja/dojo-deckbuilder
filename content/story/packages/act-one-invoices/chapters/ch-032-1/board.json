@@ -27,8 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 12.24,
-      "y": 83.54,
-      "objective": true
+      "y": 83.54
     },
     {
       "id": "t04",
@@ -48,7 +47,7 @@
       "kind": "event",
       "x": 12.5,
       "y": 51.06,
-      "label": "Witness noticeboard",
+      "label": "Royal notice board",
       "passing": [
         {
           "kind": "event.draw"
@@ -74,7 +73,7 @@
       "y": 17.54,
       "exit": "t14",
       "cost": 3,
-      "label": "Pneumatic tube"
+      "label": "Service stair"
     },
     {
       "id": "t10",
@@ -105,8 +104,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 83.08,
-      "y": 9.84,
-      "objective": true
+      "y": 9.84
     },
     {
       "id": "t15",
@@ -120,7 +118,7 @@
       "kind": "event",
       "x": 87.45,
       "y": 29.55,
-      "label": "Witness noticeboard",
+      "label": "The tournament list",
       "passing": [
         {
           "kind": "event.draw"
@@ -189,8 +187,7 @@
       "kind": "witness",
       "x": 48.27,
       "y": 46.8,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",
@@ -210,7 +207,7 @@
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "The heraldry office"
     }
   },
   "edges": [
