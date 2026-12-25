@@ -121,7 +121,7 @@ test("on a short phone, upright or held sideways, the strip shows the key three 
   assert.match(shortest, /\.reel-status__facts \{ flex-wrap: wrap;/, "what does not fit wraps");
   assert.match(shortest, /\.reel-status__facts > :not\(\[data-fact="round"\], \[data-fact="hp"\], \[data-fact="momentum"\]\), \.reel-status__cap \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/, "Belt, the location, the hand and Momentum's cap step off the line but stay as text");
   assert.match(read("app/mat/bout-reel-dialog.tsx"), /<span className="reel-status__cap">\{` \/ \$\{status\.momentumCap\}`\}<\/span>/, "the cap is its own text, after each fighter's Momentum");
-  assert.match(read("app/mat/bout-reel-dialog.tsx"), /if \(room < floor\) reel\.dataset\.tight = "";\n  else if \(room - line >= floor\) delete reel\.dataset\.tight;/, "the fighters' floor takes its room from the beat's line, which lets go only with a line spare");
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /if \(room < floor\) reel\.dataset\.tight = "";\n  else if \(room - 2 \* line >= floor\) delete reel\.dataset\.tight;/, "the fighters' floor takes its room from the beat's line, which lets go only with a line spare");
   assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel\[open\]\[data-tight\] > \.bout-reel__caption \{ min-height: auto; -webkit-line-clamp: 1; line-clamp: 1; \}/);
   const fonts = read("scripts/check/reel-finish-check.mjs");
   assert.match(fonts, /const WIDE_FONT_SIZES = \["360x640"\];/, "a run at 360x640 in a wide fallback font");
@@ -177,4 +177,18 @@ test("a small fighter keeps its figure clear: one effect chip at its feet, the R
   assert.match(stage, /const countWords = effectCount === 1 \? \(onlyEffect \? onlyEffect\.name \?\? onlyEffect\.id : "Reimburse"\) : `\$\{effectCount\} effects`;/, "its one effect by name, or how many");
   assert.match(stage, /<span className="reel-standee-count" aria-hidden="true">/, "the HP plate's description reads every effect");
   assert.match(read("scripts/check/reel-finish-check.mjs"), /still wears its effect tabs over the figure/);
+});
+
+// Lead on PR 695: larger system text must never get the smallest fighters. A root font size would not reach the reel
+// (it sizes its text in px), so the check scales every element's text 1.25x as Android's text scaling does. With the
+// beat's line already at one and the fighters still short, the trailing row folds to its first line and a 44px More,
+// never an inner scroll; More shows the rest and takes focus to it.
+test("larger text folds the trailing row to its first line and More before the fighters give way", () => {
+  const dialog = read("app/mat/bout-reel-dialog.tsx"), css = read("app/mat/bout-reel-dialog.css"), check = read("scripts/check/reel-finish-check.mjs");
+  assert.match(dialog, /if \(room < floor && "tight" in reel\.dataset && after && !\("fold" in reel\.dataset\) && reel\.dataset\.more !== "open"\) foldTrailing\(reel, after\);/, "the second lever, only once the line is at one");
+  assert.match(dialog, /<button type="button" className="button ghost bout-reel__more" aria-expanded=\{unfolded\} onClick=\{unfold\}>More<\/button>/);
+  assert.match(css, /\.bout-reel\[data-fold\]:not\(\[data-more="open"\]\) > \.bout-reel__after > \.bout-reel__more \{ display: inline-flex; min-width: 44px; min-height: 44px; \}/);
+  assert.match(css, /\.bout-reel\[data-fold\]:not\(\[data-more="open"\]\) > \.bout-reel__after \[data-folded\] \{ display: none; \}/);
+  assert.match(check, /const LARGE_TEXT_SIZES = \["360x640"\];/, "a larger-text run at 360x640");
+  assert.match(check, /element\.style\.fontSize = `\$\{parseFloat\(getComputedStyle\(element\)\.fontSize\) \* 1\.25\}px`;/, "text scaled as the system scales it, px included");
 });

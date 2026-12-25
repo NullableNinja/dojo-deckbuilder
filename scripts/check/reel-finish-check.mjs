@@ -138,7 +138,8 @@ function trailingControlsCut() {
   const row = document.querySelector("dialog.bout-reel[open] > .bout-reel__after");
   if (!row) return [];
   const room = row.getBoundingClientRect();
-  return [...row.querySelectorAll("button")].filter((button) => {
+  // A control the row folded away (larger text: behind More) has no box; every control that shows must be whole.
+  return [...row.querySelectorAll("button")].filter((button) => button.getClientRects().length > 0).filter((button) => {
     const box = button.getBoundingClientRect();
     return box.top < Math.max(room.top, 0) - 1 || box.bottom > Math.min(room.bottom, innerHeight) + 1 || box.left < Math.max(room.left, 0) - 1 || box.right > Math.min(room.right, innerWidth) + 1;
   }).map((button) => `"${button.textContent.trim().slice(0, 30)}" in the trailing row is not whole on screen`);
@@ -351,6 +352,27 @@ async function finishCase(browser, base, size, theme, { open, label }, failures)
 const WIDE_FONTS = ':root { --pf-label: "DejaVu Sans", sans-serif; --pf-display: "DejaVu Sans", sans-serif; --pf-sans: "DejaVu Sans", sans-serif; --pf-mono: "DejaVu Sans Mono", monospace; }';
 const WIDE_FONT_SIZES = ["360x640"];
 
+/** Larger system text (Android's text scaling enlarges px text too; a root font size would not reach the reel, which
+ *  sizes its text in px): every element of the reel draws its text 1.25x as it arrives. The fighters keep their floor
+ *  and nothing scrolls inside the reel (lead, PR 695: the trailing row folds to its first line and More). */
+const LARGE_TEXT_SIZES = ["360x640"];
+
+async function largeText(context) {
+  await context.addInitScript(() => {
+    const scaled = new WeakSet();
+    const scale = (root) => {
+      for (const element of [root, ...root.querySelectorAll("*")]) {
+        if (scaled.has(element) || !(element instanceof HTMLElement)) continue;
+        scaled.add(element);
+        element.style.fontSize = `${parseFloat(getComputedStyle(element).fontSize) * 1.25}px`;
+      }
+    };
+    addEventListener("DOMContentLoaded", () => new MutationObserver((records) => {
+      for (const record of records) for (const node of record.addedNodes) if (node instanceof HTMLElement && node.closest("dialog.bout-reel")) scale(node);
+    }).observe(document.body, { childList: true, subtree: true }));
+  });
+}
+
 async function wideFonts(context) {
   await context.addInitScript((css) => { addEventListener("DOMContentLoaded", () => { const style = document.createElement("style"); style.textContent = css; document.head.append(style); }); }, WIDE_FONTS);
 }
@@ -359,6 +381,7 @@ export async function checkReelFinish(browser, base, failures) {
   const measured = [];
   const shots = { open: (context) => openStoryAuto(context, 4), label: "" };
   const wide = { open: async (context) => { await openStoryAuto(context, 4); await wideFonts(context); }, label: " wide font" };
+  const large = { open: async (context) => { await openStoryAuto(context, 4); await largeText(context); }, label: " larger text" };
   const long = { open: (context) => openStoryChapter(context, 4, LONG_DEAL), label: " long deal" };
   for (const size of REEL_FINISH_SIZES) for (const theme of ["light", "dark"]) {
     const row = await finishCase(browser, base, size, theme, shots, failures);
@@ -367,6 +390,12 @@ export async function checkReelFinish(browser, base, failures) {
   for (const size of REEL_FINISH_SIZES.filter((candidate) => WIDE_FONT_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
     const row = await finishCase(browser, base, size, theme, wide, failures);
     if (row) measured.push(row);
+  }
+  for (const size of REEL_FINISH_SIZES.filter((candidate) => LARGE_TEXT_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
+    for (const variant of [large]) {
+      const row = await finishCase(browser, base, size, theme, variant, failures);
+      if (row) measured.push(row);
+    }
   }
   for (const size of REEL_FINISH_SIZES.filter((candidate) => LONG_DEAL_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
     const row = await finishCase(browser, base, size, theme, long, failures);

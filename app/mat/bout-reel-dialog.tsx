@@ -200,15 +200,23 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const holding = closeAfterMs !== undefined && !onBreak;
   // Stay and a host's ticker, after the slot a host's own control renders into first (Story's Stop autopilot on a
   // phone, app/story/story-stopbar.tsx): their buttons share a row over their notes, scrolling on their own when short.
+  // Larger text on a short phone: the trailing row may fold to its first line and More (useStageRoom's foldTrailing).
+  const [unfolded, setUnfolded] = useState(false);
+  const unfold = () => {
+    const first = dialogRef.current?.querySelector<HTMLElement>("[data-folded]");
+    setUnfolded(true);
+    requestAnimationFrame(() => (first?.matches("button") ? first : first?.querySelector<HTMLElement>("button"))?.focus());
+  };
   const after = (holding || ticker || !inline) && <div key="after" className="bout-reel__after">
     {!inline && <div className="bout-reel__slot" />}
     {holding && <AutoCloseBar {...autoClose} finishLabel={finishLabel} />}
     {ticker && <div className="bout-reel__ticker">{ticker}</div>}
+    {!inline && <button type="button" className="button ghost bout-reel__more" aria-expanded={unfolded} onClick={unfold}>More</button>}
   </div>;
   const controls = <ReelControls key="controls" finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} aside={aside} onClose={onClose}
     speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
     onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />;
-  return <Host ref={dialogRef as never} className={className} style={style} data-fit={beside ? "beside" : undefined} aria-labelledby={titleId} {...hostProps}>
+  return <Host ref={dialogRef as never} className={className} style={style} data-fit={beside ? "beside" : undefined} data-more={unfolded ? "open" : undefined} aria-labelledby={titleId} {...hostProps}>
     <header className="bout-reel__head">
       <span className="eyebrow">{eyebrow ?? `Auto-battle · ${place}`}</span>
       <h2 id={titleId} ref={headingRef} tabIndex={-1}>{fighters[0].name} <em>vs</em> {fighters[1].name}</h2>
@@ -316,7 +324,7 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
         delete reel.dataset.small;
       }
     };
-    const reshaped = () => { layBeside(false); measure(); };
+    const reshaped = () => { layBeside(false); unfoldTrailing(reel); measure(); };
     const resized = new ResizeObserver(measure);
     // The trailing rows' own parts too: a "Paused" line grows them inside a box their room may clamp.
     // A host's control portalled into the trailing row later (Stop autopilot) grows it inside a box its room may clamp.
@@ -365,22 +373,28 @@ function fitColumn(reel: HTMLElement, stage: HTMLElement, after: HTMLElement | n
   const room = Math.max(0, shared - (after?.scrollHeight ?? 0));
   reel.style.setProperty("--reel-stage-room", `${room}px`);
   reel.style.setProperty("--reel-after-room", `${Math.max(0, shared - room)}px`);
-  keepFighterFloor(reel, stage, room);
+  keepFighterFloor(reel, stage, room, after);
 }
 
 /**
  * The room a fighter's floor needs comes from the beat's line, never from the fighters (lead, PR 695): when the stage
  * would stand its shorter fighter under FIGHTER_FLOOR, the line keeps to one (`data-tight`, still read whole), and it
- * lets go only once a line's worth is spare again, so it never flickers between the two.
+ * lets go only once two lines' worth is spare again, so it never flickers between the two.
  */
-function keepFighterFloor(reel: HTMLElement, stage: HTMLElement, room: number) {
+function keepFighterFloor(reel: HTMLElement, stage: HTMLElement, room: number, after: HTMLElement | null) {
   const drawn = [...stage.querySelectorAll<HTMLImageElement>(".reel-standee img")].filter((image) => image.complete && image.naturalHeight > 0);
   if (!drawn.length) return;
   const floor = stage.offsetHeight - Math.min(...drawn.map((image) => image.offsetHeight)) + FIGHTER_FLOOR;
   const caption = reel.querySelector<HTMLElement>(":scope > .bout-reel__caption");
   const line = caption ? parseFloat(getComputedStyle(caption).lineHeight) || 20 : 20;
+  // The second lever (larger text, lead PR 695): the line already at one and the stage still short, the trailing row
+  // folds to its first line and More, never an inner scroll. Once folded it stays so until the screen reshapes.
+  if (room < floor && "tight" in reel.dataset && after && !("fold" in reel.dataset) && reel.dataset.more !== "open") foldTrailing(reel, after);
+  if (reel.dataset.more === "open") unfoldTrailing(reel);
+  // It lets go of the one-line caption only with two lines spare: the second line costs more than one line-height
+  // where the caption keeps a two-line minimum (larger text), and less margin would flicker between the two.
   if (room < floor) reel.dataset.tight = "";
-  else if (room - line >= floor) delete reel.dataset.tight;
+  else if (room - 2 * line >= floor) delete reel.dataset.tight;
   // A fighter this small is mostly covered by its effects' tabs and stickers: the reel moves them off the figure. It is
   // judged as drawn: a picture fitted to a narrow box stands shorter than the box.
   const standing = Math.min(...drawn.map((image) => Math.min(image.offsetHeight, (image.offsetWidth * image.naturalHeight) / image.naturalWidth)));
@@ -395,6 +409,26 @@ function controlsNeed(controls: HTMLElement) {
   if (!rows.length) return 0;
   const style = getComputedStyle(controls);
   return Math.ceil(Math.max(...rows.map((box) => box.bottom)) - Math.min(...rows.map((box) => box.top)) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom));
+}
+
+/** Folds the trailing row to what fits on its first line beside More (shown by `data-fold`); the rest is marked
+ *  `data-folded`, kept in order: once one item folds, every one after it does. */
+function foldTrailing(reel: HTMLElement, after: HTMLElement) {
+  reel.dataset.fold = "";
+  const more = after.querySelector<HTMLElement>(":scope > .bout-reel__more");
+  const items = [...after.querySelectorAll<HTMLElement>(":scope > * > *")].filter((item) => !item.classList.contains("sr-only") && item.offsetWidth > 0);
+  const style = getComputedStyle(after);
+  const width = after.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), gap = parseFloat(style.columnGap) || 0;
+  let used = more?.offsetWidth ?? 0, folding = false;
+  items.forEach((item, index) => {
+    folding ||= index > 0 && used + gap + item.offsetWidth > width;
+    if (folding) item.dataset.folded = ""; else used += gap + item.offsetWidth;
+  });
+}
+
+function unfoldTrailing(reel: HTMLElement) {
+  delete reel.dataset.fold;
+  for (const item of reel.querySelectorAll<HTMLElement>("[data-folded]")) delete item.dataset.folded;
 }
 
 /** The height of a trailing row's first line, its padding above included: what it keeps in view however short the
