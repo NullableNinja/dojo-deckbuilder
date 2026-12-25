@@ -178,18 +178,48 @@ function stripScrolls() {
 function smallFighterCovered() {
   const reel = document.querySelector("dialog.bout-reel[open]");
   const problems = [];
+  const standings = [];
   for (const fighter of reel.querySelectorAll(".reel-fighter")) {
     const image = fighter.querySelector(".reel-standee img");
     if (!image?.naturalWidth) continue;
     const standing = Math.min(image.offsetHeight, (image.offsetWidth * image.naturalHeight) / image.naturalWidth);
+    standings.push(standing);
     if (standing >= 160) continue;
+    if (!("small" in reel.dataset)) problems.push(`a fighter drawn ${Math.round(standing)}px tall is not marked small`);
     const tabs = fighter.querySelector(".fx-tabs");
     if (tabs && getComputedStyle(tabs).display !== "none") problems.push(`a fighter drawn ${Math.round(standing)}px tall still wears its effect tabs over the figure`);
     const chip = fighter.querySelector(".reel-standee-count"), column = fighter.getBoundingClientRect();
     const box = chip?.getBoundingClientRect();
     if (box && box.width > 0 && (box.left < column.left - 1 || box.right > column.right + 1)) problems.push(`a small fighter's effect chip runs out of its column`);
   }
+  // Never stale: a reel turned on its side, its fighters grown, lets go of it (code desk, PR 698).
+  if ("small" in reel.dataset && standings.length && Math.min(...standings) >= 160) problems.push(`the reel keeps its small-fighter layout with every fighter ${Math.round(Math.min(...standings))}px or taller`);
   return problems;
+}
+
+/**
+ * A phone turned on its side and back mid-bout (code desk, PR 698): at 320x568 upright, then 844x390, then upright
+ * again, the small-fighter layout follows the fighters as drawn each time (never left over, never missing).
+ */
+async function checkRotation(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  try {
+    await openStoryAuto(context, 4);
+    const page = await context.newPage();
+    await page.goto(`${base}#campaigns/story/board`);
+    await page.waitForSelector("dialog.bout-reel[open] .bout-reel__skip", { timeout: 30000 });
+    await page.locator("dialog.bout-reel[open] .bout-reel__speeds [role=radio]", { hasText: "Step" }).click();
+    for (const [width, height] of [[320, 568], [844, 390], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(400);
+      await drawn(page);
+      for (const problem of await page.evaluate(smallFighterCovered)) failures.push(`rotated to ${width}x${height}: ${problem}`);
+    }
+  } catch (error) {
+    failures.push(`rotation: ${String(error.message ?? error).split("\n")[0]}`);
+  } finally {
+    await context.close();
+  }
 }
 
 /** One read of the reel while it plays: its watched parts, Story's Stop autopilot, and from 390x844 up the trailing
@@ -372,6 +402,7 @@ export async function checkReelFinish(browser, base, failures) {
     const row = await finishCase(browser, base, size, theme, long, failures);
     if (row) measured.push(row);
   }
+  await checkRotation(browser, base, failures);
   for (const size of REEL_FINISH_SIZES.filter((candidate) => candidate.offer)) for (const theme of ["light", "dark"]) {
     measured.push(await checkFinishItOffer(browser, base, size, theme, failures));
   }

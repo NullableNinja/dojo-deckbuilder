@@ -177,4 +177,7 @@ test("a small fighter keeps its figure clear: one effect chip at its feet, the R
   assert.match(stage, /const countWords = effectCount === 1 \? \(onlyEffect \? onlyEffect\.name \?\? onlyEffect\.id : "Reimburse"\) : `\$\{effectCount\} effects`;/, "its one effect by name, or how many");
   assert.match(stage, /<span className="reel-standee-count" aria-hidden="true">/, "the HP plate's description reads every effect");
   assert.match(read("scripts/check/reel-finish-check.mjs"), /still wears its effect tabs over the figure/);
+  assert.match(dialog, /\n      markSmallFighters\(reel\);\n    \};/, "measured in every layout, so a reel turned on its side keeps it only while it applies");
+  assert.match(css, /\.bout-reel\[data-small\] \.reel-fighter:has\(\.reel-standee-count\) > \.reel-notes \{ bottom: 28px; \}/, "a beat's notes rise over the chip, however many rows they wrap to");
+  assert.match(read("scripts/check/reel-finish-check.mjs"), /async function checkRotation\(/, "the browser check turns a 320x568 phone on its side and back");
 });
