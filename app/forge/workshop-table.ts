@@ -46,7 +46,7 @@ const tablePrinting = (table: UpgradeTable, mode: string) => playsSecondPrinting
  * there is nothing to carry.
  */
 export function playerSeatUpgrades(profile: UpgradeProfile, table: UpgradeTable, mode = "quick-duel") {
-  const workshop = { v: REPRINTED, grants: [], spends: [], specialties: {}, crossTraining: {}, refinements: profile.refinements, upgradesOn: profile.upgradesOn };
+  const workshop = { v: REPRINTED, grants: [], spends: [], returned: [], specialties: {}, crossTraining: {}, refinements: profile.refinements, upgradesOn: profile.upgradesOn };
   const track = Object.entries(profile.tracks).flatMap(([character, { level, specialty, crossTraining = null }]) => {
     const effects = trackPerks(level, specialty, crossTraining);
     return effects.length ? [{ character, effects }] : [];

@@ -6,8 +6,8 @@
     "archive"
   ],
   "act": "V",
-  "cover": "covers/act-v",
-  "tease": "The order to burn the archive came from upstairs.",
+  "cover": "covers/arc-021",
+  "tease": "Librarian Lin has a destruction order: the restricted cabinet to be burned, its shelves turned into a brochure.",
   "opensAfter": {
     "allOf": [
       {
@@ -19,14 +19,16 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-021-1",
-    "ch-021-2",
-    "ch-021-3",
-    "ch-021-4"
+    "ch-021-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-004",
+      "tease": "The oldest waiver in the building is due for the shredder. Its owner would like to be heard."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -40,5 +42,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }
