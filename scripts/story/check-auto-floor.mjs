@@ -41,6 +41,17 @@ const floorsOfChapters = (env, jobs) => {
 };
 
 /**
+ * A progress line on stderr each tenth of the way: how many `label` are back, the minutes, and the process's memory
+ * (its worker threads included). If the part dies mid-run, the last line says how far it got and what it was holding.
+ */
+const progressLine = (label, started) => (finished, total) => {
+  if (finished !== total && Math.floor((finished * 10) / total) === Math.floor(((finished - 1) * 10) / total)) return;
+  const megabytes = (bytes) => `${Math.round(bytes / 2 ** 20)} MB`;
+  const { rss, heapUsed } = process.memoryUsage();
+  process.stderr.write(`Story Auto floor: ${finished} of ${total} ${label} back after ${((Date.now() - started) / 60000).toFixed(1)} min; memory ${megabytes(rss)} (main heap ${megabytes(heapUsed)})\n`);
+};
+
+/**
  * Plays one shard (CI runs two side by side): its chapters' runs, and the confirmation replays of its cells under their
  * floor on the odds seeds. Floors are per chapter, so a shard finds exactly the cells a whole run would replay there.
  * What it returns is plain data (judgeFloor reads it, or a CI job writes it for the one that judges).
@@ -51,11 +62,11 @@ export async function playFloorShard({ shard = { index: 1, count: 1 }, workers =
   const all = floorJobs(env, liveArcs());
   const mine = shardChapters(all, shard);
   const jobs = all.filter((job) => mine.has(job.chapterId));
-  const play = (batch) => playOnWorkers(new URL("./auto-floor-worker.mjs", import.meta.url), batch, workers);
-  const runs = await play(jobs);
+  const play = (batch, label) => playOnWorkers(new URL("./auto-floor-worker.mjs", import.meta.url), batch, workers, { onResult: progressLine(label, started) });
+  const runs = await play(jobs, "runs");
   const confirmStarted = Date.now();
   const underOnOddsSeeds = floorFailures(runs.flatMap((run) => run.bouts), floorsOfChapters(env, jobs));
-  const confirmRuns = underOnOddsSeeds.length ? await play(confirmJobs(underOnOddsSeeds, jobs)) : [];
+  const confirmRuns = underOnOddsSeeds.length ? await play(confirmJobs(underOnOddsSeeds, jobs), "confirmation runs") : [];
   return { shard, chapters: [...mine], runs, confirmRuns, workers, minutes: (Date.now() - started) / 60000, confirmMinutes: (Date.now() - confirmStarted) / 60000 };
 }
 
