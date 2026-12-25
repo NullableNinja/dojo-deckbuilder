@@ -427,3 +427,17 @@ test("a keyed record merged again adds nothing, and a copy that is not an object
   const broken = keyedSave([1, 2], EARLY);
   assert.equal(mergeSaves(broken, laptop).keys[KEYED], laptop.keys[KEYED]);
 });
+
+test("a keyed record's tombstones remove what either copy took back, and nothing bought again later", () => {
+  const spend = { kind: "track", target: "F1", option: "L1", at: EARLY };
+  const holder = keyedSave({ spends: [spend], returned: [] }, EARLY);
+  const returner = keyedSave({ spends: [], returned: [spend] }, LATE);
+  for (const merged of [keyedMerge(holder, returner), keyedMerge(returner, holder)]) {
+    assert.deepEqual(merged.spends, [], "the returned spend stays returned");
+    assert.deepEqual(merged.returned, [spend], "the tombstone travels on");
+  }
+  const again = { ...spend, at: LATE };
+  const rebought = keyedSave({ spends: [again], returned: [spend] }, LATE);
+  const older = keyedSave({ spends: [spend], returned: [] }, "2026-12-11T12:00:00.000Z");
+  for (const merged of [keyedMerge(rebought, older), keyedMerge(older, rebought)]) assert.deepEqual(merged.spends, [again], "a spend made after the return stands");
+});

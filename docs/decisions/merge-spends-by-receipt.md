@@ -39,5 +39,13 @@ merges such a record generically:
 The Workshop names grants by `source`, spends by `kind`, `target` and `option`, and refinements by `catalogId`. A
 spend made on both devices is charged once, and each device's own spend stands. Merging again adds nothing.
 
-Known edge: a spend returned within its Workshop visit on one device, after that device had already synced it, comes
-back with the other copy. The upgrade then stands and is charged once. Nothing is minted.
+### Returned spends stay returned (lead's decision: tombstones)
+
+A Gold Star spend can be returned in the visit it was made (`returnSpend`), and a player must always be able to do
+that, even after a sync carried the spend to the cloud. A return therefore leaves a tombstone in the record's
+`returned` list: the spend's own `kind`, `target`, `option` and time. The manifest names it
+(`tombstones: { list: "returned", removes: "spends", until: "at" }`), and the keyed merge unions tombstones like any list.
+Before the union, it removes from each copy every spend with the same id whose time is not later than a tombstone's.
+So another device's copy of a returned spend never comes back, while a spend bought again after the return (a later
+time) stands. The refinement and the Specialty or Cross-Training pick of a removed spend go with it, because
+`cleanWorkshop` keeps a refinement only on its spend and a pick only while its own level is filed.

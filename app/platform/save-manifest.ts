@@ -51,8 +51,12 @@ type SaveRecordSpec = {
   merge?: "union" | KeyedMerge;
 };
 
-/** A record whose lists merge by their entries' own ids: list name to the fields that name an entry. */
-export type KeyedMerge = { entriesBy: Record<string, readonly string[]> };
+/**
+ * A record whose lists merge by their entries' own ids: list name to the fields that name an entry. `tombstones`: a list
+ * of entries taken back (unioned like the others) that, after the union, removes each entry of `removes` with the same
+ * id whose `until` field is not later than the tombstone's, so a merge never brings back what either copy took back.
+ */
+export type KeyedMerge = { entriesBy: Record<string, readonly string[]>; tombstones?: { list: string; removes: string; until: string } };
 
 const local = (policy: SavePolicy, names: string[], extra: Partial<SaveRecordSpec> = {}): SaveRecordSpec[] =>
   names.map((name) => ({ name, area: "local", policy, ...extra }));
@@ -70,7 +74,13 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ]),
   // The Workshop (app/forge/workshop.ts): Gold Star grants, spends and refinements, each by its own id, so a Gold Star
   // spent or granted on either device stands once after a sync (SP-3) and neither device's spend is dropped.
-  ...local("progress", ["paper-fu-forge-workshop-v1"], { merge: { entriesBy: { grants: ["source"], spends: ["kind", "target", "option"], refinements: ["catalogId"] } } }),
+  ...local("progress", ["paper-fu-forge-workshop-v1"], {
+    merge: {
+      entriesBy: { grants: ["source"], spends: ["kind", "target", "option"], refinements: ["catalogId"], returned: ["kind", "target", "option", "at"] },
+      // A spend returned in its visit stays returned on every device; its refinement and pick go with it (cleanWorkshop).
+      tombstones: { list: "returned", removes: "spends", until: "at" },
+    },
+  }),
   // Story Mode v2, the Saga (app/story/story-store.ts, engine/story/saga.mjs SAGA_KEY): won chapters, Gold Stars and the run in
   // progress as seed + actions. The story archive (ARCHIVE_KEY) keeps the v1 Story Mode save's permanent finds,
   // union-merged on every load by absorbV1.

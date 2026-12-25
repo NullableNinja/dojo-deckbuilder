@@ -124,21 +124,45 @@ const entryId = (entry: unknown, fields: readonly string[]) => JSON.stringify(fi
  * either is not an object. `newer` is the copy newest-wins would keep: its fields and entries come first, and the
  * older copy adds the entries it alone holds and the map keys it alone holds. Merging the result again adds nothing.
  */
-function keyedMergeOf(newer: string, older: string, { entriesBy }: KeyedMerge): string | null {
+function keyedMergeOf(newer: string, older: string, { entriesBy, tombstones }: KeyedMerge): string | null {
   try {
     const [kept, other] = [JSON.parse(newer), JSON.parse(older)] as unknown[];
     if (!isRecordObject(kept) || !isRecordObject(other)) return null;
-    const merged: RecordObject = { ...other, ...kept };
-    for (const field of Object.keys(merged)) {
-      const fields = entriesBy[field];
-      const [first, second] = [kept[field], other[field]];
-      if (fields && Array.isArray(first) && Array.isArray(second)) {
-        const held = new Set(first.map((entry) => entryId(entry, fields)));
-        merged[field] = [...first, ...second.filter((entry) => !held.has(entryId(entry, fields)))];
-      } else if (!fields && isRecordObject(first) && isRecordObject(second)) merged[field] = { ...second, ...first };
-    }
-    return JSON.stringify(merged);
+    const united = unitedRecord(kept, other, entriesBy);
+    if (!tombstones) return JSON.stringify(united);
+    // Each copy loses what either took back before the union, so a later entry with the same id (bought again after
+    // the return) is never deduplicated away in favour of the copy that was taken back.
+    const clear = (record: RecordObject) => withoutTakenBack(record, united[tombstones.list], entriesBy[tombstones.removes] ?? [], tombstones);
+    return JSON.stringify(unitedRecord(clear(kept), clear(other), entriesBy));
   } catch (error) { softFailure("cloud-keyed-record", error); return null; }
+}
+
+/** Both copies as one: each named list unioned by entry id (the newer copy's first), maps keyed both ways, the rest the newer's. */
+function unitedRecord(kept: RecordObject, other: RecordObject, entriesBy: KeyedMerge["entriesBy"]): RecordObject {
+  const merged: RecordObject = { ...other, ...kept };
+  for (const field of Object.keys(merged)) {
+    const fields = entriesBy[field];
+    const [first, second] = [kept[field], other[field]];
+    if (fields && Array.isArray(first) && Array.isArray(second)) {
+      const held = new Set(first.map((entry) => entryId(entry, fields)));
+      merged[field] = [...first, ...second.filter((entry) => !held.has(entryId(entry, fields)))];
+    } else if (!fields && isRecordObject(first) && isRecordObject(second)) merged[field] = { ...second, ...first };
+  }
+  return merged;
+}
+
+/** `record` less each entry of `removes` that a tombstone in `taken` of the same id, no earlier by `until`, took back. */
+function withoutTakenBack(record: RecordObject, taken: unknown, fields: readonly string[], { removes, until }: NonNullable<KeyedMerge["tombstones"]>): RecordObject {
+  const entries = record[removes];
+  if (!Array.isArray(taken) || !Array.isArray(entries) || !taken.length) return record;
+  const timeOf = (entry: unknown) => Date.parse(String(isRecordObject(entry) ? entry[until] : ""));
+  const latest = new Map<string, number>();
+  for (const tombstone of taken) {
+    const id = entryId(tombstone, fields);
+    latest.set(id, Math.max(latest.get(id) ?? -Infinity, timeOf(tombstone)));
+  }
+  const takenBack = (entry: unknown) => { const time = latest.get(entryId(entry, fields)); return time !== undefined && !(timeOf(entry) > time); };
+  return { ...record, [removes]: entries.filter((entry) => !takenBack(entry)) };
 }
 
 /** The merge a record's manifest entry names, or null to keep the newer copy whole. */

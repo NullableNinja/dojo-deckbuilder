@@ -8,9 +8,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CAREER_KEY, createCareerStore, crc32, economy } from "../../app/career/career.ts";
+import { choiceLevels, trackLevels } from "../../app/forge/track-ladder.ts";
 import { shop } from "../../app/collection/shop.ts";
 import { mergeSaves } from "../../app/platform/cloud-sync.ts";
-import { cleanWorkshop, emptyWorkshop, fileTrackLevel, forStorage, grantStamps, refinableCards, refineCard, stampWallet, trackLevel } from "../../app/forge/workshop.ts";
+import { cleanWorkshop, emptyWorkshop, fileTrackLevel, forStorage, grantStamps, refinableCards, refineCard, returnSpend, stampWallet, trackLevel, UPGRADE_RULES } from "../../app/forge/workshop.ts";
 
 const DAY = "2026-12-11";
 const AT = `${DAY}T10:00:00.000Z`;
@@ -205,4 +206,69 @@ test("Gold Stars: grants from different sources on two devices both stand after 
   const expected = workshopHoldings(starred()).balance + 3;
   assert.equal(workshopHoldings(mergedWorkshop(saveOf(phone, AT), saveOf(laptop, LATER))).balance, expected);
   assert.equal(workshopHoldings(mergedWorkshop(saveOf(laptop, LATER), saveOf(phone, AT))).balance, expected);
+});
+
+// ---- A spend returned in its visit stays returned through a sync (the lead's tombstone decision) -------------------
+const RETURNED_AT = `${DAY}T12:00:00.000Z`;
+const giveBack = (workshop, kind, target = kind === "track" ? FIGHTER : REFINABLE) => {
+  const back = returnSpend(workshop, kind, target, "sweep-visit");
+  assert.equal(back.error, null);
+  return back.workshop;
+};
+const RETURNS = [
+  { kind: "track", spend: (workshop) => fileLevel(workshop) },
+  { kind: "refinement", spend: (workshop) => refine(workshop) },
+];
+
+for (const { kind, spend } of RETURNS) {
+  test(`Gold Stars: a ${kind} spent, synced, then returned in its visit stays returned after the next sync, the star back`, () => {
+    const before = workshopHoldings(starred());
+    const spent = spend(starred()).workshop;
+    const cloud = saveOf(spent, LATER);
+    const synced = mergedWorkshop(saveOf(spent, LATER), cloud);
+    assert.notDeepEqual(workshopHoldings(synced), before, "the spend changes something (the case is not vacuous)");
+    const returned = giveBack(spent, kind);
+    assert.deepEqual(workshopHoldings(returned), before, "the return gives the star back");
+    const next = saveOf(returned, RETURNED_AT);
+    assert.deepEqual(workshopHoldings(mergedWorkshop(next, cloud)), before, "this device merges the cloud's copy, which still holds the spend");
+    assert.deepEqual(workshopHoldings(mergedWorkshop(cloud, next)), before, "the cloud's copy merges this device's");
+  });
+
+  test(`Gold Stars: a ${kind} returned on one device is not brought back by another device's copy, in either order`, () => {
+    const before = workshopHoldings(starred());
+    const spent = spend(starred()).workshop;
+    const laptop = saveOf(spent, LATER); // the laptop synced the spend and kept it
+    const phone = saveOf(giveBack(spent, kind), RETURNED_AT);
+    assert.deepEqual(workshopHoldings(mergedWorkshop(phone, laptop)), before);
+    assert.deepEqual(workshopHoldings(mergedWorkshop(laptop, phone)), before);
+    const laptopNewer = saveOf(spent, `${DAY}T13:00:00.000Z`); // the laptop's record changed after the phone's return
+    assert.deepEqual(workshopHoldings(mergedWorkshop(phone, laptopNewer)), before);
+    assert.deepEqual(workshopHoldings(mergedWorkshop(laptopNewer, phone)), before);
+  });
+}
+
+test("Gold Stars: a level bought again after its return stands after a sync with a copy that held the returned one", () => {
+  const spent = fileLevel(starred()).workshop;
+  const laptop = saveOf(spent, LATER);
+  const rebought = fileTrackLevel(giveBack(spent, "track"), stampWallet(giveBack(spent, "track"), null), FIGHTER, { seals: SEALS, at: `${DAY}T14:00:00.000Z`, visit: "sweep-visit-2" }).workshop;
+  const phone = saveOf(rebought, `${DAY}T14:00:00.000Z`);
+  const expected = workshopHoldings(spent);
+  assert.deepEqual(workshopHoldings(mergedWorkshop(phone, laptop)), expected);
+  assert.deepEqual(workshopHoldings(mergedWorkshop(laptop, phone)), expected);
+});
+
+test("Gold Stars: a pick stands only while its own level is filed, so a merge that removes a returned level drops it", () => {
+  const [specialty, cross] = choiceLevels();
+  const filedUpTo = (level) => trackLevels().filter((entry) => entry.level <= level).map((entry) => ({ kind: "track", target: FIGHTER, option: entry.id, at: AT }));
+  const stat = (level) => level.choices[0].stat;
+  const record = (level) => cleanWorkshop({ ...emptyWorkshop(), spends: filedUpTo(level), specialties: { [FIGHTER]: stat(specialty) }, crossTraining: { [FIGHTER]: stat(cross) } });
+  assert.deepEqual([record(cross.level).specialties, record(cross.level).crossTraining], [{ [FIGHTER]: stat(specialty) }, { [FIGHTER]: stat(cross) }], "both levels filed: both picks stand");
+  assert.deepEqual([record(cross.level - 1).specialties, record(cross.level - 1).crossTraining], [{ [FIGHTER]: stat(specialty) }, {}], "the Cross-Training level gone: its pick goes, the Specialty stays");
+});
+
+test("Gold Stars: a level filed under its old id on one copy and its new id on another is charged once", () => {
+  const [oldId, newId] = Object.entries(UPGRADE_RULES.fighterTrack.renamed).find(([, to]) => trackLevels().some((level) => level.id === to));
+  const spendOn = (option) => ({ kind: "track", target: FIGHTER, option, at: AT });
+  const merged = mergedWorkshop(saveOf({ ...forStorage(starred()), spends: [spendOn(oldId)] }, AT), saveOf({ ...forStorage(starred()), spends: [spendOn(newId)] }, LATER));
+  assert.deepEqual(merged.spends.map((spend) => spend.option), [newId]);
 });
