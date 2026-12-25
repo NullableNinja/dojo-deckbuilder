@@ -1,9 +1,9 @@
 // The bout reel's finish row is always in view (the UX desk, Dec 22): when a reel ends, its row (Carry on, See the
 // report) sits fully inside the viewport at every house size and 1180x820, in light and dark, and the button focus lands
 // on can be seen. And no row of the reel draws over another, at its top or scrolled to its end (the K.O. line over the
-// payoff on a phone held sideways, Dec 23). At every size the reel never scrolls (#630). Run by
-// scripts/check/shell-check.mjs on a Story chapter on Auto with Ringside watched (the owner's path), skipped to its end;
-// or alone against a running preview: `node scripts/check/reel-finish-check.mjs --base URL`.
+// payoff on a phone held sideways, Dec 23). At every size the reel never scrolls (#630), and none of its words is drawn
+// under 12px. Run by scripts/check/shell-check.mjs on a Story chapter on Auto with Ringside watched (the owner's path),
+// skipped to its end; or alone against a running preview: `node scripts/check/reel-finish-check.mjs --base URL`.
 import { openStoryAuto, openStoryChapter } from "./story-auto-fixture.mjs";
 
 /** `whole`: the reel never scrolls, at any beat or at its finish (#630: a scrolled reel hid its heading and plates under
@@ -143,11 +143,27 @@ function trailingControlsCut() {
   }).map((button) => `"${button.textContent.trim().slice(0, 30)}" in the trailing row is not whole on screen`);
 }
 
+/** In the page: the reel's own drawn words under the 12px floor (UX desk, PR 690), its standee's status tabs and
+ *  stickers included (they come from the mat's card effects); a screen reader's own line is left out. */
+function wordsUnderFloor() {
+  const reel = document.querySelector("dialog.bout-reel[open]");
+  const small = new Set();
+  const walker = document.createTreeWalker(reel, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const element = node.parentElement, text = node.textContent.trim();
+    if (!text || element.closest(".sr-only, [hidden]")) continue;
+    const style = getComputedStyle(element);
+    if (!element.getBoundingClientRect().width || style.visibility === "hidden") continue;
+    if (parseFloat(style.fontSize) < 12) small.add(`"${text.slice(0, 20)}" is drawn at ${style.fontSize}, under the 12px floor`);
+  }
+  return [...small];
+}
+
 /** One read of the reel while it plays: its watched parts, Story's Stop autopilot, and from 390x844 up the trailing
  *  row whole (only a smaller phone's may scroll in its own box, code desk on #671). */
 async function readWatched(page, size) {
   const watched = await page.evaluate(watchedParts, Boolean(size.whole));
-  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size))];
+  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size)), ...await page.evaluate(wordsUnderFloor)];
   const hidden = size.rowWhole ? await page.evaluate(trailingHidden) : 0;
   if (hidden > 1) problems.push(`the trailing row scrolls ${hidden}px inside its own box`);
   if (size.rowShown) problems.push(...await page.evaluate(trailingControlsCut));
