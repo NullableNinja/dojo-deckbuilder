@@ -77,7 +77,9 @@ test("the sheet: 44px targets, Undo and Done, arrow keys, a live status line, bo
   const sheet = readSource("app/mat/mat-order-sheet.tsx");
   const css = readSource("app/mat/mat-order-sheet.css");
   assert.match(sheet, /ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1/);
-  assert.match(sheet, />Undo</);
+  assert.match(sheet, /onClick=\{undo\} disabled=\{!order\.length\}>Undo</);
+  // Undo disables itself as the order empties: focus has to move first, or it drops to the page (A11y review of #588).
+  assert.match(sheet, /const undo = \(\) => \{\n\s*if \(order\.length <= 1\) sheetRef\.current\?\.querySelector<HTMLButtonElement>\("\.qd-order__card"\)\?\.focus\(\);\n\s*setOrder/);
   assert.match(sheet, /disabled=\{!ready\}>Done/);
   assert.match(sheet, /role="status"/);
   assert.match(sheet, /useSheetTabTrap/);
