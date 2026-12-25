@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-004-1-c01-final-notice",
+    "title": "The Final Notice",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "FINAL NOTICE: ONE WAIVER, DUPLICATE. TO BE SHREDDED. RESIDENT: NONE ON FILE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c02-damp-drawer",
+    "title": "The Damp Drawer",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The bottom drawer is the warmest, Agent. Damp is a kind of warm, if you've been dead a while.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Dry the drawer with him",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Measure the damp",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c03-ghost-note",
+    "title": "A Ghost's Note",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A note on the cabinet in faint grey pencil: “OCCUPIED. KNOCK. GENTLY. —B.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Knock gently",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Add a smaller note",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c04-shred-crew",
+    "title": "The Shred Crew",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one operator required for the shredder. Must not read what goes in. Must not listen to the cabinet."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait for the operator to go",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the operator for the plug",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c05-whose-waiver",
+    "title": "Whose Waiver",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Whose waiver is it?” “Nobody's, it says.” “Then whose name is on it?” “Nobody's.” “Look again.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Look again",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the name",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c06-cold-spot",
+    "title": "The Cold Spot",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“If you feel a cold spot, Agent, that's me being polite. If you feel two, one of them is the window.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Close the window",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the cold spots",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c07-pen-floated",
+    "title": "My Pen, Floating",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "My pen floated across the desk tonight and wrote “thank you” on a sticky note. I logged the note, and the pen."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the note",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add it to the tally",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c08-auditor-ghost",
+    "title": "The Auditor and the Ghost",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! A resident with no address is a duplicate, a duplicate is waste, and waste is… oh. Hello. Sorry.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Introduce the Auditor properly",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-met-boo"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a copy",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c09-shred-notice",
+    "title": "Shredding Tonight",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "SHREDDING TONIGHT: ALL DUPLICATES. ORIGINALS: NONE EXPECTED. PLEASE STAND CLEAR OF THE CABINET."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “original inside” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the boiler",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c10-waivers-count",
+    "title": "Waivers Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Waivers in the damp cabinet: one. Dated before the front office: one. Duplicates found: none."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to date it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-date-waiver"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c11-boiler-spar",
+    "title": "The Boiler Room Spar",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Spar me by the boiler, Agent. Nobody comes down here. Nobody except the dead, and they don't count. Usually.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar by the boiler",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk a safe square",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c12-basement-lights",
+    "title": "Basement Lights",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At two in the morning the basement light came on by itself. Boo-Fu said he wanted to read. I let it stay on."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it on",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the light",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c13-first-haunt",
+    "title": "The First Haunt",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I don't remember my first haunting. I remember the first time somebody said good morning to me down here.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He tidies a drawer that is already tidy."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.boo-first-morning"
+          }
+        ]
+      },
+      {
+        "label": "Ask who said it",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c14-resident-form",
+    "title": "The Resident Form",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A blank resident's form on the cabinet, and a note: “NAME HERE. ANY ADDRESS. DAMP ACCEPTED. —B.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fill one in",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a spare",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c15-cold-tea",
+    "title": "Cold Tea",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Boo-Fu made me a cup of tea. It was cold, and very kindly meant. I drank it and logged the kindness."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hide the cup",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c16-waiver-kept",
+    "title": "Waiver Kept",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: ONE WAIVER, ORIGINAL, RETURNED TO THE DAMP CABINET. CONDITION: ONE CORNER CHEWED. STILL VALID."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c17-second-shredder",
+    "title": "A Second Shredder",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-004-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a second shredder is booked for the basement. Nobody has said which originals it is for."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the plug",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send it back unplugged",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-004-1-c18-cabinet-locked",
+    "title": "Locked from Inside",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-004-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The damp cabinet was locked from the inside again tonight. This time I knew who was in it, and I said good night."
+      }
+    ],
+    "options": [
+      {
+        "label": "Say good night",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.boo-good-night"
+          }
+        ]
+      },
+      {
+        "label": "File the key",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

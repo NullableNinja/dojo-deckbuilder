@@ -17,7 +17,7 @@ export const DEMO = {
     saga: {
       acts: ["I"], arcs: ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005"],
       // What players may play (owner, Dec 18): an act not listed here is coming soon (engine/story/availability.mjs).
-      actStatus: { I: "live", II: "live", III: "live", IV: "live" },
+      actStatus: { I: "live", II: "live", III: "live", IV: "live", V: "live" },
       // The Night Book page that closes an act (RT-P3): Ida's entry, at most four lines, each from the act's own cases.
       actPages: {
         I: {
@@ -76,6 +76,7 @@ export const DEMO = {
         byAct: {
           III: { fight: { mean: 0.85, min: 0.85 }, boss: { mean: 0.85, min: 0.85 } },
           IV: { fight: { mean: 0.85, min: 0.85 }, boss: { mean: 0.85, min: 0.85 } },
+          V: { fight: { mean: 0.85, min: 0.85 }, boss: { mean: 0.85, min: 0.85 } },
         },
       } },
   },
@@ -94,5 +95,7 @@ export const DEMO = {
     caseArc("arc-009", "DDB-CHR-CORE-009"), caseArc("arc-041", "DDB-CHR-CORE-041"), caseArc("arc-013", "DDB-CHR-CORE-013"), caseArc("arc-024", "DDB-CHR-CORE-024"),
     // Act IV's side cases (S5-5), after Act III's.
     caseArc("arc-032", "DDB-CHR-CORE-032"), caseArc("arc-035", "DDB-CHR-CORE-035"), caseArc("arc-011", "DDB-CHR-CORE-011"), caseArc("arc-029", "DDB-CHR-CORE-029"),
+    // Act V's key line, case by case (S6; docs/decisions/story-act-five-outline.md AV5-4).
+    caseArc("arc-021", "DDB-CHR-CORE-021"), caseArc("arc-004", "DDB-CHR-CORE-004"), caseArc("arc-003", "DDB-CHR-CORE-003"),
   ],
 };

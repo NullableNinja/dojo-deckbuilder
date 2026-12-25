@@ -19,7 +19,7 @@ import { comingSoonWords, docketFor } from "../../app/story/story-docket-words.t
 
 const ENV = demoEnv();
 const PKG = ENV.pkg;
-const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031", "arc-037", "arc-012", "arc-019", "arc-018", "arc-002", "arc-028", "arc-039", "arc-025", "arc-015", "arc-034", "arc-009", "arc-041", "arc-013", "arc-024", "arc-032", "arc-035", "arc-011", "arc-029"];
+const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031", "arc-037", "arc-012", "arc-019", "arc-018", "arc-002", "arc-028", "arc-039", "arc-025", "arc-015", "arc-034", "arc-009", "arc-041", "arc-013", "arc-024", "arc-032", "arc-035", "arc-011", "arc-029", "arc-021", "arc-004", "arc-003"];
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const FALLBACKS = JSON.parse(read("content/story/asset-fallbacks.json")).fallbacks;
 
@@ -38,14 +38,15 @@ function playOut(state) {
   return at;
 }
 
-test("one gate over the data: Acts I to IV are live, every case shipped in them; every other arc is coming soon", () => {
+test("one gate over the data: Acts I to V are live, every case shipped in them; every other arc is coming soon", () => {
   assert.deepEqual([...PKG.arcs.keys()].filter((id) => arcLive(PKG, id)).sort(), [...LIVE].sort());
   assert.equal(PKG.meta.saga.actStatus.I, "live");
   assert.equal(PKG.meta.saga.actStatus.II, "live");
   assert.equal(PKG.meta.saga.actStatus.III, "live", "Act III ships case by case");
   assert.equal(PKG.meta.saga.actStatus.IV, "live", "Act IV ships its key line, then its side cases (AT4-5)");
-  for (const act of ["V", "VI"]) assert.equal(PKG.meta.saga.actStatus[act], "coming-soon", `Act ${act}`);
-  assert.equal(nextComingSoonAct(PKG), "V", "Act IV has shipped in full (S5-5), so Act V is the act coming soon");
+  assert.equal(PKG.meta.saga.actStatus.V, "live", "Act V ships case by case (AV5-4)");
+  assert.equal(PKG.meta.saga.actStatus.VI, "coming-soon", "Act VI");
+  assert.equal(nextComingSoonAct(PKG), "V", "Act V's later cases are still being written, so Act V is still the act coming soon");
   // Unsaid is coming soon: a live act's arc with no status stays locked, and a package that stages nothing is all live.
   const meta = { actStatus: { I: "live" } };
   assert.equal(arcIsLive(meta, { act: "I" }), false);

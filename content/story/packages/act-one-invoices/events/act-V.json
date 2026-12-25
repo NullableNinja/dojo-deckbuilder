@@ -38,10 +38,7 @@
         "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "requires": {
-      "chapterWon": "ch-021-1"
-    }
+    ]
   },
   {
     "id": "act-v-inc-two-fees-one-student",
@@ -87,10 +84,7 @@
         "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "requires": {
-      "chapterWon": "ch-003-2"
-    }
+    ]
   },
   {
     "id": "act-v-inc-sign-here",
@@ -204,10 +198,7 @@
         "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "requires": {
-      "chapterWon": "ch-021-3"
-    }
+    ]
   },
   {
     "id": "act-v-enc-duplicate-you",
