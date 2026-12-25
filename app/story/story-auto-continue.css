@@ -9,6 +9,9 @@
 .saga-continue-view.is-on { color: var(--saga-on-action); background: var(--saga-action); }
 .saga-continue-view:focus-visible, .saga-continue-stop:focus-visible, .saga-continue-events:focus-visible { outline: 3px solid var(--saga-focus, var(--pf-focus)); outline-offset: -3px; }
 .saga-continue-stop { min-width: 0; padding: 0 10px; white-space: normal; }
+/* A phone on its side: in the Watch reel's trailing row it reads "Stop after" (its name stays "Stop after this fight"),
+   so it shares Stop autopilot and Stay's row beside the stage, About pay under them (UX desk, PR 671). */
+@media (orientation: landscape) and (max-height: 500px) { .bout-reel__after .saga-continue-stop-rest { display: none; } }
 /* The Watch reel's pay note sits behind this ghost button (PayNote); expanded, it is inked like Stop after this fight. */
 .saga-pay-toggle { min-width: 44px; min-height: 44px; padding: 0 10px; white-space: normal; }
 .saga-pay-toggle:focus-visible { outline: 3px solid var(--saga-focus, var(--pf-focus)); outline-offset: -3px; }

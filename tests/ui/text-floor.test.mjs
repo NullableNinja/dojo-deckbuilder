@@ -11,6 +11,8 @@ const read = (path) => readFileSync(path, "utf8");
 const FILES = ["app/home/home-strip.css", "app/home/home-folder.css", "app/home/office-pool.css", "app/play/play-phone.css", "app/play/play-setup-steps.css", "app/play/play-setup.css", "app/play/play-stepper.css", "app/play/boss-run-brief.css", "app/play/cases.css", "app/story/story.css",
   // The app-feel routes (Fight a Friend, the Daily Bout, the Job Board, the Quarterly Review, the Gold Stars workshop) and the fighter chip they share.
   "app/ui/fighter-picker-chip.css", "app/today/daily-bout.css", "app/today/daily-week-page.css", "app/today/job-board.css", "app/forge/workshop.css",
+  // The bout reel, in its pop-up, in the page and on its payoff (UX desk, PR 690): its chips and stickers included.
+  "app/mat/bout-reel-dialog.css", "app/mat/reel-payoff.css",
   // The Corporate Ladder, every stylesheet: the run view, the map, the chain, the stops, the orders, hiring.
   ...readdirSync("app/ladder", { recursive: true }).filter((name) => String(name).endsWith(".css")).map((name) => `app/ladder/${name}`)];
 
@@ -18,7 +20,7 @@ test("one token sets the 12px text floor", () => {
   assert.match(read("app/ui/globals.css"), /--pf-text-floor: 12px;/);
 });
 
-test("Home, Play, Case Files, Story, the app-feel routes and the Ladder keep their text at or above the floor", () => {
+test("Home, Play, Case Files, Story, the app-feel routes, the bout reel and the Ladder keep their text at or above the floor", () => {
   for (const file of FILES) {
     const css = read(file).replace(/\/\*[\s\S]*?\*\//g, "");
     for (const declaration of css.match(/\bfont(-size)?\s*:[^;}]*/g) ?? []) {

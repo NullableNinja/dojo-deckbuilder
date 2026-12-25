@@ -1,9 +1,9 @@
 name: Nightly Auto soak
 
 # The owner plays mostly on Auto. Once a night this plays on Auto through the real UI of a fresh build, on a 390x844
-# phone: every live Story chapter of Act I and Act II with Auto-continue on, one Ladder run on auto-continue, one Daily
-# Bout, one Job Board contract and one Quick Duel (scripts/check/auto-soak.mjs, docs/decisions/soak/auto-soak.md), in
-# two parts that run side by side: the Story chapters, and the Ladder run with the mat bouts.
+# phone: every live Story chapter with Auto-continue on, one Ladder run on auto-continue, one Daily Bout, one Job Board
+# contract and one Quick Duel (scripts/check/auto-soak.mjs, docs/decisions/soak/auto-soak.md), in parts that run side
+# by side: one per live Story act, read from the package, and one for the Ladder run with the mat bouts.
 # Each night plays one seed-and-day variant, by the date; a run by hand can name one. It fails only on a
 # page error, a screen with no visible progress for more than 60 s, focus left on <body> at a stop, or a stop that
 # never resolves, and then uploads its summary and screenshots. It never runs on a pull request or a push, so it is in
@@ -26,17 +26,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  soak:
+  parts:
     if: github.repository == 'NullableNinja/dojo-deckbuilder'
-    # Two parts side by side, each with its own 36-minute ceiling: the Story chapters (about 30 min, growing as chapters
-    # go live) never leave the Ladder run and the mat bouts unplayed (docs/decisions/speed-battle.md B46).
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.list.outputs.parts }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+
+      # The parts come from the story package (scripts/check/auto-soak-scenarios.mjs soakParts), so an act that goes
+      # live gets its own part with no edit here. Listing them needs no installed packages.
+      - name: List the parts
+        id: list
+        # Listed on its own line first, under set -e: a crash fails this step, not the matrix later as a fromJSON error.
+        run: |
+          set -euo pipefail
+          parts=$(node scripts/check/auto-soak.mjs --parts)
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
+
+  soak:
+    needs: parts
+    # One job per part, each with its own 36-minute ceiling: no act's chapters can leave another's, or the Ladder run
+    # and the mat bouts, unplayed (docs/decisions/speed-battle.md B46, B47).
     name: soak (${{ matrix.part.name }})
     strategy:
       fail-fast: false
       matrix:
-        part:
-          - { key: story, name: Story, only: story }
-          - { key: ladder-mat, name: Ladder and the mat, only: 'ladder,daily,job board,quick duel' }
+        part: ${{ fromJSON(needs.parts.outputs.parts) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -63,10 +88,10 @@ jobs:
       - name: Play on Auto (${{ matrix.part.name }})
         env:
           VARIANT: ${{ inputs.variant }}
-          ONLY: ${{ matrix.part.only }}
+          PART: ${{ matrix.part.key }}
         run: |
           if [[ -n "$VARIANT" && ! "$VARIANT" =~ ^[0-9]$ ]]; then echo 'The variant must be one digit.' >&2; exit 1; fi
-          npm run soak:auto -- --only "$ONLY" --out "$RUNNER_TEMP/auto-soak" ${VARIANT:+--variant "$VARIANT"}
+          npm run soak:auto -- --part "$PART" --out "$RUNNER_TEMP/auto-soak" ${VARIANT:+--variant "$VARIANT"}
 
       - name: Summary
         if: ${{ !cancelled() }}

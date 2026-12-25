@@ -84,9 +84,11 @@ test("returning the Cross-Training level drops its pick and keeps the Specialty"
   assert.deepEqual([back.crossTraining[FIGHTER], back.specialties[FIGHTER]], [undefined, "Attack"]);
 });
 
-test("a Cross-Training pick stands only on a paid track", () => {
+test("a Cross-Training pick stands only while its own level is paid", () => {
+  const paidTo = (level) => trackLevels().filter((entry) => entry.level <= level).map((entry) => ({ kind: "track", target: FIGHTER, option: entry.id, at: AT }));
   assert.deepEqual(cleanWorkshop({ crossTraining: { [FIGHTER]: "Speed" } }).crossTraining, {});
-  assert.equal(cleanWorkshop({ crossTraining: { [FIGHTER]: "Speed" }, spends: [{ kind: "track", target: FIGHTER, option: trackLevels()[0].id, at: AT }] }).crossTraining[FIGHTER], "Speed");
+  assert.deepEqual(cleanWorkshop({ crossTraining: { [FIGHTER]: "Speed" }, spends: paidTo(CROSS.level - 1) }).crossTraining, {}, "a paid track below its level holds no pick (a merge removed a returned level)");
+  assert.equal(cleanWorkshop({ crossTraining: { [FIGHTER]: "Speed" }, spends: paidTo(CROSS.level) }).crossTraining[FIGHTER], "Speed");
 });
 
 test("at the table a Specialty and a different Cross-Training both play their opening edge", () => {
