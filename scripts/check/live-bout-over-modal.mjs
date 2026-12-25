@@ -129,6 +129,8 @@ async function checkMotion(page, where, failures) {
   }), WATCH_MS);
   await page.locator(".agent-badge:visible").first().click();
   const samples = await watch;
+  // No sample means the dock was never on screen to watch: the drift and blink checks would read Infinity and pass.
+  if (!samples.length) { failures.push(`${where}: the dock was never on screen while the card opened, so nothing was measured`); return; }
   const bottoms = samples.map((sample) => sample.bottom);
   const drift = Math.max(...bottoms) - Math.min(...bottoms);
   const faintest = Math.min(...samples.map((sample) => sample.opacity));

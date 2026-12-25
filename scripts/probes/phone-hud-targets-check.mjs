@@ -61,7 +61,10 @@ try {
       await settle(page);
       for (const selector of INTO_THE_MAT) { await page.locator(selector).first().click(); await page.waitForTimeout(500); }
       await page.waitForSelector(".pm-hud");
-      for (const strip of await page.evaluate(measure)) {
+      const strips = await page.evaluate(measure);
+      // Both sides' strips, or the side that did not draw would never be checked.
+      if (strips.length !== 2) problems.push(`${size.name} ${theme}: ${strips.length} HUD strips measured, not 2`);
+      for (const strip of strips) {
         const where = `${size.name} ${theme} ${strip.side}`;
         if (strip.portraitMisses.length) problems.push(`${where}: a tap at the portrait's ${strip.portraitMisses.join(", ")} misses the portrait`);
         if (!strip.pillLands) problems.push(`${where}: a tap at the pill's centre misses the pill`);
