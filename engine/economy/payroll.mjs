@@ -7,7 +7,7 @@ import { creditPaidTimeOff, readPaidTimeOff, spendPaidTimeOff } from "./paid-tim
 import { firstWinBonusDay, streakStamp, streakWithWinDays } from "./career-schema.mjs";
 import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { autoMeritShare, autoPaysAsHand, effortAttendance, effortParts } from "./effort.mjs";
-import { watchedSourceWeight } from "./watched-source.mjs";
+import { ditheredMerit, watchedSourceWeight } from "./watched-source.mjs";
 import { chapterReplayShare, countSlotPay, replayShare, storyActScale, storyBoutShare } from "./story-replay.mjs";
 import { handsOnLine } from "./hands-on.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, bookReceipt, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
@@ -195,9 +195,10 @@ export function watchedTurnsWeight(e, watched, speeds, table = undefined) {
  * Set each line's `counted`: the Merit of it that counts toward the Clearance Level. `before[i]` is the line's Merit
  * before the Timesheet trimmed it and `parts[i]` the part of that earned without the player (charged to `source`);
  * what the Timesheet paid of that part counts at the source's weight, the attended rest at the hand and watched
- * weights in the proportion of `shares`. A line never counts more than it paid.
+ * weights in the proportion of `shares`. A line never counts more than it paid. With `sourceWeight` (a watched reel)
+ * and `ditherKey` (the receipt's id), the whole credit is dithered (ditheredMerit); every other line is rounded.
  */
-export function countLines(e, lines, before, parts, shares, source, sourceWeight = null) {
+export function countLines(e, lines, before, parts, shares, source, sourceWeight = null, ditherKey = null) {
   const { clearanceWeight, watchedWeightAt } = e;
   const unattendedWeight = sourceWeight ?? clearanceWeight(source);
   const attendedShares = shares.hand + shares.watched;
@@ -206,7 +207,8 @@ export function countLines(e, lines, before, parts, shares, source, sourceWeight
   lines.forEach((line, index) => {
     const unattendedPaid = Math.max(0, parts[index] - (before[index] - line.merit));
     const attended = Math.max(0, line.merit - unattendedPaid);
-    line.counted = Math.min(line.merit, wholeMerit(attended * attendedWeight + unattendedPaid * unattendedWeight));
+    const exact = attended * attendedWeight + unattendedPaid * unattendedWeight;
+    line.counted = Math.min(line.merit, sourceWeight !== null && ditherKey !== null ? ditheredMerit(exact, ditherKey, index) : wholeMerit(exact));
   });
   // A watched reel counted by its time on screen (watched-source.mjs) says so, so the payroll can give the reason.
   if (sourceWeight !== null && sourceWeight < clearanceWeight(source)) lines.push({ id: "watched-time", merit: 0, tickets: 0, stubs: 0, counted: 0, source, share: Math.round((100 * sourceWeight) / clearanceWeight(source)) / 100 });
@@ -349,7 +351,7 @@ export function applyMatchResult(e, state, receipt) {
   // what was earned without the player still counts toward the level at its source's weight (countLines).
   const exempt = timesheetExempt(timesheetRules, receipt.event);
   const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid });
-  countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelSeconds));
+  countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelSeconds), String(receipt.matchId ?? ""));
   // The Hands-on bonus (hands-on.mjs) for the turns played by hand, from the bout's own lines; then Paid Time Off
   // (paid-time-off.mjs), scaled the same way, so neither pays on the other. Play wholly without the player gets neither.
   const handsOn = handsOnLine(earn.handsOn, lines, unattended ? 0 : shares.hand * autoShare.rate, e.stubRate);
@@ -394,7 +396,7 @@ export function applyMatchResult(e, state, receipt) {
  * bonus for passing, and a first-pass bonus the first time a fighter passes (the caller knows the fighter's record).
  * Paid once per run id, like a match. The bouts themselves are paid as matches.
  */
-export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firstPassWithFighter = false, foughtShare = 1, watchedShare = 0, watchedPace = 1, day = null, at = null, timesheetSource = "ladder-auto", unpaid = false }) {
+export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firstPassWithFighter = false, foughtShare = 1, watchedShare = 0, watchedPace = 1, chainWatchedShare, chainWatchedPace = 1, day = null, at = null, timesheetSource = "ladder-auto", unpaid = false }) {
   const { chargeLines, countLines, earn, levelOf, settle, tableShare, unlockEverything, unlockedRoster } = e;
   const rules = earn.fieldTestRun;
   const level = levelOf(state);
@@ -406,8 +408,17 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
   // table's rate: the part whose reels were watched to the end (`watchedShare`) like a watched reel (never charged, and
   // counted by the share of their 1x length they played, `watchedPace`, as each reel is: watched-source.mjs), the rest
   // charged to the Timesheet, so auto-played runs cannot farm Merit past it.
+  // Watched reels count by who played them: a one-tap reel as ladder-watched, a reel Standing Orders played as
+  // auto-continue-watched, each at its own source's weight (the Ladder rules audit: a watched one-tap reel is never
+  // second-class because the run also used orders). A caller that names no chain share files every watched reel under
+  // the run's source, as before.
   const fought = Math.min(1, Math.max(0, Number(foughtShare) || 0));
-  const watched = Math.min(1 - fought, Math.max(0, Number(watchedShare) || 0));
+  const unit = (value) => Math.max(0, Number(value) || 0);
+  const split = chainWatchedShare !== undefined;
+  const reels = split
+    ? [{ share: unit(watchedShare), pace: watchedPace, source: "ladder-watched" }, { share: unit(chainWatchedShare), pace: chainWatchedPace, source: "auto-continue-watched" }]
+    : [{ share: unit(watchedShare), pace: watchedPace, source: timesheetSource === "auto-continue" ? "auto-continue-watched" : "ladder-watched" }];
+  const watched = Math.min(1 - fought, reels.reduce((sum, reel) => sum + reel.share, 0));
   const autoRate = (1 - fought - watched) * tableShare("auto-battle");
   const attendedRate = fought + watched * tableShare("auto-battle");
   const ticketsEarned = fought + (rules.ticketsCountWatched ? watched : 0) >= (rules.ticketsNeedFoughtShare ?? 0);
@@ -427,8 +438,9 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
   if (!lines.length) return none("too-short");
   const paidBefore = lines.map((line) => line.merit);
   const charged = chargeLines(state, lines, autoParts, { day, source: timesheetSource, unpaid });
-  const watchedSource = timesheetSource === "auto-continue" ? "auto-continue-watched" : "ladder-watched";
-  const watchedWeight = watchedSourceWeight(e, watchedSource, 1, Math.min(1, Math.max(0, Number(watchedPace) || 0)), 1) ?? 1;
+  const reelWeight = (reel) => watchedSourceWeight(e, reel.source, 1, Math.min(1, unit(reel.pace)), 1) ?? 1;
+  const reelShares = reels.reduce((sum, reel) => sum + reel.share, 0);
+  const watchedWeight = reelShares > 0 ? reels.reduce((sum, reel) => sum + reel.share * reelWeight(reel), 0) / reelShares : 1;
   countLines(lines, paidBefore, autoParts, { hand: fought, watched: watched * tableShare("auto-battle"), unwatched: 0, watchedWeight }, timesheetSource);
   if (charged.line) lines.push(charged.line);
   const totals = tally(lines);

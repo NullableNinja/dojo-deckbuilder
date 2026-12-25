@@ -1,6 +1,9 @@
 // A device clock set back never reopens a day already filed: every daily gate reads today as max(the calendar day,
 // the career's latest day filed). An honest player (a clock that only moves forward, a time-zone hop) loses nothing
 // but, at worst, a day's extra.
+// First, before any module reads the date: "today" is one fixed day, so two reads never straddle a midnight
+// (tests/helpers/fixed-today.mjs).
+import "../helpers/fixed-today.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createCareerStore, economy, exportCode, parseCode } from "../../app/career/career.ts";

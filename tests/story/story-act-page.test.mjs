@@ -4,10 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { demoEnv, demoRaw } from "../helpers/story-fixtures.mjs";
-import { emptySaga, recordChapterResult } from "../../engine/story/saga.mjs";
+import { actsOpened, arcHandoff, emptySaga, recordChapterResult } from "../../engine/story/saga.mjs";
 import { checkPackage } from "../../engine/story/package-check.mjs";
 import { loadRefs } from "../../scripts/lib/story-package-fs.mjs";
-import { actPageClosedBy } from "../../app/story/story-act-page.ts";
+import { actNotices, actPageClosedBy } from "../../app/story/story-act-page.ts";
 
 const PKG = demoEnv().pkg;
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -93,4 +93,20 @@ test("the page comes first, with one docked step on to the arc complete, and its
   assert.match(page, /<h1 id="saga-act-filed-title" ref=\{headingRef\} tabIndex=\{-1\}>/, "focus lands on the page's heading");
   assert.match(page, /<b className="saga-act-filed-stamp" aria-hidden="true">Filed<\/b>/);
   assert.match(read("app/story/story.css"), /@media \(prefers-reduced-motion: no-preference\) \{ :root:not\(\[data-motion="reduced"\]\) \.saga-act-filed-stamp \{ animation:/);
+});
+
+test("the arc complete screen says an act is coming soon only when it offers no next lead (UX review, #665)", () => {
+  const keyLines = ["parry-1", "bento-1", "ch-006-1", "ch-033-1", "ch-005-1", "ch-040-1", "ch-007-1", "ch-036-1", "ch-026-1", "ch-002-1", "ch-028-1", "ch-039-1", "ch-025-1", "ch-015-1"];
+  const before = keyLines.reduce(win, emptySaga(PKG));
+  // The Belt Collector closes Act IV: Act V is coming soon, but Sir Kixalot's side case is next, so only the lead shows.
+  const collector = win(before, "ch-034-1");
+  const opened = actsOpened(PKG, before, collector);
+  assert.deepEqual(opened.map(({ act, comingSoon }) => ({ act, comingSoon })), [{ act: "V", comingSoon: true }]);
+  assert.equal(arcHandoff(PKG, collector, "arc-034")?.arcId, "arc-032");
+  assert.deepEqual(actNotices(opened, true), [], "a next lead: no coming-soon box above it");
+  // With nothing left to lead to, the box is the screen's way on.
+  assert.deepEqual(actNotices(opened, false).map(({ act }) => act), ["V"], "no next lead: the coming-soon box shows");
+  // An act that opens is always named.
+  assert.deepEqual(actNotices([{ act: "IV", arcs: 5, comingSoon: false }], true).map(({ act }) => act), ["IV"]);
+  assert.match(read("app/story/story-arc-complete.tsx"), /actNotices\(view\.opened, Boolean\(view\.handoff && next\)\)/);
 });

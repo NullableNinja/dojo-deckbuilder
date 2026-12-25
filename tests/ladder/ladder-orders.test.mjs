@@ -114,11 +114,12 @@ test("200 seeds: a run on orders equals the same choices made by hand, and every
     for (const entry of auto.orderLog) {
       assert.equal(entry.stop, hand.stop, `seed ${seed}: the log follows the run stop by stop`);
       const kind = currentStop(hand).kind;
-      if (entry.kind === "fight") { assert.ok(isFight(kind)); hand = recordBout(hand, { stop: hand.stop, auto: true, ...fakeBout(hand) }); }
+      if (entry.kind === "fight") { assert.ok(isFight(kind)); hand = recordBout(hand, { stop: hand.stop, auto: true, chain: true, ...fakeBout(hand) }); }
       else hand = byHand(hand, entry);
     }
     assert.deepEqual(strip(auto), strip(hand), `seed ${seed}`);
     assert.equal(auto.orderLog.filter((entry) => entry.kind === "fight").length, auto.bouts.length);
+    assert.ok(auto.bouts.every((bout) => bout.chain === true), `seed ${seed}: every bout the orders played says so`);
   }
   // Pure: the same run and orders decide the same step, however often and on a copy.
   const run = startChain({ ...newRun(FIGHTER, 77, AT), stop: STOPS.findIndex((stop) => stop.kind === "boon") }, defaultOrders("offensive"));
@@ -133,7 +134,7 @@ test("on the real engine, a run on orders equals the same bouts and choices by h
     assert.ok(auto.orderLog.filter((entry) => entry.kind === "fight").length >= 5);
     let hand = newRun(FIGHTER, seed, AT);
     for (const entry of auto.orderLog) {
-      if (entry.kind === "fight") { const bout = autoBattle(hand, { table: TABLE, style: "defensive", names: String }); hand = recordBout(hand, { stop: hand.stop, won: bout.won, hpAfter: bout.hpAfter, opponentId: bout.setup.opponentId, auto: true }); }
+      if (entry.kind === "fight") { const bout = autoBattle(hand, { table: TABLE, style: "defensive", names: String }); hand = recordBout(hand, { stop: hand.stop, won: bout.won, hpAfter: bout.hpAfter, opponentId: bout.setup.opponentId, auto: true, chain: true }); }
       else hand = byHand(hand, entry);
     }
     assert.deepEqual(strip(auto), strip(hand));

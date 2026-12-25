@@ -4,10 +4,12 @@ import { economy } from "../../app/career/career.ts";
 import { ladderPayPreview } from "../../app/ladder/ladder-pay-preview.ts";
 import { newRun, boutSetup } from "../../engine/ladder/run.mjs";
 import { spendFullPay } from "../helpers/full-pay.mjs";
+import { ditheredMerit } from "../../engine/economy/watched-source.mjs";
+import { matchIdFor } from "../../app/career/match-id.ts";
 
 const day = "2026-12-14";
 const state = economy.newCareer({ profileId: "ladder-preview", createdAt: day + "T12:00:00Z", rngSeed: 1 });
-const setup = { ...boutSetup(newRun("DDB-CHR-CORE-004", 17)), difficulty: "certified" };
+const setup = { ...boutSetup(newRun("DDB-CHR-CORE-004", 17, `${day}T12:00:00.000Z`)), difficulty: "certified" };
 const table = { tempo: true, locations: false, balancedMarket: true, houseRules: [] };
 const UNWATCHED = { watch: false }, WATCHED = { watch: true };
 const timesheet = (used, carried = 0) => ({ ...state, timesheet: { day, used, carried, bySource: { "ladder-auto": used } } });
@@ -69,7 +71,10 @@ test("Watch on: the forecast is exact at the reel's speed, 2x counting what a fu
   const share = Number(earn.clearance.watchedReelShare["ladder-watched"]);
   for (const speed of [2, 4]) {
     const win = at(speed);
-    assert.equal(win.clearance, Math.round(win.merit * weight * Math.min(1, share / speed)), `${speed}x`);
+    // Dithered by the bout's match id, the one its receipt files under (matchIdFor), so the forecast is the filed credit.
+    const matchId = matchIdFor({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId] });
+    assert.equal(win.clearance, ditheredMerit(win.merit * weight * Math.min(1, share / speed), matchId, 0), `${speed}x`);
+    assert.deepEqual(at(speed), win, `${speed}x: the same forecast every time`);
   }
   assert.ok(at(2).clearance < at(1).clearance, "a 2x watch counts less past full pay");
   assert.deepEqual(at(0), at(1), "Step is watched at the player's own pace: as 1x");

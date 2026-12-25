@@ -6,6 +6,7 @@ import { autoBattle } from "../../app/ladder/ladder-bout.ts";
 import { newRun } from "../../app/ladder/ladder-run.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { reelPlannedSeconds } from "../../app/mat/reel-timing.ts";
+import { MEMOS, memoEventOn } from "../../engine/run/memo.mjs";
 
 const TABLE = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing");
 const FIGHTERS = ["DDB-CHR-CORE-001", "DDB-CHR-CORE-004", "DDB-CHR-CORE-006", "DDB-CHR-CORE-011", "DDB-CHR-CORE-020", "DDB-CHR-CORE-030"];
@@ -15,6 +16,22 @@ const SEEDS = 12;
 export const REEL_SAMPLE_DAY = "2027-01-01";
 
 const samples = new Map();
+const DAY_MS = 86_400_000;
+
+/**
+ * One pinned day per Building Notice in the deck (engine/run/memo.mjs MEMOS): the first day from `from` on which each
+ * notice is up, in deck order. Read from the notice data and its rotation, never from a notice's name or the clock.
+ */
+export function noticeDays({ from = REEL_SAMPLE_DAY, within = 120 } = {}) {
+  const first = new Map();
+  const start = Date.parse(`${from}T12:00:00.000Z`);
+  for (let offset = 0; offset < within && first.size < MEMOS.length; offset += 1) {
+    const day = new Date(start + offset * DAY_MS).toISOString().slice(0, 10);
+    const id = memoEventOn(new Date(`${day}T12:00:00.000Z`))?.id;
+    if (id && !first.has(id)) first.set(id, day);
+  }
+  return MEMOS.filter((memo) => first.has(memo.id)).map((memo) => ({ notice: memo.id, day: first.get(memo.id) }));
+}
 
 /** The sample's reel lengths at 1x on `day` (YYYY-MM-DD), in seconds, in a fixed order (fighter by fighter, seed by seed). */
 export function ladderReelSeconds({ day = REEL_SAMPLE_DAY } = {}) {

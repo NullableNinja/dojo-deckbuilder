@@ -19,7 +19,7 @@ test("W1-14: the strip shows the chosen act's covers only, the act select is the
   assert.doesNotMatch(source, /saga-act-fold|<details/, "no second act switcher under the strip");
   assert.match(source, /const inAct = spine\.filter\(\(entry\) => \(env\.pkg\.arcs\.get\(entry\.id\)\?\.act \?\? ""\) === act\);/);
   assert.match(source, /<select aria-label="Jump to act"/);
-  assert.match(source, /aria-label=\{`\$\{act \? `Act \$\{act\}, arc` : "Arc"\} \$\{index \+ 1\}: /);
+  assert.match(source, /aria-label=\{coverLabel\(\{ act, index, shown, complete: entry\.complete \}\)\}/);
 });
 
 test("W1-14: ★ is kept for Gold Stars; a cover counts chapters in words", async () => {
@@ -40,4 +40,12 @@ test("Story's unlayered button reset leaves the shared .button alone, so the her
   const css = read("app/story/story.css");
   assert.match(css, /:where\(\.saga-screen, \.saga-sheet, \.saga-stage, \.saga-arcs\) :where\(button:not\(\.button\)\) \{ font: inherit; color: inherit;/);
   assert.doesNotMatch(css, /:where\(button\) \{ font: inherit; color: inherit;/);
+});
+
+test("a cover's spoken name holds the words it shows, in order: title before 'locked' (WCAG 2.5.3, A11Y-D35)", async () => {
+  const { coverLabel } = await import("../../app/story/story-chapter-label.ts");
+  assert.equal(coverLabel({ act: "I", index: 1, shown: ["No Meal Deal", "Locked"], complete: false }), "Act I, arc 2: No Meal Deal, locked");
+  assert.equal(coverLabel({ act: "II", index: 0, shown: ["Rolling Copier", "2 of 4 chapters"], complete: true }), "Act II, arc 1: Rolling Copier, 2 of 4 chapters, complete");
+  assert.equal(coverLabel({ act: "", index: 2, shown: ["Basement", "Coming soon"], complete: false }), "Arc 3: Basement, coming soon");
+  assert.match(read("app/story/story-arc.tsx"), /aria-label=\{coverLabel\(\{ act, index, shown, complete: entry\.complete \}\)\}/);
 });

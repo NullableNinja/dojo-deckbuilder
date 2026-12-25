@@ -4,6 +4,7 @@
   "measuredOn": "2026-12-22",
   "files": [
     { "file": "tests/engine/card-trials-shard-1.test.mjs", "seconds": 173 },
+    { "file": "tests/career/ladder-notice-pacing.test.mjs", "seconds": 50 },
     { "file": "tests/engine/boss-card-trials.test.mjs", "seconds": 23 },
     { "file": "tests/engine/card-trials-shard-2.test.mjs", "seconds": 147 },
     { "file": "tests/engine/card-trials-shard-3.test.mjs", "seconds": 140 },

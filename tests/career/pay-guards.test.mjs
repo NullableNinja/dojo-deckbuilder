@@ -1,5 +1,8 @@
 // Pay never rests on records the player can edit: the Hiring Round's daily full-pay cap counts the career's filed
 // hires, a hire needs the career's own winning receipt, and an away clock edited back is raised to the latest day filed.
+// First, before any module reads the date: "today" is one fixed day, so two reads never straddle a midnight
+// (tests/helpers/fixed-today.mjs).
+import "../helpers/fixed-today.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fullPaidContractsToday, HIRING_ROUND_RULE } from "../../engine/ladder/temp-contract.mjs";

@@ -1,5 +1,8 @@
 // A queued launch is kept where the player can edit it, so the mat checks it again: a kind this build launches, its
 // mode open at this Clearance Level, and for the clock-keyed paying kinds today's day or week and the seed it deals.
+// First, before any module reads the date: "today" is one fixed day, so two reads never straddle a midnight
+// (tests/helpers/fixed-today.mjs).
+import "../helpers/fixed-today.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { launchRefusal } from "../../app/play/launch-guard.ts";

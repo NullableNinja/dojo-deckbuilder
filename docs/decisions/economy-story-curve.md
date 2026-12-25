@@ -18,13 +18,13 @@ Decided Dec 23 (below): an act budget, with every act at today's pay. The full p
 | I | 5 | 5 | 1 | 4,365 | 5.1% | 5.5% |
 | II | 9 | 9 | 1 | 7,857 | 9.2% | 9.5% |
 | III | 8 | 8 | 1 | 6,984 | 8.2% | 8.5% |
-| IV | 2 | 6 | 1 | 5,238 | 6.2% | 6.5% |
+| IV | 6 | 6 | 1 | 5,238 | 6.2% | 6.5% |
 | V | 0 | 8 | 1 | 6,984 | 8.2% | 8.5% |
 | VI | 0 | 6 | 1 | 5,238 | 6.2% | 6.5% |
-| **All** | 24 | 42 | | 36,666 | **43.1%** | 44.5% |
+| **All** | 28 | 42 | | 36,666 | **43.1%** | 44.5% |
 
 Level 30 is at 85,000 (curve revision 5). `node --experimental-strip-types scripts/measure/story-credit-measure.mjs`
-prints this table. Act IV's two live cases (#650) price at 873 each, the projected rate, so its row reads the same before and after they went live.
+prints this table. Act IV's six live cases (#650's key line and #665's four side cases) price at 873 each, the projected rate, so its row reads the same as when it was projected.
 
 **What the earlier figures got wrong.** This note first measured "144 chapters, 205%" (and later `--all` read 102
 chapters, 141.6%) by pricing every Classic chapter still in the unconverted arcs. Converted acts keep one chapter per

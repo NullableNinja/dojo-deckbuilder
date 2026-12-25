@@ -188,7 +188,7 @@ function PhoneTopBar({ round, phase, word, over, wear, assist, onMenu, onPhase, 
   const reacting = phase === "defense-window" || phase === "reversal-window";
   return <header className={`pm-top${auto ? " has-auto" : ""}`}>
     <div className="pm-brand"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="30" height="30" /><b>Dojo <span>Deckbuilder</span></b></div>
-    <button type="button" className="pm-icon pm-menu-button" onClick={onMenu} aria-haspopup="dialog" aria-label="Mat menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg><small>Menu</small></button>
+    <button type="button" className="pm-icon pm-menu-button" data-mat-menu="" onClick={onMenu} aria-haspopup="dialog" aria-label="Mat menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg><small>Menu</small></button>
     <div className="pm-turn" aria-live="polite">
       <b className="pm-round"><small>Round</small>{round}</b>
       {wear && <span className="pm-wear" role="note" aria-label="House rule: Durability is on" title="House rule: Durability is on"><WearGlyph /><small aria-hidden="true">Wear</small></span>}

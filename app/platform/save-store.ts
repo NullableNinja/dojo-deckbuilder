@@ -367,14 +367,18 @@ export function exportableRecords(storage: Pick<StorageBackend, "key" | "length"
 let beforeReplace: (backend: StorageBackend, key: string) => void = () => {};
 export function onBeforeReplace(hook: (backend: StorageBackend, key: string) => void) { beforeReplace = hook; }
 
+/** What a set of writes did: the names written, and the names whose write the store refused (storage full). */
+export type AppliedRecords = { written: string[]; refused: string[] };
+
 /**
- * Write a set of records with the change times they carry (a cloud merge) instead of "now". A null
- * value removes the record. Returns the names written. Change notices go out as for any write.
+ * Write a set of records with the change times they carry (a cloud merge) instead of "now". A null value removes the
+ * record. A write the store refuses is skipped and named in `refused`, so the caller can tell the player and try again
+ * (cloud sync does both); the other records are still written. Change notices go out as for any write.
  */
-export function applyRecords(records: Record<string, string | null>, stamps: SaveStamps = {}) {
+export function applyRecordsReporting(records: Record<string, string | null>, stamps: SaveStamps = {}): AppliedRecords {
   const backend = providers.local();
-  if (!backend) return [];
-  const written: string[] = [];
+  if (!backend) return { written: [], refused: [] };
+  const written: string[] = [], refused: string[] = [];
   for (const [name, value] of Object.entries(records)) {
     if (movesWithPlayer(name) && switchedElsewhere(backend)) continue; // another tab switched accounts: see above
     try {
@@ -382,15 +386,19 @@ export function applyRecords(records: Record<string, string | null>, stamps: Sav
       if (value === null) backend.removeItem(saveKey(name));
       else backend.setItem(saveKey(name), value);
       written.push(name);
-    } catch {
-      /* storage full: keep going; the next sync tries again */
+    } catch (error) {
+      softFailure("apply-record-refused", error);
+      refused.push(name);
     }
   }
   // The records keep the change times they arrived with; their fingerprints are learnt so they never read as new.
   remember(backend, Object.fromEntries(written.filter(isSynced).map((name) => [name, stamps[name] ?? null])));
   for (const name of written) tell({ name, removed: records[name] === null });
-  return written;
+  return { written, refused };
 }
+
+/** `applyRecordsReporting` for a caller that needs only the names written. */
+export const applyRecords = (records: Record<string, string | null>, stamps: SaveStamps = {}) => applyRecordsReporting(records, stamps).written;
 const FORMAT = `${SAVE_PREFIX}save-format`;
 type Migration = { to: number; run: (backend: StorageBackend) => void };
 

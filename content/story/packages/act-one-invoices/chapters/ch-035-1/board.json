@@ -48,7 +48,7 @@
       "kind": "event",
       "x": 11.49,
       "y": 51.68,
-      "label": "Witness noticeboard",
+      "label": "The noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -74,7 +74,7 @@
       "y": 17.86,
       "exit": "t14",
       "cost": 3,
-      "label": "Pneumatic tube"
+      "label": "Service stair"
     },
     {
       "id": "t10",
@@ -120,7 +120,7 @@
       "kind": "event",
       "x": 87.31,
       "y": 30.02,
-      "label": "Witness noticeboard",
+      "label": "The patch notes",
       "passing": [
         {
           "kind": "event.draw"
@@ -149,7 +149,8 @@
       "id": "t20",
       "kind": "treasure",
       "x": 88.54,
-      "y": 74.02
+      "y": 74.02,
+      "objective": true
     },
     {
       "id": "t21",
@@ -210,7 +211,7 @@
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "The referees' room"
     }
   },
   "edges": [
