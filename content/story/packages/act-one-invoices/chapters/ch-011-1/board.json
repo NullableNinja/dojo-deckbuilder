@@ -28,6 +28,7 @@
       "kind": "witness",
       "x": 10.47,
       "y": 82.76,
+      "label": "Auction lot tag",
       "objective": true
     },
     {
@@ -48,7 +49,7 @@
       "kind": "event",
       "x": 10.55,
       "y": 49.52,
-      "label": "Witness noticeboard",
+      "label": "The auction notice",
       "passing": [
         {
           "kind": "event.draw"
@@ -65,7 +66,9 @@
       "id": "t08",
       "kind": "treasure",
       "x": 10.42,
-      "y": 27.63
+      "y": 27.63,
+      "label": "Auction lot tag",
+      "objective": true
     },
     {
       "id": "t09",
@@ -74,14 +77,15 @@
       "y": 16.76,
       "exit": "t14",
       "cost": 3,
-      "label": "Pneumatic tube"
+      "label": "Service stair"
     },
     {
       "id": "t10",
       "kind": "hazard",
       "x": 15.43,
       "y": 8.9,
-      "label": "Wet floor"
+      "label": "Auction lot tag",
+      "objective": true
     },
     {
       "id": "t11",
@@ -99,13 +103,16 @@
       "id": "t13",
       "kind": "shop",
       "x": 64.67,
-      "y": 9.18
+      "y": 9.18,
+      "label": "Auction lot tag",
+      "objective": true
     },
     {
       "id": "t14",
       "kind": "witness",
       "x": 82.23,
       "y": 8.8,
+      "label": "Auction lot tag",
       "objective": true
     },
     {
@@ -120,7 +127,7 @@
       "kind": "event",
       "x": 86.42,
       "y": 27.48,
-      "label": "Witness noticeboard",
+      "label": "The half-time bill",
       "passing": [
         {
           "kind": "event.draw"
@@ -131,7 +138,9 @@
       "id": "t17",
       "kind": "rest",
       "x": 86.54,
-      "y": 38.36
+      "y": 38.36,
+      "label": "Auction lot tag",
+      "objective": true
     },
     {
       "id": "t18",
@@ -149,7 +158,9 @@
       "id": "t20",
       "kind": "treasure",
       "x": 86.16,
-      "y": 71.48
+      "y": 71.48,
+      "label": "Auction lot tag",
+      "objective": true
     },
     {
       "id": "t21",
@@ -190,6 +201,7 @@
       "x": 44.38,
       "y": 43.21,
       "wing": "side-office",
+      "label": "Auction lot tag",
       "objective": true
     },
     {
@@ -197,7 +209,9 @@
       "kind": "training",
       "x": 40.6,
       "y": 31.74,
-      "wing": "side-office"
+      "wing": "side-office",
+      "label": "Auction lot tag",
+      "objective": true
     },
     {
       "id": "a5",
@@ -210,7 +224,7 @@
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "The costume store"
     }
   },
   "edges": [
