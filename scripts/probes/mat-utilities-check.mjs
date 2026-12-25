@@ -37,6 +37,9 @@ for (const [width, height] of sizes) for (const theme of ["light", "dark"]) {
   const found = await page.evaluate(measure);
   const problems = [];
   if (!found.bar) problems.push("no utilities bar");
+  // The overlap checks below read false for a missing box, so the boxes they need must be there (the coach line is optional).
+  if (!found.pill) problems.push("no action pill to keep clear of");
+  if (!found.items.length) problems.push("no utilities to measure");
   // Each item, not the bar's box: the pills used to spill out of a fixed-width bar over their neighbours.
   for (const item of found.items) for (const [name, other] of [["action pill", found.pill], ["phase word", found.phase], ["coach line", found.coach]]) if (overlaps(item, other)) problems.push(`"${item.label}" overlaps the ${name}`);
   for (const item of found.items) if (item.width < 44 || item.height < 44) problems.push(`"${item.label}" is ${Math.round(item.width)}×${Math.round(item.height)}`);

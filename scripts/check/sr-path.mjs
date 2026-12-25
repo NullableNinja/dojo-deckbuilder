@@ -74,7 +74,10 @@ function checkSaid(said, where, failures) {
     if (line.text.split(/\s+/).length > MAX_STATUS_WORDS) failures.push(`${where}: the Autopilot status re-announced "${line.text}"`);
   }
   for (const line of said.filter((entry) => entry.away)) failures.push(`${where}: the away lane's closed sheet is in the page ("${line.text}")`);
-  for (const reel of new Set(said.filter((entry) => entry.reel).map((entry) => entry.reel))) {
+  const reels = new Set(said.filter((entry) => entry.reel).map((entry) => entry.reel));
+  // A run that said no reel's lines would skip the order and repeat checks below and pass on nothing.
+  if (!reels.size) failures.push(`${where}: no bout's reel said anything, so its order was not checked`);
+  for (const reel of reels) {
     const lines = said.filter((entry) => entry.reel === reel && !entry.muted).map((entry) => entry.text);
     const won = lines.findIndex((text) => /wins|is over/.test(text));
     const paid = lines.findIndex((text) => /Merit filed/.test(text));
