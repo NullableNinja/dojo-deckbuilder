@@ -321,8 +321,8 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
       } else {
         for (const name of ["--reel-stage-room", "--reel-controls-room", "--reel-after-room"]) reel.style.removeProperty(name);
         delete reel.dataset.tight;
-        delete reel.dataset.small;
       }
+      markSmallFighters(reel);
     };
     const reshaped = () => { layBeside(false); unfoldTrailing(reel); measure(); };
     const resized = new ResizeObserver(measure);
@@ -395,8 +395,16 @@ function keepFighterFloor(reel: HTMLElement, stage: HTMLElement, room: number, a
   // where the caption keeps a two-line minimum (larger text), and less margin would flicker between the two.
   if (room < floor) reel.dataset.tight = "";
   else if (room - 2 * line >= floor) delete reel.dataset.tight;
-  // A fighter this small is mostly covered by its effects' tabs and stickers: the reel moves them off the figure. It is
-  // judged as drawn: a picture fitted to a narrow box stands shorter than the box.
+}
+
+/**
+ * A fighter this small is mostly covered by its effects' tabs and stickers: the reel moves them off the figure
+ * (`data-small`). Judged as drawn (a picture fitted to a narrow box stands shorter than the box), in every layout, so a
+ * reel turned on its side keeps it only while it still applies (code desk, PR 698).
+ */
+function markSmallFighters(reel: HTMLElement) {
+  const drawn = [...reel.querySelectorAll<HTMLImageElement>(":scope > .bout-reel__stage .reel-standee img")].filter((image) => image.complete && image.naturalHeight > 0);
+  if (!drawn.length) return;
   const standing = Math.min(...drawn.map((image) => Math.min(image.offsetHeight, (image.offsetWidth * image.naturalHeight) / image.naturalWidth)));
   if (standing < SMALL_FIGHTER) reel.dataset.small = ""; else delete reel.dataset.small;
 }

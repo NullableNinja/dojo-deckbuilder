@@ -212,8 +212,9 @@
 .reel-standee-count { display: none; }
 .bout-reel[data-small] .reel-standee-status .fx-tabs { display: none; }
 .bout-reel[data-small] .reel-standee-count { position: absolute; bottom: 2px; left: 50%; z-index: 2; display: block; max-width: calc(100% - 4px); padding: 1px 6px; overflow: hidden; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 3px; font: 700 var(--pf-text-floor)/1.4 var(--pf-label); letter-spacing: .04em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; translate: -50% 0; }
-/* A beat's notes (+1 card) stand at the fighter's feet too: the chip steps up over them. */
-.bout-reel[data-small] .reel-fighter:has(> .reel-notes) .reel-standee-count { bottom: 26px; }
+/* A beat's notes (+1 card) stand at the fighter's feet too: they rise over the chip, so however many rows they wrap to
+   none of them covers it (Codex, PR 698). */
+.bout-reel[data-small] .reel-fighter:has(.reel-standee-count) > .reel-notes { bottom: 28px; }
 .bout-reel[data-small] .reel-standee-status.fx-compact .rush-sticker { top: 0; padding: 1px 4px; font-size: var(--pf-text-floor); line-height: 1.1; }
 .bout-reel[data-small] .reel-standee-status.fx-inner-right .rush-sticker { right: auto; left: 0; }
 .bout-reel[data-small] .reel-standee-status.fx-inner-left .rush-sticker { right: 0; left: auto; }
