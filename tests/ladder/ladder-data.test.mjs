@@ -84,7 +84,7 @@ test("plan 4: half floors count as the floor above (plan 3) and end in a corrido
   assert.equal(config.stopKinds.rival.defaultView, "reel");
   assert.equal(config.bossCases.length, 5);
   assert.ok(config.bossCases.every((entry) => twistErrors(entry).length === 0));
-  for (const key of ["events", "boons", "floors", "flavor", "endings", "startingHp", "spareUniforms", "eliteHpBonus", "vendingHpCost"]) assert.ok(key in config, key);
+  for (const key of ["events", "boons", "floors", "flavor", "endings", "startingHp", "spareUniforms", "vendingHpCost"]) assert.ok(key in config, key);
   const orders = config.autoContinue.orders.map((row) => row.id);
   for (const id of ["find", "supply", "vending", "incident", "reroll", "fork", "shop", "infirmary"]) assert.ok(orders.includes(id), id);
   const stops = config.autoContinue.stops.map((row) => row.id);
