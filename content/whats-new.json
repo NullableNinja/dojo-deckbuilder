@@ -10,15 +10,15 @@
     },
     {
       "date": "2026-12-25",
-      "title": "Ladder: fair Auto pay on every Building Notice",
-      "body": "Watching Auto on the Ladder now earns fair credit whatever the week's Building Notice is. Each Ladder bout also records correctly whether you or Auto played it.",
+      "title": "Ladder: Auto earns level credit fairly on every Building Notice",
+      "body": "Watching Auto on the Ladder now earns fair level credit whatever the week's Building Notice is. A reel you start and watch yourself now counts in full, even in a run that also used Standing Orders.",
       "tryIt": "#ladder",
       "prs": [684, 676]
     },
     {
       "date": "2026-12-25",
       "title": "Smoother on every screen",
-      "body": "Field Manual links open right where you are, and keyboard and screen-reader focus stays on the mat during a fight. On wide screens the Daily Bout's Fight button clears the tab bar, and card faces keep their text at 12px or larger.",
+      "body": "Field Manual links open straight at the part you picked, with no jump, and keyboard and screen-reader focus stays on the mat during a fight. On wide screens the Daily Bout's Fight button clears the tab bar, and large card faces and fighter faces keep 12px text.",
       "tryIt": "#manual",
       "prs": [674, 673, 675, 672]
     },
