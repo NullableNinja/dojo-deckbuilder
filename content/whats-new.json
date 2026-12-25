@@ -2,6 +2,27 @@
   "$comment": "What's new: changes a player can see on main now, one entry per change, newest first, in words a player uses. Each body is 1 to 3 plain sentences. prs lists the merged pull requests the entry describes (add an entry only once its PR has merged). tryIt is an optional route hash (#cards) the entry's Try it link opens. Shown from the Field Agent card (app/platform/whats-new.ts, docs/decisions/whats-new/).",
   "entries": [
     {
+      "date": "2026-12-25",
+      "title": "Story: Act IV is complete",
+      "body": "Act IV's four side cases are open: Sir Kixalot, the Nerfhammer, El Pollo Rojo and Ronin Reroll. Story's pay forecasts now follow what each act actually pays.",
+      "tryIt": "#campaigns",
+      "prs": [665, 659]
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Ladder: fair Auto pay on every Building Notice",
+      "body": "Watching Auto on the Ladder now earns fair credit whatever the week's Building Notice is. Each Ladder bout also records correctly whether you or Auto played it.",
+      "tryIt": "#ladder",
+      "prs": [684, 676]
+    },
+    {
+      "date": "2026-12-25",
+      "title": "Smoother on every screen",
+      "body": "Field Manual links open right where you are, and keyboard and screen-reader focus stays on the mat during a fight. On wide screens the Daily Bout's Fight button clears the tab bar, and card faces keep their text at 12px or larger.",
+      "tryIt": "#manual",
+      "prs": [674, 673, 675, 672]
+    },
+    {
       "date": "2026-12-23",
       "title": "Personnel and Search fit your phone, and sideways gets more room",
       "body": "On a phone, Personnel and Search each fit one screen, and the tab bar steps aside when the keyboard opens. Held sideways, headings fit on one line, and the mat gets a wider hand. When a card asks you to put things in order, the mat names the card that is asking.",
