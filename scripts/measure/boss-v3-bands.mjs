@@ -68,7 +68,46 @@ export const PLAYER_TEAMS = { count: 32, seeds: 24 };
  * in data, rather than given a wider cap. Keyed like the checks ("<encounter> auto" per fixed team, "<encounter> memo
  * off", "case <id>", "ladder player teams" per player-like team); the count is at SEEDS (PLAYER_TEAMS.seeds for the
  * player-like teams) and scales with a smaller tuning run. */
-export const CELL_SEEDS = Object.freeze({});
+export const CELL_SEEDS = Object.freeze({
+  // Sized from six runs' spreads (tests/engine/boss-v3-balance.cell-noise.json) so 3 SD stays within margin + 2.4, then
+  // rounded up 1.5 times for a six-run spread's own uncertainty (P6-16). The Cases are also dealt enough for the spread.
+  "case seating-chart": 816,
+  "case traffic-court": 360,
+  "case the-cabinet": 288,
+  "case refund-denial": 264,
+  "buffer-mini-boss memo off": 672,
+  "snack-fu-rival auto": 360,
+  "warranty-void-final-boss memo off": 216,
+  "cone-rival student": 768,
+  "foldwell-final-boss auto": 168,
+});
+
+/** The seeds a seedable cell is dealt by default (SEEDS; STUDENT_SEEDS for a Student cell; PLAYER_TEAMS.seeds for the
+ * player-like teams). */
+const standardSeeds = (cell) => (cell.endsWith(" student") ? STUDENT_SEEDS : cell === "ladder player teams" ? PLAYER_TEAMS.seeds : SEEDS);
+/** The cells a check is measured on: derived checks read their sources' cells (a Final's floor its Auto, the Case
+ * spread every Case, a fixed team's ladder the ladder). Raid and memo-gain checks have no seedable cell. */
+function cellsOf(key) {
+  if (key.endsWith(" final floor")) return [key.replace(/ final floor$/, " auto")];
+  if (key === "case spread") return V3_CASES.map((entry) => `case ${entry.id}`);
+  if (key.startsWith("ladder team ")) return ["ladder auto"];
+  if (key.startsWith("ladder player teams")) return ["ladder player teams"];
+  if (key === "memo gain" || key.startsWith("raid ")) return [];
+  return [key];
+}
+/** How many times its default seeds a check is dealt (its least-dealt cell), so a spread measured at the default seeds
+ * scales to sd / sqrt(this). */
+export function seedFactor(key) {
+  const cells = cellsOf(key);
+  return cells.length ? Math.min(...cells.map((cell) => (CELL_SEEDS[cell] ?? standardSeeds(cell)) / standardSeeds(cell))) : 1;
+}
+/** Whether a HOLDING check can flag on a re-deal: three spreads past its band edge beyond its allowance (P6-16). `check`
+ * carries its measured value and band edges; `noise` is its spread at the seeds it is dealt. */
+export function holdingAtRisk({ value, edges: [low, high] }, noise) {
+  if (!(noise > 0)) return false;
+  const margin = Math.min(value - low, high - value);
+  return 3 * noise > margin + allowance(noise, true);
+}
 export const RAID_WEEKS = Array.from({ length: 52 }, (_, at) => `2027-W${String(at + 1).padStart(2, "0")}`);
 
 const percent = (runs) => Math.round((100 * runs.filter((run) => run.won).length) / Math.max(1, runs.length));
@@ -94,7 +133,7 @@ function jobsFor(seeds, studentSeeds, fighters, rollKey) {
   for (const encounter of V3_ENCOUNTERS) {
     perTeam(encounter.id, () => [encounter], "auto", cell(`${encounter.id} auto`));
     pooled(encounter.id, () => [encounter], "memoOff", cell(`${encounter.id} memo off`));
-    pooled(encounter.id, () => [encounter], "student", studentSeeds);
+    pooled(encounter.id, () => [encounter], "student", CELL_SEEDS[`${encounter.id} student`] ? Math.round((CELL_SEEDS[`${encounter.id} student`] * studentSeeds) / STUDENT_SEEDS) : studentSeeds);
   }
   const ladder = (seed) => drawLadderV3(new Rng(seed));
   perTeam("ladder", ladder, "auto", cell("ladder auto"));
@@ -181,10 +220,10 @@ function rosterChecks(report) {
   return report.roster.flatMap((row) => {
     const band = BANDS[row.stage];
     return [
-      { key: `${row.id} auto`, value: row.auto, miss: outside(row.auto, band.auto), text: `${row.id}: Auto ${row.auto}% (band ${band.auto.join("-")}; teams ${row.byTeam.join(", ")})` },
-      { key: `${row.id} student`, value: row.student, miss: under(row.student, band.student), text: `${row.id}: Student ${row.student}% (floor ${band.student})` },
-      ...(row.stage === "final-boss" ? [{ key: `${row.id} final floor`, value: row.auto, miss: under(row.auto, BANDS.finalFloor), text: `${row.id}: Auto ${row.auto}% (a Final never under ${BANDS.finalFloor})` }] : []),
-      { key: `${row.id} memo off`, value: row.memoOff, miss: under(row.memoOff, BANDS.memo.memoOffFloor), text: `${row.id}: memo off ${row.memoOff}% (floor ${BANDS.memo.memoOffFloor})` },
+      { key: `${row.id} auto`, value: row.auto, edges: band.auto, miss: outside(row.auto, band.auto), text: `${row.id}: Auto ${row.auto}% (band ${band.auto.join("-")}; teams ${row.byTeam.join(", ")})` },
+      { key: `${row.id} student`, value: row.student, edges: [band.student, Infinity], miss: under(row.student, band.student), text: `${row.id}: Student ${row.student}% (floor ${band.student})` },
+      ...(row.stage === "final-boss" ? [{ key: `${row.id} final floor`, value: row.auto, edges: [BANDS.finalFloor, Infinity], miss: under(row.auto, BANDS.finalFloor), text: `${row.id}: Auto ${row.auto}% (a Final never under ${BANDS.finalFloor})` }] : []),
+      { key: `${row.id} memo off`, value: row.memoOff, edges: [BANDS.memo.memoOffFloor, Infinity], miss: under(row.memoOff, BANDS.memo.memoOffFloor), text: `${row.id}: memo off ${row.memoOff}% (floor ${BANDS.memo.memoOffFloor})` },
     ];
   });
 }
@@ -195,17 +234,17 @@ function runChecks(report) {
   const gains = report.roster.filter((row) => row.auto - row.memoOff >= BANDS.memo.gain).length;
   const spread = Math.max(...cases.map((entry) => entry.auto)) - Math.min(...cases.map((entry) => entry.auto));
   return [
-    { key: "memo gain", value: gains, miss: under(gains, BANDS.memo.bosses), text: `reading the memo gains ${BANDS.memo.gain}+ points on ${gains} of ${report.roster.length} Bosses (need ${BANDS.memo.bosses})` },
-    { key: "ladder auto", value: ladder.auto, miss: outside(ladder.auto, BANDS.ladder.auto), text: `random ladder: Auto ${ladder.auto}% (band ${BANDS.ladder.auto.join("-")}; teams ${ladder.byTeam.join(", ")})` },
-    ...ladder.byTeam.map((rate, index) => ({ key: `ladder team ${index + 1}`, value: rate, miss: under(rate, BANDS.ladder.teamFloor), text: `random ladder, team ${index + 1} (${TEAMS[index].join(" ")}): Auto ${rate}% (floor ${BANDS.ladder.teamFloor})` })),
-    { key: "ladder player teams p10", value: ladder.playerTeams.p10, miss: under(ladder.playerTeams.p10, BANDS.ladder.playerTeams.p10), text: `random ladder, player-like teams: 10th percentile ${ladder.playerTeams.p10}% (floor ${BANDS.ladder.playerTeams.p10})` },
-    { key: "ladder player teams median", value: ladder.playerTeams.median, miss: outside(ladder.playerTeams.median, BANDS.ladder.playerTeams.median), text: `random ladder, player-like teams: median ${ladder.playerTeams.median}% (band ${BANDS.ladder.playerTeams.median.join("-")})` },
-    { key: "ladder student", value: ladder.student, miss: under(ladder.student, BANDS.ladder.student), text: `random ladder: Student ${ladder.student}% (floor ${BANDS.ladder.student})` },
-    ...cases.map((entry) => ({ key: `case ${entry.id}`, value: entry.auto, miss: outside(entry.auto, BANDS.case.auto), text: `case ${entry.id}: Auto ${entry.auto}% (band ${BANDS.case.auto.join("-")})` })),
-    { key: "case spread", value: spread, miss: over(spread, BANDS.case.spread), text: `the Cases spread ${spread} points (at most ${BANDS.case.spread})` },
-    { key: "raid median", value: raid.median, miss: outside(raid.median, BANDS.raid.median), text: `Regional Manager: median damage ${raid.median} (band ${BANDS.raid.median.join("-")})` },
-    { key: "raid 120+", value: raid.over120, miss: outside(raid.over120, BANDS.raid.over120), text: `Regional Manager: 120+ damage in ${raid.over120}% of weeks (band ${BANDS.raid.over120.join("-")})` },
-    { key: "raid full kill", value: raid.fullKill, miss: over(raid.fullKill, BANDS.raid.fullKill), text: `Regional Manager: a full kill in ${raid.fullKill}% of weeks (at most ${BANDS.raid.fullKill})` },
+    { key: "memo gain", value: gains, edges: [BANDS.memo.bosses, Infinity], miss: under(gains, BANDS.memo.bosses), text: `reading the memo gains ${BANDS.memo.gain}+ points on ${gains} of ${report.roster.length} Bosses (need ${BANDS.memo.bosses})` },
+    { key: "ladder auto", value: ladder.auto, edges: BANDS.ladder.auto, miss: outside(ladder.auto, BANDS.ladder.auto), text: `random ladder: Auto ${ladder.auto}% (band ${BANDS.ladder.auto.join("-")}; teams ${ladder.byTeam.join(", ")})` },
+    ...ladder.byTeam.map((rate, index) => ({ key: `ladder team ${index + 1}`, value: rate, edges: [BANDS.ladder.teamFloor, Infinity], miss: under(rate, BANDS.ladder.teamFloor), text: `random ladder, team ${index + 1} (${TEAMS[index].join(" ")}): Auto ${rate}% (floor ${BANDS.ladder.teamFloor})` })),
+    { key: "ladder player teams p10", value: ladder.playerTeams.p10, edges: [BANDS.ladder.playerTeams.p10, Infinity], miss: under(ladder.playerTeams.p10, BANDS.ladder.playerTeams.p10), text: `random ladder, player-like teams: 10th percentile ${ladder.playerTeams.p10}% (floor ${BANDS.ladder.playerTeams.p10})` },
+    { key: "ladder player teams median", value: ladder.playerTeams.median, edges: BANDS.ladder.playerTeams.median, miss: outside(ladder.playerTeams.median, BANDS.ladder.playerTeams.median), text: `random ladder, player-like teams: median ${ladder.playerTeams.median}% (band ${BANDS.ladder.playerTeams.median.join("-")})` },
+    { key: "ladder student", value: ladder.student, edges: [BANDS.ladder.student, Infinity], miss: under(ladder.student, BANDS.ladder.student), text: `random ladder: Student ${ladder.student}% (floor ${BANDS.ladder.student})` },
+    ...cases.map((entry) => ({ key: `case ${entry.id}`, value: entry.auto, edges: BANDS.case.auto, miss: outside(entry.auto, BANDS.case.auto), text: `case ${entry.id}: Auto ${entry.auto}% (band ${BANDS.case.auto.join("-")})` })),
+    { key: "case spread", value: spread, edges: [-Infinity, BANDS.case.spread], miss: over(spread, BANDS.case.spread), text: `the Cases spread ${spread} points (at most ${BANDS.case.spread})` },
+    { key: "raid median", value: raid.median, edges: BANDS.raid.median, miss: outside(raid.median, BANDS.raid.median), text: `Regional Manager: median damage ${raid.median} (band ${BANDS.raid.median.join("-")})` },
+    { key: "raid 120+", value: raid.over120, edges: BANDS.raid.over120, miss: outside(raid.over120, BANDS.raid.over120), text: `Regional Manager: 120+ damage in ${raid.over120}% of weeks (band ${BANDS.raid.over120.join("-")})` },
+    { key: "raid full kill", value: raid.fullKill, edges: [-Infinity, BANDS.raid.fullKill], miss: over(raid.fullKill, BANDS.raid.fullKill), text: `Regional Manager: a full kill in ${raid.fullKill}% of weeks (at most ${BANDS.raid.fullKill})` },
   ];
 }
 

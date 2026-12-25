@@ -4,7 +4,7 @@
 // allowance: three times its spread, at least 1 point, at most 4.5, so never 5. A hand-built report, so this runs in the fast tier without the sim.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allowance, bandBaseline, bandProblems, bandRegressions, HOLD_CAP, NOISE_CAP, NOISE_MIN } from "../../scripts/measure/boss-v3-bands.mjs";
+import { allowance, bandBaseline, bandProblems, bandRegressions, HOLD_CAP, holdingAtRisk, NOISE_CAP, NOISE_MIN, seedFactor } from "../../scripts/measure/boss-v3-bands.mjs";
 
 const report = (caseRate, rivalAuto = 88) => ({
   roster: [{ id: "a-rival", stage: "rival", auto: rivalAuto, byTeam: [rivalAuto], memoOff: 80, student: 75 }],
@@ -73,4 +73,16 @@ test("a holding check's allowance is exactly three times its spread, no minimum,
   assert.deepEqual([0.1, 0.2, 0.5, 0.8, 1].map((noise) => allowance(noise, true)), [0.3, 0.6, 1.5, 2.4, 2.4], "no 1-point minimum, capped at 2.4");
   assert.equal(HOLD_CAP, 2.4);
   assert.ok(NOISE_MIN <= HOLD_CAP, "a missing check's minimum is at most the holding cap");
+});
+
+test("a holding check is at risk when three spreads reach past its edge beyond its allowance; more seeds shrink the spread", () => {
+  const near = { value: 38, edges: [30, 40] };
+  assert.equal(holdingAtRisk(near, 3.49), true, "2 inside the edge with spread 3.49: 10.5 > 2 + 2.4");
+  assert.equal(holdingAtRisk(near, 3.49 / Math.sqrt(8.5)), false, "the same cell dealt 8.5 times the seeds");
+  assert.equal(holdingAtRisk({ value: 35, edges: [30, 40] }, 2), false, "5 inside, spread 2: 6 <= 5 + 2.4");
+  assert.equal(holdingAtRisk({ value: 85, edges: [85, 92] }, 1), true, "on the edge, spread 1: 3 > 0 + 2.4");
+  assert.equal(holdingAtRisk({ value: 71, edges: [70, Infinity] }, 0), false, "no spread: exact, never at risk");
+  assert.ok(seedFactor("case seating-chart") > 1, "a seeded cell is dealt more");
+  assert.equal(seedFactor("case spread"), Math.min(seedFactor("case seating-chart"), seedFactor("case traffic-court"), seedFactor("case the-cabinet"), seedFactor("case refund-denial")), "the spread reads its least-dealt Case");
+  assert.equal(seedFactor("raid 120+"), 1, "a raid check has no seedable cell");
 });

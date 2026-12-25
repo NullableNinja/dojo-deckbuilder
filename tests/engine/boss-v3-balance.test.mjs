@@ -14,10 +14,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { V3_ENCOUNTERS } from "../../engine/bosses/v3/content.mjs";
 import { readFileSync } from "node:fs";
-import { allowance, bandChecks, bandProblems, bandRegressions, clearRates, measureBands, NOISE_CAP, TEAMS } from "../../scripts/measure/boss-v3-bands.mjs";
+import { allowance, bandChecks, bandProblems, bandRegressions, CELL_SEEDS, clearRates, holdingAtRisk, measureBands, NOISE_CAP, seedFactor, TEAMS } from "../../scripts/measure/boss-v3-bands.mjs";
 
 const report = await measureBands();
 const baseline = JSON.parse(readFileSync(new URL("./boss-v3-balance.baseline.json", import.meta.url), "utf8"));
+const cellNoise = JSON.parse(readFileSync(new URL("./boss-v3-balance.cell-noise.json", import.meta.url), "utf8")).sd;
 
 test("no band check moves further from its band (each tier for Auto and the Student floor, memo gain and the memo-off floor, the ladders, the Cases and the Regional Manager)", (context) => {
   assert.deepEqual(bandRegressions(report, baseline), []);
@@ -74,6 +75,20 @@ test("a check drifting within its recorded noise is not a regression; a check wi
     const lines = bandRegressions(moved(report, check.key, Math.sign(check.miss)), baseline);
     assert.ok(lines.some((line) => line.startsWith(check.text.split(":")[0])), `${check.key}: a point further out is a regression`);
   }
+});
+
+// P6-16, self-enforcing: a holding check flags only by landing past its band edge beyond its allowance, so one that
+// sits close to its edge needs enough seeds that three spreads stay within its margin plus its allowance. Re-derived
+// from today's measured values and the stored spreads (scaled to each cell's seeds), so content that moves a check
+// toward its edge fails here until its CELL_SEEDS entry is raised.
+test("no holding check is at risk of flagging on a re-deal: each one near its edge has CELL_SEEDS enough", () => {
+  const atRisk = bandChecks(report)
+    .filter((check) => check.miss === 0 && cellNoise[check.key] > 0)
+    .map((check) => ({ check, noise: cellNoise[check.key] / Math.sqrt(seedFactor(check.key)) }))
+    .filter(({ check, noise }) => holdingAtRisk(check, noise))
+    .map(({ check, noise }) => `${check.key}: value ${check.value}, spread ${noise.toFixed(2)} at ${seedFactor(check.key).toFixed(2)}x seeds`);
+  assert.deepEqual(atRisk, [], "raise these cells' CELL_SEEDS (scripts/measure/boss-v3-bands.mjs)");
+  for (const key of Object.keys(CELL_SEEDS)) assert.ok(cellNoise[key] !== undefined || key === "ladder player teams", `${key}: a seeded cell has a stored spread`);
 });
 
 test("flat curves: 3 HP either way moves no encounter by more than 15 points (paired seeds, the first team)", async () => {
