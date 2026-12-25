@@ -79,6 +79,14 @@ type UtilitiesProps = {
 };
 
 /** The mat's tools beside the hand toggle (wide screens): one More menu, the Auto button and the rules version. */
+/** The desk mat's first Tab stop, hidden until focused: it jumps to More at the mat's foot, where Leave the mat and
+ *  the logs are, past every card on the table (A11Y-D32). The phone mat's Menu is already its first stop. A button,
+ *  not a link: the app routes by the address's #. */
+export function MatSkipLink() {
+  const toMenu = () => [...document.querySelectorAll<HTMLElement>("[data-mat-menu]")].find((menu) => menu.getClientRects().length > 0)?.focus();
+  return <button type="button" className="skip-link" onClick={toMenu}>Skip to mat menu</button>;
+}
+
 export function MatUtilities({ game, over, auto, sound, phoneFits, openDesk, openLog, backToPhone, reference, leave, leaveAsks }: UtilitiesProps) {
   const moreMenu = useRef<HTMLDetailsElement>(null);
   /** Picking from "More" folds the menu away (left open, it covers Market and Leave the mat) and leaves focus on "More",
@@ -91,7 +99,7 @@ export function MatUtilities({ game, over, auto, sound, phoneFits, openDesk, ope
   return <footer className="qd-mat-utilities" aria-label="Quick Duel utilities">
     {/* W1-04: one menu holds the mat's tools, so only More and Auto share the bar's column and nothing spills over the
         phase word, the coach line, Loadout or Combos. Market is also on the Ascend dock, where it is used. */}
-    <details className="qd-mat-more" ref={moreMenu}><summary>More</summary><div className="qd-mat-more__menu"><button type="button" onClick={fromMoreMenu(() => openDesk("market"))}>Market</button>{reference && <button type="button" onClick={fromMoreMenu(reference)}>Look up a rule or card</button>}<button type="button" onClick={fromMoreMenu(openLog)}>Fight log</button><button type="button" onClick={fromMoreMenu(() => openDesk("belt"))}>Belt ledger</button><button type="button" className="qd-sound-toggle" aria-pressed={sound.enabled} title={sound.enabled ? "Sound on (Paper Foley)" : "Sound off"} onClick={sound.toggle}><span className="qd-sound-icon" aria-hidden="true">{sound.enabled ? "♪" : "×"}</span><span className="qd-sound-label">{sound.enabled ? "Sound on" : "Sound off"}</span></button>{phoneFits && <button type="button" onClick={fromMoreMenu(backToPhone)}>Back to phone mat</button>}<button type="button" onClick={fromMoreMenu(leave)} aria-haspopup={leaveAsks ? "dialog" : undefined}>Leave the mat</button></div></details>{!over && <AutoButton auto={auto} variant="desk" />}
+    <details className="qd-mat-more" ref={moreMenu}><summary data-mat-menu="">More</summary><div className="qd-mat-more__menu"><button type="button" onClick={fromMoreMenu(() => openDesk("market"))}>Market</button>{reference && <button type="button" onClick={fromMoreMenu(reference)}>Look up a rule or card</button>}<button type="button" onClick={fromMoreMenu(openLog)}>Fight log</button><button type="button" onClick={fromMoreMenu(() => openDesk("belt"))}>Belt ledger</button><button type="button" className="qd-sound-toggle" aria-pressed={sound.enabled} title={sound.enabled ? "Sound on (Paper Foley)" : "Sound off"} onClick={sound.toggle}><span className="qd-sound-icon" aria-hidden="true">{sound.enabled ? "♪" : "×"}</span><span className="qd-sound-label">{sound.enabled ? "Sound on" : "Sound off"}</span></button>{phoneFits && <button type="button" onClick={fromMoreMenu(backToPhone)}>Back to phone mat</button>}<button type="button" onClick={fromMoreMenu(leave)} aria-haspopup={leaveAsks ? "dialog" : undefined}>Leave the mat</button></div></details>{!over && <AutoButton auto={auto} variant="desk" />}
     <span className="qd-mat-rules">Rules {game.definition.rulesVersion} · engine</span>
   </footer>;
 }

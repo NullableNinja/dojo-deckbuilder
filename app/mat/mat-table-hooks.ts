@@ -17,6 +17,7 @@ import { beatAtSpeed, type AutoSpeed } from "./auto-battle-controls.ts";
 import { findCardName, vfxFor } from "./mat-vfx.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSession } from "./engine-session.ts";
 import type { DeskView } from "./mat-parts";
+export { useMatFocusKeeper } from "./mat-focus-keeper.ts";
 
 /** How long the mat holds a promotion (the BELT UP! moment) before the Upgrade desk returns. */
 export const PROMOTION_CEREMONY_MS = 1900;
