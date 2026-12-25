@@ -9,7 +9,7 @@ import { matchIdFor } from "../../app/career/match-id.ts";
 
 const day = "2026-12-14";
 const state = economy.newCareer({ profileId: "ladder-preview", createdAt: day + "T12:00:00Z", rngSeed: 1 });
-const setup = { ...boutSetup(newRun("DDB-CHR-CORE-004", 17)), difficulty: "certified" };
+const setup = { ...boutSetup(newRun("DDB-CHR-CORE-004", 17, `${day}T12:00:00.000Z`)), difficulty: "certified" };
 const table = { tempo: true, locations: false, balancedMarket: true, houseRules: [] };
 const UNWATCHED = { watch: false }, WATCHED = { watch: true };
 const timesheet = (used, carried = 0) => ({ ...state, timesheet: { day, used, carried, bySource: { "ladder-auto": used } } });

@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { CORRIDOR, GAMBLES, chooseCorridor, corridorDice, corridorFor, gambleDie, validateLadderDice } from "../../engine/ladder/corridor.mjs";
 import { FIGHTERS } from "../../engine/ladder/kit.mjs";
 import { newRun, passStop, readSavedRecord, stopsFor, currentStop, resolverOf } from "../../engine/ladder/run.mjs";
+/** The day these runs start on: a run takes that day's Building Notice, so it is fixed, not the day the tests run. */
+const RUN_DAY = "2026-12-14T12:00:00.000Z";
 import { applyStep, decide, defaultOrders, stepWords } from "../../engine/ladder/orders.mjs";
 import { applyRunEffects } from "../../engine/run/effects.mjs";
 
@@ -57,7 +59,7 @@ test("the data check catches a bad target, a cost over 6, a Merit payout and a f
 });
 
 test("a corridor closes every half floor, between it and the floor above, keyed on its own draw", () => {
-  const run = newRun(fighter, 7);
+  const run = newRun(fighter, 7, RUN_DAY);
   const stops = stopsFor(run);
   const corridors = stops.map((stop, index) => ({ stop, index })).filter(({ stop }) => stop.kind === "corridor");
   assert.equal(corridors.length, 6);
@@ -193,7 +195,7 @@ test("Auto keeps through the same calls a person's taps make, and its pick is th
 });
 
 test("the corridor is only open on a corridor, and passing it is not a way round it", () => {
-  const run = newRun(fighter, 3);
+  const run = newRun(fighter, 3, RUN_DAY);
   assert.equal(corridorFor(run), null);
   assert.equal(chooseCorridor(run, 0), run);
   const at = atCorridor(3);

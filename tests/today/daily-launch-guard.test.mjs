@@ -2,6 +2,9 @@
 // launch check at the mat used an old seed formula, so today's real Daily was taken for an edited request and started
 // as an ordinary match: no event, nothing filed at the K.O., and the desk offered the same bout again. These tests send
 // the very request each clock-keyed launcher builds through the mat's check, then play the Daily out and file it.
+// First, before any module reads the date: "today" is one fixed day, so two reads never straddle a midnight
+// (tests/helpers/fixed-today.mjs).
+import "../helpers/fixed-today.mjs";
 import "../equivalence/base-roster-pin.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
