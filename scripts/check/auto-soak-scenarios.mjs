@@ -37,8 +37,11 @@ const SHEET = "dialog[open]:not(.bout-reel)";
 export function soakChapters() {
   const pkg = indexPackage(loadPackage(STORY_PACKAGE));
   const order = pkg.meta.saga.arcs ?? [...pkg.arcs.keys()];
-  return order.filter((arcId) => pkg.arcs.has(arcId) && arcLive(pkg, arcId) && SOAK_ACTS.has(pkg.arcs.get(arcId).act))
+  const chapters = order.filter((arcId) => pkg.arcs.has(arcId) && arcLive(pkg, arcId) && SOAK_ACTS.has(pkg.arcs.get(arcId).act))
     .flatMap((arcId) => pkg.arcs.get(arcId).chapters.map((chapterId) => ({ arcId, chapterId, act: pkg.arcs.get(arcId).act })));
+  // No live chapter in the soaked acts would drop every Story scenario without a word.
+  if (!chapters.length) throw new Error(`no live Story chapter in acts ${[...SOAK_ACTS].join(", ")} to soak`);
+  return chapters;
 }
 
 /** A finished reel that waits for the player ("See the report →"); "Carry on" closes itself, so it is left alone. */

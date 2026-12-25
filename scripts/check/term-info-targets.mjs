@@ -31,9 +31,10 @@ async function openPaySheet(page) {
 const SIZES = [{ width: 360, height: 800, phone: true }, { width: 390, height: 844, phone: true }, { width: 844, height: 390, phone: true }, { width: 1440, height: 900, phone: false }];
 const CONTROLS = "a[href], button, input, select, textarea, summary, [role=button], [tabindex='0']";
 
-/** Runs in the page: every visible ⓘ, with what a tap at each edge of its 44px square lands on and what else is there. */
+/** Runs in the page: every visible ⓘ and term chip (both are tap targets, so both keep the 44px rule: the lead, Dec 23),
+ *  with what a tap at each edge of its 44px square lands on and what else is there. */
 function measureChips([controls, scope]) {
-  return [...(document.querySelector(scope) ?? document).querySelectorAll(".term-info")].filter((chip) => chip.getBoundingClientRect().width > 0).map((chip) => {
+  return [...(document.querySelector(scope) ?? document).querySelectorAll(".term-info, .term-chip")].filter((chip) => chip.getBoundingClientRect().width > 0).map((chip) => {
     chip.scrollIntoView({ block: "center" });
     const box = chip.getBoundingClientRect();
     const x = box.left + box.width / 2, y = box.top + box.height / 2;
@@ -177,12 +178,15 @@ export async function checkTermInfoTargets(browser, base, failures) {
       if (target.act) await target.act(page);
       await page.waitForSelector(".term-info, .term-chip", { timeout: 8000 });
       await chipsSteady(page);
-      for (const chip of await page.evaluate(measureChips, [CONTROLS, target.scope ?? "body"])) {
+      const measured = await page.evaluate(measureChips, [CONTROLS, target.scope ?? "body"]);
+      for (const chip of measured) {
         chips += 1;
         if (chip.misses) failures.push(`${where}: "${chip.name}" misses ${chip.misses} of 4 taps at the edge of its 44px square`);
         if (chip.crowding.length) failures.push(`${where}: "${chip.name}"'s 44px square covers ${chip.crowding.join(", ")}`);
       }
       await checkNotes(page, size.phone, where, failures, target.scope);
+      // By page as well as in all: a page that measured no ⓘ or chip checked nothing.
+      if (!measured.length) failures.push(`${where}: no ⓘ or chip was measured on this page`);
       if (target.key === "daily-result-pay") await checkPartLanding(page, size.phone, where, failures);
     } catch (error) {
       failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
