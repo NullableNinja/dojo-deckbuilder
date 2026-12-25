@@ -194,12 +194,24 @@
 .bout-reel__nudge { flex: 1 1 100%; margin: 0; color: var(--pf-action-text); font-weight: 700; font-size: 14px; }
 /* The reel's words keep the 12px floor (UX desk, PR 690): the standee's status tabs and the Rush Order sticker come from
    the mat's card effects (arena-card-fx.css, drawn smaller on the mat's compact cards), so the reel sizes its own. */
-.reel-standee-status.fx-compact .fx-tab { min-height: 20px; font-size: var(--pf-text-floor); }
+.reel-standee-status.fx-compact .fx-tab { min-height: 20px; max-width: 100%; font-size: var(--pf-text-floor); }
+/* A tab grows with its words, never clips them (UX desk, PR 700: at larger text "Rush Order" read "RUSH ORDE"): its
+   name wraps inside the tab, and the tabs' row is not clipped by the card effects' box. */
+.reel-standee-status.fx-compact .fx-tab b { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.reel-standee-status.fx-compact .arena-card-fx:has(> .fx-tabs) { overflow: visible; }
 .reel-standee-status.fx-compact .fx-tab svg { width: 12px; height: 12px; }
 .reel-standee-status.fx-compact .fx-tab em { font-size: var(--pf-text-floor); }
 .reel-standee-status.fx-compact .lam-label { font-size: var(--pf-text-floor); }
 .reel-standee-status.fx-compact .rush-sticker { font-size: 15px; }
 .reel-standee-status.fx-compact .rush-sticker small { font-size: var(--pf-text-floor); letter-spacing: .08em; }
+/* Larger text on a short phone (lead, PR 695): with the beat's line already at one and the fighters still short of
+   their floor, the trailing row folds to its first line and More (useStageRoom's foldTrailing); More shows the rest.
+   Nothing scrolls inside the reel. */
+/* More is laid out unseen (no room taken, no tab stop, nothing read) until the row folds, so its width is known. */
+.bout-reel__more { position: absolute; min-width: 44px; min-height: 44px; visibility: hidden; pointer-events: none; }
+.bout-reel[data-more="open"] > .bout-reel__after > .bout-reel__more { display: none; }
+.bout-reel[data-fold]:not([data-more="open"]) > .bout-reel__after > .bout-reel__more { position: static; display: inline-flex; visibility: visible; pointer-events: auto; }
+.bout-reel[data-fold]:not([data-more="open"]) > .bout-reel__after [data-folded] { display: none; }
 /* A small fighter (under 160px; useStageRoom marks the reel): its effects show as one chip at its feet, the figure
    clear, and the Rush Order sticker sits small at the outer corner, beside the head (UX desk, PR 695). The full list
    is the HP plate's description for a screen reader. */
