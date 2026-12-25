@@ -92,5 +92,7 @@ export const DEMO = {
     caseArc("arc-031", "DDB-CHR-CORE-031"), caseArc("arc-037", "DDB-CHR-CORE-037"), caseArc("arc-012", "DDB-CHR-CORE-012"), caseArc("arc-019", "DDB-CHR-CORE-019"), caseArc("arc-018", "DDB-CHR-CORE-018"),
     // Act III's side cases follow Act II's, one per PR (S4-6 on).
     caseArc("arc-009", "DDB-CHR-CORE-009"), caseArc("arc-041", "DDB-CHR-CORE-041"), caseArc("arc-013", "DDB-CHR-CORE-013"), caseArc("arc-024", "DDB-CHR-CORE-024"),
+    // Act IV's side cases (S5-5), after Act III's.
+    caseArc("arc-032", "DDB-CHR-CORE-032"), caseArc("arc-035", "DDB-CHR-CORE-035"), caseArc("arc-011", "DDB-CHR-CORE-011"), caseArc("arc-029", "DDB-CHR-CORE-029"),
   ],
 };

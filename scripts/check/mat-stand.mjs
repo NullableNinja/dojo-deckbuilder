@@ -12,7 +12,8 @@
 //     leaves it standing; Enter on a card focuses the dock's play button and a second Enter plays it; a swipe up that
 //     starts on the card's lower third (under its hint) plays it;
 //   - in Initiate, in Yell and while a card stands, no fan chip sits under Hand list, the tip or the pager;
-//   - upright, the computer's incoming panel never covers your own fighter's head;
+//   - upright, the computer's incoming panel never covers your own fighter's head; answering it (also on short phones,
+//     375x667 and 360x740, in both themes), the stood guard covers at most 5% of that panel and the arena keeps 100px;
 //   - in Yell, none of the mat's own words (its bar, strips, hand row, edge strips, dock) is under 12px, and upright,
 //     before any touch, no card is buried (each keeps at least a 44x10 strip; the idle-hand fix raises this).
 import { createRequire } from "node:module";
@@ -33,6 +34,11 @@ const MIN_TAP_AREA = 44 * 44;
 /** The least a card of the idle hand keeps to tap before any touch, until the idle-hand fix: a 44x10 strip. */
 const IDLE_MIN_TAP_AREA = 44 * 10;
 const MAX_FIGHTER_COVER = 0.3;
+/** Answering a strike: the most of the incoming panel the stood guard may cover, and the least height the arena keeps. */
+const MAX_INCOMING_COVER = 0.05;
+const MIN_ANSWER_ARENA = 100;
+/** Short phones (an iPhone SE, a short Android) where the answer's dock and the stood guard compete with the arena. */
+const SHORT_SIZES = [[375, 667], [360, 740]];
 /** How long Yell may take to offer a playable card (the computer's turn first, on a busy CI runner). */
 const YELL_READY_MS = 15_000;
 const INTRO = "button.face-off-go, button.scene-reveal-dismiss, button:has-text('Back to the mat')";
@@ -235,9 +241,11 @@ function standProblems(found) {
 }
 
 /** The computer's first strike, upright: its incoming panel never covers your own fighter's head (the top 40% of
- *  the fighter). It sits over the attacker, whose strike it names. */
-async function incomingProblems(browser, base, save, [width, height]) {
-  const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+ *  the fighter). It sits over the attacker, whose strike it names. Then a guard stands to answer it (mobile audit
+ *  mat-5): the stood card covers at most MAX_INCOMING_COVER of the incoming panel, which you read with it, and the
+ *  arena keeps MIN_ANSWER_ARENA of height (the dock does not grow into it). */
+async function incomingProblems(browser, base, save, [width, height], theme = "light") {
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
   await context.addInitScript(({ entries }) => {
     let seed = 7;
     Math.random = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -253,9 +261,34 @@ async function incomingProblems(browser, base, save, [width, height]) {
     const width = Math.min(panel.right, you.right) - Math.max(panel.left, you.left), height = Math.min(panel.bottom, you.top + you.height * 0.4) - Math.max(panel.top, you.top);
     return width > 0 && height > 0 ? Math.round(width * height) : 0;
   }) : 0;
+  const answer = came ? await standAGuard(page) : null;
   await context.close();
-  if (!came) return [`${width}x${height}: the computer's strike never showed its incoming panel`];
-  return overlap ? [`${width}x${height}: the incoming panel covers ${overlap}px² of your fighter's head`] : [];
+  const where = `${width}x${height} ${theme}`;
+  if (!came) return [`${where}: the computer's strike never showed its incoming panel`];
+  const problems = overlap ? [`${where}: the incoming panel covers ${overlap}px² of your fighter's head`] : [];
+  if (!answer) problems.push(`${where}: no guard could stand to answer the strike`);
+  else if (answer.left) problems.push(`${where}: the incoming panel left when the guard stood`);
+  else {
+    if (answer.cover > MAX_INCOMING_COVER) problems.push(`${where}: the stood guard covers ${Math.round(answer.cover * 100)}% of the incoming panel`);
+    if (answer.arena < MIN_ANSWER_ARENA) problems.push(`${where}: answering the strike squeezes the arena to ${answer.arena}px (needs ${MIN_ANSWER_ARENA})`);
+  }
+  return problems;
+}
+
+/** Stands the first card the hand can answer the strike with and measures, at rest, how much of the incoming panel it
+ *  covers (a share) and the arena's height; `left` when the panel is gone once it stands; null when none could stand. */
+async function standAGuard(page) {
+  await until(page, present(page, ".phone-mat .pm-fan .pm-slot.is-playable"), YELL_READY_MS);
+  const picked = await page.evaluate(() => { const card = document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card"); card?.click(); return Boolean(card); });
+  if (!picked || !await page.locator(".phone-mat .pm-hand > .pm-stand").first().waitFor({ timeout: 5000 }).then(() => true, () => false)) return null;
+  await matAtRest(page);
+  return page.evaluate(() => {
+    const panel = document.querySelector(".phone-mat .pm-incoming")?.getBoundingClientRect(), stand = document.querySelector(".phone-mat .pm-hand > .pm-stand").getBoundingClientRect();
+    const arena = Math.round(document.querySelector(".phone-mat .pm-arena").getBoundingClientRect().height);
+    if (!panel) return { cover: 0, arena, left: true };
+    const width = Math.min(panel.right, stand.right) - Math.max(panel.left, stand.left), height = Math.min(panel.bottom, stand.bottom) - Math.max(panel.top, stand.top);
+    return { cover: width > 0 && height > 0 ? (width * height) / (panel.width * panel.height) : 0, arena };
+  });
 }
 
 /** One stand case: deals a seeded match at its size, theme and motion, stands a card and measures it; returns how
@@ -300,6 +333,7 @@ export async function checkStandingCard(browser, base, failures) {
   let measured = 0;
   for (const stand of STAND_CASES) measured += await standCase(browser, base, save, stand, failures);
   for (const size of STAND_SIZES.filter(([width, height]) => height > width)) failures.push(...await incomingProblems(browser, base, save, size));
+  for (const size of SHORT_SIZES) for (const theme of ["light", "dark"]) failures.push(...await incomingProblems(browser, base, save, size, theme));
   return measured;
 }
 

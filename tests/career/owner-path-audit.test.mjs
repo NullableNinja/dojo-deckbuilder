@@ -39,7 +39,7 @@ test("Story on Auto at 2x pays the same Merit, Tickets and level progress as by 
 
 test("Story's content bound: one docket play-through and the replay ceiling, from the live chapters, are pinned", () => {
   const bound = storyCreditCeiling(economy, storyEnv());
-  assert.deepEqual({ chapters: bound.chapters, slots: bound.slots, firstPlay: bound.firstPlay, ceiling: Math.round(bound.ceiling) }, { chapters: 24, slots: 547, firstPlay: 20952, ceiling: 354219 }, "content or pay changed: restate docs/decisions/story-slot-pay.md SSP-3 and this pin");
+  assert.deepEqual({ chapters: bound.chapters, slots: bound.slots, firstPlay: bound.firstPlay, ceiling: Math.round(bound.ceiling) }, { chapters: 28, slots: 635, firstPlay: 24444, ceiling: 411645 }, "content or pay changed: restate docs/decisions/story-slot-pay.md SSP-3 and this pin");
   assert.ok(bound.firstPlay <= bound.ceiling);
   // The lead's target for a full first play-through by hand is about 70% of the curve (economy-story-curve.md).
   assert.ok(bound.firstPlayShare <= 0.7, `one docket play-through is ${(100 * bound.firstPlayShare).toFixed(1)}% of the curve`);
@@ -58,11 +58,12 @@ test("the Ladder's watched chain pays as by hand until the day's full pay is use
   assert.ok(chain.merit <= dayMerit + ladderSession(base, { minutes: 30 }).merit, "past it, no more than the everyday rate adds");
   assert.ok(chain.level >= dayMerit && chain.level < chain.merit, `the full pay counts in full, the rest by the minute: ${chain.level} of ${chain.merit}`);
   assert.ok(chain.level > hand.counted, `per bout as by hand, so faster than by hand per minute: ${chain.level} against ${hand.counted}`);
-  // Past the day's full pay the base rules pay: an hour, or a half hour, of the chain at 1x levels within -5%..0% of the Ladder by hand.
+  // Past the day's full pay the base rules pay: an hour, or a half hour, of the chain at 1x levels within -5%..0% of the
+  // Ladder by hand (OPA-3). The fast guard, on the pinned day; every Building Notice: tests/career/ladder-notice-pacing.test.mjs.
   for (const minutes of [30, 60]) {
     const byHand = sessionYield(base, "ladder-hand", { sessionMinutes: minutes }).counted;
-    const late = ladderSession(base, { minutes }).level;
-    assert.ok(late <= byHand && late >= byHand * 0.95, `${minutes} min past full pay: chain ${late} against ${byHand} by hand`);
+    const late = ladderSession(base, { minutes, reelDay: REEL_SAMPLE_DAY }).level;
+    assert.ok(late <= byHand && late >= byHand * 0.95, `${minutes} min past full pay on ${REEL_SAMPLE_DAY}: chain ${late} against ${byHand} by hand`);
   }
 });
 

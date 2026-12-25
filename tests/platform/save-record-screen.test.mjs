@@ -159,6 +159,7 @@ test("a save whose records are not text, or longer than one record may hold, is 
 
 test("the note for a copy kept aside on arrival says the device's own copy stayed", () => {
   assert.deepEqual(keptAsideWords({ key: KINDS.progress.key, label: "Wardrobe record", result: "kept", outcome: "kept-here" }), {
+    heading: "Kept aside",
     title: "A saved Wardrobe record couldn't be read; it's been kept aside",
     message: "The copy on this device stays as it was. The copy that couldn't be read stays on this device.",
   });
@@ -222,4 +223,42 @@ test("load: on a nearly full device, keeping an unreadable record aside never co
     assert.equal(store.getItem(stashKeyFor(key)), null, "the stash, which no longer fits, is the write left out");
     assert.deepEqual(told(), [[key, "no-room", "kept-here"]]);
   } finally { setSaveBackend("local", () => memory); }
+});
+
+test("merge: a readable cloud record this device has no room to write is told, and the sync is not up to date until it lands", async () => {
+  const { syncDevice } = await import("../../app/platform/cloud-runtime.ts");
+  const { syncMessage } = await import("../../app/platform/cloud-sync.ts");
+  deviceHolds({});
+  const kata = JSON.stringify({ version: 1, solved: ["k1"], note: "k".repeat(2_000) });
+  const theme = "\"dark\"";
+  const backend = cloud({ "paper-fu-kata-v1": kata, "paper-fu-theme": theme }, { "paper-fu-kata-v1": LATE, "paper-fu-theme": LATE });
+  const store = nearlyFull(1_000); // room for the small record, not for the kata
+  setSaveBackend("local", () => store);
+  try {
+    for (const round of ["first sync", "next sync"]) {
+      const result = await syncOnce(backend, syncDevice);
+      assert.equal(result.status, "device-full", `${round}: never reported up to date while the record is missing here`);
+      assert.match(syncMessage(result), /^Sync isn't complete/, `${round}: the status says so`);
+      assert.equal(store.getItem("paper-fu:paper-fu-kata-v1"), null, `${round}: the record did not fit`);
+      assert.ok(!result.applied.includes("paper-fu-kata-v1"), `${round}: a record not written never counts as arrived`);
+    }
+    assert.equal(store.getItem("paper-fu:paper-fu-theme"), theme, "the record that fits is still written");
+    assert.deepEqual(told(), [["paper-fu:paper-fu-kata-v1", "not-stored", "kept-here"]], "the player is told once, through the kept-aside notice");
+    assert.equal(backend.db.row.save.keys["paper-fu-kata-v1"], kata, "the cloud still holds it");
+    const roomy = nearlyFull(Infinity);
+    for (const [key, value] of store.data) roomy.data.set(key, value);
+    setSaveBackend("local", () => roomy);
+    const landed = await syncOnce(backend, syncDevice);
+    assert.equal(landed.status, "up-to-date", "with room again, the next sync writes it");
+    assert.deepEqual(landed.applied, ["paper-fu-kata-v1"]);
+    assert.equal(roomy.getItem("paper-fu:paper-fu-kata-v1"), kata);
+  } finally { setSaveBackend("local", () => memory); }
+});
+
+test("the note for an arriving copy that had no room to be written says the device's copy stayed and the next sync tries again", () => {
+  assert.deepEqual(keptAsideWords({ key: KINDS.progress.key, label: "Wardrobe record", result: "not-stored", outcome: "kept-here" }), {
+    heading: "Not saved on this device",
+    title: "An arriving copy of your Wardrobe record couldn't be saved on this device",
+    message: "There was no room left on this device to save it. The copy on this device stays as it was. The next sync tries again.",
+  });
 });

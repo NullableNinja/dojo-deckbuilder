@@ -66,3 +66,45 @@ Act IV gets Act III's floors (`rules.autoFloors.byAct.IV`): no fight or boss bou
 - **Elites:** both meet the S4-12 rule (Auto mean at least 75%) and stay under 95% by the hand proxy.
 
 **Pay pin (AT4-6).** The Story content bound moves from 22 chapters, 503 slots, first play 19,206 (22.6% of Level 30) and ceiling 325,506 (382.9%) to 24 chapters, 547 slots, first play 20,952 (24.6%) and ceiling 354,219 (416.7%). That is +9.1% for first play and +8.8% for the ceiling. SSP-3 is restated, and the pin is in `tests/career/owner-path-audit.test.mjs`.
+
+## S5-5. Act IV's side cases go live
+
+All four open with Panda's case, once Act III's key line is filed. So they lean only on Acts I–III's key lines: none of them names the register, -0606's owner, Clipwell or "owner before finder". Each speaks its one echo behind an earlier key case's world flags, so a player who chose the other way still sees a line.
+- **Pay.** As Act III's side cases: 8 Gold Stars on first clear and 6 on completing the arc (the Classic arc files said 4).
+- **Teaser ring** (data only, S4-10's pattern): Kixalot → Nerfhammer → Pollo → Ronin. The Belt Collector's case now points at the first side case still unplayed, as Clip's did into Act III's side cases.
+- **The docket.** With the side cases live, Home's line and the receipt say "Act V: coming soon" again (S5-1's rule, which needs no change).
+- **Retired chapters.** ch-011, ch-029, ch-032 and ch-035, chapters 1–4, are archived in `docs/story/archive/act-four/`, and chapters 2–4 are removed with their boards and overlays.
+- **The rules.** Each case adds no new name; Madam Misdemeanor, Pollo's elite, doesn't count (AT3-1). Each story stop shows four boxes or fewer. Each case has 18 events of its own (12 first-run, 6 replay-only). No six-word line repeats across live cases.
+
+| Case | Goal (simulator, 200–1,000 runs) | Echo | Boss | Elite | The reveal |
+|---|---|---|---|---|---|
+| **The Order of the Steel-Toed Foot** (Sir Kixalot, ch-032-1) | `hold`: don't fall below 23 HP before the Baron's bout (47%) | The Baron's flag from his case | The Baron, 20 HP | Punchline Pete, 16 HP | The royal invoice cites a copied clause that bills every registered party for protection given. Kixalot swears an oath of voluntary service with no renewal clause, and the Board files it: voluntary service is not a registered party's cost. |
+| **Working As Unintended** (the Nerfhammer, ch-035-1) | `collect`: three approval signatures (48%) | Karen's Bobby flag | Coach Karen, 34 HP | Venue Val, 28 HP | The "overtuned" rule was copied from a draft before anyone approved it, blank line and all. Six ranks are restored, and the Board files the rule that only the ordinary approval process may alter a record. Where the cut ranks went stays unsaid. |
+| **The Chicken Is Not Company Property** (El Pollo Rojo, ch-011-1) | `avoid`: one lap without stopping on an auction lot tag (52%) | C-07's flag from its case | C-07, 12 HP | **Madam Misdemeanor** (Boss Blitz, final-boss encounter) | The claim on his mask was copied from his old licensing record and lists his face as a fixture. The league's oath is filed. The face under the mask is not evidence and stays sealed. |
+| **Snake Eyes for the House** (Ronin Reroll, ch-029-1) | `exact`: land on the chalk circle (50%) | Steve's belt flag | Some guy named Steve, 17 HP | The Rebooter, 20 HP | One line survives the burned contract: rejected outcomes are billed to registered parties as costs of "the house", which stays unnamed. Ida's aside: "One roll. He let it land." |
+
+## S5-6. Madam Misdemeanor comes back as Pollo's elite
+
+Act IV's act elite in `story-mode.json` is now placed on Pollo's case (011-chapter-3, the mascot auction), where her trolley and her temporary permit belong. She reads 100% on 40 seeds at both certified and master difficulty. That is the known ceiling miss every Boss Blitz elite in Story shares (Captain Cone, Sister Cinder: S4-1): neither `opponentHp` nor `difficultySteps` reaches a Blitz encounter. It is re-measured after Bosses V3, with the Boss Blitz elite on Panda's case (AT4-4's someday note).
+
+## S5-7. Balance
+
+**The Auto floor check** (seeds 1–14, 8 CI seeds, then 40-seed confirmation): 0 cells under their floor, 0 known, and the odds are refit. One 8-seed miss in Kixalot's case (a Steve fight at 63%) was re-read on 40 seeds: lowest bout 95%, cleared.
+
+**40-seed readings** (80 runs):
+
+| Case | Bout | HP | Auto mean | Worst bout | Hand proxy |
+|---|---|---|---|---|---|
+| Kixalot | Boss: the Baron | 20 | 98.5% | 32/40 | n/a |
+| Kixalot | Elite: Pete | 16 | 81.7% | 22/40 | 80.0% |
+| Nerfhammer | Boss: Karen | 34 | 98.8% | 35/40 | n/a |
+| Nerfhammer | Elite: Val | 28 | 88.8% | 26/40 | 89.4% |
+| Pollo | Boss: C-07 | 12 | 96.4% | 33/40 | n/a |
+| Pollo | Elite: Misdemeanor | n/a | 100% | 40/40 | n/a (S5-6) |
+| Ronin | Boss: Steve | 17 | 99.3% | 33/40 | n/a |
+| Ronin | Elite: the Rebooter | 20 | 79.6% | 21/40 | 75.9% |
+
+- **Ronin's boss and the ceiling.** Act IV holds every boss bout to 85% on the floor runs. At 20 HP one floor-run bout read 83% on 40 seeds; lighter fights (9 HP) didn't lift it, and at 17 HP every floor-run bout is at 90% or better (mean 98.8%). Over 80 runs it reads 99.3%, just past the 99% ceiling. That follows Act III's decision (S4-1): the per-bout floor wins, and the ceiling is read on the floor runs.
+- **The other tunes.** The Baron at 24 left two bouts under 75% (worst 27/40), so he is at 20. Karen at 22 and Val at 20 read 100% on the floor check, so they are at 34 and 28. C-07 at 14 left a bout at exactly 75%, so it is at 12. Pete at 20 had a floor-run bout at 13%, so he is at 16.
+
+**Pay pin (AT4-6).** It moves from 24 chapters, 547 slots, first play 20,952 (24.6%) and ceiling 354,219 (416.7%) to 28 chapters, 635 slots, first play 24,444 (28.8%) and ceiling 411,645 (484.3%). That is +16.7% and +16.2%, over the 5% line, so the Economy lane checks this PR too. SSP-3 is restated and the pin updated.

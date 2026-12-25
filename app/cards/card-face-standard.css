@@ -2,7 +2,7 @@
    The type reads from the top-left corner and the left edge, the only part a right-over-left fan leaves visible:
    badge silhouette, card silhouette, spine pattern, spine word, then colour. Three versions chosen by the face's own
    width (container queries): pip < 140 px, shelf 140-209 px, read 210 px and up (300 px adds flavor and IDs).
-   Text never goes below 10 px. Type colours are the --pf-type-* tokens (app/ui/globals.css), never the accent. State
+   Text never goes below 10 px, and on a read card (210 px and up) never below the 12 px floor (--pf-text-floor). Type colours are the --pf-type-* tokens (app/ui/globals.css), never the accent. State
    (a card you can't play) never touches the type colour or the art: the fan lowers the card and a why-chip says why. */
 
 .pf-face[data-face="standard"] {
@@ -35,7 +35,7 @@
   .sf-card { --bw: 48px; --bh: 52px; --spine: 16px; --pad: 5px; --num: 22px; --name: 13.5px; --word: 11px; --notch: 10px; --chamfer: 21px; }
 }
 @container pf-face (width >= 210px) {
-  .sf-card { --bw: 56px; --bh: 61px; --spine: 16px; --pad: 7px; --gap: 5px; --num: 24px; --label: var(--pf-text-floor); --name: max(15px, 6.4cqw); --word: 11px; --notch: 12px; --chamfer: max(24px, 13cqw); }
+  .sf-card { --bw: 56px; --bh: 61px; --spine: 16px; --pad: 7px; --gap: 5px; --num: 24px; --label: var(--pf-text-floor); --name: max(15px, 6.4cqw); --word: var(--pf-text-floor); --notch: 12px; --chamfer: max(24px, 13cqw); }
 }
 @container pf-face (width >= 330px) {
   .sf-card { --bw: 60px; --bh: 65px; --spine: 18px; --pad: 10px; --num: 26px; --word: 12px; }
@@ -236,6 +236,7 @@
   .sf-series { display: block; font-size: max(var(--pf-text-floor), 3cqw); }
   .sf-rules h4, .sf-focus small, .sf-price small { font-size: var(--pf-text-floor); }
   .sf-rules p { font-size: clamp(var(--pf-text-floor), 4.15cqw, 14.5px); }
+  .sf-price-other i, .pf-face[data-face="standard"] .sf-art :is(.pf-face-stamp, .pf-face-forged, .pf-face-wip) { font-size: var(--pf-text-floor); }
   .sf-name { font-family: var(--pf-display); font-weight: 400; line-height: 1.04; -webkit-line-clamp: 3; }
   .sf-word { left: calc(var(--spine) + 3px); }
   .sf-summary { display: none; }
@@ -253,8 +254,8 @@
   .sf-rules { -webkit-mask-image: linear-gradient(#000 calc(100% - 10px), transparent); mask-image: linear-gradient(#000 calc(100% - 10px), transparent); }
 }
 @container pf-face (width >= 300px) {
-  .sf-flavor { display: block; }
-  .sf-id { display: inline; }
+  .sf-flavor { display: block; font-size: max(var(--pf-text-floor), 3.4cqw); }
+  .sf-id { display: inline; font-size: var(--pf-text-floor); }
   .sf-rules { -webkit-mask-image: none; mask-image: none; }
 }
 
@@ -269,7 +270,7 @@
       var(--pf-surface-raised);
   }
   .pf-face[data-print="index"] :is(.sf-rules, .sf-rail > div) { background: none; border-color: transparent; border-bottom: 1px dashed var(--pf-line-strong); }
-  .pf-face[data-print="index"] .sf-rules p { font-family: var(--pf-mono); font-size: clamp(11px, 3.6cqw, 13px); }
+  .pf-face[data-print="index"] .sf-rules p { font-family: var(--pf-mono); font-size: clamp(var(--pf-text-floor), 3.6cqw, 13px); }
   .pf-face[data-print="index"] .sf-art { overflow: visible; margin: 4px 6% 2px; background: var(--pf-surface); border: 0; box-shadow: 2px 3px 0 var(--pf-shadow-ink-color); transform: rotate(1.2deg); }
   .pf-face[data-print="index"] .sf-art::before { content: ""; position: absolute; top: -7px; left: 50%; z-index: 2; width: 34%; height: 13px; background: color-mix(in srgb, var(--pf-brass) 45%, transparent); transform: translateX(-50%) rotate(-3deg); }
   .pf-face[data-print="index"] .sf-price { color: var(--pf-ink); background: transparent; border: 3px double var(--pf-ink); transform: rotate(-10deg); }

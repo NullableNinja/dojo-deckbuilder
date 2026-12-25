@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-029-1-c01-contract-post",
+    "title": "The Contract",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "DELIVERY: ONE CONTRACT, REROLLS UNLIMITED. COST TO HOLDER: NIL. COST TO OTHERS: SEE PAGE FOUR."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c02-one-die",
+    "title": "One Die",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I own one die. I've owned it eleven years. It has never once been fair, and I've never once asked it to be.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Shake it with him",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Count its pips",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c03-cup-note",
+    "title": "The Cup Note",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A note inside the dice cup: “ONE ROLL. NO TAKEBACKS. —R.R.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Put it back",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Add a second note",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c04-reroll-clerk",
+    "title": "The Reroll Clerk",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one clerk required to forward rejected results. Must not read whose name they go to."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let the clerk pass",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the clerk for the ledger",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c05-whose-luck",
+    "title": "Whose Luck",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Whose luck is it?” “His, the contract says.” “And when he throws it away?” “Then it's yours.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep your own",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note whose",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c06-good-enough",
+    "title": "Good Enough",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Good enough is the hardest number on the die, Agent. It's on every face, and nobody ever rolls it on purpose.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Roll for good enough",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the faces",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c07-rolled-pen",
+    "title": "A Rolled Pen",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Ronin rolled to see if he could borrow my pen. It came up no. He asked anyway. I lent it and logged both."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the tally",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add it to the tally",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c08-auditor-dice",
+    "title": "The Auditor Rolls",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! A bad result goes somewhere, and somewhere is a person, and that person is… on my list. Sorry.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the Auditor page four",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-shown-page-four"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a bill",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c09-house-rules",
+    "title": "House Rules",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "HOUSE RULES: ROLL AS OFTEN AS YOU LIKE. THE HOUSE COVERS THE DIFFERENCE. THE HOUSE IS NOT YOU."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “who is the house?” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the bins",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c10-results-count",
+    "title": "Results Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Results rejected tonight: forty. Registered parties billed for them: forty. Who rolled: one."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to read the bills",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-read-bills"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c11-alley-spar",
+    "title": "An Alley Spar",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Spar me in the alley, Agent. One go. If you lose, you lose. If you win, I owe you a roll.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for the roll",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the circle",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c12-payroll-lights",
+    "title": "Payroll Lights",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At three in the morning the payroll window was still lit, and bills were still coming out of it, one per rejected roll."
+      }
+    ],
+    "options": [
+      {
+        "label": "Turn the light off",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the bills",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c13-first-roll",
+    "title": "The First Roll",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My first roll was for a place in a school. I rolled a one. I left. I've been rolling ever since.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He turns the die over in his fingers and doesn't look at it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.ronin-first-roll"
+          }
+        ]
+      },
+      {
+        "label": "Ask what the school was",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c14-chalk-circle",
+    "title": "The Chalk Circle",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A chalk circle in the alley, and a note: “STAND HERE. ROLL ONCE. GO HOME. —R.R.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Stand in it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a piece of chalk",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c15-die-on-desk",
+    "title": "A Die on My Desk",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Ronin left his die on my desk with a note: roll it if you like, but you have to keep the answer. I haven't rolled it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hide it under the cup",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c16-bills-voided",
+    "title": "Bills Voided",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: FORTY BILLS VOIDED. ONE ANKLE, UNTWISTED. ONE CONTRACT, ASH."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c17-more-dice",
+    "title": "More Dice",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-029-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a crate of loaded dice is booked for the alley. Nobody has said who loaded them."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the crate",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send it back",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-029-1-c18-ash-line",
+    "title": "The Ash Line",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-029-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "One line of the contract never burned. I keep it in an envelope, and I never read it twice."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it sealed",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.ronin-ash-line"
+          }
+        ]
+      },
+      {
+        "label": "File the envelope",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

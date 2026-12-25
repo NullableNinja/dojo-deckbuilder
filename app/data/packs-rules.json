@@ -561,8 +561,8 @@
       },
       "handOffFullCreditShare": 0.5,
       "watchedReelShare": {
-        "ladder-watched": 0.89,
-        "auto-continue-watched": 0.56
+        "ladder-watched": 0.884,
+        "auto-continue-watched": 0.545
       }
     },
     "paidTimeOff": {

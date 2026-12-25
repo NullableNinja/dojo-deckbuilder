@@ -9,65 +9,82 @@
         {
           "id": "DDB-CHR-CORE-029",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-033",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "caption",
-          "text": "Mr. Ronin brought a folded contract to the desk. The crease was exactly where he could open it without reading the next line.",
-          "delivery": "night_book"
+          "text": "Entry. A contract came for a gambler tonight: infinite rerolls, any roll, for ever, and free to him.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "I offered the spare pen. He used his own.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
           "kind": "action",
-          "text": "You straighten the slip. “Any result replaced. Free to the holder.”"
+          "text": "Ronin Reroll, a wandering duellist who carries one die in a cup and a lot of opinions about it, reads the contract twice.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-029"
+          ]
         },
         {
-          "id": "b4",
           "kind": "line",
-          "text": "It doesn’t say “free” without a condition. I know that word in the small print.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-029",
+          "text": "Free to me. Agent, nothing is free. So who pays for the rolls I throw away?",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-029"
+          ]
         },
         {
-          "id": "b5",
           "kind": "line",
-          "text": "I paid for worse odds in the lunch queue yesterday. Today the soup might be perfect.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-029",
+          "text": "Page four. Every result I reject is assigned to a registered party, chosen at random. Somebody else lives with my bad luck.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-029"
+          ]
         },
         {
-          "id": "b6",
-          "kind": "line",
-          "text": "There’s one result I’d pay to take again. I want to believe the offer can say what paying means for me.",
-          "speaker": "DDB-CHR-CORE-029"
-        },
-        {
-          "id": "b7",
-          "kind": "caption",
-          "text": "Steve rolled a two. He pushed the die where nobody could accidentally pick it up.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b8",
-          "kind": "caption",
-          "text": "The contract said roll again. He said he could start on two.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b9",
-          "kind": "line",
-          "text": "I’ve replaced lunch four times already. I thought the kitchen was getting better at it.",
-          "speaker": "DDB-CHR-CORE-029"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the contract?",
+          "options": [
+            {
+              "label": "Keep it in the cup, under the die",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.ronin-contract-cupped"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.ronin-contract-cupped"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "File it for the Board",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.ronin-contract-filed"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.ronin-contract-filed"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -86,16 +103,39 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "You taught me to leave a two once. When you replaced the soup, what happened to the person who ordered it?",
-          "speaker": "DDB-CHR-CORE-033"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "The Agent kept the white belt in my case, and never went back for the black one. No do-overs. That's the whole lesson.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.agent-kept-the-white-belt"
+          }
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "I didn’t ask. I liked that the receipt showed one bowl.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "The Agent carried a black belt for me once, the wrong one, and gave it back. You can give a roll back too.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.agent-carried-the-black-belt"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-029",
+          "text": "Every bad roll I ever made was mine, Steve. That's what made the good ones mine.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "Behind payroll, the rejected results are already arriving as bills. A bus driver owes for a twisted ankle she never had.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "text": "The contract is signed by the house. No other name, just the house. I filed that as written.",
+          "id": "m4",
+          "delivery": "night_book"
         }
       ]
     },
@@ -114,15 +154,27 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "Ronin folds the contract along its original crease. Steve leaves the two where it landed."
+          "text": "Ronin sets the cup on the ground, shakes it once and lifts it. Whatever it shows, he says, is what happens.",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "One roll to start. Leave it showing until we're done. I want to see what happens if I don't reach for the paper.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-029",
+          "text": "One roll. One result. My choice. Burn the contract whatever it says, Agent. I'll live with the die.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "Fair enough. Then one bout, no do-overs. I'll be rubbish at it, and I won't ask for another go.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: one roll, not repeated. The contract to be burned whatever it shows.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
@@ -141,15 +193,15 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Okay. Somebody gets a second practice bout later. Nobody gets a second first bout.",
-          "speaker": "DDB-CHR-CORE-033"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "Agent, you're in Ronin's place tonight. One go each. If it goes badly, it goes badly. That's sort of the point.",
+          "id": "v1"
         }
       ]
     },
     "ch-029-1.won": {
-      "backdrop": "service-alley-behind-payroll",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "029-chapter-1:victory"
       ],
@@ -165,48 +217,67 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "There’s the two. We finished a whole bout and it didn’t get any worse.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-029",
+          "text": "Agent, the ashes. One line didn't burn. Read it, then I'll put it out.",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "You hold the folded part of the contract flat. Steve reads the part tucked under his palm.",
+          "text": "One line is left in the ash: rejected outcomes to be billed to registered parties as costs of the house.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b3",
-          "kind": "line",
-          "text": "“Any registered party, at random.” My invoices say that about rescues.",
-          "speaker": "DDB-CHR-CORE-033"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "I used to put those in the bottom drawer until I could hear it close.",
-          "speaker": "DDB-CHR-CORE-033"
-        },
-        {
-          "id": "b5",
           "kind": "caption",
-          "text": "The transfer cites Clause 9. The same authorization as the rescue invoices.",
-          "delivery": "minutes"
+          "text": "Rejected results: assigned at random to registered parties. Billable as costs.",
+          "id": "w3",
+          "delivery": "memo"
         },
         {
-          "id": "b6",
           "kind": "caption",
-          "text": "The house sends each unwelcome outcome to someone who did not agree to roll.",
-          "delivery": "minutes"
+          "text": "One roll. He let it land.",
+          "id": "w4",
+          "delivery": "night_book"
         },
         {
-          "id": "b7",
           "kind": "line",
-          "text": "Then the free soup has somebody else’s name under it. I can’t send it back again until I know whose.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "And the bus driver's ankle? I'd like to tell her it's fine. It was always fine.",
+          "id": "w5"
+        },
+        {
+          "kind": "caption",
+          "text": "The contract went into the fire still folded in the cup, with the die left out.",
+          "id": "w6",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.ronin-contract-cupped"
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The contract went into the fire from the Board's own folder, after they read page four aloud.",
+          "id": "w6b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.ronin-contract-filed"
+              },
+              {
+                "notFlag": "arc.ronin-contract-cupped"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The Board receives the ashes and the bills for the act's annex. The bus driver's ankle is struck off the record.",
+          "id": "w7",
+          "delivery": "minutes"
         }
       ]
     },
@@ -227,16 +298,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I lost on the first result. That's the one we agreed to keep. Hand me the slip.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-029",
+          "text": "Snake eyes. I'll keep them.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "We can practice again. The first result stays where it is, okay?",
-          "speaker": "DDB-CHR-CORE-033"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "Again, then. One more go is allowed. It's the infinite ones that aren't.",
+          "id": "l2"
         }
       ]
     }

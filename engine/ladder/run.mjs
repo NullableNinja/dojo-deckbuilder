@@ -292,7 +292,7 @@ function spoils(run, stop) {
  * Uniform, or ends the run. A grudge match is off the clock: a loss limps on at lossHpShare of Max HP (no Spare
  * Uniform spent, the run goes on).
  */
-export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched = false, pace = 1, attempt: filedAttempt, opponentHpAfter }) {
+export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched = false, pace = 1, chain = false, attempt: filedAttempt, opponentHpAfter }) {
     // A stop is filed once won; a lost attempt can be retried with a Spare Uniform.
     if (run.status !== "active" || stop !== run.stop || run.bouts.some((bout) => bout.stop === stop && bout.won))
         return run;
@@ -305,8 +305,9 @@ export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched 
         return run;
     const kept = typeof opponentHpAfter === "number" && Number.isFinite(opponentHpAfter) ? { opponentHpAfter: Math.max(0, Math.round(opponentHpAfter)) } : {};
     // `watched`: an auto-battle whose reel played on screen to its end (the run commendation counts it like one);
-    // `pace`: the share of its 1x length it played, when under 1 (watched faster), which the commendation counts by.
-    const bouts = [...run.bouts, { stop, opponentId, won, hpAfter, auto, attempt, ...kept, ...(auto && watched ? { watched: true, ...(pace < 1 ? { pace } : {}) } : {}) }];
+    // `pace`: the share of its 1x length it played, when under 1 (watched faster), which the commendation counts by;
+    // `chain`: Standing Orders played it (auto-continue), so the commendation files its reel as the chain's, not one-tap.
+    const bouts = [...run.bouts, { stop, opponentId, won, hpAfter, auto, attempt, ...kept, ...(auto && watched ? { watched: true, ...(pace < 1 ? { pace } : {}) } : {}), ...(auto && chain ? { chain: true } : {}) }];
     const rules = fightRulesOf(here.kind);
     const cleared = (kit) => takeEdge(kit, { boss: Boolean(rules.floorBoss) }).kit;
     if (rules.limpsOnLoss && !won) {
