@@ -164,7 +164,13 @@ function wordsUnderFloor() {
  *  whole. */
 function stripScrolls() {
   const strip = document.querySelector("dialog.bout-reel[open] .reel-status");
-  return strip && strip.scrollWidth > strip.clientWidth + 1 ? [`the status strip scrolls sideways: its facts need ${strip.scrollWidth}px of its ${strip.clientWidth}px`] : [];
+  if (!strip) return [];
+  const problems = strip.scrollWidth > strip.clientWidth + 1 ? [`the status strip scrolls sideways: its facts need ${strip.scrollWidth}px of its ${strip.clientWidth}px`] : [];
+  // A short phone's key three (Round, HP, Momentum) keep to one line from 360 wide, in any font (lead, PR 695).
+  const compact = matchMedia("(orientation: portrait) and (max-height: 820px), (orientation: landscape) and (max-height: 420px)").matches;
+  const shown = [...strip.querySelectorAll(".reel-status__facts > div")].filter((fact) => fact.offsetWidth > 1);
+  if (compact && innerWidth >= 360 && new Set(shown.map((fact) => fact.offsetTop)).size > 1) problems.push(`the status strip's key facts wrap to a second line at ${innerWidth}px wide`);
+  return problems;
 }
 
 /** One read of the reel while it plays: its watched parts, Story's Stop autopilot, and from 390x844 up the trailing
@@ -321,12 +327,26 @@ async function finishCase(browser, base, size, theme, { open, label }, failures)
   }
 }
 
+/** A wide fallback font in every face of the reel (the bundled Barlow Condensed failing to load, say, and DejaVu Sans
+ *  standing in): font variation never sneaks a wrap or a short fighter past CI's DejaVu (lead, PR 695). */
+const WIDE_FONTS = ':root { --pf-label: "DejaVu Sans", sans-serif; --pf-display: "DejaVu Sans", sans-serif; --pf-sans: "DejaVu Sans", sans-serif; --pf-mono: "DejaVu Sans Mono", monospace; }';
+const WIDE_FONT_SIZES = ["360x640"];
+
+async function wideFonts(context) {
+  await context.addInitScript((css) => { addEventListener("DOMContentLoaded", () => { const style = document.createElement("style"); style.textContent = css; document.head.append(style); }); }, WIDE_FONTS);
+}
+
 export async function checkReelFinish(browser, base, failures) {
   const measured = [];
   const shots = { open: (context) => openStoryAuto(context, 4), label: "" };
+  const wide = { open: async (context) => { await openStoryAuto(context, 4); await wideFonts(context); }, label: " wide font" };
   const long = { open: (context) => openStoryChapter(context, 4, LONG_DEAL), label: " long deal" };
   for (const size of REEL_FINISH_SIZES) for (const theme of ["light", "dark"]) {
     const row = await finishCase(browser, base, size, theme, shots, failures);
+    if (row) measured.push(row);
+  }
+  for (const size of REEL_FINISH_SIZES.filter((candidate) => WIDE_FONT_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
+    const row = await finishCase(browser, base, size, theme, wide, failures);
     if (row) measured.push(row);
   }
   for (const size of REEL_FINISH_SIZES.filter((candidate) => LONG_DEAL_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {

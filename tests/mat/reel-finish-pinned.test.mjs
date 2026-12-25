@@ -55,7 +55,7 @@ test("a pop-up reel never scrolls: Stay and the ticker take their room from the 
   assert.match(dialog, /const room = Math\.max\(0, shared - \(after\?\.scrollHeight \?\? 0\)\);/, "upright the trailing rows show whole and the stage takes the rest (nothing scrolls inside the reel, PR 692)");
   assert.match(dialog, /Math\.min\(needed, Math\.max\(firstRow\(after\), room - above - Math\.min\(CONTROLS_KEEP, controlsNeed\(controls\)\)\)\)/, "sideways too, beside the controls, which keep what their rows need");
   assert.match(css, /\.bout-reel\[open\] > \.bout-reel__caption \{ display: -webkit-box; overflow: hidden;[^}]*-webkit-line-clamp: 2;/, "sideways the beat's line keeps to two");
-  assert.match(read("app/story/story-auto-continue.css"), /@media \(orientation: landscape\) and \(max-height: 500px\) \{ \.bout-reel__after \.saga-continue-stop-rest \{ display: none; \} \}/, "sideways it reads Stop after");
+  assert.match(read("app/story/story-auto-continue.css"), /@media \(orientation: landscape\) and \(max-height: 500px\), \(orientation: portrait\) and \(max-height: 820px\) \{ \.bout-reel__after \.saga-continue-stop-rest \{ display: none; \} \}/, "sideways and on a short upright phone it reads Stop after");
   assert.match(read("app/story/story-auto-continue.tsx"), /aria-label="Stop after this fight"/, "its name stays whole");
   const sidewaysCheck = read("scripts/check/reel-finish-check.mjs");
   assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.rowShown).map((size) => size.name), ["320x568", "360x640", "360x800", "844x390", "932x430"], "on a short phone, upright or on its side, every trailing-row control is whole on screen (no scrolling inside the reel)");
@@ -119,7 +119,13 @@ test("on a short phone, upright or held sideways, the strip shows the key three 
   const shortest = css.slice(css.indexOf(head), css.indexOf("\n}\n", css.indexOf(head)));
   assert.doesNotMatch(shortest, /overflow: auto|touch-action: pan-x/, "it never scrolls sideways");
   assert.match(shortest, /\.reel-status__facts \{ flex-wrap: wrap;/, "what does not fit wraps");
-  assert.match(shortest, /\.reel-status__facts > :not\(\[data-fact="round"\], \[data-fact="hp"\], \[data-fact="momentum"\]\) \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/, "Belt, the location and the hand step off the line but stay as text");
+  assert.match(shortest, /\.reel-status__facts > :not\(\[data-fact="round"\], \[data-fact="hp"\], \[data-fact="momentum"\]\), \.reel-status__cap \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/, "Belt, the location, the hand and Momentum's cap step off the line but stay as text");
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /<span className="reel-status__cap">\{` \/ \$\{status\.momentumCap\}`\}<\/span>/, "the cap is its own text, after each fighter's Momentum");
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /if \(room < floor\) reel\.dataset\.tight = "";\n  else if \(room - line >= floor\) delete reel\.dataset\.tight;/, "the fighters' floor takes its room from the beat's line, which lets go only with a line spare");
+  assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel\[open\]\[data-tight\] > \.bout-reel__caption \{ min-height: auto; -webkit-line-clamp: 1; line-clamp: 1; \}/);
+  const fonts = read("scripts/check/reel-finish-check.mjs");
+  assert.match(fonts, /const WIDE_FONT_SIZES = \["360x640"\];/, "a run at 360x640 in a wide fallback font");
+  assert.match(fonts, /the status strip's key facts wrap to a second line/, "the key three keep to one line from 360 wide");
   const strip = read("app/mat/bout-reel-dialog.tsx");
   assert.match(strip, /\["round", "Round",[\s\S]*\["hp", "HP",[\s\S]*\["belt", "Belt",[\s\S]*\["momentum", "Momentum",[\s\S]*\["location", "Location",[\s\S]*\["hand", /, "every fact stays in the strip, in reading order");
   assert.match(read("scripts/check/reel-finish-check.mjs"), /the status strip scrolls sideways: its facts need/, "the browser check fails on a sideways scroll at every size and beat");

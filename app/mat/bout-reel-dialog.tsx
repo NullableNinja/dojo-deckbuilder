@@ -273,6 +273,8 @@ const SHORT_SIDEWAYS = "(orientation: landscape) and (max-height: 420px)";
  *  finish-it offer's line, its choice and the playback row (about 131px in CI's fonts); the trailing row's two rows
  *  (Stop autopilot, Stay, Stop after; About pay) then show whole on a phone on its side (UX desk, PR 671). */
 const CONTROLS_KEEP = 140;
+/** The least a fighter stands on an upright phone before the beat's line gives up its second line (keepFighterFloor). */
+const FIGHTER_FLOOR = 200;
 
 /**
  * On an upright phone or short screen the pop-up reel shows its heading, stage, status strip, caption and controls at
@@ -307,6 +309,7 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
         fitSideways(reel, { controls, strip, head, after });
       } else {
         for (const name of ["--reel-stage-room", "--reel-controls-room", "--reel-after-room"]) reel.style.removeProperty(name);
+        delete reel.dataset.tight;
       }
     };
     const reshaped = () => { layBeside(false); measure(); };
@@ -327,7 +330,9 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
     rows.observe(reel, { childList: true });
     for (const query of [upright, sideways]) query.addEventListener("change", reshaped);
     window.addEventListener("resize", reshaped);
-    return () => { resized.disconnect(); rows.disconnect(); trailingRows.disconnect(); window.removeEventListener("resize", reshaped); for (const query of [upright, sideways]) query.removeEventListener("change", reshaped); };
+    // A fighter's image loading in changes the room its floor needs (keepFighterFloor).
+    reel.addEventListener("load", measure, true);
+    return () => { resized.disconnect(); rows.disconnect(); trailingRows.disconnect(); window.removeEventListener("resize", reshaped); reel.removeEventListener("load", measure, true); for (const query of [upright, sideways]) query.removeEventListener("change", reshaped); };
   }, [popUp]); // eslint-disable-line react-hooks/exhaustive-deps
   return beside;
 }
@@ -356,6 +361,22 @@ function fitColumn(reel: HTMLElement, stage: HTMLElement, after: HTMLElement | n
   const room = Math.max(0, shared - (after?.scrollHeight ?? 0));
   reel.style.setProperty("--reel-stage-room", `${room}px`);
   reel.style.setProperty("--reel-after-room", `${Math.max(0, shared - room)}px`);
+  keepFighterFloor(reel, stage, room);
+}
+
+/**
+ * The room a fighter's floor needs comes from the beat's line, never from the fighters (lead, PR 695): when the stage
+ * would stand its shorter fighter under FIGHTER_FLOOR, the line keeps to one (`data-tight`, still read whole), and it
+ * lets go only once a line's worth is spare again, so it never flickers between the two.
+ */
+function keepFighterFloor(reel: HTMLElement, stage: HTMLElement, room: number) {
+  const drawn = [...stage.querySelectorAll<HTMLImageElement>(".reel-standee img")].filter((image) => image.complete && image.naturalHeight > 0);
+  if (!drawn.length) return;
+  const floor = stage.offsetHeight - Math.min(...drawn.map((image) => image.offsetHeight)) + FIGHTER_FLOOR;
+  const caption = reel.querySelector<HTMLElement>(":scope > .bout-reel__caption");
+  const line = caption ? parseFloat(getComputedStyle(caption).lineHeight) || 20 : 20;
+  if (room < floor) reel.dataset.tight = "";
+  else if (room - line >= floor) delete reel.dataset.tight;
 }
 
 /** The height the controls' own rows take, their padding included: less than their room once a beat leaves fewer
@@ -463,11 +484,13 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
  */
 function ReelStatusStrip({ status, round, hp, fighters }: { status: ReelStatus; round: number; hp: [number, number]; fighters: [Fighter, Fighter] }) {
   const pips = (count: number) => (count > 0 ? ` ${"●".repeat(Math.min(count, 5))}` : "");
-  const facts: [fact: string, label: string, value: string][] = [
+  // Momentum: each fighter's, then the cap they build to (the same all bout: a short phone keeps it as text only).
+  const momentum = status.momentum && <>{`${status.momentum[0]} · ${status.momentum[1]}`}{status.momentumCap ? <span className="reel-status__cap">{` / ${status.momentumCap}`}</span> : null}</>;
+  const facts: [fact: string, label: string, value: ReactNode][] = [
     ["round", "Round", String(round)],
     ["hp", "HP", `${hp[0]} · ${hp[1]}`],
     ["belt", "Belt", `${status.belts[0]}${pips(status.stripes[0])} · ${status.belts[1]}${pips(status.stripes[1])}`],
-    ...(status.momentum ? [["momentum", "Momentum", `${status.momentum[0]} · ${status.momentum[1]}${status.momentumCap ? ` / ${status.momentumCap}` : ""}`] as [string, string, string]] : []),
+    ...(momentum ? [["momentum", "Momentum", momentum] as [string, string, ReactNode]] : []),
     ["location", "Location", status.location ?? "None in play"],
     ["hand", `${fighters[1].name.split(",")[0]}'s hand`, `${status.hands[1]} card${status.hands[1] === 1 ? "" : "s"}`],
   ];
