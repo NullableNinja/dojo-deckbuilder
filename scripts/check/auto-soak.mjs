@@ -18,7 +18,7 @@ import { SOAK_VARIANTS, soakScenarios, variantIndexFor } from "./auto-soak-scena
 import { touchPage } from "./story-auto-fixture.mjs";
 
 const LOAD_MS = 30_000;
-/** The soak's own ceiling: with install and build, the nightly job stays inside its 45 minutes. */
+/** Each part's own ceiling (the workflow plays the soak in two parts): with install and build, a job stays inside 45 minutes. */
 const TOTAL_LIMIT_MS = 36 * 60_000;
 
 function parseArgs(argv) {
@@ -65,10 +65,10 @@ async function playScenario(browser, server, scenario, opts, variant) {
   return { name: scenario.name, ...run };
 }
 
-function summary(results, totalMs, variant, index) {
+function summary(results, totalMs, variant, index, only) {
   const failed = results.filter((result) => result.failures.length);
   const lines = [
-    "# Nightly Auto soak", "",
+    only ? `# Nightly Auto soak: ${only.join(", ")}` : "# Nightly Auto soak", "",
     `${results.length} scenarios on a 390x844 phone, ${failed.length ? `**${failed.length} failed**` : "all clear"}, in ${(totalMs / 60_000).toFixed(1)} min.`,
     `Variant ${index}: Story run seed ${variant.seed}, page seed ${variant.random}, day ${variant.day} (replay with \`--variant ${index}\`).`, "",
     "| Scenario | Time | Stops answered | Result |", "|---|---:|---:|---|",
@@ -83,6 +83,8 @@ async function main() {
   mkdirSync(opts.out, { recursive: true });
   const variant = SOAK_VARIANTS[opts.variant];
   const scenarios = soakScenarios(variant).filter((scenario) => !opts.only || opts.only.some((word) => scenario.name.toLowerCase().includes(word)));
+  // Nothing to play (a mistyped --only) is never "all clear".
+  if (!scenarios.length) throw new Error(`no scenario to play${opts.only ? ` matches --only ${opts.only.join(",")}` : ""}`);
   const server = await serveDist(opts.dist);
   const browser = await loadPlaywright().chromium.launch();
   const started = Date.now();
@@ -98,7 +100,7 @@ async function main() {
     await browser.close();
     server.close();
   }
-  const text = summary(results, Date.now() - started, variant, opts.variant);
+  const text = summary(results, Date.now() - started, variant, opts.variant, opts.only);
   writeFileSync(join(opts.out, "summary.md"), text);
   console.log(`\n${text}`);
   if (results.some((result) => result.failures.length)) process.exitCode = 1;

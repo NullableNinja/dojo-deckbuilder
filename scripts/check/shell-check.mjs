@@ -108,7 +108,10 @@ const PAGES = [
 ];
 
 // Pages with the phone folder strip, checked tab by tab at 360 and 390 (the Manual has six tabs).
-const STRIP_PAGES = ["#manual", "#settings", "#personnel", "#kata"];
+// The pages that show a sticky folder strip on a phone. The Field Manual (an accordion), Personnel and Kata (phone
+// screens) drew none at 360 or 390 any more, so the strip check read nothing there (the test-integrity audit, Dec 23):
+// each page listed must now show its strip, or the check fails.
+const STRIP_PAGES = ["#settings"];
 
 const freePort = () => new Promise((resolve) => { const server = createServer(); server.listen(0, () => { const { port } = server.address(); server.close(() => resolve(port)); }); });
 
@@ -266,6 +269,8 @@ try {
     // The phone folder strip (PageTabs `sticky`): at 360 and 390, whichever tab is open sits whole inside the strip,
     // clear of the ‹ › steps and of the fading trailing edge, so its label is never read cut short (decision 201).
     let stripTurns = 0;
+    // By page as well as in all: one page that loses its strip would otherwise pass while the others turn tabs.
+    const turnsOn = new Map(STRIP_PAGES.map((hash) => [hash, 0]));
     for (const [width, height] of [[360, 780], [390, 844]]) for (const theme of THEMES) {
       const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, serviceWorkers: "block" });
       const page = await context.newPage();
@@ -283,6 +288,7 @@ try {
           await tabs.nth(index).click();
           await page.waitForTimeout(150);
           stripTurns += 1;
+          turnsOn.set(hash, turnsOn.get(hash) + 1);
           const fit = await page.evaluate(() => {
             const row = document.querySelector(".page-tabs-shell.is-sticky > .page-tabs-bar > .page-tabs");
             const open = row?.querySelector("[aria-selected=true]");
@@ -298,6 +304,7 @@ try {
       await context.close();
     }
     if (!stripTurns) failures.push("no sticky folder strip was found to check");
+    for (const [hash, turns] of turnsOn) if (!turns) failures.push(`${hash}: no sticky folder strip was found to check at any size`);
     // Raised PLAY stays on top: sample its top edge and corners with every tab current, then with the Desk open.
     const PLAY_ROUTES = ["#home", "#campaigns", "#play", "#cards", "#fundamentals", "#rules"];
     for (const width of [360, 390, 430]) for (const theme of THEMES) {

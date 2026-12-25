@@ -19,5 +19,5 @@ test("upright only, unlayered after card-forge.css, tokens only; shell:check mea
   assert.match(css, /@media \(max-width: 760px\) and \(min-height: 501px\)/);
   assert.doesNotMatch(css, /@layer/);
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
-  assert.match(read("scripts/check/phone-screens.mjs"), /\{ hash: "#forge" \},\n\s*\{ hash: "#forge\/fighter" \},/);
+  assert.match(read("scripts/check/phone-screens.mjs"), /\{ hash: "#forge", action: true \},\n\s*\{ hash: "#forge\/fighter", action: true \},/);
 });

@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DEFAULT_LADDER_REEL_SPEED } from "../../app/ladder/ladder-reel-speed.ts";
+import { DEFAULT_LADDER_REEL_SPEED, chainReelSpeed, keepChainReelSpeed } from "../../app/ladder/ladder-reel-speed.ts";
 import { reelWatch } from "../../app/ladder/ladder-reel-watch.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -25,6 +25,18 @@ test("a reel that starts at a remembered 2x is watched at 2x, even if the player
   watch.pace(2);
   watch.finish();
   assert.equal(watch.speed(), 2);
+});
+
+// B46: the split stage remounts every time the chain is sent back in after a hand-back; a speed held in its state went
+// back to 2x at each one (a 4x Ladder run on Auto took 787 s instead of about 580).
+test("Auto-continue's reel opens at 2x and keeps the speed picked across hand-backs", () => {
+  assert.equal(chainReelSpeed(), 2);
+  keepChainReelSpeed(4);
+  assert.equal(chainReelSpeed(), 4);
+  keepChainReelSpeed(2);
+  const split = read("app/ladder/ladder-chain-split.tsx");
+  assert.match(split, /useState<ReelRate>\(chainReelSpeed\);\n  const pickSpeed = \(rate: ReelRate\) => \{ keepChainReelSpeed\(rate\); setSpeed\(rate\); \};/);
+  assert.doesNotMatch(split, /onSpeed=\{setSpeed\}/);
 });
 
 // The rows beside the stage can outgrow a phone held sideways (844x390: the caption ran over the payoff), so they scroll

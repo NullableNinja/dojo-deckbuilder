@@ -15,6 +15,7 @@ import type { OrderLogEntry } from "./ladder-orders";
 import { shortName } from "./ladder-fighters";
 import { FieldVersus } from "./ladder-stop-panel";
 import { ChainReel, type ReelRate } from "./ladder-reel-slot";
+import { chainReelSpeed, keepChainReelSpeed } from "./ladder-reel-speed";
 import { autoStyleById } from "../mat/auto-styles";
 import { useShellHold } from "../shell/shell-busy-hooks";
 import "./ladder-chain-split.css";
@@ -96,7 +97,8 @@ export function ChainSplit({ run, chain }: { run: FieldRun; chain: AutoContinue 
   // The chain is mounted only while it runs: like Story's autopilot, it holds the shell, so the sign-in memo waits.
   useShellHold("autopilot");
   const heading = useRef<HTMLHeadingElement>(null);
-  const [speed, setSpeed] = useState<ReelRate>(2);
+  const [speed, setSpeed] = useState<ReelRate>(chainReelSpeed);
+  const pickSpeed = (rate: ReelRate) => { keepChainReelSpeed(rate); setSpeed(rate); };
   // The chain starts: focus goes once to the split's heading, and the board (with the pane and bar under or beside it)
   // comes into view at once: Auto-continue is pressed low on the page, which would leave the board scrolled away.
   useEffect(() => {
@@ -109,8 +111,8 @@ export function ChainSplit({ run, chain }: { run: FieldRun; chain: AutoContinue 
     <h2 ref={heading} tabIndex={-1} className="sr-only">Auto-continue: {shortName(run.fighterId)}, {placeLine(run)}</h2>
     <div className="chain-split__pane">
       {brief ? <div className="chain-split__brief"><OrdersLog entries={log} limit={20} /></div>
-        : chain.reel ? <ChainReel chain={chain} speed={speed} onSpeed={setSpeed} />
-        : <div className="chain-split__waiting"><BetweenCard run={run} /><IdleReelControls speed={speed} onSpeed={setSpeed} /></div>}
+        : chain.reel ? <ChainReel chain={chain} speed={speed} onSpeed={pickSpeed} />
+        : <div className="chain-split__waiting"><BetweenCard run={run} /><IdleReelControls speed={speed} onSpeed={pickSpeed} /></div>}
     </div>
     <div className="chain-split__bar" role="group" aria-label="Auto-continue controls" ref={chain.ticker} tabIndex={-1}>
       <CampaignControlStatus className="chain-split__tape" owner="orders" next={chain.handBack ? "You take the next bout." : brief ? "Brief view." : "Watch view."} />
