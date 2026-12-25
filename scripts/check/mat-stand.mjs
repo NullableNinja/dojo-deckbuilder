@@ -192,7 +192,7 @@ async function gestureProblems(page) {
     // With full motion the card is still rising: the swipe starts on its box once it stands still.
     await matAtRest(page);
     const card = await page.locator(".phone-mat .pm-stand-card").first().boundingBox();
-    if (!card) return;
+    if (!card) { problems.push("a swipe up: no card stood to swipe"); return; }
     // A real touch (a mouse drag would start the picture's native drag instead).
     const x = card.x + card.width / 2, y = card.y + card.height - 8;
     const cdp = await page.context().newCDPSession(page);
@@ -211,7 +211,8 @@ const PLAY_LANDS_MS = 4_000;
 
 async function playProblems(page, how, act) {
   const handSize = () => page.locator(".phone-mat .pm-fan .pm-slot").count();
-  if (!(await page.locator(".phone-mat .pm-fan .pm-slot.is-playable").count())) return [];
+  // No card left to play means this way of playing went unchecked: a problem, never a pass.
+  if (!(await page.locator(".phone-mat .pm-fan .pm-slot.is-playable").count())) return [`${how}: no playable card was left to play`];
   const before = await handSize();
   await act();
   // Waits for the play to land rather than a fixed pause: on a busy CPU (a CI runner) a
@@ -236,6 +237,7 @@ function standProblems(found) {
   }
   if (!found.empty || found.empty.width < 44 || found.empty.height < 44) problems.push(`the picked card's empty slot is ${found.empty ? `${Math.round(found.empty.width)}x${Math.round(found.empty.height)}` : "missing"}`);
   for (const selector of found.crowded) problems.push(`the pager overlaps ${selector}`);
+  if (found.upright && found.fighters.length !== 2) problems.push(`the stood card was measured against ${found.fighters.length} fighters, not 2`);
   if (found.upright) found.fighters.forEach((share, index) => { if (share > MAX_FIGHTER_COVER) problems.push(`the stood card covers ${Math.round(share * 100)}% of fighter ${index + 1}`); });
   return problems;
 }
@@ -257,7 +259,7 @@ async function incomingProblems(browser, base, save, [width, height], theme = "l
   const came = await page.locator(".phone-mat .pm-incoming").first().waitFor({ timeout: 25000 }).then(() => true, () => false);
   const overlap = came ? await page.evaluate(() => {
     const panel = document.querySelector(".phone-mat .pm-incoming").getBoundingClientRect(), you = document.querySelector(".phone-mat .pm-fighter--player")?.getBoundingClientRect();
-    if (!you) return 0;
+    if (!you) return null;
     const width = Math.min(panel.right, you.right) - Math.max(panel.left, you.left), height = Math.min(panel.bottom, you.top + you.height * 0.4) - Math.max(panel.top, you.top);
     return width > 0 && height > 0 ? Math.round(width * height) : 0;
   }) : 0;
@@ -265,6 +267,7 @@ async function incomingProblems(browser, base, save, [width, height], theme = "l
   await context.close();
   const where = `${width}x${height} ${theme}`;
   if (!came) return [`${where}: the computer's strike never showed its incoming panel`];
+  if (overlap === null) return [`${where}: no fighter of yours to measure the incoming panel against`];
   const problems = overlap ? [`${where}: the incoming panel covers ${overlap}px² of your fighter's head`] : [];
   if (!answer) problems.push(`${where}: no guard could stand to answer the strike`);
   else if (answer.left) problems.push(`${where}: the incoming panel left when the guard stood`);

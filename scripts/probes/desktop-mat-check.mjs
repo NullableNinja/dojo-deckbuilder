@@ -23,7 +23,7 @@ function measurePanels() {
     const column = (panel.closest(".fighter-column") ?? panel).getBoundingClientRect();
     const overlap = loadout && chip ? Math.max(0, Math.min(loadout.bottom, chip.bottom) - Math.max(loadout.top, chip.top)) : 0;
     const below = Math.max(0, ...[loadout, chip].filter(Boolean).map((part) => part.bottom - column.bottom));
-    return { name: panel.querySelector(".fighter-dossier-name")?.textContent.trim() ?? "a fighter", overlap: Math.round(overlap), below: Math.round(below) };
+    return { name: panel.querySelector(".fighter-dossier-name")?.textContent.trim() ?? "a fighter", overlap: Math.round(overlap), below: Math.round(below), loadout: Boolean(loadout), chip: Boolean(chip) };
   });
 }
 
@@ -59,7 +59,12 @@ export async function checkDesktopMat(browser, base) {
     const { context, page } = await openMat(browser, base, size, save);
     const at = `${size.join("x")} ${save}`;
     const panels = await page.evaluate(measurePanels).finally(() => context.close());
+    // Two fighters, each with a Loadout; the overlap reads 0 without a Combos chip, so the veteran's mat (a new player
+    // has no Combos yet, so no chip) must show one, or the chip check measured nothing.
+    if (panels.length !== 2) problems.push(`${at}: ${panels.length} fighter panels on the mat, not 2`);
+    if (save === "veteran" && !panels.some((panel) => panel.chip)) problems.push(`${at}: no Combos chip on either panel, so the overlap was not measured`);
     for (const panel of panels) {
+      if (!panel.loadout) problems.push(`${at}: ${panel.name}'s panel has no Loadout to measure`);
       if (panel.overlap) problems.push(`${at}: ${panel.name}'s Combos chip covers ${panel.overlap}px of the Loadout`);
       if (panel.below) problems.push(`${at}: ${panel.name}'s panel foot runs ${panel.below}px past the column`);
     }
