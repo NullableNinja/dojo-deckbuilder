@@ -8,33 +8,6 @@
       "glass waiver case"
     ]
   },
-  "ch-021-2": {
-    "setting": "archive",
-    "layout": "east",
-    "landmarks": [
-      "verdict register",
-      "inspection lamp",
-      "carbon paper stack"
-    ]
-  },
-  "ch-021-3": {
-    "setting": "archive",
-    "layout": "south",
-    "landmarks": [
-      "dictionary doorstop",
-      "illustrated zine rack",
-      "restricted manual shelf"
-    ]
-  },
-  "ch-021-4": {
-    "setting": "archive",
-    "layout": "west",
-    "landmarks": [
-      "wobbly reading table",
-      "squeaky book trolley",
-      "visitor aisle signs"
-    ]
-  },
   "ch-004-1": {
     "setting": "night",
     "layout": "west",
@@ -42,33 +15,6 @@
       "reception desk",
       "borrower’s locked drawer",
       "waiver display glass"
-    ]
-  },
-  "ch-004-2": {
-    "setting": "theater",
-    "layout": "center",
-    "landmarks": [
-      "séance table",
-      "sheet on stand",
-      "smoke machine"
-    ]
-  },
-  "ch-004-3": {
-    "setting": "hearing",
-    "layout": "north",
-    "landmarks": [
-      "residents’ panel table",
-      "paper shredder",
-      "hearing mat"
-    ]
-  },
-  "ch-004-4": {
-    "setting": "gym",
-    "layout": "east",
-    "landmarks": [
-      "framed resident lease",
-      "memorial flowers",
-      "residents’ practice mat"
     ]
   },
   "ch-027-1": {
@@ -114,33 +60,6 @@
       "three attendance cards",
       "stage curtain",
       "single chalk mark"
-    ]
-  },
-  "ch-003-2": {
-    "setting": "archive",
-    "layout": "north",
-    "landmarks": [
-      "locked records shelf",
-      "copied attendance register",
-      "chalk-bordered cushion"
-    ]
-  },
-  "ch-003-3": {
-    "setting": "hearing",
-    "layout": "east",
-    "landmarks": [
-      "folding witness chairs",
-      "framed reopening photograph",
-      "lobby doorway"
-    ]
-  },
-  "ch-003-4": {
-    "setting": "hearing",
-    "layout": "center",
-    "landmarks": [
-      "single chair",
-      "blank photocopy",
-      "one teacup"
     ]
   },
   "ch-016-1": {
