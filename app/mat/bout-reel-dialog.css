@@ -281,33 +281,30 @@
   .bout-reel[open] > .bout-reel__stage { height: var(--reel-stage-room, auto); min-height: 0; }
   .bout-reel[open] > .bout-reel__after { padding: 8px 12px; }
 }
-@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {
+@media (orientation: portrait) and (max-height: 820px), (orientation: landscape) and (max-height: 420px) {
   .bout-reel__head .eyebrow { display: none; }
 }
-/* The strip as one line that scrolls sideways on its own (never the page), the facts that matter most first and a fade
-   on the side that has more: on the shortest upright phones, and on a phone held sideways, where a second line of
-   facts would take the room the controls beside the stage need (Step's two rows). */
-@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {
-  .reel-status { padding: 5px 12px; overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; }
-  .reel-status__facts { flex-wrap: nowrap; gap: 0 12px; width: max-content; min-width: 100%; }
-  .reel-status::-webkit-scrollbar { display: none; }
-  .reel-status:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: -3px; }
-  .reel-status__facts > div { flex: none; white-space: nowrap; }
-  .reel-status dd { overflow-wrap: normal; }
-  .reel-status__facts > [data-fact="momentum"] { order: 1; }
-  .reel-status__facts > [data-fact="belt"] { order: 2; }
-  .reel-status__facts > [data-fact="hand"] { order: 3; }
-  .reel-status__facts > [data-fact="location"] { order: 4; }
-  .reel-status.has-more-after { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
-  .reel-status.has-more-before { mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
-  .reel-status.has-more-before.has-more-after { mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+/* The strip on a short upright phone (up to 820px tall) and a phone held sideways: one line that fits, never a sideways
+   scroll (lead, PR 692): the bout's key three, Round, HP and Momentum. Belt, the location and the opponent's hand step
+   off the visible line but stay in the strip's text, so a screen reader still reads every fact; taller screens show
+   them all, and Momentum's cap (the same all bout) is kept as text too, so the three stay on one line at 360 in a wide
+   fallback font (lead, PR 695). Where they still run past the line (the narrowest phones), they wrap. */
+@media (orientation: portrait) and (max-height: 820px), (orientation: landscape) and (max-height: 420px) {
+  .reel-status { padding: 5px 12px; }
+  .reel-status__facts { flex-wrap: wrap; gap: 0 8px; }
+  .reel-status__facts > div { flex: none; gap: 4px; white-space: nowrap; }
+  .reel-status dt { letter-spacing: 0; }
+  .reel-status dd { overflow-wrap: normal; font-size: var(--pf-text-floor); word-spacing: -.3em; }
+  .reel-status__facts > :not([data-fact="round"], [data-fact="hp"], [data-fact="momentum"]), .reel-status__cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* The shortest upright phones: the heading keeps to one line, the plates sit tighter and the caption a size smaller, so
    the fighters keep room to stand. */
-@media (orientation: portrait) and (max-height: 700px) {
+@media (orientation: portrait) and (max-height: 820px) {
   /* The trailing row (Stop autopilot, Stay, Stop after this fight, About pay) shows whole beside the fighters' floor
      (lead, PR 691): the beat's line keeps to two (still read whole), and the rows sit closer. */
   .bout-reel[open] > .bout-reel__caption { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  /* When the fighters' floor needs it, the line keeps to one (useStageRoom's keepFighterFloor). */
+  .bout-reel[open][data-tight] > .bout-reel__caption { min-height: auto; -webkit-line-clamp: 1; line-clamp: 1; }
   .bout-reel[open] > .bout-reel__after { padding-block: 4px; gap: 4px 8px; }
   .bout-reel:not(.bout-reel--inline) .bout-reel__controls { padding-block: 4px; gap: 4px; }
   .bout-reel[open] > .bout-reel__stage { padding-top: 6px; }

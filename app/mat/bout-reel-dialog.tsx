@@ -269,13 +269,12 @@ function holdMs(beats: ReelBeat[], index: number, fighters: [Fighter, Fighter], 
 const SHORT_UPRIGHT = "(orientation: portrait) and (max-height: 720px), (orientation: portrait) and (max-width: 600px)";
 /** A phone held sideways: the stage beside the heading, caption and controls, the strip under both. */
 const SHORT_SIDEWAYS = "(orientation: landscape) and (max-height: 420px)";
-/** The fighter height the stage keeps before Stay and the ticker show whole (lead, #671); below it they keep their
- *  first row (firstRow) and scroll on their own. */
-const FIGHTER_FLOOR = 200;
 /** Sideways, the room the controls keep before the trailing row beside them takes more than its first row: the
  *  finish-it offer's line, its choice and the playback row (about 131px in CI's fonts); the trailing row's two rows
  *  (Stop autopilot, Stay, Stop after; About pay) then show whole on a phone on its side (UX desk, PR 671). */
 const CONTROLS_KEEP = 140;
+/** The least a fighter stands on an upright phone before the beat's line gives up its second line (keepFighterFloor). */
+const FIGHTER_FLOOR = 200;
 
 /**
  * On an upright phone or short screen the pop-up reel shows its heading, stage, status strip, caption and controls at
@@ -283,9 +282,9 @@ const CONTROLS_KEEP = 140;
  * the strip, whatever the column beside it holds, and that column's controls scroll on their own when a beat adds to
  * them (the finish-it offer). This keeps `--reel-stage-room` (and sideways `--reel-controls-room`) at that, as the
  * caption, the controls (Step adds a row) or the screen change. Upright the stage also leaves room for what follows the
- * controls (Stay, the ticker), down to a FIGHTER_FLOOR fighter; below it those scroll on their own
- * (`--reel-after-room`), so the reel itself never scrolls: a scrolled reel once hid its heading and plates under Story's
- * Stop bar (#630). Returns whether a tablet or desktop reel is laid out beside its stage (`data-fit="beside"`).
+ * controls (Stay, the ticker) whole, so nothing scrolls inside the reel: a scrolled reel once hid its heading and plates
+ * under Story's Stop bar (#630). Returns whether a tablet or desktop reel is laid out beside its stage
+ * (`data-fit="beside"`).
  */
 function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) {
   // A tablet or desktop reel whose rows outgrew its box (Story's Stop bar above it) is laid out as a phone held
@@ -310,6 +309,7 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
         fitSideways(reel, { controls, strip, head, after });
       } else {
         for (const name of ["--reel-stage-room", "--reel-controls-room", "--reel-after-room"]) reel.style.removeProperty(name);
+        delete reel.dataset.tight;
       }
     };
     const reshaped = () => { layBeside(false); measure(); };
@@ -330,7 +330,7 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
     rows.observe(reel, { childList: true });
     for (const query of [upright, sideways]) query.addEventListener("change", reshaped);
     window.addEventListener("resize", reshaped);
-    // A fighter's image loading in changes the stage's floor (stageFloor).
+    // A fighter's image loading in changes the room its floor needs (keepFighterFloor).
     reel.addEventListener("load", measure, true);
     return () => { resized.disconnect(); rows.disconnect(); trailingRows.disconnect(); window.removeEventListener("resize", reshaped); reel.removeEventListener("load", measure, true); for (const query of [upright, sideways]) query.removeEventListener("change", reshaped); };
   }, [popUp]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -352,23 +352,31 @@ function fitSideways(reel: HTMLElement, { controls, strip, head, after }: Record
 }
 
 /**
- * A reel laid out as one column the height of its box: the room the stage and the trailing rows (Stay, the ticker)
- * share; the stage keeps its floor (and the trailing rows their first row) before the trailing rows show whole, and
- * they scroll on their own in what is left.
+ * A reel laid out as one column the height of its box: the trailing rows (Stop autopilot on a phone, Stay, the ticker)
+ * show whole and the stage takes what the rest leave (lead and owner, PR 692: nothing scrolls inside the reel; the
+ * fighters' least height at each size is reel-finish-check's).
  */
 function fitColumn(reel: HTMLElement, stage: HTMLElement, after: HTMLElement | null) {
   const shared = reel.clientHeight - flowEnd(reel) + stage.offsetHeight + (after?.offsetHeight ?? 0);
-  const needed = after?.scrollHeight ?? 0;
-  const room = Math.max(0, shared - needed, Math.min(stageFloor(stage), shared - Math.min(needed, firstRow(after))));
+  const room = Math.max(0, shared - (after?.scrollHeight ?? 0));
   reel.style.setProperty("--reel-stage-room", `${room}px`);
   reel.style.setProperty("--reel-after-room", `${Math.max(0, shared - room)}px`);
+  keepFighterFloor(reel, stage, room);
 }
 
-/** The stage height at which its shorter fighter stands FIGHTER_FLOOR tall: its plates and padding kept as they are. */
-function stageFloor(stage: HTMLElement) {
-  // Only fighters already drawn: an image still loading has no height yet (the reel measures again once it loads).
-  const fighters = [...stage.querySelectorAll<HTMLImageElement>(".reel-standee img")].filter((image) => image.complete && image.naturalHeight > 0).map((image) => image.offsetHeight);
-  return fighters.length ? stage.offsetHeight - Math.min(...fighters) + FIGHTER_FLOOR : 0;
+/**
+ * The room a fighter's floor needs comes from the beat's line, never from the fighters (lead, PR 695): when the stage
+ * would stand its shorter fighter under FIGHTER_FLOOR, the line keeps to one (`data-tight`, still read whole), and it
+ * lets go only once a line's worth is spare again, so it never flickers between the two.
+ */
+function keepFighterFloor(reel: HTMLElement, stage: HTMLElement, room: number) {
+  const drawn = [...stage.querySelectorAll<HTMLImageElement>(".reel-standee img")].filter((image) => image.complete && image.naturalHeight > 0);
+  if (!drawn.length) return;
+  const floor = stage.offsetHeight - Math.min(...drawn.map((image) => image.offsetHeight)) + FIGHTER_FLOOR;
+  const caption = reel.querySelector<HTMLElement>(":scope > .bout-reel__caption");
+  const line = caption ? parseFloat(getComputedStyle(caption).lineHeight) || 20 : 20;
+  if (room < floor) reel.dataset.tight = "";
+  else if (room - line >= floor) delete reel.dataset.tight;
 }
 
 /** The height the controls' own rows take, their padding included: less than their room once a beat leaves fewer
@@ -470,22 +478,23 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
 /**
  * The watched bout's status strip (Story Mode's Ringside, SM2-132): the round, both fighters' HP, Belt and training
  * stripes, Momentum where the printing has it, the location in play and how many cards the opponent holds. It follows
- * the beat on screen; a screen reader reads it as one line per change. The group, its name and its tab stop sit on a
- * wrapper: a role on the <dl> would replace the list and orphan its label and value pairs.
+ * the beat on screen; a screen reader reads it as one line per change. It never scrolls: on a short phone it shows the
+ * key three and keeps the rest as text (bout-reel-dialog.css). The group and its name sit on a wrapper: a role on the
+ * <dl> would replace the list and orphan its label and value pairs.
  */
 function ReelStatusStrip({ status, round, hp, fighters }: { status: ReelStatus; round: number; hp: [number, number]; fighters: [Fighter, Fighter] }) {
   const pips = (count: number) => (count > 0 ? ` ${"●".repeat(Math.min(count, 5))}` : "");
-  const facts: [fact: string, label: string, value: string][] = [
+  // Momentum: each fighter's, then the cap they build to (the same all bout: a short phone keeps it as text only).
+  const momentum = status.momentum && <>{`${status.momentum[0]} · ${status.momentum[1]}`}{status.momentumCap ? <span className="reel-status__cap">{` / ${status.momentumCap}`}</span> : null}</>;
+  const facts: [fact: string, label: string, value: ReactNode][] = [
     ["round", "Round", String(round)],
     ["hp", "HP", `${hp[0]} · ${hp[1]}`],
     ["belt", "Belt", `${status.belts[0]}${pips(status.stripes[0])} · ${status.belts[1]}${pips(status.stripes[1])}`],
-    ...(status.momentum ? [["momentum", "Momentum", `${status.momentum[0]} · ${status.momentum[1]}${status.momentumCap ? ` / ${status.momentumCap}` : ""}`] as [string, string, string]] : []),
+    ...(momentum ? [["momentum", "Momentum", momentum] as [string, string, ReactNode]] : []),
     ["location", "Location", status.location ?? "None in play"],
     ["hand", `${fighters[1].name.split(",")[0]}'s hand`, `${status.hands[1]} card${status.hands[1] === 1 ? "" : "s"}`],
   ];
-  const strip = useRef<HTMLDivElement>(null);
-  const edges = useScrollEdges(strip);
-  return <div ref={strip} className={`reel-status${edges.start ? " has-more-before" : ""}${edges.end ? " has-more-after" : ""}`} role="group" aria-label="Bout status" tabIndex={edges.start || edges.end ? 0 : undefined}>
+  return <div className="reel-status" role="group" aria-label="Bout status">
     <dl className="reel-status__facts">
       {facts.map(([fact, label, value]) => <div key={fact} data-fact={fact}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>

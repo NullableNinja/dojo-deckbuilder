@@ -1,9 +1,10 @@
 // The bout reel's finish row is always in view (the UX desk, Dec 22): when a reel ends, its row (Carry on, See the
 // report) sits fully inside the viewport at every house size and 1180x820, in light and dark, and the button focus lands
 // on can be seen. And no row of the reel draws over another, at its top or scrolled to its end (the K.O. line over the
-// payoff on a phone held sideways, Dec 23). At every size the reel never scrolls (#630), and none of its words is drawn
-// under 12px. Run by scripts/check/shell-check.mjs on a Story chapter on Auto with Ringside watched (the owner's path),
-// skipped to its end; or alone against a running preview: `node scripts/check/reel-finish-check.mjs --base URL`.
+// payoff on a phone held sideways, Dec 23). At every size the reel never scrolls (#630), nor its status strip sideways,
+// and none of its words is drawn under 12px. Run by scripts/check/shell-check.mjs on a Story chapter on Auto with
+// Ringside watched (the owner's path), skipped to its end; or alone against a running preview:
+// `node scripts/check/reel-finish-check.mjs --base URL`.
 import { openStoryAuto, openStoryChapter } from "./story-auto-fixture.mjs";
 
 /** `whole`: the reel never scrolls, at any beat or at its finish (#630: a scrolled reel hid its heading and plates under
@@ -13,9 +14,9 @@ import { openStoryAuto, openStoryChapter } from "./story-auto-fixture.mjs";
  *  `fighter`: the least its shorter fighter stands while it plays (lead, #671): 200px on an upright phone from 360 wide,
  *  and elsewhere never less than before #671 (main at 734b234e: 87, 146, 250, 230, 250; at 641e849f, 932x430: 161, 1024x510: 170). */
 export const REEL_FINISH_SIZES = [
-  { name: "320x568", width: 320, height: 568, touch: true, short: true, whole: true, fighter: 87 },
+  { name: "320x568", width: 320, height: 568, touch: true, short: true, whole: true, fighter: 87, rowShown: true },
   { name: "360x640", width: 360, height: 640, touch: true, short: true, whole: true, fighter: 200, rowShown: true },
-  { name: "360x800", width: 360, height: 800, touch: true, whole: true, fighter: 200 },
+  { name: "360x800", width: 360, height: 800, touch: true, whole: true, fighter: 200, rowShown: true },
   { name: "390x844", rowWhole: true, width: 390, height: 844, touch: true, whole: true, fighter: 200 },
   { name: "412x915", rowWhole: true, width: 412, height: 915, touch: true, whole: true, fighter: 200 },
   { name: "844x390", width: 844, height: 390, touch: true, short: true, offer: true, whole: true, fighter: 146, rowShown: true },
@@ -159,11 +160,24 @@ function wordsUnderFloor() {
   return [...small];
 }
 
+/** In the page: the status strip never scrolls sideways (lead, PR 692): its line fits or wraps, every fact it shows
+ *  whole. */
+function stripScrolls() {
+  const strip = document.querySelector("dialog.bout-reel[open] .reel-status");
+  if (!strip) return [];
+  const problems = strip.scrollWidth > strip.clientWidth + 1 ? [`the status strip scrolls sideways: its facts need ${strip.scrollWidth}px of its ${strip.clientWidth}px`] : [];
+  // A short phone's key three (Round, HP, Momentum) keep to one line from 360 wide, in any font (lead, PR 695).
+  const compact = matchMedia("(orientation: portrait) and (max-height: 820px), (orientation: landscape) and (max-height: 420px)").matches;
+  const shown = [...strip.querySelectorAll(".reel-status__facts > div")].filter((fact) => fact.offsetWidth > 1);
+  if (compact && innerWidth >= 360 && new Set(shown.map((fact) => fact.offsetTop)).size > 1) problems.push(`the status strip's key facts wrap to a second line at ${innerWidth}px wide`);
+  return problems;
+}
+
 /** One read of the reel while it plays: its watched parts, Story's Stop autopilot, and from 390x844 up the trailing
  *  row whole (only a smaller phone's may scroll in its own box, code desk on #671). */
 async function readWatched(page, size) {
   const watched = await page.evaluate(watchedParts, Boolean(size.whole));
-  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size)), ...await page.evaluate(wordsUnderFloor)];
+  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size)), ...await page.evaluate(wordsUnderFloor), ...await page.evaluate(stripScrolls)];
   const hidden = size.rowWhole ? await page.evaluate(trailingHidden) : 0;
   if (hidden > 1) problems.push(`the trailing row scrolls ${hidden}px inside its own box`);
   if (size.rowShown) problems.push(...await page.evaluate(trailingControlsCut));
@@ -315,12 +329,26 @@ async function finishCase(browser, base, size, theme, { open, label }, failures)
   }
 }
 
+/** A wide fallback font in every face of the reel (the bundled Barlow Condensed failing to load, say, and DejaVu Sans
+ *  standing in): font variation never sneaks a wrap or a short fighter past CI's DejaVu (lead, PR 695). */
+const WIDE_FONTS = ':root { --pf-label: "DejaVu Sans", sans-serif; --pf-display: "DejaVu Sans", sans-serif; --pf-sans: "DejaVu Sans", sans-serif; --pf-mono: "DejaVu Sans Mono", monospace; }';
+const WIDE_FONT_SIZES = ["360x640"];
+
+async function wideFonts(context) {
+  await context.addInitScript((css) => { addEventListener("DOMContentLoaded", () => { const style = document.createElement("style"); style.textContent = css; document.head.append(style); }); }, WIDE_FONTS);
+}
+
 export async function checkReelFinish(browser, base, failures) {
   const measured = [];
   const shots = { open: (context) => openStoryAuto(context, 4), label: "" };
+  const wide = { open: async (context) => { await openStoryAuto(context, 4); await wideFonts(context); }, label: " wide font" };
   const long = { open: (context) => openStoryChapter(context, 4, LONG_DEAL), label: " long deal" };
   for (const size of REEL_FINISH_SIZES) for (const theme of ["light", "dark"]) {
     const row = await finishCase(browser, base, size, theme, shots, failures);
+    if (row) measured.push(row);
+  }
+  for (const size of REEL_FINISH_SIZES.filter((candidate) => WIDE_FONT_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
+    const row = await finishCase(browser, base, size, theme, wide, failures);
     if (row) measured.push(row);
   }
   for (const size of REEL_FINISH_SIZES.filter((candidate) => LONG_DEAL_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
