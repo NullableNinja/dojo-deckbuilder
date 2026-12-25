@@ -21,6 +21,8 @@
 //   - a sheet opened over a bout playing in the live pop-up never shuts the pop-up out (scripts/check/live-bout-over-modal.mjs).
 //   - with nothing standing, every card of the phone hand is on screen and in reach, and Orientation's hand step lights
 //     a card a tap at its centre stands up (scripts/check/idle-hand.mjs).
+//   - held sideways, every card of a hand of 5 or 8 is in reach (idle and with a card standing), Hand list is under the
+//     right thumb, and every sheet's answers are on screen without a scroll (scripts/check/sideways-mat.mjs).
 //   - a watched reel's payoff beat moves nothing on screen when it plays (scripts/check/reel-payoff-still.mjs).
 //   - every term ⓘ is a 44px target that covers no other control, and opens and closes its note with focus kept
 //     (scripts/check/term-info-targets.mjs).
@@ -32,8 +34,9 @@
 //     every house size and 1180x820, light and dark (scripts/check/reel-finish-check.mjs).
 //   - "Not now" on a first-visit card leaves focus on the page's heading, and a Personnel file closed by Back or Escape
 //     gives focus back to its folder (scripts/check/route-moves.mjs).
-//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, and each
-//     inspect control is a 44px target in its own card (scripts/check/desk-market.mjs).
+//   - on a tablet or desktop the Acquisition Desk's Market cards keep their printed words clear of each other, each
+//     inspect control is a 44px target in its own card, no tile keeps a band of bare paper, and Escape in a card's
+//     inspector closes only the inspector (scripts/check/desk-market.mjs).
 //   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //   - Take over, the Ladder's "Finish it?", pausing a Quarterly Review and a Job Board face-off keep focus off <body>
 //     (scripts/check/watched-focus.mjs).
@@ -51,11 +54,13 @@ import { ciFontEnv, fontNotice } from "./ci-fonts.mjs";
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
 import { checkIdleHand } from "./idle-hand.mjs";
+import { checkSidewaysMat } from "./sideways-mat.mjs";
 import { checkDeskMarket } from "./desk-market.mjs";
 import { checkPlayDrawsNothing } from "./play-draws-nothing.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
+import { checkDailyFightReach } from "./daily-fight-reach.mjs";
 import { checkFileBack, checkHeroDismiss, checkRouteMoves } from "./route-moves.mjs";
 import { ROUTE_DRAWN_MS, routeDrawn, until } from "./check-waits.mjs";
 import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
@@ -103,7 +108,10 @@ const PAGES = [
 ];
 
 // Pages with the phone folder strip, checked tab by tab at 360 and 390 (the Manual has six tabs).
-const STRIP_PAGES = ["#manual", "#settings", "#personnel", "#kata"];
+// The pages that show a sticky folder strip on a phone. The Field Manual (an accordion), Personnel and Kata (phone
+// screens) drew none at 360 or 390 any more, so the strip check read nothing there (the test-integrity audit, Dec 23):
+// each page listed must now show its strip, or the check fails.
+const STRIP_PAGES = ["#settings"];
 
 const freePort = () => new Promise((resolve) => { const server = createServer(); server.listen(0, () => { const { port } = server.address(); server.close(() => resolve(port)); }); });
 
@@ -125,14 +133,16 @@ const failures = [];
 const fonts = ciFontEnv();
 console.log(fontNotice(fonts));
 const browser = await chromium.launch({ env: fonts.env });
-let dockControls = 0;
+let dockControls = { checked: 0, tooTall: [] };
 let stands = 0;
 let idleHands = 0;
+let sidewaysHands = 0;
 let deskReturns = 0;
 let playViews = 0;
 let phoneScreens = 0;
 let liveBoutViews = 0;
 let termChips = 0;
+let dailyFights = 0;
 let routeMoves = 0;
 let payoffReels = 0;
 let reelWatches = 0;
@@ -259,6 +269,8 @@ try {
     // The phone folder strip (PageTabs `sticky`): at 360 and 390, whichever tab is open sits whole inside the strip,
     // clear of the ‹ › steps and of the fading trailing edge, so its label is never read cut short (decision 201).
     let stripTurns = 0;
+    // By page as well as in all: one page that loses its strip would otherwise pass while the others turn tabs.
+    const turnsOn = new Map(STRIP_PAGES.map((hash) => [hash, 0]));
     for (const [width, height] of [[360, 780], [390, 844]]) for (const theme of THEMES) {
       const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, serviceWorkers: "block" });
       const page = await context.newPage();
@@ -276,6 +288,7 @@ try {
           await tabs.nth(index).click();
           await page.waitForTimeout(150);
           stripTurns += 1;
+          turnsOn.set(hash, turnsOn.get(hash) + 1);
           const fit = await page.evaluate(() => {
             const row = document.querySelector(".page-tabs-shell.is-sticky > .page-tabs-bar > .page-tabs");
             const open = row?.querySelector("[aria-selected=true]");
@@ -291,6 +304,7 @@ try {
       await context.close();
     }
     if (!stripTurns) failures.push("no sticky folder strip was found to check");
+    for (const [hash, turns] of turnsOn) if (!turns) failures.push(`${hash}: no sticky folder strip was found to check at any size`);
     // Raised PLAY stays on top: sample its top edge and corners with every tab current, then with the Desk open.
     const PLAY_ROUTES = ["#home", "#campaigns", "#play", "#cards", "#fundamentals", "#rules"];
     for (const width of [360, 390, 430]) for (const theme of THEMES) {
@@ -341,6 +355,8 @@ try {
   if (runs("stand")) deskReturns = await timed("match desk", () => checkMatchDesk(browser, server.base, failures));
   // With nothing standing, every card of the hand is on screen and in reach: scripts/check/idle-hand.mjs.
   if (runs("reach")) idleHands = await timed("idle hand", () => checkIdleHand(browser, server.base, failures));
+  // Held sideways, the hand is in reach and every sheet's answers are on screen: scripts/check/sideways-mat.mjs.
+  if (runs("reach")) sidewaysHands = await timed("sideways mat", () => checkSidewaysMat(browser, server.base, failures));
   // The Acquisition Desk's Market cards read cleanly and their inspect controls are 44px: scripts/check/desk-market.mjs.
   if (runs("reach")) marketCards = await timed("desk market", () => checkDeskMarket(browser, server.base, failures));
   // The Play setup draws no random number on the way to a duel, so a seeded deal stays the same: scripts/check/play-draws-nothing.mjs.
@@ -351,6 +367,8 @@ try {
   if (runs("stand")) liveBoutViews = await timed("live pop-up", () => checkLiveBoutOverModal(browser, server.base, failures));
   // Term chips are 44px targets that cover nothing, and their notes keep focus: scripts/check/term-info-targets.mjs.
   if (runs("reach")) termChips = await timed("term chips", () => checkTermInfoTargets(browser, server.base, failures));
+  // Daily's Fight above the Thumb Tabs bar on two-column screens: scripts/check/daily-fight-reach.mjs.
+  if (runs("reach")) dailyFights = await timed("daily fight", () => checkDailyFightReach(browser, server.base, failures));
   // Moving between pages announces the new page once and strands no focus (A11Y-D25): scripts/check/route-moves.mjs.
   if (runs("stand")) routeMoves = await timed("page moves", () => checkRouteMoves(browser, server.base, failures));
   // A watched reel's payoff beat moves nothing on screen when it plays: scripts/check/reel-payoff-still.mjs.
@@ -370,9 +388,10 @@ try {
 // Each part reports only what it ran: a part that printed another's counts would claim checks it never made.
 const PART_COUNTS = {
   pages: () => [`${SIZES.length * THEMES.length * PAGES.length} page views`, `${SIZES.length * THEMES.length} Desk and ID card openings`, "PLAY on top at 3 phone widths", `${phoneScreens} phone screens whole`, `${srStops} Story Auto stops heard in order`],
-  reach: () => [`${idleHands} idle hands in reach`, `${playViews} Play setups drawing no random number`, `${dockControls} controls clear of pinned docks`, `${termChips} term chips clear`, `${marketCards} Market cards readable with 44px inspect targets`],
+  reach: () => [`${idleHands} idle hands in reach`, `${sidewaysHands} sideways hands in reach with their sheets`, `${playViews} Play setups drawing no random number`, `${dockControls.checked} controls clear of pinned docks`, `${termChips} term chips clear`, `${dailyFights} Daily Fight buttons above the tab bar`, `${marketCards} Market cards readable with 44px inspect targets and Escape closing the inner dialog`],
   stand: () => [`${stands} standing cards clear of the hand`, `${deskReturns} match Desk closes with focus back on its tab`, `the live pop-up usable under a sheet in ${liveBoutViews} views`, `${routeMoves} page moves announced once`, `${payoffReels} reel payoffs still`, `${reelWatches} watched Auto chain spoken briefly`, `${reelFinishes} reel finish rows in view`, `${heroDismissals} first-visit cards set aside with focus kept`, `${fileCloses} file closes with focus back`, `${handOffs} watched-bout hand-offs with focus kept`],
 };
 const ranCounts = Object.entries(PART_COUNTS).filter(([part]) => runs(part)).flatMap(([, counts]) => counts());
 console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${ranCounts.join(", ")}${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+if (dockControls.tooTall.length) console.log(`pinned docks: ${dockControls.tooTall.length} focused controls are taller than the room between the top bar and a dock (reported, not failed):\n  ${dockControls.tooTall.join("\n  ")}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }

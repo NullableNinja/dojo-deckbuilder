@@ -22,7 +22,7 @@ import { MEMOS, memoOfTheDay } from "../run/memo.mjs";
 import { pickByWeight } from "../run/seeds.mjs";
 import { gradeDifficultySteps, gradeTwist } from "./pay-grades.mjs";
 import { staffFloor } from "./floor-staffing.mjs";
-import { advance, applyPlain, BOONS, currentStop, resolverOf, dealFor, dealsOffers, offTheClockStop, effectWords, EVENTS, FLOOR_STOP_COUNT, FLOORS, HALF_FLOORS, isFight, layoutsFor, rngAt, rngFor, sentence, stopsFor } from "./walk.mjs";
+import { advance, applyPlain, BOONS, currentStop, resolverOf, dealFor, dealsOffers, offTheClockStop, effectWords, EVENTS, fightRulesOf, FLOOR_STOP_COUNT, FLOORS, HALF_FLOORS, isFight, layoutsFor, rngAt, rngFor, sentence, stopsFor } from "./walk.mjs";
 import { chooseInfirmary, incidentFor } from "./stop-choices.mjs";
 export { cardName } from "./kit.mjs";
 export { BOONS, currentStop, effectWords, FLOORS, floorReached, isFight, offTheClockStop, outcomesOf, pettyCash, resolverOf, spendsCash, stopDefaultView, STOPS, stopsFor } from "./walk.mjs";
@@ -103,7 +103,7 @@ const opponentAt = (run, stop) => rngAt(run, stop, 1).pick(FIGHTERS.filter((id) 
 /** The opponent at this bout: a grudge match's rival, else the stop's own draw. */
 export function opponentFor(run) {
     const stop = currentStop(run);
-    return stop?.kind === "rival" ? rivalOpponent(run) : opponentAt(run, stop);
+    return fightRulesOf(stop?.kind).grudge ? rivalOpponent(run) : opponentAt(run, stop);
 }
 /** Starter cards still in the deck that a Shredder may remove. */
 export const shreddable = (run) => kitShreddable(run);
@@ -170,29 +170,28 @@ export function passStop(run) {
 // ---------- Bouts ----------
 /** What an elite drops when beaten: a Locker Key for a piece of Equipment, the same for the same run and stop. */
 export const eliteReward = (run) => rngFor(run, 6).pick(RUN_EQUIPMENT).catalogId;
-/** The elite twist or boss Case at a stop (a grudge match on a twist route carries an elite twist too), or null. */
+/** How each stopKinds namedTwist is dealt from the floor's band, and the chip kind it shows as. */
+const NAMED_TWISTS = {
+    elite: { dealFrom: eliteTwistFor, chip: "twist" },
+    case: { dealFrom: bossCaseFor, chip: "case" },
+};
+/** The named twist at a fight stop (its kind's namedTwist, or a route stop's own `twist`: an elite twist or a boss Case), or null. */
 function namedTwistAt(run, stop) {
-    if (!stop)
+    if (!stop || !isFight(stop.kind))
         return null;
-    if (stop.kind === "elite" || (stop.kind === "rival" && stop.twist === "elite")) {
-        const twist = eliteTwistFor(config, stop.floor, rngAt(run, stop, 13));
-        return twist ? { ...twist, kind: "twist" } : null;
-    }
-    if (stop.kind === "boss") {
-        const found = bossCaseFor(config, stop.floor, rngAt(run, stop, 13));
-        return found ? { ...found, kind: "case" } : null;
-    }
-    return null;
+    const named = NAMED_TWISTS[stop.twist ?? fightRulesOf(stop.kind).namedTwist ?? ""];
+    const twist = named?.dealFrom(config, stop.floor, rngAt(run, stop, 13));
+    return twist ? { ...twist, kind: named.chip } : null;
 }
 /** The twist chip for a stop: an elite's twist or a floor boss's Case, or null. */
 export function twistFor(run, stopIndex) {
     const twist = namedTwistAt(run, stopsFor(run)[stopIndex]);
     return twist ? { name: twist.name, text: twist.text, kind: twist.kind, ...(twist.noReward ? { noReward: true } : {}) } : null;
 }
-/** The Locker Keys an elite at this stop drops when beaten: none when its twist says so ("Off the Clock"), one more per `rewardOffers`. */
+/** The Locker Keys a lockerKeys fight at this stop drops when beaten: none when its twist says so ("Off the Clock"), one more per `rewardOffers`. */
 function eliteKeysAt(run, stop) {
     const named = namedTwistAt(run, stop);
-    if (stop?.kind !== "elite" || named?.noReward)
+    if (!fightRulesOf(stop?.kind).lockerKeys || named?.noReward)
         return [];
     return [eliteReward(run), ...Array.from({ length: named?.rewardOffers ?? 0 }, () => rngFor(run, 18).pick(RUN_EQUIPMENT).catalogId)];
 }
@@ -211,7 +210,7 @@ function rivalOpponent(run) {
     }
     if (variant.opponent === "next-boss") {
         const stops = stopsFor(run);
-        const boss = stops.find((entry, index) => index > run.stop && entry.kind === "boss");
+        const boss = stops.find((entry, index) => index > run.stop && fightRulesOf(entry.kind).floorBoss);
         if (boss)
             return opponentAt(run, boss);
     }
@@ -221,7 +220,7 @@ const stakesFor = (run, variant) => `No Merit: off the clock. Win: ${effectWords
 /** The grudge match at this stop: its variant's words, the rival and the stakes. Null elsewhere. */
 export function rivalFor(run) {
     const stop = currentStop(run);
-    if (run.status !== "active" || stop?.kind !== "rival")
+    if (run.status !== "active" || !fightRulesOf(stop?.kind).grudge)
         return null;
     const variant = rivalVariant(run, stop);
     return { title: variant.title, text: variant.text, opponentId: rivalOpponent(run), stakes: stakesFor(run, variant) };
@@ -233,8 +232,9 @@ export const offTheClock = (event) => event?.kind === GRUDGE_EVENT_KIND;
 /** The twist on this bout: the day's Notice, the stop's elite twist or Case, a grudge variant, and waiting edges. */
 function boutTwist(run, stop) {
     const named = namedTwistAt(run, stop);
-    const variant = stop.kind === "rival" ? rivalVariant(run, stop) : null;
-    const edge = takeEdge(run, { boss: stop.kind === "boss" }).twist;
+    const rules = fightRulesOf(stop.kind);
+    const variant = rules.grudge ? rivalVariant(run, stop) : null;
+    const edge = takeEdge(run, { boss: Boolean(rules.floorBoss) }).twist;
     return [noticeTwist(run), named ?? {}, variant ? { them: variant.them } : {}, edge, gradeTwist(run.payGrade)].reduce((sum, twist) => mergeTwists(sum, { you: twist.you, them: twist.them }), {});
 }
 /** A staffing's seat fields laid over the dealt seat; its deck cards join any the twist already gave. */
@@ -243,18 +243,17 @@ const staffSeat = (seat, extra) => (extra ? { ...seat, ...extra, ...(seat.deck &
 export function boutSetup(run) {
     const stop = currentStop(run);
     const floor = FLOORS[stop.floor];
-    const boss = stop.kind === "boss";
-    const elite = stop.kind === "elite";
-    const rival = stop.kind === "rival";
-    const variant = rival ? rivalVariant(run, stop) : null;
+    const rules = fightRulesOf(stop.kind);
+    const variant = rules.grudge ? rivalVariant(run, stop) : null;
     const named = namedTwistAt(run, stop);
     const reputation = reputationHp(config, stop.floor, run.maxHp - (run.startMaxHp ?? run.maxHp));
-    const baseHp = floor.opponentHp + (boss || variant?.bossHp ? floor.bossHpBonus : 0) + (elite ? config.eliteHpBonus : 0) + reputation;
+    const baseHp = floor.opponentHp + (rules.floorBoss || variant?.bossHp ? floor.bossHpBonus : 0) + (rules.hpBonus ?? 0) + reputation;
     const tries = run.bouts.filter((bout) => bout.stop === run.stop);
-    // An elite plays one difficulty above its floor unless its twist says otherwise; a grudge match by its variant, unless
-    // it carries a twist that sets its own step (the twist route's elite twist: The Union Rep plays at the floor's level).
+    // A stepUp kind (an elite, a grudge match) plays above its floor unless its twist or grudge variant sets its own step
+    // (the twist route's elite twist: The Union Rep plays at the floor's level).
     // A Pay Grade (engine/ladder/pay-grades.mjs) steps every bout up on top.
-    const step = (elite ? named?.difficultyStep ?? 1 : rival ? named?.difficultyStep ?? variant?.difficultyStep ?? 1 : 0) + gradeDifficultySteps(run.payGrade);
+    const kindStep = rules.stepUp === undefined ? 0 : named?.difficultyStep ?? variant?.difficultyStep ?? rules.stepUp;
+    const step = kindStep + gradeDifficultySteps(run.payGrade);
     const equipmentRng = rngFor(run, 20 + tries.length);
     const [you, them] = applyTwist([seatPosition(secondPrintingKit(run)), { maxHp: baseHp, hp: baseHp }], boutTwist(run, stop), { dealEquipment: () => equipmentRng.pick(RUN_EQUIPMENT).catalogId });
     // Floor staffing (engine/ladder/floor-staffing.mjs) may seat someone else at the stop, such as a former employee.
@@ -277,7 +276,7 @@ export function boutSetup(run) {
 function spoils(run, stop) {
     const named = namedTwistAt(run, stop);
     const rng = rngFor(run, 17);
-    const variant = stop.kind === "rival" ? rivalVariant(run, stop) : null;
+    const variant = fightRulesOf(stop.kind).grudge ? rivalVariant(run, stop) : null;
     const dealt = [...dealFor(run, variant?.win, rng), ...dealFor(run, named?.prize, rng), { kind: "cash", amount: PETTY_CASH.perWin[stop.kind] ?? 0 }];
     let next = applyPlain(run, settleRunGamble(dealt, false).effects);
     const words = [effectWords(dealt)].filter((text) => text !== "Nothing happens");
@@ -293,7 +292,7 @@ function spoils(run, stop) {
  * Uniform, or ends the run. A grudge match is off the clock: a loss limps on at lossHpShare of Max HP (no Spare
  * Uniform spent, the run goes on).
  */
-export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched = false, pace = 1, attempt: filedAttempt, opponentHpAfter }) {
+export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched = false, pace = 1, chain = false, attempt: filedAttempt, opponentHpAfter }) {
     // A stop is filed once won; a lost attempt can be retried with a Spare Uniform.
     if (run.status !== "active" || stop !== run.stop || run.bouts.some((bout) => bout.stop === stop && bout.won))
         return run;
@@ -306,12 +305,14 @@ export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched 
         return run;
     const kept = typeof opponentHpAfter === "number" && Number.isFinite(opponentHpAfter) ? { opponentHpAfter: Math.max(0, Math.round(opponentHpAfter)) } : {};
     // `watched`: an auto-battle whose reel played on screen to its end (the run commendation counts it like one);
-    // `pace`: the share of its 1x length it played, when under 1 (watched faster), which the commendation counts by.
-    const bouts = [...run.bouts, { stop, opponentId, won, hpAfter, auto, attempt, ...kept, ...(auto && watched ? { watched: true, ...(pace < 1 ? { pace } : {}) } : {}) }];
-    const cleared = (kit) => takeEdge(kit, { boss: here.kind === "boss" }).kit;
-    if (here.kind === "rival" && !won) {
+    // `pace`: the share of its 1x length it played, when under 1 (watched faster), which the commendation counts by;
+    // `chain`: Standing Orders played it (auto-continue), so the commendation files its reel as the chain's, not one-tap.
+    const bouts = [...run.bouts, { stop, opponentId, won, hpAfter, auto, attempt, ...kept, ...(auto && watched ? { watched: true, ...(pace < 1 ? { pace } : {}) } : {}), ...(auto && chain ? { chain: true } : {}) }];
+    const rules = fightRulesOf(here.kind);
+    const cleared = (kit) => takeEdge(kit, { boss: Boolean(rules.floorBoss) }).kit;
+    if (rules.limpsOnLoss && !won) {
         const limp = Math.max(1, Math.min(run.hp, Math.ceil(run.maxHp * RIVAL.lossHpShare)));
-        return advance({ ...cleared({ ...run, bouts }), hp: limp }, { title: "Grudge match lost", text: `Off the clock: no Merit lost and no Spare Uniform spent. You limp on at ${limp} HP.` });
+        return advance({ ...cleared({ ...run, bouts }), hp: limp }, { title: rules.limpTitle ?? "", text: `Off the clock: no Merit lost and no Spare Uniform spent. You limp on at ${limp} HP.` });
     }
     const { kit, outcome } = afterBout({ ...run, bouts }, { won, hpAfter }, config);
     if (outcome === "spare")
@@ -319,6 +320,6 @@ export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched 
     if (outcome === "out")
         return { ...cleared(kit), status: "lost" };
     const { run: paid, words } = spoils(cleared(kit), here);
-    const title = here.kind === "elite" ? "Elite reward" : here.kind === "rival" ? "Grudge match won" : here.kind === "boss" ? "Floor boss beaten" : "";
+    const title = rules.wonTitle ?? "";
     return advance(paid, title && words.length ? { title, text: words.map(sentence).join(" ") } : undefined);
 }

@@ -1,7 +1,6 @@
 {
   "id": "ch-035-1",
-  "title": "One Roll Is Not a Sample",
-  "source": "classic",
+  "title": "Working As Unintended",
   "livingDojoNode": "035-chapter-1",
   "canonId": "ch-035-1",
   "location": "corporate-conference-room",
@@ -13,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "File three observations on the revocations",
+    "label": "Collect 3 approval signatures for the Board, from referees who read the rule",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The revocation forms spill into the aisle",
+        "label": "A second copy of the rule goes up on the noticeboard",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-015",
-        "DDB-CHR-CORE-034"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "certified"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-032",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-039",
+      "difficultySteps": 1,
+      "opponentHp": 28
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-029",
-      "difficulty": "certified",
+      "opponentId": "DDB-CHR-CORE-005",
+      "difficulty": "student",
       "scene": "ch-035-1.vs",
       "onWin": "ch-035-1.won",
-      "onLoss": "ch-035-1.lost"
+      "onLoss": "ch-035-1.lost",
+      "opponentHp": 34
     },
     "carbons": [
-      "DDB-CHR-CORE-015",
-      "DDB-CHR-CORE-034"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "IV",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-035-1",
-      "title": "Sample Sheet",
-      "text": "Result one, signed. Leave space for result two. The rank box is still blank."
+      "title": "Overtuned",
+      "text": "Six names marked overtuned before breakfast, and one of them two weeks into her first class. I put a question mark after each."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "035-chapter-1",
+    "035-chapter-2",
+    "035-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-035-1.pre-boss",
+    "label": "He patches himself"
+  }
 }

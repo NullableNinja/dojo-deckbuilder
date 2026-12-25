@@ -334,6 +334,17 @@
       "meritShares": [1, 0.5, 0],
       "slotShares": [1, 0.5, 0]
     },
+    "storyActs": {
+      "summary": "Story's act budget (lead, Dec 23; docs/decisions/economy-story-curve.md SC-1..SC-4). Each act's share of the level curve is decided as data: budget is the most its docket first play (each docket fight and the boss won once, by hand) may count toward the top level, as a share of it; plannedChapters is how many chapters the act will have once every arc is converted (one chapter per arc); payScale scales the Merit of every Story bout in the act (engine/economy/story-replay.mjs storyActScale, read through the receipt's act). Every act is at 1: a full planned docket first play at today's rates lands at about 43% of the curve, inside the 40-50% band (about 53-66% for a typical run with Carbons and event fights). Pay is never cut retroactively: acts already live keep their rates. tests/career/story-act-budget.test.mjs holds the band, each act at or under its budget plus 10%, and Acts I-IV's per-chapter pay.",
+      "acts": {
+        "I": { "budget": 0.055, "plannedChapters": 5, "payScale": 1 },
+        "II": { "budget": 0.095, "plannedChapters": 9, "payScale": 1 },
+        "III": { "budget": 0.085, "plannedChapters": 8, "payScale": 1 },
+        "IV": { "budget": 0.065, "plannedChapters": 6, "payScale": 1 },
+        "V": { "budget": 0.085, "plannedChapters": 8, "payScale": 1 },
+        "VI": { "budget": 0.065, "plannedChapters": 6, "payScale": 1 }
+      }
+    },
     "fieldTestRun": {
       "summary": "A Field Test run that ends (passed or not) files one commendation: Merit for each floor cleared, a bonus for passing, and a bonus the first time each fighter passes. It scales with the bouts you fought yourself (an auto-battled bout counts at the auto-battle table's share), and its Booster Tickets need at least ticketsNeedFoughtShare of the bouts fought yourself. Bouts are paid as matches on top.",
       "meritPerFloorCleared": 50,
@@ -403,7 +414,7 @@
       }
     },
     "clearance": {
-      "summary": "What counts toward the Clearance Level (owner, Dec 12: \"Stretch the curve we want online playing to be prioritized for level increases\"; docs/progression.md, \"What counts toward your level\"). Every Merit paid is the player's to keep (lifetime Merit fills Petty Cash), but only `weights[source]` of it counts toward the level: hand-played turns in full, Auto turns you watched at `watchedBySpeed` by the speed you watched them at (1x is `watched`; faster counts less, so watching never out-levels playing per minute), and each way to earn without the player (the Timesheet's sources) and the Paid Time Off bonus at their own weight. The rest is filed as Spare Merit. A bout finished unwatched after fewer than handOffFullCreditShare of its turns were played by hand counts and charges those hand turns as unwatched. Owner, Dec 17 (\"STOP PENALIZING AUTO\"; docs/design/auto-pacing-case-study.md, target B): Auto you watch counts in full (1x; 2x and 4x by the minute), a watched Ladder reel (ladder-watched) counts in full, and the Ladder's unwatched Auto counts 0.346. The hand-off share stays: without it, one hand turn then Skip would count at the hand rate in seconds. A watched Ladder reel counts by the share of its 1x length it played, times watchedReelShare for its way of watching (the stop's reel, the auto-continue chain), so an hour of either at 1x counts within 5% under an hour of the Ladder by hand (lead, Dec 22: \"an hour watched levels you as fast as an hour played\", whatever the reel's length).",
+      "summary": "What counts toward the Clearance Level (owner, Dec 12: \"Stretch the curve we want online playing to be prioritized for level increases\"; docs/progression.md, \"What counts toward your level\"). Every Merit paid is the player's to keep (lifetime Merit fills Petty Cash), but only `weights[source]` of it counts toward the level: hand-played turns in full, Auto turns you watched at `watchedBySpeed` by the speed you watched them at (1x is `watched`; faster counts less, so watching never out-levels playing per minute), and each way to earn without the player (the Timesheet's sources) and the Paid Time Off bonus at their own weight. The rest is filed as Spare Merit. A bout finished unwatched after fewer than handOffFullCreditShare of its turns were played by hand counts and charges those hand turns as unwatched. Owner, Dec 17 (\"STOP PENALIZING AUTO\"; docs/design/auto-pacing-case-study.md, target B): Auto you watch counts in full (1x; 2x and 4x by the minute), a watched Ladder reel (ladder-watched) counts in full, and the Ladder's unwatched Auto counts 0.346. The hand-off share stays: without it, one hand turn then Skip would count at the hand rate in seconds. A watched Ladder reel counts by the share of its 1x length it played, times watchedReelShare for its way of watching (the stop's reel, the auto-continue chain), so an hour of either at 1x counts within 5% under an hour of the Ladder by hand (lead, Dec 22: \"an hour watched levels you as fast as an hour played\", whatever the reel's length), on every Building Notice: each factor is the middle of those that land every notice's day inside that band, the chain at a half hour and an hour too (lead, Dec 24; scripts/measure/auto-pacing-measure.mjs watchedReelShareFor). A watched reel's credit is dithered by its receipt's id instead of rounded (engine/economy/watched-source.mjs ditheredMerit), so whole-Merit rounding never moves it by more than the band.",
       "weights": {
         "hand": 1,
         "watched": 1,
@@ -422,7 +433,7 @@
         "4": 0.25
       },
       "handOffFullCreditShare": 0.5,
-      "watchedReelShare": { "ladder-watched": 0.89, "auto-continue-watched": 0.56 }
+      "watchedReelShare": { "ladder-watched": 0.884, "auto-continue-watched": 0.545 }
     },
     "paidTimeOff": {
       "summary": "Paid Time Off (docs/proposals/progression-plan.md section 3.2, engine/economy/paid-time-off.mjs): each whole hour away (the app closed or hidden) banks perHour Merit, up to bank (three days). A hand-played match draws bonus x its Merit x the share of turns played by hand from the bank until it is spent. Not on the Timesheet: only hand play spends it, and it never decays.",

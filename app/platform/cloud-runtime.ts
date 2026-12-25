@@ -8,7 +8,7 @@ import { SYNC_MESSAGES, syncMessage, syncOnce, travelsToCloud, type StoreFailure
 import type { Provider, SupabaseCloud } from "./cloud-supabase.ts";
 import type { CommunityCloud } from "./cloud-community.ts";
 import { ACCOUNT_ONLY_RECORDS, recordName } from "./save-manifest.ts";
-import { applyRecords, listRecords, noticeOutsideWrites, onSaveChange, readStamps, saveKey, saveStorage, visitStorage, watchAccountSwitches } from "./save-store.ts";
+import { applyRecords, applyRecordsReporting, listRecords, noticeOutsideWrites, onSaveChange, readStamps, saveKey, saveStorage, visitStorage, watchAccountSwitches } from "./save-store.ts";
 import { noticeArrival } from "./sync-notice.ts";
 import type { ToastInput } from "../ui/paper-toast-context.ts";
 import { createSyncSchedule } from "./sync-schedule.ts";
@@ -68,15 +68,17 @@ function cloud(): Promise<SupabaseCloud> {
   return service;
 }
 
-const device: SyncDevice = {
+/** This device as the sync sees it: the save adapter, with the career written through its store. */
+export const syncDevice: SyncDevice = {
   read() {
     noticeOutsideWrites(); // Story Mode and the Forge write around the adapter: give their changes a time first
     return { records: listRecords(saveStorage), stamps: readStamps() };
   },
   apply(records, stamps) {
     // The career is merged (app/platform/cloud-sync.ts), never replaced; any other record takes the newest copy by its stamp.
-    applyRecords(records, stamps);
+    const outcome = applyRecordsReporting(records, stamps);
     if (CAREER in records) careerStore.reload();
+    return outcome;
   },
   ledgerSource: () => careerStore.ledgerSource(),
 };
@@ -111,7 +113,7 @@ export function syncNow(): Promise<SyncResult | null> {
       // Only from the service's fresh answer (identity()), never the kept record a later sync reads.
       if (freshRead) entitlements.set(session.verified ? KNOWN_ENTITLEMENTS.filter((name) => (session.entitlements ?? []).includes(name)) : []);
       setStatus({ email: session.email, provider: session.provider, photo: safePhotoUrl(session.photo) });
-      const result = await syncOnce(api.backend, device);
+      const result = await syncOnce(api.backend, syncDevice);
       if (epoch !== sessionEpoch) return null;
       lastRun = Date.now();
       if (result.status === "signed-out") { await api.signOut(); await letGo("signed-out", session.userId); return result; }

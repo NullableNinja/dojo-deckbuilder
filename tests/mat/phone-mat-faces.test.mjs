@@ -27,8 +27,8 @@ test("the latest filing is a floor chip, left out while a card stands and for a 
   assert.doesNotMatch(read("app/learn/kata.css"), /pm-clash\.is-quiet/, "the floor chip needs no Kata placement beside the goes-first note");
 });
 
-test("screen-reader-only children of the live shell keep their absolute position (no 27px strip)", () => {
-  assert.match(read("app/mat/mat.css"), /\.playtest-shell--live > :not\(\.sr-only\) \{ position: relative; z-index: 1; \}/);
+test("screen-reader-only children (and the skip link) of the live shell keep their absolute position (no 27px strip)", () => {
+  assert.match(read("app/mat/mat.css"), /\.playtest-shell--live > :not\(\.sr-only, \.skip-link\) \{ position: relative; z-index: 1; \}/);
 });
 
 test("your strip keeps its worn title, your rank is in your Stats sheet, and the sideways coach has two lines", () => {

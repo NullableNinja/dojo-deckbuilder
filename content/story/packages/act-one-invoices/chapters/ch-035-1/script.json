@@ -9,65 +9,82 @@
         {
           "id": "DDB-CHR-CORE-035",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-029",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "caption",
-          "text": "I put a new ruling on the Nerfhammer’s desk. It left his coffee exactly enough room to cool.",
-          "delivery": "night_book"
+          "text": "Entry. A rulebook page went up on the noticeboard tonight. It lets one referee mark any fighter overtuned and cut their rank.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "The first line said he could cut a rank for being too strong. The last line had no room for second thoughts.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "He read the whole instruction twice. He never checked who sent it.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "Knuckleton’s fist, cut. Collector’s armor, cut. The coffee can stay.",
-          "speaker": "DDB-CHR-CORE-035"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "Leave the next lot by the hammer. I am reviewing four a minute.",
-          "speaker": "DDB-CHR-CORE-035"
-        },
-        {
-          "id": "b6",
-          "kind": "caption",
-          "text": "The hammer went down when he reached the last name.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b7",
           "kind": "action",
-          "text": "You look at the marked row. Steve, one lucky win. Explanation: illegal ability."
+          "text": "The Nerfhammer, a referee with a very large foam hammer and a very small rulebook, has already marked six names.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-035"
+          ]
         },
         {
-          "id": "b8",
           "kind": "line",
-          "text": "I marked the same thing on two other people before I even checked the score.",
-          "speaker": "DDB-CHR-CORE-035"
+          "speaker": "DDB-CHR-CORE-035",
+          "text": "It's thrilling, Agent. One tap and the overtuned come down to size. I did six before my coffee went cold.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-035"
+          ]
         },
         {
-          "id": "b9",
-          "kind": "caption",
-          "text": "Ronin put an improbability notice on the mat. This time the Nerfhammer asked to see what had actually happened.",
-          "delivery": "minutes"
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-035",
+          "text": "The seventh name is a beginner, two weeks in. Nobody is overtuned at two weeks. So why is the page so sure?",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-035"
+          ]
+        },
+        {
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the page?",
+          "options": [
+            {
+              "label": "Read it to the very bottom",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.nh-page-read"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.nh-page-read"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Hold the hammer for the night",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.nh-hammer-held"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.nh-hammer-held"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -80,16 +97,45 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-029",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "One roll looked wrong to you. Would you count a second one before you decide you know me?",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "I filed Bobby's statement in his own words once. Rules have to sound like the people they're about.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.bobby-filed-in-his-words"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "I filed Bobby's statement typed clean once, and he asked to say it again. Clean isn't the same as right.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.bobby-filed-typed"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-035",
+          "text": "Then here's my problem, Coach. This rule doesn't sound like anybody. It only sounds sure.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "At the foot of the page there is a line for the approval signature. It is blank.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "text": "Every rule in the real rulebook has three signatures under it. This page has a line for one, and nobody on it.",
+          "id": "m4",
+          "delivery": "night_book"
         }
       ]
     },
@@ -102,16 +148,33 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-029",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "action",
+          "text": "The Nerfhammer lays the foam hammer across his own knees and writes one line under the rule, in pencil.",
+          "id": "p1"
+        },
+        {
           "kind": "line",
-          "text": "Agreed. Same rules, clean dice. I will file whatever result we actually get and leave the rank line blank.",
-          "speaker": "DDB-CHR-CORE-035"
+          "speaker": "DDB-CHR-CORE-035",
+          "text": "Patch note: hitting is allowed. Editing people is not. I'm applying it to me first.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Good. Then a bout by the ordinary rules, and I'll sign what's left of yours if it holds.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: a referee's correction to his own rule, in pencil, unsigned.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
@@ -124,21 +187,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-029",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "A sample I can live with. Please put the hammer where it can't reach the score sheet.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Agent, you're in the Nerfhammer's place tonight. Ordinary rules. Nobody gets marked down in the middle of a bout.",
+          "id": "v1"
         }
       ]
     },
     "ch-035-1.won": {
-      "backdrop": "corporate-conference-room",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "035-chapter-1:victory"
       ],
@@ -148,47 +211,73 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-029",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "It went differently. I owe the first round the same hearing I gave you this one.",
-          "speaker": "DDB-CHR-CORE-035"
+          "speaker": "DDB-CHR-CORE-035",
+          "text": "Agent, the three signatures we collected. Lay them next to the page, please. Gently. It's had a rough night.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "One win can’t prove a trick. Agent, give that sentence its own line, please.",
-          "speaker": "DDB-CHR-CORE-035"
-        },
-        {
-          "id": "b3",
           "kind": "action",
-          "text": "You unfold the revocation slip. Under the notice, R. Reroll is written next to a cut.",
+          "text": "The real rule has three approvals under it. The page has none. It was copied from a draft before anyone approved it, blank line and all.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b4",
-          "kind": "action",
-          "text": "An hour later, that revoked rank appears for sale as part of Lot 14."
+          "kind": "caption",
+          "text": "Draft rule. Approval: pending. Effective: on receipt.",
+          "id": "w3",
+          "delivery": "memo"
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "You marked me down at nine. Somebody put a price on me at ten.",
-          "speaker": "DDB-CHR-CORE-029"
+          "kind": "caption",
+          "text": "A rule nobody approved, used by all who got it. Six ranks went back, the beginner's first. Where cut ranks went, the page didn't say.",
+          "id": "w4",
+          "delivery": "night_book"
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "Every time I rang the hammer, an office upstairs heard a till.",
-          "speaker": "DDB-CHR-CORE-035"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Then the rule never existed. Only the ordinary process changes a record. Write that down, hammer man.",
+          "id": "w5"
+        },
+        {
+          "kind": "caption",
+          "text": "The page was read to the bottom, blank line included, before anyone signed anything.",
+          "id": "w6",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.nh-page-read"
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The hammer spent the night in the Agent's locker, and nobody was marked down.",
+          "id": "w6b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.nh-hammer-held"
+              },
+              {
+                "notFlag": "arc.nh-page-read"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The Board receives the page and six restored ranks for the act's annex: only the ordinary approval process may alter a record.",
+          "id": "w7",
+          "delivery": "minutes"
         }
       ]
     },
@@ -203,22 +292,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-029",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Fine. One loss is not a trend either. That goes on the sheet.",
-          "speaker": "DDB-CHR-CORE-035"
+          "speaker": "DDB-CHR-CORE-035",
+          "text": "Overtuned. Me. That's fair, actually.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Excellent. Take another sample when you're ready. This one stays in the pile.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Again. By the book this time, the real one.",
+          "id": "l2"
         }
       ]
     }

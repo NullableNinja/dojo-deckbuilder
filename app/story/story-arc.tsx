@@ -8,7 +8,7 @@ import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { useFirstVisit } from "../ui/first-visit";
 import { sagaChapterArt, sagaNames, sagaPortrait, sagaSprite } from "./story-assets";
 import { arcChapters, arcStars, deckRows, starterDeckOf, type RunEnv } from "./story-view.ts";
-import { chapterLabel, arcProgressWords } from "./story-chapter-label";
+import { chapterLabel, arcProgressWords, coverLabel } from "./story-chapter-label";
 import { LeadFile } from "./story-lead-file";
 import { WorldSoFar, type Bulletin } from "./story-world";
 import "./story-arcs-phone.css";
@@ -38,11 +38,11 @@ function ArcStrip({ env, spine, arcId, onPick }: { env: RunEnv; spine: SpineArc[
       const cover = env.pkg.arcs.get(entry.id);
       const portrait = entry.open ? sagaPortrait(cover?.protagonistId) : undefined;
       const shut = entry.comingSoon ? "Coming soon" : "Locked";
-      const name = entry.open ? sagaNames.fighter(cover?.protagonistId) : shut, count = arcProgressWords(entry);
+      const shown = entry.open ? [sagaNames.fighter(cover?.protagonistId), arcProgressWords(entry)] as const : [cover?.title ?? shut, shut] as const;
       return <button key={entry.id} type="button" aria-pressed={entry.id === arcId} className={`saga-cover${entry.open ? "" : " is-locked"}${entry.complete ? " is-complete" : ""}`} onClick={() => onPick(entry.id)}
-        aria-label={`${act ? `Act ${act}, arc` : "Arc"} ${index + 1}: ${entry.open ? `${name}, ${count}` : `${shut.toLowerCase()}, ${cover?.title ?? "arc"}`}${entry.complete ? ", complete" : ""}`}>
+        aria-label={coverLabel({ act, index, shown, complete: entry.complete })}>
         {portrait ? <img src={portrait} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
-        <b>{entry.open ? name : cover?.title ?? name}</b>{" "}<small>{entry.open ? count : shut}</small>
+        <b>{shown[0]}</b>{" "}<small>{shown[1]}</small>
       </button>;
     })}
   </div>;

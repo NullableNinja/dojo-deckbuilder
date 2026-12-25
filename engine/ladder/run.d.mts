@@ -81,6 +81,8 @@ type BoutRecord = {
     auto: boolean;
     watched?: boolean;
     pace?: number;
+    /** An auto bout Standing Orders played (auto-continue), not a one-tap auto-battle. */
+    chain?: boolean;
     attempt?: number;
     opponentHpAfter?: number;
 };
@@ -372,7 +374,7 @@ export declare function boutSetup(run: FieldRun): {
  * Uniform, or ends the run. A grudge match is off the clock: a loss limps on at lossHpShare of Max HP (no Spare
  * Uniform spent, the run goes on).
  */
-export declare function recordBout(run: FieldRun, { stop, won, hpAfter, opponentId, auto, watched, attempt: filedAttempt, opponentHpAfter }: {
+export declare function recordBout(run: FieldRun, { stop, won, hpAfter, opponentId, auto, watched, chain, attempt: filedAttempt, opponentHpAfter }: {
     stop: number;
     won: boolean;
     hpAfter: number;
@@ -380,6 +382,7 @@ export declare function recordBout(run: FieldRun, { stop, won, hpAfter, opponent
     auto: boolean;
     watched?: boolean;
     pace?: number;
+    chain?: boolean;
     attempt?: number;
     opponentHpAfter?: number;
 }): FieldRun;

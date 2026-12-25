@@ -16,8 +16,8 @@ test("below 430px the badge is its photo and level tab, a 44px+ target, with dar
 
 test("the level and the save state stay in the badge's accessible name", () => {
   const badge = read("app/platform/agent-badge-button.tsx");
-  assert.match(badge, /Clearance Level \$\{level\}/);
-  assert.match(badge, /\$\{badgeSentence\(account, cloud\.state\)\}/);
+  assert.match(badge, /badgeLabel\(\{ name, level, word, sentence: badgeSentence\(account, cloud\.state\), ticketsWaiting, news \}\)/);
+  assert.match(badge, /aria-label=\{label\}/);
 });
 
 test("below 380px a title wraps to two lines at 17px rather than being cut", () => {

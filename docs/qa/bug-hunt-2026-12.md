@@ -229,7 +229,7 @@ id's length (a test holds it under 100). The newest 1,024 stay live and older da
 records its last day, so a merge counts a receipt once at most (docs/decisions/bug-hunt-receipts.md, BH-RS-4); sources are named by the receipt alone, with the day inside (BH-RS-2), and the career schema is 5 (BH-RS-8). The
 stub exchange books to one `stub-exchange` source, so neither grows past a bound.
 
-## Spend-door sweep: a spend must be charged once and never lost (tests only, findings not fixed)
+## Spend-door sweep: a spend must be charged once and never lost (findings fixed)
 
 `tests/career/spend-idempotency.test.mjs` is the twin of the reward sweep. Each spend is checked after a reload
 (through a rebuilt career store, or the Workshop record's stored form), on one device's copy merged with an untouched
@@ -238,30 +238,35 @@ checks the spend changes something, so none passes vacuously.
 
 | Spend | Replay | Reload | One copy spent, merged | Both copies spent, merged |
 |---|---|---|---|---|
-| Opening a booster (`openBooster`) | (no receipt) | kept | kept | **SP-1**: one pack, two tickets |
-| Drawing a foil (`drawFoil`) | (no receipt) | kept | kept | **SP-1**: one foil, two sheets |
+| Opening a booster (`openBooster`) | (no receipt) | kept | kept | **SP-1**: one pack, two tickets. Fixed: one ticket |
+| Drawing a foil (`drawFoil`) | (no receipt) | kept | kept | **SP-1**: one foil, two sheets. Fixed: one sheet |
 | A Supply Cabinet purchase (`shop.buy`) | refused | kept | kept | two purchases: both stand, each charged once |
 | Ticket Stub exchange (`settle`) | (automatic) | kept | kept | **SP-2**: four stubs exchanged as six. Fixed: each exchange books to `stub-exchange:<n>` |
-| Gold Stars on the Personnel Track or a refinement (`fileTrackLevel`, `refineCard`) | refused | kept | kept | **SP-3**: the older device's spend is dropped |
+| Gold Stars on the Personnel Track or a refinement (`fileTrackLevel`, `refineCard`) | refused | kept | kept | **SP-3**: the older device's spend is dropped. Fixed: both stand |
 
 Different packs opened on two copies are fine: each costs its own ticket and both packs are kept.
 
-**SP-1 (not fixed yet):** a pack (or foil draw) is rolled from the career seed and the pack serial, so two offline
+**SP-1 (fixed, `push/r1-merge-spends`):** a pack (or foil draw) is rolled from the career seed and the pack serial, so two offline
 copies that open the same series get the same cards. The merge keeps one pack (pack history is keyed by serial and
 series), but each copy's ticket or sheet was booked to its own ledger source, so the merge charges both. The player
-pays twice for one pack. Never mints; it loses a ticket. The wallet-ledger design's per-device spends would still charge both; a fix keys a pack's spend by its serial and series, so two copies of one pack merge to one charge.
+pays twice for one pack. Never mints; it loses a ticket. The fix: a pack's (or foil draw's) ticket or sheet books to the
+pack's own receipt source (engine/economy/packs.mjs `packReceiptId`: the career seed, kind, series, serial and cards), so two
+copies of one pack book one entry and the ledger merge counts it once. Another career's pack, or a copy that rolled other
+cards, is another receipt with its own charge.
 
 **SP-2 (fixed, `fix/stub-exchange-once`):** stubs earned on two copies from different receipts are each exchanged on their own copy, and a
 merge adds both exchanges, so four stubs pay two tickets. This is BH-STUB (#158, held), which the wallet-ledger design
 (docs/design/wallet-ledger.md, derived exchanges) replaces.
 
-**SP-3 (not fixed yet):** the Workshop record (Gold Stars, `paper-fu-forge-workshop-v1`) is synced as a whole record,
+**SP-3 (fixed, `push/r1-merge-spends`):** the Workshop record (Gold Stars, `paper-fu-forge-workshop-v1`) is synced as a whole record,
 newest wins. A Personnel Track level filed on one device and a card refined on another: after a sync only the later
 device's spend stands, and the other's Gold Star comes back. Story grants in the same record are dropped the same way.
-Never mints; it loses an upgrade. A likely fix is a union merge of the record's grants (by source) and spends (by
-target and option), like the #166 `merge: "union"` record; that is outside the career ledger design.
+Never mints; it loses an upgrade. The fix: the record's manifest entry names its lists and each entry's own id
+(app/platform/save-manifest.ts `entriesBy`: grants by source, spends by kind, target and option, refinements by card),
+and cloud sync unions each list by that id; the rest of the record is the newer copy's, and the Specialty maps take both
+copies' fighters. The same spend on both devices is charged once.
 
-SP-1 and SP-3 run as `todo` with their ids until fixed; SP-2 is fixed and its case must pass.
+All three are fixed and their cases must pass.
 
 ## Silent unreadable saves: a save, code or launch this build can't read is never dropped without a word
 

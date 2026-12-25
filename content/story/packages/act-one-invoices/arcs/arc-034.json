@@ -16,7 +16,23 @@
   "chapters": [
     "ch-034-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-021"
+    },
+    {
+      "arcId": "arc-032"
+    },
+    {
+      "arcId": "arc-035"
+    },
+    {
+      "arcId": "arc-011"
+    },
+    {
+      "arcId": "arc-029"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },

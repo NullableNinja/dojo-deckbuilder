@@ -272,10 +272,12 @@ export type Economy = {
   bookWallet(state: CareerState, source?: string): CareerState;
   /** The Merit share a story chapter's bouts pay now (earnRules.storyReplay): 1, then 0.5 for the first replay, then 0. */
   chapterReplayShare(state: CareerState, event: string, chapter: string, finishedBefore?: number, slot?: string): number;
+  /** What a story bout pays if won, as a share of its unscaled Merit: the replay share times its act's pay scale (earnRules.storyActs). */
+  storyBoutShare(state: CareerState, event: string, chapter: string, finishedBefore?: number, slot?: string, act?: string): { replay: number; act: number; share: number };
 };
 
 /** A finished Corporate Ladder run's commendation. `timesheetSource`: who played its auto bouts (default the one-tap auto-battle); `unpaid`: Keep going unpaid. */
-export type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; firstPassWithFighter?: boolean; foughtShare?: number; watchedShare?: number; watchedPace?: number; timesheetSource?: TimesheetSource; unpaid?: boolean };
+export type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; firstPassWithFighter?: boolean; foughtShare?: number; watchedShare?: number; watchedPace?: number; chainWatchedShare?: number; chainWatchedPace?: number; timesheetSource?: TimesheetSource; unpaid?: boolean };
 
 // The economy reads no First Printing card but the shared fighters: the collectible cards are the Second Printing's
 // ("SP:" keys), its Boss Profiles come from the cards the browser deals, and the series, the migration's lists and the

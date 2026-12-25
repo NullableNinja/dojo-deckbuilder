@@ -9,6 +9,14 @@
 .saga-continue-view.is-on { color: var(--saga-on-action); background: var(--saga-action); }
 .saga-continue-view:focus-visible, .saga-continue-stop:focus-visible, .saga-continue-events:focus-visible { outline: 3px solid var(--saga-focus, var(--pf-focus)); outline-offset: -3px; }
 .saga-continue-stop { min-width: 0; padding: 0 10px; white-space: normal; }
+/* A phone on its side or a short upright phone (up to 820px tall): in the Watch reel's trailing row it reads "Stop
+   after" (its name stays "Stop after this fight"), so the row keeps to two lines even in a wide fallback font (UX desk,
+   PR 671; lead, PR 695). */
+@media (orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-height: 820px) { .bout-reel__after .saga-continue-stop-rest { display: none; } }
+/* The Watch reel's pay note sits behind this ghost button (PayNote); expanded, it is inked like Stop after this fight. */
+.saga-pay-toggle { min-width: 44px; min-height: 44px; padding: 0 10px; white-space: normal; }
+.saga-pay-toggle:focus-visible { outline: 3px solid var(--saga-focus, var(--pf-focus)); outline-offset: -3px; }
+.saga-pay-toggle[aria-expanded="true"] { border-color: var(--saga-action, var(--pf-action)); box-shadow: inset 0 0 0 2px var(--saga-action, var(--pf-action)); }
 .saga-continue-events { grid-column: 1 / -1; min-width: 0; min-height: 44px; padding: 0 10px; white-space: normal; }
 :is(.saga-continue-stop, .saga-continue-events)[aria-pressed="true"] { color: var(--saga-on-action, var(--pf-on-action)); background: var(--saga-action, var(--pf-action)); border-color: var(--saga-action, var(--pf-action)); }
 .saga-continue-total { grid-column: 1 / -1; margin: 0; font-size: 12px; font-weight: 600; line-height: 1.3; }

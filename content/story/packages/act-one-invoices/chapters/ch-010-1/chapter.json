@@ -1,19 +1,18 @@
 {
   "id": "ch-010-1",
-  "title": "The Unauthorized Color Palette",
-  "source": "classic",
+  "title": "Please Do Not Erase Me",
   "livingDojoNode": "010-chapter-1",
   "canonId": "ch-010-1",
-  "location": "armor-inspection-turntable",
+  "location": "bulk-records-pallet-bay",
   "titleCard": "campaigns/010/010-chapter-1",
   "board": {
     "topology": "ring-wings",
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "Collect 3 witness statements",
+    "kind": "avoid",
+    "allowed": 0,
+    "label": "Get round one lap without stopping at an eraser cart",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Poster boards crowd the passage",
+        "label": "More eraser carts roll into the bay",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-021",
-        "DDB-CHR-CORE-004"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "master"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-027",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-028",
+      "difficultySteps": 1,
+      "opponentHp": 20
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-013",
-      "difficulty": "certified",
+      "opponentId": "DDB-CHR-CORE-016",
+      "difficulty": "student",
       "scene": "ch-010-1.vs",
       "onWin": "ch-010-1.won",
-      "onLoss": "ch-010-1.lost"
+      "onLoss": "ch-010-1.lost",
+      "opponentHp": 24
     },
     "carbons": [
-      "DDB-CHR-CORE-021",
-      "DDB-CHR-CORE-004"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "V",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-010-1",
-      "title": "One Eyebrow",
-      "text": "The rejected sketches lie in a bin. One of them is already looking back at the audience."
+      "title": "Ash",
+      "text": "Only ash reached the output tray, so they wrote down burned. Nobody looked in the feed path. A doodler did."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "010-chapter-1",
+    "010-chapter-2",
+    "010-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-010-1.pre-boss",
+    "label": "The feed path of the copier"
+  }
 }

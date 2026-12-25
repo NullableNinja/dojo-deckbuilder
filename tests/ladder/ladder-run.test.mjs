@@ -10,8 +10,10 @@ import { matchReceipt } from "../../app/career/career-match.ts";
 import { withEdition } from "../../app/play/editions.ts";
 
 const FIGHTER = "DDB-CHR-CORE-001";
+/** The day every run here starts on, so nothing a run reads from its date changes with the day the tests run. */
+const RUN_DAY = "2026-12-14T12:00:00.000Z";
 /** A run without the day's Building Notice, so a bout's numbers do not depend on the date the tests run. */
-const newRun = (...args) => { const { buildingNotice: _notice, ...run } = dealRun(...args); return run; };
+const newRun = (fighterId, seed, startedAt = RUN_DAY, ...rest) => { const { buildingNotice: _notice, ...run } = dealRun(fighterId, seed, startedAt, ...rest); return run; };
 
 /** Clear one stop that is not a fight: take the first offer you can afford, make the last choice, or pass. */
 const clearStop = (run) => {

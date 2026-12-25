@@ -475,7 +475,7 @@
   .search-box:focus-within { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
   .search-box input::placeholder { color: var(--pf-faint); }
   .search-box button { border: 0; color: var(--pf-muted); background: transparent; font-size: 20px; cursor: pointer; }
-  .source-badge { border: 1px solid var(--pf-line); padding: 16px 17px; color: var(--pf-muted); background: var(--pf-surface); font-family: var(--pf-mono); font-size: 9px; white-space: nowrap; }
+  .source-badge { border: 1px solid var(--pf-line); padding: 16px 17px; color: var(--pf-muted); background: var(--pf-surface); font-family: var(--pf-mono); font-size: 12px; white-space: nowrap; }
   .mobile-chapter-picker { display: none; }
   .rules-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
   .chapter-nav { position: sticky; top: 110px; max-height: calc(100vh - 128px); overflow: auto; border: 1px solid var(--pf-line); background: var(--pf-surface-raised); }
@@ -483,8 +483,8 @@
   .chapter-nav button { width: 100%; display: grid; grid-template-columns: 26px 1fr; gap: 8px; border: 0; border-bottom: 1px solid var(--pf-line); padding: 11px 12px; color: var(--pf-ink); background: transparent; text-align: left; cursor: pointer; }
   .chapter-nav button.active { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
   @media (hover: hover) { .chapter-nav button:hover { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); } }
-  .chapter-nav button b { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 8px; }
-  .chapter-nav button span { font-size: 10px; line-height: 1.25; }
+  .chapter-nav button b { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 12px; }
+  .chapter-nav button span { font-size: 12px; line-height: 1.25; }
   .rule-article { max-width: 900px; padding: clamp(25px, 5vw, 56px); }
   .rule-article > header { margin-bottom: 25px; border-bottom: 5px solid var(--pf-action); padding-bottom: 22px; }
   .rule-article > header span { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 12px; text-transform: uppercase; }
@@ -749,6 +749,9 @@
 }
 
 @layer utilities {
+  /* A skip link (the mat's "Skip to mat menu"): out of sight until it has focus, then a 44px tab at the top left of its own section (the mat). */
+  .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .skip-link:focus { position: absolute; top: 8px; left: 8px; z-index: 1000; min-height: 44px; padding: 0 16px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-focus); border-radius: 4px; font: 700 14px/44px var(--pf-label); box-shadow: var(--pf-shadow-lifted); }
   /* App feel #5: one pressed state for every control off the mat. While the finger is down the paper's shadow goes
      flat and, where motion is welcome, the paper presses in 1-2px over 80ms; under reduced motion only the shadow
      changes. Left out: controls with their own press or a transform of their own (Fight, PLAY, the agent card's quick
@@ -928,11 +931,11 @@
 
   .detail-modal { overflow-x: hidden; overflow-y: auto; }
 
-  .chapter-nav > span, .chapter-nav button b { font-size: 10px; }
+  .chapter-nav > span, .chapter-nav button b { font-size: 12px; }
   .modal-close { width: 44px; height: 44px; }
   .chapter-subsection-nav { border-top: 2px solid var(--pf-line-strong); padding: 10px 0 4px; }
-  .chapter-subsection-nav > span { display: block; padding: 5px 12px 8px; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-  .chapter-subsection-nav button { width: 100%; min-height: 44px; border: 0; border-left: 3px solid transparent; padding: 8px 12px 8px 15px; color: var(--pf-ink-soft); background: transparent; text-align: left; font-size: 11px; line-height: 1.35; cursor: pointer; }
+  .chapter-subsection-nav > span { display: block; padding: 5px 12px 8px; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .chapter-subsection-nav button { width: 100%; min-height: 44px; border: 0; border-left: 3px solid transparent; padding: 8px 12px 8px 15px; color: var(--pf-ink-soft); background: transparent; text-align: left; font-size: 12px; line-height: 1.35; cursor: pointer; }
   .chapter-subsection-nav button.active { border-left-color: var(--pf-action); color: var(--pf-ink); background: var(--pf-surface); }
   @media (hover: hover) { .chapter-subsection-nav button:hover { border-left-color: var(--pf-action); color: var(--pf-ink); background: var(--pf-surface); } }
   .chapter-subsection-nav button.active { font-weight: 850; }

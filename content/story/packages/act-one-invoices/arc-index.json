@@ -9,13 +9,13 @@
     "id": "arc-003",
     "protagonistId": "DDB-CHR-CORE-003",
     "act": "V",
-    "status": "coming-soon"
+    "status": "live"
   },
   {
     "id": "arc-004",
     "protagonistId": "DDB-CHR-CORE-004",
     "act": "V",
-    "status": "coming-soon"
+    "status": "live"
   },
   {
     "id": "arc-005",
@@ -51,13 +51,13 @@
     "id": "arc-010",
     "protagonistId": "DDB-CHR-CORE-010",
     "act": "V",
-    "status": "coming-soon"
+    "status": "live"
   },
   {
     "id": "arc-011",
     "protagonistId": "DDB-CHR-CORE-011",
     "act": "IV",
-    "status": "coming-soon"
+    "status": "live"
   },
   {
     "id": "arc-012",
@@ -87,7 +87,7 @@
     "id": "arc-016",
     "protagonistId": "DDB-CHR-CORE-016",
     "act": "V",
-    "status": "coming-soon"
+    "status": "live"
   },
   {
     "id": "arc-017",
@@ -117,7 +117,7 @@
     "id": "arc-021",
     "protagonistId": "DDB-CHR-CORE-021",
     "act": "V",
-    "status": "coming-soon"
+    "status": "live"
   },
   {
     "id": "arc-022",
@@ -159,7 +159,7 @@
     "id": "arc-029",
     "protagonistId": "DDB-CHR-CORE-029",
     "act": "IV",
-    "status": "coming-soon"
+    "status": "live"
   },
   {
     "id": "arc-030",
@@ -177,7 +177,7 @@
     "id": "arc-032",
     "protagonistId": "DDB-CHR-CORE-032",
     "act": "IV",
-    "status": "coming-soon"
+    "status": "live"
   },
   {
     "id": "arc-033",
@@ -195,7 +195,7 @@
     "id": "arc-035",
     "protagonistId": "DDB-CHR-CORE-035",
     "act": "IV",
-    "status": "coming-soon"
+    "status": "live"
   },
   {
     "id": "arc-036",
@@ -213,7 +213,7 @@
     "id": "arc-038",
     "protagonistId": "DDB-CHR-CORE-038",
     "act": "V",
-    "status": "coming-soon"
+    "status": "live"
   },
   {
     "id": "arc-039",

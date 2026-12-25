@@ -17,7 +17,7 @@ export const DEMO = {
     saga: {
       acts: ["I"], arcs: ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005"],
       // What players may play (owner, Dec 18): an act not listed here is coming soon (engine/story/availability.mjs).
-      actStatus: { I: "live", II: "live", III: "live", IV: "live" },
+      actStatus: { I: "live", II: "live", III: "live", IV: "live", V: "live" },
       // The Night Book page that closes an act (RT-P3): Ida's entry, at most four lines, each from the act's own cases.
       actPages: {
         I: {
@@ -56,6 +56,15 @@ export const DEMO = {
             "Next: what a seller like that wants with our dojo. I will start with what happens if the license lapses.",
           ],
         },
+        V: {
+          title: "Act V filed",
+          lines: [
+            "Entry. Six key cases closed. Originals outrank their copies, one name is one person, and a signature proves presence.",
+            "Kept for the Board: a lobby photograph, a scorched page with a landlord's cut, and a floor plan of us as rentals.",
+            "Under Clause 12 they win if the license lapses, so they kept failing our renewal. I filed it myself, by hand.",
+            "Next: who wrote the insurer's report before the fight. I will start with the bell, and the man who rings it.",
+          ],
+        },
       },
     },
     credits: "Cut from the Act I campaign scripts (content/story/campaigns). Events, perks and Desk Items: first drafts for the owner.",
@@ -76,6 +85,7 @@ export const DEMO = {
         byAct: {
           III: { fight: { mean: 0.85, min: 0.85 }, boss: { mean: 0.85, min: 0.85 } },
           IV: { fight: { mean: 0.85, min: 0.85 }, boss: { mean: 0.85, min: 0.85 } },
+          V: { fight: { mean: 0.85, min: 0.85 }, boss: { mean: 0.85, min: 0.85 } },
         },
       } },
   },
@@ -92,5 +102,10 @@ export const DEMO = {
     caseArc("arc-031", "DDB-CHR-CORE-031"), caseArc("arc-037", "DDB-CHR-CORE-037"), caseArc("arc-012", "DDB-CHR-CORE-012"), caseArc("arc-019", "DDB-CHR-CORE-019"), caseArc("arc-018", "DDB-CHR-CORE-018"),
     // Act III's side cases follow Act II's, one per PR (S4-6 on).
     caseArc("arc-009", "DDB-CHR-CORE-009"), caseArc("arc-041", "DDB-CHR-CORE-041"), caseArc("arc-013", "DDB-CHR-CORE-013"), caseArc("arc-024", "DDB-CHR-CORE-024"),
+    // Act IV's side cases (S5-5), after Act III's.
+    caseArc("arc-032", "DDB-CHR-CORE-032"), caseArc("arc-035", "DDB-CHR-CORE-035"), caseArc("arc-011", "DDB-CHR-CORE-011"), caseArc("arc-029", "DDB-CHR-CORE-029"),
+    // Act V's key line, case by case (S6; docs/decisions/story-act-five-outline.md AV5-4).
+    caseArc("arc-021", "DDB-CHR-CORE-021"), caseArc("arc-004", "DDB-CHR-CORE-004"), caseArc("arc-003", "DDB-CHR-CORE-003"),
+    caseArc("arc-016", "DDB-CHR-CORE-016"), caseArc("arc-010", "DDB-CHR-CORE-010"), caseArc("arc-038", "DDB-CHR-CORE-038"),
   ],
 };

@@ -8,10 +8,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import config from "../../content/field-test.json" with { type: "json" };
-import { boutSetup, GRUDGE_EVENT_KIND, newRun, offTheClockStop, rerollOffers, spendsCash, stopDefaultView, stopsFor } from "../../engine/ladder/run.mjs";
+import { boutSetup, GRUDGE_EVENT_KIND, isFight, newRun, offTheClockStop, rerollOffers, spendsCash, stopDefaultView, stopsFor } from "../../engine/ladder/run.mjs";
 import { dealsOffers } from "../../engine/ladder/walk.mjs";
 
-const KNOWN_FIELDS = new Set(["resolver", "label", "currency", "from", "offTheClock", "defaultView"]);
+const KNOWN_FIELDS = new Set(["resolver", "label", "currency", "from", "offTheClock", "defaultView", "namedTwist", "stepUp", "hpBonus", "lockerKeys", "floorBoss", "grudge", "limpsOnLoss", "limpTitle", "wonTitle"]);
 const kinds = Object.entries(config.stopKinds).filter(([key]) => key !== "summary");
 
 test("every stop kind's fields are ones the code reads, and the flat infirmaryHeal knob is gone", () => {
@@ -59,4 +59,22 @@ test("the stops that deal offers are the offers stops that spend no Per Diem: a 
   const run = newRun("DDB-CHR-CORE-001", 5, "2026-12-14T08:00:00Z");
   const vending = stopsFor(run).findIndex((stop) => stop.kind === "vending");
   assert.equal(rerollOffers({ ...run, stop: vending }).rerolls, run.rerolls - 1, "a vending machine rerolls, as before");
+});
+
+// The lead's follow-up to #9: fight kinds come from data too. isFight is "the stop kind's resolver is fight"; bout,
+// elite and boss join the grudge match in stopKinds; and every stop kind the data walks must be declared, or the walk
+// refuses to load (an undeclared kind would otherwise resolve as nothing at all).
+test("a fight is a stop kind whose resolver is fight, and every stop kind the walk uses is declared", () => {
+  const fights = kinds.filter(([, spec]) => spec.resolver === "fight").map(([kind]) => kind).sort();
+  assert.deepEqual(fights, ["boss", "bout", "elite", "rival"]);
+  for (const [kind] of kinds) assert.equal(isFight(kind), fights.includes(kind), kind);
+  assert.equal(isFight(undefined), false);
+  assert.equal(isFight("unknown-kind"), false);
+  const walk = readFileSync(new URL("../../engine/ladder/walk.mjs", import.meta.url), "utf8");
+  assert.match(walk, /export const isFight = \(kind\) => resolverOf\(kind\) === "fight";/);
+  assert.doesNotMatch(walk, /kind === "bout"/, "never a list of names");
+  assert.match(walk, /if \(UNDECLARED\.length\)\n\s*throw new Error/);
+  for (let seed = 1; seed <= 60; seed += 1) {
+    for (const stop of stopsFor(newRun("DDB-CHR-CORE-001", seed, "2026-12-14T08:00:00Z"))) assert.ok(config.stopKinds[stop.kind]?.resolver, `seed ${seed}: ${stop.kind}`);
+  }
 });

@@ -9,6 +9,7 @@ import { choicePrompt, choiceTitle, findInstance, type PreviewLine } from "./mat
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { CardPicture, useSeats, type MatCard } from "./mat-parts";
 import { optionGlyph } from "./choice-glyph.ts";
+import { decisionSourceId, orderQuestionCards, orderQuestionPrompt } from "./order-question.ts";
 
 const SECONDARY_OPTION = /^(pass|skip|cancel|decline|keep)$/i;
 const SECONDARY_LABEL = /^(skip|keep|leave|decline|cancel|no\b)/i;
@@ -18,7 +19,7 @@ const ZONE_LETTER: Record<string, string> = { High: "H", Mid: "M", Low: "L" };
  * A decision the engine is waiting on: a centred sheet over the mat. Zones are three big buttons with their damage
  * preview; cards show as small cards; an option with an amount is a glyph tile ("+1 Focus", then what it does: "Focus
  * 3 → 4"; app/mat/choice-glyph.ts); "skip / keep / cancel" options sit in a quieter row. Number keys pick an option and
- * Tab stays inside. It cannot be dismissed and has no Back: the engine allows no cancel, the game needs an answer.
+ * Tab stays inside; once it closes, the mat hands focus back (app/mat/mat-focus-keeper.ts). It cannot be dismissed and has no Back: the engine allows no cancel, the game needs an answer.
  * Each option carries a spotlight hook (data-tour="choice-option", its id as data-tour-value) so a guided tour can light
  * the one it asks for; outside a tour the hooks do nothing. The sheet covers the mat's AUTO button, so when Auto may take
  * the seat it offers "Let Auto play" (`onAuto`): Auto takes the seat and answers this decision with its own judgement.
@@ -32,10 +33,11 @@ export function ChoiceDialog({ game, pending, zones, onChoose, onAuto }: { game:
   const secondary = pending.options.filter((option) => SECONDARY_OPTION.test(option.id) || SECONDARY_LABEL.test(option.label));
   const primary = pending.options.filter((option) => !secondary.includes(option));
   const playEffect = pending.kind === "sp-precommit";
-  const sourceId = typeof pending.sourceCardId === "string" ? pending.sourceCardId : playEffect ? pending.cardId : undefined;
+  const sourceId = decisionSourceId(pending) ?? (playEffect ? pending.cardId : undefined);
   const source = sourceId ? findInstance(game, sourceId) : null;
   const title = playEffect ? source?.name ?? "Choose a card effect" : choiceTitle(pending);
-  const prompt = playEffect ? "Choose which effect to apply when you play this card." : choicePrompt(game, pending, HUMAN);
+  const asked = choicePrompt(game, pending, HUMAN);
+  const prompt = playEffect ? "Choose which effect to apply when you play this card." : orderQuestionCards(pending) ? orderQuestionPrompt(source?.name ?? null, asked) : asked;
   // A Combo learned at a promotion or by Breakthrough is a certification moment: brass, like a reward.
   const tone = pending.kind === "denied-attack" ? "stamp" : pending.kind === "status-reward" || pending.kind.startsWith("combo-") || (pending as { characterAbility?: string }).characterAbility ? "brass" : zoneChoice ? "action" : "ink";
   useEffect(() => {

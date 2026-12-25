@@ -10,7 +10,12 @@
 //     neither the card's name nor its price tag;
 //   - the lens is drawn in the ink-panel structure fill, never a green;
 //   - a card the player can buy says so in words on the tile ("Buy"), clear of the face's words, its price and the
-//     inspect control, so its reach never rests on the border's colour alone.
+//     inspect control, so its reach never rests on the border's colour alone;
+//   - the whole 44px inspect target (not only its lens) is clear of every printed word, the Focus pill and the price,
+//     so a tap on the card's words always buys and never inspects;
+//   - no band of bare paper across the tile is taller than MAX_EMPTY_BAND (below);
+//   - Escape in a Market card's inspector closes the inspector alone: the desk stays open and focus is back on that
+//     card's Inspect button; the next Escape closes the desk (one size, both themes: the rule is not about layout).
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
@@ -22,6 +27,17 @@ import gameDefinition from "../../app/data/game-definition.json" with { type: "j
 const require = createRequire(import.meta.url);
 export const DESK_SIZES = [[768, 1024], [820, 1180], [1024, 768], [1180, 820], [1440, 900]];
 const MIN_TARGET = 44;
+/**
+ * The tallest band of bare paper a tile may keep across its width, top to bottom between the things drawn on it (art,
+ * words, Focus pill, price tag, Buy chip, inspect lens). 22px is the Buy chip's own height: a band that tall could hold
+ * one more control, so anything taller is wasted card. The tile's own frame under the lens (the lens's inset in its
+ * 44px target, the corner and the tile's edge, about 15px) stays under it. #563's tiles kept 46px there, under the face.
+ */
+export const MAX_EMPTY_BAND = 22;
+/** The size the nested-dialog check runs at: one is enough, the Escape rule is not about layout. */
+const ESCAPE_SIZE = [1180, 820];
+/** The card inspector's dialog (app/cards/card-inspector.tsx). */
+const INSPECTOR = ".universal-card-inspector";
 /** Where a queued launch waits for #play (app/play/launch-queue.ts). */
 const LAUNCH_KEY = "paper-fu:paper-fu-launch-v1";
 const MAX_AUTO_STEPS = 2000;
@@ -42,10 +58,13 @@ export function launchAtOwnAscend() {
  *  type strip; the move a digital tile offers. */
 const NAMES = ".sf-name, .play-card-fallback b";
 const OFFER = ".play-card-hint, .play-card-kind";
-const WORDS = `${NAMES}, .sf-summary, .sf-rules, .sf-rail, .play-card-fallback small, ${OFFER}`;
+const WORDS = `${NAMES}, .sf-summary, .sf-rules, .sf-rail, .sf-focus, .play-card-fallback small, ${OFFER}`;
+/** What is drawn on a tile, for the empty-band measure: a face's art, words, Focus pill and price; a raster tile's
+ *  parts; the Buy chip and the inspect lens. Whole element boxes, so a short rules line does not open a band. */
+const DRAWN = ".sf-head, .sf-art, .sf-rail, .sf-summary, .sf-rules, .sf-focus, .sf-price, .play-card-art-window, .play-card-kind, .play-card-fallback, .play-card-meta, .play-card-hint, .play-card-inspect-lens";
 
 /** Runs in the page: each Market card's blocks of words (line boxes), its inspect control, lens and price tag. */
-function measureMarket([names, words, offer]) {
+function measureMarket([names, words, offer, drawn]) {
   const lineBoxes = (element) => {
     const style = getComputedStyle(element);
     if (style.display === "none" || style.visibility === "hidden") return [];
@@ -55,6 +74,19 @@ function measureMarket([names, words, offer]) {
   };
   const blocksOf = (card, selector) => [...card.querySelectorAll(selector)].map((element) => ({ label: element.className || element.tagName.toLowerCase(), boxes: lineBoxes(element) })).filter((block) => block.boxes.length);
   const boxOf = (element) => { const box = element?.getBoundingClientRect(); return box ? { left: box.left, top: box.top, right: box.right, bottom: box.bottom } : null; };
+  /** The tallest strip across the tile, top to bottom of its main button, that nothing drawn on it reaches into. */
+  const emptyBand = (card) => {
+    const tile = boxOf(card.querySelector(".play-card-main"));
+    const spans = [...card.querySelectorAll(drawn)].map(boxOf).filter((box) => box.bottom > box.top)
+      .map((box) => [Math.max(box.top, tile.top), Math.min(box.bottom, tile.bottom)]).filter(([top, bottom]) => bottom > top).sort((a, b) => a[0] - b[0]);
+    let reached = tile.top;
+    let tallest = { height: 0, top: 0 };
+    for (const [top, bottom] of [...spans, [tile.bottom, tile.bottom]]) {
+      if (top - reached > tallest.height) tallest = { height: top - reached, top: reached - tile.top };
+      reached = Math.max(reached, bottom);
+    }
+    return { height: Math.round(tallest.height), from: Math.round(tallest.top), tile: Math.round(tile.bottom - tile.top) };
+  };
   const swatch = document.createElement("i");
   swatch.style.color = "var(--pf-ink-panel)";
   document.body.append(swatch);
@@ -82,6 +114,7 @@ function measureMarket([names, words, offer]) {
       rowTarget: target && { ...target, left: target.left + shift, right: target.right + shift },
       onTop: Boolean(centre && inspect?.contains(centre)), coveredBy: centre && !inspect?.contains(centre) ? `${centre.tagName.toLowerCase()}.${[...centre.classList].join(".")}` : null,
       lensFill: lens ? getComputedStyle(lens).backgroundColor : null, inkPanel,
+      band: emptyBand(card),
     };
   });
 }
@@ -102,10 +135,15 @@ export function cardProblems(card) {
   if (!card.onTop) problems.push(`${card.name}: ${card.coveredBy ?? "nothing on screen"} covers the inspect control's centre`);
   if (card.lens && card.price && overlapArea(card.lens, card.price) > 1) problems.push(`${card.name}: the inspect lens covers the price`);
   if (card.lens && card.names.some((name) => overlapArea(card.lens, name) > 1)) problems.push(`${card.name}: the inspect lens covers the name`);
+  for (const block of card.words) if (!OFFER_CLASSES.has(block.label) && block.boxes.some((box) => overlapArea(box, card.target) > 1)) problems.push(`${card.name}: the inspect target covers "${block.label}"`);
+  if (card.band.height > MAX_EMPTY_BAND) problems.push(`${card.name}: a ${card.band.height}px band of bare paper ${card.band.from}px down the ${card.band.tile}px tile (at most ${MAX_EMPTY_BAND}px)`);
   problems.push(...offerProblems(card));
   if (card.lensFill !== card.inkPanel) problems.push(`${card.name}: inspect lens fill ${card.lensFill}, not the ink panel ${card.inkPanel}`);
   return problems;
 }
+
+/** The blocks that name the offered move; their clash with the inspect target is offerProblems' to report. */
+const OFFER_CLASSES = new Set(["play-card-hint", "play-card-kind"]);
 
 /** A card the player can buy names the move in words, clear of its price and of the inspect control. */
 function offerProblems(card) {
@@ -149,6 +187,43 @@ async function openDesk(browser, base, launch, { width, height, theme }) {
   return { context, page };
 }
 
+/**
+ * Nested dialogs on the desk: a Market card's Inspect button opens the card inspector over the Acquisition Desk. The
+ * first Escape closes the inspector alone, leaving the desk open with focus back on that Inspect button; the second
+ * closes the desk. Returns the problems, each naming what went wrong.
+ */
+export async function escapeProblems(page) {
+  const inspect = page.locator(".ascend-market-grid .play-card-inspect").first();
+  const label = await inspect.getAttribute("aria-label");
+  await inspect.click();
+  await page.waitForSelector(INSPECTOR, { timeout: 20_000 });
+  await page.keyboard.press("Escape");
+  const problems = [await leaves(page, INSPECTOR, "Escape left the card inspector open")];
+  const first = await page.evaluate(openDialogs);
+  if (!first.desk) return [...problems, `Escape in the card inspector closed the whole Acquisition Desk (focus went to "${first.focused}")`].filter(Boolean);
+  if (first.focused !== label) problems.push(`after Escape closed the card inspector, focus is on "${first.focused}", not "${label}"`);
+  await page.keyboard.press("Escape");
+  problems.push(await leaves(page, ".ascend-desk", "the second Escape did not close the Acquisition Desk"));
+  return problems.filter(Boolean);
+}
+
+/** Runs in the page: whether the desk is open, and what holds focus (its accessible name, else its words). */
+function openDialogs() {
+  const focused = document.activeElement;
+  return { desk: Boolean(document.querySelector(".ascend-desk")), focused: focused?.getAttribute("aria-label") ?? focused?.textContent?.trim().slice(0, 40) ?? null };
+}
+
+/** Waits for `selector` to leave the page; null once it has, `finding` if it is still there after a few seconds. */
+async function leaves(page, selector, finding) {
+  try {
+    await page.waitForSelector(selector, { state: "detached", timeout: 5_000 });
+    return null;
+  } catch (error) {
+    if (error.name === "TimeoutError") return finding;
+    throw error;
+  }
+}
+
 /** The gate: pushes one line per problem onto `failures`; returns how many Market cards were measured. */
 export async function checkDeskMarket(browser, base, failures) {
   const launch = launchAtOwnAscend();
@@ -158,9 +233,10 @@ export async function checkDeskMarket(browser, base, failures) {
     let opened;
     try {
       opened = await openDesk(browser, base, launch, { width, height, theme });
-      const cards = await opened.page.evaluate(measureMarket, [NAMES, WORDS, OFFER]);
+      const cards = await opened.page.evaluate(measureMarket, [NAMES, WORDS, OFFER, DRAWN]);
       measured += cards.length;
       failures.push(...[...cards.flatMap(cardProblems), ...neighbourProblems(cards)].map((problem) => `${where}: ${problem}`));
+      if (width === ESCAPE_SIZE[0] && height === ESCAPE_SIZE[1]) failures.push(...(await escapeProblems(opened.page)).map((problem) => `${where}: ${problem}`));
     } catch (error) {
       failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
     } finally {
@@ -178,5 +254,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const failures = [];
   const measured = await checkDeskMarket(browser, base, failures).finally(() => browser.close());
   if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-  console.log(`desk market: ${measured} Market cards measured at ${DESK_SIZES.length} sizes in both themes, printed words clear of each other, the buyable ones saying so, inspect targets 44px and clear`);
+  console.log(`desk market: ${measured} Market cards measured at ${DESK_SIZES.length} sizes in both themes, printed words clear of each other, the buyable ones saying so, inspect targets 44px and clear, no bare band over ${MAX_EMPTY_BAND}px; Escape in a card's inspector closes it alone`);
 }

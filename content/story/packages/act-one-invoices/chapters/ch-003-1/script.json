@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-003-1.open": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "003-chapter-1:preMatch"
       ],
@@ -9,63 +9,87 @@
         {
           "id": "DDB-CHR-CORE-003",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-025",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. The attendance register says the Blurred Monk came to class forty times this week. He came once. The rest were afterimages.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "Three attendance cards lie on the counter. You stack them. The face on each moves half an inch."
+          "text": "The Blurred Monk, a monk so quick that his afterimages linger after he has gone, stands at the front desk. So do three more of him.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-003"
+          ]
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "One card came with condolences. The Monk hadn’t gone anywhere far enough to warrant them.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
           "kind": "line",
-          "text": "Somebody invites me to my own funeral every Thursday. I stopped accepting out of courtesy.",
-          "speaker": "DDB-CHR-CORE-003"
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "They have debts, Agent. And credits. One of them won employee of the month. I would like to be one person again.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-003"
+          ]
         },
         {
-          "id": "b4",
-          "kind": "caption",
-          "text": "Two afterimages owe library fines. The third one is Employee of the Month.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b5",
-          "kind": "caption",
-          "text": "I get a chair if I can prove I’m the person who sat in it.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b6",
           "kind": "line",
-          "text": "I’d like one name and one afternoon. I’ll sit down for both.",
-          "speaker": "DDB-CHR-CORE-003"
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "The register was copied blank and signed by whatever stood nearest. I stood nearest, many times. Help me stand still.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-003"
+          ]
         },
         {
-          "id": "b7",
-          "kind": "action",
-          "text": "You ask which invitation he wants you to answer. He writes “none” and leaves the paper wet."
-        },
-        {
-          "id": "b8",
-          "kind": "caption",
-          "text": "Miss Direction puts chalk on the stage. One mark. One entrance. The extra two badges turn up first.",
-          "delivery": "minutes"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the attendance register?",
+          "options": [
+            {
+              "label": "Count the real signatures",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.monk-signatures-counted"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.monk-signatures-counted"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Strike the duplicates in pencil",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.monk-duplicates-struck"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.monk-duplicates-struck"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-003-1.mid": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -73,21 +97,50 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-025",
+          "id": "DDB-CHR-CORE-004",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Monk, I've chalked one place for you to appear. Three silhouettes answered. Which one will meet me on the mat?",
-          "speaker": "DDB-CHR-CORE-025"
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "Someone read my notice to the cabinet once, and I felt very real. Read your register aloud. Only one of you will answer.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.boo-notice-read"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "My notice went up on the Corkboard, and everyone saw it was a copy. Pin your register up. The copies will look like copies.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.boo-notice-pinned"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "Boo-Fu. You are the only one here more see-through than my afterimages, and the only one who ever stays put.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "In the register, between the Monk's forty entries, the Agent's own name appears twice: once on Form A, once on Form B.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "text": "One Agent, two enrolment forms. I wrote both down, and put a question mark between them.",
+          "id": "m4",
+          "delivery": "night_book"
         }
       ]
     },
     "ch-003-1.pre-boss": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -95,26 +148,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-025",
+          "id": "DDB-CHR-CORE-004",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "The one asking for his name back. Miss Direction, keep your chalk mark down. I will stay beside it until the bell.",
-          "speaker": "DDB-CHR-CORE-003"
+          "kind": "action",
+          "text": "The Monk sits in one chair at the front desk and stays there. The afterimages wait for him, then fade, one by one.",
+          "id": "p1"
         },
         {
-          "id": "b2",
-          "kind": "action",
-          "text": "An afterimage raises a polite hand in apology. It is wearing a lanyard. It was not wearing a lanyard yesterday."
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "One name. One chair. Agent, if I stay here until the bell, the register only has room for one of me.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "Then one bout, Monk, and only one of you fights it. I'll be watching for stragglers.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: a voluntary appearance by one person, in one chair, under one name.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
     "ch-003-1.vs": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -122,16 +187,16 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-025",
+          "id": "DDB-CHR-CORE-004",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "One bout, one chalk mark. I accept. The echoes can take a bow on their own time.",
-          "speaker": "DDB-CHR-CORE-025"
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "Agent, you're in the Monk's place tonight. Stay in one place. It's harder than it sounds. I'd know.",
+          "id": "v1"
         }
       ]
     },
@@ -146,45 +211,72 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-025",
+          "id": "DDB-CHR-CORE-004",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The chalk was useful. The witnesses saw which one of me chose to stay.",
-          "speaker": "DDB-CHR-CORE-003"
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "Agent, I have one more record to list. It hangs in the lobby, and everyone has walked past it for ten years.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "Darling, your echo has a badge. 'Attendee, registered.' So does the one by the curtain. They have better paperwork than I do.",
-          "speaker": "DDB-CHR-CORE-025"
+          "kind": "action",
+          "text": "The framed Grand Reopening photograph, stamped 18:41. At its edge by the door: a sleeve, a half-filled clipboard, an insurer's badge.",
+          "id": "w2",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
-          "id": "b3",
           "kind": "caption",
-          "text": "The badges are read into the Minutes. Each afterimage is registered as a separate attendee, in the ledger's own type.",
+          "text": "An hour before the fight, somebody by the door was already writing. The face is not in the picture. I filed a copy of the photograph.",
+          "id": "w3",
+          "delivery": "night_book"
+        },
+        {
+          "kind": "caption",
+          "text": "Ruled: duplicate registrations of one person are void. One name, one person. The Agent's Form B is struck.",
+          "id": "w4",
           "delivery": "minutes"
         },
         {
-          "id": "b4",
-          "kind": "caption",
-          "text": "Source: a copied attendance register.",
-          "delivery": "minutes"
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "One of me. It is quieter than I remembered.",
+          "id": "w5"
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "I have been upstaged by myself. Again. This time with paperwork.",
-          "speaker": "DDB-CHR-CORE-003"
+          "kind": "caption",
+          "text": "Forty signatures, counted. One of them was his. The other thirty-nine went to the Board in a bundle.",
+          "id": "w6",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.monk-signatures-counted"
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The pencil lines through the duplicates were still there in the morning, neat as a ruler.",
+          "id": "w6b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.monk-duplicates-struck"
+              },
+              {
+                "notFlag": "arc.monk-signatures-counted"
+              }
+            ]
+          }
         }
       ]
     },
     "ch-003-1.lost": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "003-chapter-1:defeat"
       ],
@@ -194,22 +286,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-025",
+          "id": "DDB-CHR-CORE-004",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I've arrived in the present. It appears to want a rematch.",
-          "speaker": "DDB-CHR-CORE-003"
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "Too fast. Again.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "A disappearance is only clever if somebody knows where to look for you.",
-          "speaker": "DDB-CHR-CORE-025"
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "Stay. Just stay.",
+          "id": "l2"
         }
       ]
     }

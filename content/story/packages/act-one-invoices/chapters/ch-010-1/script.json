@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-010-1.open": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "bulk-records-pallet-bay",
       "legacyIds": [
         "010-chapter-1:preMatch"
       ],
@@ -9,70 +9,87 @@
         {
           "id": "DDB-CHR-CORE-010",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-013",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. A brand standard came for Doodle Bopper tonight: one approved Doodle, licensed proportions, all other sketches to be erased.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "You hold up a proof that has two elbows and none of Doodle’s teeth. Doodle stands beside it so the printer can see."
+          "text": "Doodle Bopper, a fighter who draws his own moves in a notebook before he tries them, flicks through forty pages of terrible sketches.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-010"
+          ]
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "He studies it for four whole seconds. He asks where the other drawings are.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Approved Doodle, proof one. Replace unapproved versions on sight.",
-          "delivery": "memo"
-        },
-        {
-          "id": "b4",
-          "kind": "caption",
-          "text": "Regulation proportions. Expression subject to approval.",
-          "delivery": "memo"
-        },
-        {
-          "id": "b5",
           "kind": "line",
-          "text": "They drew in a second elbow. Take it from me, whoever did that wasn’t paying by the joint.",
-          "speaker": "DDB-CHR-CORE-010"
+          "speaker": "DDB-CHR-CORE-010",
+          "text": "They want one clean Doodle, Agent. Licensed. I've never been one clean anything. Every one of these is still me.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-010"
+          ]
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "I came out of a notebook someone took into a very long meeting. There were others on the page.",
-          "speaker": "DDB-CHR-CORE-010"
+          "speaker": "DDB-CHR-CORE-010",
+          "text": "The eraser carts start in the bay tonight. And the copier in the corner hasn't printed since the night it broke. Funny, that.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-010"
+          ]
         },
         {
-          "id": "b7",
-          "kind": "line",
-          "text": "Agent, a recycling bin full of my friends isn’t a branding decision. Let’s open it.",
-          "speaker": "DDB-CHR-CORE-010"
-        },
-        {
-          "id": "b8",
-          "kind": "caption",
-          "text": "He tried eleven jokes on the way to the closet. He stopped halfway through the twelfth when he heard the bin latch.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b9",
-          "kind": "caption",
-          "text": "Glitterpunch lifts the lid. A little furious eyebrow is drawn on the top sheet.",
-          "delivery": "minutes"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the brand standard?",
+          "options": [
+            {
+              "label": "Draw a moustache on it",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.doodle-standard-drawn"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.doodle-standard-drawn"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "File it with the Board",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.doodle-standard-filed"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.doodle-standard-filed"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-010-1.mid": {
-      "backdrop": "armor-inspection-turntable",
+      "backdrop": "bulk-records-pallet-bay",
       "legacyIds": [],
       "cast": [
         {
@@ -80,21 +97,50 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-013",
+          "id": "DDB-CHR-CORE-016",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Doodle, the brand desk threw away the drawings, including that eyebrow. Want to give the rejection pile the biggest poster on the wall?",
-          "speaker": "DDB-CHR-CORE-013"
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "I turned forty forged verdicts over once. The truth was on the backs. Turn your sketches over, Doodle.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.ink-verdicts-turned"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "I stacked forty forgeries for the Board once, my one true page on top. Put your worst sketch on top. It's the most yours.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.ink-verdicts-stacked"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-010",
+          "text": "Correction isn't erasure, Ink Fist. You taught me that. The original pencil stays, even under the red.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "The old copier stands in the corner with a service tag on it, dated the week after the Incident. Nobody has opened it since.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "text": "The copier has been locked since the Incident, pending a service visit nobody made. Doodle wants to look in its feed path.",
+          "id": "m4",
+          "delivery": "night_book"
         }
       ]
     },
     "ch-010-1.pre-boss": {
-      "backdrop": "armor-inspection-turntable",
+      "backdrop": "bulk-records-pallet-bay",
       "legacyIds": [],
       "cast": [
         {
@@ -102,26 +148,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-013",
+          "id": "DDB-CHR-CORE-016",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Art spar, Glitterpunch. The winner chooses the headline picture. All the rejected drawings get in either way.",
-          "speaker": "DDB-CHR-CORE-010"
+          "kind": "action",
+          "text": "Doodle unlatches the copier's side panel. Inside the jammed feed path, folded in on itself, is a page from his old notebook.",
+          "id": "p1"
         },
         {
-          "id": "b2",
-          "kind": "action",
-          "text": "Glitterpunch produces a jar of sealed glitter. The bin is moved, very gently, out of the splash zone."
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-010",
+          "text": "My first sketch of me. It's been in here ten years, Agent. And there's something stuck behind it. Something scorched.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "Then we read it properly, in front of the Board. One bout first. Correct me if you can, Doodle. Don't erase me.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: one notebook page and one scorched page, found in the copier's feed path, not yet read.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
     "ch-010-1.vs": {
-      "backdrop": "armor-inspection-turntable",
+      "backdrop": "bulk-records-pallet-bay",
       "legacyIds": [],
       "cast": [
         {
@@ -129,21 +187,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-013",
+          "id": "DDB-CHR-CORE-016",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Deal. The winner gets the main picture. I'll bring enough sparkle for the border whoever draws it.",
-          "speaker": "DDB-CHR-CORE-013"
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "Agent, you're in Doodle's place tonight. Make your mistakes in ink. They'll still be yours afterwards.",
+          "id": "v1"
         }
       ]
     },
     "ch-010-1.won": {
-      "backdrop": "armor-inspection-turntable",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "010-chapter-1:victory"
       ],
@@ -153,50 +211,87 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-013",
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "We've got an audience, Glitterpunch. Let's get the last page out of the bin before somebody throws away the artist credits.",
-          "speaker": "DDB-CHR-CORE-010"
+          "speaker": "DDB-CHR-CORE-010",
+          "text": "Agent, the scorched page. Flatten it out, gently. The edges are only ash, but the middle held.",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "Under the sketches, at the bottom of the bin, is the work order. Glitterpunch reads it with one perfect eyebrow raised."
+          "text": "The first page of the roof agreement Sensei signed, scorched at every edge. Its recital, and a note in the margin, in a different hand.",
+          "id": "w2",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
-          "id": "b3",
           "kind": "caption",
-          "text": "Work order: 'Redesign Doodle to brand standard. Dispose of unapproved versions. Ordered by: Foldwell Shared Services, brand desk.",
-          "delivery": "narrator_caption"
+          "text": "Whereas the insurer's report WX-19 (Schedule A) found that assistance rendered on the premises constitutes instruction.",
+          "id": "w3",
+          "delivery": "memo"
         },
         {
-          "id": "b4",
           "kind": "caption",
-          "text": "Dictated but not read. D. C.'",
-          "delivery": "narrator_caption"
+          "text": "In the margin, by hand: Landlord to receive 15% of recoveries under cl. 9.",
+          "id": "w3b",
+          "delivery": "memo"
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "Foldwell has a whole brand desk, and they spent it on you? Babe, that's the most flattering threat I've ever seen.",
-          "speaker": "DDB-CHR-CORE-013"
+          "kind": "caption",
+          "text": "The landlord is Lord Leasehold. Every leak in the roof is a recovery, and he takes a cut. That is why nobody fixes it.",
+          "id": "w4",
+          "delivery": "night_book"
         },
         {
-          "id": "b6",
-          "kind": "line",
-          "text": "We're giving the ugly drawings top billing. Forty pages of them. Anyone who complains gets drawn as a decorative turnip.",
-          "speaker": "DDB-CHR-CORE-010"
+          "kind": "action",
+          "text": "Sensei Ducktape reads the margin note twice, then sets the page down carefully, the way he set his mug down the night the invoices came.",
+          "id": "w5"
+        },
+        {
+          "kind": "caption",
+          "text": "Only ash reached the output tray, so the front office logged the original as burned. That is why they fear originals.",
+          "id": "w6",
+          "delivery": "night_book"
+        },
+        {
+          "kind": "caption",
+          "text": "The brand standard went to the Board with a moustache on it, which the Board entered without comment.",
+          "id": "w7",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.doodle-standard-drawn"
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The brand standard went to the Board clean, clipped behind Doodle's forty sketches.",
+          "id": "w7b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.doodle-standard-filed"
+              },
+              {
+                "notFlag": "arc.doodle-standard-drawn"
+              }
+            ]
+          }
         }
       ]
     },
     "ch-010-1.lost": {
-      "backdrop": "armor-inspection-turntable",
+      "backdrop": "bulk-records-pallet-bay",
       "legacyIds": [
         "010-chapter-1:defeat"
       ],
@@ -206,22 +301,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-013",
+          "id": "DDB-CHR-CORE-016",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Fine. Your poster took the room. Mine still has a headline to write. Want another round?",
-          "speaker": "DDB-CHR-CORE-010"
+          "speaker": "DDB-CHR-CORE-010",
+          "text": "Smudged. I'll draw it again, worse.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Nobody's erasing anybody. We can redraw the plan and try again.",
-          "speaker": "DDB-CHR-CORE-013"
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "Again. In ink, this time.",
+          "id": "l2"
         }
       ]
     }

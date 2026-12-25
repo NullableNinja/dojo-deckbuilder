@@ -6,7 +6,7 @@
 // comes from app/learn/field-manual.ts; nothing here is copy of its own beyond the page's labels.
 import { CoffeeLink } from "../platform/support-links";
 import { SUPPORT_URL } from "../platform/support";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { TABLE_JUDGE_STEPS } from "../cards/canonical-presentation";
 import { FileSheet, OpenTheFile } from "../ui/file-sheet";
 import { FACTS, isManualTab, levelCountRows, manualEntry, MANUAL_TABS, MODE_JOBS, matchPayRows, paragraphsOf, searchManual, tabEntries, tabTopics, type ManualEntry, type ManualTab } from "./field-manual";
@@ -237,15 +237,23 @@ function ModesTab({ onOpen }: Opens) {
   </>;
 }
 
-/** One entry, in a sheet: the meaning, its notes, where it shows up, what to read next, and a link to copy. */
-/** The part a link named (#manual/rewards/merit/timesheet): its paragraph, marked and scrolled to the sheet's top. */
+/**
+ * The part a link named (#manual/rewards/merit/timesheet): its paragraph, marked and scrolled to the sheet's top before
+ * the sheet is painted, so the reader never sees it land a frame late. In a sheet already open the scroll runs before
+ * paint (a layout effect). A sheet opening with it waits for its dialog to open (FileSheet does that in its own effect,
+ * which runs first) and scrolls at once, in the same task, ahead of the sheet's first paint. Always an instant jump, never
+ * a smooth scroll, so it is the same under reduced motion.
+ */
 function useOpenPart(entry: ManualEntry | null, part: string | undefined) {
   const named = entry?.parts?.find((each) => each.id === part) ?? null;
   const ref = useRef<HTMLParagraphElement>(null);
-  useEffect(() => { if (named) requestAnimationFrame(() => ref.current?.scrollIntoView({ block: "start", behavior: "auto" })); }, [named]);
+  const showPart = () => ref.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  useLayoutEffect(() => { if (named && ref.current?.closest("dialog")?.open) showPart(); }, [named]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (named) showPart(); }, [named]); // eslint-disable-line react-hooks/exhaustive-deps
   return { named, ref };
 }
 
+/** One entry, in a sheet: the meaning, its notes, where it shows up, what to read next, and a link to copy. */
 function EntrySheet({ entry, part, onOpen, onClose }: Opens & { entry: ManualEntry | null; part?: string; onClose: () => void }) {
   const opened = useOpenPart(entry, part);
   const toast = usePaperToast();

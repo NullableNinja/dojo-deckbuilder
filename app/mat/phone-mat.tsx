@@ -40,6 +40,8 @@ import type { PhoneDecision } from "./phone-decisions";
 import { focusHandCard, PhoneHandFan } from "./phone-hand-fan";
 import { ghostValueWords, hpBarWords, hpGhost, type HpGhost } from "./hp-ghost";
 import { PhoneHandList } from "./phone-hand-list";
+import { useMediaQuery } from "../ui/use-media-query";
+import { SIDEWAYS_PHONE_QUERY } from "./sideways-phone";
 import { PhoneStatGlossary } from "./phone-stat-glossary";
 import { commitAccessibleName, commitLabel } from "./dock-commit-label.ts";
 import { dockSignature } from "./dock-settle.ts";
@@ -134,6 +136,12 @@ export function PhoneMat(props: PhoneMatProps) {
   const selectedPreview = selected ? hand.preview(selected) : null;
   // The stood card's Read and To hand, in the dock row (design study W2-14).
   const stand = selected ? { name: selected.name, read: () => props.open.inspect(selected as MatCard), back: () => { const index = hand.cards.indexOf(selected); hand.select(null); focusHandCard(index); } } : undefined;
+  // Held sideways, Hand list sits at the foot of the action column, under the right thumb; a stood card's pager browses
+  // instead. Only PhoneDock carries it: under any other dock (Auto's bar) Hand list stays in the hand, so it never
+  // disappears with the dock (docs/decisions/sideways-hand-sheets.md).
+  const dock: "phone" | "auto" = autoOn ? "auto" : "phone";
+  const listInDock = useMediaQuery(SIDEWAYS_PHONE_QUERY) && dock === "phone";
+  const openList = () => setListOpen(true);
   return <div className={`phone-mat phase-${phase}${selected ? " has-stand" : ""}${hand.answering && !autoOn ? ` is-answering is-answering--${hand.answering}` : ""}${over ? " is-over" : ""}${still ? " is-still" : ""}${autoOn ? " is-auto" : ""}`}>
     <PhoneTopBar round={game.round} phase={phase} word={phaseWord(game, phase)} over={over} wear={wearOn} assist={carePackageOn(game.definition)} onMenu={() => setMenu("menu")} onPhase={() => setMenu("phase")} onLog={props.open.log} auto={auto && !over ? <AutoButton auto={auto} variant="phone" /> : null} />
     <div className="pm-field">
@@ -146,10 +154,10 @@ export function PhoneMat(props: PhoneMatProps) {
       <PhoneHud game={game} seat={me} side="player" ghost={hpGhost(selectedPreview, "player", me.maxHp)} name={props.names.me} kicker={props.names.meKicker} onStats={() => setStatsSeat(me.id)} onLoadout={() => props.open.loadout(me.id)} />
     </div>
     <div className="pm-side">
-      {!over && <PhoneHandFan hand={hand} why={why} onList={() => setListOpen(true)} still={still} deck={me.deck.length} discard={me.discard.length} riffle={<DeckRiffle events={game.events} seat={me.id} still={still} />} onInspect={props.open.inspect} auto={autoOn ? { pickId: auto!.pickId } : null} />}
+      {!over && <PhoneHandFan hand={hand} why={why} onList={openList} listButton={!listInDock} still={still} deck={me.deck.length} discard={me.discard.length} riffle={<DeckRiffle events={game.events} seat={me.id} still={still} />} onInspect={props.open.inspect} auto={autoOn ? { pickId: auto!.pickId } : null} />}
       {!over && !autoOn && props.slots && <MatSlotStrip area="actions" {...props.slots} />}
-      {!over && (autoOn ? <footer className="pm-dock pm-dock--auto" aria-label="Auto is playing your seat"><AutoTakeOverBar auto={auto!} variant="phone" checkpoint={`Round ${game.round} · ${nextAutoCard ? `Next: ${nextAutoCard.name}` : props.autoCheckpoint}`} merit={props.autoMerit} showEstimate={props.autoPays} /></footer>
-        : <PhoneDock {...props.dock} seat={me} game={game} swipeTip={!swipeSeen && hand.cards.length > 1 && !hand.selectedId} commit={selected ? hand.hint(selected) ?? "Play selected card" : undefined} inspectHint={selected && props.arena.coach ? `Read ${selected.name} for its full rule.` : undefined} stand={stand} />)}
+      {!over && (dock === "auto" ? <footer className="pm-dock pm-dock--auto" aria-label="Auto is playing your seat"><AutoTakeOverBar auto={auto!} variant="phone" checkpoint={`Round ${game.round} · ${nextAutoCard ? `Next: ${nextAutoCard.name}` : props.autoCheckpoint}`} merit={props.autoMerit} showEstimate={props.autoPays} /></footer>
+        : <PhoneDock {...props.dock} seat={me} game={game} swipeTip={!swipeSeen && hand.cards.length > 1 && !hand.selectedId} commit={selected ? hand.hint(selected) ?? "Play selected card" : undefined} inspectHint={selected && props.arena.coach ? `Read ${selected.name} for its full rule.` : undefined} stand={stand} onList={listInDock && !selected ? openList : undefined} />)}
     </div>
     <PhoneStatGlossary game={game} seat={statsSeat === null ? null : game.players[statsSeat] ?? null} mine={statsSeat === me.id} onCombos={() => props.open.combos(me.id)} onClose={() => setStatsSeat(null)} />
     <PhoneHandList hand={hand} why={why} open={listOpen && !over} onClose={() => setListOpen(false)} readOnly={autoOn} />
@@ -180,7 +188,7 @@ function PhoneTopBar({ round, phase, word, over, wear, assist, onMenu, onPhase, 
   const reacting = phase === "defense-window" || phase === "reversal-window";
   return <header className={`pm-top${auto ? " has-auto" : ""}`}>
     <div className="pm-brand"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="30" height="30" /><b>Dojo <span>Deckbuilder</span></b></div>
-    <button type="button" className="pm-icon pm-menu-button" onClick={onMenu} aria-haspopup="dialog" aria-label="Mat menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg><small>Menu</small></button>
+    <button type="button" className="pm-icon pm-menu-button" data-mat-menu="" onClick={onMenu} aria-haspopup="dialog" aria-label="Mat menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg><small>Menu</small></button>
     <div className="pm-turn" aria-live="polite">
       <b className="pm-round"><small>Round</small>{round}</b>
       {wear && <span className="pm-wear" role="note" aria-label="House rule: Durability is on" title="House rule: Durability is on"><WearGlyph /><small aria-hidden="true">Wear</small></span>}
@@ -297,7 +305,7 @@ function DockRow({ shown, waiting, stand }: { shown: MatButton[]; waiting: boole
 
 /** `swipeTip`: until the player's first swipe along the hand, the owner line says the hand browses by swiping (the tip
  *  takes no room from the hand; mat HUD review). */
-function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand, swipeTip = false }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions; swipeTip?: boolean }) {
+function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand, onList, swipeTip = false }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions; onList?: () => void; swipeTip?: boolean }) {
   const chips = [...extras.answers, ...extras.exhausts];
   const shown = buttons.filter((button) => button.tone !== "cancel").map((button) => {
     if (button.id !== "use" || !commit) return button;
@@ -330,6 +338,7 @@ function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, i
       {inspectHint && <p className="pm-decision-guide">{inspectHint}</p>}
       {more > 0 && <small className="pm-chips-more">{plural(more, "more action")} →</small>}
     </div>
+    {onList && <button type="button" className="pm-dock-secondary pm-dock-list" aria-haspopup="dialog" onClick={onList}>Hand list</button>}
     <DockRow shown={shown} waiting={decision.priority === "wait"} stand={stand} />
     <PhoneLineup seat={seat} tags={tags} tag={tag} game={game} />
     {chipCount > 0 && <div ref={railRef} className="pm-chips" onScroll={updateMore} role="group" aria-label="Other legal actions">

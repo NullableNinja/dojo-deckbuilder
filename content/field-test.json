@@ -416,7 +416,6 @@
   "rerollSummary": "At any offer stop (a lucky find, the Supply Closet or a vending machine), a reroll swaps all three offers for three new ones. Each run starts with rerollsPerRun free rerolls and can never hold or spend more than maxRerollsPerRun in total. To fund the reroll with a rewarded ad later, set rerollsPerRun to 0 and call grantReroll (app/ladder/ladder-run.ts) once the ad has played.",
   "maxRerollsPerRun": 1,
   "plan": 4,
-  "eliteHpBonus": 4,
   "vendingHpCost": 4,
   "events": [
     {
@@ -877,12 +876,14 @@
       {
         "id": "before-boss",
         "label": "Before a floor boss",
+        "beforeKind": "boss",
         "default": true,
         "bigMoment": true
       },
       {
         "id": "before-elite",
         "label": "Before an elite",
+        "beforeKind": "elite",
         "default": false
       },
       {
@@ -901,6 +902,7 @@
       {
         "id": "before-rival",
         "label": "Before a grudge match",
+        "beforeKind": "rival",
         "default": false
       },
       {
@@ -915,7 +917,7 @@
       "text": "Never hand the run back for the stops below, the big moments included: only the ones marked always still stop it.",
       "default": false
     },
-    "stopsSummary": "A stop row with bigMoment is one of the run's big moments (owner-path pass #1): on by default, so the floor boss and a rare find come back to the player as one-tap choices even on orders. offersAt names the free offer stop whose offers the hand-back card holds. decideAll is the one switch that skips every optional stop, big moments included, for fully hands-off play.",
+    "stopsSummary": "A stop row with bigMoment is one of the run's big moments (owner-path pass #1): on by default, so the floor boss and a rare find come back to the player as one-tap choices even on orders. offersAt names the free offer stop whose offers the hand-back card holds. beforeKind names the fight kind (stopKinds) the row hands back before; an off-the-clock kind answers to that row alone (no Timesheet, no HP line). decideAll is the one switch that skips every optional stop, big moments included, for fully hands-off play.",
     "fixedStops": [
       "The run is over",
       "New ground: a floor this fighter has not reached in a run fought mostly by hand",
@@ -1445,7 +1447,27 @@
     ]
   },
   "stopKinds": {
-    "summary": "A closed set of resolvers for an open set of stop kinds: Standing Orders and the walk switch on the resolver, never on a stop's name. Fields: resolver (required); label; currency \"cash\" (the stop spends Per Diem); from (a choice stop reads its choices there); offTheClock (a fight that never pays Merit and is never charged to the Timesheet: its bouts carry the event kind ladder-grudge, app/result/match-events.ts); defaultView \"reel\" (its auto-battle always plays in the reel, whatever the Watch switch says).",
+    "summary": "A closed set of resolvers for an open set of stop kinds: Standing Orders and the walk switch on the resolver, never on a stop's name. Fields: resolver (required); label; currency \"cash\" (the stop spends Per Diem); from (a choice stop reads its choices there); offTheClock (a fight that never pays Merit and is never charged to the Timesheet: its bouts carry the event kind ladder-grudge, app/result/match-events.ts); defaultView \"reel\" (its auto-battle always plays in the reel, whatever the Watch switch says). Fight kinds: namedTwist \"elite\" (an elite twist from the floor band) or \"case\" (a boss Case), which a lane stop's own twist overrides; stepUp (plays that many difficulties above the floor unless a twist or grudge variant sets its own step); hpBonus (extra opponent HP); lockerKeys (drops Locker Keys when beaten); floorBoss (the floor's boss: the floor's bossHpBonus, the boss edge, and what a \"next-boss\" grudge variant looks for); grudge (a grudge match: rival.variants deal its rival and stakes); limpsOnLoss (a loss limps on at rival.lossHpShare instead of spending a Spare Uniform, under limpTitle); wonTitle (the heading over the spoils when it is won).",
+    "bout": {
+      "resolver": "fight",
+      "label": "Bout"
+    },
+    "elite": {
+      "resolver": "fight",
+      "label": "Elite",
+      "namedTwist": "elite",
+      "stepUp": 1,
+      "hpBonus": 4,
+      "lockerKeys": true,
+      "wonTitle": "Elite reward"
+    },
+    "boss": {
+      "resolver": "fight",
+      "label": "Floor boss",
+      "namedTwist": "case",
+      "floorBoss": true,
+      "wonTitle": "Floor boss beaten"
+    },
     "boon": {
       "resolver": "offers",
       "label": "Lucky find"
@@ -1465,6 +1487,11 @@
     "rival": {
       "resolver": "fight",
       "label": "Grudge match",
+      "grudge": true,
+      "stepUp": 1,
+      "limpsOnLoss": true,
+      "wonTitle": "Grudge match won",
+      "limpTitle": "Grudge match lost",
       "offTheClock": true,
       "defaultView": "reel"
     },

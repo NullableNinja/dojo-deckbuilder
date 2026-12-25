@@ -38,7 +38,7 @@ function measureMat() {
   });
   const bar = document.querySelector(".qd-hand-bar");
   const barCut = bar ? Math.max(0, bar.scrollHeight - bar.clientHeight) : 0;
-  return { scroll, barCut, primary: box ? { onScreen: box.bottom <= innerHeight && box.top >= 0, hittable: Boolean(hit && primary.contains(hit)) } : null, fighters };
+  return { scroll, barCut, hasBar: Boolean(bar), primary: box ? { onScreen: box.bottom <= innerHeight && box.top >= 0, hittable: Boolean(hit && primary.contains(hit)) } : null, fighters };
 }
 
 /** A seeded duel on a touch tablet of this size, opened to the mat's first decision. */
@@ -74,6 +74,9 @@ export async function checkTabletMat(browser, base) {
     const at = `${size.join("x")} ${save}`;
     const mat = await page.evaluate(measureMat).finally(() => context.close());
     if (mat.scroll > 0) problems.push(`${at}: the page scrolls ${mat.scroll}px`);
+    // A missing bar or panel would measure nothing and pass, so each is a problem of its own.
+    if (!mat.hasBar) problems.push(`${at}: no action bar (.qd-hand-bar) to measure`);
+    if (mat.fighters.length !== 2) problems.push(`${at}: ${mat.fighters.length} fighter panels on the mat, not 2`);
     if (mat.barCut) problems.push(`${at}: the action bar's content runs ${mat.barCut}px past its foot`);
     if (!mat.primary?.onScreen || !mat.primary?.hittable) problems.push(`${at}: the main action button is ${mat.primary ? "off screen or covered" : "missing"}`);
     for (const fighter of mat.fighters) {
