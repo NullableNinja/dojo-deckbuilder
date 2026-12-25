@@ -51,7 +51,7 @@ test("upright phones only, tokens only, and an empty row (an invite already writ
 
 test("shell:check holds every way to it", () => {
   const check = read("scripts/check/phone-screens.mjs");
-  assert.match(check, /\{ hash: "#play\/friend" \},/);
+  assert.match(check, /\{ hash: "#play\/friend", action: true \},/, "measured, and its action row must be there");
   assert.match(check, /checked \+= await checkFriendWays\(browser, base, failures\);/);
   assert.match(check, /Open in the action row does not submit the paste form/);
 });
