@@ -58,6 +58,11 @@ function OrderSheet({ game, pending, left, onDone, onAuto }: SheetProps & { left
   const labelOf = (id: string) => pending.options.find((option) => option.id === id)?.label ?? findInstance(game, id)?.name ?? "Card";
   const ready = order.length >= left.length - 1;
   const pick = (id: string) => setOrder((current) => current.includes(id) ? current : [...current, id]);
+  // Undo disables itself as the order empties; focus moves to the first card first, so it never drops to the page.
+  const undo = () => {
+    if (order.length <= 1) sheetRef.current?.querySelector<HTMLButtonElement>(".qd-order__card")?.focus();
+    setOrder((current) => current.slice(0, -1));
+  };
   const moveFocus = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (!step) return;
@@ -86,7 +91,7 @@ function OrderSheet({ game, pending, left, onDone, onAuto }: SheetProps & { left
       <p className="qd-order__status" role="status">{ready ? `Ready: ${[...order, ...left.filter((id) => !order.includes(id))].map(labelOf).join(", then ")}, bottom to top.` : `${order.length} of ${left.length - 1} placed.`}</p>
       <footer className="qd-choice__secondary">
         {onAuto && <button type="button" className="qd-choice__auto" onClick={onAuto}>Let Auto play<small>Auto decides this and plays on</small></button>}
-        <button type="button" onClick={() => setOrder((current) => current.slice(0, -1))} disabled={!order.length}>Undo</button>
+        <button type="button" onClick={undo} disabled={!order.length}>Undo</button>
         <button type="button" className="qd-order__done" onClick={() => onDone(order)} disabled={!ready}>Done</button>
       </footer>
     </section>
