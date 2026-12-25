@@ -196,7 +196,8 @@
    row, their notes under it; where the reel is short they scroll on their own (--reel-after-room, useStageRoom), so the
    reel itself never scrolls (#630). */
 .bout-reel[open] > .bout-reel__after { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 6px 10px; max-height: var(--reel-after-room, none); padding: 10px 18px 0; overflow-y: auto; overscroll-behavior-y: contain; }
-.bout-reel[open] > .bout-reel__after:not(:has(button)) { display: none; }
+/* Hidden only when it holds nothing but the host's empty slot: a ticker of notes alone still shows (and is heard). */
+.bout-reel[open] > .bout-reel__after:not(:has(> :not(.bout-reel__slot:empty))) { display: none; }
 .bout-reel[open] > .bout-reel__after > :is(.bout-reel__slot, .bout-reel__stay, .bout-reel__ticker) { display: contents; }
 .bout-reel[open] > .bout-reel__after > * > p:not(.sr-only) { flex: 1 1 100%; order: 1; }
 .bout-reel[open] > .bout-reel__after .bout-reel__paused:empty { display: none; }
@@ -212,9 +213,15 @@
 .bout-reel[open][data-fit="beside"] > .bout-reel__caption { grid-area: caption; }
 .bout-reel[open][data-fit="beside"] > .bout-reel__progress { grid-area: progress; }
 .bout-reel[open][data-fit="beside"] > .reel-payoff { grid-area: payoff; }
-.bout-reel[open][data-fit="beside"] > .bout-reel__controls { grid-area: controls; position: static; border-top: 0; }
+.bout-reel[open][data-fit="beside"] > .bout-reel__controls { grid-area: controls; position: static; max-height: var(--reel-controls-room, none); border-top: 0; overflow-y: auto; overscroll-behavior-y: contain; }
 .bout-reel[open][data-fit="beside"] > .bout-reel__after { grid-area: after; padding-bottom: 10px; }
 .bout-reel[open][data-fit="beside"] > .reel-status { grid-area: strip; }
+/* Beside its stage on a phone on its side 861px or wider (932x430): the heading keeps to one line and the eyebrow steps
+   aside, as on a phone held sideways, so the controls and the trailing row keep their room. */
+@media (max-height: 520px) {
+  .bout-reel[open][data-fit="beside"] .bout-reel__head .eyebrow { display: none; }
+  .bout-reel[open][data-fit="beside"] .bout-reel__head h2 { overflow: hidden; font-size: clamp(17px, 2.4vw, 22px); text-overflow: ellipsis; white-space: nowrap; }
+}
 /* Phones held sideways (W1-10), in the pop-up and in the page: two columns at the screen's height, no scrolling inside the reel. The stage (both
    standees under their HP plates) fills the left; the title and round, the status strip, the caption, the progress and
    the controls stack on the right, so nothing the reel says ever scrolls out of view. */
@@ -305,7 +312,9 @@
 @media (orientation: landscape) and (max-height: 420px) {
   /* The strip's row is its one line whole: a strip that scrolls sideways is a scroll box, which an auto row may squeeze
      to nothing (and the stage, measured from it, would take the rest). */
-  .bout-reel[open] { grid-template-rows: repeat(6, auto) max-content; grid-template-areas: "stage head" "stage caption" "stage progress" "stage payoff" "stage controls" "stage after" "strip strip"; }
+  /* The stage spans the column's rows; a last free row beside it takes what the stage adds, so no row of the column
+     grows apart from the one above it (and the controls' room is measured from where they truly sit). */
+  .bout-reel[open] { grid-template-rows: repeat(6, auto) minmax(0, 1fr) max-content; grid-template-areas: "stage head" "stage caption" "stage progress" "stage payoff" "stage controls" "stage after" "stage ." "strip strip"; }
   .bout-reel[open] > .bout-reel__stage { grid-area: stage; position: relative; height: var(--reel-stage-room, auto); min-height: 0; contain: size; align-self: start; }
   .bout-reel[open] > .bout-reel__head { grid-area: head; }
   .bout-reel[open] > .bout-reel__caption { grid-area: caption; }
@@ -321,9 +330,10 @@
   .bout-reel[open] > .bout-reel__head { padding-block: 6px 4px; }
   .bout-reel__caption { font-size: 14px; }
   .bout-reel__controls .bout-reel__nudge { font-size: var(--pf-text-floor); line-height: 1.2; }
-  /* While the offer is up, the beat's line keeps to two (a long one ends in "…"; Step's caption is a live region, so it is
-     still read whole): the offer, its choice and the playback row stay whole beside the stage, even after a long line. */
-  .bout-reel[open]:has(.bout-reel__nudge) > .bout-reel__caption { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  /* The beat's line keeps to two (a long one ends in "…"; Step's caption is a live region and the reel speaks its line
+     while it plays, so it is still read whole): the finish-it offer, its choice, the playback row and the trailing row
+     (Stop autopilot, Stay, Stop after, About pay) stay whole beside the stage, even after a long line (UX desk, PR 671). */
+  .bout-reel[open] > .bout-reel__caption { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   /* The column fades at its foot while it has more below (the finish-it offer, first in it, adds a row). */
   .bout-reel[open] > .bout-reel__controls.has-more-after { mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
   .bout-reel[open] > .reel-status { grid-area: strip; }
