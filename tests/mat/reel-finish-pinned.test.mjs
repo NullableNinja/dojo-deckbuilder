@@ -163,3 +163,21 @@ test("on a phone, what sits under the controls comes after them in Tab order", (
   assert.match(check, /function tabOrderProblems\(\)/);
   assert.match(check, /Tab reaches "\$\{[^}]+\}" before "\$\{[^}]+\}", which sits above it/);
 });
+
+// UX desk on PR 695: at 320x568 a fighter's effect tabs and its Rush Order sticker covered most of the figure. Under
+// 160px as drawn (a narrow box draws its picture shorter than the box), the tabs give way to one count chip at the
+// feet, inside its column, and the sticker sits small beside the head; the browser check fails on tabs over a small
+// figure.
+test("a small fighter keeps its figure clear: one effect chip at its feet, the Rush Order sticker beside its head", () => {
+  const css = read("app/mat/bout-reel-dialog.css"), dialog = read("app/mat/bout-reel-dialog.tsx"), stage = read("app/mat/bout-reel-stage.tsx");
+  assert.match(dialog, /const SMALL_FIGHTER = 160;/);
+  assert.match(dialog, /Math\.min\(image\.offsetHeight, \(image\.offsetWidth \* image\.naturalHeight\) \/ image\.naturalWidth\)/, "judged as drawn, not by its box");
+  assert.match(css, /\.bout-reel\[data-small\] \.reel-standee-status \.fx-tabs \{ display: none; \}/);
+  assert.match(css, /\.bout-reel\[data-small\] \.reel-standee-count \{ position: absolute; bottom: 2px;[^}]*max-width: calc\(100% - 4px\);[^}]*font: 700 var\(--pf-text-floor\)/, "one chip at the floor, inside its column");
+  assert.match(stage, /const countWords = effectCount === 1 \? \(onlyEffect \? onlyEffect\.name \?\? onlyEffect\.id : "Reimburse"\) : `\$\{effectCount\} effects`;/, "its one effect by name, or how many");
+  assert.match(stage, /<span className="reel-standee-count" aria-hidden="true">/, "the HP plate's description reads every effect");
+  assert.match(read("scripts/check/reel-finish-check.mjs"), /still wears its effect tabs over the figure/);
+  assert.match(dialog, /\n      markSmallFighters\(reel\);\n    \};/, "measured in every layout, so a reel turned on its side keeps it only while it applies");
+  assert.match(css, /\.bout-reel\[data-small\] \.reel-fighter:has\(\.reel-standee-count\) > \.reel-notes \{ bottom: 28px; \}/, "a beat's notes rise over the chip, however many rows they wrap to");
+  assert.match(read("scripts/check/reel-finish-check.mjs"), /async function checkRotation\(/, "the browser check turns a 320x568 phone on its side and back");
+});
