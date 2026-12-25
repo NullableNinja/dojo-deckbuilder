@@ -7,8 +7,9 @@
 // sheet the play opens): focus anywhere else forgets it, so a later discard cannot land on a card. The play's result is
 // still announced by the mat's live region. An empty hand, a passed turn or any other step hands focus to the turn
 // heading. A control that goes from a sheet still open (a card bought in the Upgrade desk) leaves focus in that sheet:
-// on the peer now in its slot (the Market card that replaced it, or the one before), else the sheet's Close control. A
-// focus the player still has, or one they moved off the mat themselves (a tap on blank paper), is never moved.
+// on the peer now in its slot (the Market card that replaced it, or the one before), else the sheet's Close control,
+// else its first enabled button. A focus the player still has, or one they moved off the mat themselves (a tap on blank
+// paper), is never moved.
 
 import { useEffect, useRef, type RefObject } from "react";
 import { focusDropped } from "../ui/focus-landing.ts";
@@ -74,11 +75,24 @@ type Named = { getAttribute: (name: string) => string | null; textContent: strin
 export const closeControl = <T extends Named>(buttons: readonly T[]): T | null =>
   buttons.find((button) => /^close\b/i.test((button.getAttribute("aria-label") ?? button.textContent ?? "").trim())) ?? null;
 
-/** Where focus goes in a sheet still open whose control went: its peer in that slot, else Close, else the sheet. */
+/** A control's role class: its class names less the state ones (`is-*`, `has-*`) that come and go, such as is-selected. */
+export const roleClass = (className: string): string => className.split(/\s+/).filter((name) => name && !/^(is|has)-/.test(name)).join(" ");
+
+type SheetScene<T> = { peers: readonly T[]; place: number; buttons: readonly T[]; sheet: T };
+
+/**
+ * Where focus goes in a sheet still open whose control went: its peer in that slot, else the sheet's Close control,
+ * else its first enabled button (a decision sheet has neither a tabindex nor a Close), else the sheet itself.
+ */
+export function sheetFallback<T extends Slot & Named>({ peers, place, buttons, sheet }: SheetScene<T>): T {
+  return slotTarget(peers, place) ?? closeControl(buttons) ?? buttons.find((button) => !button.disabled) ?? sheet;
+}
+
+/** The buttons of `sheet` that share `group`, its lost control's role class (none when that control had no role class). */
+const peersIn = (sheet: HTMLElement, group: string) => (group ? [...sheet.querySelectorAll<HTMLButtonElement>("button")].filter((button) => roleClass(button.className) === group) : []);
+
 function inSheetTarget(sheet: HTMLElement, peer: { group: string; place: number } | null): HTMLElement {
-  const buttons = [...sheet.querySelectorAll<HTMLButtonElement>("button")];
-  const peers = peer ? buttons.filter((button) => button.className === peer.group) : [];
-  return (peer && slotTarget(peers, peer.place)) ?? closeControl(buttons) ?? sheet;
+  return sheetFallback<HTMLElement & Slot>({ peers: peer ? peersIn(sheet, peer.group) : [], place: peer?.place ?? 0, buttons: [...sheet.querySelectorAll<HTMLButtonElement>("button")], sheet });
 }
 
 const handCards = () => [...document.querySelectorAll<HTMLElement>(HAND_CARD)].filter((card) => !card.closest(SHEET));
@@ -103,7 +117,8 @@ export function useMatFocusKeeper<T extends HTMLElement>(heading: RefObject<T | 
       else if (!keepsHandPlace(target)) handSeen.current = null;
       last.current = target;
       lastSheet.current = sheet as HTMLElement | null;
-      sheetPeer.current = sheet ? { group: target.className, place: [...sheet.querySelectorAll("button")].filter((button) => button.className === target.className).indexOf(target as HTMLButtonElement) } : null;
+      const group = roleClass(target.className);
+      sheetPeer.current = sheet ? { group, place: peersIn(sheet as HTMLElement, group).indexOf(target as HTMLButtonElement) } : null;
     };
     // A control that is removed loses focus too; wait a tick, then only a control still on the page counts as moved off.
     const onFocusOut = (event: FocusEvent) => {

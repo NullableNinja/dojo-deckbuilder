@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { closeControl, focusReturnTarget, keepsHandPlace, movedOffByPlayer, slotTarget } from "../../app/mat/mat-focus-keeper.ts";
+import { closeControl, focusReturnTarget, keepsHandPlace, movedOffByPlayer, roleClass, sheetFallback, slotTarget } from "../../app/mat/mat-focus-keeper.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const body = { id: "body" };
@@ -90,4 +90,21 @@ test("with no peer left, the sheet's Close control takes focus", () => {
   assert.equal(closeControl([button(null, "Buy"), button("Close the Upgrade desk", "×"), button(null, "Next")]).getAttribute("aria-label"), "Close the Upgrade desk");
   assert.equal(closeControl([button(null, "Close")]).textContent, "Close");
   assert.equal(closeControl([button(null, "Buy")]), null);
+});
+
+test("in a sheet still open: the peer in the slot, else Close, else its first enabled button, else the sheet itself", () => {
+  const button = (name, { disabled = false, label = null } = {}) => ({ name, disabled, getAttribute: (key) => (key === "aria-label" ? label : null), textContent: name });
+  const sheet = { name: "sheet" };
+  const peers = [button("card a"), button("card b")];
+  assert.equal(sheetFallback({ peers, place: 1, buttons: [button("Close", { label: "Close the desk" }), ...peers], sheet }).name, "card b");
+  assert.equal(sheetFallback({ peers: [], place: 0, buttons: [button("Undo", { disabled: true }), button("×", { label: "Close the desk" })], sheet }).name, "×");
+  assert.equal(sheetFallback({ peers: [], place: 0, buttons: [button("Undo", { disabled: true }), button("Done")], sheet }).name, "Done", "no tabindex and no Close (a decision sheet): its first enabled button");
+  assert.equal(sheetFallback({ peers: [], place: 0, buttons: [button("Undo", { disabled: true })], sheet }), sheet, "nothing can take focus: the sheet");
+});
+
+test("peers match on their role class, not on state classes that come and go", () => {
+  assert.equal(roleClass("play-card-main"), "play-card-main");
+  assert.equal(roleClass("qd-order__card is-selected"), "qd-order__card");
+  assert.equal(roleClass("is-card has-glyph qd-choice__option"), "qd-choice__option");
+  assert.equal(roleClass("  is-ready  "), "", "a control with state classes only has no role class");
 });
