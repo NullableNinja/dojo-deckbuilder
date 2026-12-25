@@ -275,6 +275,9 @@ const SHORT_SIDEWAYS = "(orientation: landscape) and (max-height: 420px)";
 const CONTROLS_KEEP = 140;
 /** The least a fighter stands on an upright phone before the beat's line gives up its second line (keepFighterFloor). */
 const FIGHTER_FLOOR = 200;
+/** Under this height a fighter's effect tabs give way to one count chip at its feet and its Rush Order sticker sits
+ *  small beside its head (UX desk, PR 695: at 320x568 they covered the figure). */
+const SMALL_FIGHTER = 160;
 
 /**
  * On an upright phone or short screen the pop-up reel shows its heading, stage, status strip, caption and controls at
@@ -310,6 +313,7 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
       } else {
         for (const name of ["--reel-stage-room", "--reel-controls-room", "--reel-after-room"]) reel.style.removeProperty(name);
         delete reel.dataset.tight;
+        delete reel.dataset.small;
       }
     };
     const reshaped = () => { layBeside(false); measure(); };
@@ -377,6 +381,10 @@ function keepFighterFloor(reel: HTMLElement, stage: HTMLElement, room: number) {
   const line = caption ? parseFloat(getComputedStyle(caption).lineHeight) || 20 : 20;
   if (room < floor) reel.dataset.tight = "";
   else if (room - line >= floor) delete reel.dataset.tight;
+  // A fighter this small is mostly covered by its effects' tabs and stickers: the reel moves them off the figure. It is
+  // judged as drawn: a picture fitted to a narrow box stands shorter than the box.
+  const standing = Math.min(...drawn.map((image) => Math.min(image.offsetHeight, (image.offsetWidth * image.naturalHeight) / image.naturalWidth)));
+  if (standing < SMALL_FIGHTER) reel.dataset.small = ""; else delete reel.dataset.small;
 }
 
 /** The height the controls' own rows take, their padding included: less than their room once a beat leaves fewer

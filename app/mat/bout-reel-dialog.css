@@ -200,6 +200,17 @@
 .reel-standee-status.fx-compact .lam-label { font-size: var(--pf-text-floor); }
 .reel-standee-status.fx-compact .rush-sticker { font-size: 15px; }
 .reel-standee-status.fx-compact .rush-sticker small { font-size: var(--pf-text-floor); letter-spacing: .08em; }
+/* A small fighter (under 160px; useStageRoom marks the reel): its effects show as one chip at its feet, the figure
+   clear, and the Rush Order sticker sits small at the outer corner, beside the head (UX desk, PR 695). The full list
+   is the HP plate's description for a screen reader. */
+.reel-standee-count { display: none; }
+.bout-reel[data-small] .reel-standee-status .fx-tabs { display: none; }
+.bout-reel[data-small] .reel-standee-count { position: absolute; bottom: 2px; left: 50%; z-index: 2; display: block; max-width: calc(100% - 4px); padding: 1px 6px; overflow: hidden; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 3px; font: 700 var(--pf-text-floor)/1.4 var(--pf-label); letter-spacing: .04em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; translate: -50% 0; }
+/* A beat's notes (+1 card) stand at the fighter's feet too: the chip steps up over them. */
+.bout-reel[data-small] .reel-fighter:has(> .reel-notes) .reel-standee-count { bottom: 26px; }
+.bout-reel[data-small] .reel-standee-status.fx-compact .rush-sticker { top: 0; padding: 1px 4px; font-size: var(--pf-text-floor); line-height: 1.1; }
+.bout-reel[data-small] .reel-standee-status.fx-inner-right .rush-sticker { right: auto; left: 0; }
+.bout-reel[data-small] .reel-standee-status.fx-inner-left .rush-sticker { right: 0; left: auto; }
 /* Stay and a host's ticker (Story's Stop after this fight) under the controls of a pop-up reel: their buttons share a
    row, their notes under it; where the reel is short they scroll on their own (--reel-after-room, useStageRoom), so the
    reel itself never scrolls (#630). */

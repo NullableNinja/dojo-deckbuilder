@@ -173,11 +173,30 @@ function stripScrolls() {
   return problems;
 }
 
+/** In the page: a fighter drawn under 160px tall keeps its figure clear (UX desk, PR 695): its effect tabs give way to
+ *  one count chip, whole inside its own column. */
+function smallFighterCovered() {
+  const reel = document.querySelector("dialog.bout-reel[open]");
+  const problems = [];
+  for (const fighter of reel.querySelectorAll(".reel-fighter")) {
+    const image = fighter.querySelector(".reel-standee img");
+    if (!image?.naturalWidth) continue;
+    const standing = Math.min(image.offsetHeight, (image.offsetWidth * image.naturalHeight) / image.naturalWidth);
+    if (standing >= 160) continue;
+    const tabs = fighter.querySelector(".fx-tabs");
+    if (tabs && getComputedStyle(tabs).display !== "none") problems.push(`a fighter drawn ${Math.round(standing)}px tall still wears its effect tabs over the figure`);
+    const chip = fighter.querySelector(".reel-standee-count"), column = fighter.getBoundingClientRect();
+    const box = chip?.getBoundingClientRect();
+    if (box && box.width > 0 && (box.left < column.left - 1 || box.right > column.right + 1)) problems.push(`a small fighter's effect chip runs out of its column`);
+  }
+  return problems;
+}
+
 /** One read of the reel while it plays: its watched parts, Story's Stop autopilot, and from 390x844 up the trailing
  *  row whole (only a smaller phone's may scroll in its own box, code desk on #671). */
 async function readWatched(page, size) {
   const watched = await page.evaluate(watchedParts, Boolean(size.whole));
-  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size)), ...await page.evaluate(wordsUnderFloor), ...await page.evaluate(stripScrolls)];
+  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size)), ...await page.evaluate(wordsUnderFloor), ...await page.evaluate(stripScrolls), ...await page.evaluate(smallFighterCovered)];
   const hidden = size.rowWhole ? await page.evaluate(trailingHidden) : 0;
   if (hidden > 1) problems.push(`the trailing row scrolls ${hidden}px inside its own box`);
   if (size.rowShown) problems.push(...await page.evaluate(trailingControlsCut));
