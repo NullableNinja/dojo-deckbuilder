@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const read = (path) => readFileSync(path, "utf8");
-const FILES = ["app/home/home-strip.css", "app/home/home-folder.css", "app/home/office-pool.css", "app/play/play-phone.css", "app/play/play-setup-steps.css", "app/play/boss-run-brief.css", "app/play/cases.css", "app/story/story.css",
+const FILES = ["app/home/home-strip.css", "app/home/home-folder.css", "app/home/office-pool.css", "app/play/play-phone.css", "app/play/play-setup-steps.css", "app/play/play-setup.css", "app/play/play-stepper.css", "app/play/boss-run-brief.css", "app/play/cases.css", "app/story/story.css",
   // The app-feel routes (Fight a Friend, the Daily Bout, the Job Board, the Quarterly Review, the Gold Stars workshop) and the fighter chip they share.
   "app/ui/fighter-picker-chip.css", "app/today/daily-bout.css", "app/today/daily-week-page.css", "app/today/job-board.css", "app/forge/workshop.css",
   // The Corporate Ladder, every stylesheet: the run view, the map, the chain, the stops, the orders, hiring.
