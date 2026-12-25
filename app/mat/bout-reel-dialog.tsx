@@ -273,8 +273,9 @@ const SHORT_SIDEWAYS = "(orientation: landscape) and (max-height: 420px)";
  *  first row (firstRow) and scroll on their own. */
 const FIGHTER_FLOOR = 200;
 /** Sideways, the room the controls keep before the trailing row beside them takes more than its first row: the
- *  finish-it offer's line, its choice and the playback row. */
-const CONTROLS_KEEP = 170;
+ *  finish-it offer's line, its choice and the playback row (about 131px in CI's fonts); the trailing row's two rows
+ *  (Stop autopilot, Stay, Stop after; About pay) then show whole on a phone on its side (UX desk, PR 671). */
+const CONTROLS_KEEP = 140;
 
 /**
  * On an upright phone or short screen the pop-up reel shows its heading, stage, status strip, caption and controls at
@@ -304,9 +305,9 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
         fitColumn(reel, stage, after);
       } else if (sideways.matches && controls && strip && head) {
         fitSideways(reel, { controls, strip, head, after });
-      } else if (strip && (besideNow.current || reel.scrollHeight > reel.clientHeight + 1)) {
+      } else if (controls && strip && head && (besideNow.current || reel.scrollHeight > reel.clientHeight + 1)) {
         layBeside(true);
-        reel.style.setProperty("--reel-stage-room", `${Math.max(0, Math.floor(reel.clientHeight - strip.getBoundingClientRect().height))}px`);
+        fitSideways(reel, { controls, strip, head, after });
       } else {
         for (const name of ["--reel-stage-room", "--reel-controls-room", "--reel-after-room"]) reel.style.removeProperty(name);
       }
@@ -337,14 +338,14 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
 }
 
 /**
- * A phone held sideways: the stage the reel's height less the strip; beside it the heading, the line and the controls,
+ * A phone held sideways, or a reel laid out beside its stage: the stage the reel's height less the strip; beside it the heading, the line and the controls,
  * then the trailing row, given what the controls keep (the finish-it offer whole) but never less than its first row
  * (Stop autopilot on a phone).
  */
 function fitSideways(reel: HTMLElement, { controls, strip, head, after }: Record<"controls" | "strip" | "head", HTMLElement> & { after: HTMLElement | null }) {
-  const room = Math.max(0, reel.clientHeight - strip.offsetHeight), above = controls.offsetTop - head.offsetTop;
+  const room = Math.max(0, Math.floor(reel.clientHeight - strip.getBoundingClientRect().height)), above = controls.offsetTop - head.offsetTop;
   const needed = after?.scrollHeight ?? 0;
-  const trailing = Math.min(needed, Math.max(firstRow(after), room - above - CONTROLS_KEEP));
+  const trailing = Math.min(needed, Math.max(firstRow(after), room - above - Math.min(CONTROLS_KEEP, controlsNeed(controls))));
   reel.style.setProperty("--reel-stage-room", `${room}px`);
   reel.style.setProperty("--reel-controls-room", `${Math.max(0, room - above - trailing)}px`);
   reel.style.setProperty("--reel-after-room", `${trailing}px`);
@@ -368,6 +369,16 @@ function stageFloor(stage: HTMLElement) {
   // Only fighters already drawn: an image still loading has no height yet (the reel measures again once it loads).
   const fighters = [...stage.querySelectorAll<HTMLImageElement>(".reel-standee img")].filter((image) => image.complete && image.naturalHeight > 0).map((image) => image.offsetHeight);
   return fighters.length ? stage.offsetHeight - Math.min(...fighters) + FIGHTER_FLOOR : 0;
+}
+
+/** The height the controls' own rows take, their padding included: less than their room once a beat leaves fewer
+ *  (the finish), so the trailing row beside them can show whole. */
+function controlsNeed(controls: HTMLElement) {
+  // Drawn rows only: a screen reader's own line (.sr-only, 1px) is no row.
+  const rows = [...controls.children].map((row) => row.getBoundingClientRect()).filter((box) => box.height > 1);
+  if (!rows.length) return 0;
+  const style = getComputedStyle(controls);
+  return Math.ceil(Math.max(...rows.map((box) => box.bottom)) - Math.min(...rows.map((box) => box.top)) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom));
 }
 
 /** The height of a trailing row's first line, its padding above included: what it keeps in view however short the
