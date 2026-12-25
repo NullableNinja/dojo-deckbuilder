@@ -19,7 +19,7 @@ const browser = await chromium.launch();
 const report = [];
 for (const width of widths) for (const theme of themes) for (const profile of profiles) {
   const context = await browser.newContext({ viewport: { width, height: heights[width] ?? 800 }, deviceScaleFactor: 2, colorScheme: theme, reducedMotion: "reduce", isMobile: true, hasTouch: true, serviceWorkers: "block" });
-  await context.addInitScript(({ records, who }) => { try { if (sessionStorage.getItem("seeded")) return; sessionStorage.setItem("seeded", "1"); if (who === "veteran") for (const [k, v] of Object.entries(records)) localStorage.setItem(k, v); } catch {} }, { records: veteran, who: profile });
+  await context.addInitScript(({ records, who }) => { if (sessionStorage.getItem("seeded")) return; sessionStorage.setItem("seeded", "1"); if (who === "veteran") for (const [k, v] of Object.entries(records)) localStorage.setItem(k, v); }, { records: veteran, who: profile });
   const page = await context.newPage();
   const errors = []; page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${base}${flag("--query", "")}#${hash}`);

@@ -1,26 +1,207 @@
 [
   {
-    "id": "overhaul-ch-021-1-borrower-return",
-    "title": "Outstanding Borrower",
-    "rarity": "uncommon",
+    "id": "ch-021-1-c01-burn-slip",
+    "title": "The Burn Slip",
+    "rarity": "common",
     "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
     "delivery": "receipt",
     "text": [
       {
         "delivery": "receipt",
-        "text": "The returns slot printed a fine for an inactive borrower. Below the fine is a second slip asking Boo-Fu to return another book."
+        "text": "DESTRUCTION ORDER: ONE CABINET, RESTRICTED. METHOD: INCINERATION. REPLACEMENT: ONE BROCHURE, GLOSSY."
       }
     ],
     "options": [
       {
-        "label": "File both slips together",
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c02-dust-jacket",
+    "title": "The Dust Jacket",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Never judge a book by its cover, Agent. Judge it by whether anyone has tried to burn it.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Dust the shelf with her",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Count the spines",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c03-shelf-mark",
+    "title": "A Shelf Mark",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A card on the empty shelf: “RESTRICTED. NOT REMOVED. NOT YET. —L.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Add your initials",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Turn the card over",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c04-burn-porter",
+    "title": "The Burn Porter",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-021-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one porter required to wheel the burn queue to the yard. Must not read the titles on the way."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait for the porter to go",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the porter for the burn queue",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c05-which-copy",
+    "title": "Which Copy",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Is this the only copy?” “It's the copy.” “Then it's the original.” “That's what I've been trying to tell them.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Hold it carefully",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the edition",
         "effects": [
           {
             "kind": "receipts",
-            "amount": -1
-          },
-          {
-            "kind": "objective.progress"
+            "amount": 2
           },
           {
             "kind": "xp",
@@ -29,144 +210,304 @@
         ]
       },
       {
-        "label": "Find a clerk who can read the machine date",
-        "effects": [
-          {
-            "kind": "board.reveal",
-            "ahead": 5
-          },
-          {
-            "kind": "token.add",
-            "token": "nudge"
-          }
-        ]
-      },
-      {
-        "label": "Let the return be processed",
+        "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "tags": [
-      "ch-021-1"
     ]
   },
   {
-    "id": "overhaul-ch-021-1-supervised-access",
-    "title": "Reading Room Hours",
+    "id": "ch-021-1-c06-quiet-please",
+    "title": "Quiet, Please",
     "rarity": "common",
-    "kind": "multi",
-    "delivery": "memo",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "delivery": "cast",
     "text": [
       {
-        "delivery": "memo",
-        "text": "The restricted cabinet is closed. The new sheet offers an appointment at a table beside it. Bring a reason and leave the matches outside."
+        "delivery": "cast",
+        "text": "“Silence in a library isn't for the readers, Agent. It's so the books can hear who's coming.”"
       }
     ],
     "options": [
       {
-        "label": "Ask Lin to set the terms for an open hour",
-        "effects": [],
-        "then": {
-          "title": "The first reader",
-          "delivery": "cast",
-          "text": [
-            {
-              "delivery": "cast",
-              "text": "Lin opens one cupboard. “Put the chair where I can see it. When the first reader comes, I want them to see me sit.”"
-            }
-          ],
-          "options": [
-            {
-              "label": "Put out the chair",
-              "effects": [
-                {
-                  "kind": "board.plant",
-                  "tileKind": "rest",
-                  "ahead": [
-                    2,
-                    5
-                  ]
-                },
-                {
-                  "kind": "hp",
-                  "amount": 2
-                }
-              ]
-            },
-            {
-              "label": "Make a route for the reader through the carts",
-              "effects": [
-                {
-                  "kind": "board.reveal",
-                  "ahead": 5
-                },
-                {
-                  "kind": "objective.progress"
-                }
-              ]
-            }
-          ]
-        }
-      },
-      {
-        "label": "Keep the cabinet clear while Lin speaks",
+        "label": "Listen to the stacks",
         "effects": [
           {
-            "kind": "hp",
-            "amount": -2
-          },
-          {
-            "kind": "focus",
+            "kind": "maxHp",
             "amount": 2
           }
         ]
       },
       {
-        "label": "Leave the key with Lin",
-        "walkAway": true
-      }
-    ],
-    "tags": [
-      "ch-021-1"
-    ]
-  },
-  {
-    "id": "overhaul-ch-021-1-dry-tray",
-    "title": "One Copy, Kept Dry",
-    "rarity": "common",
-    "kind": "choice",
-    "delivery": "sticky_note",
-    "text": [
-      {
-        "delivery": "sticky_note",
-        "text": "A cup mark has blurred the photocopy date. The original is clear. The librarian has taped a circle on an empty tray for the cup."
-      }
-    ],
-    "options": [
-      {
-        "label": "Move the tray to protect the original",
+        "label": "Count the footsteps",
         "effects": [
           {
-            "kind": "board.plant",
-            "tileKind": "rest",
-            "ahead": [
-              2,
-              5
-            ]
-          },
-          {
-            "kind": "token.add",
-            "token": "nudge"
+            "kind": "xp",
+            "amount": 4
           }
         ]
       },
       {
-        "label": "Ask the person who signed to confirm it",
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c07-pen-catalogued",
+    "title": "My Pen, Catalogued",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Lin catalogued my pen under Instruments, Writing, Borrowed. It has a shelf mark now. I logged the shelf mark."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the mark",
         "effects": [
           {
-            "kind": "board.reveal",
-            "ahead": 5
+            "kind": "curse.clear"
           },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add it to the tally",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c08-auditor-shelves",
+    "title": "The Auditor in the Stacks",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! Shelf space is floor space, floor space is rent, and a brochure is very thin. Sorry. I like books.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Lend the Auditor a book",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-lent-a-book"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a library card",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c09-brochure-proof",
+    "title": "The Brochure Proof",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "COMING SOON: THE LEARNING EXPERIENCE. NOW WITH FEWER PAGES. PLEASE TAKE ONE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “not yet” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the periodicals",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c10-volumes-count",
+    "title": "Volumes Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Volumes listed for burning: two hundred and twelve. Volumes with no other copy: two hundred and twelve."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to read every title",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-for-burn-list"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c11-stacks-guard",
+    "title": "The Stacks Guard",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-021-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Nobody goes into the restricted stacks after hours. Spar me first, and I'll pretend I didn't see you.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for the key",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the shelf marks",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c12-reading-lamp",
+    "title": "The Reading Lamp",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At one in the morning one reading lamp was still on in the library. Lin was reading the manual aloud, to nobody, to keep it company."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the lamp on",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the reading",
+        "effects": [
           {
             "kind": "xp",
             "amount": 3
@@ -174,12 +515,275 @@
         ]
       },
       {
-        "label": "Leave the pages with Lin",
+        "label": "Walk away",
         "walkAway": true
       }
-    ],
+    ]
+  },
+  {
+    "id": "ch-021-1-c13-first-book",
+    "title": "The First Book",
+    "rarity": "rare",
+    "kind": "choice",
     "tags": [
       "ch-021-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The first book I ever catalogued was a phone directory. I gave every name its own card. It took a year.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "Lin straightens a card that is already straight."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.lin-first-book"
+          }
+        ]
+      },
+      {
+        "label": "Ask how many names",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c14-returns-slip",
+    "title": "The Returns Slip",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A pad of returns slips on the desk, and a note: “BRING IT BACK. ANY TIME. NO FINES FOR THE BRAVE. —L.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fill one in",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a spare",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c15-book-on-desk",
+    "title": "Left on My Desk",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Lin left a book on my desk with a slip inside: due back whenever you've finished with it. I haven't finished."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hide it in the drawer",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c16-manual-received",
+    "title": "Manual Received",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: ONE RESTRICTED MANUAL, RETURNED TO THE READING ROOM. CONDITION: SINGED AT ONE CORNER. STILL READABLE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c17-second-trolley",
+    "title": "A Second Trolley",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-021-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a second trolley is booked for the burn queue. Nobody has said what it's for, or whose titles."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the list",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send it back empty",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-021-1-c18-missing-manual",
+    "title": "A Gap on the Shelf",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-021-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Re-cataloguing, Lin found one restricted manual missing from its shelf. Not burned. Just gone. She wrote down its number."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the gap",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.lin-missing-manual"
+          }
+        ]
+      },
+      {
+        "label": "File the number",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
     ]
   }
 ]
