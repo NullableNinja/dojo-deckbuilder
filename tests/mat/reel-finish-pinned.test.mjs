@@ -58,7 +58,8 @@ test("a pop-up reel never scrolls: Stay and the ticker take their room from the 
   assert.match(read("app/story/story-auto-continue.css"), /@media \(orientation: landscape\) and \(max-height: 500px\) \{ \.bout-reel__after \.saga-continue-stop-rest \{ display: none; \} \}/, "sideways it reads Stop after");
   assert.match(read("app/story/story-auto-continue.tsx"), /aria-label="Stop after this fight"/, "its name stays whole");
   const sidewaysCheck = read("scripts/check/reel-finish-check.mjs");
-  assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.rowShown).map((size) => size.name), ["844x390", "932x430"], "on a phone on its side every trailing-row control is whole on screen");
+  assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.rowShown).map((size) => size.name), ["360x640", "844x390", "932x430"], "on a short phone, upright or on its side, every trailing-row control is whole on screen (no scrolling inside the reel)");
+  assert.match(css, /@media \(orientation: portrait\) and \(max-height: 700px\) \{\n  \/\*[^*]*\*\/\n  \.bout-reel\[open\] > \.bout-reel__caption \{ display: -webkit-box;[^}]*-webkit-line-clamp: 2;/, "upright on the shortest phones the beat's line keeps to two");
   assert.match(sidewaysCheck, /in the trailing row is not whole on screen/);
   assert.match(css, /\.bout-reel\[open\]\[data-fit="beside"\] \{ display: grid; width: min\(1120px, calc\(100vw - 24px\)\);/, "a tablet or desktop reel that outgrows its box is laid out beside its stage, its fighters kept (lead, #671)");
   assert.match(dialog, /\{trailing \|\| beside \? \[controls, after, sideways && strip\] : \[after, controls\]\}/, "and its DOM order follows, so Tab does too");

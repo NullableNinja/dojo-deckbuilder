@@ -305,11 +305,18 @@
 /* The shortest upright phones: the heading keeps to one line, the plates sit tighter and the caption a size smaller, so
    the fighters keep room to stand. */
 @media (orientation: portrait) and (max-height: 700px) {
+  /* The trailing row (Stop autopilot, Stay, Stop after this fight, About pay) shows whole beside the fighters' floor
+     (lead, PR 691): the beat's line keeps to two (still read whole), and the rows sit closer. */
+  .bout-reel[open] > .bout-reel__caption { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .bout-reel[open] > .bout-reel__after { padding-block: 4px; gap: 4px 8px; }
+  .bout-reel:not(.bout-reel--inline) .bout-reel__controls { padding-block: 4px; gap: 4px; }
+  .bout-reel[open] > .bout-reel__stage { padding-top: 6px; }
+  .bout-reel[open] .reel-fighter { gap: 4px; }
   .bout-reel__head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bout-reel[open] .reel-hp { padding: 4px 8px 14px; }
   .bout-reel__caption { font-size: 14px; }
   /* The big moment's nudge (first in the controls, its choice under it) sits a size smaller; the K.O. lands on the fighters, not the plates. */
-  .bout-reel__controls .bout-reel__nudge { font-size: 13px; line-height: 1.25; }
+  .bout-reel__controls .bout-reel__nudge { font-size: 13px; line-height: 1.15; }
   .bout-reel[open] .bout-reel__ko { top: 64%; font-size: 40px; }
 }
 @media (orientation: portrait) and (max-height: 720px) and (max-width: 340px) {

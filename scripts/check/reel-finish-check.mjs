@@ -14,7 +14,7 @@ import { openStoryAuto, openStoryChapter } from "./story-auto-fixture.mjs";
  *  and elsewhere never less than before #671 (main at 734b234e: 87, 146, 250, 230, 250; at 641e849f, 932x430: 161, 1024x510: 170). */
 export const REEL_FINISH_SIZES = [
   { name: "320x568", width: 320, height: 568, touch: true, short: true, whole: true, fighter: 87 },
-  { name: "360x640", width: 360, height: 640, touch: true, short: true, whole: true, fighter: 200 },
+  { name: "360x640", width: 360, height: 640, touch: true, short: true, whole: true, fighter: 200, rowShown: true },
   { name: "360x800", width: 360, height: 800, touch: true, whole: true, fighter: 200 },
   { name: "390x844", rowWhole: true, width: 390, height: 844, touch: true, whole: true, fighter: 200 },
   { name: "412x915", rowWhole: true, width: 412, height: 915, touch: true, whole: true, fighter: 200 },
