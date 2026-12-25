@@ -1,19 +1,19 @@
 {
   "id": "ch-038-1",
-  "title": "The Double Door",
-  "source": "classic",
+  "title": "No VIP Entrance to a Broken Nose",
   "livingDojoNode": "038-chapter-1",
   "canonId": "ch-038-1",
-  "location": "employee-recreation-cabinet-room",
+  "location": "rain-slick-service-corridor",
   "titleCard": "campaigns/038/038-chapter-1",
   "board": {
     "topology": "ring-wings",
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "Collect 3 witness statements",
+    "kind": "deliver",
+    "pickup": "t03",
+    "dropoff": "t23",
+    "label": "Carry the toll booth's template from the booth to the Board; a lost fight drops it",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The booth blocks part of the passage",
+        "label": "A second toll booth goes up on the route",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +72,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-021",
-        "DDB-CHR-CORE-004"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "master"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-027",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-036",
+      "difficultySteps": 1,
+      "opponentHp": 16
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-022",
-      "difficulty": "certified",
+      "opponentId": "DDB-CHR-CORE-010",
+      "difficulty": "student",
       "scene": "ch-038-1.vs",
       "onWin": "ch-038-1.won",
-      "onLoss": "ch-038-1.lost"
+      "onLoss": "ch-038-1.lost",
+      "opponentHp": 13
     },
     "carbons": [
-      "DDB-CHR-CORE-021",
-      "DDB-CHR-CORE-004"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "V",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +110,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +118,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-038-1",
-      "title": "Two Forms at One Door",
-      "text": "Two tickets wait by a single door. Margo has decided to count the doorway herself."
+      "title": "Spare Key",
+      "text": "Tia left the spare side key on my desk. I hung it on the hook by the door, where anyone who needs it can reach."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "038-chapter-1",
+    "038-chapter-2",
+    "038-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-038-1.pre-boss",
+    "label": "Three gates, one toll booth"
+  }
 }

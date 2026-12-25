@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-016-1-c01-tube-delivery",
+    "title": "Down the Tube",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "TUBE DELIVERY: FORTY VERDICTS, SIGNED. SIGNATORY: INK FIST. SIGNATORY'S KNOWLEDGE: NOT REQUIRED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c02-no-eraser",
+    "title": "No Eraser",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I don't own an eraser, Agent. If I get it wrong, I write that I got it wrong. Then I get it right.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Lend him a pen",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Count the corrections",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c03-ink-note",
+    "title": "The Ink Note",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A note on the tube in thick black ink: “SIGNED BY ME. ACTUALLY BY ME. —I.F.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Add your initials",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Turn it over",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c04-tube-clerk",
+    "title": "The Tube Clerk",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one clerk required to sort signed verdicts. Must not check whose hand signed them."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let the clerk pass",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the clerk for the canister",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c05-whose-hand",
+    "title": "Whose Hand",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Is that his signature?” “It's his mark.” “Is that the same thing?” “Hold it to the light and see.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Hold it to the light",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the shadow",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c06-permanent",
+    "title": "Permanent",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Ink is a promise, Agent. Pencil is an opinion. I prefer to promise, and then keep it.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Shake on it",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the promises",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c07-pen-dried",
+    "title": "My Pen, Dried",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Ink Fist refilled my pen from his own bottle. It writes darker now, and it won't erase. I logged both changes."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the bottle",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add it to the tally",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c08-auditor-signs",
+    "title": "The Auditor Signs",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! A signature's a signature, isn't it? Unless it isn't. Oh dear. Should I be checking mine? Sorry.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the Auditor a forged loop",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-shown-loop"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a verdict",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c09-verdicts-notice",
+    "title": "Verdicts Posted",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "VERDICTS POSTED TONIGHT: FORTY. ALL SIGNED. ALL FINAL. APPEALS: SEE SIGNATORY."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “see the back” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the tube room",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c10-verdicts-count",
+    "title": "Verdicts Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Verdicts bearing his signature: forty. Verdicts he remembers signing: none. Verdicts with a pressed back: none."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to turn them over",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-turn-verdicts"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c11-ink-spar",
+    "title": "An Ink Spar",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Spar me, Agent. If my hand shakes after, you'll see the difference between a tired signature and a forged one.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for the difference",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the signing line",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c12-tube-at-night",
+    "title": "The Tube at Night",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At two in the morning the tube was still delivering verdicts. Ink Fist stamped each one VOID, and initialled the stamp."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let him stamp",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the stamps",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c13-first-mistake",
+    "title": "The First Mistake",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The first thing I ever signed, I spelled my own name wrong. I kept it. It's the most honest paper I own.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He folds a slip of paper and puts it back in his pocket."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.ink-first-mistake"
+          }
+        ]
+      },
+      {
+        "label": "Ask to see it",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c14-statement-form",
+    "title": "The Statement Form",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A blank statement form on the desk, and a note: “WRITE WHAT HAPPENED. INCLUDE YOUR MISTAKES. —I.F.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fill one in",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a spare",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c15-ink-blot",
+    "title": "An Ink Blot",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "There is an ink blot on my desk now, shaped a little like a fist. I logged it as his. He did not deny it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hide it under the blotter",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c16-verdicts-void",
+    "title": "Verdicts Void",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: FORTY VERDICTS VOIDED. ONE STATEMENT, SIGNED, ON FILE. ONE COUNTERPART, TESTED, RETURNED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c17-second-batch",
+    "title": "A Second Batch",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-016-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a second batch of signed verdicts is due down the tube. Nobody has said whose hand is signing them."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the canister",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send it back up the tube",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-016-1-c18-tracing-paper",
+    "title": "The Tracing",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-016-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I keep the tracing of the grid from Sensei's page in my drawer. Some nights I look for the form it came from."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it in the drawer",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.ink-tracing"
+          }
+        ]
+      },
+      {
+        "label": "File the tracing",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

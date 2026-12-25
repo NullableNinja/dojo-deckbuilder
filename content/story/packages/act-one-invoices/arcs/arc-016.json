@@ -7,19 +7,21 @@
   ],
   "act": "V",
   "cover": "covers/arc-016",
-  "tease": "Ink Fist's signature is on forty verdicts he never signed.",
+  "tease": "Ink Fist's signature is on forty verdicts he never signed. He means to sign one true statement, mistakes and all.",
   "opensAfter": {
     "arcComplete": "arc-003"
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-016-1",
-    "ch-016-2",
-    "ch-016-3",
-    "ch-016-4"
+    "ch-016-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-010",
+      "tease": "A doodler has been told to erase every sketch of himself but one."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -33,5 +35,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }
