@@ -78,3 +78,17 @@ test("both mat decision sheets trap Tab: the engine's choices and the equip choi
   assert.match(source, /export function EquipChoiceSheet[^]*?useSheetTabTrap\(sheet\);/);
   assert.match(source, /ref=\{sheet\} className="qd-choice__sheet tone-action" role="dialog" aria-modal="true"/);
 });
+
+test("a sheet that holds focus itself (tabindex -1) counts as outside: Tab and Shift+Tab both stay in it", () => {
+  const buttons = [node("A"), node("B")];
+  const box = sheet(buttons);
+  assert.equal(sheetTabTarget(box, buttons, box, false), buttons[0]);
+  assert.equal(sheetTabTarget(box, buttons, box, true), buttons[1], "Shift+Tab from the sheet does not leave it");
+});
+
+test("the Upgrade desk traps Tab like the other mat sheets, over every Tab stop (its summary too)", () => {
+  assert.match(read("app/mat/mat-ascend-desk.tsx"), /useSheetTabTrap\(dialogRef\);/);
+  const trap = read("app/mat/sheet-tab-trap.ts");
+  assert.match(trap, /focusableIn\(sheet\)/, "the shared list of Tab stops, not buttons alone");
+  assert.doesNotMatch(trap, /querySelectorAll<HTMLButtonElement>\("button:not\(:disabled\)"\)/);
+});

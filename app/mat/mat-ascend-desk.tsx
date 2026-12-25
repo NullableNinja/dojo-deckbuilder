@@ -11,6 +11,7 @@ import { WearGlyph } from "./durability-parts";
 import { useBackCloses } from "../shell/use-back-closes";
 import { openEscapeLayer } from "../shell/escape-layers.ts";
 import { PlayCard } from "./mat-hand-fan";
+import { useSheetTabTrap } from "./sheet-tab-trap";
 
 const STATION_NAME: Record<DeskView, string> = { market: "Buy", belt: "Belt" };
 const STATION_TITLE: Record<DeskView, string> = { market: "Acquisition Desk", belt: "Belt Check" };
@@ -102,6 +103,7 @@ export function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClos
     const releaseEscape = openEscapeLayer(onClose);
     return () => { releaseEscape(); previous?.focus?.(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useSheetTabTrap(dialogRef);
   useEffect(() => { if (!promote) setConfirmFinish(false); }, [promote]);
   const stationNote = (station: DeskView) => station === "market" ? (affordable ? `${affordable} in reach` : "none in reach") : req.ready ? "Promote now!" : recover ? "heal ready" : req.checkUsed ? "check used" : req.xp.met && req.exam?.done ? "ready" : "requirements";
   const finish = () => { if (promote) setConfirmFinish(true); else onFinish?.(); };
