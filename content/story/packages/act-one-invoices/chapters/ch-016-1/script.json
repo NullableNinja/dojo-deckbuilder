@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-016-1.open": {
-      "backdrop": "bulk-records-pallet-bay",
+      "backdrop": "pneumatic-records-transfer-room",
       "legacyIds": [
         "016-chapter-1:preMatch"
       ],
@@ -9,56 +9,87 @@
         {
           "id": "DDB-CHR-CORE-016",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-021",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "action",
-          "text": "Forty verdicts came down marked FILE AS ISSUED. You know the test that failed on every one."
-        },
-        {
-          "id": "b2",
           "kind": "caption",
-          "text": "Ink Fist sees his name at the top and puts both hands behind his back.",
-          "delivery": "night_book"
+          "text": "Entry. Forty verdicts came down the pneumatic tube tonight, each signed by Ink Fist. He says he signed none of them.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
         },
         {
-          "id": "b4",
-          "kind": "line",
-          "text": "My name is on forty lies. Give me a clean space to describe one of them.",
-          "speaker": "DDB-CHR-CORE-016"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "I stopped signing orders the day they asked me to write a verdict I had watched go the other way.",
-          "speaker": "DDB-CHR-CORE-016"
-        },
-        {
-          "id": "b6",
           "kind": "action",
-          "text": "You turn the stack so he can read from it without touching it."
+          "text": "Ink Fist, a fighter who signs everything in permanent ink and has never once used an eraser, spreads the forty verdicts on the table.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-016"
+          ]
         },
         {
-          "id": "b7",
-          "kind": "caption",
-          "text": "At the Archive, Lin opens the register at the first old class on the list.",
-          "delivery": "minutes"
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "That is my mark, Agent. Every loop of it. I didn't make a single one of these. Somebody has been signing me.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-016"
+          ]
         },
         {
-          "id": "b8",
-          "kind": "action",
-          "text": "You make two columns for dates. The copied ones fit in one short line."
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "I'll prove it the only way I know. I'll sign one true statement, mistakes and all, and let the Board compare.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-016"
+          ]
+        },
+        {
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the forty verdicts?",
+          "options": [
+            {
+              "label": "Turn every one over",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.ink-verdicts-turned"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.ink-verdicts-turned"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Stack them for the Board",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.ink-verdicts-stacked"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.ink-verdicts-stacked"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-016-1.mid": {
-      "backdrop": "bulk-records-pallet-bay",
+      "backdrop": "pneumatic-records-transfer-room",
       "legacyIds": [],
       "cast": [
         {
@@ -66,27 +97,50 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-021",
+          "id": "DDB-CHR-CORE-003",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Ink Fist, the lamp tells us how they made these copies. Open the original register. The dates will tell us what the office did next.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "I counted forty signatures of mine once, and only one was me. Count yours. The real one will be the slowest.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.monk-signatures-counted"
+          }
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Dates are harder to file away.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "I struck my duplicates in pencil once, and the Board kept the one that was left. Strike yours. Yours will stay.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.monk-duplicates-struck"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "Mine will be the one with the mistakes in it, Monk. The forgeries are perfect. I never was.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "Under the lamp, each forged signature sits slightly off the line, as if it had been laid on the page rather than written into it.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "text": "Forty signatures, and not one dent in the paper behind them. I held each one to the light and wrote down what I saw.",
+          "id": "m4",
+          "delivery": "night_book"
         }
       ]
     },
     "ch-016-1.pre-boss": {
-      "backdrop": "bulk-records-pallet-bay",
+      "backdrop": "pneumatic-records-transfer-room",
       "legacyIds": [],
       "cast": [
         {
@@ -94,37 +148,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-021",
+          "id": "DDB-CHR-CORE-003",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "The office says my mark guarantees its verdicts. Lin, let me put a real one in the register where you can see it being made.",
-          "speaker": "DDB-CHR-CORE-016"
-        },
-        {
-          "id": "b2",
           "kind": "action",
-          "text": "He takes off his gloves. Where his knuckle rests, the desk acquires a small involuntary signature."
+          "text": "Ink Fist sits at the signing desk and writes one statement in his own hand: what he signed, when, and the two times he signed wrong.",
+          "id": "p1"
         },
         {
-          "id": "b3",
-          "kind": "action",
-          "text": "Lin slides a blotter under it without comment."
-        },
-        {
-          "id": "b4",
           "kind": "line",
-          "text": "Let me demonstrate my actual mark under your observation. A live test is harder to counterfeit than a photocopy.",
-          "speaker": "DDB-CHR-CORE-016"
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "There. My mistakes too. A forger would never put those in. Agent, that is how you know it's mine.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "Then one bout, Ink Fist, and let the Board read both while we fight. I'll stand very still for the reading.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: one true statement, signed in permanent ink, its author's own corrections included.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
     "ch-016-1.vs": {
-      "backdrop": "bulk-records-pallet-bay",
+      "backdrop": "pneumatic-records-transfer-room",
       "legacyIds": [],
       "cast": [
         {
@@ -132,27 +187,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-021",
+          "id": "DDB-CHR-CORE-003",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Agreed. We'll spar and enter today's result under your own hand. Then we can compare its date with the forty verdicts.",
-          "speaker": "DDB-CHR-CORE-021"
-        },
-        {
-          "id": "b2",
-          "kind": "line",
-          "text": "Do not sign anything while you're being hit.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "Agent, you're in Ink Fist's place tonight. Hit as you'd sign: once, and meaning it.",
+          "id": "v1"
         }
       ]
     },
     "ch-016-1.won": {
-      "backdrop": "bulk-records-pallet-bay",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "016-chapter-1:victory"
       ],
@@ -162,45 +211,78 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-021",
+          "id": "DDB-CHR-CORE-003",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Forty marks, one date. The only match I can attest to is the one you just saw.",
-          "speaker": "DDB-CHR-CORE-016"
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "Agent, the counterpart from the Board's exhibits, Sensei's. Lay it beside my statement. Same test.",
+          "id": "w1"
         },
         {
-          "id": "b2",
+          "kind": "action",
+          "text": "Ink Fist's statement pressed through to the sheet beneath. The forgeries pressed through to nothing. Sensei's counterpart is a real stroke.",
+          "id": "w2",
+          "cue": {
+            "visual": "reveal"
+          }
+        },
+        {
           "kind": "caption",
-          "text": "All forty copies carry the right mark and the same date: one night last year, when the hall was dark and no bouts were held.",
+          "text": "Ruled: a signature on a page proves presence, not consent. A pressed-through carbon can be told from a deliberate stroke.",
+          "id": "w3",
           "delivery": "minutes"
         },
         {
-          "id": "b3",
           "kind": "caption",
-          "text": "The register spreads the real verdicts across years.",
-          "delivery": "minutes"
+          "text": "On the back of Sensei's page, very faint, the impression of something under it: a printed grid, and a line ending authorized by.",
+          "id": "w4",
+          "delivery": "night_book"
         },
         {
-          "id": "b4",
-          "kind": "line",
-          "text": "Right mark, wrong date. A copy remembers what you looked like. It does not remember when.",
-          "speaker": "DDB-CHR-CORE-021"
+          "kind": "caption",
+          "text": "Some kind of service form. Nobody here knows which. I traced the grid onto tracing paper and filed both.",
+          "id": "w5",
+          "delivery": "night_book"
         },
         {
-          "id": "b5",
           "kind": "line",
-          "text": "Then let the originals remain under glass. I am no longer putting my shame on every page that asks for a signature.",
-          "speaker": "DDB-CHR-CORE-016"
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "Forty verdicts, void. One statement, mine. That is a good night's work in permanent ink.",
+          "id": "w6"
+        },
+        {
+          "kind": "caption",
+          "text": "All forty verdicts lay face down on the table by morning, backs blank, exactly as they had been sent.",
+          "id": "w7",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.ink-verdicts-turned"
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The forty verdicts went to the Board in one stack, with his statement on top.",
+          "id": "w7b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.ink-verdicts-stacked"
+              },
+              {
+                "notFlag": "arc.ink-verdicts-turned"
+              }
+            ]
+          }
         }
       ]
     },
     "ch-016-1.lost": {
-      "backdrop": "bulk-records-pallet-bay",
+      "backdrop": "pneumatic-records-transfer-room",
       "legacyIds": [
         "016-chapter-1:defeat"
       ],
@@ -210,22 +292,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-021",
+          "id": "DDB-CHR-CORE-003",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "File this result as it happened. I will owe you the same truth at the rematch.",
-          "speaker": "DDB-CHR-CORE-016"
+          "speaker": "DDB-CHR-CORE-016",
+          "text": "Smudged. Not erased.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "The dates haven't changed because you lost a round. Let's examine them again.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-003",
+          "text": "Again. Slowly this time.",
+          "id": "l2"
         }
       ]
     }

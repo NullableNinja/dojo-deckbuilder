@@ -71,33 +71,6 @@
       "signature blotter"
     ]
   },
-  "ch-016-2": {
-    "setting": "workshop",
-    "layout": "east",
-    "landmarks": [
-      "craft closet",
-      "pencil timeline",
-      "caped eraser"
-    ]
-  },
-  "ch-016-3": {
-    "setting": "hearing",
-    "layout": "west",
-    "landmarks": [
-      "folded appeal sheets",
-      "angled desk lamp",
-      "evidence table"
-    ]
-  },
-  "ch-016-4": {
-    "setting": "hearing",
-    "layout": "south",
-    "landmarks": [
-      "appeal stamp rack",
-      "gavel-shaped pen",
-      "amended verdict sheet"
-    ]
-  },
   "ch-022-1": {
     "setting": "gym",
     "layout": "center",
@@ -143,33 +116,6 @@
       "sketch disposal bin"
     ]
   },
-  "ch-010-2": {
-    "setting": "workshop",
-    "layout": "north",
-    "landmarks": [
-      "original pencil drawing",
-      "set-aside approval stamp",
-      "proof review desk"
-    ]
-  },
-  "ch-010-3": {
-    "setting": "workshop",
-    "layout": "south",
-    "landmarks": [
-      "taped metal hatch",
-      "front desk counter",
-      "jammed copy chute"
-    ]
-  },
-  "ch-010-4": {
-    "setting": "workshop",
-    "layout": "east",
-    "landmarks": [
-      "stacked zine proofs",
-      "sketch-covered fridge",
-      "Board date stamp"
-    ]
-  },
   "ch-038-1": {
     "setting": "office",
     "layout": "east",
@@ -177,33 +123,6 @@
       "premium toll booth",
       "three route tags",
       "ordinary side entrance"
-    ]
-  },
-  "ch-038-2": {
-    "setting": "gym",
-    "layout": "north",
-    "landmarks": [
-      "oversized door hinge",
-      "payment terminal",
-      "open side exit"
-    ]
-  },
-  "ch-038-3": {
-    "setting": "office",
-    "layout": "center",
-    "landmarks": [
-      "sentry’s post",
-      "spare side key",
-      "three public gates"
-    ]
-  },
-  "ch-038-4": {
-    "setting": "office",
-    "layout": "west",
-    "landmarks": [
-      "low key hook",
-      "public arrow sign",
-      "open visitor door"
     ]
   },
   "ch-008-1": {

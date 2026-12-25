@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-038-1-c01-toll-notice",
+    "title": "The Toll",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "SERVICE ROUTE: NOW TOLLED. PREMIUM LANE: FEE. STANDARD LANE: FEE. NO LANE: FREE, BUT CLOSED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c02-three-gates",
+    "title": "Three Gates",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“There are three ways into any room, Agent. The door, the other door, and the one they forgot.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Find the third with her",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Count the doors",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c03-gate-note",
+    "title": "The Gate Note",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A note on the barrier in bold marker: “THIS GATE IS PROPPED. ON PURPOSE. —T.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Prop it wider",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Add an arrow",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c04-booth-attendant",
+    "title": "The Booth Attendant",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one attendant required for the toll booth. Must not ask why the corridor needs one."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let the attendant pass",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the attendant for the key",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c05-which-lane",
+    "title": "Which Lane",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Which lane am I?” “Standard.” “What's premium?” “Standard, but you pay first.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Take the third lane",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the price",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c06-broken-nose",
+    "title": "No VIP Entrance",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Nobody gets a VIP entrance to a broken nose, Agent. Everyone gets hit the same on the mat.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Agree, carefully",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the lanes",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c07-pen-tolled",
+    "title": "My Pen, Tolled",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Somebody stuck a price tag on my pen tonight: premium writing. Tia peeled it off and stuck it on the booth."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the tag",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add it to the tally",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c08-auditor-toll",
+    "title": "The Auditor at the Booth",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! A corridor is floor space, floor space is units, units are… my office is a unit. Am I a unit? Sorry.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the Auditor the third gate",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-shown-gate"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a toll ticket",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c09-unit-poster",
+    "title": "Units Available",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "UNITS AVAILABLE SOON: ONE DOJO, DIVIDED. ENQUIRE WITHIN. WITHIN: SEE TOLL."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “not for rent” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the fire door",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c10-units-count",
+    "title": "Units Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Units on the floor plan: forty-two. Units currently occupied by the Dojo: forty-two."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to read the plan",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-read-plan"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c11-corridor-spar",
+    "title": "A Corridor Spar",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Spar me in the corridor, Agent. Use every gate. The booth can't charge you for a way it doesn't know about.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar through the gates",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the third gate",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c12-corridor-night",
+    "title": "The Corridor at Night",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At two in the morning the toll booth's light was still on, charging nobody. I turned it off at the wall."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it off",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the light",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c13-first-gate",
+    "title": "The First Gate",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“The first gate I ever found was a gap in a fence behind my school. I've been finding gaps ever since.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "She checks the corridor's fire door, out of habit."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.tia-first-gate"
+          }
+        ]
+      },
+      {
+        "label": "Ask where the school was",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c14-free-pass",
+    "title": "The Free Pass",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A stack of slips by the booth, and a note: “FREE PASS. ALWAYS WAS. —T.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Take one",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a spare",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c15-key-on-desk",
+    "title": "A Key on My Desk",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Tia left a spare key on my desk with a tag: for whoever needs a way in. I logged the key and the tag."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hide it in the drawer",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c16-booth-closed",
+    "title": "Booth Closed",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: ONE TOLL BOOTH, DECOMMISSIONED. ONE FLOOR PLAN, ENTERED AS EVIDENCE. THREE GATES, OPEN."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c17-second-booth",
+    "title": "A Second Booth",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-038-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a second toll booth is booked for the front entrance. Nobody has said who it is for."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the barrier",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send it back",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-038-1-c18-rejection-slips",
+    "title": "The Rejection Slips",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-038-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I found a drawer of rejection slips for our renewal tonight, all creased the same way. I counted them. I stopped at five hundred."
+      }
+    ],
+    "options": [
+      {
+        "label": "Close the drawer",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.tia-rejection-slips"
+          }
+        ]
+      },
+      {
+        "label": "File the slips",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

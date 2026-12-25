@@ -129,10 +129,7 @@
         "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "requires": {
-      "chapterWon": "ch-016-3"
-    }
+    ]
   },
   {
     "id": "act-v-enc-destruction-order",

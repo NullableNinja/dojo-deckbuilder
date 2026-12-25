@@ -390,7 +390,14 @@ test("Act II's key line hands off case by case into Act III, and never into a ca
   const booFiled = win(linFiled, "arc-004", "ch-004-1");
   assert.equal(arcHandoff(PKG, booFiled, "arc-004")?.arcId, "arc-003", "Boo-Fu's case hands off to the Monk's");
   const monkFiled = win(booFiled, "arc-003", "ch-003-1");
-  assert.equal(arcHandoff(PKG, monkFiled, "arc-003"), null, "the Monk's case names Ink Fist's, still coming soon, so it hands off to nothing");
+  assert.equal(arcHandoff(PKG, monkFiled, "arc-003")?.arcId, "arc-016", "the Monk's case hands off to Ink Fist's");
+  const inkFiled = win(monkFiled, "arc-016", "ch-016-1");
+  assert.equal(arcHandoff(PKG, inkFiled, "arc-016")?.arcId, "arc-010", "Ink Fist's case hands off to Doodle's");
+  const doodleFiled = win(inkFiled, "arc-010", "ch-010-1");
+  assert.equal(arcHandoff(PKG, doodleFiled, "arc-010")?.arcId, "arc-038", "Doodle's case hands off to Tia's");
+  const tiaFiled = win(doodleFiled, "arc-038", "ch-038-1");
+  assert.equal(arcHandoff(PKG, tiaFiled, "arc-038"), null, "Tia's case closes Act V's key line; its side cases are still coming soon");
+  assert.deepEqual(actsOpened(PKG, doodleFiled, tiaFiled).map(({ act, comingSoon }) => ({ act, comingSoon })), [{ act: "VI", comingSoon: true }], "it opens Act VI, coming soon");
 });
 
 test("RT2-6 / AT3-6: each side case points at the next side case of its act still unplayed, and at nothing once all are filed", () => {

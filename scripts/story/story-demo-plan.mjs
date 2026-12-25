@@ -56,6 +56,15 @@ export const DEMO = {
             "Next: what a seller like that wants with our dojo. I will start with what happens if the license lapses.",
           ],
         },
+        V: {
+          title: "Act V filed",
+          lines: [
+            "Entry. Six key cases closed. Originals outrank their copies, one name is one person, and a signature proves presence.",
+            "Kept for the Board: a lobby photograph, a scorched page with a landlord's cut, and a floor plan of us as rentals.",
+            "Under Clause 12 they win if the license lapses, so they kept failing our renewal. I filed it myself, by hand.",
+            "Next: who wrote the insurer's report before the fight. I will start with the bell, and the man who rings it.",
+          ],
+        },
       },
     },
     credits: "Cut from the Act I campaign scripts (content/story/campaigns). Events, perks and Desk Items: first drafts for the owner.",
@@ -97,5 +106,6 @@ export const DEMO = {
     caseArc("arc-032", "DDB-CHR-CORE-032"), caseArc("arc-035", "DDB-CHR-CORE-035"), caseArc("arc-011", "DDB-CHR-CORE-011"), caseArc("arc-029", "DDB-CHR-CORE-029"),
     // Act V's key line, case by case (S6; docs/decisions/story-act-five-outline.md AV5-4).
     caseArc("arc-021", "DDB-CHR-CORE-021"), caseArc("arc-004", "DDB-CHR-CORE-004"), caseArc("arc-003", "DDB-CHR-CORE-003"),
+    caseArc("arc-016", "DDB-CHR-CORE-016"), caseArc("arc-010", "DDB-CHR-CORE-010"), caseArc("arc-038", "DDB-CHR-CORE-038"),
   ],
 };

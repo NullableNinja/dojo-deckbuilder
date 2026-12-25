@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-010-1-c01-brand-standard",
+    "title": "The Brand Standard",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "BRAND STANDARD: ONE DOODLE, APPROVED. PROPORTIONS: LICENSED. OTHER DOODLES: TO BE ERASED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c02-forty-pages",
+    "title": "Forty Pages",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Forty pages of terrible art, Agent. Every one of them is me trying something. I won't sell one of them back.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Turn the pages with him",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Count the tries",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c03-doodle-note",
+    "title": "The Doodle Note",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A doodle on the eraser cart: a small cartoon of the cart, being erased. Signed “—D.B.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Add a speech bubble",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Turn the cart round",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c04-eraser-porter",
+    "title": "The Eraser Porter",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: one porter required to wheel eraser carts. Must not look at what is being erased."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let the porter pass",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the porter for the cart",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c05-which-doodle",
+    "title": "Which Doodle",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Which one's the real Doodle?” “The licensed one.” “Which one did he draw?” “All the others.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Point at all the others",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the licence",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c06-unfinished",
+    "title": "Unfinished",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“An unfinished sketch is a promise, Agent. You can't erase a promise. You can only break it.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the promise",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the sketches",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c07-pen-doodled",
+    "title": "My Pen, Doodled",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Doodle drew a tiny face on the cap of my pen. It looks worried. I logged it as a witness."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the face",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add it to the tally",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c08-auditor-draws",
+    "title": "The Auditor Draws",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! Approved art is an asset, unapproved art is… I drew a cat once. Is that a liability? Sorry.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask to see the cat",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-drew-a-cat"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a sketch",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c09-erasing-tonight",
+    "title": "Erasing Tonight",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "ERASING TONIGHT IN THE BAY: ALL UNAPPROVED LIKENESSES. APPROVED LIKENESS: SEE POSTER."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “still here” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the pallets",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c10-sketches-count",
+    "title": "Sketches Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Sketches listed for erasing: forty. Sketches he drew: forty. Sketches licensed: one, which he did not draw."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to keep all forty",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-keep-sketches"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c11-pallet-spar",
+    "title": "A Pallet Spar",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Spar me between the pallets, Agent. I'll draw the move first, then try it. If it goes wrong, I'll draw that too.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for the sketch",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk a stick figure",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c12-copier-hum",
+    "title": "The Copier at Night",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At three in the morning the old copier in the bay hummed once, all by itself, then went quiet. I wrote down the time."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it alone",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the hum",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c13-first-sketch",
+    "title": "The First Sketch",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My first sketch was of me, in the induction notebook they gave every new starter. I drew myself winning.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He looks at the copier, and then away."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it rest",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.doodle-first-sketch"
+          }
+        ]
+      },
+      {
+        "label": "Ask where the notebook went",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c14-sketch-pad",
+    "title": "The Sketch Pad",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A pad of blank pages on the pallet, and a note: “DRAW YOURSELF. NO LICENCE NEEDED. —D.B.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Draw yourself",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a page",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c15-desk-doodle",
+    "title": "A Doodle on My Desk",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "There is a small doodle of me in the corner of my desk blotter, holding a pen the size of a broom. I logged it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count it twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Hide it under the lamp",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c16-erasing-cancelled",
+    "title": "Erasing Cancelled",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: FORTY SKETCHES KEPT. ONE BRAND STANDARD, RETURNED UNAPPROVED. ONE COPIER, OPENED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it twice",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c17-more-carts",
+    "title": "More Carts",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-010-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: more eraser carts are booked for the bay. Nobody has said whose likeness is next."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the carts",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send them back",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-010-1-c18-feed-path",
+    "title": "The Feed Path",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-010-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The copier's side panel is still open. I can see the feed path from my desk. I have not closed it, on purpose."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it open",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.doodle-feed-path"
+          }
+        ]
+      },
+      {
+        "label": "File the panel key",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

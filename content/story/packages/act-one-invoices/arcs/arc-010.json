@@ -7,19 +7,21 @@
   ],
   "act": "V",
   "cover": "covers/arc-010",
-  "tease": "Foldwell's brand desk would like a tidier Doodle.",
+  "tease": "Doodle Bopper has been told to become one licensed Doodle. The eraser carts start in the bay tonight.",
   "opensAfter": {
     "arcComplete": "arc-016"
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-010-1",
-    "ch-010-2",
-    "ch-010-3",
-    "ch-010-4"
+    "ch-010-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-038",
+      "tease": "A toll booth has gone up across the service corridor, with a floor plan inside."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -33,5 +35,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }
