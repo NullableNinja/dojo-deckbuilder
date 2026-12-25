@@ -79,6 +79,10 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
   const statusesId = useId();
   const statuses = arena?.effects.map(({ name, id, stacks }) => `${name ?? id}, ${stacks} ${stacks === 1 ? "stack" : "stacks"}`) ?? [];
   if (arena?.reimburse) statuses.push("Reimburse");
+  // A small fighter (useStageRoom marks the reel) shows one chip for its effects instead of the tabs over the figure.
+  const effectCount = (arena?.effects.length ?? 0) + (arena?.reimburse ? 1 : 0);
+  const onlyEffect = arena?.effects[0];
+  const countWords = effectCount === 1 ? (onlyEffect ? onlyEffect.name ?? onlyEffect.id : "Reimburse") : `${effectCount} effects`;
   const share = Math.max(0, Math.min(1, hp / Math.max(1, fighter.maxHp)));
   const pops = useKeptPops(struck ? { key: beatKey, blocked: struck.blocked, words: struck.blocked ? "Blocked" : struck.damage > 0 ? `−${struck.damage}` : "Miss", scale: impactOf(struck.damage, fighter.maxHp).scale } : null);
   // What rode in on this beat for this fighter (a status, a Belt): a few chips, the rest counted (app/mat/reel-fold.ts).
@@ -101,6 +105,7 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
     <div className="reel-standee">
       <img src={sprite.url} alt="" draggable={false} {...facingProps(sprite.url)} className={sprite.source === "portrait" ? "is-portrait" : ""} />
       {statusDecor && <span className={`reel-standee-status fx-compact ${statusDecor.className}`}>{statusDecor.panel}</span>}
+      {effectCount > 0 && <span className="reel-standee-count" aria-hidden="true">{countWords}</span>}
       {pops.map((pop, index) => <span key={pop.key} className={`reel-pop${pop.blocked ? " is-block" : ""}`} style={{ "--pop-scale": pop.scale, "--pop-lift": pops.length - 1 - index } as CSSProperties} aria-hidden="true">{pop.words}</span>)}
       {beat?.kind === "promotion" && beat.player === which && <span key={beatKey} className="reel-pop is-belt" aria-hidden="true">{beat.belt} Belt</span>}
     </div>

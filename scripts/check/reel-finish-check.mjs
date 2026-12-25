@@ -1,31 +1,33 @@
 // The bout reel's finish row is always in view (the UX desk, Dec 22): when a reel ends, its row (Carry on, See the
 // report) sits fully inside the viewport at every house size and 1180x820, in light and dark, and the button focus lands
 // on can be seen. And no row of the reel draws over another, at its top or scrolled to its end (the K.O. line over the
-// payoff on a phone held sideways, Dec 23). At every size the reel never scrolls (#630), and none of its words is drawn
-// under 12px. Run by scripts/check/shell-check.mjs on a Story chapter on Auto with Ringside watched (the owner's path),
-// skipped to its end; or alone against a running preview: `node scripts/check/reel-finish-check.mjs --base URL`.
+// payoff on a phone held sideways, Dec 23). At every size the reel never scrolls (#630), nor its status strip sideways,
+// and none of its words is drawn under 12px. Run by scripts/check/shell-check.mjs on a Story chapter on Auto with
+// Ringside watched (the owner's path), skipped to its end; or alone against a running preview:
+// `node scripts/check/reel-finish-check.mjs --base URL`.
 import { openStoryAuto, openStoryChapter } from "./story-auto-fixture.mjs";
+import { REEL_FIGHTER_FLOORS } from "../../app/mat/reel-fighter-floors.ts";
 
 /** `whole`: the reel never scrolls, at any beat or at its finish (#630: a scrolled reel hid its heading and plates under
  *  Story's Stop bar). Stay and the ticker take their room from the stage, and scroll on their own below its floor.
  *  `rowWhole`: its trailing row (Stop, Stay, the ticker) never scrolls inside its own box either.
  *  `rowShown`: a phone on its side, where that row may scroll: each of its controls is still whole on screen (UX desk).
- *  `fighter`: the least its shorter fighter stands while it plays (lead, #671): 200px on an upright phone from 360 wide,
- *  and elsewhere never less than before #671 (main at 734b234e: 87, 146, 250, 230, 250; at 641e849f, 932x430: 161, 1024x510: 170). */
+ *  `fighter`: the least its shorter fighter stands while it plays, from the table the reel itself keeps
+ *  (app/mat/reel-fighter-floors.ts), so the two never drift. */
 export const REEL_FINISH_SIZES = [
-  { name: "320x568", width: 320, height: 568, touch: true, short: true, whole: true, fighter: 87 },
-  { name: "360x640", width: 360, height: 640, touch: true, short: true, whole: true, fighter: 200 },
-  { name: "360x800", width: 360, height: 800, touch: true, whole: true, fighter: 200 },
-  { name: "390x844", rowWhole: true, width: 390, height: 844, touch: true, whole: true, fighter: 200 },
-  { name: "412x915", rowWhole: true, width: 412, height: 915, touch: true, whole: true, fighter: 200 },
-  { name: "844x390", width: 844, height: 390, touch: true, short: true, offer: true, whole: true, fighter: 146, rowShown: true },
+  { name: "320x568", width: 320, height: 568, touch: true, short: true, whole: true, fighter: REEL_FIGHTER_FLOORS["320x568"], rowShown: true },
+  { name: "360x640", width: 360, height: 640, touch: true, short: true, whole: true, fighter: REEL_FIGHTER_FLOORS["360x640"], rowShown: true },
+  { name: "360x800", width: 360, height: 800, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["360x800"], rowShown: true },
+  { name: "390x844", rowWhole: true, width: 390, height: 844, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["390x844"] },
+  { name: "412x915", rowWhole: true, width: 412, height: 915, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["412x915"] },
+  { name: "844x390", width: 844, height: 390, touch: true, short: true, offer: true, whole: true, fighter: REEL_FIGHTER_FLOORS["844x390"], rowShown: true },
   // Phones on their side 861px or wider, phones to Story (coarse pointer): Stop in the reel, whole, never the wide bar's
   // shape (Codex on #671: at 1024x510 the wide bar's width and centring pushed it out of its row; 932x430 clipped it).
-  { name: "932x430", width: 932, height: 430, touch: true, whole: true, fighter: 161, rowShown: true },
-  { name: "1024x510", width: 1024, height: 510, touch: true, whole: true, fighter: 170 },
-  { name: "820x1180", rowWhole: true, width: 820, height: 1180, touch: true, whole: true, fighter: 250 },
-  { name: "1180x820", rowWhole: true, width: 1180, height: 820, touch: true, whole: true, fighter: 230 },
-  { name: "1440x900", rowWhole: true, width: 1440, height: 900, touch: false, whole: true, fighter: 250 },
+  { name: "932x430", width: 932, height: 430, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["932x430"], rowShown: true },
+  { name: "1024x510", width: 1024, height: 510, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["1024x510"] },
+  { name: "820x1180", rowWhole: true, width: 820, height: 1180, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["820x1180"] },
+  { name: "1180x820", rowWhole: true, width: 1180, height: 820, touch: true, whole: true, fighter: REEL_FIGHTER_FLOORS["1180x820"] },
+  { name: "1440x900", rowWhole: true, width: 1440, height: 900, touch: false, whole: true, fighter: REEL_FIGHTER_FLOORS["1440x900"] },
 ];
 
 /** In the page: wait for the reel's finish button, then measure its row and the focused control against the viewport. */
@@ -137,7 +139,8 @@ function trailingControlsCut() {
   const row = document.querySelector("dialog.bout-reel[open] > .bout-reel__after");
   if (!row) return [];
   const room = row.getBoundingClientRect();
-  return [...row.querySelectorAll("button")].filter((button) => {
+  // A control the row folded away (larger text: behind More) has no box; every control that shows must be whole.
+  return [...row.querySelectorAll("button")].filter((button) => button.getClientRects().length > 0).filter((button) => {
     const box = button.getBoundingClientRect();
     return box.top < Math.max(room.top, 0) - 1 || box.bottom > Math.min(room.bottom, innerHeight) + 1 || box.left < Math.max(room.left, 0) - 1 || box.right > Math.min(room.right, innerWidth) + 1;
   }).map((button) => `"${button.textContent.trim().slice(0, 30)}" in the trailing row is not whole on screen`);
@@ -159,11 +162,85 @@ function wordsUnderFloor() {
   return [...small];
 }
 
+/** In the page: the status strip never scrolls sideways (lead, PR 692): its line fits or wraps, every fact it shows
+ *  whole. */
+function stripScrolls() {
+  const strip = document.querySelector("dialog.bout-reel[open] .reel-status");
+  if (!strip) return [];
+  const problems = strip.scrollWidth > strip.clientWidth + 1 ? [`the status strip scrolls sideways: its facts need ${strip.scrollWidth}px of its ${strip.clientWidth}px`] : [];
+  // A short phone's key three (Round, HP, Momentum) keep to one line from 360 wide, in any font (lead, PR 695).
+  const compact = matchMedia("(orientation: portrait) and (max-height: 820px), (orientation: landscape) and (max-height: 420px)").matches;
+  const shown = [...strip.querySelectorAll(".reel-status__facts > div")].filter((fact) => fact.offsetWidth > 1);
+  if (compact && innerWidth >= 360 && new Set(shown.map((fact) => fact.offsetTop)).size > 1) problems.push(`the status strip's key facts wrap to a second line at ${innerWidth}px wide`);
+  return problems;
+}
+
+/** In the page: a fighter drawn under 160px tall keeps its figure clear (UX desk, PR 695): its effect tabs give way to
+ *  one count chip, whole inside its own column. */
+function smallFighterCovered() {
+  const reel = document.querySelector("dialog.bout-reel[open]");
+  const problems = [];
+  const standings = [];
+  for (const fighter of reel.querySelectorAll(".reel-fighter")) {
+    const image = fighter.querySelector(".reel-standee img");
+    if (!image?.naturalWidth) continue;
+    const standing = Math.min(image.offsetHeight, (image.offsetWidth * image.naturalHeight) / image.naturalWidth);
+    standings.push(standing);
+    if (standing >= 160) continue;
+    if (!("small" in reel.dataset)) problems.push(`a fighter drawn ${Math.round(standing)}px tall is not marked small`);
+    const tabs = fighter.querySelector(".fx-tabs");
+    if (tabs && getComputedStyle(tabs).display !== "none") problems.push(`a fighter drawn ${Math.round(standing)}px tall still wears its effect tabs over the figure`);
+    const chip = fighter.querySelector(".reel-standee-count"), column = fighter.getBoundingClientRect();
+    const box = chip?.getBoundingClientRect();
+    if (box && box.width > 0 && (box.left < column.left - 1 || box.right > column.right + 1)) problems.push(`a small fighter's effect chip runs out of its column`);
+  }
+  // Never stale: a reel turned on its side, its fighters grown, lets go of it (code desk, PR 698).
+  if ("small" in reel.dataset && standings.length && Math.min(...standings) >= 160) problems.push(`the reel keeps its small-fighter layout with every fighter ${Math.round(Math.min(...standings))}px or taller`);
+  return problems;
+}
+
+/**
+ * A phone turned on its side and back mid-bout (code desk, PR 698): at 320x568 upright, then 844x390, then upright
+ * again, the small-fighter layout follows the fighters as drawn each time (never left over, never missing).
+ */
+async function checkRotation(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  try {
+    await openStoryAuto(context, 4);
+    const page = await context.newPage();
+    await page.goto(`${base}#campaigns/story/board`);
+    await page.waitForSelector("dialog.bout-reel[open] .bout-reel__skip", { timeout: 30000 });
+    await page.locator("dialog.bout-reel[open] .bout-reel__speeds [role=radio]", { hasText: "Step" }).click();
+    for (const [width, height] of [[320, 568], [844, 390], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(400);
+      await drawn(page);
+      for (const problem of await page.evaluate(smallFighterCovered)) failures.push(`rotated to ${width}x${height}: ${problem}`);
+    }
+  } catch (error) {
+    failures.push(`rotation: ${String(error.message ?? error).split("\n")[0]}`);
+  } finally {
+    await context.close();
+  }
+}
+
+/** In the page: a standee's status tab draws its words whole, at any text size (UX desk, PR 700: "RUSH ORDE"). */
+function tabWordsClipped() {
+  const problems = [];
+  for (const tab of document.querySelectorAll("dialog.bout-reel[open] .reel-standee-status .fx-tab")) {
+    const words = tab.querySelector("b");
+    if (!words || !words.getClientRects().length) continue;
+    const box = words.getBoundingClientRect(), stage = tab.closest(".bout-reel__stage").getBoundingClientRect();
+    if (words.scrollWidth > words.clientWidth + 1 || box.left < stage.left - 1 || box.right > stage.right + 1) problems.push(`the status tab "${words.textContent.trim()}" clips its words`);
+  }
+  return problems;
+}
+
 /** One read of the reel while it plays: its watched parts, Story's Stop autopilot, and from 390x844 up the trailing
  *  row whole (only a smaller phone's may scroll in its own box, code desk on #671). */
 async function readWatched(page, size) {
   const watched = await page.evaluate(watchedParts, Boolean(size.whole));
-  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size)), ...await page.evaluate(wordsUnderFloor)];
+  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size)), ...await page.evaluate(wordsUnderFloor), ...await page.evaluate(stripScrolls), ...await page.evaluate(smallFighterCovered), ...await page.evaluate(tabWordsClipped)];
   const hidden = size.rowWhole ? await page.evaluate(trailingHidden) : 0;
   if (hidden > 1) problems.push(`the trailing row scrolls ${hidden}px inside its own box`);
   if (size.rowShown) problems.push(...await page.evaluate(trailingControlsCut));
@@ -315,18 +392,66 @@ async function finishCase(browser, base, size, theme, { open, label }, failures)
   }
 }
 
+/** A wide fallback font in every face of the reel (the bundled Barlow Condensed failing to load, say, and DejaVu Sans
+ *  standing in): font variation never sneaks a wrap or a short fighter past CI's DejaVu (lead, PR 695). */
+const WIDE_FONTS = ':root { --pf-label: "DejaVu Sans", sans-serif; --pf-display: "DejaVu Sans", sans-serif; --pf-sans: "DejaVu Sans", sans-serif; --pf-mono: "DejaVu Sans Mono", monospace; }';
+const WIDE_FONT_SIZES = ["360x640"];
+
+/** Larger system text (Android's text scaling enlarges px text too; a root font size would not reach the reel, which
+ *  sizes its text in px): every element of the reel draws its text 1.25x as it arrives. The fighters keep their floor
+ *  and nothing scrolls inside the reel (lead, PR 695: the trailing row folds to its first line and More). */
+const LARGE_TEXT_SIZES = ["360x640"];
+
+async function largeText(context) {
+  await context.addInitScript(() => {
+    // Not compounding: each element's own size, read before any is scaled, times 1.25; an element whose size only
+    // follows its parent's is left to follow the scaled parent (lead, PR 700).
+    const scaled = new WeakSet();
+    const scale = (root) => {
+      const batch = [root, ...root.querySelectorAll("*")].filter((element) => element instanceof HTMLElement && !scaled.has(element));
+      const original = new Map(batch.map((element) => [element, parseFloat(getComputedStyle(element).fontSize)]));
+      for (const element of batch) {
+        const parent = element.parentElement, size = original.get(element);
+        const parentSize = parent ? original.get(parent) ?? parseFloat(getComputedStyle(parent).fontSize) : Number.NaN;
+        scaled.add(element);
+        if (size !== parentSize) element.style.fontSize = `${size * 1.25}px`;
+      }
+    };
+    addEventListener("DOMContentLoaded", () => new MutationObserver((records) => {
+      for (const record of records) for (const node of record.addedNodes) if (node instanceof HTMLElement && node.closest("dialog.bout-reel")) scale(node);
+    }).observe(document.body, { childList: true, subtree: true }));
+  });
+}
+
+async function wideFonts(context) {
+  await context.addInitScript((css) => { addEventListener("DOMContentLoaded", () => { const style = document.createElement("style"); style.textContent = css; document.head.append(style); }); }, WIDE_FONTS);
+}
+
 export async function checkReelFinish(browser, base, failures) {
   const measured = [];
   const shots = { open: (context) => openStoryAuto(context, 4), label: "" };
+  const wide = { open: async (context) => { await openStoryAuto(context, 4); await wideFonts(context); }, label: " wide font" };
+  const large = { open: async (context) => { await openStoryAuto(context, 4); await largeText(context); }, label: " larger text" };
   const long = { open: (context) => openStoryChapter(context, 4, LONG_DEAL), label: " long deal" };
   for (const size of REEL_FINISH_SIZES) for (const theme of ["light", "dark"]) {
     const row = await finishCase(browser, base, size, theme, shots, failures);
     if (row) measured.push(row);
   }
+  for (const size of REEL_FINISH_SIZES.filter((candidate) => WIDE_FONT_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
+    const row = await finishCase(browser, base, size, theme, wide, failures);
+    if (row) measured.push(row);
+  }
+  for (const size of REEL_FINISH_SIZES.filter((candidate) => LARGE_TEXT_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
+    for (const variant of [large]) {
+      const row = await finishCase(browser, base, size, theme, variant, failures);
+      if (row) measured.push(row);
+    }
+  }
   for (const size of REEL_FINISH_SIZES.filter((candidate) => LONG_DEAL_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
     const row = await finishCase(browser, base, size, theme, long, failures);
     if (row) measured.push(row);
   }
+  await checkRotation(browser, base, failures);
   for (const size of REEL_FINISH_SIZES.filter((candidate) => candidate.offer)) for (const theme of ["light", "dark"]) {
     measured.push(await checkFinishItOffer(browser, base, size, theme, failures));
   }

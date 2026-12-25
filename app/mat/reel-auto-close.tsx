@@ -34,12 +34,21 @@ export function useAutoClose({ reel, heading, finish }: AutoCloseParts, armed: b
   useEffect(() => {
     const element = reel.current;
     if (!element) return undefined;
-    let tabbing = false;
+    let tabbing = false, pointing = false;
     const onKey = (event: KeyboardEvent) => { tabbing = event.key === "Tab"; };
-    const onFocus = (event: FocusEvent) => { if (tabbing) tabbedTo.current = event.target as Element; tabbing = false; };
+    const onPointer = () => { pointing = true; };
+    // Focus the reel hands on from the control the player tabbed to (More, opened from the keyboard, focuses what it
+    // shows) keeps the hold; a pointer press never starts or carries it (Codex, PR 700).
+    const onFocus = (event: FocusEvent) => {
+      const handedOn = !pointing && event.relatedTarget !== null && event.relatedTarget === tabbedTo.current;
+      if (tabbing || handedOn) tabbedTo.current = event.target as Element;
+      tabbing = false;
+      pointing = false;
+    };
     element.addEventListener("keydown", onKey);
+    element.addEventListener("pointerdown", onPointer);
     element.addEventListener("focusin", onFocus);
-    return () => { element.removeEventListener("keydown", onKey); element.removeEventListener("focusin", onFocus); };
+    return () => { element.removeEventListener("keydown", onKey); element.removeEventListener("pointerdown", onPointer); element.removeEventListener("focusin", onFocus); };
   }, [reel]);
   useEffect(() => {
     if (!armed || closeAfterMs === undefined) return undefined;

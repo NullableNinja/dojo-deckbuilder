@@ -52,18 +52,17 @@ test("a pop-up reel never scrolls: Stay and the ticker take their room from the 
   assert.match(css, /\.bout-reel\[open\] > \.bout-reel__after \{ display: flex;[^}]*max-height: var\(--reel-after-room, none\);[^}]*overflow-y: auto;/, "the trailing rows scroll on their own");
   assert.match(css, /\.bout-reel\[open\] > \.bout-reel__after > :is\(\.bout-reel__slot, \.bout-reel__stay, \.bout-reel__ticker\) \{ display: contents; \}/, "the host's control, Stay and the ticker's button share the row");
   assert.match(dialog, /const shared = reel\.clientHeight - flowEnd\(reel\) \+ stage\.offsetHeight/, "the stage's room counts every row in the flow");
-  assert.match(dialog, /Math\.min\(stageFloor\(stage\), shared - Math\.min\(needed, firstRow\(after\)\)\)/, "the stage keeps its floor, the trailing rows their first row");
+  assert.match(dialog, /const room = Math\.max\(0, shared - \(after\?\.scrollHeight \?\? 0\)\);/, "upright the trailing rows show whole and the stage takes the rest (nothing scrolls inside the reel, PR 692)");
   assert.match(dialog, /Math\.min\(needed, Math\.max\(firstRow\(after\), room - above - Math\.min\(CONTROLS_KEEP, controlsNeed\(controls\)\)\)\)/, "sideways too, beside the controls, which keep what their rows need");
   assert.match(css, /\.bout-reel\[open\] > \.bout-reel__caption \{ display: -webkit-box; overflow: hidden;[^}]*-webkit-line-clamp: 2;/, "sideways the beat's line keeps to two");
-  assert.match(read("app/story/story-auto-continue.css"), /@media \(orientation: landscape\) and \(max-height: 500px\) \{ \.bout-reel__after \.saga-continue-stop-rest \{ display: none; \} \}/, "sideways it reads Stop after");
+  assert.match(read("app/story/story-auto-continue.css"), /@media \(orientation: landscape\) and \(max-height: 500px\), \(orientation: portrait\) and \(max-height: 820px\) \{ \.bout-reel__after \.saga-continue-stop-rest \{ display: none; \} \}/, "sideways and on a short upright phone it reads Stop after");
   assert.match(read("app/story/story-auto-continue.tsx"), /aria-label="Stop after this fight"/, "its name stays whole");
   const sidewaysCheck = read("scripts/check/reel-finish-check.mjs");
-  assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.rowShown).map((size) => size.name), ["844x390", "932x430"], "on a phone on its side every trailing-row control is whole on screen");
+  assert.deepEqual(REEL_FINISH_SIZES.filter((size) => size.rowShown).map((size) => size.name), ["320x568", "360x640", "360x800", "844x390", "932x430"], "on a short phone, upright or on its side, every trailing-row control is whole on screen (no scrolling inside the reel)");
+  assert.match(css, /@media \(orientation: portrait\) and \(max-height: 820px\) \{\n  \/\*[^*]*\*\/\n  \.bout-reel\[open\] > \.bout-reel__caption \{ display: -webkit-box;[^}]*-webkit-line-clamp: 2;/, "upright on the shortest phones the beat's line keeps to two");
   assert.match(sidewaysCheck, /in the trailing row is not whole on screen/);
   assert.match(css, /\.bout-reel\[open\]\[data-fit="beside"\] \{ display: grid; width: min\(1120px, calc\(100vw - 24px\)\);/, "a tablet or desktop reel that outgrows its box is laid out beside its stage, its fighters kept (lead, #671)");
   assert.match(dialog, /\{trailing \|\| beside \? \[controls, after, sideways && strip\] : \[after, controls\]\}/, "and its DOM order follows, so Tab does too");
-  assert.match(dialog, /return fighters\.length \? stage\.offsetHeight - Math\.min\(\.\.\.fighters\) \+ FIGHTER_FLOOR : 0;/, "upright the stage's floor is a FIGHTER_FLOOR fighter");
-  assert.match(dialog, /const FIGHTER_FLOOR = 200;/);
   assert.match(css, /\.bout-reel\[open\] > \.bout-reel__after \{ grid-area: after; \}/, "sideways, the trailing row sits beside the stage under the controls");
   assert.match(dialog, /\{!inline && <div className="bout-reel__slot" \/>\}\n    \{holding && <AutoCloseBar/, "the host's slot comes first in the trailing row, before Stay");
   assert.match(read("app/story/story-stopbar.tsx"), /const reelRow = phone \? host\.querySelector<HTMLElement>\(":scope > \.bout-reel__after > \.bout-reel__slot"\) : null;/, "on a phone Story's Stop autopilot renders into it");
@@ -111,23 +110,25 @@ test("sideways, the finish-it offer leaves the stage its height and the controls
   assert.match(hook, /<p className="sr-only" aria-live="polite">\{speeds && rate === 0 \? offer \|\| "" : ""\}<\/p>/, "the offer is announced politely, focus stays put");
 });
 
-// The shortest phones (the lead, Dec 23): the strip is one line that scrolls on its own, the facts that matter most
-// first, a fade on the side with more, a tab stop while there is more, and every fact still read out.
-test("on the shortest phones, upright or held sideways, the strip is one sideways line, most important facts first", () => {
+// The shortest phones (the lead, Dec 23; PR 692): on an upright phone up to 820px tall and a phone held sideways the
+// strip is one line that fits, never a sideways scroll: the key three (Round, HP, Momentum) shown, the rest kept as text.
+test("on a short phone, upright or held sideways, the strip shows the key three on a line that fits and reads every fact", () => {
   const css = read("app/mat/bout-reel-dialog.css");
-  // Sideways too: a second line of facts would take the room the controls beside the stage need (Step's two rows).
-  const head = "@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 420px) {\n  .reel-status { padding: 5px 12px; overflow: auto hidden";
-  assert.ok(css.includes(head), "one block for the shortest upright phones and a phone held sideways");
+  const head = "@media (orientation: portrait) and (max-height: 820px), (orientation: landscape) and (max-height: 420px) {\n  .reel-status { padding: 5px 12px; }";
+  assert.ok(css.includes(head), "one block for the short upright phones and a phone held sideways");
   const shortest = css.slice(css.indexOf(head), css.indexOf("\n}\n", css.indexOf(head)));
-  assert.match(shortest, /\.reel-status \{[^}]*overflow: auto hidden; overscroll-behavior-x: contain; touch-action: pan-x;/, "the strip scrolls, never the page");
-  assert.match(shortest, /\.reel-status__facts \{ flex-wrap: nowrap;/, "its facts keep to one line");
-  for (const [fact, order] of [["momentum", 1], ["belt", 2], ["hand", 3], ["location", 4]]) assert.ok(shortest.includes(`.reel-status__facts > [data-fact="${fact}"] { order: ${order}; }`), `${fact} comes at ${order}`);
-  assert.match(shortest, /\.reel-status\.has-more-after \{ mask-image:/);
-  assert.match(shortest, /\.reel-status\.has-more-before \{ mask-image:/);
-  assert.match(shortest, /\.reel-status:focus-visible \{ outline: 3px solid var\(--pf-focus-on-stage\);/);
+  assert.doesNotMatch(shortest, /overflow: auto|touch-action: pan-x/, "it never scrolls sideways");
+  assert.match(shortest, /\.reel-status__facts \{ flex-wrap: wrap;/, "what does not fit wraps");
+  assert.match(shortest, /\.reel-status__facts > :not\(\[data-fact="round"\], \[data-fact="hp"\], \[data-fact="momentum"\]\), \.reel-status__cap \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/, "Belt, the location, the hand and Momentum's cap step off the line but stay as text");
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /<span className="reel-status__cap">\{` \/ \$\{status\.momentumCap\}`\}<\/span>/, "the cap is its own text, after each fighter's Momentum");
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /if \(room < floor\) reel\.dataset\.tight = "";\n  else if \(room - 2 \* line >= floor\) delete reel\.dataset\.tight;/, "the fighters' floor takes its room from the beat's line, which lets go only with a line spare");
+  assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel\[open\]\[data-tight\] > \.bout-reel__caption \{ min-height: auto; -webkit-line-clamp: 1; line-clamp: 1; \}/);
+  const fonts = read("scripts/check/reel-finish-check.mjs");
+  assert.match(fonts, /const WIDE_FONT_SIZES = \["360x640"\];/, "a run at 360x640 in a wide fallback font");
+  assert.match(fonts, /the status strip's key facts wrap to a second line/, "the key three keep to one line from 360 wide");
   const strip = read("app/mat/bout-reel-dialog.tsx");
-  assert.match(strip, /role="group" aria-label="Bout status" tabIndex=\{edges\.start \|\| edges\.end \? 0 : undefined\}/, "a keyboard reaches it while there is more to scroll");
   assert.match(strip, /\["round", "Round",[\s\S]*\["hp", "HP",[\s\S]*\["belt", "Belt",[\s\S]*\["momentum", "Momentum",[\s\S]*\["location", "Location",[\s\S]*\["hand", /, "every fact stays in the strip, in reading order");
+  assert.match(read("scripts/check/reel-finish-check.mjs"), /the status strip scrolls sideways: its facts need/, "the browser check fails on a sideways scroll at every size and beat");
 });
 
 test("the shell check measures the finish row at the six house sizes, 1180x820, the two shortest phones and two wide phones on their side", () => {
@@ -161,4 +162,51 @@ test("on a phone, what sits under the controls comes after them in Tab order", (
   const check = read("scripts/check/reel-finish-check.mjs");
   assert.match(check, /function tabOrderProblems\(\)/);
   assert.match(check, /Tab reaches "\$\{[^}]+\}" before "\$\{[^}]+\}", which sits above it/);
+});
+
+// UX desk on PR 695: at 320x568 a fighter's effect tabs and its Rush Order sticker covered most of the figure. Under
+// 160px as drawn (a narrow box draws its picture shorter than the box), the tabs give way to one count chip at the
+// feet, inside its column, and the sticker sits small beside the head; the browser check fails on tabs over a small
+// figure.
+test("a small fighter keeps its figure clear: one effect chip at its feet, the Rush Order sticker beside its head", () => {
+  const css = read("app/mat/bout-reel-dialog.css"), dialog = read("app/mat/bout-reel-dialog.tsx"), stage = read("app/mat/bout-reel-stage.tsx");
+  assert.match(dialog, /const SMALL_FIGHTER = 160;/);
+  assert.match(dialog, /Math\.min\(image\.offsetHeight, \(image\.offsetWidth \* image\.naturalHeight\) \/ image\.naturalWidth\)/, "judged as drawn, not by its box");
+  assert.match(css, /\.bout-reel\[data-small\] \.reel-standee-status \.fx-tabs \{ display: none; \}/);
+  assert.match(css, /\.bout-reel\[data-small\] \.reel-standee-count \{ position: absolute; bottom: 2px;[^}]*max-width: calc\(100% - 4px\);[^}]*font: 700 var\(--pf-text-floor\)/, "one chip at the floor, inside its column");
+  assert.match(stage, /const countWords = effectCount === 1 \? \(onlyEffect \? onlyEffect\.name \?\? onlyEffect\.id : "Reimburse"\) : `\$\{effectCount\} effects`;/, "its one effect by name, or how many");
+  assert.match(stage, /<span className="reel-standee-count" aria-hidden="true">/, "the HP plate's description reads every effect");
+  assert.match(read("scripts/check/reel-finish-check.mjs"), /still wears its effect tabs over the figure/);
+  assert.match(dialog, /\n      markSmallFighters\(reel\);\n    \};/, "measured in every layout, so a reel turned on its side keeps it only while it applies");
+  assert.match(css, /\.bout-reel\[data-small\] \.reel-fighter:has\(\.reel-standee-count\) > \.reel-notes \{ bottom: 28px; \}/, "a beat's notes rise over the chip, however many rows they wrap to");
+  assert.match(read("scripts/check/reel-finish-check.mjs"), /async function checkRotation\(/, "the browser check turns a 320x568 phone on its side and back");
+});
+
+// Lead on PR 695: larger system text must never get the smallest fighters. A root font size would not reach the reel
+// (it sizes its text in px), so the check scales every element's text 1.25x as Android's text scaling does. With the
+// beat's line already at one and the fighters still short, the trailing row folds to its first line and a 44px More,
+// never an inner scroll; More shows the rest and takes focus to it.
+test("larger text folds the trailing row to its first line and More before the fighters give way", () => {
+  const dialog = read("app/mat/bout-reel-dialog.tsx"), css = read("app/mat/bout-reel-dialog.css"), check = read("scripts/check/reel-finish-check.mjs");
+  assert.match(dialog, /if \(room < floor && "tight" in reel\.dataset && after && !\("fold" in reel\.dataset\) && reel\.dataset\.more !== "open"\) foldTrailing\(reel, after\);/, "the second lever, only once the line is at one");
+  assert.match(dialog, /<button type="button" className="button ghost bout-reel__more" aria-expanded=\{unfolded\} onClick=\{unfold\}>More<\/button>/);
+  assert.match(css, /\.bout-reel__more \{ position: absolute; min-width: 44px; min-height: 44px; visibility: hidden; pointer-events: none; \}/, "More is laid out unseen, so its width is known before the row folds");
+  assert.match(css, /\.bout-reel\[data-fold\]:not\(\[data-more="open"\]\) > \.bout-reel__after > \.bout-reel__more \{ position: static; display: inline-flex; visibility: visible; pointer-events: auto; \}/);
+  // Code desk, PR 700: More shows only with something to show, only controls fold, and it focuses a control.
+  assert.match(dialog, /if \(!folded\.length\) return;\n  for \(const item of folded\) item\.dataset\.folded = "";\n  reel\.dataset\.fold = "";/, "data-fold only when an item folded");
+  assert.match(dialog, /\(item\.matches\("button"\) \|\| item\.querySelector\("button"\)\) && !item\.matches\("\[role=status\], \[aria-live\]"\)/, "a status line or live region never folds");
+  assert.match(dialog, /row\?\.querySelector<HTMLElement>\("button\[data-folded\], \[data-folded\] button"\)/, "More focuses the first control it shows, never a line of text");
+  assert.match(dialog, /const floor = stage\.offsetHeight - Math\.min\(\.\.\.drawn\.map\(\(image\) => image\.offsetHeight\)\) \+ uprightFighterFloor\(innerWidth\);/, "each phone folds against its own floor");
+  const floors = read("app/mat/reel-fighter-floors.ts");
+  assert.match(floors, /export const REEL_FIGHTER_FLOORS: Record<string, number> = \{/, "one floor table");
+  assert.match(check, /import \{ REEL_FIGHTER_FLOORS \} from "\.\.\/\.\.\/app\/mat\/reel-fighter-floors\.ts";/, "the check reads the same table");
+  assert.match(check, /if \(size !== parentSize\) element\.style\.fontSize = `\$\{size \* 1\.25\}px`;/, "the stand-in does not compound: a size that only follows its parent's is left to follow it");
+  assert.match(check, /the status tab "\$\{words\.textContent\.trim\(\)\}" clips its words/, "a status tab never clips its words, at any text size");
+  assert.match(css, /\.reel-standee-status\.fx-compact \.fx-tab b \{ min-width: 0; white-space: normal; overflow-wrap: anywhere; \}/);
+  // Codex, PR 700: More opened from the keyboard hands its hold to the control it focuses; a pointer never holds.
+  const close = read("app/mat/reel-auto-close.tsx");
+  assert.match(close, /const handedOn = !pointing && event\.relatedTarget !== null && event\.relatedTarget === tabbedTo\.current;/);
+  assert.match(css, /\.bout-reel\[data-fold\]:not\(\[data-more="open"\]\) > \.bout-reel__after \[data-folded\] \{ display: none; \}/);
+  assert.match(check, /const LARGE_TEXT_SIZES = \["360x640"\];/, "a larger-text run at 360x640");
+  
 });
