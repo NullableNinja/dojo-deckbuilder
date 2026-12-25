@@ -1,12 +1,14 @@
-// Where focus goes when the control that had it leaves the mat (A11Y-D36): a decision sheet answered, a card played,
-// a dock button swapped for the next step. The browser drops focus to <body>, where a screen reader says nothing and
-// the next Tab starts at the top of the page. A sheet hands focus back to the control it opened over. After a play,
-// while it is still the player's turn (whenever the game waits on them, an answer to a strike included), the next
-// card in the hand takes it: the played card's place, or the one before when the last card went, so a keyboard
-// player keeps their place and plays on. The play's result is still announced by the mat's live region. An empty
-// hand, a passed turn or any other step hands focus to the turn heading. A control that goes from a sheet still open
-// (a card bought in the Upgrade desk) leaves focus in that sheet. A focus the player still has, or one they moved off
-// the mat themselves (a tap on blank paper), is never moved.
+// Where focus goes when the control that had it leaves the mat (A11Y-D36): a decision sheet answered, a card played, a
+// dock button swapped for the next step. The browser drops focus to <body>, where a screen reader says nothing and the
+// next Tab starts at the top of the page. A sheet hands focus back to the control it opened over. After a play, while
+// it is still the player's turn (whenever the game waits on them, an answer to a strike included), the next card in the
+// hand takes it: the played card's place, or the one before when the last card went, so a keyboard player keeps their
+// place and plays on. The hand's place is remembered only on the way to a play (another hand card, the Play button, a
+// sheet the play opens): focus anywhere else forgets it, so a later discard cannot land on a card. The play's result is
+// still announced by the mat's live region. An empty hand, a passed turn or any other step hands focus to the turn
+// heading. A control that goes from a sheet still open (a card bought in the Upgrade desk) leaves focus in that sheet:
+// on the peer now in its slot (the Market card that replaced it, or the one before), else the sheet's Close control. A
+// focus the player still has, or one they moved off the mat themselves (a tap on blank paper), is never moved.
 
 import { useEffect, useRef, type RefObject } from "react";
 import { focusDropped } from "../ui/focus-landing.ts";
@@ -17,6 +19,8 @@ type Returnable = { isConnected?: boolean; getClientRects?: () => ArrayLike<unkn
 const SHEET = '[role="dialog"][aria-modal="true"]';
 /** The player's hand cards, on the phone mat and the desk mat. */
 const HAND_CARD = "[data-hand-card]";
+/** The dock's Play button: a keyboard play goes hand card, Enter, Play, Enter. */
+const PLAY = '[data-tour="dock-use"]';
 
 const onPage = (element: Returnable | null): boolean => Boolean(element?.isConnected && element.getClientRects?.().length);
 
@@ -36,12 +40,47 @@ export function focusReturnTarget<T extends Returnable>({ openSheet, opener, han
   return heading;
 }
 
+type Placed = { matches?: (selector: string) => boolean; closest?: (selector: string) => unknown };
+
+/** Whether focus on `target` keeps the hand's remembered place: another hand card, the Play button, or a sheet the play opened. */
+export function keepsHandPlace(target: Placed): boolean {
+  return Boolean(target.matches?.(`${HAND_CARD}, ${PLAY}`) || target.closest?.(SHEET));
+}
+
 /** Whether focus left `target` because the player moved it off the mat (a tap on blank paper), not because it was removed. */
 export function movedOffByPlayer({ target, related, active, body }: { target: Returnable; related: unknown; active: unknown; body: unknown }): boolean {
   return related === null && Boolean(target.isConnected) && focusDropped(active as Element | null, body as Element | null);
 }
 
 // The Upgrade desk's Market draws its cards with the hand's card face: a card inside a sheet is not in the hand.
+type Slot = { disabled?: boolean };
+
+/**
+ * The peer that takes over a slot whose control went (a Market card bought and replaced): the one now in `place`, or
+ * the one before when it was last. One that cannot take focus (a card out of reach) passes to the nearest that can,
+ * after it first, then before it. Null when none can.
+ */
+export function slotTarget<T extends Slot>(peers: readonly T[], place: number): T | null {
+  const start = Math.min(place, peers.length - 1);
+  for (let step = 0; step < peers.length; step += 1) {
+    for (const at of [start + step, start - step]) if (peers[at] && !peers[at].disabled) return peers[at];
+  }
+  return null;
+}
+
+type Named = { getAttribute: (name: string) => string | null; textContent: string | null };
+
+/** A sheet's Close control: the button whose name starts with "Close". */
+export const closeControl = <T extends Named>(buttons: readonly T[]): T | null =>
+  buttons.find((button) => /^close\b/i.test((button.getAttribute("aria-label") ?? button.textContent ?? "").trim())) ?? null;
+
+/** Where focus goes in a sheet still open whose control went: its peer in that slot, else Close, else the sheet. */
+function inSheetTarget(sheet: HTMLElement, peer: { group: string; place: number } | null): HTMLElement {
+  const buttons = [...sheet.querySelectorAll<HTMLButtonElement>("button")];
+  const peers = peer ? buttons.filter((button) => button.className === peer.group) : [];
+  return (peer && slotTarget(peers, peer.place)) ?? closeControl(buttons) ?? sheet;
+}
+
 const handCards = () => [...document.querySelectorAll<HTMLElement>(HAND_CARD)].filter((card) => !card.closest(SHEET));
 
 /** Keeps the mat's focus on the mat; returns `heading`, the mat's turn heading, for chaining. */
@@ -50,6 +89,8 @@ export function useMatFocusKeeper<T extends HTMLElement>(heading: RefObject<T | 
   const opener = useRef<HTMLElement | null>(null);
   // The sheet the last focused control sat in, if any: a control can go while its sheet stays open.
   const lastSheet = useRef<HTMLElement | null>(null);
+  // The focused control's place among its peers in that sheet (the same class: the Market's cards).
+  const sheetPeer = useRef<{ group: string; place: number } | null>(null);
   // The hand as it was when one of its cards last had focus: that card's place and how many cards there were.
   const handSeen = useRef<{ place: number; size: number } | null>(null);
   useEffect(() => {
@@ -59,8 +100,10 @@ export function useMatFocusKeeper<T extends HTMLElement>(heading: RefObject<T | 
       const sheet = target.closest?.(SHEET);
       opener.current = !sheet ? null : from && sheet.contains(from) ? opener.current : from;
       if (target.matches?.(HAND_CARD) && !sheet) { const cards = handCards(); handSeen.current = { place: cards.indexOf(target), size: cards.length }; }
+      else if (!keepsHandPlace(target)) handSeen.current = null;
       last.current = target;
       lastSheet.current = sheet as HTMLElement | null;
+      sheetPeer.current = sheet ? { group: target.className, place: [...sheet.querySelectorAll("button")].filter((button) => button.className === target.className).indexOf(target as HTMLButtonElement) } : null;
     };
     // A control that is removed loses focus too; wait a tick, then only a control still on the page counts as moved off.
     const onFocusOut = (event: FocusEvent) => {
@@ -79,7 +122,7 @@ export function useMatFocusKeeper<T extends HTMLElement>(heading: RefObject<T | 
     const hand = handCards();
     const played = handSeen.current && hand.length < handSeen.current.size ? handSeen.current.place : null;
     const openSheet = lastSheet.current?.isConnected ? lastSheet.current : null;
-    const target = focusReturnTarget({ openSheet: openSheet?.hasAttribute("tabindex") ? openSheet : openSheet?.querySelector<HTMLElement>("button:not(:disabled)") ?? null, opener: opener.current, hand, played, yourTurn, heading: heading.current, active: document.activeElement, body: document.body });
+    const target = focusReturnTarget({ openSheet: openSheet && inSheetTarget(openSheet, sheetPeer.current), opener: opener.current, hand, played, yourTurn, heading: heading.current, active: document.activeElement, body: document.body });
     if (target) handSeen.current = null;
     target?.focus({ preventScroll: true });
   });

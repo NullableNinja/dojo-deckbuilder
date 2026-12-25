@@ -130,6 +130,9 @@ function parseArgs(argv) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  const routes = [...ROUTES, ...EXTRA].filter((entry) => !opts.only || opts.only.includes(entry.key));
+  // Nothing to smoke (a mistyped --only) is never a pass: said before a server or browser starts.
+  if (!routes.length) throw new Error(`no route matches --only ${opts.only.join(",")}`);
   const server = await serveDist(opts.dist);
   const origin = `${server.origin}${server.base}`;
   const { chromium } = loadPlaywright();
@@ -139,11 +142,13 @@ async function main() {
   const failures = [];
   try {
     for (const theme of ["light", "dark"]) {
-      for (const route of [...ROUTES, ...EXTRA].filter((entry) => !opts.only || opts.only.includes(entry.key))) {
+      for (const route of routes) {
         const viewport = route.viewport ?? PHONE;
         const phone = viewport.width < 600;
         const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone, colorScheme: theme, serviceWorkers: "block" });
-        await context.addInitScript((entries) => { try { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch { /* blocked */ } }, saveEntries(save));
+        // Unguarded: a save that can't be seeded throws, the page reports it (pageerror) and the route fails, rather than
+        // smoking a new player's page as if it were the veteran's.
+        await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
         const page = await context.newPage();
         const errors = [];
         page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
