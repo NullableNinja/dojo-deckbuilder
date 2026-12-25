@@ -27,8 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 13.41,
-      "y": 82.59,
-      "objective": true
+      "y": 82.59
     },
     {
       "id": "t04",
@@ -48,7 +47,7 @@
       "kind": "event",
       "x": 14.99,
       "y": 49.2,
-      "label": "Witness noticeboard",
+      "label": "The shredding notice",
       "passing": [
         {
           "kind": "event.draw"
@@ -74,7 +73,7 @@
       "y": 16.59,
       "exit": "t14",
       "cost": 3,
-      "label": "Pneumatic tube"
+      "label": "Laundry chute"
     },
     {
       "id": "t10",
@@ -105,8 +104,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 83.96,
-      "y": 9.11,
-      "objective": true
+      "y": 9.11
     },
     {
       "id": "t15",
@@ -120,7 +118,7 @@
       "kind": "event",
       "x": 89.36,
       "y": 28.05,
-      "label": "Witness noticeboard",
+      "label": "The boiler room",
       "passing": [
         {
           "kind": "event.draw"
@@ -189,8 +187,7 @@
       "kind": "witness",
       "x": 54.81,
       "y": 42.23,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",
@@ -210,7 +207,7 @@
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "The records vault"
     }
   },
   "edges": [

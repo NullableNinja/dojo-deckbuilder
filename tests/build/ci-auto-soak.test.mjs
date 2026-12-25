@@ -60,7 +60,9 @@ test("the workflow runs one job per part, listed by the soak itself", () => {
   const job = workflowJob(soak, "soak");
   assert.match(job, /needs: parts\n/);
   assert.match(job, /fail-fast: false\n\s+matrix:\n\s+part: \$\{\{ fromJSON\(needs\.parts\.outputs\.parts\) \}\}\n/);
-  assert.match(workflowJob(soak, "parts"), /run: echo "parts=\$\(node scripts\/check\/auto-soak\.mjs --parts\)" >> "\$GITHUB_OUTPUT"\n/);
+  // The list is taken on its own line under set -e, so a crash fails the parts step itself (an echo of $(...) would
+  // succeed with an empty list and fail later, as a fromJSON error).
+  assert.match(workflowJob(soak, "parts"), /run: \|\n\s+set -euo pipefail\n\s+parts=\$\(node scripts\/check\/auto-soak\.mjs --parts\)\n\s+echo "parts=\$parts" >> "\$GITHUB_OUTPUT"\n/);
   for (const index of SOAK_VARIANTS.keys()) {
     const listed = JSON.parse(execFileSync(process.execPath, ["scripts/check/auto-soak.mjs", "--parts", "--variant", String(index)], { cwd: new URL("../..", import.meta.url), encoding: "utf8" }));
     assert.deepEqual(listed, soakParts(SOAK_VARIANTS[index]));
