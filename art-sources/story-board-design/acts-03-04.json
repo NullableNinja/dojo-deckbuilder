@@ -80,33 +80,6 @@
       "Custodian's mop"
     ]
   },
-  "ch-015-2": {
-    "setting": "warehouse",
-    "layout": "east",
-    "landmarks": [
-      "Named hanging belts",
-      "Salvage receipt rack",
-      "Salvage cabinet door"
-    ]
-  },
-  "ch-015-3": {
-    "setting": "warehouse",
-    "layout": "south",
-    "landmarks": [
-      "Loading ramp",
-      "Cushioned cracked mug",
-      "Folded gift note"
-    ]
-  },
-  "ch-015-4": {
-    "setting": "warehouse",
-    "layout": "center",
-    "landmarks": [
-      "Labeled return shelf",
-      "Recycling cage",
-      "Surplus spoon"
-    ]
-  },
   "ch-034-1": {
     "setting": "warehouse",
     "layout": "north",
@@ -114,33 +87,6 @@
       "Salvage trolley",
       "Belt display towel",
       "Loading dock dumpster"
-    ]
-  },
-  "ch-034-2": {
-    "setting": "office",
-    "layout": "east",
-    "landmarks": [
-      "Rank revocation ledger",
-      "Auction receipt stack",
-      "Records office door"
-    ]
-  },
-  "ch-034-3": {
-    "setting": "hearing",
-    "layout": "center",
-    "landmarks": [
-      "Trestle return tables",
-      "Folded rank belts",
-      "Clean delivery bag"
-    ]
-  },
-  "ch-034-4": {
-    "setting": "office",
-    "layout": "west",
-    "landmarks": [
-      "Night desk",
-      "Old academy belt",
-      "Renewal envelope"
     ]
   },
   "ch-032-1": {
@@ -152,33 +98,6 @@
       "Chivalry envelope"
     ]
   },
-  "ch-032-2": {
-    "setting": "warehouse",
-    "layout": "east",
-    "landmarks": [
-      "Small purple belt",
-      "Cracked salvage mug",
-      "Dock service gate"
-    ]
-  },
-  "ch-032-3": {
-    "setting": "hearing",
-    "layout": "center",
-    "landmarks": [
-      "Single oath cushion",
-      "Open annex folder",
-      "Joust lane marks"
-    ]
-  },
-  "ch-032-4": {
-    "setting": "kitchen",
-    "layout": "south",
-    "landmarks": [
-      "Grease-stained paper crown",
-      "Coat rack",
-      "Soup table"
-    ]
-  },
   "ch-035-1": {
     "setting": "office",
     "layout": "north",
@@ -186,33 +105,6 @@
       "Unfinished coffee",
       "Sample dice tray",
       "Rank forms"
-    ]
-  },
-  "ch-035-2": {
-    "setting": "office",
-    "layout": "west",
-    "landmarks": [
-      "Technique sketch pad",
-      "Backlit office window",
-      "Rules cabinet door"
-    ]
-  },
-  "ch-035-3": {
-    "setting": "hearing",
-    "layout": "east",
-    "landmarks": [
-      "Paired rank records",
-      "Hammer on table",
-      "Open sale ledger"
-    ]
-  },
-  "ch-035-4": {
-    "setting": "workshop",
-    "layout": "center",
-    "landmarks": [
-      "Felt-lined hammer rack",
-      "Plain score sheet",
-      "Signed form board"
     ]
   },
   "ch-011-1": {
@@ -224,33 +116,6 @@
       "Employer letter"
     ]
   },
-  "ch-011-2": {
-    "setting": "warehouse",
-    "layout": "west",
-    "landmarks": [
-      "Mascot salvage crate",
-      "Labeled costume heads",
-      "Lost Property door"
-    ]
-  },
-  "ch-011-3": {
-    "setting": "yard",
-    "layout": "south",
-    "landmarks": [
-      "Parking-lot ring",
-      "Mascot lineup marks",
-      "Empty company chair"
-    ]
-  },
-  "ch-011-4": {
-    "setting": "kitchen",
-    "layout": "east",
-    "landmarks": [
-      "Seven dining chairs",
-      "Dumpling serving tray",
-      "Autograph poster"
-    ]
-  },
   "ch-029-1": {
     "setting": "office",
     "layout": "north",
@@ -258,33 +123,6 @@
       "Folded house contract",
       "Visible practice die",
       "Invoice bundle"
-    ]
-  },
-  "ch-029-2": {
-    "setting": "office",
-    "layout": "east",
-    "landmarks": [
-      "Contract rider stack",
-      "Matched invoice stubs",
-      "Front desk door"
-    ]
-  },
-  "ch-029-3": {
-    "setting": "kitchen",
-    "layout": "west",
-    "landmarks": [
-      "Single die cup",
-      "Spare dice shelf",
-      "Kitchen stove"
-    ]
-  },
-  "ch-029-4": {
-    "setting": "kitchen",
-    "layout": "center",
-    "landmarks": [
-      "Last dumpling plate",
-      "Lunch coin",
-      "Practice bow marks"
     ]
   }
 }

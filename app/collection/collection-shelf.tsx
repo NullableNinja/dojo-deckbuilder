@@ -62,7 +62,7 @@ export function useCollectionFaces() {
  */
 export function CollectionCardArt({ cardKey, faces, size = "sm", refined }: { cardKey: string; faces?: Map<string, FaceCard>; size?: "sm" | "md"; refined?: Refined }) {
   const face = faces?.get(cardId(cardKey));
-  return face ? <CardFace card={refined ? { ...face, refined } : face} size={size} stampKey={cardKey} /> : <img className="collection-binder-art" src={imageFor(cardKey)} alt="" loading="lazy" decoding="async" />;
+  return face ? <CardFace card={refined ? { ...face, refined } : face} size={size} stampKey={cardKey} tile /> : <img className="collection-binder-art" src={imageFor(cardKey)} alt="" loading="lazy" decoding="async" />;
 }
 
 /** How many recently collected cards the shelf names: a whole pack's worth. */

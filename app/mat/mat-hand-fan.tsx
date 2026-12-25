@@ -91,7 +91,7 @@ function HandCard({ card, offset, total, selected, playable, why, answer, hint, 
   // The fan pose lives on the slot, so the card inside stays free for useCardMotion's draw animation.
   return <li className={`qd-hand-slot${playable ? " is-playable" : " is-unplayable"}${answer ? " is-answer" : ""}${selected ? " is-selected" : ""}${autoPick ? " is-auto-pick" : ""}${badged ? " is-digital" : ""}`} style={{ "--fan-offset": offset, "--fan-total": total } as CSSProperties}>
     <article className={`qd-hand-card qd-hand-card--${cardKind(card)}`} draggable={playable} onDragStart={(event) => beginCardDrag(event, card, playable)} data-card-id={card.id}>
-      <button type="button" className="qd-hand-card-face" {...tourCard(selected && !auto ? "hand-card standing-card" : "hand-card", card)} aria-disabled={!playable || undefined} aria-label={label} onClick={onPress}>
+      <button type="button" className="qd-hand-card-face" data-hand-card="" {...tourCard(selected && !auto ? "hand-card standing-card" : "hand-card", card)} aria-disabled={!playable || undefined} aria-label={label} onClick={onPress}>
         {!badged && <span className="qd-hand-card-tab" aria-hidden="true"><b>{action ?? kindLabel}</b>{zone && <i>{zone}</i>}{focus !== undefined && focus !== null && focus !== "—" && <em title="Focus value">{focus}</em>}</span>}
         <span className="qd-hand-card-art"><CardPicture card={card} state={playState} /></span>
         <CarePackageMark card={card} />

@@ -10,8 +10,10 @@ import { matchReceipt } from "../../app/career/career-match.ts";
 import { withEdition } from "../../app/play/editions.ts";
 
 const FIGHTER = "DDB-CHR-CORE-001";
+/** The day every run here starts on, so nothing a run reads from its date changes with the day the tests run. */
+const RUN_DAY = "2026-12-14T12:00:00.000Z";
 /** A run without the day's Building Notice, so a bout's numbers do not depend on the date the tests run. */
-const newRun = (...args) => { const { buildingNotice: _notice, ...run } = dealRun(...args); return run; };
+const newRun = (fighterId, seed, startedAt = RUN_DAY, ...rest) => { const { buildingNotice: _notice, ...run } = dealRun(fighterId, seed, startedAt, ...rest); return run; };
 
 /** Clear one stop that is not a fight: take the first offer you can afford, make the last choice, or pass. */
 const clearStop = (run) => {
@@ -36,7 +38,9 @@ test("the Corporate Ladder is seven floors of stops, each ending in a boss, and 
 
 test("boons carry: cards added and shredded, Max HP, Focus and Equipment reach the next bout", () => {
   let run = newRun(FIGHTER, 7);
-  const take = (boon, catalogId) => { run = takeOffer({ ...run, stop: 1 }, { boon, catalogId, label: boon, text: "" }); };
+  // Each find is taken at the run's first boon (an offer stop: takeOffer refuses any other).
+  const boon = STOPS.findIndex((stop) => stop.kind === "boon");
+  const take = (find, catalogId) => { run = takeOffer({ ...run, stop: boon }, { boon: find, catalogId, label: find, text: "" }); };
   take("requisition", "DDB-ATK-CORE-001");
   const shred = shreddable(run)[0];
   take("shred", shred);

@@ -7,19 +7,29 @@
   ],
   "act": "IV",
   "cover": "covers/arc-034",
-  "tease": "The Collector has been offered every revoked belt in the city. One of them is ours.",
+  "tease": "A collector who wears every belt he ever bought is offered every revoked belt in the city. One is the Agent's.",
   "opensAfter": {
     "arcComplete": "arc-015"
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-034-1",
-    "ch-034-2",
-    "ch-034-3",
-    "ch-034-4"
+    "ch-034-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-032"
+    },
+    {
+      "arcId": "arc-035"
+    },
+    {
+      "arcId": "arc-011"
+    },
+    {
+      "arcId": "arc-029"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -33,5 +43,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

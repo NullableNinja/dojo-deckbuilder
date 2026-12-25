@@ -9,63 +9,82 @@
         {
           "id": "DDB-CHR-CORE-032",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-011",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "action",
-          "text": "You turn an invoice over at the practice hall. The sender claims it is for an annual Chivalry License."
-        },
-        {
-          "id": "b2",
           "kind": "caption",
-          "text": "The envelope names a kingdom. I left the postcode blank so it had somewhere to return to.",
-          "delivery": "night_book"
+          "text": "Entry. A royal licensing invoice came for a knight tonight: a fee for the right to defend anybody, payable yearly.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
         },
         {
-          "id": "b3",
-          "kind": "line",
-          "text": "The crown is ready to explain itself. Agent, which way do I bow to the accounts department?",
-          "speaker": "DDB-CHR-CORE-032"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "Yesterday I defended a cat from a sprinkler. Are they charging the cat, or is the sprinkler my liege now?",
-          "speaker": "DDB-CHR-CORE-032"
-        },
-        {
-          "id": "b5",
           "kind": "action",
-          "text": "He takes a certificate of knighthood from his helmet and holds it up to the light, as evidence."
+          "text": "Sir Kixalot, a knight who loves a ceremony more than most people love lunch, reads it aloud, standing to attention.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-032"
+          ]
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "A knight earns his honor by deeds, not by paper. It says so right here, on this paper.",
-          "speaker": "DDB-CHR-CORE-032"
+          "speaker": "DDB-CHR-CORE-032",
+          "text": "A fee to defend someone! Agent, I have guarded the front door every Tuesday for six years. Nobody ever invoiced the door.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-032"
+          ]
         },
         {
-          "id": "b7",
           "kind": "line",
-          "text": "A man knighted me with a bread knife and I had it laminated.",
-          "speaker": "DDB-CHR-CORE-032"
+          "speaker": "DDB-CHR-CORE-032",
+          "text": "The crest on it is very fine. The crown on it is not one I have ever sworn to.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-032"
+          ]
         },
         {
-          "id": "b8",
-          "kind": "action",
-          "text": "You set a witness sheet by the mat. Pollo asks whether the witness has to see through the mask."
-        },
-        {
-          "id": "b9",
-          "kind": "caption",
-          "text": "Kixalot tests the cushion. There is another cushion underneath it, doing the more important work.",
-          "delivery": "minutes"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the royal invoice?",
+          "options": [
+            {
+              "label": "Pin it to the Corkboard",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.kix-invoice-pinned"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.kix-invoice-pinned"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Fold it into his oath book",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.kix-invoice-kept"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.kix-invoice-kept"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -78,16 +97,45 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-011",
+          "id": "DDB-CHR-CORE-002",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "My old employer mailed a claim on my mask. Look at my face, knight. Do you see anywhere to put their return address?",
-          "speaker": "DDB-CHR-CORE-011"
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "I told a coat check the truth once, old boy. It cost me a duet and saved me a hall. Honesty is a very royal habit.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.baron-told-the-truth"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "I put my booking slips on file once and let the Board read every one. A crown that won't be read is only a hat.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.baron-slips-on-file"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-032",
+          "text": "Then this crown shall be read, Baron, to the very end, including the small print under the lion.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "Under the lion, in small print: the fee renews every year, and if it is not paid, the right to help lapses with it.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "text": "A licence to help somebody, renewable. Kixalot read that line three times, and then took his helmet off.",
+          "id": "m4",
+          "delivery": "night_book"
         }
       ]
     },
@@ -100,16 +148,33 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-011",
+          "id": "DDB-CHR-CORE-002",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "action",
+          "text": "Kixalot kneels on a bare mat: no crest, no crown, no herald, and no witness but the Agent. He says his oath plainly.",
+          "id": "p1"
+        },
+        {
           "kind": "line",
-          "text": "Wear thy crest and keep the mask on, if thou wishest. Agent, move the cushion out of the square. We mean to use the whole mat.",
-          "speaker": "DDB-CHR-CORE-032"
+          "speaker": "DDB-CHR-CORE-032",
+          "text": "I will defend whoever asks, for as long as I can stand, and I will never send the bill. There is no renewal clause.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "A knight with no licence! Splendid. One bout first, so the Board can see you mean every word of it.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: an oath of voluntary service, sworn without a licence and without a fee.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
@@ -122,21 +187,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-011",
+          "id": "DDB-CHR-CORE-002",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Gladly. Keep your promise and clear the mat. Both cushions, amigo.",
-          "speaker": "DDB-CHR-CORE-011"
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "Agent, you're in Kixalot's place tonight. Defend something nobody paid you to. I'll be watching the footwork.",
+          "id": "v1"
         }
       ]
     },
     "ch-032-1.won": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "032-chapter-1:victory"
       ],
@@ -146,44 +211,73 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-011",
+          "id": "DDB-CHR-CORE-002",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I saw thee keep thy promise. Thy mask bears whatever crest thou choosest.",
-          "speaker": "DDB-CHR-CORE-032"
+          "speaker": "DDB-CHR-CORE-032",
+          "text": "Agent, the invoice. Read me the line that says who may charge a knight for being kind.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "Nobody licensed it, amigo. I put it on and I keep my word inside it. That is the whole ceremony.",
-          "speaker": "DDB-CHR-CORE-011"
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "I should have spent less time polishing the cushion, and more time asking what happened to the person upon it.",
-          "speaker": "DDB-CHR-CORE-032"
-        },
-        {
-          "id": "b4",
           "kind": "action",
-          "text": "You match the fee to people he defended. None accepted a charge or paid him for the defense."
+          "text": "There is no such line. The invoice cites a copied clause, and the copy bills every registered party for protection given.",
+          "id": "w2",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
-          "id": "b5",
-          "kind": "action",
-          "text": "Sunnyfold Rights & Licensing. You file its invoice behind the other letterheads with that name."
+          "kind": "caption",
+          "text": "Protective services, by a registered party: chargeable per rescue, renewable yearly.",
+          "id": "w3",
+          "delivery": "memo"
         },
         {
-          "id": "b6",
+          "kind": "caption",
+          "text": "A fee on helping. The letterhead's typeface was one I had seen on other people's bills. I pinned it beside theirs and wrote nothing else.",
+          "id": "w4",
+          "delivery": "night_book"
+        },
+        {
           "kind": "line",
-          "text": "I will defend them again when they ask. I’ll tear up any fee the office tries to send them.",
-          "speaker": "DDB-CHR-CORE-032"
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "Royal invoices are never written by royalty, old boy. Royalty never writes anything down. It has people for that.",
+          "id": "w5"
+        },
+        {
+          "kind": "caption",
+          "text": "The invoice stayed pinned on the Corkboard, crest and all, where every knight could read the small print.",
+          "id": "w6",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.kix-invoice-pinned"
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The invoice went to the Board folded inside the oath book, at the page where the oath begins.",
+          "id": "w6b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.kix-invoice-kept"
+              },
+              {
+                "notFlag": "arc.kix-invoice-pinned"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The Board receives the oath and the invoice for the act's annex: voluntary service is not a registered party's cost.",
+          "id": "w7",
+          "delivery": "minutes"
         }
       ]
     },
@@ -198,22 +292,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-011",
+          "id": "DDB-CHR-CORE-002",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Thou hast the bout. As thy witness, I still swear the mask is thine.",
-          "speaker": "DDB-CHR-CORE-032"
+          "speaker": "DDB-CHR-CORE-032",
+          "text": "I yield the bout. Not the oath. Never the oath.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "We bow, we reset. My mask stays where I put it.",
-          "speaker": "DDB-CHR-CORE-011"
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "Again! A knight falls off the horse twice before lunch and is still a knight.",
+          "id": "l2"
         }
       ]
     }

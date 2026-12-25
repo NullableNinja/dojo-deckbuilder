@@ -60,3 +60,16 @@ test("two parts of one entry each keep their own ⓘ in a scope, and Copy link k
   assert.doesNotMatch(term, /useFirstUse\(entry\?\.id \?\? id\)/);
   assert.match(read("app/learn/field-manual-page.tsx"), /serializeRoute\(\{ page: "manual", tab: entry\.tab, entry: entry\.id, \.\.\.\(opened\.named \? \{ part: opened\.named\.id \} : \{\}\) \}\)/);
 });
+
+test("a linked part is scrolled to before the sheet is painted, never a frame late, and never smoothly", () => {
+  // Test integrity's #669 trace: the part was painted 980px down, off screen, for a frame, then jumped into place.
+  const page = read("app/learn/field-manual-page.tsx");
+  const hook = page.slice(page.indexOf("function useOpenPart("), page.indexOf("function EntrySheet("));
+  assert.match(hook, /const showPart = \(\) => ref\.current\?\.scrollIntoView\(\{ block: "start", behavior: "instant" \}\);/);
+  assert.match(hook, /useLayoutEffect\(\(\) => \{ if \(named && ref\.current\?\.closest\("dialog"\)\?\.open\) showPart\(\); \}, \[named\]\);/, "a sheet already open: before paint");
+  assert.match(hook, /useEffect\(\(\) => \{ if \(named\) showPart\(\); \}, \[named\]\);/, "a sheet opening: right after its dialog opens, in the same task");
+  assert.doesNotMatch(hook, /requestAnimationFrame/, "no frame's delay");
+  assert.doesNotMatch(hook, /smooth/, "an instant jump under any motion setting");
+  // FileSheet opens its dialog in its own effect, which runs before the page's (a child's effects run first).
+  assert.match(read("app/ui/modal-dialog.ts"), /export function useModalDialog\(ref: RefObject<HTMLDialogElement \| null>, open: boolean\) \{\n  useEffect\(\(\) => \{\n    if \(open\) openModal\(ref\.current\); else closeModal\(ref\.current\);/);
+});

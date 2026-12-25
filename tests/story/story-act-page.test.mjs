@@ -4,10 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { demoEnv, demoRaw } from "../helpers/story-fixtures.mjs";
-import { emptySaga, recordChapterResult } from "../../engine/story/saga.mjs";
+import { actsOpened, arcHandoff, emptySaga, recordChapterResult } from "../../engine/story/saga.mjs";
 import { checkPackage } from "../../engine/story/package-check.mjs";
 import { loadRefs } from "../../scripts/lib/story-package-fs.mjs";
-import { actPageClosedBy } from "../../app/story/story-act-page.ts";
+import { actNotices, actPageClosedBy } from "../../app/story/story-act-page.ts";
 
 const PKG = demoEnv().pkg;
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -45,7 +45,7 @@ test("closing Act II's key line files its page and sends the player on into Act 
   assert.ok(page.lines.every((line) => !/\bAct [IVX]+\b/.test(line)), "Ida's book never names an act");
 });
 
-test("closing Act III's key line files its page and says Act IV is coming soon; no other Act III key case does", () => {
+test("closing Act III's key line files its page and sends the player on into Act IV; no other Act III key case does", () => {
   let saga = ["parry-1", "bento-1", "ch-006-1", "ch-033-1", "ch-005-1", "ch-040-1", "ch-007-1", "ch-036-1", "ch-026-1"].reduce(win, emptySaga(PKG));
   for (const chapterId of ["ch-002-1", "ch-028-1", "ch-039-1"]) {
     const before = saga;
@@ -55,7 +55,21 @@ test("closing Act III's key line files its page and says Act IV is coming soon; 
   const page = actPageClosedBy(PKG, saga, win(saga, "ch-025-1"));
   assert.equal(page.act, "III");
   assert.equal(page.title, "Act III filed");
-  assert.equal(page.comingSoon, "IV", "Act IV is coming soon, so the page says so instead of sending the player in");
+  assert.equal(page.comingSoon, null, "Act IV is live (Panda's case, S5): the page sends the player on");
+  assert.equal(page.lines.length, 4);
+  assert.ok(page.lines.every((line) => line.length <= 140));
+  assert.ok(page.lines.every((line) => !/\bAct [IVX]+\b/.test(line)), "Ida's book never names an act");
+});
+
+test("closing Act IV's key line files its page and says Act V is coming soon; Panda's case does not", () => {
+  const actThree = ["parry-1", "bento-1", "ch-006-1", "ch-033-1", "ch-005-1", "ch-040-1", "ch-007-1", "ch-036-1", "ch-026-1", "ch-002-1", "ch-028-1", "ch-039-1", "ch-025-1"];
+  const before = actThree.reduce(win, emptySaga(PKG));
+  const pandaFiled = win(before, "ch-015-1");
+  assert.equal(actPageClosedBy(PKG, before, pandaFiled), null, "ch-015-1");
+  const page = actPageClosedBy(PKG, pandaFiled, win(pandaFiled, "ch-034-1"));
+  assert.equal(page.act, "IV");
+  assert.equal(page.title, "Act IV filed");
+  assert.equal(page.comingSoon, "V", "Act V is coming soon, so the page says so instead of sending the player in");
   assert.equal(page.lines.length, 4);
   assert.ok(page.lines.every((line) => line.length <= 140));
   assert.ok(page.lines.every((line) => !/\bAct [IVX]+\b/.test(line)), "Ida's book never names an act");
@@ -79,4 +93,20 @@ test("the page comes first, with one docked step on to the arc complete, and its
   assert.match(page, /<h1 id="saga-act-filed-title" ref=\{headingRef\} tabIndex=\{-1\}>/, "focus lands on the page's heading");
   assert.match(page, /<b className="saga-act-filed-stamp" aria-hidden="true">Filed<\/b>/);
   assert.match(read("app/story/story.css"), /@media \(prefers-reduced-motion: no-preference\) \{ :root:not\(\[data-motion="reduced"\]\) \.saga-act-filed-stamp \{ animation:/);
+});
+
+test("the arc complete screen says an act is coming soon only when it offers no next lead (UX review, #665)", () => {
+  const keyLines = ["parry-1", "bento-1", "ch-006-1", "ch-033-1", "ch-005-1", "ch-040-1", "ch-007-1", "ch-036-1", "ch-026-1", "ch-002-1", "ch-028-1", "ch-039-1", "ch-025-1", "ch-015-1"];
+  const before = keyLines.reduce(win, emptySaga(PKG));
+  // The Belt Collector closes Act IV: Act V is coming soon, but Sir Kixalot's side case is next, so only the lead shows.
+  const collector = win(before, "ch-034-1");
+  const opened = actsOpened(PKG, before, collector);
+  assert.deepEqual(opened.map(({ act, comingSoon }) => ({ act, comingSoon })), [{ act: "V", comingSoon: true }]);
+  assert.equal(arcHandoff(PKG, collector, "arc-034")?.arcId, "arc-032");
+  assert.deepEqual(actNotices(opened, true), [], "a next lead: no coming-soon box above it");
+  // With nothing left to lead to, the box is the screen's way on.
+  assert.deepEqual(actNotices(opened, false).map(({ act }) => act), ["V"], "no next lead: the coming-soon box shows");
+  // An act that opens is always named.
+  assert.deepEqual(actNotices([{ act: "IV", arcs: 5, comingSoon: false }], true).map(({ act }) => act), ["IV"]);
+  assert.match(read("app/story/story-arc-complete.tsx"), /actNotices\(view\.opened, Boolean\(view\.handoff && next\)\)/);
 });

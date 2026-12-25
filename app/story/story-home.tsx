@@ -30,7 +30,7 @@ import {
   chapterInPlay, playChapter, startHandoff, withActions, withBoutOut, type Saga, type SagaRun, type WorldBulletin as WorldBulletinRecord,
 } from "./story-store";
 import type { RunAction, RunEnv, RunState } from "./story-view.ts";
-import { replayMeritLine } from "../replay/replay-merit";
+import { chapterReplayLine } from "../replay/replay-merit";
 import { sagaHaptic } from "./story-foley";
 import type { SavedSession } from "../mat/engine-session";
 import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
@@ -53,6 +53,7 @@ function clearMatSave(raw: string) {
 import "./story.css";
 import { softFailure } from "../platform/soft-failure.ts";
 import { chapterLabel } from "./story-chapter-label";
+import { comingSoonWords } from "./story-docket-words";
 const SagaArcPicker = lazyWithRetry(() => import("./story-arc").then((module) => ({ default: module.SagaArcPicker })));
 const KeepsakePicker = lazyWithRetry(() => import("./story-keepsake").then((module) => ({ default: module.KeepsakePicker })));
 const SagaWatch = lazyWithRetry(() => import("./story-watch"));
@@ -138,8 +139,9 @@ function shelfOf(env: RunEnv, saga: Saga): SagaShelf {
     keepsake: (arcId) => ({ deskItem: arcs[arcId]?.keepsake ?? null, card: arcs[arcId]?.card ?? null }),
     stamp: (chapterId) => chapterStamp(saga, chapterId),
     world: ((saga as { world?: { bulletins?: Bulletin[] } }).world?.bulletins ?? []),
-    // A won chapter's bouts pay a replay's share of Merit (earnRules.storyReplay); the card says so.
-    replay: (chapterId) => replayMeritLine("saga", chapterId, 1),
+    // A won chapter's bouts pay a replay's share of Merit (earnRules.storyReplay), at its act's scale
+    // (earnRules.storyActs), as the payroll pays them; the card says so.
+    replay: (chapterId) => chapterReplayLine("saga", chapterId, env.pkg.arcs.get(env.pkg.arcOfChapter.get(chapterId))?.act ?? undefined),
   };
 }
 
@@ -161,7 +163,8 @@ function afterReceipt(env: RunEnv, run: SagaRun, won: boolean): { label: string;
 function DocketNote({ env, saga }: { env: RunEnv; saga: Saga }) {
   const next = nextOnDocket(env.pkg, saga);
   const arc = next.arcId ? env.pkg.arcs.get(next.arcId) : null;
-  const words = next.kind === "caught-up" ? (next.comingSoon ? `Act ${next.comingSoon}: coming soon. Replay a filed case while it is written.` : "Every written chapter is filed. More are being written.")
+  const soon = next.kind === "caught-up" ? comingSoonWords(next.pending) : null;
+  const words = next.kind === "caught-up" ? (soon ? `${soon}. Replay a filed case while it is written.` : "Every written chapter is filed. More are being written.")
     : `${chapterLabel(arc?.chapters ?? [], next.chapterId, env.pkg.chapters.get(next.chapterId)?.title ?? next.chapterId)}${arc ? `, ${sagaNames.fighter(arc.protagonistId)}'s arc` : ""}`;
   return <p className="saga-note saga-docket-note"><b>Next on the docket</b> {words}</p>;
 }

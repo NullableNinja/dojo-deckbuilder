@@ -40,8 +40,10 @@ test("the friend tabs keep labels short enough for one row and size columns to t
 
 test("Search's filter chips have one owner: no other stylesheet sets their flex or turns them into a scroller", () => {
   const owner = read("app/shell/search-page.css");
-  assert.match(owner, /\.search-page \.search-dashboard-filters \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-  assert.match(owner, /\.search-page \.search-dashboard-filters > button:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1; \}/);
+  // Phone: one row beside All, each chip as wide as its label and never wrapping it, scrolling sideways when they do not
+  // fit (the first result stays on screen with the keyboard up; #565 review).
+  assert.match(owner, /\.search-page \.search-dashboard-filters \{ display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto;/);
+  assert.match(owner, /\.search-page \.search-dashboard-filters > button \{ flex: 0 0 auto; min-width: 0; white-space: nowrap; \}/);
   for (const path of ["app/ui/globals.css", "app/shell/mobile-pages.css"]) {
     assert.doesNotMatch(read(path), /search-dashboard-filters > button \{[^}]*flex:/, `${path} must not size the chips`);
     assert.doesNotMatch(read(path), /search-dashboard-filters \{[^}]*overflow-x: auto/, `${path} must not make the chips a scroller`);

@@ -88,14 +88,6 @@
         }
       ]
     },
-    "ch-011-2.won": {
-      "b3": [
-        {
-          "actor": "DDB-CHR-CORE-011",
-          "art": "el-pollo-rojo-checks-taco-lining"
-        }
-      ]
-    },
     "ch-014-3.won": {
       "b7": [
         {
@@ -125,22 +117,6 @@
           "actor": "DDB-CHR-CORE-001",
           "art": "parry-brings-two-plates",
           "side": "left"
-        }
-      ]
-    },
-    "ch-015-3.pre-boss": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-032",
-          "art": "sir-kixalot-presents-the-mug"
-        }
-      ]
-    },
-    "ch-015-4.open": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-015",
-          "art": "trash-panda-polishes-mug"
         }
       ]
     },
@@ -192,14 +168,6 @@
         }
       ]
     },
-    "ch-029-3.won": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-029",
-          "art": "ronin-reroll-lifts-the-cup"
-        }
-      ]
-    },
     "ch-030-4.won": {
       "b2": [
         {
@@ -213,22 +181,6 @@
         {
           "actor": "DDB-CHR-CORE-033",
           "art": "steve-refuses-rank"
-        }
-      ]
-    },
-    "ch-034-3.won": {
-      "b2": [
-        {
-          "actor": "DDB-CHR-CORE-034",
-          "art": "belt-collector-tears-lot-22"
-        }
-      ]
-    },
-    "ch-035-2.won": {
-      "b3": [
-        {
-          "actor": "DDB-CHR-CORE-035",
-          "art": "nerfhammer-checks-unsigned-rule"
         }
       ]
     },

@@ -733,6 +733,23 @@ body[data-shows-card-inspector] {
   .card-inspector-card-stage { overflow-y: auto; padding-block: 12px; }
   .card-inspector-card-wrap { width: min(100%, calc((100dvh - 130px) * .66)); }
 }
+/* Opened from the mat on a phone held sideways (docs/decisions/sideways-hand-sheets.md; the query of
+   app/mat/sideways-phone.ts): the whole screen, the card in a full-height left column, and Previous, Next and Close in
+   a foot bar under the details, under the right thumb, while the details scroll above it. Only the mat's Dossier
+   (data-host="mat"): the Card Library keeps its own layout. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1099px) {
+  .universal-card-inspector-backdrop[data-host="mat"] { padding: 0; }
+  [data-host="mat"] > .universal-card-inspector { display: grid; grid-template-columns: 38% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  [data-host="mat"] > .universal-card-inspector > .card-inspector-layout { display: contents; }
+  [data-host="mat"] .card-inspector-card-stage { grid-column: 1; grid-row: 1 / -1; min-height: 0; }
+  /* The column is the screen's full height, so the card needs no height cap: capped, its face ran past the box and the
+     star row under it (Use the star…) grazed its foot. Now the row keeps the stage's gap below the card. */
+  [data-host="mat"] .card-inspector-card-wrap { max-height: none; }
+  [data-host="mat"] .card-inspector-details { grid-column: 2; grid-row: 1; min-height: 0; overflow-y: auto; }
+  [data-host="mat"] > .universal-card-inspector > .card-inspector-nav { grid-column: 2; grid-row: 2; min-height: 0; gap: 8px; padding: 6px 68px calc(6px + env(safe-area-inset-bottom)) 10px; border-top: 1px dashed var(--pf-line-strong); border-bottom: 0; }
+  [data-host="mat"] > .universal-card-inspector > .card-inspector-nav > span { display: none; }
+  [data-host="mat"] > .universal-card-inspector > .card-inspector-close { top: auto; right: 10px; bottom: 8px; width: 48px; height: 48px; }
+}
 
 .card-inspector-jump, .card-inspector-id { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .card-inspector-jump { padding: 6px 12px; }

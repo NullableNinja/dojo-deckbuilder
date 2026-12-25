@@ -14,12 +14,18 @@
 //   - Writes say which revision they last saw; if another device wrote in between, download, merge and try again.
 //   - Before anything is sent, the save is checked against the database's own rules (app/platform/cloud-save-rules.ts). A
 //     record whose name the database refuses stays on the device instead of blocking the whole save.
+//   - Before the merge, every record is read by its own reader (app/platform/record-screen.ts). A cloud record this build
+//     can't read is kept aside on this device and never merged (the device's copy stays, and the next upload replaces
+//     it); a device record it can't read is never uploaded.
+//   - A merged record this device has no room to write is told through the same kept-aside notice, and the sync ends as
+//     "device-full" rather than up to date, so the next sync writes it again.
 import { CAREER_KEY, canonicalCareer, careerRecordText, crc32, economy, parseStoredRecord } from "../career/career.ts";
 import { CAREER_SCHEMA } from "../../engine/economy/collection.mjs";
 import { isHeavy, isSynced, recordName, recordSpec } from "./save-manifest.ts";
 import { stampOf, type SaveStamps } from "./save-store.ts";
 import { softFailure } from "./soft-failure.ts";
 import { CLOUD_RECORD_NAME, CLOUD_SAVE_MAX_BYTES, cloudSaveProblem } from "./cloud-save-rules.ts";
+import { isRecordText, keepArrivalsAside, tellArrivalsNotStored, unreadableRecords, withoutRecords } from "./record-screen.ts";
 
 export type CloudSave = { format: "paper-fu-profile"; version: 1; savedAt: string; keys: Record<string, string>; stamps: SaveStamps };
 export type CloudRow = { save: CloudSave; revision: number; updatedAt: string };
@@ -66,7 +72,7 @@ export function isCloudSave(value: unknown): value is CloudSave {
   const save = value as CloudSave;
   if (!save || save.format !== "paper-fu-profile" || save.version !== 1 || typeof save.savedAt !== "string") return false;
   if (!save.keys || typeof save.keys !== "object" || Array.isArray(save.keys)) return false;
-  if (!Object.values(save.keys).every((entry) => typeof entry === "string")) return false;
+  if (!Object.values(save.keys).every(isRecordText)) return false;
   const stamps = save.stamps ?? {};
   return typeof stamps === "object" && !Array.isArray(stamps) && Object.values(stamps).every((entry) => typeof entry === "string");
 }
@@ -163,6 +169,16 @@ function recordsToApply(local: Record<string, string>, merged: CloudSave, ledger
   return Object.fromEntries(Object.entries(merged.keys).filter(([name, value]) => travelsToCloud(name) && !sameRecord(name, local[name], value, ledgerSource)));
 }
 
+/** The records that would travel which their own reader can't read. */
+const unreadableTravellers = (records: Record<string, string>) => unreadableRecords(Object.fromEntries(Object.entries(records).filter(([name]) => travelsToCloud(name))));
+
+/** The cloud's save without the records this build can't read (nor their change times), and those records' names. */
+function readableCloudSave(save: CloudSave | null): { readable: CloudSave | null; unreadable: string[] } {
+  const unreadable = save ? unreadableTravellers(save.keys) : [];
+  if (!save || !unreadable.length) return { readable: save, unreadable };
+  return { readable: { ...save, keys: withoutRecords(save.keys, unreadable), stamps: withoutRecords(save.stamps ?? {}, unreadable) }, unreadable };
+}
+
 /** A thrown failure in the sync's words: the service saying the player is signed out, or else no connection. */
 const thrownFailure = (error: unknown): StoreFailure => ((error as { kind?: unknown } | null)?.kind === "signed-out" ? "signed-out" : "offline");
 
@@ -172,18 +188,35 @@ const sameRecords = (left: CloudSave, right: CloudSave, ledgerSource?: string) =
   return names.length === Object.keys(right.keys).length && names.every((name) => sameRecord(name, left.keys[name], right.keys[name], ledgerSource));
 };
 
+/** Why a sync did not finish: the service's reasons, or this device having no room for what the merge brought. */
+export type SyncFailure = StoreFailure | "device-full";
 export type SyncResult =
   | { status: "synced" | "up-to-date"; revision: number; applied: string[] }
-  | { status: StoreFailure; applied: string[]; problem?: string };
+  | { status: SyncFailure; applied: string[]; problem?: string };
 
 export type SyncDevice = {
   /** This device's records and their change times. */
   read(): { records: Record<string, string>; stamps: SaveStamps };
-  /** Write merged records on this device (the career through the career store). */
-  apply(records: Record<string, string>, stamps: SaveStamps): void;
+  /** Write merged records on this device (the career through the career store). `refused`: the ones it had no room for. */
+  apply(records: Record<string, string>, stamps: SaveStamps): { refused: readonly string[] } | void;
   /** This device's wallet ledger source (the career store's), so what a merge pays is booked to this device. */
   ledgerSource?(): string;
 };
+
+/**
+ * Write the merge's changes on this device and add the ones written to `applied`. Returns the names it had no room for,
+ * which the player is told about through the kept-aside notice.
+ */
+function writeHere(device: SyncDevice, changes: Record<string, string>, stamps: SaveStamps, applied: Set<string>): readonly string[] {
+  if (!Object.keys(changes).length) return [];
+  const refused = device.apply(changes, stamps)?.refused ?? [];
+  for (const name of Object.keys(changes)) if (!refused.includes(name)) applied.add(name);
+  tellArrivalsNotStored(changes, refused);
+  return refused;
+}
+
+/** A finished sync, unless a write here was refused: then it is not complete, and the next sync writes it again. */
+const finished = (result: SyncResult, refused: readonly string[]): SyncResult => (refused.length ? { status: "device-full", applied: result.applied } : result);
 
 /** One sync: download, merge, write here, upload; on a conflict, start again (up to `attempts` times). */
 export async function syncOnce(backend: CloudBackend, device: SyncDevice, { attempts = 3, now = () => new Date() } = {}): Promise<SyncResult> {
@@ -196,26 +229,28 @@ export async function syncOnce(backend: CloudBackend, device: SyncDevice, { atte
     const { records, stamps } = device.read();
     if (isNewerCareer(records[CAREER]) || isNewerCareer(remoteSave?.keys[CAREER])) return { status: "outdated", applied: [...applied] };
     const ledgerSource = device.ledgerSource?.();
-    const merged = mergeSaves(cloudSaveOf(records, stamps, now()), remoteSave, now(), ledgerSource);
+    const readable = withoutRecords(records, unreadableTravellers(records));
+    const arriving = readableCloudSave(remoteSave);
+    const merged = mergeSaves(cloudSaveOf(readable, stamps, now()), arriving.readable, now(), ledgerSource);
     const changes = recordsToApply(records, merged, ledgerSource);
-    if (Object.keys(changes).length) {
-      device.apply(changes, merged.stamps);
-      for (const name of Object.keys(changes)) applied.add(name);
-    }
-    if (remote && remoteSave && sameRecords(merged, remoteSave, ledgerSource)) return { status: "up-to-date", revision: remote.revision, applied: [...applied] };
+    const refused = writeHere(device, changes, merged.stamps, applied);
+    // Only once the readable records are written: a stash is optional and must never take the room they need. One that
+    // doesn't fit is told as "no room" through the kept-aside notice.
+    if (remoteSave) keepArrivalsAside(remoteSave.keys, arriving.unreadable);
+    if (remote && remoteSave && sameRecords(merged, remoteSave, ledgerSource)) return finished({ status: "up-to-date", revision: remote.revision, applied: [...applied] }, refused);
     // Pre-flight: never send a save the database would refuse; say which rule it breaks instead.
     const problem = cloudSaveProblem(merged);
     if (problem) return { status: problem.rule === "size" ? "too-large" : "refused", applied: [...applied], problem: problem.words };
     let result: StoreResult;
     try { result = await backend.store(merged, remote?.revision ?? 0); } catch (error) { return { status: thrownFailure(error), applied: [...applied] }; }
-    if (result.ok) return { status: "synced", revision: result.row.revision, applied: [...applied] };
+    if (result.ok) return finished({ status: "synced", revision: result.row.revision, applied: [...applied] }, refused);
     if (result.reason !== "conflict") return { status: result.reason, applied: [...applied], ...(result.problem ? { problem: result.problem } : {}) };
   }
   return { status: "conflict", applied: [...applied] };
 }
 
 /** What the Badge Office says when a sync did not go through. */
-export const SYNC_MESSAGES: Record<StoreFailure, string> = {
+export const SYNC_MESSAGES: Record<SyncFailure, string> = {
   offline: "No connection right now. Your progress is safe here and syncs when you are back online.",
   conflict: "Another device was saving at the same time. Trying again shortly.",
   "rate-limited": "Saving a little too often. Trying again shortly.",
@@ -223,12 +258,13 @@ export const SYNC_MESSAGES: Record<StoreFailure, string> = {
   "signed-out": "You were signed out. Sign in again to keep syncing.",
   refused: "The save service refused this save. Your progress is safe on this device.",
   outdated: "Your save was made by a newer version of Dojo Deckbuilder. Reload this page to keep syncing. Your progress is safe.",
+  "device-full": "Sync isn't complete: this device ran out of room for progress from the cloud. That progress is safe in the cloud; free some space here and the next sync tries again.",
 };
 
 /** The Badge Office's words for a failed sync: the general line, with the reason when the site knows it. */
 export function syncMessage(result: SyncResult): string | null {
   if (result.status === "synced" || result.status === "up-to-date") return null;
-  const { status, problem } = result as { status: StoreFailure; problem?: string };
+  const { status, problem } = result as { status: SyncFailure; problem?: string };
   if (problem && status === "too-large") return `${problem} Your progress is safe on this device; use a save file for now.`;
   if (problem && status === "refused") return `The cloud did not take this save: ${problem} Your progress is safe on this device.`;
   return SYNC_MESSAGES[status];
