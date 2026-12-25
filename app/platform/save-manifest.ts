@@ -43,9 +43,16 @@ type SaveRecordSpec = {
   family?: boolean;
   /** Belongs to the player rather than the device, whatever its policy: it moves with the account slot (below). */
   player?: boolean;
-  /** Copies merge by union instead of newest-wins (a list that only grows: the granted cosmetics). */
-  merge?: "union";
+  /**
+   * Copies merge instead of newest-wins. "union": a list of strings that only grows (the granted cosmetics). An
+   * `entriesBy` record: each named list is unioned by its entries' own id (the fields named), so what either copy filed
+   * stands once; every other field is the newer copy's, and a field that is a map takes both copies' keys.
+   */
+  merge?: "union" | KeyedMerge;
 };
+
+/** A record whose lists merge by their entries' own ids: list name to the fields that name an entry. */
+export type KeyedMerge = { entriesBy: Record<string, readonly string[]> };
 
 const local = (policy: SavePolicy, names: string[], extra: Partial<SaveRecordSpec> = {}): SaveRecordSpec[] =>
   names.map((name) => ({ name, area: "local", policy, ...extra }));
@@ -59,8 +66,11 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     "paper-fu-quarterly-review-v1", "paper-fu-fundamentals-v1", "paper-fu-story-mode-v1", "paper-fu-personnel-v1",
     "paper-fu-living-dojo-v1", "finished-bouts-v1", "paper-fu-banter-v1", "paper-fu-orientation-v1",
     "paper-fu-cosmetics-v1", "paper-fu-card-picks-v1", "dojo-binder-v1", "paper-fu-forge-v3", "paper-fu-forge-v1",
-    "paper-fu-forge-field-v1", "paper-fu-forge-workshop-v1", "paper-fu-rules-certified-v1", "ddb-saved-teams",
+    "paper-fu-forge-field-v1", "paper-fu-rules-certified-v1", "ddb-saved-teams",
   ]),
+  // The Workshop (app/forge/workshop.ts): Gold Star grants, spends and refinements, each by its own id, so a Gold Star
+  // spent or granted on either device stands once after a sync (SP-3) and neither device's spend is dropped.
+  ...local("progress", ["paper-fu-forge-workshop-v1"], { merge: { entriesBy: { grants: ["source"], spends: ["kind", "target", "option"], refinements: ["catalogId"] } } }),
   // Story Mode v2, the Saga (app/story/story-store.ts, engine/story/saga.mjs SAGA_KEY): won chapters, Gold Stars and the run in
   // progress as seed + actions. The story archive (ARCHIVE_KEY) keeps the v1 Story Mode save's permanent finds,
   // union-merged on every load by absorbV1.

@@ -8,7 +8,8 @@
 //     The cloud copy is the base, so every device ends up with the same career id. The wallet merges by its ledger,
 //     booked to this device's ledger source, which never travels in the record.
 //   - Every other record: the copy changed most recently wins (each record has its own change time); a tie goes to
-//     the cloud's copy.
+//     the cloud's copy. A record whose manifest entry names a merge keeps both copies' entries instead: a list of
+//     strings by union, the Workshop's grants and spends each by its own id (save-manifest.ts `merge`).
 //   - Nothing is removed by a sync. A record this build does not know (a newer build's) travels on untouched.
 //   - A career written by a newer build is never merged or replaced here: this build stops syncing until it is updated.
 //   - Writes say which revision they last saw; if another device wrote in between, download, merge and try again.
@@ -21,7 +22,7 @@
 //     "device-full" rather than up to date, so the next sync writes it again.
 import { CAREER_KEY, canonicalCareer, careerRecordText, crc32, economy, parseStoredRecord } from "../career/career.ts";
 import { CAREER_SCHEMA } from "../../engine/economy/collection.mjs";
-import { isHeavy, isSynced, recordName, recordSpec } from "./save-manifest.ts";
+import { isHeavy, isSynced, recordName, recordSpec, type KeyedMerge } from "./save-manifest.ts";
 import { stampOf, type SaveStamps } from "./save-store.ts";
 import { softFailure } from "./soft-failure.ts";
 import { CLOUD_RECORD_NAME, CLOUD_SAVE_MAX_BYTES, cloudSaveProblem } from "./cloud-save-rules.ts";
@@ -113,6 +114,40 @@ function unionOf(left: string, right: string): string | null {
   } catch (error) { softFailure("cloud-union-record", error); return null; }
 }
 
+type RecordObject = Record<string, unknown>;
+const isRecordObject = (value: unknown): value is RecordObject => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+/** An entry's own id: the values of the fields that name it. */
+const entryId = (entry: unknown, fields: readonly string[]) => JSON.stringify(fields.map((field) => (isRecordObject(entry) ? entry[field] : undefined)));
+
+/**
+ * Two copies of a record whose lists merge by their entries' own ids (save-manifest.ts KeyedMerge), or null when
+ * either is not an object. `newer` is the copy newest-wins would keep: its fields and entries come first, and the
+ * older copy adds the entries it alone holds and the map keys it alone holds. Merging the result again adds nothing.
+ */
+function keyedMergeOf(newer: string, older: string, { entriesBy }: KeyedMerge): string | null {
+  try {
+    const [kept, other] = [JSON.parse(newer), JSON.parse(older)] as unknown[];
+    if (!isRecordObject(kept) || !isRecordObject(other)) return null;
+    const merged: RecordObject = { ...other, ...kept };
+    for (const field of Object.keys(merged)) {
+      const fields = entriesBy[field];
+      const [first, second] = [kept[field], other[field]];
+      if (fields && Array.isArray(first) && Array.isArray(second)) {
+        const held = new Set(first.map((entry) => entryId(entry, fields)));
+        merged[field] = [...first, ...second.filter((entry) => !held.has(entryId(entry, fields)))];
+      } else if (!fields && isRecordObject(first) && isRecordObject(second)) merged[field] = { ...second, ...first };
+    }
+    return JSON.stringify(merged);
+  } catch (error) { softFailure("cloud-keyed-record", error); return null; }
+}
+
+/** The merge a record's manifest entry names, or null to keep the newer copy whole. */
+function recordMergeOf(name: string, newer: string, older: string): string | null {
+  const rule = recordSpec(name)?.merge;
+  if (rule === "union") return unionOf(newer, older);
+  return rule ? keyedMergeOf(newer, older, rule) : null;
+}
+
 /** Merge this device's save with the cloud's, record by record. Nothing is removed. */
 export function mergeSaves(local: CloudSave, remote: CloudSave | null, now = new Date(), ledgerSource?: string): CloudSave {
   if (!remote) return { ...local, savedAt: now.toISOString() };
@@ -128,10 +163,12 @@ export function mergeSaves(local: CloudSave, remote: CloudSave | null, now = new
     if (name === CAREER) keys[name] = mergeCareerRecords(mine, theirs, ledgerSource)!;
     else if (mine === undefined) keys[name] = theirs;
     else if (theirs === undefined) keys[name] = mine;
-    else if (recordSpec(name)?.merge === "union" && unionOf(mine, theirs) !== null) keys[name] = unionOf(mine, theirs)!;
-    // A tie (two copies with no change time) goes to the cloud's copy, so every device settles on the same one
-    // instead of each keeping its own and the cloud flipping between them.
-    else keys[name] = Date.parse(theirsAt) >= Date.parse(mineAt) ? theirs : mine;
+    else {
+      // A tie (two copies with no change time) goes to the cloud's copy, so every device settles on the same one
+      // instead of each keeping its own and the cloud flipping between them.
+      const [newer, older] = Date.parse(theirsAt) >= Date.parse(mineAt) ? [theirs, mine] : [mine, theirs];
+      keys[name] = recordMergeOf(name, newer, older) ?? newer;
+    }
     stamps[name] = later(mineAt, theirsAt);
   }
   return { format: "paper-fu-profile", version: 1, savedAt: now.toISOString(), keys, stamps };

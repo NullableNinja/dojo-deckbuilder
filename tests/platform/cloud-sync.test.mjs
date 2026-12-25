@@ -397,3 +397,33 @@ test("a kept session record edited to claim an entitlement grants nothing when t
   const session = await cloud.identity();
   assert.deepEqual([session.entitlements, session.verified], [[], false]);
 });
+
+// ---- A record merged by its entries' own ids (save-manifest.ts KeyedMerge; the Workshop, SP-3) ----------------------
+const KEYED = "paper-fu-forge-workshop-v1";
+const keyedSave = (record, at) => ({ format: "paper-fu-profile", version: 1, savedAt: at, keys: { [KEYED]: JSON.stringify(record) }, stamps: { [KEYED]: at } });
+const keyedMerge = (local, remote) => JSON.parse(mergeSaves(local, remote).keys[KEYED]);
+const EARLY = "2026-12-11T10:00:00.000Z";
+const LATE = "2026-12-11T11:00:00.000Z";
+
+test("a keyed record keeps each copy's entries once, by their own id, and the newer copy's other fields", () => {
+  const phone = { v: 2, upgradesOn: false, grants: [{ source: "story:a", count: 2, at: EARLY }], spends: [{ kind: "track", target: "F1", option: "L1", at: EARLY }], refinements: [], specialties: { F1: "speed" } };
+  const laptop = { v: 2, upgradesOn: true, grants: [{ source: "story:a", count: 2, at: LATE }, { source: "story:b", count: 1, at: LATE }], spends: [{ kind: "track", target: "F1", option: "L1", at: LATE }, { kind: "refinement", target: "C1", option: "ap", at: LATE }], refinements: [{ catalogId: "C1", option: "ap", at: LATE }], specialties: { F2: "guard" } };
+  for (const merged of [keyedMerge(keyedSave(phone, EARLY), keyedSave(laptop, LATE)), keyedMerge(keyedSave(laptop, LATE), keyedSave(phone, EARLY))]) {
+    assert.deepEqual(merged.grants.map((grant) => grant.source), ["story:a", "story:b"], "a grant filed on both copies counts once");
+    assert.deepEqual(merged.spends.map((spend) => `${spend.kind}:${spend.target}:${spend.option}`), ["track:F1:L1", "refinement:C1:ap"], "the same spend on both copies is charged once; each copy's own spend stands");
+    assert.equal(merged.spends[0].at, LATE, "an entry on both copies is the newer copy's");
+    assert.deepEqual(merged.refinements.map((entry) => entry.catalogId), ["C1"]);
+    assert.deepEqual(merged.specialties, { F1: "speed", F2: "guard" }, "a map takes both copies' keys");
+    assert.equal(merged.upgradesOn, true, "a plain field is the newer copy's");
+  }
+});
+
+test("a keyed record merged again adds nothing, and a copy that is not an object leaves the newer copy whole", () => {
+  const phone = keyedSave({ grants: [{ source: "story:a", count: 1, at: EARLY }], spends: [] }, EARLY);
+  const laptop = keyedSave({ grants: [{ source: "story:b", count: 1, at: LATE }], spends: [] }, LATE);
+  const once = mergeSaves(phone, laptop);
+  assert.deepEqual(mergeSaves(once, laptop).keys[KEYED], once.keys[KEYED]);
+  assert.deepEqual(mergeSaves(once, phone).keys[KEYED], once.keys[KEYED]);
+  const broken = keyedSave([1, 2], EARLY);
+  assert.equal(mergeSaves(broken, laptop).keys[KEYED], laptop.keys[KEYED]);
+});

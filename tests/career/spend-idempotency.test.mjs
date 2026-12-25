@@ -4,8 +4,7 @@
 //   (a) a reload: the store is rebuilt from storage after the spend;
 //   (b) a two-device merge: one copy spent and the other did not, or both copies made the same spend;
 //   (c) a replay: the same receipt is filed twice on one copy.
-// A case that fails today is a finding (docs/qa/bug-hunt-2026-12.md): it still runs, marked `todo` with the finding's
-// id, so it reports without failing the suite until it is fixed.
+// Each case that failed when the sweep ran was a finding (docs/qa/bug-hunt-2026-12.md SP-1 to SP-3); all are fixed now.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CAREER_KEY, createCareerStore, crc32, economy } from "../../app/career/career.ts";
@@ -59,18 +58,6 @@ const SPENDS = [
     store: (store) => store.grantRewards({ receiptId: "sweep:stub", mode: "story-mode", rewards: [{ kind: STUB, count: 1 }] }) },
 ];
 
-/**
- * The findings this sweep reported (docs/qa/bug-hunt-2026-12.md). SP-1: two offline copies that open the same pack (or
- * draw the same foil) get the same cards, which merge to one pack, but each copy's ticket (or sheet) is booked to its
- * own ledger source and a merge charges both.
- */
-const SP1 = "SP-1: the same pack or foil draw made on two copies is charged twice on a merge (not fixed yet)";
-const SP3 = "SP-3: Gold Star spends on two devices: the cloud keeps the later record and drops the other's spends (not fixed yet)";
-const FINDINGS = {
-  "opening a booster (openBooster) / both": SP1,
-  "drawing a foil (drawFoil) / both": SP1,
-};
-const finding = (name, kase) => FINDINGS[`${name} / ${kase}`];
 
 function memoryStorage() {
   const map = new Map();
@@ -79,7 +66,7 @@ function memoryStorage() {
 const storeOn = (storage) => createCareerStore({ storage: () => storage, now: () => new Date(AT), random: () => 0.42 });
 
 for (const spend of SPENDS) {
-  test(`${spend.name}: a spend on one copy is kept by a merge with an untouched copy`, { todo: finding(spend.name, "one") }, () => {
+  test(`${spend.name}: a spend on one copy is kept by a merge with an untouched copy`, () => {
     const base = funded();
     const phone = spend.engine(onDevice(base, "phone"));
     const laptop = onDevice(base, "laptop");
@@ -89,7 +76,7 @@ for (const spend of SPENDS) {
     assert.deepEqual(holdings(economy.mergeCareers(laptop, phone, { source: "laptop" })), expected, "the laptop merges the phone's copy");
   });
 
-  test(`${spend.name}: a spend after a reload is kept, neither refunded nor charged again`, { todo: finding(spend.name, "reload") }, () => {
+  test(`${spend.name}: a spend after a reload is kept, neither refunded nor charged again`, () => {
     const storage = memoryStorage();
     storage.setItem(CAREER_KEY, JSON.stringify({ checksum: crc32(JSON.stringify(funded())), data: funded() }));
     const before = holdings(storeOn(storage).get().state);
@@ -102,10 +89,10 @@ for (const spend of SPENDS) {
   });
 }
 
-// Both copies make the same spend: a pack or foil draw is rolled from (seed, pack serial), so two offline copies get
-// the same cards, which merge to one pack; it must cost one ticket or sheet.
+// Both copies make the same spend (SP-1): a pack or foil draw is rolled from (seed, pack serial), so two offline copies
+// get the same cards, which merge to one pack; it must cost one ticket or sheet.
 for (const spend of SPENDS.slice(0, 2)) {
-  test(`${spend.name}: made on two copies of one career, a merge charges it once`, { todo: finding(spend.name, "both") }, () => {
+  test(`${spend.name}: made on two copies of one career, a merge charges it once`, () => {
     const base = funded();
     const phone = spend.engine(onDevice(base, "phone"));
     const laptop = spend.engine(onDevice(base, "laptop"));
@@ -195,10 +182,27 @@ test("Gold Stars: a spend on one device is kept by a cloud merge with an untouch
   assert.deepEqual(workshopHoldings(mergedWorkshop(untouched, phone)), workshopHoldings(spent), "the laptop merges the phone's copy");
 });
 
-test("Gold Stars: spends on two devices both stand after a cloud merge", { todo: SP3 }, () => {
+test("Gold Stars: spends on two devices both stand after a cloud merge (SP-3)", () => {
   const phone = fileLevel(starred()).workshop;
   const laptop = refine(starred()).workshop;
   const expected = { track: workshopHoldings(phone).track, refined: workshopHoldings(laptop).refined, balance: workshopHoldings(starred()).balance - 2 };
   assert.deepEqual(workshopHoldings(mergedWorkshop(saveOf(phone, AT), saveOf(laptop, LATER))), expected, "the phone merges the laptop's later record");
   assert.deepEqual(workshopHoldings(mergedWorkshop(saveOf(laptop, LATER), saveOf(phone, AT))), expected, "the laptop merges the phone's earlier record");
+});
+
+test("Gold Stars: the same track level filed on two devices is charged once after a cloud merge", () => {
+  const phone = fileLevel(starred()).workshop;
+  const laptop = fileLevel(starred()).workshop;
+  const expected = workshopHoldings(phone);
+  assert.notDeepEqual(expected, workshopHoldings(starred()), "the spend changes something (the case is not vacuous)");
+  assert.deepEqual(workshopHoldings(mergedWorkshop(saveOf(phone, AT), saveOf(laptop, LATER))), expected);
+  assert.deepEqual(workshopHoldings(mergedWorkshop(saveOf(laptop, LATER), saveOf(phone, AT))), expected);
+});
+
+test("Gold Stars: grants from different sources on two devices both stand after a cloud merge", () => {
+  const phone = grantStamps(starred(), "sweep:phone-chapter", 2, AT).workshop;
+  const laptop = grantStamps(starred(), "sweep:laptop-chapter", 1, LATER).workshop;
+  const expected = workshopHoldings(starred()).balance + 3;
+  assert.equal(workshopHoldings(mergedWorkshop(saveOf(phone, AT), saveOf(laptop, LATER))).balance, expected);
+  assert.equal(workshopHoldings(mergedWorkshop(saveOf(laptop, LATER), saveOf(phone, AT))).balance, expected);
 });
