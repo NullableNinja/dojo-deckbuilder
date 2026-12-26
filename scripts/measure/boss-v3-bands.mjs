@@ -88,6 +88,10 @@ export const CELL_SEEDS = Object.freeze({
   // are dealt enough that three spreads stay at or under 2.4, which cannot flag at any margin.
   "custodian-rival auto": 384,
   "warranty-void-final-boss memo off": 864,
+  // Each would be at risk at 1.3 times its recorded spread so far (a spread from nine runs is itself rough).
+  "warranty-void-final-boss auto": 288,
+  "archive-final-boss auto": 288,
+  "ladder auto": 288,
 });
 
 /** The seeds a seedable cell is dealt by default (SEEDS; STUDENT_SEEDS for a Student cell; PLAYER_TEAMS.seeds for the
