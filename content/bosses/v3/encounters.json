@@ -668,7 +668,7 @@
       "id": "foldwell-final-boss",
       "profile": "DDB-BPR-CORE-003",
       "stage": "final-boss",
-      "hp": 77,
+      "hp": 75,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-016",
