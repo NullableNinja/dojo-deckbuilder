@@ -472,7 +472,7 @@
       "id": "buffer-mini-boss",
       "profile": "DDB-BPR-CORE-004",
       "stage": "mini-boss",
-      "hp": 66,
+      "hp": 63,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-011",
@@ -556,7 +556,7 @@
       "id": "warranty-void-final-boss",
       "profile": "DDB-BPR-CORE-010",
       "stage": "final-boss",
-      "hp": 92,
+      "hp": 91,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-013",

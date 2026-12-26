@@ -77,7 +77,6 @@ export const CELL_SEEDS = Object.freeze({
   "case refund-denial": 264,
   "buffer-mini-boss memo off": 672,
   "snack-fu-rival auto": 360,
-  "warranty-void-final-boss memo off": 216,
   "foldwell-final-boss auto": 168,
   // Sized again from the nine-run recorded spreads, which put three more holding cells at risk (P6-16, lead decision):
   // probed at their new counts over six deals before the re-record. The player teams' median then reads about 61,
@@ -85,6 +84,10 @@ export const CELL_SEEDS = Object.freeze({
   "cone-rival student": 1296,
   "foldwell-final-boss student": 1200,
   "ladder player teams": 56,
+  // From a stopped re-record's first six runs: Custodian's Auto and Warranty's memo-off rate sit on their edges and
+  // are dealt enough that three spreads stay at or under 2.4, which cannot flag at any margin.
+  "custodian-rival auto": 384,
+  "warranty-void-final-boss memo off": 864,
 });
 
 /** The seeds a seedable cell is dealt by default (SEEDS; STUDENT_SEEDS for a Student cell; PLAYER_TEAMS.seeds for the
