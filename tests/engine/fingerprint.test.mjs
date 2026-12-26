@@ -22,9 +22,11 @@ import { baseRosterData } from "../fixtures/base-roster.mjs";
 // parts now add up to the totals (DEF change, Piercing, minimums and the Second Printing's Attack Power parts); with
 // breakdowns stripped every decision, event and winner is byte-identical. Re-recorded Dec 23 for the rules-and-cards
 // batch, which lands CARDS W1, W2 and W4 and the breakdown together; these are those changes combined, nothing new.
+// Re-recorded Dec 23 (CARDS W4c, R3): Breathe In, Violence Out and Three Breaths, One Regret give their next Attack its
+// Focus and Momentum, and the Quick Duel and Tag Team games play them (docs/decisions/cards-printed-text-wins.md CARDS-W4c).
 const GOLDEN = {
-  "quick-duel": "c20f9fc26a1fab58e5d1bf4b",
-  "tag-team": "18be2b47d1020afa0fece6f1",
+  "quick-duel": "5821f45127be32ebfeeed670",
+  "tag-team": "1bc220010ca38d3629838f01",
   "standard-clash": "b7b165445ad299399ff795e3",
   "dojo-drama": "136509801ff53e1e1939fa59",
 };

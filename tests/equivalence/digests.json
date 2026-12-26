@@ -179,17 +179,17 @@
               },
               "foeHp": 0,
               "foeMaxHp": 25,
-              "hp": 3,
+              "hp": 6,
               "maxHp": 25,
               "n": 3,
               "opponentId": "DDB-CHR-CORE-008",
               "promotions": 4,
               "reversals": 2,
-              "rounds": 6,
+              "rounds": 5,
               "won": true
             }
           ],
-          "savedHash": "b46d17635df1b3c9",
+          "savedHash": "893bba7f1c8341ba",
           "sheet": {
             "count": 3,
             "edition": "second-printing",
@@ -360,13 +360,13 @@
               },
               "foeHp": 0,
               "foeMaxHp": 25,
-              "hp": 19,
+              "hp": 4,
               "maxHp": 25,
               "n": 2,
               "opponentId": "DDB-CHR-CORE-017",
-              "promotions": 3,
+              "promotions": 4,
               "reversals": 2,
-              "rounds": 5,
+              "rounds": 6,
               "won": true
             },
             {
@@ -386,7 +386,7 @@
               "won": false
             }
           ],
-          "savedHash": "ab6f2f67637ec9ec",
+          "savedHash": "878b38d8b35f00cf",
           "sheet": {
             "count": 3,
             "edition": "second-printing",
@@ -1299,20 +1299,20 @@
     "ladder-auto-styles": {
       "cases": {
         "balanced/seed-1": {
-          "boutHash": "df6c6658ceb4f510",
+          "boutHash": "fcc19d305c2ba5b6",
           "hp": 0,
           "merit": 464,
-          "orderLogHash": "e74616e722e56056",
-          "receiptsHash": "d43a8c349295c314",
+          "orderLogHash": "60ea4d16836ea9cb",
+          "receiptsHash": "42ed36daa5088fb0",
           "status": "lost",
-          "stop": 79,
+          "stop": 97,
           "stopReason": "run-over",
           "tally": {
-            "bouts": 21,
-            "choices": 59,
+            "bouts": 25,
+            "choices": 74,
             "merit": 1350,
             "unpaid": 0,
-            "won": 19
+            "won": 23
           }
         },
         "balanced/seed-2": {
@@ -1333,7 +1333,7 @@
           }
         },
         "combo-hunter/seed-1": {
-          "boutHash": "eaa12d5296351e0d",
+          "boutHash": "c6a84e8e4eb91778",
           "hp": 0,
           "merit": 463,
           "orderLogHash": "0a7282ddf9819d3e",
@@ -1350,7 +1350,7 @@
           }
         },
         "combo-hunter/seed-2": {
-          "boutHash": "b11755fdd69f50e3",
+          "boutHash": "a282341b680d87b9",
           "hp": 40,
           "merit": 464,
           "orderLogHash": "7de64e24d18cc68b",
@@ -1367,7 +1367,7 @@
           }
         },
         "defensive/seed-1": {
-          "boutHash": "ad8671304b70f5e4",
+          "boutHash": "a93aa2c15a580b5e",
           "hp": 66,
           "merit": 464,
           "orderLogHash": "94790a77720827f2",
@@ -1384,7 +1384,7 @@
           }
         },
         "defensive/seed-2": {
-          "boutHash": "99c8a4b2152af3e4",
+          "boutHash": "f0ab1b966b1a1f65",
           "hp": 65,
           "merit": 464,
           "orderLogHash": "2743ef3363a9f6dd",
@@ -1435,7 +1435,7 @@
           }
         },
         "tempo/seed-1": {
-          "boutHash": "bafbb88ea014b59f",
+          "boutHash": "0086ddf525a0edb6",
           "hp": 0,
           "merit": 464,
           "orderLogHash": "ba6f790c14e5eddc",
@@ -1550,7 +1550,7 @@
           "won": true
         },
         "seed-5": {
-          "decisionHash": "d3c1e311e3d21c79",
+          "decisionHash": "261c471305808cc6",
           "decisions": 100,
           "eligible": true,
           "finalHp": [
@@ -2063,14 +2063,14 @@
           "winner": 0
         },
         "seed-6": {
-          "decisionHash": "416b9671cab1d5ce",
+          "decisionHash": "a3d49a05a92df7ac",
           "decisions": 170,
           "eligible": true,
           "finalHp": [
-            15,
+            14,
             0
           ],
-          "fromEvent": 148,
+          "fromEvent": 149,
           "handTurns": 2,
           "merit": 276,
           "payrollHash": "7970ea5ac650ed57",
