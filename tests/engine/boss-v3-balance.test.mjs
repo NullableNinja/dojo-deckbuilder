@@ -79,12 +79,14 @@ test("a check drifting within its recorded noise is not a regression; a check wi
 
 // P6-16, self-enforcing: a holding check flags only by landing past its band edge beyond its allowance, so one that
 // sits close to its edge needs enough seeds that three spreads stay within its margin plus its allowance. Re-derived
-// from today's measured values and the stored spreads (scaled to each cell's seeds), so content that moves a check
-// toward its edge fails here until its CELL_SEEDS entry is raised.
+// from today's measured values and the larger of two spreads: the stored six-run one (scaled to each cell's seeds) and
+// the baseline's recorded nine-run one (already at those seeds). A spread from so few runs is itself rough, so the
+// larger one judges. Content that moves a check toward its edge fails here until its CELL_SEEDS entry is raised.
+const spreadOf = (key) => Math.max((cellNoise[key] ?? 0) / Math.sqrt(seedFactor(key)), baseline.noise[key] ?? 0);
 test("no holding check is at risk of flagging on a re-deal: each one near its edge has CELL_SEEDS enough", () => {
   const atRisk = bandChecks(report)
-    .filter((check) => check.miss === 0 && cellNoise[check.key] > 0)
-    .map((check) => ({ check, noise: cellNoise[check.key] / Math.sqrt(seedFactor(check.key)) }))
+    .filter((check) => check.miss === 0 && spreadOf(check.key) > 0)
+    .map((check) => ({ check, noise: spreadOf(check.key) }))
     .filter(({ check, noise }) => holdingAtRisk(check, noise))
     .map(({ check, noise }) => `${check.key}: value ${check.value}, spread ${noise.toFixed(2)} at ${seedFactor(check.key).toFixed(2)}x seeds`);
   assert.deepEqual(atRisk, [], "raise these cells' CELL_SEEDS (scripts/measure/boss-v3-bands.mjs)");

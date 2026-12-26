@@ -8,7 +8,9 @@
 // Deterministic: seeds 1..N. Usage: node scripts/measure/boss-v3-sim.mjs [seeds=40] [--json]
 // --bands: the stack review P6 bands instead (scripts/measure/boss-v3-bands.mjs: four teams, Student, the raid), with
 // [seeds] per team (default 96), and every band missed. --bands --record also writes the misses as the slow gate's
-// ratchet baseline (tests/engine/boss-v3-balance.baseline.json); record only after tuning lowers them.
+// ratchet baseline (tests/engine/boss-v3-balance.baseline.json); record only after tuning lowers them. --runs <dir>
+// keeps each of the recorder's runs there as it finishes and reuses it on the next try, so a restart loses one run,
+// not all nine. Use a fresh folder for each state of the code: a kept run is reused only when its seeds match.
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
 import { Rng } from "../../engine/rng.mjs";
@@ -16,8 +18,8 @@ import { baselinePolicy } from "../../engine/bots/policies.mjs";
 import { withAnswerMemo } from "../../engine/bots/boss-memo.mjs";
 import { policyFor } from "../../engine/bout/policy.mjs";
 import { agendaEncounter, caseEncountersV3, drawLadderV3, V3_CASES, V3_ENCOUNTERS } from "../../engine/bosses/v3/content.mjs";
-import { readFileSync, writeFileSync } from "node:fs";
-import { bandBaseline, bandProblems, measureBands, ROLL_KEYS } from "./boss-v3-bands.mjs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { bandBaseline, bandProblems, CELL_SEEDS, measureBands, ROLL_KEYS } from "./boss-v3-bands.mjs";
 
 const args = process.argv.slice(2);
 const SEEDS = Number(args.find((arg) => /^\d+$/.test(arg)) ?? 40);
@@ -57,9 +59,23 @@ export function report() {
   return { seeds: SEEDS, rows, regionalManager: agendaDamage() };
 }
 
+const RUNS_DIR = args.includes("--runs") ? args[args.indexOf("--runs") + 1] : null;
+/** One band measurement, kept in RUNS_DIR as it finishes and reused from there when its seeds match. */
+async function measured(name, options) {
+  const file = RUNS_DIR && `${RUNS_DIR}/${name}.json`;
+  const seeding = { seeds: options.seeds, cellSeeds: CELL_SEEDS };
+  if (file && existsSync(file)) {
+    const kept = JSON.parse(readFileSync(file, "utf8"));
+    if (JSON.stringify(kept.seeding) === JSON.stringify(seeding)) { console.log(`Reusing ${file}.`); return kept.report; }
+  }
+  const report = await measureBands(options);
+  if (file) { mkdirSync(RUNS_DIR, { recursive: true }); writeFileSync(file, JSON.stringify({ seeding, report })); }
+  return report;
+}
+
 /** The P6 bands as a table: one row per fight, then every band it misses. */
 async function printBands() {
-  const out = await measureBands({ seeds: Number(args.find((arg) => /^\d+$/.test(arg)) ?? 96) });
+  const out = await measured("plain", { seeds: Number(args.find((arg) => /^\d+$/.test(arg)) ?? 96) });
   if (JSON_OUT) { console.log(JSON.stringify(out, null, 2)); return; }
   console.log(`Bosses V3 bands, ${out.seeds} seeds per team (Student ${out.studentSeeds} in all), teams ${out.teams.map((team) => team.join("+")).join(" | ")}\n`);
   console.log("| Fight | Auto (median) | Auto by team | Memo off | Student |\n|---|---|---|---|---|");
@@ -75,7 +91,7 @@ async function printBands() {
     const kept = JSON.parse(readFileSync(file, "utf8"));
     // Each check's noise: the whole measurement again with every judgement's rolls dealt anew, once per key.
     const redealt = [];
-    for (const rollKey of ROLL_KEYS) { console.log(`Re-dealing the rolls (${rollKey})...`); redealt.push(await measureBands({ seeds: out.seeds, rollKey })); }
+    for (const rollKey of ROLL_KEYS) { console.log(`Re-dealing the rolls (${rollKey})...`); redealt.push(await measured(rollKey, { seeds: out.seeds, rollKey })); }
     const { misses, noise } = bandBaseline(out, redealt);
     writeFileSync(file, `${JSON.stringify({ ...kept, seeds: out.seeds, studentSeeds: out.studentSeeds, rollKeys: ROLL_KEYS, misses, noise }, null, 2)}\n`);
     console.log(`\nRecorded ${Object.keys(misses).length} misses (${Object.keys(noise).length} with noise) in tests/engine/boss-v3-balance.baseline.json.`);

@@ -78,8 +78,13 @@ export const CELL_SEEDS = Object.freeze({
   "buffer-mini-boss memo off": 672,
   "snack-fu-rival auto": 360,
   "warranty-void-final-boss memo off": 216,
-  "cone-rival student": 768,
   "foldwell-final-boss auto": 168,
+  // Sized again from the nine-run recorded spreads, which put three more holding cells at risk (P6-16, lead decision):
+  // probed at their new counts over six deals before the re-record. The player teams' median then reads about 61,
+  // over its band: a named miss now, not a holding check.
+  "cone-rival student": 1296,
+  "foldwell-final-boss student": 1200,
+  "ladder player teams": 56,
 });
 
 /** The seeds a seedable cell is dealt by default (SEEDS; STUDENT_SEEDS for a Student cell; PLAYER_TEAMS.seeds for the
