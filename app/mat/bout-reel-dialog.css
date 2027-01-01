@@ -338,6 +338,9 @@
   .bout-reel__caption { font-size: 14px; }
   /* The big moment's nudge (first in the controls, its choice under it) sits a size smaller; the K.O. lands on the fighters, not the plates. */
   .bout-reel__controls .bout-reel__nudge { font-size: 13px; line-height: 1.15; }
+  /* When the fighters' floor needs it, the offer keeps to one line before the beat's line does, its name giving way so
+     it still ends on its question (useStageRoom's keepFighterFloor, ClippedLine); one that cannot keeps its two. */
+  .bout-reel[open][data-offer-tight] .bout-reel__controls .bout-reel__nudge:not([data-unfit]) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; }
   .bout-reel[open] .bout-reel__ko { top: 64%; font-size: 40px; }
 }
 @media (orientation: portrait) and (max-height: 720px) and (max-width: 340px) {

@@ -121,7 +121,13 @@ test("on a short phone, upright or held sideways, the strip shows the key three 
   assert.match(shortest, /\.reel-status__facts \{ flex-wrap: wrap;/, "what does not fit wraps");
   assert.match(shortest, /\.reel-status__facts > :not\(\[data-fact="round"\], \[data-fact="hp"\], \[data-fact="momentum"\]\), \.reel-status__cap \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/, "Belt, the location, the hand and Momentum's cap step off the line but stay as text");
   assert.match(read("app/mat/bout-reel-dialog.tsx"), /<span className="reel-status__cap">\{` \/ \$\{status\.momentumCap\}`\}<\/span>/, "the cap is its own text, after each fighter's Momentum");
-  assert.match(read("app/mat/bout-reel-dialog.tsx"), /if \(room < floor\) reel\.dataset\.tight = "";\n  else if \(room - 2 \* line >= floor\) delete reel\.dataset\.tight;/, "the fighters' floor takes its room from the beat's line, which lets go only with a line spare");
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /else reel\.dataset\.tight = "";\n  \} else if \("tight" in reel\.dataset\) \{\n    if \(room - 2 \* line >= floor\) delete reel\.dataset\.tight;/, "the fighters' floor takes its room from the beat's line, which lets go only with a line spare");
+  // The caption follow-up (lead): the finish-it offer's line gives way first, to one line, then the beat's line; a line
+  // held to its lines gives way inside a name, so it still ends on its result.
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /if \(offer && !\("offerTight" in reel\.dataset\) && offer\.offsetHeight > 1\.5 \* offerLine\) reel\.dataset\.offerTight = "";\n    else reel\.dataset\.tight = "";/, "the offer's line keeps to one before the caption does");
+  assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel\[open\]\[data-offer-tight\] \.bout-reel__controls \.bout-reel__nudge:not\(\[data-unfit\]\) \{ display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; \}/);
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /give=\{lineGives\(fighters, beat\?\.kind === "attack" \? cardName\(beat\.card\) : null\)\}/, "the caption gives way inside the fighters' names, then the card's");
+  assert.match(read("app/mat/reel-clipped-line.tsx"), /\{spoken && <span className="sr-only">\{text\}<\/span>\}/, "a screen reader still gets the whole line");
   assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel\[open\]\[data-tight\] > \.bout-reel__caption \{ min-height: auto; -webkit-line-clamp: 1; line-clamp: 1; \}/);
   const fonts = read("scripts/check/reel-finish-check.mjs");
   assert.match(fonts, /const WIDE_FONT_SIZES = \["360x640"\];/, "a run at 360x640 in a wide fallback font");

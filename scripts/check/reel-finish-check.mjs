@@ -236,11 +236,29 @@ function tabWordsClipped() {
   return problems;
 }
 
+/**
+ * In the page: a line held to its lines ends on its result (lead, the caption follow-up): the beat's caption and the
+ * finish-it offer give way inside a name ("… for 1", "take over?"), never cut off at their end; and once the beat's line
+ * has given way to one (`data-tight`), the offer's line, which gives way first, is one line too where it can be.
+ */
+function linesEndOnResult() {
+  const reel = document.querySelector("dialog.bout-reel[open]");
+  const caption = reel?.querySelector(":scope > .bout-reel__caption"), offer = reel?.querySelector(".bout-reel__controls .bout-reel__nudge");
+  const drawn = (line) => [...line.querySelectorAll(":scope > [aria-hidden]")].map((part) => part.textContent).join("") || line.textContent;
+  const problems = [];
+  for (const [name, line] of [["caption", caption], ["finish-it offer", offer]]) {
+    if (line && line.scrollHeight > line.clientHeight + 1) problems.push(`the ${name} is cut off at its end ("${drawn(line).trim().slice(-40)}" needs ${line.scrollHeight}px of ${line.clientHeight}px)`);
+  }
+  // An offer whose question alone runs past one line (larger text) keeps its two (ClippedLine's `data-unfit`).
+  if (offer && "tight" in reel.dataset && !("unfit" in offer.dataset) && offer.getBoundingClientRect().height > 1.5 * parseFloat(getComputedStyle(offer).lineHeight)) problems.push("the caption keeps to one line while the finish-it offer still takes two");
+  return problems;
+}
+
 /** One read of the reel while it plays: its watched parts, Story's Stop autopilot, and from 390x844 up the trailing
  *  row whole (only a smaller phone's may scroll in its own box, code desk on #671). */
 async function readWatched(page, size) {
   const watched = await page.evaluate(watchedParts, Boolean(size.whole));
-  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size)), ...await page.evaluate(wordsUnderFloor), ...await page.evaluate(stripScrolls), ...await page.evaluate(smallFighterCovered), ...await page.evaluate(tabWordsClipped)];
+  const problems = [...watched.problems, ...await page.evaluate(stopProblems, isPhone(size)), ...await page.evaluate(wordsUnderFloor), ...await page.evaluate(stripScrolls), ...await page.evaluate(smallFighterCovered), ...await page.evaluate(tabWordsClipped), ...await page.evaluate(linesEndOnResult)];
   const hidden = size.rowWhole ? await page.evaluate(trailingHidden) : 0;
   if (hidden > 1) problems.push(`the trailing row scrolls ${hidden}px inside its own box`);
   if (size.rowShown) problems.push(...await page.evaluate(trailingControlsCut));
@@ -402,6 +420,12 @@ const WIDE_FONT_SIZES = ["360x640"];
  *  and nothing scrolls inside the reel (lead, PR 695: the trailing row folds to its first line and More). */
 const LARGE_TEXT_SIZES = ["360x640"];
 
+/** A reel short of room as the finish-it offer comes up (its heading 30px taller, as a long title or a larger system
+ *  font might make it): the offer's line keeps to one first, then the caption, each still ending on its result (lead,
+ *  the caption follow-up). The plain runs seldom need either lever, so this is the run that shows them. */
+const SHORT_OF_ROOM = 'dialog.bout-reel[open] > .bout-reel__head { padding-bottom: 30px !important; }';
+const SHORT_OF_ROOM_SIZES = ["360x640"];
+
 async function largeText(context) {
   await context.addInitScript(() => {
     // Not compounding: each element's own size, read before any is scaled, times 1.25; an element whose size only
@@ -423,9 +447,12 @@ async function largeText(context) {
   });
 }
 
-async function wideFonts(context) {
-  await context.addInitScript((css) => { addEventListener("DOMContentLoaded", () => { const style = document.createElement("style"); style.textContent = css; document.head.append(style); }); }, WIDE_FONTS);
+/** The page gets `css` as it loads. */
+async function addStyle(context, css) {
+  await context.addInitScript((rules) => { addEventListener("DOMContentLoaded", () => { const style = document.createElement("style"); style.textContent = rules; document.head.append(style); }); }, css);
 }
+
+const wideFonts = (context) => addStyle(context, WIDE_FONTS);
 
 export async function checkReelFinish(browser, base, failures) {
   const measured = [];
@@ -433,6 +460,7 @@ export async function checkReelFinish(browser, base, failures) {
   const wide = { open: async (context) => { await openStoryAuto(context, 4); await wideFonts(context); }, label: " wide font" };
   const large = { open: async (context) => { await openStoryAuto(context, 4); await largeText(context); }, label: " larger text" };
   const long = { open: (context) => openStoryChapter(context, 4, LONG_DEAL), label: " long deal" };
+  const squeezed = { open: async (context) => { await openStoryAuto(context, 4); await addStyle(context, SHORT_OF_ROOM); }, label: " short of room" };
   for (const size of REEL_FINISH_SIZES) for (const theme of ["light", "dark"]) {
     const row = await finishCase(browser, base, size, theme, shots, failures);
     if (row) measured.push(row);
@@ -446,6 +474,10 @@ export async function checkReelFinish(browser, base, failures) {
       const row = await finishCase(browser, base, size, theme, variant, failures);
       if (row) measured.push(row);
     }
+  }
+  for (const size of REEL_FINISH_SIZES.filter((candidate) => SHORT_OF_ROOM_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
+    const row = await finishCase(browser, base, size, theme, squeezed, failures);
+    if (row) measured.push(row);
   }
   for (const size of REEL_FINISH_SIZES.filter((candidate) => LONG_DEAL_SIZES.includes(candidate.name))) for (const theme of ["light", "dark"]) {
     const row = await finishCase(browser, base, size, theme, long, failures);
