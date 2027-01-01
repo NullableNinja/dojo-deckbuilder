@@ -6,11 +6,13 @@ import { useLayoutEffect, useRef } from "react";
 
 /**
  * The drawn words of `text`, shortening the names in `give` (parts of it, in the order they give way) with "…" while
- * they overflow their line's box: each to its first word, then, if the line still runs over, to "…" alone. A line that
- * cannot end on its result even so is marked `data-unfit` (the offer's line then keeps its two lines).
+ * they overflow their line's box: each to its first word, then, while the line still runs over, to its first letter,
+ * then to "…" alone. A line that cannot end on its result even so is marked `data-unfit` (the offer's line then keeps
+ * its two lines).
+ * `keep`: a name that is the result itself (the finish's winner): it never gives way past its first word (lead, #704).
  * `spoken`: also give a screen reader the whole words (a line read where it is; the offer's line is read elsewhere).
  */
-export function ClippedLine({ text, give, spoken = true }: { text: string; give: readonly string[]; spoken?: boolean }) {
+export function ClippedLine({ text, give, keep = null, spoken = true }: { text: string; give: readonly string[]; keep?: string | null; spoken?: boolean }) {
   const drawnRef = useRef<HTMLSpanElement>(null);
   const parts = splitAtNames(text, give);
   const key = parts.map((part) => part.text).join("\u0000");
@@ -21,15 +23,19 @@ export function ClippedLine({ text, give, spoken = true }: { text: string; give:
     const names = [...drawn.querySelectorAll<HTMLElement>("[data-give]")].sort((a, b) => Number(a.dataset.give) - Number(b.dataset.give));
     if (!names.length) return;
     const whole = names.map((name) => name.textContent ?? "");
-    const fit = () => {
+    const fit = (again = false) => {
       names.forEach((name, at) => { name.textContent = whole[at]; });
-      delete line.dataset.unfit;
-      for (const least of [firstWord, () => ""]) names.forEach((name, at) => {
-        if (overflows(line)) name.textContent = longestFitting(whole[at], least(whole[at]), (shown) => { name.textContent = shown; return !overflows(line); });
+      if (!again) delete line.dataset.unfit;
+      for (const least of [firstWord, firstLetter, () => ""]) names.forEach((name, at) => {
+        const floor = name.dataset.keep !== undefined ? firstWord(whole[at]) : least(whole[at]);
+        if (overflows(line)) name.textContent = longestFitting(whole[at], floor, (shown) => { name.textContent = shown; return !overflows(line); });
       });
-      if (!overflows(line)) return;
+      if (!overflows(line) || again) return;
       names.forEach((name, at) => { name.textContent = whole[at]; });
+      // Marked, the line gets the room its stylesheet gives an unfit line (the offer unclamped, the finish a second
+      // line), and is fitted once more in it.
       line.dataset.unfit = "";
+      fit(true);
     };
     fit();
     // The line's box changes as its room does (the caption keeping to one line, the screen turning); its words don't.
@@ -41,7 +47,7 @@ export function ClippedLine({ text, give, spoken = true }: { text: string; give:
   return <>
     {spoken && <span className="sr-only">{text}</span>}
     <span key={key} ref={drawnRef} aria-hidden={spoken ? "true" : undefined}>
-      {parts.map((part, at) => part.order === null ? part.text : <span key={at} data-give={part.order}>{part.text}</span>)}
+      {parts.map((part, at) => part.order === null ? part.text : <span key={at} data-give={part.order} data-keep={part.text === keep ? part.text : undefined}>{part.text}</span>)}
     </span>
   </>;
 }
@@ -61,6 +67,7 @@ function splitAtNames(text: string, give: readonly string[]) {
 }
 
 const firstWord = (name: string) => name.match(/^\S+/)?.[0].replace(/[,.:;]$/, "") ?? "";
+const firstLetter = (name: string) => name.slice(0, 1);
 
 /** A box held to its lines (line-clamp) whose words need more. */
 const overflows = (line: HTMLElement) => line.scrollHeight > line.clientHeight + 1;

@@ -329,6 +329,8 @@
   .bout-reel[open] > .bout-reel__caption { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   /* When the fighters' floor needs it, the line keeps to one (useStageRoom's keepFighterFloor). */
   .bout-reel[open][data-tight] > .bout-reel__caption { min-height: auto; -webkit-line-clamp: 1; line-clamp: 1; }
+  /* A line that cannot end on its result in one (larger text: "… hits the carpet. Coupon… wins." at 360) keeps two. */
+  .bout-reel[open][data-tight] > .bout-reel__caption[data-unfit] { -webkit-line-clamp: 2; line-clamp: 2; }
   .bout-reel[open] > .bout-reel__after { padding-block: 4px; gap: 4px 8px; }
   .bout-reel:not(.bout-reel--inline) .bout-reel__controls { padding-block: 4px; gap: 4px; }
   .bout-reel[open] > .bout-reel__stage { padding-top: 6px; }

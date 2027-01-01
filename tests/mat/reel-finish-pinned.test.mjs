@@ -126,7 +126,7 @@ test("on a short phone, upright or held sideways, the strip shows the key three 
   // held to its lines gives way inside a name, so it still ends on its result.
   assert.match(read("app/mat/bout-reel-dialog.tsx"), /if \(offer && !\("offerTight" in reel\.dataset\) && offer\.offsetHeight > 1\.5 \* offerLine\) reel\.dataset\.offerTight = "";\n    else reel\.dataset\.tight = "";/, "the offer's line keeps to one before the caption does");
   assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel\[open\]\[data-offer-tight\] \.bout-reel__controls \.bout-reel__nudge:not\(\[data-unfit\]\) \{ display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; \}/);
-  assert.match(read("app/mat/bout-reel-dialog.tsx"), /give=\{lineGives\(fighters, beat\?\.kind === "attack" \? cardName\(beat\.card\) : null\)\}/, "the caption gives way inside the fighters' names, then the card's");
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /give=\{lineGives\(fighters, beat\?\.kind === "attack" \? cardName\(beat\.card\) : null, winnerOf\(beat, fighters\)\)\} keep=\{winnerOf\(beat, fighters\)\}/, "the caption gives way inside the fighters' names, then the card's, and the finish's winner last");
   assert.match(read("app/mat/reel-clipped-line.tsx"), /\{spoken && <span className="sr-only">\{text\}<\/span>\}/, "a screen reader still gets the whole line");
   assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel\[open\]\[data-tight\] > \.bout-reel__caption \{ min-height: auto; -webkit-line-clamp: 1; line-clamp: 1; \}/);
   const fonts = read("scripts/check/reel-finish-check.mjs");

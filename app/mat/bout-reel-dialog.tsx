@@ -236,7 +236,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     {!sideways && strip}
     <p className="sr-only" aria-live="polite">{stepping ? "" : spoken}</p>
     {/* Held to its lines, the line gives way inside the card's name, so it still ends on the result ("… for 1"). */}
-    <p className="bout-reel__caption" aria-live={stepping ? "polite" : "off"}><ClippedLine text={!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))} give={lineGives(fighters, beat?.kind === "attack" ? cardName(beat.card) : null)} />
+    <p className="bout-reel__caption" aria-live={stepping ? "polite" : "off"}><ClippedLine text={!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))} give={lineGives(fighters, beat?.kind === "attack" ? cardName(beat.card) : null, winnerOf(beat, fighters))} keep={winnerOf(beat, fighters)} />
       {talk && <span className="sr-only">{talk.map((line, side) => line ? ` ${fighters[side].name}: “${line}”` : "").join("")}</span>}
       {(called || beat?.folded) && <span className="sr-only">{beat?.folded?.map((rider) => ` ${captionFor(rider, fighters, cardName)}`).join("")}{called?.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}</p>
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
@@ -251,9 +251,16 @@ const bigMomentFor = (at: readonly [number, number], fighters: readonly [ReelFig
   at[0] <= fighters[0].maxHp * 0.3 ? "yours" : at[1] <= fighters[1].maxHp * 0.25 ? "theirs" : null;
 
 /** The names a line held to its lines gives way inside, in turn (ClippedLine): the fighters', the longer first (the
- *  plates name them too), then the card played, so it still ends on the result (lead: the caption follow-up). */
-const lineGives = (fighters: readonly [ReelFighter, ReelFighter], card: string | null) =>
-  [...fighters.map((fighter) => fighter.name).sort((a, b) => b.length - a.length), ...(card ? [card] : [])];
+ *  plates name them too), then the card played, so it still ends on the result (lead: the caption follow-up). At the
+ *  finish the result is who won: the winner's name gives way last (lead, #704). */
+const lineGives = (fighters: readonly [ReelFighter, ReelFighter], card: string | null, winner: string | null = null) => [
+  ...fighters.map((fighter) => fighter.name).filter((name) => name !== winner).sort((a, b) => b.length - a.length),
+  ...(card ? [card] : []), ...(winner ? [winner] : []),
+];
+
+/** The name of the finish's winner (null on any other beat, or a bout with none). */
+const winnerOf = (beat: ReelBeat | null | undefined, fighters: readonly [ReelFighter, ReelFighter]) =>
+  beat?.kind === "finish" && beat.winner !== null ? fighters[beat.winner].name : null;
 
 /** The words of a big moment's offer (Take over, or finish it yourself), or null when there is none. */
 const offerWords = (bigMoment: "yours" | "theirs" | null, fighters: readonly [ReelFighter, ReelFighter]) =>

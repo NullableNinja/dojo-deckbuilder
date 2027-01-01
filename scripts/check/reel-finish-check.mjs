@@ -250,6 +250,11 @@ function linesEndOnResult() {
     if (line && line.scrollHeight > line.clientHeight + 1) problems.push(`the ${name} is cut off at its end ("${drawn(line).trim().slice(-40)}" needs ${line.scrollHeight}px of ${line.clientHeight}px)`);
   }
   // An offer whose question alone runs past one line (larger text) keeps its two (ClippedLine's `data-unfit`).
+  // At the finish the result is who won: the winner's name keeps at least its first word (lead, #704).
+  for (const kept of caption?.querySelectorAll("[data-keep]") ?? []) {
+    const word = kept.dataset.keep.match(/^\S+/)?.[0].replace(/[,.:;]$/, "") ?? "";
+    if (!kept.textContent.startsWith(word)) problems.push(`the finish's winner gives way past their first word ("${kept.textContent}" for ${kept.dataset.keep})`);
+  }
   if (offer && "tight" in reel.dataset && !("unfit" in offer.dataset) && offer.getBoundingClientRect().height > 1.5 * parseFloat(getComputedStyle(offer).lineHeight)) problems.push("the caption keeps to one line while the finish-it offer still takes two");
   return problems;
 }
