@@ -47,7 +47,11 @@ jobs:
       # live gets its own part with no edit here. Listing them needs no installed packages.
       - name: List the parts
         id: list
-        run: echo "parts=$(node scripts/check/auto-soak.mjs --parts)" >> "$GITHUB_OUTPUT"
+        # Listed on its own line first, under set -e: a crash fails this step, not the matrix later as a fromJSON error.
+        run: |
+          set -euo pipefail
+          parts=$(node scripts/check/auto-soak.mjs --parts)
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
 
   soak:
     needs: parts

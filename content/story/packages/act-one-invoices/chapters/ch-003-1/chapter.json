@@ -1,19 +1,18 @@
 {
   "id": "ch-003-1",
-  "title": "The Wrong Silhouette",
-  "source": "classic",
+  "title": "The Man Who Missed His Own Hearing",
   "livingDojoNode": "003-chapter-1",
   "canonId": "ch-003-1",
-  "location": "municipal-budget-hearing-mat",
+  "location": "night-shift-reception-kiosk",
   "titleCard": "campaigns/003/003-chapter-1",
   "board": {
     "topology": "ring-wings",
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "Collect 3 witness statements",
+    "kind": "underRolls",
+    "count": 14,
+    "label": "Be one person: reach Boo-Fu's bout in 14 rolls or fewer",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Extra name cards crowd the aisle",
+        "label": "More afterimages sign the register",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-021",
-        "DDB-CHR-CORE-004"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "master"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-027",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-026",
+      "difficultySteps": 1,
+      "opponentHp": 24
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-025",
-      "difficulty": "certified",
+      "opponentId": "DDB-CHR-CORE-004",
+      "difficulty": "student",
       "scene": "ch-003-1.vs",
       "onWin": "ch-003-1.won",
-      "onLoss": "ch-003-1.lost"
+      "onLoss": "ch-003-1.lost",
+      "opponentHp": 18
     },
     "carbons": [
-      "DDB-CHR-CORE-021",
-      "DDB-CHR-CORE-004"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "V",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-003-1",
-      "title": "Three Places to Be",
-      "text": "Three cards say the Monk should attend. He is choosing which one gets his answer."
+      "title": "One Chair",
+      "text": "He sat in one chair from midnight until the bell. Nobody else sat in it, or near it, or as him."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "003-chapter-1",
+    "003-chapter-2",
+    "003-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-003-1.pre-boss",
+    "label": "One name, one chair"
+  }
 }

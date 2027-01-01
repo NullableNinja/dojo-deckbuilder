@@ -67,45 +67,73 @@ type StampGrant = { source: string; count: number; at: string | null; fighter?: 
 type StampSpend = { kind: "track" | "refinement" | "commendation"; target: string; option: string; at: string; visit?: string };
 type Refinement = { catalogId: string; option: string; at: string };
 /**
+ * A spend returned in its visit (`at` the returned spend's own time): kept so a cloud merge never brings back a copy of
+ * that spend another device still holds (the save manifest's Workshop tombstones). A later purchase of the same level or
+ * card is a new spend and stands.
+ */
+type ReturnedSpend = { kind: StampSpend["kind"]; target: string; option: string; at: string };
+/**
  * `specialties`: the Specialty each fighter plays (a choice's `stat`), by catalog ID; `crossTraining`: the same for the
  * track's second level with choices (GS-26: more max HP, or a stat the Specialty does not cover). `upgradesOn`: the Play setup's
  * "My upgrades" switch (off: a printed-stat match). `v`: 1, refinements filed on First Printing cards; 2, on Second
  * Printing cards (reprintRefinements has run). `reprint`: what that one-time check kept and returned, for the receipts.
  */
-export type Workshop = { v: WorkshopVersion; grants: StampGrant[]; spends: StampSpend[]; specialties: Record<string, string>; crossTraining: Record<string, string>; refinements: Refinement[]; upgradesOn: boolean; reprint?: Reprint };
+export type Workshop = { v: WorkshopVersion; grants: StampGrant[]; spends: StampSpend[]; returned: ReturnedSpend[]; specialties: Record<string, string>; crossTraining: Record<string, string>; refinements: Refinement[]; upgradesOn: boolean; reprint?: Reprint };
 type WorkshopVersion = 1 | 2;
 /** The Workshop version whose refinements name Second Printing cards. */
 export const REPRINTED: WorkshopVersion = 2;
 type Reprint = { kept: string[]; returned: string[] };
 
-export const emptyWorkshop = (): Workshop => ({ v: REPRINTED, grants: [], spends: [], specialties: {}, crossTraining: {}, refinements: [], upgradesOn: true });
+export const emptyWorkshop = (): Workshop => ({ v: REPRINTED, grants: [], spends: [], returned: [], specialties: {}, crossTraining: {}, refinements: [], upgradesOn: true });
 
 const isText = (value: unknown, max = 96): value is string => typeof value === "string" && value.length > 0 && value.length <= max;
 const MAX_ENTRIES = 512;
 /** The most Gold Stars one grant may carry (a Story case pays 8 and its arc 6). */
 export const MAX_GRANT = 20;
 
+type Dated = { at: string | null };
+/**
+ * At most MAX_ENTRIES of a list, in their stored order: the newest by `at` (an entry with no readable time counts as the
+ * oldest). The newest, never the first: a merged list is not in time order, and the newest spend or returned spend is
+ * the one a cap must not lose (a dropped tombstone would let another device's copy of its spend come back).
+ */
+function newestEntries<T extends Dated>(entries: T[]): T[] {
+  if (entries.length <= MAX_ENTRIES) return entries;
+  const timeOf = (entry: T) => { const time = Date.parse(entry.at ?? ""); return Number.isFinite(time) ? time : -Infinity; };
+  const byAge = entries.map((entry, index) => ({ index, time: timeOf(entry) })).sort((left, right) => left.time - right.time || left.index - right.index);
+  const kept = new Set(byAge.slice(-MAX_ENTRIES).map((entry) => entry.index));
+  return entries.filter((_, index) => kept.has(index));
+}
+
 /** A stored record made safe: anything malformed is dropped, never guessed. */
 export function cleanWorkshop(raw: unknown): Workshop {
   const source = (raw && typeof raw === "object" ? raw : {}) as Partial<Workshop>;
-  const list = <T>(value: unknown, keep: (entry: Record<string, unknown>) => T | null) => (Array.isArray(value) ? value : []).slice(0, MAX_ENTRIES).flatMap((entry) => {
+  const list = <T extends Dated>(value: unknown, keep: (entry: Record<string, unknown>) => T | null) => newestEntries((Array.isArray(value) ? value : []).flatMap((entry) => {
     const kept = entry && typeof entry === "object" ? keep(entry as Record<string, unknown>) : null;
     return kept ? [kept] : [];
-  });
+  }));
   const grants = list(source.grants, (entry) => isText(entry.source) && Number.isInteger(entry.count) && Number(entry.count) > 0 && Number(entry.count) <= MAX_GRANT
     ? { source: entry.source as string, count: entry.count as number, at: isText(entry.at, 40) ? entry.at as string : null, ...(isText(entry.fighter) ? { fighter: entry.fighter as string } : {}) } : null);
-  const spends = list(source.spends, (entry) => (entry.kind === "track" || entry.kind === "refinement" || entry.kind === "commendation") && isText(entry.target) && isText(entry.option, 40) && isText(entry.at, 40)
-    ? { kind: entry.kind, target: entry.target as string, option: renamedLevel(entry.kind, entry.option as string), at: entry.at as string } as StampSpend : null);
+  const spendOf = (entry: Record<string, unknown>) => (entry.kind === "track" || entry.kind === "refinement" || entry.kind === "commendation") && isText(entry.target) && isText(entry.option, 40) && isText(entry.at, 40)
+    ? { kind: entry.kind, target: entry.target as string, option: renamedLevel(entry.kind, entry.option as string), at: entry.at as string } as StampSpend : null;
+  // One spend per level or card, after renamed levels are read under their new id: a merge of an older build's copy
+  // (the old id) with a newer one's (the new id) holds both, and the level is charged once.
+  const spends = uniqueBy(list(source.spends, spendOf), (spend) => `${spend.kind}:${spend.target}:${spend.option}`);
+  const returned = list(source.returned, spendOf);
   const refinements = list(source.refinements, (entry) => isText(entry.catalogId) && isText(entry.option, 40) && isText(entry.at, 40)
     ? { catalogId: entry.catalogId as string, option: entry.option as string, at: entry.at as string } : null);
-  // An upgrade stands only on a Gold Star spent for it: a record that lists one without its spend loses it, never gains it.
+  // An upgrade stands only on a Gold Star spent for it: a record that lists one without its spend loses it, never gains
+  // it. A pick stands only while the fighter's track reaches its level (returnSpend's own rule), so a merge that
+  // removes a returned level drops its pick too.
   const paidFor = (kind: StampSpend["kind"], target: string) => spends.some((spend) => spend.kind === kind && spend.target === target);
-  const picks = (record: unknown) => Object.fromEntries(Object.entries(record && typeof record === "object" ? record : {})
-    .filter(([fighter, stat]) => isText(fighter) && isText(stat, 40) && paidFor("track", fighter)));
+  const pickLevel = (record: PickRecord) => choiceLevels().find((level) => recordOf(level) === record)?.level ?? Infinity;
+  const reaches = (fighter: string, level: number) => trackLevel({ spends }, fighter) >= level;
+  const picks = (record: PickRecord) => Object.fromEntries(Object.entries(source[record] && typeof source[record] === "object" ? source[record] : {})
+    .filter(([fighter, stat]) => isText(fighter) && isText(stat, 40) && reaches(fighter, pickLevel(record))));
   const paidRefinements = refinements.filter((entry) => paidFor("refinement", entry.catalogId));
   const ids = (value: unknown) => (Array.isArray(value) ? value : []).filter((id): id is string => isText(id)).slice(0, MAX_ENTRIES);
   const reprint = source.reprint && typeof source.reprint === "object" ? { kept: ids(source.reprint.kept), returned: ids(source.reprint.returned) } : undefined;
-  const cleaned: Workshop = { v: source.v === REPRINTED ? REPRINTED : 1, grants: uniqueBy(grants, (grant) => grant.source), spends, specialties: picks(source.specialties), crossTraining: picks(source.crossTraining), refinements: uniqueBy(paidRefinements, (entry) => entry.catalogId), upgradesOn: source.upgradesOn !== false, ...(reprint ? { reprint } : {}) };
+  const cleaned: Workshop = { v: source.v === REPRINTED ? REPRINTED : 1, grants: uniqueBy(grants, (grant) => grant.source), spends, returned, specialties: picks("specialties"), crossTraining: picks("crossTraining"), refinements: uniqueBy(paidRefinements, (entry) => entry.catalogId), upgradesOn: source.upgradesOn !== false, ...(reprint ? { reprint } : {}) };
   return reprintRefinements(cleaned);
 }
 
@@ -146,7 +174,7 @@ function renamedLevel(kind: unknown, option: string): string {
 }
 
 /** The highest level filed for a fighter: levels count only in order, each on a standing spend. 0 when none. */
-export function trackLevel(workshop: Workshop, fighterId: string) {
+export function trackLevel(workshop: Pick<Workshop, "spends">, fighterId: string) {
   const filed = new Set(workshop.spends.filter((spend) => spend.kind === "track" && spend.target === fighterId && spendStands(spend)).map((spend) => spend.option));
   let reached = 0;
   for (const level of trackLevels()) { if (!filed.has(level.id)) break; reached = level.level; }
@@ -437,8 +465,10 @@ export function returnSpend(workshop: Workshop, kind: "track" | "refinement", ta
   const spend = returnableSpend(workshop, kind, target, visit);
   if (!spend) return refuse(workshop, "Only Gold Stars spent in this visit can be returned.");
   const spends = workshop.spends.filter((entry) => entry !== spend);
-  if (kind === "refinement") return { workshop: { ...workshop, spends, refinements: workshop.refinements.filter((entry) => entry.catalogId !== target) }, error: null };
-  const back = { ...workshop, spends };
+  const { visit: _visit, ...tombstone } = spend;
+  const returned = [...(workshop.returned ?? []), tombstone];
+  if (kind === "refinement") return { workshop: { ...workshop, spends, returned, refinements: workshop.refinements.filter((entry) => entry.catalogId !== target) }, error: null };
+  const back = { ...workshop, spends, returned };
   // A level with choices that is no longer filed drops its pick.
   const level = trackLevel(back, target);
   const dropped = choiceLevels().filter((entry) => entry.level > level).map(recordOf).filter((record): record is PickRecord => Boolean(record));

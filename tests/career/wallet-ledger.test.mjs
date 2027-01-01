@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CAREER_KEY, createCareerStore, crc32, economy, exportCode } from "../../app/career/career.ts";
 import { isNewerCareer, mergeCareerRecords } from "../../app/platform/cloud-sync.ts";
+import { shop } from "../../app/collection/shop.ts";
 
 const TICKET = "booster-ticket";
 const SHEET = economy.foilCurrency;
@@ -16,10 +17,19 @@ let grants = 0;
 /** Earn tickets (and sheets) the way the game pays them: a grant, filed once. */
 const earn = (state, tickets, sheets = 0) => economy.grantRewards(state, { receiptId: `grant-${(grants += 1)}`, mode: "event", rewards: [{ kind: TICKET, count: tickets }, ...(sheets ? [{ kind: SHEET, count: sheets }] : [])] }).state;
 const openSeries = (state) => economy.seriesStatus(state).find((series) => series.unlocked && !series.complete).id;
+/**
+ * Each device opens its own series first, so two devices' packs are different packs, each with its own ticket. (Two
+ * copies opening the same pack is one pack, charged once: tests/career/spend-idempotency.test.mjs, SP-1.)
+ */
+const DEVICE_SERIES = { a: 0, b: 1, c: 2, phone: 0, laptop: 1 };
+const deviceSeries = (state) => {
+  const open = economy.seriesStatus(state).filter((series) => series.unlocked && !series.complete);
+  return open[(DEVICE_SERIES[state.ledgerSource] ?? 0) % open.length].id;
+};
 function spend(state, tickets) {
   let next = state;
   for (let pack = 0; pack < tickets; pack += 1) {
-    const opened = economy.openBooster(next, openSeries(next));
+    const opened = economy.openBooster(next, deviceSeries(next));
     assert.equal(opened.error, null);
     next = opened.state;
   }
@@ -84,24 +94,30 @@ test("importing the same Dojo Record code again adds nothing more", async () => 
   assert.deepEqual(store.get().state.wallet, once, "the same copy merged again changes nothing");
 });
 
-test("the career store books its spends under this device's own source, kept across page loads, and each receipt under its own", () => {
+test("the career store books its own wallet changes under this device's source, kept across page loads, and each receipt and pack under its own", () => {
   const storage = memoryStorage();
+  const PACK = shop.items.find((item) => item.kind === TICKET);
+  // Shop balance for two purchases: a purchase's item is this device's own wallet change.
+  const funded = { ...newCareer("p1"), merit: Math.ceil((PACK.price * 2) / shop.currency.perMerit) };
+  storage.setItem(CAREER_KEY, record(economy.settle(funded).state));
   const store = createCareerStore({ storage: () => storage, now: () => new Date("2026-12-01T12:00:00Z"), random: () => 0.42 });
   store.grantRewards({ receiptId: "event-1", mode: "event", rewards: [{ kind: TICKET, count: 2 }] });
   store.openBooster(openSeries(store.get().state));
+  assert.equal(store.buy(PACK.id, shop).error ?? null, null);
   const saved = fromRecord(storage.getItem(CAREER_KEY));
   assert.equal(saved.ledgerSource, undefined, "the source is this device's, never written into the travelling record");
-  const deviceSources = (ledger) => Object.keys(ledger).filter((source) => source !== "starter" && !source.startsWith("receipt:"));
+  const deviceSources = (ledger) => Object.keys(ledger).filter((source) => source !== "starter" && !source.startsWith("receipt:") && !source.startsWith("milestone:"));
   const receiptSources = (ledger) => Object.keys(ledger).filter((source) => source.startsWith("receipt:"));
   const device = deviceSources(saved.ledger);
-  assert.equal(device.length, 1, "the pack's ticket is spent from this device's source");
-  assert.equal(receiptSources(saved.ledger).length, 1, "the grant books to its receipt");
+  assert.equal(device.length, 1, "the purchase's tickets are booked to this device's source");
+  assert.equal(receiptSources(saved.ledger).length, 2, "the grant books to its receipt, the pack's ticket to the pack's");
   const reloaded = createCareerStore({ storage: () => storage, now: () => new Date("2026-12-01T13:00:00Z"), random: () => 0.9 });
   reloaded.grantRewards({ receiptId: "event-2", mode: "event", rewards: [{ kind: TICKET, count: 1 }] });
   reloaded.openBooster(openSeries(reloaded.get().state));
+  assert.equal(reloaded.buy(PACK.id, shop).error ?? null, null);
   const after = fromRecord(storage.getItem(CAREER_KEY)).ledger;
   assert.deepEqual(deviceSources(after), device, "the same device source after a page load");
-  assert.equal(receiptSources(after).length, 2, "a second receipt, a second source");
+  assert.equal(receiptSources(after).length, 4, "a second receipt and a second pack, each its own source");
 });
 
 test("a career saved before the ledger keeps its balance, and two copies of it do not double", () => {

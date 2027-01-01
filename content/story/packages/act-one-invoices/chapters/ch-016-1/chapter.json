@@ -1,19 +1,18 @@
 {
   "id": "ch-016-1",
-  "title": "The Original Verdict",
-  "source": "classic",
+  "title": "In Permanent Ink, Against Orders",
   "livingDojoNode": "016-chapter-1",
   "canonId": "ch-016-1",
-  "location": "bulk-records-pallet-bay",
+  "location": "pneumatic-records-transfer-room",
   "titleCard": "campaigns/016/016-chapter-1",
   "board": {
     "topology": "ring-wings",
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "Collect 3 witness statements",
+    "kind": "exact",
+    "count": 1,
+    "label": "Land exactly on the signing desk to sign one true statement",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Verdict trays crowd the passage",
+        "label": "More forged verdicts come down the tube",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-004",
-        "DDB-CHR-CORE-027"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "master"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-003",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-039",
+      "difficultySteps": 1,
+      "opponentHp": 20
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-021",
-      "difficulty": "certified",
+      "opponentId": "DDB-CHR-CORE-003",
+      "difficulty": "student",
       "scene": "ch-016-1.vs",
       "onWin": "ch-016-1.won",
-      "onLoss": "ch-016-1.lost"
+      "onLoss": "ch-016-1.lost",
+      "opponentHp": 11
     },
     "carbons": [
-      "DDB-CHR-CORE-004",
-      "DDB-CHR-CORE-027"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "V",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-016-1",
-      "title": "Forty Verdicts",
-      "text": "Each verdict bears the same hand. The date book is open to an entirely different question."
+      "title": "Pressed Through",
+      "text": "Forty verdicts with his signature, and not one of them pressed through to the back. His real one went through two sheets."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "016-chapter-1",
+    "016-chapter-2",
+    "016-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-016-1.pre-boss",
+    "label": "He signs his own mistakes too"
+  }
 }

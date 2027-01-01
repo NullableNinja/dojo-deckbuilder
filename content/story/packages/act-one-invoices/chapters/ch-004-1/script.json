@@ -9,87 +9,87 @@
         {
           "id": "DDB-CHR-CORE-004",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-021",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. A final notice came for the damp cabinet tonight: the oldest waiver in the building, to be shredded as a duplicate.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "The envelope passes through Boo-Fu and hits the desk. You catch it at the edge."
+          "text": "Boo-Fu, a ghost who has lived in the damp cabinet longer than anyone has worked here, drifts out of the bottom drawer to read it.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-004"
+          ]
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "He was about to ask me to read it when I wrote “delivered.”",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Notice to Boo-Fu (late). The oldest original waiver is scheduled for destruction. The duplicate will serve.",
-          "delivery": "memo"
-        },
-        {
-          "id": "b4",
-          "kind": "caption",
-          "text": "All inactive accounts are closed on receipt of this letter.",
-          "delivery": "memo"
-        },
-        {
-          "id": "b5",
           "kind": "line",
-          "text": "It has my name, twice. How active do they need me to be?",
-          "speaker": "DDB-CHR-CORE-004"
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "A duplicate! Agent, I've been many things. Damp, mostly. Never a duplicate. That waiver is the only proof I'm here at all.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-004"
+          ]
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "I want a room I’m allowed to stay in. I can keep the papers that need somewhere quiet to go.",
-          "speaker": "DDB-CHR-CORE-004"
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "The notice is a copy, and it is pointed at an original. I find that very rude, for a piece of paper.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-004"
+          ]
         },
         {
-          "id": "b7",
-          "kind": "line",
-          "text": "Is that a thing I can ask for without already having it?",
-          "speaker": "DDB-CHR-CORE-004"
-        },
-        {
-          "id": "b9",
-          "kind": "action",
-          "text": "You offer to come with him to the Archive. He asks whether you charge for the walk."
-        },
-        {
-          "id": "b10",
-          "kind": "caption",
-          "text": "Lin slides the original waiver under glass before she lets the notice near it.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b11",
-          "kind": "caption",
-          "text": "Boo-Fu tries to put a hand flat on the glass. It keeps going.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b12",
-          "kind": "line",
-          "text": "This is the original. It keeps the room for you until you leave of your own accord.",
-          "speaker": "DDB-CHR-CORE-021"
-        },
-        {
-          "id": "b13",
-          "kind": "line",
-          "text": "You can tell us what you want without giving us your hand.",
-          "speaker": "DDB-CHR-CORE-021"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the final notice?",
+          "options": [
+            {
+              "label": "Read it aloud to the cabinet",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.boo-notice-read"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.boo-notice-read"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Pin it to the Corkboard",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.boo-notice-pinned"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.boo-notice-pinned"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-004-1.mid": {
-      "backdrop": "night-shift-reception-kiosk",
+      "backdrop": "archive-basement",
       "legacyIds": [],
       "cast": [
         {
@@ -97,33 +97,50 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-021",
+          "id": "DDB-CHR-CORE-025",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Lin, let me keep my original waiver in my drawer. Nobody shreds a drawer that screams.",
-          "speaker": "DDB-CHR-CORE-004"
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "I kept an envelope in plain sight once, darling, so nothing on the table could vanish. Your waiver deserves the same light.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.envelope-in-sight"
+          }
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Outside the Archive it is a loose paper, in a building that has started destroying loose papers.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "I sealed an envelope for the Board once. Sealed things stay put. Seal the waiver, and nobody switches it.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.envelope-in-docket"
+          }
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "Do you understand what you would be risking?",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "Miss Direction! You were paid to make me disappear, once. You made a prop disappear instead. I never thanked you.",
+          "id": "m2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-025",
+          "text": "I don't vanish residents, darling. I vanish props. Keep your strength up: a shredder only works on the tired.",
+          "id": "m3"
+        },
+        {
+          "kind": "action",
+          "text": "The shredder hums in the corner. The waiver lies on top of the cabinet, yellow, dated in an ink nobody makes any more.",
+          "id": "m4"
         }
       ]
     },
     "ch-004-1.pre-boss": {
-      "backdrop": "night-shift-reception-kiosk",
+      "backdrop": "archive-basement",
       "legacyIds": [],
       "cast": [
         {
@@ -137,20 +154,32 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "Boo-Fu studies his waiver under the glass. Then he puts himself between the waiver and the returns slot."
+          "text": "Boo-Fu floats to the hearing table, takes a seat that doesn't creak, and asks to be heard as a resident, not a record.",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Let me demonstrate that I'm the same ghost named on the original. If I can finish a bout, surely I qualify as an active borrower.",
-          "speaker": "DDB-CHR-CORE-004"
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "I have a name, Agent. I always have. It's on the waiver, in my own hand, from before this building had a front office.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "Then the waiver is an original, and an original outranks its copy. One bout, so the Board can see you're no duplicate.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: an appeal by a resident of the damp cabinet, in his own name, against a copied final notice.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
     "ch-004-1.vs": {
-      "backdrop": "night-shift-reception-kiosk",
+      "backdrop": "archive-basement",
       "legacyIds": [],
       "cast": [
         {
@@ -164,15 +193,15 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "One witnessed bout, Boo-Fu. You can show me you're active while the waiver stays safe under glass.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "Agent, you're in Boo-Fu's place tonight. Stay whole. A copy can't do that, and an original can.",
+          "id": "v1"
         }
       ]
     },
     "ch-004-1.won": {
-      "backdrop": "night-shift-reception-kiosk",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "004-chapter-1:victory"
       ],
@@ -188,44 +217,72 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The waiver's still there. My name, in the same place. Lin, leave it under the glass a little longer.",
-          "speaker": "DDB-CHR-CORE-004"
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "Agent, the notice and the waiver. Lay them side by side, please. I'd like to see which one blinks.",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "Lin holds the final notice under the lamp. The ink lies flat. No pressure, no dent. It was run off something else."
+          "text": "The waiver's ink is pressed into the paper, dated in his own hand. The notice is flat, a copy of a copy, aimed at the oldest original.",
+          "id": "w2",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
-          "id": "b3",
-          "kind": "line",
-          "text": "This notice is a copy. And it is aimed at your waiver, which is the oldest original in the building. Older than the license.",
-          "speaker": "DDB-CHR-CORE-021"
+          "kind": "caption",
+          "text": "The Board accepts the original over its copy. Ruled: every original outranks its copy. The notice is void.",
+          "id": "w3",
+          "delivery": "minutes"
         },
         {
-          "id": "b4",
-          "kind": "line",
-          "text": "Older than the carpet.",
-          "speaker": "DDB-CHR-CORE-021"
+          "kind": "caption",
+          "text": "Every original outranks its copy. I wrote it down twice: once for Boo-Fu, and once for everything else in this building.",
+          "id": "w4",
+          "delivery": "night_book"
         },
         {
-          "id": "b5",
           "kind": "line",
-          "text": "Of course they started with me. I'm the one nobody would miss. Technically, I'm already missing.",
-          "speaker": "DDB-CHR-CORE-004"
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "That is exactly the ruling they were afraid of. Agent, I'll make you a reading list.",
+          "id": "w5"
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "I would miss you. You may borrow the truth. Please return the actual paper.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "Where I came from, nobody knows, and I'm keeping it that way. Where I am is here. That's on the record now.",
+          "id": "w6"
+        },
+        {
+          "kind": "caption",
+          "text": "The cabinet listened to the whole notice being read and did not shred anything.",
+          "id": "w7",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.boo-notice-read"
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "The notice stayed pinned on the Corkboard, where everyone could see it was a copy.",
+          "id": "w7b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.boo-notice-pinned"
+              },
+              {
+                "notFlag": "arc.boo-notice-read"
+              }
+            ]
+          }
         }
       ]
     },
     "ch-004-1.lost": {
-      "backdrop": "night-shift-reception-kiosk",
+      "backdrop": "archive-basement",
       "legacyIds": [
         "004-chapter-1:defeat"
       ],
@@ -241,16 +298,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I'll leave the original under glass, Lin. Save me a space to try again.",
-          "speaker": "DDB-CHR-CORE-004"
+          "speaker": "DDB-CHR-CORE-004",
+          "text": "Shredded? No. Rumpled.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "You have waited this long. One more minute under glass will not hurt either of you.",
-          "speaker": "DDB-CHR-CORE-021"
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "Again. Originals don't give up.",
+          "id": "l2"
         }
       ]
     }

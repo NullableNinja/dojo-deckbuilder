@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-038-1.open": {
-      "backdrop": "employee-recreation-cabinet-room",
+      "backdrop": "rain-slick-service-corridor",
       "legacyIds": [
         "038-chapter-1:preMatch"
       ],
@@ -9,69 +9,87 @@
         {
           "id": "DDB-CHR-CORE-038",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-022",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Somebody put a toll booth across the service corridor tonight, on the route everyone runs before class.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "You hold the side door for a beginner. A toll booth has arrived while you were holding it."
+          "text": "Tia Three Gates, a fighter who knows every door, gate and back way into the building, stands at the booth with her arms folded.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-038"
+          ]
         },
         {
-          "id": "b2",
-          "kind": "action",
-          "text": "A green light reads the key card before the person."
-        },
-        {
-          "id": "b3",
           "kind": "line",
-          "text": "This is the way I teach new people to come in. You can see the mat without crossing it.",
-          "speaker": "DDB-CHR-CORE-038"
+          "speaker": "DDB-CHR-CORE-038",
+          "text": "Premium lane, standard lane, no lane. Agent, there used to be three ways in here and all of them were free.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-038"
+          ]
         },
         {
-          "id": "b4",
           "kind": "line",
-          "text": "Six ways to the snack table. This was the only easy one from the street.",
-          "speaker": "DDB-CHR-CORE-038"
+          "speaker": "DDB-CHR-CORE-038",
+          "text": "There's a template pinned inside the booth, behind the price list. Somebody built this from a plan. I want the plan.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-038"
+          ]
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "I’m drawing the way through this thing before it charges me for the pencil.",
-          "speaker": "DDB-CHR-CORE-038"
-        },
-        {
-          "id": "b6",
-          "kind": "caption",
-          "text": "You untape an envelope with Tia’s name on it. One complimentary key, all tiers.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b7",
-          "kind": "caption",
-          "text": "It opens the door for one person.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b8",
-          "kind": "line",
-          "text": "I want that key. I want them to stop selling that want to everybody else.",
-          "speaker": "DDB-CHR-CORE-038"
-        },
-        {
-          "id": "b9",
-          "kind": "caption",
-          "text": "Margo lays out two forms at the threshold. Together they charge twice for one step.",
-          "delivery": "minutes"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the toll booth?",
+          "options": [
+            {
+              "label": "Read the price list aloud",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.tia-prices-read"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.tia-prices-read"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Photograph it for the Board",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.tia-booth-photographed"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.tia-booth-photographed"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-038-1.mid": {
-      "backdrop": "employee-recreation-cabinet-room",
+      "backdrop": "rain-slick-service-corridor",
       "legacyIds": [],
       "cast": [
         {
@@ -79,21 +97,50 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-022",
+          "id": "DDB-CHR-CORE-010",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Tia, Form A charges my left foot. Form B charges my right. I checked for a third form before attempting the cartwheel.",
-          "speaker": "DDB-CHR-CORE-022"
+          "speaker": "DDB-CHR-CORE-010",
+          "text": "I drew a moustache on a brand standard once. You can draw on a toll booth too, Tia. It's very freeing.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.doodle-standard-drawn"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-010",
+          "text": "I filed a brand standard with the Board once, clean. File the price list. Let them see it in daylight.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.doodle-standard-filed"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-038",
+          "text": "Later, Doodle. First I want the template out of the booth and in front of the Board, before anybody moves it.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "Behind the price list, the template: a floor plan of the whole Dojo, every room ruled off into units, each with a number and a rate.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "text": "A floor plan of our building as somebody else's rental. I counted the units. Mine was the front desk.",
+          "id": "m4",
+          "delivery": "night_book"
         }
       ]
     },
     "ch-038-1.pre-boss": {
-      "backdrop": "employee-recreation-cabinet-room",
+      "backdrop": "rain-slick-service-corridor",
       "legacyIds": [],
       "cast": [
         {
@@ -101,31 +148,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-022",
+          "id": "DDB-CHR-CORE-010",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "action",
+          "text": "Tia opens all three gates on the route at once, ducks under the booth's barrier and stands on the far side of it.",
+          "id": "p1"
+        },
+        {
           "kind": "line",
-          "text": "Margo, let's try one bout through the ordinary entrance with both your forms. One route and one fighter are all the clerk needs.",
-          "speaker": "DDB-CHR-CORE-038"
+          "speaker": "DDB-CHR-CORE-038",
+          "text": "Three gates, one toll booth. The booth only works if you think you need it. Agent, you don't.",
+          "id": "p2"
         },
         {
-          "id": "b2",
-          "kind": "action",
-          "text": "Tia hangs her three geometric tags on the booth's sign, one per guard."
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-010",
+          "text": "Then one bout, Tia, and I'll draw the booth falling over afterwards. Badly.",
+          "id": "p3"
         },
         {
-          "id": "b3",
-          "kind": "action",
-          "text": "Margo reads the posted premium clause aloud twice: once as written, once with her own annotations."
+          "kind": "caption",
+          "text": "Entered: the service route, open through all three gates; one toll booth, unattended.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
     "ch-038-1.vs": {
-      "backdrop": "employee-recreation-cabinet-room",
+      "backdrop": "rain-slick-service-corridor",
       "legacyIds": [],
       "cast": [
         {
@@ -133,21 +187,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-022",
+          "id": "DDB-CHR-CORE-010",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Agreed. One route for both feet. After the bout, show me where the booth got its rules.",
-          "speaker": "DDB-CHR-CORE-022"
+          "speaker": "DDB-CHR-CORE-010",
+          "text": "Agent, you're in Tia's place tonight. Find the way through. There's always more than one.",
+          "id": "v1"
         }
       ]
     },
     "ch-038-1.won": {
-      "backdrop": "employee-recreation-cabinet-room",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "038-chapter-1:victory"
       ],
@@ -157,55 +211,82 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-022",
+          "id": "DDB-CHR-CORE-010",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "One fighter came through that entrance, Margo. Let's hold the two admission forms next to the rule that wrote them.",
-          "speaker": "DDB-CHR-CORE-038"
+          "speaker": "DDB-CHR-CORE-038",
+          "text": "Agent, the template, and whatever is stapled behind it. Open it out for the Board.",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "Margo holds the posted clause beside the Dojo's old enrollment rules. The wording matches word for word, down to a typo."
+          "text": "The floor plan is captioned in print: Premises reverting per cl. 12. Stapled behind it, a carbon of the clause itself, printed whole.",
+          "id": "w2",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
-          "id": "b3",
+          "kind": "caption",
+          "text": "Clause 12: if the license lapses, the lease reverts to Foldwell, and every registration on the Dojo's books is assigned to Foldwell.",
+          "id": "w3",
+          "delivery": "memo"
+        },
+        {
+          "kind": "caption",
+          "text": "Everyone stays a person, on Foldwell's books, and the Board's rulings lapse with the license. Pete's press release makes sense now.",
+          "id": "w4",
+          "delivery": "night_book"
+        },
+        {
           "kind": "action",
-          "text": "Only the heading has changed."
+          "text": "Pinned under the plan, a rejection slip for the Dojo's renewal application, the nine hundred and ninety-ninth. Rejected: creased.",
+          "id": "w5"
         },
         {
-          "id": "b4",
           "kind": "caption",
-          "text": "The premium clause is a copied enrollment rule. The old Dojo charged membership by uniform, so on paper the uniform was the member.",
-          "delivery": "minutes"
+          "text": "They have been failing our renewal on purpose. In the morning I filed it myself, at the Board's desk, in my own hand: the thousandth.",
+          "id": "w6",
+          "delivery": "night_book"
         },
         {
-          "id": "b5",
+          "kind": "action",
+          "text": "On the plan's tenant list, the Agent's own name, marked assignable under cl. 12. Tia hangs the spare side key on the front-desk hook.",
+          "id": "w7"
+        },
+        {
           "kind": "caption",
-          "text": "The copy charges by doorway.",
-          "delivery": "minutes"
+          "text": "The price list was read out in full, in the corridor, to everyone running past.",
+          "id": "w8",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.tia-prices-read"
+          }
         },
         {
-          "id": "b6",
-          "kind": "line",
-          "text": "Both forms now lead to one public route. Officially. And unofficially, my shoes can remain mismatched.",
-          "speaker": "DDB-CHR-CORE-022"
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "One route, no fee. The form can stop trying to make a door into a financial product.",
-          "speaker": "DDB-CHR-CORE-038"
+          "kind": "caption",
+          "text": "The photograph of the booth went to the Board, pinned to the plan it was built from.",
+          "id": "w8b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.tia-booth-photographed"
+              },
+              {
+                "notFlag": "arc.tia-prices-read"
+              }
+            ]
+          }
         }
       ]
     },
     "ch-038-1.lost": {
-      "backdrop": "employee-recreation-cabinet-room",
+      "backdrop": "rain-slick-service-corridor",
       "legacyIds": [
         "038-chapter-1:defeat"
       ],
@@ -215,22 +296,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-022",
+          "id": "DDB-CHR-CORE-010",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The booth stays out of the test. We'll try the ordinary route again and adjust what we control.",
-          "speaker": "DDB-CHR-CORE-038"
+          "speaker": "DDB-CHR-CORE-038",
+          "text": "Wrong gate. There are two more.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Noted on both forms. The other route is still open; try it without buying a new one.",
-          "speaker": "DDB-CHR-CORE-022"
+          "speaker": "DDB-CHR-CORE-010",
+          "text": "Again. I'll draw you an arrow.",
+          "id": "l2"
         }
       ]
     }

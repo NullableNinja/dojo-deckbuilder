@@ -27,8 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 12.49,
-      "y": 83.86,
-      "objective": true
+      "y": 83.86
     },
     {
       "id": "t04",
@@ -48,7 +47,7 @@
       "kind": "event",
       "x": 11.49,
       "y": 51.68,
-      "label": "Witness noticeboard",
+      "label": "The verdict tube",
       "passing": [
         {
           "kind": "event.draw"
@@ -74,7 +73,7 @@
       "y": 17.86,
       "exit": "t14",
       "cost": 3,
-      "label": "Pneumatic tube"
+      "label": "Pneumatic chute"
     },
     {
       "id": "t10",
@@ -105,8 +104,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 83.4,
-      "y": 10,
-      "objective": true
+      "y": 10
     },
     {
       "id": "t15",
@@ -120,7 +118,7 @@
       "kind": "event",
       "x": 87.31,
       "y": 30.02,
-      "label": "Witness noticeboard",
+      "label": "The verdict board",
       "passing": [
         {
           "kind": "event.draw"
@@ -189,8 +187,7 @@
       "kind": "witness",
       "x": 46.06,
       "y": 44.59,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",
@@ -204,13 +201,21 @@
       "kind": "treasure",
       "x": 38.54,
       "y": 20.99,
-      "wing": "side-office"
+      "wing": "side-office",
+      "label": "The signing desk (land here exactly)",
+      "exact": {
+        "effects": [
+          {
+            "kind": "objective.progress"
+          }
+        ]
+      }
     }
   ],
   "wings": {
     "side-office": {
       "theme": "side-office",
-      "label": "The side office"
+      "label": "The signing room"
     }
   },
   "edges": [

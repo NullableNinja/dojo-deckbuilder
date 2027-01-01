@@ -7,19 +7,21 @@
   ],
   "act": "V",
   "cover": "covers/arc-003",
-  "tease": "The Blurred Monk has been invited to three meetings at once.",
+  "tease": "The Blurred Monk has signed the register forty times this week. He came once. The others were his afterimages.",
   "opensAfter": {
     "arcComplete": "arc-004"
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-003-1",
-    "ch-003-2",
-    "ch-003-3",
-    "ch-003-4"
+    "ch-003-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-016",
+      "tease": "A signature is on forty verdicts its owner never signed."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -33,5 +35,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

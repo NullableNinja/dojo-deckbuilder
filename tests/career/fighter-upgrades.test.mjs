@@ -409,7 +409,9 @@ test("a stored Specialty without the track spent on it is dropped, never granted
   const fighter = FIGHTERS[0].catalogId;
   const unpaid = cleanWorkshop({ specialties: { [fighter]: "Speed" }, refinements: [{ catalogId: ATTACK.catalogId, option: "power", at: "x" }] });
   assert.deepEqual([unpaid.specialties, unpaid.refinements], [{}, []]);
-  const paid = cleanWorkshop({ specialties: { [fighter]: "Speed" }, spends: [{ kind: "track", target: fighter, option: "conditioning", at: "x" }] });
+  const filed = (...levels) => levels.map((option) => ({ kind: "track", target: fighter, option, at: "x" }));
+  assert.deepEqual(cleanWorkshop({ specialties: { [fighter]: "Speed" }, spends: filed("conditioning") }).specialties, {}, "a track short of the Specialty's level holds no pick");
+  const paid = cleanWorkshop({ specialties: { [fighter]: "Speed" }, spends: filed("conditioning", "specialty") });
   assert.equal(paid.specialties[fighter], "Speed");
 });
 

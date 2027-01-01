@@ -7,19 +7,23 @@
   ],
   "act": "V",
   "cover": "covers/arc-038",
-  "tease": "Tia has found a toll booth on the side door.",
+  "tease": "Someone has put a toll booth on Tia Three Gates' favourite route. There's a plan pinned inside it.",
   "opensAfter": {
     "arcComplete": "arc-010"
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-038-1",
-    "ch-038-2",
-    "ch-038-3",
-    "ch-038-4"
+    "ch-038-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-027"
+    },
+    {
+      "arcId": "arc-022"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -33,5 +37,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

@@ -7,19 +7,21 @@
   ],
   "act": "V",
   "cover": "covers/arc-004",
-  "tease": "Boo-Fu has received a final notice and is taking it through the ceiling.",
+  "tease": "A ghost in the damp cabinet has been told his only proof of existence is a duplicate, and is due for the shredder.",
   "opensAfter": {
     "arcComplete": "arc-021"
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-004-1",
-    "ch-004-2",
-    "ch-004-3",
-    "ch-004-4"
+    "ch-004-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-003",
+      "tease": "The attendance register says one monk came to class forty times this week."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -33,5 +35,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

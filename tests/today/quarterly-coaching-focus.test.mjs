@@ -34,6 +34,7 @@ const REEL_STUBS = {
   "../platform/avatar-catalog": stub("export const AVATAR_IMAGES = {};"),
   // The real auto-close (Stay, the one-time notice): the behaviour under test (A11Y-D26).
   "./reel-auto-close": transpiledStub(join(root, "app/mat/reel-auto-close.tsx")),
+  "./reel-fighter-floors": transpiledStub(join(root, "app/mat/reel-fighter-floors.ts")),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
   "../ui/use-media-query": stub("export const useMediaQuery = () => false;"),
   // The reel holds the shell's sign-in memo while it runs (#568); the hold is not what this test is about.

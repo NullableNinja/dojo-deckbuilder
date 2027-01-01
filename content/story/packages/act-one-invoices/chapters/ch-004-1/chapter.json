@@ -1,19 +1,18 @@
 {
   "id": "ch-004-1",
-  "title": "The File That Would Not Die",
-  "source": "classic",
+  "title": "Death Is Not a Valid Mailing Address",
   "livingDojoNode": "004-chapter-1",
   "canonId": "ch-004-1",
-  "location": "night-shift-reception-kiosk",
+  "location": "archive-basement",
   "titleCard": "campaigns/004/004-chapter-1",
   "board": {
     "topology": "ring-wings",
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "Collect 3 witness statements",
+    "kind": "hold",
+    "line": 23,
+    "label": "Keep the waiver whole: don't fall below 23 HP before Lin's bout",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The shredder blocks the passage",
+        "label": "The shredder is moved closer to the cabinet",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-027",
-        "DDB-CHR-CORE-003"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "master"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-016",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-025",
+      "difficultySteps": 1,
+      "opponentHp": 22
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-021",
-      "difficulty": "certified",
+      "difficulty": "student",
       "scene": "ch-004-1.vs",
       "onWin": "ch-004-1.won",
-      "onLoss": "ch-004-1.lost"
+      "onLoss": "ch-004-1.lost",
+      "opponentHp": 20
     },
     "carbons": [
-      "DDB-CHR-CORE-027",
-      "DDB-CHR-CORE-003"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "V",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-004-1",
-      "title": "A Notice for Boo-Fu",
-      "text": "The final notice went through its addressee on the way to the desk. Delivery is recorded as incomplete."
+      "title": "Rumpled",
+      "text": "The waiver came out of the shredder's mouth with one corner chewed. Boo-Fu said he'd had worse. He did not say when."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "004-chapter-1",
+    "004-chapter-2",
+    "004-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-004-1.pre-boss",
+    "label": "Boo-Fu appeals as a resident"
+  }
 }
