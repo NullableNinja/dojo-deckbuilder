@@ -38,7 +38,7 @@ test("on a phone the invitation is Home's lead: Fight the Dummy in the thumb slo
 });
 
 test("the veteran test save carries Orientation done and past Daily results, today left open", () => {
-  const save = JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", new URL("../../scripts/probes/perf-veteran-save.mjs", import.meta.url).pathname], { encoding: "utf8" }));
+  const save = JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", new URL("../../scripts/probes/perf-veteran-save.mjs", import.meta.url).pathname, "--at", "2026-12-26T10:00:00"], { encoding: "utf8" }));
   const byKey = Object.fromEntries(save.more.map((entry) => [entry.key.replace(/^.*?:(?=paper-fu-)/, ""), JSON.parse(entry.value)]));
   assert.deepEqual(byKey["paper-fu-orientation-v1"], { completed: true, won: true });
   const days = Object.keys(byKey["paper-fu-daily-v1"].results).map(Number);
