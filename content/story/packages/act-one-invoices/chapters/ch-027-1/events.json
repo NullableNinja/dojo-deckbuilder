@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-027-1-c01-press-order",
+    "title": "The Press Order",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "ORDER: APPLICATION 1,000 TO BE FLATTENED FOR READING. APPLICANT'S CONSENT: NOT REQUESTED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fold the order in half",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c02-wings-tucked",
+    "title": "Wings Tucked",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I'm not hiding anything, Agent. It's all written on me. You only have to read round the corners.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Read round the corners",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Offer a paperweight",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c03-sticky-crane",
+    "title": "A Sticky Crane",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A sticky note folded into a tiny crane, left on my lamp: “STILL VALID. —P.C.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fold one back",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave it on the lamp",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c04-press-operator",
+    "title": "The Press Operator",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: operator wanted for the flattening press. Must not read anything that goes through it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wave the operator through",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the operator for the key",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c05-flat-or-folded",
+    "title": "Flat or Folded",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Is it flat?” “It's folded.” “Then it's rejected.” “Did you read it?” “Why would I read it?”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask them to read it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note who said it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c06-crease-drill",
+    "title": "A Crease Drill",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“A good crease is a decision, Agent. Press once, and mean it. I never fold the same line twice.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Press once",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the creases",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c07-my-expense-form",
+    "title": "My Expense Form",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I folded my expense form into a crane to see if it would still count. Accounts paid it. I logged that as well."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep it folded",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Flatten it for accounts",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c08-auditor-folds",
+    "title": "The Auditor Folds",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! Is a folded form still a form? It has all the boxes. Oh, but it isn't flat. Sorry. Does that matter?”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor it counts",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-it-counts"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a rejected form",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c09-rejections-posted",
+    "title": "Rejections Posted",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "REJECTIONS POSTED THIS WEEK: FOUR. REASON GIVEN: CREASED. REASON CHECKED: NONE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “read it first” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the press",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c10-rejections-count",
+    "title": "Rejections Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Forms rejected this week: four. Boxes left blank on them: none. Forms read before rejection: none."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to read them folded",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-read-folded"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c11-fold-spar",
+    "title": "A Fold Spar",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Spar me, Agent. If I come out of it still standing up, the shape was strong enough. That is the whole test.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for the shape",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk the fold line",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c12-press-at-night",
+    "title": "The Press at Night",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "At one in the morning the press was still running. Crane sat on the feed tray until it stopped."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it sit",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the stoppage",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c13-first-crease",
+    "title": "The First Crease",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My first crease was an order. So was my second. The next one, Agent, I'll choose.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "It smooths one wingtip flat, then decides against it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let it choose",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.crane-first-crease"
+          }
+        ]
+      },
+      {
+        "label": "Ask which crease",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c14-blank-application",
+    "title": "A Blank Application",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A blank application on the desk, and a note: “FOLD IT HOWEVER YOU LIKE. IT STILL COUNTS. —P.C.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fold one",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep it flat, for now",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c15-paper-cut",
+    "title": "A Paper Cut",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I have a small paper cut on one finger. Crane apologised twice. I logged it as a minor incident, folded."
+      }
+    ],
+    "options": [
+      {
+        "label": "Log it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Find a plaster",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c16-accepted-receipt",
+    "title": "Accepted, Creased",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: ONE APPLICATION ACCEPTED, CREASED. FOUR REJECTIONS WITHDRAWN. FOLDS: RETAINED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c17-second-press",
+    "title": "A Second Press",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-027-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a second flattening press is being delivered to the archive. Nobody has said what it's for."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the delivery",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send it back to the loading bay",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-027-1-c18-crane-on-desk",
+    "title": "The Crane on My Desk",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-027-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "There's a paper crane on my desk now, folded from a rejection slip. I haven't unfolded it to check which one."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it folded",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.crane-on-desk"
+          }
+        ]
+      },
+      {
+        "label": "File it with the rest",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

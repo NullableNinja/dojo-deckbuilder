@@ -87,3 +87,41 @@ The rules of Acts II–IV carry over:
 - **Val** read 59.7% at 28 HP and is at 20; **the Rebooter** read 70.8% at 20 and is at 16; **Ink Fist** read 100% as Doodle's boss at 20 and is at 24.
 
 **Pay pin.** It moves from 31 chapters, 698 slots, first play 27,063 (31.8%) and ceiling 452,834 (532.7%) to 34 chapters, 761 slots, first play 29,682 (34.9%) and ceiling 494,022 (581.2%). That is +9.7% and +9.1%, over 5%, so the Economy lane checks it. #657's act-budget test passes. SSP-3 is restated and the pin updated.
+
+## S6-6. Act V's side cases: Paper Crane and Margo
+
+Both open with Lin's case, after Act IV's key line. So they lean only on Acts I–IV's key lines: Clip's flag from Act II, Karen's from Act I and Clause 9 from Act II. Neither leans on an Act V key case, and neither adds a new name. Each follows the side-case rules:
+- it adds an annex to the act's rulings and gates no reveal;
+- it has 18 events of its own (12 first-run, 6 replay-only);
+- it pays 8 Gold Stars on first clear and 6 on the arc (the Classic arcs said 4).
+
+| Case | Goal (simulator, 400 runs) | Echo | Boss | Elite | The reveal |
+|---|---|---|---|---|---|
+| **The Thousandth Rejection** (Paper Crane, ch-027-1) | `collect`: 3 of the 4 creased forms (53%) | Clip's sealed-paragraph flag | Mr. Clip, 11 HP | the Rebooter, 16 HP | The Board reads all four applications folded. Every box is filled in. Annexed: a document may change shape without becoming invalid, and Crane's application is accepted, creased. Clip mentions as an aside the slip he was told to clip to the Dojo's renewal "for the nine hundred and ninety-ninth time" (AV5-1). |
+| **Form A, Form B, Bite Me** (Margo Two-Forms, ch-022-1) | `underRolls`: reach Karen within 14 rolls (38%) | Karen's Bobby flag | Coach Karen, 24 HP | Knuckleton, 18 HP | Each bill cites Clause 9's "any registered party", so two forms count as two parties. Annexed: duplicate enrolments are Clause 9 doubling; one person, one record, any number of forms. Margo's folded sheet, two seals and one signature, goes in Ida's drawer. |
+
+- **Lines in Tia's case (AV5-1).** Two Night Book lines in Tia's won scene, each behind one side case's world flag, and neither gates anything. After Margo's case, Ida files the thousandth renewal "folded the way Margo folds hers". After Crane's, she notes the application "went in creased", which the Board has accepted before.
+- **Crane's goal.** On the Classic board, three witness tiles read 21% in the simulator, under the 22–58% band. A fourth tile (t20, the same four as the Act IV collect cases) brings it to 53%. The goal stays three, so the line reads "3 of the 4".
+- **Hand-offs.** Tia's case now points at Paper Crane's, and Crane ↔ Margo is the teaser ring. Once both are filed, they point at nothing.
+- **The docket.** With Act V whole, Home, the receipt, the act page and the arc-complete sheet say "Act VI: coming soon" (S5-1's rule, in #706's shared words).
+- **Retired chapters.** ch-027 and ch-022, chapters 1–4, are archived in `docs/story/archive/act-five/`. Chapters 2–4 are removed with their boards, landmarks, art sources, stage cues and copy overlays.
+
+## S6-7. Balance (PR 3)
+
+**The Auto floor check:** 0 cells under their floor, 0 known, and the odds are refit. Six 8-seed misses all cleared on 40 seeds; the new one is Crane's boss, whose lowest bout is 85%.
+
+| Case | Bout | HP | Auto mean (40 seeds, 80 runs) | Worst bout | Hand proxy |
+|---|---|---|---|---|---|
+| Paper Crane | Boss: Mr. Clip | 11 | 95.2% | 33/40 | n/a |
+| Paper Crane | Elite: the Rebooter | 16 | 78.9% | 12/40 | 71.0% |
+| Margo | Boss: Coach Karen | 24 | 96.0% | 31/40 | n/a |
+| Margo | Elite: Knuckleton | 18 | 86.8% | 26/40 | 84.5% |
+
+- **Sentry Bobby was Crane's first elite.** He read 40.3% at 18 HP and 64.5% even at 10. The Rebooter replaces him, as in Tia's case.
+- **Clip is a strong boss for Crane.** At 18 HP five bouts were under 75%. At 13 the floor runs' confirmation left two bouts under 85% (lowest 80%). At 11 every confirmation bout passes (lowest exactly 85%). At 10 the lowest bout read 82.5%, so the reading is noisy this close to the line.
+- **Karen** read 96.0% at 24 HP and 91.0% at 30, with five bouts under 75% at 30. **Knuckleton** read 75.3% at 22 HP.
+- **Auto against hand.** Margo's elite is within 2.3 points of the hand proxy. Crane's is 7.9 points above it, a narrower gap than PR 2's elites (10–11 points).
+
+**Pay pin.** It moves from 34 chapters, 761 slots, first play 29,682 (34.9%) and ceiling 494,022 (581.2%) to 36 chapters, 803 slots, first play 31,428 (37.0%) and ceiling 521,481 (613.5%). That is +5.9% and +5.6%, over 5%, so the Economy lane checks it (AT4-6). SSP-3 is restated and the pin updated.
+
+**Act budget (#657).** Act V is whole: 8 live chapters, first play 6,984, 8.22% of the curve against its 8.5% budget. The planned docket stays at 43.1%. tests/career/story-act-budget.test.mjs passes unchanged.

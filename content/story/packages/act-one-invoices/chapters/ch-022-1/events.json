@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-022-1-c01-stamped-twice",
+    "title": "Stamped Twice",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "ENROLMENTS RECEIVED: TWO. STUDENTS ENROLLED: TWO. STUDENTS PRESENT: ONE, IN ODD SHOES."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it once",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Log it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c02-odd-shoes",
+    "title": "Odd Shoes",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“One shoe for kicking, one for sweeping. I've never owned a matching pair, Agent. I don't intend to start.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Admire the shoes",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Count the laces",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c03-two-colour-note",
+    "title": "A Two-Colour Note",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A note on my desk in two colours of ink: “BOTH OF ME SAY HELLO. —M.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Write back in two colours",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Pin it up",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c04-second-clerk",
+    "title": "The Second Clerk",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a second enrolment clerk required, to process each applicant's other half."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let the clerk pass",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Spar the clerk for the stamp",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c05-which-margo",
+    "title": "Which Margo",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Which one's the real Margo?” “Both.” “The form only has room for one.” “Then get a bigger form.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fetch a bigger form",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the answer",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c06-switch-drill",
+    "title": "A Switch Drill",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Strike, then sweep, then strike. You don't choose one forever, Agent. You choose one at a time.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Drill the switch",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Time the changes",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c07-my-two-cards",
+    "title": "My Two Cards",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I found two staff cards in my own drawer, one with my middle name on it. Payroll pays the other. I logged both."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep both cards",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Hand one back",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c08-auditor-doubles",
+    "title": "The Auditor Doubles",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! Two forms, two fees, that adds up. Unless it's one person. Then it doesn't add up at all. Oh dear. Sorry.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the Auditor one signature",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-shown-signature"
+          }
+        ]
+      },
+      {
+        "label": "Hand over both bills",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c09-fees-posted",
+    "title": "Fees Posted",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "ENROLMENT FEES: DOUBLE FOR APPLICANTS WITH MORE THAN ONE STYLE. EACH STYLE IS COUNTED AS A STUDENT."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “count the people” on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Go round by the tube",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c10-fees-count",
+    "title": "Fees Counted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Bills issued to Margo: two. Signatures on her enrolment: one. People who came to pay: one."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board to count the people",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-to-count-people"
+          }
+        ]
+      },
+      {
+        "label": "Read the count out ringside",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c11-style-spar",
+    "title": "A Style Spar",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Spar me, Agent. Guess which style comes next. If you can't tell where one stops, that's because it doesn't.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar for the guess",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Chalk both stances",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c12-duplicates-at-night",
+    "title": "Duplicates at Night",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Past midnight the tube was still sending duplicates. Margo signed each one once, across the middle, and sent it back."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let her sign",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Log the returns",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c13-road-not-taken",
+    "title": "The Road Not Taken",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "replayOnly": true,
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I used to keep both forms open in case somebody chose for me. Nobody ever did. So tonight I'm choosing.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "She ties one knot in her belt, in two colours."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let her tie it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.margo-knot-tied"
+          }
+        ]
+      },
+      {
+        "label": "Ask what she chose",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c14-one-sheet-form",
+    "title": "The One-Sheet Form",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "replayOnly": true,
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A blank sheet on the desk, and a note: “FOLD IN AS MANY FORMS AS YOU ARE. SIGN ONCE. —M.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fold one",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep a spare sheet",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c15-two-pens",
+    "title": "Two Pens",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "There are two pens in my mug now, one blue and one red. Margo says I'll need both eventually. I logged them as a set."
+      }
+    ],
+    "options": [
+      {
+        "label": "Use the red one",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Use the blue one",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c16-one-record",
+    "title": "One Record",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "replayOnly": true,
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT: ONE RECORD, MARGO TWO-FORMS, ANY NUMBER OF FORMS. ONE BILL WITHDRAWN. ONE SIGNATURE ON FILE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp it",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c17-third-form",
+    "title": "A Third Form",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-022-1"
+    ],
+    "replayOnly": true,
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Notice: a Form C has been issued in Margo's name. Nobody has said which style it is supposed to be."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the crew for the form",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send it back down the tube",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-022-1-c18-fold-in-drawer",
+    "title": "The Fold in My Drawer",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-022-1"
+    ],
+    "replayOnly": true,
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "I keep Margo's folded sheet in my drawer, two seals and one name. Some nights I take it out and look at the shape."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it in the drawer",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.margo-fold-kept"
+          }
+        ]
+      },
+      {
+        "label": "File a copy",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

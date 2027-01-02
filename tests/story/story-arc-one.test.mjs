@@ -15,6 +15,7 @@ import { loadRefs } from "../../scripts/lib/story-package-fs.mjs";
 import { indexPackage, livingDojoNodesOf } from "../../engine/story/package.mjs";
 import { ARCHIVE_KEY, SAGA_KEY, V1_KEY, actsOpened, arcHandoff, chapterStamp, emptySaga, nextOnDocket, parseSaga, pendingHandoff, recordChapterResult, sagaSpine, takeHandoff } from "../../engine/story/saga.mjs";
 import { autoAction } from "../../engine/story/sim.mjs";
+import { arcLive } from "../../engine/story/availability.mjs";
 import { absorbV1, commitSaga, finishRun, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, startChapter, startHandoff, startRun, withActions } from "../../app/story/story-store.ts";
 import { boutPay, decisionOf, levelUpPreviews } from "../../app/story/story-view.ts";
 import { collectBundle } from "../../app/platform/profile-bundle.ts";
@@ -396,7 +397,7 @@ test("Act II's key line hands off case by case into Act III, and never into a ca
   const doodleFiled = win(inkFiled, "arc-010", "ch-010-1");
   assert.equal(arcHandoff(PKG, doodleFiled, "arc-010")?.arcId, "arc-038", "Doodle's case hands off to Tia's");
   const tiaFiled = win(doodleFiled, "arc-038", "ch-038-1");
-  assert.equal(arcHandoff(PKG, tiaFiled, "arc-038"), null, "Tia's case closes Act V's key line; its side cases are still coming soon");
+  assert.equal(arcHandoff(PKG, tiaFiled, "arc-038")?.arcId, "arc-027", "Tia's case closes Act V's key line and points at its side cases, Paper Crane's first");
   assert.deepEqual(actsOpened(PKG, doodleFiled, tiaFiled).map(({ act, comingSoon }) => ({ act, comingSoon })), [{ act: "VI", comingSoon: true }], "it opens Act VI, coming soon");
 });
 
@@ -416,6 +417,18 @@ test("RT2-6 / AT3-6: each side case points at the next side case of its act stil
     const allFiled = ring.reduce(win, keyLine);
     for (const arcId of ring) assert.equal(arcHandoff(PKG, allFiled, arcId), null, `${arcId} points at nothing once the act's side cases are all filed`);
   }
+});
+
+test("S6-6: Act V's two side cases point at each other, and at nothing once both are filed", () => {
+  const PKG = demoEnv().pkg;
+  const win = (saga, arcId) => recordChapterResult(PKG, saga, { arcId, chapterId: PKG.arcs.get(arcId).chapters[0], won: true }).saga;
+  const actFour = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-002", "arc-028", "arc-039", "arc-025", "arc-015", "arc-034"].reduce(win, emptySaga(PKG));
+  assert.ok(arcLive(PKG, "arc-027") && arcLive(PKG, "arc-022"), "both are live");
+  assert.equal(arcHandoff(PKG, win(actFour, "arc-027"), "arc-027")?.arcId, "arc-022", "Paper Crane's case points at Margo's");
+  assert.equal(arcHandoff(PKG, win(actFour, "arc-022"), "arc-022")?.arcId, "arc-027", "Margo's case points at Paper Crane's");
+  const both = win(win(actFour, "arc-027"), "arc-022");
+  assert.equal(arcHandoff(PKG, both, "arc-022"), null);
+  assert.equal(arcHandoff(PKG, both, "arc-027"), null);
 });
 
 test("retention: every Act I case names the next lead when it completes, and the last one opens Act II", () => {
