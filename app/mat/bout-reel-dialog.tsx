@@ -28,6 +28,7 @@ import { radioArrowKeys } from "../ui/radio-keys";
 import { payoffSentence, type Payoff } from "../career/reel-payoff-model.ts";
 import { uprightFighterFloor } from "./reel-fighter-floors";
 import { AutoCloseBar, useAutoClose } from "./reel-auto-close";
+import { ClippedLine } from "./reel-clipped-line";
 import "./bout-reel-dialog.css";
 
 /** With lines to read before the bell, the opening holds long enough to read them; a beat with a call holds longer. */
@@ -234,7 +235,8 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     </BoutReel>
     {!sideways && strip}
     <p className="sr-only" aria-live="polite">{stepping ? "" : spoken}</p>
-    <p className="bout-reel__caption" aria-live={stepping ? "polite" : "off"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))}
+    {/* Held to its lines, the line gives way inside the card's name, so it still ends on the result ("… for 1"). */}
+    <p className="bout-reel__caption" aria-live={stepping ? "polite" : "off"}><ClippedLine text={!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))} give={lineGives(fighters, beat?.kind === "attack" ? cardName(beat.card) : null, winnerOf(beat, fighters))} keep={winnerOf(beat, fighters)} />
       {talk && <span className="sr-only">{talk.map((line, side) => line ? ` ${fighters[side].name}: “${line}”` : "").join("")}</span>}
       {(called || beat?.folded) && <span className="sr-only">{beat?.folded?.map((rider) => ` ${captionFor(rider, fighters, cardName)}`).join("")}{called?.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}</p>
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
@@ -247,6 +249,18 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
 /** The big moments Ringside nudges you at (SM2-139): your fighter at 30% HP or less, or the opponent at 25% or less. */
 const bigMomentFor = (at: readonly [number, number], fighters: readonly [ReelFighter, ReelFighter]): "yours" | "theirs" | null =>
   at[0] <= fighters[0].maxHp * 0.3 ? "yours" : at[1] <= fighters[1].maxHp * 0.25 ? "theirs" : null;
+
+/** The names a line held to its lines gives way inside, in turn (ClippedLine): the fighters', the longer first (the
+ *  plates name them too), then the card played, so it still ends on the result (lead: the caption follow-up). At the
+ *  finish the result is who won: the winner's name gives way last (lead, #704). */
+const lineGives = (fighters: readonly [ReelFighter, ReelFighter], card: string | null, winner: string | null = null) => [
+  ...fighters.map((fighter) => fighter.name).filter((name) => name !== winner).sort((a, b) => b.length - a.length),
+  ...(card ? [card] : []), ...(winner ? [winner] : []),
+];
+
+/** The name of the finish's winner (null on any other beat, or a bout with none). */
+const winnerOf = (beat: ReelBeat | null | undefined, fighters: readonly [ReelFighter, ReelFighter]) =>
+  beat?.kind === "finish" && beat.winner !== null ? fighters[beat.winner].name : null;
 
 /** The words of a big moment's offer (Take over, or finish it yourself), or null when there is none. */
 const offerWords = (bigMoment: "yours" | "theirs" | null, fighters: readonly [ReelFighter, ReelFighter]) =>
@@ -322,6 +336,7 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
       } else {
         for (const name of ["--reel-stage-room", "--reel-controls-room", "--reel-after-room"]) reel.style.removeProperty(name);
         delete reel.dataset.tight;
+        delete reel.dataset.offerTight;
       }
       markSmallFighters(reel);
     };
@@ -379,8 +394,9 @@ function fitColumn(reel: HTMLElement, stage: HTMLElement, after: HTMLElement | n
 
 /**
  * The room a fighter's floor needs comes from the beat's line, never from the fighters (lead, PR 695): when the stage
- * would stand its shorter fighter under its floor (reel-fighter-floors.ts), the line keeps to one (`data-tight`, still read whole), and it
- * lets go only once two lines' worth is spare again, so it never flickers between the two.
+ * would stand its shorter fighter under its floor (reel-fighter-floors.ts), the finish-it offer's line keeps to one
+ * (`data-offer-tight`), then the beat's line too (`data-tight`, still read whole); each lets go only once two of its
+ * lines are spare again, so it never flickers between the two.
  */
 function keepFighterFloor(reel: HTMLElement, stage: HTMLElement, room: number, after: HTMLElement | null) {
   const drawn = [...stage.querySelectorAll<HTMLImageElement>(".reel-standee img")].filter((image) => image.complete && image.naturalHeight > 0);
@@ -393,10 +409,20 @@ function keepFighterFloor(reel: HTMLElement, stage: HTMLElement, room: number, a
   // folds to its first line and More, never an inner scroll. Once folded it stays so until the screen reshapes.
   if (room < floor && "tight" in reel.dataset && after && !("fold" in reel.dataset) && reel.dataset.more !== "open") foldTrailing(reel, after);
   if (reel.dataset.more === "open") unfoldTrailing(reel);
-  // It lets go of the one-line caption only with two lines spare: the second line costs more than one line-height
-  // where the caption keeps a two-line minimum (larger text), and less margin would flicker between the two.
-  if (room < floor) reel.dataset.tight = "";
-  else if (room - 2 * line >= floor) delete reel.dataset.tight;
+  // The finish-it offer's own line gives way first (lead: the caption follow-up), to one line that still ends on its
+  // question (ClippedLine); then the caption. Each lets go, the caption first, only with two of its lines spare: the
+  // second line costs more than one line-height where the caption keeps a two-line minimum (larger text), and less
+  // margin would flicker between the two.
+  const offer = reel.querySelector<HTMLElement>(":scope > .bout-reel__controls .bout-reel__nudge");
+  const offerLine = offer ? parseFloat(getComputedStyle(offer).lineHeight) || 16 : 0;
+  if (!offer) delete reel.dataset.offerTight;
+  if (room < floor) {
+    // The caption may have given way already, before the offer came up: the offer's line still keeps to one.
+    if (offer && !("offerTight" in reel.dataset) && offer.offsetHeight > 1.5 * offerLine) reel.dataset.offerTight = "";
+    else reel.dataset.tight = "";
+  } else if ("tight" in reel.dataset) {
+    if (room - 2 * line >= floor) delete reel.dataset.tight;
+  } else if (room - 2 * offerLine >= floor) delete reel.dataset.offerTight;
 }
 
 /**
@@ -518,7 +544,7 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, asid
   // the playback row never does: React refocuses a focused node it moves (Next beat, in Step), and a browser scrolls every
   // box to a refocused node it cannot see whole, the reel itself included, which took the stage and heading off its top.
   const choiceRow = (key: string) => <Fragment key={key}>
-    {offer && <p className="bout-reel__nudge" aria-hidden="true">{offer}</p>}
+    {offer && <p className="bout-reel__nudge" aria-hidden="true"><ClippedLine text={offer} give={lineGives(fighters, null)} spoken={false} /></p>}
     {!finished && onTakeOver && <button type="button" className={`button ${bigMoment ? "primary" : "ghost"} bout-reel__takeover`} onClick={onTakeOver}>Take over</button>}
     {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{skipLabel}</button>}
   </Fragment>;
