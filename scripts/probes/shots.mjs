@@ -428,7 +428,7 @@ async function main() {
   mkdirSync(opts.out, { recursive: true });
   const server = opts.base ? null : await serveDist(resolve(opts.dist));
   const origin = opts.base ?? `${server.origin}${server.base}`;
-  const saves = { veteran: opts.saves.includes("veteran") ? veteranSave() : null, new: null };
+  const saves = { veteran: opts.saves.includes("veteran") ? veteranSave(opts.live ? new Date() : new Date(opts.date)) : null, new: null };
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch({ args: opts.live ? [] : STEADY_RENDERING });
   const shots = [];

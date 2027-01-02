@@ -161,12 +161,16 @@ function timeToInteractive(ready, longtasks) {
   return tti;
 }
 
-/** The veteran's career (scripts/probes/perf-veteran-save.mjs), so every mode is open: the owner's own situation. */
+/** The veteran's career (scripts/probes/perf-veteran-save.mjs), so every mode is open: the owner's own situation. Its
+ *  past Daily days are the five before `at`: pass the clock the page is frozen at (a page on the real clock, now). */
 /** Every record a save writes: the career, then its other records (Orientation, Daily results) when it carries them. */
 export const saveEntries = (save) => (save ? [{ key: save.key, value: save.value }, ...(save.more ?? [])] : []);
 
-export function veteranSave() {
-  return JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/probes/perf-veteran-save.mjs")], { cwd: ROOT, encoding: "utf8" }));
+export function veteranSave(at = new Date()) {
+  const when = new Date(at);
+  // The page's own local time, as written (page.clock.setFixedTime reads "2026-12-26T10:00:00" as local too).
+  const local = new Date(when.getTime() - when.getTimezoneOffset() * 60_000).toISOString().slice(0, 19);
+  return JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/probes/perf-veteran-save.mjs"), "--at", local], { cwd: ROOT, encoding: "utf8" }));
 }
 
 async function measureRoute(browser, origin, route, dist, save) {

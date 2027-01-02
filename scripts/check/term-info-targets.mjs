@@ -164,7 +164,7 @@ export async function checkTermInfoTargets(browser, base, failures) {
     await context.addInitScript(SEEDED_RANDOM, 20261218);
     // A Daily Bout result is that day's official bout only on its day: the page reads the probe's clock.
     if (target.clock) await context.clock.setFixedTime(target.clock());
-    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave(target.clock?.())));
     if (target.session) await context.addInitScript((session) => {
       if (sessionStorage.getItem("terms:seeded")) return;
       sessionStorage.setItem("terms:seeded", "1");
