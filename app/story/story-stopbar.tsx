@@ -5,7 +5,7 @@
 // finishes, then nothing more is rolled. The run is saved after every step, so nothing is lost. Pressed, the control
 // stays where it is as a status (same element, still focusable) until the stop has landed.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { topModalDialog } from "../learn/tour/page-inert";
 import { useShellHold } from "../shell/shell-busy-hooks";
 import { useMediaQuery } from "../ui/use-media-query";
@@ -73,14 +73,20 @@ function useEscapeWhile(on: boolean, stop: () => void) {
   });
 }
 
-/** The top modal <dialog>, watched while `watching`: a modal makes the rest of the page inert, so the bar renders inside it, at the same fixed spot. */
+/**
+ * The top modal <dialog>, watched while `watching`: a modal makes the rest of the page inert, so the bar renders inside
+ * it, at the same fixed spot. A dialog that opens takes the bar in before its first paint: the observer runs before the
+ * frame is drawn, and the move is committed there and then (flushSync), not in a later task (a bout reel once drew its
+ * first frame without the bar, then shifted down 60px to make room for it).
+ */
 function useModalHost(watching: boolean): HTMLDialogElement | null {
   const [host, setHost] = useState<HTMLDialogElement | null>(null);
   useEffect(() => {
     if (!watching) { setHost(null); return; }
-    const find = () => setHost(topModalDialog());
-    find();
-    const observer = new MutationObserver(find);
+    let current = topModalDialog();
+    setHost(current);
+    // Only a change of top dialog renders (the page below changes often while a bout plays).
+    const observer = new MutationObserver(() => { const top = topModalDialog(); if (top !== current) { current = top; flushSync(() => setHost(top)); } });
     observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
     return () => observer.disconnect();
   }, [watching]);

@@ -14,7 +14,8 @@
 import { closeModal, openModal } from "../ui/modal-dialog";
 import { useMediaQuery } from "../ui/use-media-query";
 import { useShellHold } from "../shell/shell-busy-hooks";
-import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
 import { blockedRun, spokenLine, type ReelBeat, type ReelStatus } from "./bout-reel";
@@ -106,7 +107,17 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   useShellHold("reel");
   const dialogRef = useRef<HTMLElement>(null);
   const inline = host === "inline";
-  const beside = useStageRoom(dialogRef, !inline);
+  // Opened, the reel's own heading ("A vs B") takes focus: the bout's name is what a screen reader hears, never a toggle
+  // or a speed the player did not pick (A11Y-D26). Inline, the reel never takes focus.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => { // before paint, as every dialog opens (app/ui/modal-dialog.ts)
+    if (inline) return;
+    const dialog = dialogRef.current as HTMLDialogElement | null;
+    openModal(dialog);
+    headingRef.current?.focus({ preventScroll: true });
+    return () => closeModal(dialog);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const beside = useStageRoom(dialogRef, !inline); // after the open above (hooks run in order): measures the open reel
   // On an upright phone or a short screen, Stay and the ticker sit under the controls, and sideways the strip under
   // both, so they come in that order in the DOM as well: Tab reaches what is on screen first.
   const trailing = useMediaQuery(`${SHORT_UPRIGHT}, ${SHORT_SIDEWAYS}`) && !inline;
@@ -132,16 +143,6 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const played = useWatchedClock(onWatched);
   const paidOff = stamped && !onBreak ? payoff : null;
 
-  // Opened, the reel's own heading ("A vs B") takes focus: the bout's name is what a screen reader hears, never a toggle
-  // or a speed the player did not pick (A11Y-D26). Inline, the reel never takes focus.
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (inline) return;
-    const dialog = dialogRef.current as HTMLDialogElement | null;
-    openModal(dialog);
-    headingRef.current?.focus({ preventScroll: true });
-    return () => closeModal(dialog);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { onBeat?.(index); }, [index, onBeat]);
 
@@ -304,20 +305,19 @@ const SMALL_FIGHTER = 160;
 
 /**
  * On an upright phone or short screen the pop-up reel shows its heading, stage, status strip, caption and controls at
- * once, the stage taking whatever the others leave of the reel's height. Sideways the stage is the reel's height less
- * the strip, whatever the column beside it holds, and that column's controls scroll on their own when a beat adds to
- * them (the finish-it offer). This keeps `--reel-stage-room` (and sideways `--reel-controls-room`) at that, as the
- * caption, the controls (Step adds a row) or the screen change. Upright the stage also leaves room for what follows the
- * controls (Stay, the ticker) whole, so nothing scrolls inside the reel: a scrolled reel once hid its heading and plates
- * under Story's Stop bar (#630). Returns whether a tablet or desktop reel is laid out beside its stage
- * (`data-fit="beside"`).
+ * once, the stage taking what the others leave of its height. Sideways the stage is its height less the strip, and the
+ * column beside it scrolls its controls on their own when a beat adds to them (the finish-it offer). This keeps
+ * `--reel-stage-room` (sideways `--reel-controls-room`) at that as the caption, the controls (Step adds a row) or the
+ * screen change. Upright the stage leaves room for Stay and the ticker whole, so nothing scrolls inside the reel (a
+ * scrolled reel once hid its heading under Story's Stop bar, #630). Measured before paint, and flushed from observers,
+ * so a first frame is laid out as it settles. Returns whether a tablet or desktop reel is beside its stage (data-fit).
  */
 function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) {
   // A tablet or desktop reel whose rows outgrew its box (Story's Stop bar above it) is laid out as a phone held
   // sideways, and stays so while the screen keeps its shape: its fighters keep their size (lead, #671).
   const [beside, setBeside] = useState(false);
   const besideNow = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const reel = reelRef.current;
     if (!reel || !popUp || typeof ResizeObserver === "undefined" || typeof matchMedia === "undefined") return;
     const upright = matchMedia(SHORT_UPRIGHT), sideways = matchMedia(SHORT_SIDEWAYS);
@@ -341,10 +341,10 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
       markSmallFighters(reel);
     };
     const reshaped = () => { layBeside(false); unfoldTrailing(reel); measure(); };
-    const resized = new ResizeObserver(measure);
+    const resized = new ResizeObserver(() => flushSync(measure));
     // The trailing rows' own parts too: a "Paused" line grows them inside a box their room may clamp.
     // A host's control portalled into the trailing row later (Stop autopilot) grows it inside a box its room may clamp.
-    const trailingRows = new MutationObserver(() => { watch(); measure(); });
+    const trailingRows = new MutationObserver(() => { watch(); flushSync(measure); });
     const watch = () => {
       resized.disconnect();
       resized.observe(reel);
@@ -353,7 +353,7 @@ function useStageRoom(reelRef: { current: HTMLElement | null }, popUp: boolean) 
       const after = reel.querySelector(":scope > .bout-reel__after");
       if (after) trailingRows.observe(after, { childList: true, subtree: true });
     };
-    const rows = new MutationObserver(() => { watch(); measure(); });
+    const rows = new MutationObserver(() => { watch(); flushSync(measure); });
     watch();
     rows.observe(reel, { childList: true });
     for (const query of [upright, sideways]) query.addEventListener("change", reshaped);

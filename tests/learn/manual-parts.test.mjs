@@ -65,11 +65,9 @@ test("a linked part is scrolled to before the sheet is painted, never a frame la
   // Test integrity's #669 trace: the part was painted 980px down, off screen, for a frame, then jumped into place.
   const page = read("app/learn/field-manual-page.tsx");
   const hook = page.slice(page.indexOf("function useOpenPart("), page.indexOf("function EntrySheet("));
-  assert.match(hook, /const showPart = \(\) => ref\.current\?\.scrollIntoView\(\{ block: "start", behavior: "instant" \}\);/);
-  assert.match(hook, /useLayoutEffect\(\(\) => \{ if \(named && ref\.current\?\.closest\("dialog"\)\?\.open\) showPart\(\); \}, \[named\]\);/, "a sheet already open: before paint");
-  assert.match(hook, /useEffect\(\(\) => \{ if \(named\) showPart\(\); \}, \[named\]\);/, "a sheet opening: right after its dialog opens, in the same task");
-  assert.doesNotMatch(hook, /requestAnimationFrame/, "no frame's delay");
+  assert.match(hook, /useLayoutEffect\(\(\) => \{ if \(named\) ref\.current\?\.scrollIntoView\(\{ block: "start", behavior: "instant" \}\); \}, \[named\]\);/, "before paint, opening or already open");
+  assert.doesNotMatch(hook, /requestAnimationFrame|useEffect\(/, "no frame's delay, no passive effect");
   assert.doesNotMatch(hook, /smooth/, "an instant jump under any motion setting");
-  // FileSheet opens its dialog in its own effect, which runs before the page's (a child's effects run first).
-  assert.match(read("app/ui/modal-dialog.ts"), /export function useModalDialog\(ref: RefObject<HTMLDialogElement \| null>, open: boolean\) \{\n  useEffect\(\(\) => \{\n    if \(open\) openModal\(ref\.current\); else closeModal\(ref\.current\);/);
+  // FileSheet opens its dialog in its own layout effect, which runs before the page's (a child's effects run first).
+  assert.match(read("app/ui/modal-dialog.ts"), /export function useModalDialog\(ref: RefObject<HTMLDialogElement \| null>, open: boolean\) \{\n  useLayoutEffect\(\(\) => \{\n    if \(open\) openModal\(ref\.current\); else closeModal\(ref\.current\);/);
 });

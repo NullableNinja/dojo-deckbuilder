@@ -9,7 +9,7 @@
 // the sheet: a headline, the totals, the best two or three moments, and every report in an expandable list, each one
 // watchable in the bout reel. Collect puts the slip away. "Before you go" (the Field Agent menu, or the sheet's link)
 // picks the fighter who trains. Native <dialog>s: focus stays inside, Escape closes, focus returns where it was.
-import { Component, lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { closeModal, openModal } from "../ui/modal-dialog";
 import { useAwaySlot } from "./away-slot";
@@ -92,7 +92,8 @@ function Sheet({ open, onClose, labelledBy, className, children }: { open: boole
   const ref = useRef<HTMLDialogElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const shown = useRef(false);
-  useEffect(() => {
+  // Opens and closes before paint, the way every dialog does (app/ui/modal-dialog.ts useModalDialog).
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (open && !shown.current) {
       shown.current = true;

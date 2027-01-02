@@ -40,6 +40,9 @@
 //   - what a screen reader hears on the Story Auto path: focus and live lines at each stop (scripts/check/sr-path.mjs).
 //   - Take over, the Ladder's "Finish it?", pausing a Quarterly Review and a Job Board face-off keep focus off <body>
 //     (scripts/check/watched-focus.mjs).
+//   - every pop-up any of these flows opens is open, in place and focused on its first painted frame, and the common ones
+//     are opened for it at a phone and a desktop size in both themes; a canary proves the trace sees a wrong first frame
+//     (scripts/check/dialog-first-frame.mjs).
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
@@ -58,6 +61,7 @@ import { checkSidewaysMat } from "./sideways-mat.mjs";
 import { checkDeskMarket } from "./desk-market.mjs";
 import { checkPlayDrawsNothing } from "./play-draws-nothing.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
+import { checkDialogFirstFrames, watchDialogFirstFrames } from "./dialog-first-frame.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
 import { checkDailyFightReach } from "./daily-fight-reach.mjs";
@@ -133,6 +137,8 @@ const failures = [];
 const fonts = ciFontEnv();
 console.log(fontNotice(fonts));
 const browser = await chromium.launch({ env: fonts.env });
+const dialogFirstFrames = watchDialogFirstFrames(browser);
+let firstFrameViews = 0;
 let dockControls = { checked: 0, tooTall: [] };
 let stands = 0;
 let idleHands = 0;
@@ -380,6 +386,8 @@ try {
   if (runs("pages")) srStops = await timed("screen-reader path", () => checkSrPath(browser, server.base, failures));
   if (runs("stand")) handOffs = await timed("watched-bout hand-offs", () => checkWatchedFocus(browser, server.base, failures));
   if (runs("stand")) fileCloses = await timed("file closed by Back", () => checkFileBack(browser, server.base, failures));
+  // Every part proves its own first-frame trace on the canary; the pages part also opens the common pop-ups.
+  firstFrameViews = await timed(runs("pages") ? "pop-up first frames" : "first-frame canary", () => checkDialogFirstFrames(browser, server.base, failures, dialogFirstFrames.opens, { flows: runs("pages") }));
 } finally {
   await browser.close();
   server.stop();
@@ -391,7 +399,8 @@ const PART_COUNTS = {
   reach: () => [`${idleHands} idle hands in reach`, `${sidewaysHands} sideways hands in reach with their sheets`, `${playViews} Play setups drawing no random number`, `${dockControls.checked} controls clear of pinned docks`, `${termChips} term chips clear`, `${dailyFights} Daily Fight buttons above the tab bar`, `${marketCards} Market cards readable with 44px inspect targets and Escape closing the inner dialog`],
   stand: () => [`${stands} standing cards clear of the hand`, `${deskReturns} match Desk closes with focus back on its tab`, `the live pop-up usable under a sheet in ${liveBoutViews} views`, `${routeMoves} page moves announced once`, `${payoffReels} reel payoffs still`, `${reelWatches} watched Auto chain spoken briefly`, `${reelFinishes} reel finish rows in view`, `${heroDismissals} first-visit cards set aside with focus kept`, `${fileCloses} file closes with focus back`, `${handOffs} watched-bout hand-offs with focus kept`],
 };
-const ranCounts = Object.entries(PART_COUNTS).filter(([part]) => runs(part)).flatMap(([, counts]) => counts());
+const dialogs = dialogFirstFrames.report(failures);
+const ranCounts = [...Object.entries(PART_COUNTS).filter(([part]) => runs(part)).flatMap(([, counts]) => counts()), `${dialogs.opens} pop-up opens (${dialogs.kinds} kinds, ${dialogs.views} views) placed and focused on their first frame, the trace proven on its canary in ${firstFrameViews} views`];
 console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${ranCounts.join(", ")}${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (dockControls.tooTall.length) console.log(`pinned docks: ${dockControls.tooTall.length} focused controls are taller than the room between the top bar and a dock (reported, not failed):\n  ${dockControls.tooTall.join("\n  ")}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
