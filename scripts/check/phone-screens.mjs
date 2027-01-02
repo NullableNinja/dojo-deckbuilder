@@ -60,6 +60,11 @@ export const SCREEN_PAGES = [
 ];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
+/** The clock of every page above without its own. Never the real date: the app files the latest day a save has seen
+ *  (career.latestDay) and will not go back before it, so a page on the real date once made the page frozen at
+ *  Saturday Dec 26 read as Friday Jan 1, 2027, the Daily Bout's weekday screen (main went red on New Year's Day). */
+export const UNDATED_CLOCK = "2026-12-22T10:00:00";
+
 export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [320, 700], [360, 800], [390, 844], [412, 915], [844, 390], [915, 412]];
 
 /** The longest a view waits for a page to settle (the fixed wait it used to take every time). */
@@ -373,7 +378,7 @@ async function checkTodayJobsTab(browser, base, failures) {
   let checked = 0;
   for (const theme of ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
-    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave(new Date("2026-12-22T10:00:00"))));
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date("2026-12-22T10:00:00"));
     await page.goto(base + "#today");
@@ -543,7 +548,10 @@ async function checkStoryPicker(browser, base, failures) {
 }
 
 export async function checkPhoneScreens(browser, base, failures) {
-  const save = veteranSave();
+  // The save's past Daily days are the five before each page's own clock, never the real date's. One save per clock.
+  const saves = new Map();
+  const saveAt = (clock) => { if (!saves.has(clock)) saves.set(clock, veteranSave(new Date(clock ?? UNDATED_CLOCK))); return saves.get(clock); };
+  const save = saveAt(SCREEN_PAGES[0].clock);
   const roomBelow = sameRoomAtEverySize();
   let checked = 0;
   // Each view is its own context, three at a time: the checks wait on the page, never on the clock, so a busier CPU
@@ -554,7 +562,9 @@ export async function checkPhoneScreens(browser, base, failures) {
     const page = await context.newPage();
     for (const { hash, clock, screen: screenAnyWay = true, sideways = true, fitsSideways = false, action = false } of SCREEN_PAGES) {
       const screen = screenAnyWay && (sideways || height > width);
-      await page.clock.setFixedTime(clock ? new Date(clock) : new Date());
+      await page.clock.setFixedTime(new Date(clock ?? UNDATED_CLOCK));
+      // This page's day's records (Orientation, the Daily results), written over the last page's before it loads.
+      if (page.url().startsWith("http")) await page.evaluate((entries) => { for (const { key, value } of entries) localStorage.setItem(key, value); }, saveAt(clock).more ?? []);
       // A fresh document for each entry: the same address twice is a hash change, which would keep the last day's page.
       await page.goto("about:blank");
       await page.goto(base + hash);
