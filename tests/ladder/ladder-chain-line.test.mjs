@@ -1,5 +1,5 @@
 // Auto-continue's bar line (Ladder owner-path pass, #8 and #5): "+N Merit this run", the orders' bouts' pay so far, and
-// "Orders: Balanced · edit", the orders in play by their Auto style. The first Auto-continue press starts at once on the
+// "Orders: Balanced · Steady · edit", the orders in play by their Auto style and preset. The first Auto-continue press starts at once on the
 // recommended orders (no form first); the line names them and Edit opens the sheet. Where the bar has no room for the
 // line (short portrait and landscape phones) the header's chip carries the total and the Log drawer offers Edit.
 import test from "node:test";
@@ -21,7 +21,7 @@ test("the first press starts on the saved or recommended orders; the sheet opens
 test("the bar's line: the run's total from the orders' log, and the orders in play with Edit", () => {
   const split = noComments(read("app/ladder/ladder-chain-split.tsx"));
   assert.match(split, /<p className="chain-split__total"><b>\+\{formatAmount\(chainTally\(run\)\.merit\)\} Merit<\/b> this run<\/p>/);
-  assert.match(split, /<button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick=\{chain\.editOrders\}>Orders: <b>\{autoStyleById\(chain\.orders\.style\)\.name\}<\/b> <span aria-hidden="true">·<\/span> <span className="chain-split__edit">edit<\/span><\/button>/);
+  assert.match(split, /<button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick=\{chain\.editOrders\}>Orders: <b>\{autoStyleById\(chain\.orders\.style\)\.name\}<\/b> <span aria-hidden="true">·<\/span> \{presetById\(chain\.orders\.preset\)\.label\} <span aria-hidden="true">·<\/span> <span className="chain-split__edit">edit<\/span><\/button>/);
   assert.match(split, /<ChainLine run=\{run\} chain=\{chain\} \/>/, "the orders the sheet opens on (chain.orders, chain.editOrders)");
   assert.match(split, /<button type="button" className="button ghost chain-split__log-orders" aria-haspopup="dialog" onClick=\{chain\.editOrders\}>Edit orders<\/button>/, "and Edit in the Log drawer, on every screen");
 });

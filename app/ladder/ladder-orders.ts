@@ -7,6 +7,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { placeWords, stopsFor, type FieldRun } from "./ladder-run.ts";
 
 export * from "../../engine/ladder/orders.mjs";
+export * from "../../engine/ladder/order-presets.mjs";
 
 /** The first known handoff or the bout whose result determines what can happen next. */
 export function nextOrderCheckpoint(run: FieldRun, orders: StandingOrders, context: OrderContext): { where: string; reason: StopReason | null } | null {

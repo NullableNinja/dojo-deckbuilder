@@ -56,6 +56,8 @@ export type StandingOrders = {
     stops: Record<string, boolean>;
     /** Let orders decide everything: no optional stop hands the run back. */
     decideAll?: boolean;
+    /** The preset the handoffs came from (engine/ladder/order-presets.mjs): it carries the HP line the "hp-line" stop checks. */
+    preset?: string;
 };
 /** Why auto-continue handed the run back. */
 export type StopReason = "run-over" | "new-ground" | "timesheet-full" | "ask" | "hp-line" | "spare-used" | "before-boss" | "before-elite" | "rare-find" | "ask-boon" | "you" | "fork" | "before-rival";
@@ -157,7 +159,10 @@ export declare function stopOn(orders: StandingOrders, id: string): boolean;
 export declare const STOP_WORDS: Record<StopReason, {
     title: string;
     text: string;
+    why: string;
 }>;
+/** The one line a stop shows for why it stopped: "Stopped: an elite ahead", or the HP line in the preset's words. */
+export declare function whyStopped(reason: StopReason, orders: StandingOrders | null | undefined): string;
 /** Stops that hand the player one choice: once they make it by hand, auto-continue picks up again on its own. */
 export declare const RESUMES_AFTER_ANSWER: ReadonlySet<StopReason>;
 /**

@@ -9,7 +9,7 @@ import { autoStyles } from "../mat/auto-styles";
 import { careerStore } from "../career/career";
 import { useModalDialog } from "../ui/modal-dialog";
 import { CampaignControlStatus } from "../ui/campaign-control-status.tsx";
-import { askStopKind, AUTO_CONTINUE, logStopLabel, nextOrderCheckpoint, offersHandedBackAt, STOP_WORDS, stopOn, type OrderLogEntry, type OrdersView, type StandingOrders, type StopReason } from "./ladder-orders";
+import { askStopKind, AUTO_CONTINUE, logStopLabel, nextOrderCheckpoint, offersHandedBackAt, PRESETS, presetIntact, STOP_WORDS, stopLine, stopOn, withPreset, type OrderLogEntry, type OrdersView, type StandingOrders, type StopReason } from "./ladder-orders";
 import { chainTally } from "../mat/auto-continue";
 import { FLOORS, type FieldRun } from "./ladder-run";
 import { TimesheetGauge } from "../career/timesheet-meter";
@@ -49,6 +49,7 @@ export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, o
         <p>These orders control the run until a handoff checked below. {handFloorNote(fighterName, handFloor)}</p>
         {status && <TimesheetGauge status={status} />}
       </header>
+      <PresetPicker orders={draft} onPick={(id) => setDraft((current) => withPreset(current, id))} />
       <fieldset className="orders-row">
         <legend>Bout, elite, boss: fight on Auto in my style</legend>
         <div className="orders-options">{autoStyles().map((style) => <label key={style.id} className="orders-option">
@@ -69,7 +70,7 @@ export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, o
         <legend>Stop and hand it back when</legend>
         <ul className="orders-always">{AUTO_CONTINUE.fixedStops.map((line) => <li key={line}>{line} <small>(always)</small></li>)}</ul>
         <DecideAllSwitch on={Boolean(draft.decideAll)} onToggle={(on) => setDraft((current) => ({ ...current, decideAll: on }))} />
-        <div className="orders-options">{AUTO_CONTINUE.stops.map((row) => <StopToggle key={row.id} row={row} on={Boolean(draft.stops[row.id])} decided={Boolean(draft.decideAll)} onToggle={(on) => toggle(row.id, on)} />)}</div>
+        <div className="orders-options">{AUTO_CONTINUE.stops.map((row) => <StopToggle key={row.id} row={row} line={stopLine(draft)} on={Boolean(draft.stops[row.id])} decided={Boolean(draft.decideAll)} onToggle={(on) => toggle(row.id, on)} />)}</div>
       </fieldset>
       <fieldset className="orders-row">
         <legend>While it plays</legend>
@@ -99,14 +100,30 @@ export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, o
  * One optional handoff in the sheet: a checkbox, or for a "Your call" stop (a row with `askAt`, "Ask me on boons") a
  * switch, drawn as a track whose knob shows On or Off, so a player who wants pure Auto sees at a glance that it is off.
  */
-function StopToggle({ row, on, decided, onToggle }: { row: (typeof AUTO_CONTINUE.stops)[number]; on: boolean; decided: boolean; onToggle: (on: boolean) => void }) {
+function StopToggle({ row, line, on, decided, onToggle }: { row: (typeof AUTO_CONTINUE.stops)[number]; line: number; on: boolean; decided: boolean; onToggle: (on: boolean) => void }) {
   const isSwitch = row.askAt !== undefined;
   // While the orders decide everything, a stop's own setting is kept for later but has no say.
   return <label className={`orders-option${isSwitch ? " orders-option--switch" : ""}`}>
     <input type="checkbox" role={isSwitch ? "switch" : undefined} checked={on} disabled={decided} onChange={(event) => onToggle(event.target.checked)} />
-    <span>{row.label}{row.id === "hp-line" ? ` (${Math.round(AUTO_CONTINUE.hpLine * 100)}%)` : ""}</span>
+    <span>{row.label}{row.id === "hp-line" ? ` (${Math.round(line * 100)}%)` : ""}</span>
     {isSwitch && <><span className="sr-only">{on ? "On" : "Off"}</span><span className="orders-switch-track" aria-hidden="true"><i /></span></>}
   </label>;
+}
+
+/**
+ * Careful, Steady or Push (content/field-test.json autoContinue.presets): a ready-made set of the handoffs below and the
+ * HP line they stop at. Picking one switches those stops; switching a stop by hand afterwards keeps the preset's HP line
+ * and says the set is edited. Only where auto-continue stops changes, never pay or how it plays.
+ */
+function PresetPicker({ orders, onPick }: { orders: StandingOrders; onPick: (id: string) => void }) {
+  const intact = presetIntact(orders);
+  return <fieldset className="orders-row">
+    <legend>How often it hands back</legend>
+    <div className="orders-options">{PRESETS.list.map((preset) => <label key={preset.id} className="orders-option">
+      <input type="radio" name="orders-preset" value={preset.id} checked={orders.preset === preset.id} onChange={() => onPick(preset.id)} />
+      <span><b>{preset.label}{orders.preset === preset.id && !intact ? " (edited)" : ""}</b><small>{preset.line}</small></span>
+    </label>)}</div>
+  </fieldset>;
 }
 
 /**
@@ -151,16 +168,19 @@ const waitsForHand = (reason: StopReason) => ASKS.has(reason) || askStopKind(rea
  * `children`: the choice itself, when the card can hold it (the route cards at a fork, a boon's offers at "Ask me on
  * boons" or a rare find). `onFightYourself`: the bout ahead, by hand, in one tap (a bout handed back, a floor boss's among them).
  */
-export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, onFightYourself, children }: {
-  reason: StopReason; headingRef: RefObject<HTMLHeadingElement | null>; onResume: () => void; onUnpaid: () => void; onDismiss: () => void;
+export function StopCard({ reason, why, headingRef, onResume, onUnpaid, onDismiss, onFightYourself, children }: {
+  reason: StopReason; why: string; headingRef: RefObject<HTMLHeadingElement | null>; onResume: () => void; onUnpaid: () => void; onDismiss: () => void;
   onFightYourself?: () => void; children?: ReactNode;
 }) {
   const words = STOP_WORDS[reason] ?? STOP_WORDS.you;
+  const whyId = useId();
   const canResume = !waitsForHand(reason);
   const yourCall = offersHandedBackAt(reason) !== null;
   return <section className={`chain-stop is-${reason}`} aria-labelledby="chain-stop-title">
     <span className="chain-stop__stamp" aria-hidden="true">Handed back</span>
-    <h2 id="chain-stop-title" ref={headingRef} tabIndex={-1}>{words.title}</h2>
+    {/* The one line of why it stopped, over the heading (a "Your call" pick stays right under it) and read with the heading when focus lands there. */}
+    <p className="chain-stop__why" id={whyId}>{why}</p>
+    <h2 id="chain-stop-title" ref={headingRef} tabIndex={-1} aria-describedby={whyId}>{words.title}</h2>
     {/* A "Your call" stop's pick sits right under the heading that takes focus, in thumb reach; other choices follow the words. */}
     {children && yourCall && <div className="chain-stop__choice chain-stop__choice--first">{children}</div>}
     <CampaignControlStatus owner="player" next={words.text} />
