@@ -53,7 +53,7 @@ function clearMatSave(raw: string) {
 import "./story.css";
 import { softFailure } from "../platform/soft-failure.ts";
 import { chapterLabel } from "./story-chapter-label";
-import { comingSoonWords } from "./story-docket-words";
+import { COMING_SOON_NEXT_STEP, comingSoonLine, comingSoonWords } from "./story-docket-words";
 const SagaArcPicker = lazyWithRetry(() => import("./story-arc").then((module) => ({ default: module.SagaArcPicker })));
 const KeepsakePicker = lazyWithRetry(() => import("./story-keepsake").then((module) => ({ default: module.KeepsakePicker })));
 const SagaWatch = lazyWithRetry(() => import("./story-watch"));
@@ -128,6 +128,7 @@ function arcCompleteView(env: RunEnv, before: Saga, saga: Saga, arcId: string, s
     handoff: handoff ? { protagonistId: handoff.protagonistId, title: handoff.title, tease: handoff.tease, stamp: handoff.stamp } : null,
     opened: actsOpened(env.pkg, before, saga),
     filed: actPageClosedBy(env.pkg, before, saga),
+    comingSoon: comingSoonLine(env.pkg),
   };
 }
 
@@ -164,7 +165,7 @@ function DocketNote({ env, saga }: { env: RunEnv; saga: Saga }) {
   const next = nextOnDocket(env.pkg, saga);
   const arc = next.arcId ? env.pkg.arcs.get(next.arcId) : null;
   const soon = next.kind === "caught-up" ? comingSoonWords(next.pending) : null;
-  const words = next.kind === "caught-up" ? (soon ? `${soon}. Replay a filed case while it is written.` : "Every written chapter is filed. More are being written.")
+  const words = next.kind === "caught-up" ? (soon ? `${soon}. ${COMING_SOON_NEXT_STEP}.` : "Every written chapter is filed. More are being written.")
     : `${chapterLabel(arc?.chapters ?? [], next.chapterId, env.pkg.chapters.get(next.chapterId)?.title ?? next.chapterId)}${arc ? `, ${sagaNames.fighter(arc.protagonistId)}'s arc` : ""}`;
   return <p className="saga-note saga-docket-note"><b>Next on the docket</b> {words}</p>;
 }

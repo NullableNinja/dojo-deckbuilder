@@ -8,6 +8,7 @@ import { emptySaga, recordChapterResult } from "../../engine/story/saga.mjs";
 import { checkPackage } from "../../engine/story/package-check.mjs";
 import { loadRefs } from "../../scripts/lib/story-package-fs.mjs";
 import { actNotices, actPageClosedBy } from "../../app/story/story-act-page.ts";
+import { COMING_SOON_NEXT_STEP, comingSoonLine } from "../../app/story/story-docket-words.ts";
 
 const PKG = demoEnv().pkg;
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -89,9 +90,14 @@ test("the page comes first, with one docked step on to the arc complete, and its
   assert.match(read("app/story/story-home.tsx"), /<SagaFinale key=\{celebrating\.arcId\} view=\{celebrating\}/, "keyed by arc: each finale starts on its page");
   const page = read("app/story/story-act-filed.tsx");
   // The one step on, with the next act named when it is still coming soon (engine/story/availability.mjs).
-  assert.match(page, /<div className="saga-sheet-actions is-docked">\s*\{page\.comingSoon && <p className="saga-note is-on-ink">Act \{page\.comingSoon\}: coming soon\.<\/p>\}\s*<button type="button" className="saga-primary" onClick=\{onContinue\}>Continue<\/button>/);
+  assert.match(page, /<div className="saga-sheet-actions is-docked">\s*\{page\.comingSoon && <p className="saga-note is-on-ink">\{page\.comingSoon\}\. \{COMING_SOON_NEXT_STEP\}\.<\/p>\}\s*<button type="button" className="saga-primary" onClick=\{onContinue\}>Continue<\/button>/);
   assert.match(page, /<h1 id="saga-act-filed-title" ref=\{headingRef\} tabIndex=\{-1\}>/, "focus lands on the page's heading");
-  assert.match(page, /<b className="saga-act-filed-stamp" aria-hidden="true">Filed<\/b>/);
+  // The stamp shares the heading's row (#702 review: at 390 it sat over the first body line), so the lines start below it.
+  assert.match(page, /<header className="saga-act-filed-head">\s*<span className="saga-eyebrow">[^\n]*\n\s*<h1 [^\n]*\n\s*<b className="saga-act-filed-stamp" aria-hidden="true">Filed<\/b>\s*<\/header>\s*\{page\.lines\.map/);
+  const css = read("app/story/story.css");
+  assert.match(css, /\.saga-act-filed-head \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto;/);
+  assert.match(css, /\.saga-act-filed-stamp \{ grid-column: 2; grid-row: 1 \/ span 2;/);
+  assert.doesNotMatch(css, /\.saga-act-filed-stamp \{[^}]*position: absolute/, "the stamp is in the flow, never over the text");
   assert.match(read("app/story/story.css"), /@media \(prefers-reduced-motion: no-preference\) \{ :root:not\(\[data-motion="reduced"\]\) \.saga-act-filed-stamp \{ animation:/);
 });
 
@@ -106,7 +112,7 @@ test("closing Act V's key line files its page and says Act VI is coming soon; no
   const page = actPageClosedBy(PKG, saga, win(saga, "ch-038-1"));
   assert.equal(page.act, "V");
   assert.equal(page.title, "Act V filed");
-  assert.equal(page.comingSoon, "VI", "Act VI is coming soon, so the page says so instead of sending the player in");
+  assert.equal(page.comingSoon, "Act V side cases and Act VI: coming soon", "what is still written, in the receipt's words, instead of sending the player in");
   assert.equal(page.lines.length, 4);
   assert.ok(page.lines.every((line) => line.length <= 140));
   assert.ok(page.lines.every((line) => !/\bAct [IVX]+\b/.test(line)), "Ida's book never names an act");
@@ -123,4 +129,15 @@ test("the arc complete screen says an act is coming soon only when it offers no 
   assert.deepEqual(actNotices(live, true).map(({ act }) => act), ["V"]);
   assert.deepEqual(actNotices(live, false).map(({ act }) => act), ["V"]);
   assert.match(read("app/story/story-arc-complete.tsx"), /actNotices\(view\.opened, Boolean\(view\.handoff && next\)\)/);
+});
+
+test("every place that says coming soon says it in the same words (#702 review)", () => {
+  assert.equal(comingSoonLine(PKG), "Act V side cases and Act VI: coming soon");
+  assert.equal(COMING_SOON_NEXT_STEP, "Replay a filed case while it is written");
+  // The receipt's docket note, the act page's docked note and the arc complete's box: the one line and the one step.
+  assert.match(read("app/story/story-home.tsx"), /\(soon \? `\$\{soon\}\. \$\{COMING_SOON_NEXT_STEP\}\.` :/);
+  assert.match(read("app/story/story-home.tsx"), /comingSoon: comingSoonLine\(env\.pkg\),/);
+  assert.match(read("app/story/story-act-filed.tsx"), /\{page\.comingSoon\}\. \{COMING_SOON_NEXT_STEP\}\./);
+  assert.match(read("app/story/story-arc-complete.tsx"), /<b>\{view\.comingSoon \?\? `Act \$\{act\}: coming soon`\}<\/b> \{COMING_SOON_NEXT_STEP\}\./);
+  assert.match(read("app/story/story-docket-words.ts"), /detail: COMING_SOON_NEXT_STEP/, "Home's docket detail too");
 });

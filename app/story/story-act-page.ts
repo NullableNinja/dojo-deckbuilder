@@ -2,8 +2,9 @@
 // closed, and the package's page for that act (package.json `saga.actPages`) is shown before the arc complete screen.
 // Pure; the act gates are the engine's (engine/story/saga.mjs actsOpened).
 import { actsOpened } from "../../engine/story/saga.mjs";
+import { comingSoonLine } from "./story-docket-words.ts";
 
-/** `comingSoon`: the act this one opens is not playable yet (its name), so the page's next step says so; else null. */
+/** `comingSoon`: when the act this one opens is not playable yet, what is still being written (comingSoonLine); else null. */
 export type ActPageView = { act: string; title: string; lines: string[]; comingSoon: string | null };
 
 /** The page of the act a Saga change closed: the act before the first one it opened, when the package writes one. */
@@ -13,7 +14,7 @@ export function actPageClosedBy(pkg: any, before: unknown, after: unknown): ActP
   const opened = first?.act;
   const closed = opened ? acts[acts.indexOf(opened) - 1] : undefined;
   const page = closed ? pkg.meta.saga?.actPages?.[closed] : undefined;
-  return closed && page ? { act: closed, title: page.title, lines: [...page.lines], comingSoon: first.comingSoon ? opened : null } : null;
+  return closed && page ? { act: closed, title: page.title, lines: [...page.lines], comingSoon: first.comingSoon ? comingSoonLine(pkg) : null } : null;
 }
 
 /** An act line on the arc complete screen (engine actsOpened's entries). */

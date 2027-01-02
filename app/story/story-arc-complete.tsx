@@ -11,6 +11,7 @@ import { goldStarUse } from "../career/gold-star-words.ts";
 import { sagaNames, sagaSprite } from "./story-assets";
 import { actNotices, type ActPageView, type OpenedAct } from "./story-act-page.ts";
 import { scrollPageTo } from "../ui/page-scroll";
+import { COMING_SOON_NEXT_STEP } from "./story-docket-words.ts";
 
 export type ArcCompleteView = {
   arcId: string; title: string; protagonistId: string;
@@ -23,6 +24,8 @@ export type ArcCompleteView = {
   opened: OpenedAct[];
   /** The Night Book page of the act this completion closed (package `saga.actPages`), shown first; null otherwise. */
   filed: ActPageView | null;
+  /** What is still being written (comingSoonLine), said in the words the receipt uses; null when nothing is. */
+  comingSoon: string | null;
 };
 
 /** `extra`: the run's own notes for this screen (a first completion's foil), kept inside the paper, above the docked actions. */
@@ -49,7 +52,7 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters, extra }: { 
         : <p className="saga-receipt-stars is-none">This arc's Gold Stars were paid when it was first completed.</p>}
       {view.retired && <p className="saga-note">Keepsake retired with the arc: {view.retired}</p>}
       {actNotices(view.opened, Boolean(view.handoff && next)).map(({ act, arcs, comingSoon }) => <p className="saga-act-opened" key={act}>{comingSoon
-        ? <><b>Act {act}: coming soon</b> Replay a filed case, or climb the Corporate Ladder while it is written.</>
+        ? <><b>{view.comingSoon ?? `Act ${act}: coming soon`}</b> {COMING_SOON_NEXT_STEP}.</>
         : <><b>Act {act} is open</b> {arcs} new {arcs === 1 ? "arc" : "arcs"} on the Saga.</>}</p>)}
       {view.handoff && next && <div className="saga-handoff">
         {next.url ? <img src={next.url} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
