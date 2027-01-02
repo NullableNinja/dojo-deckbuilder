@@ -14,6 +14,7 @@ import autoStylesData from "../../content/auto-styles.json" with { type: "json" 
 import { autoStyle, styleLadderHabits, validateAutoStyles } from "../seat-control.mjs";
 import { runPolicy } from "../run/policy.mjs";
 import { runCard, takeOfferInto } from "./kit.mjs";
+import { PRESETS, readPresetId, stopLine, stopLineWords } from "./order-presets.mjs";
 import { chooseCorridor, corridorFor, corridorStepWords } from "./corridor.mjs";
 import { afterBuying, BOONS, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, currentStop, FLOORS, forkFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, offTheClockStop, outcomesOf, passStop, recordBout, rerollOffers, rerollsLeft, resolverOf, shopFor, spendsCash, takeOffer } from "./run.mjs";
 // The Auto styles (content/auto-styles.json, validated at load by app/mat/auto-styles.ts): a style by id, or the default
@@ -76,10 +77,11 @@ export function validateAutoContinue(data = AUTO_CONTINUE) {
 const DATA_ERRORS = validateAutoContinue();
 if (DATA_ERRORS.length)
     throw new Error(DATA_ERRORS.join("; "));
-/** The orders a player starts with: each row's default, and their Auto style. */
+/** The orders a player starts with: each row's default, the default preset (Steady) and their Auto style. */
 export function defaultOrders(style = AUTO_STYLES.default) {
     return {
         style: autoStyleById(style).id,
+        preset: PRESETS.default,
         choices: Object.fromEntries(AUTO_CONTINUE.orders.map((row) => [row.id, row.default])),
         stops: Object.fromEntries(AUTO_CONTINUE.stops.map((row) => [row.id, row.default])),
         decideAll: AUTO_CONTINUE.decideAll.default,
@@ -101,6 +103,7 @@ export function readOrders(raw) {
     }
     if (typeof saved.decideAll === "boolean")
         base.decideAll = saved.decideAll;
+    base.preset = readPresetId(saved.preset);
     return base;
 }
 const EQUIPMENT = new Set(["Weapon", "Gear", "Defense Equipment"]);
@@ -279,14 +282,15 @@ const FIGHT_RULES = Object.freeze([
     { when: { offClock: true }, then: { kind: "fight" } },
     // No `asked` here: a full Timesheet hands back every bout until the player chooses to keep going unpaid.
     { when: { timesheetFull: true, unpaid: false }, then: handBack("timesheet-full") },
-    { when: { asked: false, "stop:hp-line": true, belowLine: true }, then: handBack("hp-line") },
+    // The handoff's line is the preset's (engine/ladder/order-presets.mjs); the orders' choices keep autoContinue.hpLine.
+    { when: { asked: false, "stop:hp-line": true, belowStopLine: true }, then: handBack("hp-line") },
     ...beforeKindRules(false),
     { then: { kind: "fight" } },
 ]);
 /** The facts FIGHT_RULES read, from the run, the orders and the context. */
 const fightFacts = (run, orders, context, stop, asked) => ({
     kind: stop.kind, offClock: offTheClockStop(stop.kind), asked,
-    timesheetFull: Boolean(context.timesheetFull), unpaid: Boolean(context.unpaid), belowLine: belowLine(run),
+    timesheetFull: Boolean(context.timesheetFull), unpaid: Boolean(context.unpaid), belowStopLine: run.hp < stopLine(orders) * run.maxHp,
     ...Object.fromEntries(Object.keys(orders.stops).map((id) => [`stop:${id}`, stopOn(orders, id)])),
 });
 /** The next automatic step on these orders. Pure: the same run, orders and context always give the same step. */
@@ -369,22 +373,24 @@ export function applyStep(run, step, bout) {
     }
 }
 // ---------- Words ----------
-/** The stop card's heading and line, for each reason auto-continue handed the run back. */
+/** The stop card's heading and line, and its one-line reason (`why`), for each reason auto-continue handed the run back. */
 export const STOP_WORDS = {
-    "run-over": { title: "The run is over", text: "Auto-continue has nothing left to climb." },
-    "new-ground": { title: "New ground", text: "This fighter has not reached this floor in a run fought at least half by hand. Fight on yourself: a floor opens for auto-continue once a run reaches it with at least half its bouts fought by you." },
-    "timesheet-full": { title: "Timesheet full", text: "Ladder pay is used up for today. Watch the bouts to keep earning, or keep going unpaid." },
-    ask: { title: "Your call", text: "The orders say to ask you here. Make this choice yourself, then auto-continue picks up again." },
-    "hp-line": { title: "HP below your line", text: "Patch up or fight this one yourself, or press Auto-continue to carry on." },
-    "spare-used": { title: "Spare Uniform used", text: "Knocked out, and the Spare Uniform is on: you're back up at half HP, and they're still hurt. Press Auto-continue to go back in, or fight it yourself." },
-    "before-boss": { title: "Floor boss ahead", text: "Your orders stop before a floor boss. Fight it yourself, or press Auto-continue to send your agent in." },
-    "before-elite": { title: "Elite ahead", text: "Your orders stop before an elite. Fight it yourself, or press Auto-continue to send your agent in." },
-    "rare-find": { title: "A rare find", text: "Your orders stop when a rare find is on offer. Pick it yourself, then auto-continue picks up again." },
-    "ask-boon": { title: "Your call: a boon", text: "Your orders ask you at every boon. Pick one of the three, then auto-continue picks up again." },
-    fork: { title: "A fork", text: "Your orders stop at a fork. Choose a route yourself, then auto-continue picks up again." },
-    "before-rival": { title: "Grudge match ahead", text: "Your orders stop before a grudge match. It is off the clock: watch it or fight it yourself. Only the route you pick at the fork avoids one." },
-    you: { title: "Stopped", text: "You stopped auto-continue. Pick up where it left off whenever you like." },
+    "run-over": { title: "The run is over", text: "Auto-continue has nothing left to climb.", why: "Stopped: the run is over" },
+    "new-ground": { title: "New ground", text: "This fighter has not reached this floor in a run fought at least half by hand. Fight on yourself: a floor opens for auto-continue once a run reaches it with at least half its bouts fought by you.", why: "Stopped: a floor not yet reached by hand" },
+    "timesheet-full": { title: "Timesheet full", text: "Ladder pay is used up for today. Watch the bouts to keep earning, or keep going unpaid.", why: "Stopped: today's Ladder pay is used up" },
+    ask: { title: "Your call", text: "The orders say to ask you here. Make this choice yourself, then auto-continue picks up again.", why: "Stopped: a choice your orders leave to you" },
+    "hp-line": { title: "HP below your line", text: "Patch up or fight this one yourself, or press Auto-continue to carry on.", why: "Stopped: HP under your line" },
+    "spare-used": { title: "Spare Uniform used", text: "Knocked out, and the Spare Uniform is on: you're back up at half HP, and they're still hurt. Press Auto-continue to go back in, or fight it yourself.", why: "Stopped: a Spare Uniform was used" },
+    "before-boss": { title: "Floor boss ahead", text: "Your orders stop before a floor boss. Fight it yourself, or press Auto-continue to send your agent in.", why: "Stopped: a floor boss ahead" },
+    "before-elite": { title: "Elite ahead", text: "Your orders stop before an elite. Fight it yourself, or press Auto-continue to send your agent in.", why: "Stopped: an elite ahead" },
+    "rare-find": { title: "A rare find", text: "Your orders stop when a rare find is on offer. Pick it yourself, then auto-continue picks up again.", why: "Stopped: a rare find on offer" },
+    "ask-boon": { title: "Your call: a boon", text: "Your orders ask you at every boon. Pick one of the three, then auto-continue picks up again.", why: "Stopped: a boon for you to pick" },
+    fork: { title: "A fork", text: "Your orders stop at a fork. Choose a route yourself, then auto-continue picks up again.", why: "Stopped: a fork in the route" },
+    "before-rival": { title: "Grudge match ahead", text: "Your orders stop before a grudge match. It is off the clock: watch it or fight it yourself. Only the route you pick at the fork avoids one.", why: "Stopped: a grudge match ahead" },
+    you: { title: "Stopped", text: "You stopped auto-continue. Pick up where it left off whenever you like.", why: "Stopped: you pressed Stop" },
 };
+/** The one line a stop shows for why it stopped: "Stopped: an elite ahead", or the HP line in the preset's words. */
+export const whyStopped = (reason, orders) => reason === "hp-line" ? `Stopped: HP under ${stopLineWords(orders)}` : (STOP_WORDS[reason] ?? STOP_WORDS.you).why;
 /** Stops that hand the player one choice: once they make it by hand, auto-continue picks up again on its own. */
 export const RESUMES_AFTER_ANSWER = new Set(["ask", "rare-find", "fork", ...ASK_STOPS.map((row) => row.id)]);
 /**

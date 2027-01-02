@@ -911,6 +911,63 @@
         "default": false
       }
     ],
+    "presets": {
+      "summary": "Three ready-made sets of handoffs on the Standing Orders sheet. A preset sets which autoContinue.stops rows hand the run back, and the HP line the hp-line stop checks (hpLine here; the orders' own choices keep autoContinue.hpLine). It changes only where auto-continue stops: never pay, odds, difficulty or any choice the orders make. Steady is the default and is exactly the rows' defaults at autoContinue.hpLine. hpWords is how the line reads in 'Stopped: HP under …'.",
+      "default": "steady",
+      "list": [
+        {
+          "id": "careful",
+          "label": "Careful",
+          "line": "Hands it back before elites, at every choice it could ask you, and below half HP.",
+          "hpLine": 0.5,
+          "hpWords": "half",
+          "stops": {
+            "hp-line": true,
+            "spare-used": true,
+            "before-boss": true,
+            "before-elite": true,
+            "rare-find": true,
+            "ask-boon": true,
+            "before-rival": true,
+            "fork": true
+          }
+        },
+        {
+          "id": "steady",
+          "label": "Steady",
+          "line": "The usual handoffs: a floor boss, a rare find, a Spare Uniform used, and HP below 40%.",
+          "hpLine": 0.4,
+          "hpWords": "40%",
+          "stops": {
+            "hp-line": true,
+            "spare-used": true,
+            "before-boss": true,
+            "before-elite": false,
+            "rare-find": true,
+            "ask-boon": false,
+            "before-rival": false,
+            "fork": false
+          }
+        },
+        {
+          "id": "push",
+          "label": "Push",
+          "line": "Only floor bosses, forks and HP below a quarter, besides the stops that always happen.",
+          "hpLine": 0.25,
+          "hpWords": "a quarter",
+          "stops": {
+            "hp-line": true,
+            "spare-used": false,
+            "before-boss": true,
+            "before-elite": false,
+            "rare-find": false,
+            "ask-boon": false,
+            "before-rival": false,
+            "fork": true
+          }
+        }
+      ]
+    },
     "decideAll": {
       "id": "decide-all",
       "label": "Let orders decide everything",

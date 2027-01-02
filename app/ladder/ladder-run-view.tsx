@@ -12,6 +12,7 @@ import { useChainAfter } from "./ladder-chain-after";
 import { commendationFiling } from "./ladder-commendation";
 import { fightBoutByHand, ladderBoutPaused, resumeLadderBout } from "./ladder-launch";
 import { liveLine, OrdersLog, StopCard } from "./ladder-orders-ui";
+import { whyStopped } from "./ladder-orders";
 import { directLadderChoice, cardName, chooseLane, currentStop, forkFor, isFight, pettyCash, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
 import { CashChip, RouteCards } from "./ladder-stops-ui";
 import { RunKitPanel } from "./run-kit-panel";
@@ -121,7 +122,7 @@ function HandBackCard({ run, chain, compact, save, onFightYourself }: { run: Fie
   const fork = chain.stop === "fork" && stop?.kind === "fork" ? forkFor(run) : null;
   const offersAsked = offersHandedBack(chain.stop, stop?.kind);
   useYourCallInView(offersAsked, chain.stopHeading, `${run.id}:${run.stop}`);
-  return <StopCard reason={chain.stop!} headingRef={chain.stopHeading} onResume={chain.resume} onUnpaid={chain.keepGoingUnpaid} onDismiss={chain.dismiss} onFightYourself={boutAhead ? onFightYourself : undefined}>
+  return <StopCard reason={chain.stop!} why={whyStopped(chain.stop!, chain.orders)} headingRef={chain.stopHeading} onResume={chain.resume} onUnpaid={chain.keepGoingUnpaid} onDismiss={chain.dismiss} onFightYourself={boutAhead ? onFightYourself : undefined}>
     {fork ? <RouteCards lanes={fork.lanes} label="Pick the route yourself"
       resources={{ hp: run.hp, maxHp: run.maxHp, pettyCash: pettyCash(run) }}
       onChoose={(lane) => save(directLadderChoice(run, chooseLane(run, lane as "a" | "b")))} />
