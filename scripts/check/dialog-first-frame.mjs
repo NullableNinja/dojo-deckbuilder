@@ -181,30 +181,38 @@ async function openEveryDialog(page, base, phone) {
   });
 }
 
+/** Opens the canary on `page` and files what the trace failed to see in it. */
+async function proveOnCanary(page, opens, where, failures) {
+  const before = opens.length;
+  await page.evaluate(openCanary, CANARY);
+  await page.waitForTimeout(300);
+  const canary = opens.slice(before).find((open) => open.name === CANARY);
+  const blind = !canary ? ["it saw no open"] : [canary.framesLate > 0 || "a late open", !canary.placed || "a first frame out of place", !canary.first.focused || "a first frame without focus"].filter((found) => found !== true);
+  if (blind.length) failures.push(`${where}: the first-frame trace missed ${blind.join(", ")} in its canary dialog`);
+}
+
 /**
- * The first-frame phase: the pop-ups above at a phone and a desktop size, light and dark (their opens are judged by
- * the report with every other open), and the canary, which the trace must catch late, out of place and unfocused.
- * `opens` is what watchDialogFirstFrames has seen. Returns how many views it ran.
+ * The first-frame phase, at a phone and a desktop size, light and dark: the canary, which the trace must catch late, out
+ * of place and unfocused, and with `flows` the pop-ups above first (their opens are judged by the report with every
+ * other open). Each shell-check part proves its own trace; only one needs the flows. `opens` is what
+ * watchDialogFirstFrames has seen. Returns how many views it ran.
  */
-export async function checkDialogFirstFrames(browser, base, failures, opens) {
+export async function checkDialogFirstFrames(browser, base, failures, opens, { flows = true } = {}) {
   let views = 0;
   for (const [width, height] of [[390, 844], [1440, 900]]) for (const theme of ["light", "dark"]) {
     const phone = width < 900;
+    const where = `${width}x${height} ${theme}`;
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: phone, hasTouch: phone, reducedMotion: "reduce", serviceWorkers: "block" });
     // A Level 30 save, so every mode is open and no first-visit sheet stands over the page.
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
     const page = await context.newPage();
     try {
-      await openEveryDialog(page, base, phone);
-      const before = opens.length;
-      await page.evaluate(openCanary, CANARY);
-      await page.waitForTimeout(300);
-      const canary = opens.slice(before).find((open) => open.name === CANARY);
-      const blind = !canary ? ["it saw no open"] : [canary.framesLate > 0 || "a late open", !canary.placed || "a first frame out of place", !canary.first.focused || "a first frame without focus"].filter((found) => found !== true);
-      if (blind.length) failures.push(`${width}x${height} ${theme}: the first-frame trace missed ${blind.join(", ")} in its canary dialog`);
+      if (flows) await openEveryDialog(page, base, phone);
+      else { await page.goto(`${base}#home`); await page.waitForSelector(".shell-top"); }
+      await proveOnCanary(page, opens, where, failures);
       views += 1;
     } catch (error) {
-      failures.push(`${width}x${height} ${theme}: the first-frame pop-ups did not open (${error.message.split("\n")[0]})`);
+      failures.push(`${where}: the first-frame ${flows ? "pop-ups did not open" : "canary page did not load"} (${error.message.split("\n")[0]})`);
     }
     await context.close();
   }

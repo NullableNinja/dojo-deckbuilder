@@ -386,7 +386,8 @@ try {
   if (runs("pages")) srStops = await timed("screen-reader path", () => checkSrPath(browser, server.base, failures));
   if (runs("stand")) handOffs = await timed("watched-bout hand-offs", () => checkWatchedFocus(browser, server.base, failures));
   if (runs("stand")) fileCloses = await timed("file closed by Back", () => checkFileBack(browser, server.base, failures));
-  if (runs("pages")) firstFrameViews = await timed("pop-up first frames", () => checkDialogFirstFrames(browser, server.base, failures, dialogFirstFrames.opens));
+  // Every part proves its own first-frame trace on the canary; the pages part also opens the common pop-ups.
+  firstFrameViews = await timed(runs("pages") ? "pop-up first frames" : "first-frame canary", () => checkDialogFirstFrames(browser, server.base, failures, dialogFirstFrames.opens, { flows: runs("pages") }));
 } finally {
   await browser.close();
   server.stop();

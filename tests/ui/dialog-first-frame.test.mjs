@@ -53,7 +53,7 @@ test("what moves into an opening pop-up lands before its first frame: Story's St
 test("shell-check judges every pop-up's first frame (painted in time, in place, focused), opens the common ones at a phone and a desktop size in both themes, and proves itself on a canary", () => {
   const shell = read("scripts/check/shell-check.mjs");
   assert.match(shell, /const dialogFirstFrames = watchDialogFirstFrames\(browser\);/, "every context, from the first phase on");
-  assert.match(shell, /checkDialogFirstFrames\(browser, server\.base, failures, dialogFirstFrames\.opens\)/);
+  assert.match(shell, /\n  firstFrameViews = await timed\([^\n]*checkDialogFirstFrames\(browser, server\.base, failures, dialogFirstFrames\.opens, \{ flows: runs\("pages"\) \}\)\);/, "every part proves its own trace on the canary; the pages part also opens the common pop-ups");
   assert.match(shell, /const dialogs = dialogFirstFrames\.report\(failures\);/);
   const check = read("scripts/check/dialog-first-frame.mjs");
   assert.match(check, /framesLate: inCommit \? 0 : frame - lastCommitFrame/, "late: a frame painted between the commit and the open");
