@@ -24,7 +24,11 @@ export function StopSlot() {
   return <div ref={ref} className="saga-stop-slot" />;
 }
 
-export function StopAutopilot({ on, busy, onStop }: { on: boolean; busy: boolean; onStop: () => void }) {
+/**
+ * `why`: Auto-continue's one line of why it stopped ("Stopped: an elite ahead"). A sheet covers the dock, whose Autopilot
+ * cue says it, so while one is open the line also heads the sheet (placed first by CSS order); the bar keeps its height.
+ */
+export function StopAutopilot({ on, busy, onStop, why = null }: { on: boolean; busy: boolean; onStop: () => void; why?: string | null }) {
   const [stopping, setStopping] = useState<Stopping>(null);
   const stop = () => { onStop(); setStopping(busy ? "after-roll" : "stopped"); };
   useEffect(() => { if (stopping === "after-roll" && !busy) setStopping("stopped"); }, [stopping, busy]);
@@ -35,7 +39,7 @@ export function StopAutopilot({ on, busy, onStop }: { on: boolean; busy: boolean
   const place = useStopPlace(on || stopping !== null);
   if (!on && !stopping) return null;
   // A bar: the hidden marker stays in the screen (the bar may portal into a dialog) so the screen reserves its height.
-  return <>{place.kind === "bar" && <span className="saga-stopbar-space" hidden />}{hostInto(place.into, <div className={`saga-stopbar is-${place.kind}`}>
+  return <>{on && why && place.sheet && createPortal(<p className="saga-sheet-why">{why}</p>, place.sheet)}{place.kind === "bar" && <span className="saga-stopbar-space" hidden />}{hostInto(place.into, <div className={`saga-stopbar is-${place.kind}`}>
     <button type="button" className="saga-stopbar-button" aria-disabled={on ? undefined : "true"} onClick={on ? stop : undefined}>
       {on ? <><span className="saga-stopbar-mark" aria-hidden="true">■</span>Stop autopilot</> : stopping === "after-roll" ? "Stopping after this roll…" : "Autopilot stopped. Your move."}
     </button>
@@ -48,17 +52,18 @@ export function StopAutopilot({ on, busy, onStop }: { on: boolean; busy: boolean
  * phone at a Story sheet's foot, or first in a bout reel's trailing row; else as the bar); otherwise into the dock on a
  * phone, else the bar under the header.
  */
-function useStopPlace(watching: boolean): { kind: "bar" | "dock" | "sheet" | "reel"; into: HTMLElement | null } {
+function useStopPlace(watching: boolean): { kind: "bar" | "dock" | "sheet" | "reel"; into: HTMLElement | null; sheet?: HTMLElement | null } {
   const phone = useMediaQuery(PHONE_QUERY);
   const dock = stopSlot.useSlot();
   const host = useModalHost(watching);
   if (host?.isConnected) {
-    const paper = phone && host.matches(".saga-sheet") ? host.querySelector<HTMLElement>(".saga-sheet-paper") : null;
-    if (paper) return { kind: "sheet", into: paper };
+    // An open Story sheet's paper, on any screen: where the one line of why Auto-continue stopped goes.
+    const sheet = host.matches(".saga-sheet") ? host.querySelector<HTMLElement>(".saga-sheet-paper") : null;
+    if (phone && sheet) return { kind: "sheet", into: sheet, sheet };
     // A bout reel on a phone: the slot first in its trailing row, before Stay (app/mat/bout-reel-dialog.tsx; #630: a
     // bar above the reel took its room).
     const reelRow = phone ? host.querySelector<HTMLElement>(":scope > .bout-reel__after > .bout-reel__slot") : null;
-    return reelRow ? { kind: "reel", into: reelRow } : { kind: "bar", into: host };
+    return reelRow ? { kind: "reel", into: reelRow } : { kind: "bar", into: host, sheet };
   }
   return phone && dock ? { kind: "dock", into: dock } : { kind: "bar", into: null };
 }

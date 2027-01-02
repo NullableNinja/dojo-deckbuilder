@@ -2,6 +2,7 @@
 // Auto-steer will use: keep the die that reaches the objective, then a story stop, then a rest when HP is under half,
 // then an event, then treasure, then a fight. Bouts in the simulator are settled by a seeded stand-in model (the real
 // odds come from engine bouts in M2a, engine/story/odds.mjs); the board, events and growth are the real rules.
+import { CHORE_KINDS } from "./autopilot-presets.mjs";
 import { aheadOf, gateOpen, kindOf } from "./board.mjs";
 import { createChapterRun, legalActions, step } from "./chapter-run.mjs";
 import { boutSetup } from "./bouts.mjs";
@@ -177,11 +178,15 @@ const STORY_SOURCES = /* @__PURE__ */ new Set(["event"]);
  * card picks and removals, shops and other spaces, lap bonuses, rewards) by optionScore, a crossroads by the route's
  * landing scores, and the pair to throw when the tray holds build dice by pairScore. Story scenes and event choices stay
  * with the player; bouts are Auto-continue's own. With `events` (the opt-in "Auto answers events too"), a routine
- * event is taken as well (routineEvent). `chore` says what was decided, for the board's "Auto took" line.
+ * event is taken as well (routineEvent). `decides`: the chore kinds Auto may take (a Story Auto-continue preset's,
+ * engine/story/autopilot-presets.mjs; all of them by default, as Steady). `chore` says what was decided, for the board's
+ * "Auto took" line.
  */
-export function autoChoreStep(env, state, { events = false } = {}) {
+export function autoChoreStep(env, state, { events = false, decides = CHORE_KINDS } = {}) {
   if (state.status !== "active") return null;
   const pending = state.queue[0];
+  if (pending?.kind === "choice" && !decides.includes("choice")) return null;
+  if (pending?.kind === "branch" && !decides.includes("branch")) return null;
   if (pending?.kind === "choice" && (!STORY_SOURCES.has(pending.source) || (events && routineEvent(env, pending)))) {
     const action = autoAction(env, state);
     return { action, chore: { kind: "choice", source: pending.source ?? null, option: action.option } };
@@ -190,7 +195,7 @@ export function autoChoreStep(env, state, { events = false } = {}) {
     const action = autoAction(env, state);
     return { action, chore: { kind: "branch", to: action.to } };
   }
-  if (pending || state.thrown) return null;
+  if (pending || state.thrown || !decides.includes("pair")) return null;
   const rolls = legalActions(env, state).filter((action) => action.type === "roll");
   if (rolls.length < 2) return null;
   const action = autoAction(env, state);

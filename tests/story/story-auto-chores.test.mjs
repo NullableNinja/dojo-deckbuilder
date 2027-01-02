@@ -90,7 +90,7 @@ test("on Auto the player is asked only for the story: a whole chapter's stops ar
 test("the board plays Auto's chores only with Auto-continue on, says what it took, and marks Auto's answer in an event", () => {
   const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
   const play = read("app/story/story-play.tsx");
-  assert.match(play, /const played = decision\.kind === "roll" \|\| decision\.kind === "keep" \? autoPlayStep\(env, state, \{ steer: prefs\.autoSteer \}\) : null;\s*if \(played \|\| !prefs\.autoFight\) return played;\s*return autoChoreStep\(env, state, \{ events: prefs\.autoEvents \}\)/, "Auto-roll and Auto-path as before; the chores only on Auto-continue");
+  assert.match(play, /const played = decision\.kind === "roll" \|\| decision\.kind === "keep" \? autoPlayStep\(env, state, \{ steer: prefs\.autoSteer \}\) : null;\s*if \(played \|\| !prefs\.autoFight\) return played;\s*return autoChoreStep\(env, state, \{ events: prefs\.autoEvents, decides: decidesOn\(prefs\.autoPreset\) \}\)/, "Auto-roll and Auto-path as before; the chores only on Auto-continue");
   assert.match(play, /const autoNext = prefs\.autoRoll && sheetsOpen && !peek && !autoHeld && !mapExpanded \? autoStepFor\(env, run\.state, decision, prefs\) : null;/, "the same gates as Auto-roll: an open sheet, no peek, no hold");
   assert.match(play, /if \(chore\.kind === "pair"\) return `Auto took: \$\{chore\.pair\.map\(names\.tray\)\.join\(" \+ "\)\}`;/);
   assert.match(play, /if \(chore\.kind === "branch"\) return `Auto took the way to \$\{names\.space\(chore\.to\)\}`;/);

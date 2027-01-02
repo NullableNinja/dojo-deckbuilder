@@ -95,5 +95,5 @@ test("the board reopens any reel Auto-continue does not take (by hand, an elite,
   assert.match(play, /const reelKey = useStoryReelKept\(decision\.kind === "bout" \? boutKey\(\{ chapterId, seed, actions: run\.actions \}\) : null\);/, "the board forgets any other bout's place");
   // What the chain takes: routine bouts only, and not the bout whose launch failed (failedAt === step), so that bout's
   // sheet (and its reopen) is up.
-  assert.match(read("app/story/story-auto-continue.tsx"), /const takes = on && decision\.kind === "bout" && fightsOnAuto\(decision\.bout\) && !onMat && failedAt !== step;/);
+  assert.match(read("app/story/story-auto-continue.tsx"), /const takes = on && decision\.kind === "bout" && fightsOnAuto\(decision\.bout, preset\) && !onMat && failedAt !== step;/);
 });

@@ -19,18 +19,20 @@ const RUNNING: Record<Exclude<AutopilotMode, "off">, string> = {
   continue: "Auto plays the board, picks, routine bouts and a Spare Uniform after a knockdown. You read the scenes, answer events, and start each elite and boss fight.",
 };
 
-export function Autopilot({ mode, running, waitsFor, onChange, onHold }: {
+export function Autopilot({ mode, running, waitsFor, continueLine, onChange, onHold }: {
   mode: AutopilotMode;
   /** Auto-play is moving the run now (the line under the control says so). */
   running: boolean;
   waitsFor?: string;
+  /** What Auto-continue does on the chosen preset, said while it runs (content/story/autopilot-presets.json `line`). */
+  continueLine?: string;
   onChange: (mode: AutopilotMode) => void;
   /** True while a finger or the focus is on the control: auto-play holds its next move. */
   onHold: (held: boolean) => void;
 }) {
   const name = useId();
   const next = mode === "off" ? "Roll and choose each move."
-    : running ? RUNNING[mode]
+    : running ? (mode === "continue" && continueLine ? continueLine : RUNNING[mode])
     : waitsFor ?? "Waiting for your next decision.";
   return <fieldset className={`saga-autopilot${running ? " is-running" : ""}`} onPointerDown={() => onHold(true)} onPointerUp={() => onHold(false)} onPointerCancel={() => onHold(false)}
     // Keyboard focus holds auto-play while the player picks; a tap's focus does not (it would stall the run it started).
