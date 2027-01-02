@@ -63,8 +63,8 @@ test("phone landscape: the dice tray steps out of the side column while Autopilo
 test("on a phone Stop is a 44px control in the dock, at an open sheet's foot or first in a bout reel's trailing row, never a bar over the head (lead, Dec 22; #630)", () => {
   const bar = readFileSync("app/story/story-stopbar.tsx", "utf8");
   assert.match(bar, /const PHONE_QUERY = "\(max-width: 720px\), \(max-height: 520px\) and \(pointer: coarse\)";/, "the mat's own phone test: upright, and on its side");
-  assert.match(bar, /const paper = phone && host\.matches\("\.saga-sheet"\) \? host\.querySelector<HTMLElement>\("\.saga-sheet-paper"\) : null;\s*if \(paper\) return \{ kind: "sheet", into: paper \};/, "in a sheet on a phone, at its foot");
-  assert.match(bar, /const reelRow = phone \? host\.querySelector<HTMLElement>\(":scope > \.bout-reel__after > \.bout-reel__slot"\) : null;\s*return reelRow \? \{ kind: "reel", into: reelRow \} : \{ kind: "bar", into: host \};/, "in a bout reel on a phone, first in its trailing row (#630); in a scene, the bar as before");
+  assert.match(bar, /const sheet = host\.matches\("\.saga-sheet"\) \? host\.querySelector<HTMLElement>\("\.saga-sheet-paper"\) : null;\s*if \(phone && sheet\) return \{ kind: "sheet", into: sheet, sheet \};/, "in a sheet on a phone, at its foot");
+  assert.match(bar, /const reelRow = phone \? host\.querySelector<HTMLElement>\(":scope > \.bout-reel__after > \.bout-reel__slot"\) : null;\s*return reelRow \? \{ kind: "reel", into: reelRow \} : \{ kind: "bar", into: host, sheet \};/, "in a bout reel on a phone, first in its trailing row (#630); in a scene, the bar as before");
   const reelCss = readFileSync("app/story/story.css", "utf8");
   assert.match(reelCss, /\.saga-stopbar\.is-reel \{ position: static; flex: 1 1 auto;/, "in the reel's flow, in one compact row with Stay");
   assert.match(reelCss, /\.saga-stopbar\.is-reel \.saga-stopbar-button \{ min-height: 44px;/);

@@ -149,5 +149,5 @@ test("'Auto answers events too' is an opt-in under Auto-continue: off by default
   assert.match(read("app/story/story-auto-continue.css"), /\.saga-continue-events \{[^}]*grid-column: 1 \/ -1;[^}]*min-height: 44px/);
   const play = read("app/story/story-play.tsx");
   assert.match(play, /events=\{prefs\.autoEvents\} onEvents=\{\(autoEvents\) => savePrefs\(\{ \.\.\.prefs, autoEvents \}\)\}/);
-  assert.match(play, /return autoChoreStep\(env, state, \{ events: prefs\.autoEvents \}\) as AutoStep \| null;/);
+  assert.match(play, /return autoChoreStep\(env, state, \{ events: prefs\.autoEvents, decides: decidesOn\(prefs\.autoPreset\) \}\) as AutoStep \| null;/);
 });
