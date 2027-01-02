@@ -114,20 +114,24 @@
   position: relative; display: grid; place-items: center; width: var(--saga-space); height: var(--saga-space); padding: 0;
   background: none; border: 0; border-radius: 50%;
 }
-.saga-space button::before {
-  content: ""; position: absolute; inset: calc((var(--saga-space) - var(--saga-dot)) / 2);
-  background: var(--pf-surface-raised); border: 2px solid var(--space-ink, var(--pf-ink)); border-radius: 50%;
-  box-shadow: 1px 2px 0 var(--pf-line-strong);
+/* Each space stands on its kind's cut-out (app/story/space-shapes.tsx): the outline says what it is before the colour
+   or the glyph does. Paper filled, drawn in the kind's ink, with the board's offset paper shadow. */
+/* The box is a little wider than the old round dot (--saga-dot + 4px) so each outline has room to read; the plate in it
+   is the dot's size, over the disc the board's art paints, and carries no line of its own. */
+.saga-space-shape {
+  position: absolute; inset: calc((var(--saga-space) - var(--saga-dot)) / 2 - 2px); width: calc(var(--saga-dot) + 4px); height: calc(var(--saga-dot) + 4px); overflow: visible;
+  filter: drop-shadow(1px 2px 0 var(--pf-line-strong));
 }
+.saga-space-plate { fill: var(--pf-surface-dim); }
+.saga-space-shape path { fill: var(--space-fill, var(--pf-surface-raised)); stroke: var(--space-ink, var(--pf-ink)); stroke-width: var(--space-line, 2px); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .saga-glyph { position: relative; width: 20px; height: 20px; fill: none; stroke: var(--space-ink, var(--pf-ink)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .saga-space:is(.is-bout, .is-elite, .is-boss-gate) { --space-ink: var(--pf-action-text); }
-.saga-space.is-boss-gate button::before { border-width: 3px; border-radius: 6px; }
-.saga-space.is-elite button::before { border-style: double; border-width: 4px; }
+.saga-space.is-boss-gate { --space-line: 3px; }
+.saga-space.is-elite { --space-line: 2.5px; }
 .saga-space.is-event { --space-ink: var(--pf-violet); }
 .saga-space:is(.is-shop, .is-treasure, .is-story) { --space-ink: var(--pf-brass-text); }
-.saga-space.is-story button::before { border-radius: 5px; transform: rotate(45deg) scale(.86); }
 .saga-space.is-hazard { --space-ink: var(--pf-danger); }
-.saga-space.is-start button::before { background: var(--pf-ink-panel); }
+.saga-space.is-start { --space-fill: var(--pf-ink-panel); }
 .saga-space.is-start .saga-glyph { stroke: var(--saga-on-ink); }
 .saga-space.is-objective button::after { content: ""; position: absolute; inset: 0; border: 2px dotted var(--pf-brass-text); border-radius: 50%; }
 /* A space the goal says to keep clear of: an ember dashed ring, never green (green is the mat's guard colour). */
@@ -148,17 +152,19 @@
 .saga-tick { position: absolute; right: 2px; bottom: 4px; width: 9px; height: 5px; border: solid var(--pf-muted); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
 .saga-stamp { position: absolute; top: 1px; right: 1px; width: 12px; height: 12px; background: var(--pf-ink); border: 2px solid var(--pf-surface-raised); border-radius: 50%; }
 .saga-board-stamp { position: absolute; right: -4px; bottom: -3px; width: 22px; height: 22px; pointer-events: none; }
-.saga-space.mark-ahead button::before { box-shadow: none; }
+.saga-space.mark-ahead .saga-space-shape { filter: none; }
 .saga-space.is-carbon { --space-ink: var(--pf-action-text); }
-.saga-space.is-carbon button::before { border-style: dashed; }
+.saga-space.is-carbon .saga-space-shape path { stroke-dasharray: 4 3; }
 /* A space the lap changed: a small brass "New" tab, stuck on with the board's stamp language (still under reduced motion). */
 .saga-fresh {
   position: absolute; left: 50%; bottom: -7px; translate: -50% 0; z-index: 1; padding: 1px 4px; font: 800 var(--pf-text-floor)/1.1 var(--pf-mono); font-style: normal;
   letter-spacing: .04em; text-transform: uppercase; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border: 1px solid var(--pf-ink); border-radius: 2px; rotate: -4deg;
 }
 /* The two landing spaces of a throw, lit before you keep a die; the one under focus brighter. */
-.saga-space.is-lit button::before { background: var(--pf-brass-soft); border-color: var(--pf-brass-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-brass) 45%, transparent); }
-.saga-space.is-lit-focus button::before { box-shadow: 0 0 0 5px var(--pf-action), 0 0 0 8px color-mix(in srgb, var(--pf-action) 30%, transparent); }
+.saga-space.is-lit { --space-fill: var(--pf-brass-soft); }
+.saga-space.is-lit .saga-space-shape path { stroke: var(--pf-brass-text); }
+.saga-space.is-lit .saga-space-shape { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--pf-brass) 80%, transparent)) drop-shadow(0 0 2px color-mix(in srgb, var(--pf-brass) 60%, transparent)); }
+.saga-space.is-lit-focus .saga-space-shape { filter: drop-shadow(0 0 2px var(--pf-action)) drop-shadow(0 0 3px var(--pf-action)) drop-shadow(0 0 4px color-mix(in srgb, var(--pf-action) 40%, transparent)); }
 .saga-light-die { position: absolute; top: -12px; left: 50%; translate: -50% 0; z-index: 2; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border: 2px solid var(--pf-ink); border-radius: 5px; font: 900 13px/1 var(--pf-mono); pointer-events: none; }
 .saga-space.is-lit { z-index: 2; }
 /* The peg: the protagonist's token, hopping space by space. */
