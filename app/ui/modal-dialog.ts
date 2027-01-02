@@ -1,7 +1,7 @@
 // Native <dialog> modals with a fallback. Where showModal is missing (older mobile browsers), the dialog is opened
 // with its `open` attribute and marked data-fallback, so app/ui/globals.css can lay it over the page with a scrim.
 // Without this, a menu on such a phone would never open, and its player could not leave the mat.
-import { useEffect, type RefObject } from "react";
+import { useEffect, useLayoutEffect, type RefObject } from "react";
 import { holdShell } from "../shell/shell-busy";
 import { softFailure } from "../platform/soft-failure.ts";
 
@@ -67,9 +67,13 @@ export function leaveModal(dialog: HTMLDialogElement) {
   if (target && lost) target.focus({ preventScroll: true });
 }
 
-/** Keep a <dialog> open while `open` is true. */
+/**
+ * Keep a <dialog> open while `open` is true. It opens in the commit that renders it open, before the browser paints
+ * (a layout effect, as TopLayer opens its layer), so no frame ever shows its content laid out in a closed dialog or the
+ * page without it. A passive effect only managed that when React flushed it before paint.
+ */
 export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, open: boolean) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (open) openModal(ref.current); else closeModal(ref.current);
   }, [open, ref]);
   useEffect(() => {

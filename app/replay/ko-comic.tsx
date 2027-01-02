@@ -3,7 +3,8 @@
 // app/replay/ko-poster-image.ts), Watch the replay, "How it happened" (three moments that mattered, as stills with both HP)
 // and the box score. The story is read from Instant Replay's reel of the saved match (app/replay/match-highlights.ts); with no
 // saved match it falls back to the K.O. alone (app/replay/ko-story.ts). Presentation only: nothing here changes the match.
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { softFailure } from "../platform/soft-failure.ts";
 import { hasLocationBackdrop, locationBackdropUrl, type ArtCard } from "../cards/card-art";
 import { posesFor } from "../mat/bout-reel.ts";
 import { buildReel } from "./replay-reel.ts";
@@ -104,11 +105,13 @@ export function KoComic({ game, story, still, onDone, saved = null, human = 0, o
   const poster = useRef<HTMLElement>(null);
   const done = useRef(onDone);
   done.current = onDone;
-  useEffect(() => {
+  // Opened before paint, as every dialog is (app/ui/modal-dialog.ts). Not through openModal: the comic holds the shell
+  // as a reveal (useShellHold), not as a modal.
+  useLayoutEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     // A modal <dialog> sits in the browser's top layer, above the shell and the mat, with the page beneath inert.
     const node = dialog.current;
-    if (node && !node.open) { try { node.showModal(); } catch { node.setAttribute("open", ""); } }
+    if (node && !node.open) { try { node.showModal(); } catch (error) { softFailure("ko-comic-show-modal", error); node.setAttribute("open", ""); } }
     heading.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); done.current(); } else trapTab(event, dialog.current); };
     window.addEventListener("keydown", onKey);

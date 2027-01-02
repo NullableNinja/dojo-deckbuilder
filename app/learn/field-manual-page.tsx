@@ -239,17 +239,15 @@ function ModesTab({ onOpen }: Opens) {
 
 /**
  * The part a link named (#manual/rewards/merit/timesheet): its paragraph, marked and scrolled to the sheet's top before
- * the sheet is painted, so the reader never sees it land a frame late. In a sheet already open the scroll runs before
- * paint (a layout effect). A sheet opening with it waits for its dialog to open (FileSheet does that in its own effect,
- * which runs first) and scrolls at once, in the same task, ahead of the sheet's first paint. Always an instant jump, never
- * a smooth scroll, so it is the same under reduced motion.
+ * the sheet is painted, so the reader never sees it land a frame late. A layout effect: the sheet's dialog opens in its
+ * own (app/ui/modal-dialog.ts), which runs first, so the part is laid out and the scroll lands before the first paint,
+ * whether the sheet is opening or already open. Always an instant jump, never a smooth scroll, so it is the same under
+ * reduced motion.
  */
 function useOpenPart(entry: ManualEntry | null, part: string | undefined) {
   const named = entry?.parts?.find((each) => each.id === part) ?? null;
   const ref = useRef<HTMLParagraphElement>(null);
-  const showPart = () => ref.current?.scrollIntoView({ block: "start", behavior: "instant" });
-  useLayoutEffect(() => { if (named && ref.current?.closest("dialog")?.open) showPart(); }, [named]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (named) showPart(); }, [named]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { if (named) ref.current?.scrollIntoView({ block: "start", behavior: "instant" }); }, [named]);
   return { named, ref };
 }
 
