@@ -255,6 +255,8 @@ export function minutesPerLevelUp(economy, wayId, level, { sessionMinutes = SESS
 /**
  * Merit counted toward the level and paid, Tickets and bouts, in one fresh-day session at Level 10. `reelDay`: the day
  * the watched Ladder reels are dealt on (default REEL_SAMPLE_DAY), so the result is the same whatever the clock says.
+ * `partialBout`: the last minutes, too short for a whole bout, count that share of the next bout's level credit (the
+ * rate, not a receipt: `paid`, Tickets and bouts are the whole bouts filed). OPA-3's measures use it.
  */
 export function sessionYield(economy, wayId, { sessionMinutes = SESSION_MINUTES, proposal = null, speed = 1, reelDay = REEL_SAMPLE_DAY, partialBout = false } = {}) {
   let state = careerAt(economy, 10);
@@ -276,12 +278,13 @@ export const BAND_SESSIONS = { "ladder-chain-watched": [30, 60], "ladder-watched
 
 /**
  * A watched way's level credit against the Ladder by hand on each notice's pinned day (ladder-reels noticeDays) and
- * session length: `[{ notice, day, minutes, ratio }]`. Pure: every day is passed in.
+ * session length: `[{ notice, day, minutes, ratio }]`. Both sides count the session's last, partial bout by time
+ * (lead, Jan 2: a half hour by hand is four whole bouts and 3.2 minutes, which count too). Pure: every day is passed in.
  */
 export function watchedBandRatios(economy, wayId, { days = noticeDays(), sessions = BAND_SESSIONS[wayId] } = {}) {
   return sessions.flatMap((minutes) => {
-    const hand = sessionYield(economy, "ladder-hand", { sessionMinutes: minutes }).counted;
-    return days.map(({ notice, day }) => ({ notice, day, minutes, ratio: sessionYield(economy, wayId, { sessionMinutes: minutes, reelDay: day }).counted / hand }));
+    const hand = sessionYield(economy, "ladder-hand", { sessionMinutes: minutes, partialBout: true }).counted;
+    return days.map(({ notice, day }) => ({ notice, day, minutes, ratio: sessionYield(economy, wayId, { sessionMinutes: minutes, reelDay: day, partialBout: true }).counted / hand }));
   });
 }
 

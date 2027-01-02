@@ -91,9 +91,10 @@ test("an hour of either way at 1x counts within 5% under an hour of the Ladder b
   // data's factors inside the band on the pinned day (the chain's half hour: owner-path-audit). Every Building Notice
   // and the data as the calibration: tests/career/ladder-notice-pacing.test.mjs (slow tier).
   const economy = loadEconomy({ packs: withoutHandsOn(withoutFullPay(economyPacks)) });
-  const hand = sessionYield(economy, "ladder-hand").counted;
+  // Both sides count the hour's last, partial bout by time (the faithful rate, lead, Jan 2).
+  const hand = sessionYield(economy, "ladder-hand", { partialBout: true }).counted;
   for (const [way, label] of WAYS) {
-    const [one, two, four] = [1, 2, 4].map((speed) => sessionYield(economy, way, { speed }).counted);
+    const [one, two, four] = [1, 2, 4].map((speed) => sessionYield(economy, way, { speed, partialBout: true }).counted);
     assert.ok(one <= hand && one >= hand * 0.95, `${label}: ${one} an hour at 1x against ${hand} by hand`);
     assert.ok(two < one && four < two, `${label}: 2x ${two} and 4x ${four} under 1x ${one}`);
   }

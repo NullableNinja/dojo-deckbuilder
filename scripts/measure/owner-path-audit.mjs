@@ -106,8 +106,8 @@ export function storySession(economy, wayId, { minutes = SESSION_MINUTES } = {})
  * The Ladder's auto-continue, watched at 1x, for the same session (auto-pacing-measure's chain way; no Gold Stars), its
  * reels dealt on `reelDay` (default: ladder-reels REEL_SAMPLE_DAY, never the clock).
  */
-export function ladderSession(economy, { minutes = SESSION_MINUTES, reelDay = undefined } = {}) {
-  const { counted, paid, tickets, bouts } = sessionYield(economy, "ladder-chain-watched", { sessionMinutes: minutes, ...(reelDay ? { reelDay } : {}) });
+export function ladderSession(economy, { minutes = SESSION_MINUTES, reelDay = undefined, partialBout = false } = {}) {
+  const { counted, paid, tickets, bouts } = sessionYield(economy, "ladder-chain-watched", { sessionMinutes: minutes, partialBout, ...(reelDay ? { reelDay } : {}) });
   return { label: "(d) Ladder auto-continue, watched at 1x", minutes, merit: paid, level: counted, tickets, stars: 0, bouts };
 }
 
