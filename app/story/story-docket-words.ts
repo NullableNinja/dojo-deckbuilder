@@ -1,5 +1,6 @@
 // The words of "Next on the docket" (SM2-160): the engine's next step (engine/story/saga.mjs nextOnDocket) as Home's
 // line and the place it links to. Pure; app/story/story-docket.ts feeds it the package outline and this device's save.
+import { comingSoonPending } from "../../engine/story/availability.mjs";
 import { alignArcs, nextOnDocket, parseSaga, sagaSpine } from "../../engine/story/saga.mjs";
 import type { SiteRoute } from "../shell/routing";
 import { chapterLabel } from "./story-chapter-label.ts";
@@ -13,6 +14,14 @@ export function comingSoonWords(pending: { act: string | null; sidesOf: string |
   if (!pending) return null;
   const parts = [pending.sidesOf ? `Act ${pending.sidesOf} side cases` : null, pending.act ? `Act ${pending.act}` : null].filter(Boolean);
   return parts.length ? `${parts.join(" and ")}: coming soon` : null;
+}
+
+/** The step offered beside "coming soon", in every place that says it (the receipt, the act page, the arc complete screen, Home). */
+export const COMING_SOON_NEXT_STEP = "Replay a filed case while it is written";
+
+/** What the package still has coming, in the player's words, read from the package alone; null when nothing is staged. */
+export function comingSoonLine(pkg: any): string | null { // eslint-disable-line @typescript-eslint/no-explicit-any
+  return comingSoonWords(comingSoonPending(pkg));
 }
 
 /** `state`: the line in a word or two, for a place too small for the title (Home's Story medallion, app-feel); `line` stays whole for screen readers there. */
@@ -36,7 +45,7 @@ export function docketFor(pkg: any, text: string | null): Docket { // eslint-dis
   const next = nextOnDocket(pkg, saga);
   // Every live case filed: name the act still being written and point at the cases to replay, never into it.
   const soon = next.kind === "caught-up" ? comingSoonWords(next.pending) : null;
-  if (soon) return { line: soon, state: "Coming soon", detail: "Replay a filed case while it is written", route: { page: "campaigns", story: {} }, fighterId: null, inProgress: false };
+  if (soon) return { line: soon, state: "Coming soon", detail: COMING_SOON_NEXT_STEP, route: { page: "campaigns", story: {} }, fighterId: null, inProgress: false };
   if (next.kind === "caught-up") return { line: "Every written chapter is filed", state: "All filed", detail: "More are being written", route: { page: "campaigns", story: { view: "ledger" } }, fighterId: null, inProgress: false };
   const arc = pkg.arcs.get(next.arcId);
   const title = chapterLabel(arc?.chapters ?? [], next.chapterId, pkg.chapters.get(next.chapterId)?.title ?? next.chapterId);
