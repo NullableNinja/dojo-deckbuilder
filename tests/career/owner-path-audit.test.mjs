@@ -60,9 +60,10 @@ test("the Ladder's watched chain pays as by hand until the day's full pay is use
   assert.ok(chain.level > hand.counted, `per bout as by hand, so faster than by hand per minute: ${chain.level} against ${hand.counted}`);
   // Past the day's full pay the base rules pay: an hour, or a half hour, of the chain at 1x levels within -5%..0% of the
   // Ladder by hand (OPA-3). The fast guard, on the pinned day; every Building Notice: tests/career/ladder-notice-pacing.test.mjs.
+  // Both sides count the session's last, partial bout by time (the faithful rate, lead, Jan 2).
   for (const minutes of [30, 60]) {
-    const byHand = sessionYield(base, "ladder-hand", { sessionMinutes: minutes }).counted;
-    const late = ladderSession(base, { minutes, reelDay: REEL_SAMPLE_DAY }).level;
+    const byHand = sessionYield(base, "ladder-hand", { sessionMinutes: minutes, partialBout: true }).counted;
+    const late = ladderSession(base, { minutes, reelDay: REEL_SAMPLE_DAY, partialBout: true }).level;
     assert.ok(late <= byHand && late >= byHand * 0.95, `${minutes} min past full pay on ${REEL_SAMPLE_DAY}: chain ${late} against ${byHand} by hand`);
   }
 });

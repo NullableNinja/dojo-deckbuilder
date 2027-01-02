@@ -26,7 +26,7 @@ auto-pacing-measure's chain way.
 |---|---|---|---|
 | OPA-1 | **Story pays per bout.** Every Story bout on Auto, watched at 1×, pays exactly what the same bout pays by hand: Merit, level progress and Tickets. A chapter's Gold Stars do not depend on how its bouts were played. At 2× or 4× only level progress counts by the time watched (#404); everything else is in full. | Yes: 0 apart on every bout at 1×. At 2×, Merit and Tickets are 0 apart and level progress is lower. | `tests/career/owner-path-audit.test.mjs` |
 | OPA-2 | **Story is bounded by its content, not by time.** Per 30 minutes, Story on Auto levels much faster than by hand (6.6× here): a bout on Auto is a half-minute reel, a bout by hand is 9 minutes. That is accepted. What bounds Story is its content: each fight pays its wins and its losses each in full once, then half once (#420). One docket play-through of the live chapters is 4,131 Merit counted (9.9% of the curve); the most Story can ever give is 72,765 (174.3%). Both are computed from the chapters and pinned, so content growth that moves them is seen. | Yes | `tests/career/owner-path-audit.test.mjs`; docs/decisions/story-slot-pay.md SSP-3 |
-| OPA-3 | **The Ladder pays by time.** On the Ladder time is the limit, so an hour (or half hour) of the auto-continue chain watched at 1× levels within −5%..0% of the Ladder by hand, on every Building Notice (Dec 24). | Yes: on every notice, 95.1–96.7% in 30 minutes and 98.0–99.8% in 60 (Dec 24; −4.5% / −1.7% on one day at #423). | `tests/career/ladder-notice-pacing.test.mjs`; `tests/career/owner-path-audit.test.mjs`; `tests/career/reel-seconds-credit.test.mjs` |
+| OPA-3 | **The Ladder pays by time.** On the Ladder time is the limit, so an hour (or half hour) of the auto-continue chain watched at 1× levels within −5%..0% of the Ladder by hand, on every Building Notice (Dec 24). | Yes: on every notice, 95.7–96.8% in 30 minutes and 97.5–99.3% in 60, both sides counting the session's last partial bout by time (Jan 2; 95.1–96.7% / 98.0–99.8% on whole bouts, Dec 24; −4.5% / −1.7% on one day at #423). | `tests/career/ladder-notice-pacing.test.mjs`; `tests/career/owner-path-audit.test.mjs`; `tests/career/reel-seconds-credit.test.mjs` |
 | OPA-4 | **Ladder Tickets stay hand-only** (owner row 145, kept by the lead): the auto-battle table pays Merit only, watched or not. | Yes, as decided | `tests/career/owner-path-audit.test.mjs` |
 
 ## Pinned day (lead, Dec 24)
@@ -69,7 +69,7 @@ at 99.8%. `tests/career/ladder-notice-pacing.test.mjs` (slow tier) holds every n
 as the calibration; a notice added to the deck is measured there automatically. The fast tier checks the pinned day
 only: the chain at 30 and 60 minutes (`owner-path-audit`) and both ways at an hour (`reel-seconds-credit`).
 
-**Known brittleness (lead, Dec 24: accepted for now).** For the chain, the window of factors that put every notice
+**Known brittleness (lead, Dec 24: accepted for now; eased Jan 2, below).** For the chain, the window of factors that put every notice
 inside the band is one thousandth wide: 0.544 leaves Wellness Week's half hour at 94.93%, 0.546 takes Casual Friday's
 hour to 100.23%, and only 0.545 fits. The notices' own spread uses the whole band, so almost any change to the reels'
 lengths (a new notice, a fighter, reel timing) or to the Ladder by hand can close it: the calibration then returns
@@ -77,6 +77,36 @@ null and the slow test fails. That test is the tripwire; the lead decides then. 
 (Auto is never second-class on any day). Next: the 30-minute hand session counts its last, partial bout by time (a
 measure accuracy fix, no pay change), which should narrow the 30-vs-60 gap and widen the window. The stop's reel has
 room: 0.883 to 0.885 all land at 98.0-98.4% on the pinned day.
+
+## Faithful hand reference (lead, Jan 2): watched Auto was about 11% slower to level than hand
+
+**Decision (lead, Jan 2; the owner's "Auto is never second-class").** OPA-3's measures count each session's last,
+partial bout by time, on both sides: that share of the next bout's level credit, priced, not filed
+(`scripts/measure/auto-pacing-measure.mjs` `sessionYield({ partialBout })`, used by `watchedBandRatios` and the
+OPA-3 tests). The hand reference had counted a half hour's four whole bouts (26.8 minutes) as the half hour, and
+dropped the last 3.2 minutes (6.4 of the hour); by that faithful rate, watched Auto past full pay levelled about 11%
+slower than hand on every notice. The factors are recalibrated to the band's centre: auto-continue 0.545 → **0.601**,
+the stop's reel 0.884 → **0.981**. The band (−5%..0%) is unchanged.
+
+Past the day's full pay, against the Ladder by hand (both sides counting the partial bout):
+
+| Building Notice | Chain 30 min, before → after | Chain 60 min, before → after | Stop's reel 60 min, before → after |
+|---|---|---|---|
+| Fire Drill | 86.7% → 96.2% | 88.7% → 98.0% | 88.2% → 97.1% |
+| Casual Friday | 87.3% → 96.8% | 89.7% → 99.3% | 89.1% → 98.2% |
+| All-Hands | 86.7% → 96.1% | 88.5% → 97.9% | 87.8% → 96.7% |
+| Wellness Week | 86.3% → 95.7% | 88.1% → 97.5% | 87.5% → 96.4% |
+| Quiet Floor | 86.6% → 96.0% | 88.4% → 97.8% | 87.8% → 96.8% |
+
+**For players:** past the day's full pay, an hour of watched auto-continue counts 1,469 toward the level instead of
+1,328 (+10.6%), and an hour of watched stop reels 1,441 instead of 1,308 (+10.2%); an hour by hand counts 1,483 by
+the same faithful rate. At 3,600 Merit a level (Level 15 on), a player levelling on watched auto-continue past full
+pay gets there in about 2.45 hours instead of 2.71. Hand play, every Merit paid, every Ticket, and Auto inside the
+day's full pay (which counts in full) are unchanged, byte for byte.
+
+**The window widens.** The chain's factors that fit every notice now span about 0.596 to 0.606 (about ten
+thousandths, against one): counting the hand's partial bout removes most of the 30-versus-60-minute gap, which had
+used most of the band. The "Known brittleness" above is eased, not gone: the slow test stays the tripwire.
 
 ## Flagged
 

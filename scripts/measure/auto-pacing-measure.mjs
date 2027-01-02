@@ -189,7 +189,7 @@ export function levelCost(economy, level) {
 }
 
 /** Play `way` for one session of `sessionMinutes` on `day`; returns the state and the minutes used, stopping at `goal`. */
-function playSession(economy, state, way, { rng, day, sessionMinutes, proposal, counter, goal = Infinity, reelDay = REEL_SAMPLE_DAY }) {
+function playSession(economy, state, way, { rng, day, sessionMinutes, proposal, counter, goal = Infinity, reelDay = REEL_SAMPLE_DAY, partialBout = false }) {
   // A watched reel takes its own seconds at its speed, plus the time between reels (`gapSeconds`), from the reel
   // sample dealt on `reelDay` (never the clock: the day's Building Notice changes the reels).
   const reels = way.reels && !proposal ? ladderReelSeconds({ day: reelDay }) : null;
@@ -217,7 +217,15 @@ function playSession(economy, state, way, { rng, day, sessionMinutes, proposal, 
       counter.tickets = (counter.tickets ?? 0) + commended.payroll.tickets;
     }
   }
-  return { state, used };
+  // The session's last minutes, too short for a whole bout, count by time: that share of the next bout's level credit,
+  // priced without filing it (a measure of the rate, not a receipt).
+  let partial = 0;
+  if (partialBout && used < sessionMinutes && state.merit < goal) {
+    const reel = reelAt(counter.serial + 1);
+    const next = economy.applyMatchResult(state, boutReceipt(way, { serial: counter.serial + 1, won: rng.next() < way.winRate, day, watchedSource: Boolean(proposal), reel }));
+    partial = ((sessionMinutes - used) / minutesOf(reel)) * (next.state.merit - state.merit);
+  }
+  return { state, used, partial };
 }
 
 /** Minutes of play (one session a day) to go from Level `level` to the next, playing one way only. */
@@ -247,14 +255,17 @@ export function minutesPerLevelUp(economy, wayId, level, { sessionMinutes = SESS
 /**
  * Merit counted toward the level and paid, Tickets and bouts, in one fresh-day session at Level 10. `reelDay`: the day
  * the watched Ladder reels are dealt on (default REEL_SAMPLE_DAY), so the result is the same whatever the clock says.
+ * `partialBout`: the last minutes, too short for a whole bout, count that share of the next bout's level credit (the
+ * rate, not a receipt: `paid`, Tickets and bouts are the whole bouts filed). OPA-3's measures use it.
  */
-export function sessionYield(economy, wayId, { sessionMinutes = SESSION_MINUTES, proposal = null, speed = 1, reelDay = REEL_SAMPLE_DAY } = {}) {
+export function sessionYield(economy, wayId, { sessionMinutes = SESSION_MINUTES, proposal = null, speed = 1, reelDay = REEL_SAMPLE_DAY, partialBout = false } = {}) {
   let state = careerAt(economy, 10);
   const merit = state.merit;
   const paid = economy.lifetimeMerit(state);
   const counter = { serial: 0, tickets: 0 };
-  state = playSession(economy, state, { ...WAYS[wayId], speed }, { rng: new Rng(5), day: dayName(0), sessionMinutes, proposal, counter, reelDay }).state;
-  return { counted: state.merit - merit, paid: economy.lifetimeMerit(state) - paid, tickets: counter.tickets, bouts: counter.serial };
+  const played = playSession(economy, state, { ...WAYS[wayId], speed }, { rng: new Rng(5), day: dayName(0), sessionMinutes, proposal, counter, reelDay, partialBout });
+  state = played.state;
+  return { counted: state.merit - merit + played.partial, paid: economy.lifetimeMerit(state) - paid, tickets: counter.tickets, bouts: counter.serial };
 }
 
 /** OPA-3's band: a watched way at 1x, past full pay, counts −5%..0% of the Ladder by hand. */
@@ -267,12 +278,13 @@ export const BAND_SESSIONS = { "ladder-chain-watched": [30, 60], "ladder-watched
 
 /**
  * A watched way's level credit against the Ladder by hand on each notice's pinned day (ladder-reels noticeDays) and
- * session length: `[{ notice, day, minutes, ratio }]`. Pure: every day is passed in.
+ * session length: `[{ notice, day, minutes, ratio }]`. Both sides count the session's last, partial bout by time
+ * (lead, Jan 2: a half hour by hand is four whole bouts and 3.2 minutes, which count too). Pure: every day is passed in.
  */
 export function watchedBandRatios(economy, wayId, { days = noticeDays(), sessions = BAND_SESSIONS[wayId] } = {}) {
   return sessions.flatMap((minutes) => {
-    const hand = sessionYield(economy, "ladder-hand", { sessionMinutes: minutes }).counted;
-    return days.map(({ notice, day }) => ({ notice, day, minutes, ratio: sessionYield(economy, wayId, { sessionMinutes: minutes, reelDay: day }).counted / hand }));
+    const hand = sessionYield(economy, "ladder-hand", { sessionMinutes: minutes, partialBout: true }).counted;
+    return days.map(({ notice, day }) => ({ notice, day, minutes, ratio: sessionYield(economy, wayId, { sessionMinutes: minutes, reelDay: day, partialBout: true }).counted / hand }));
   });
 }
 
