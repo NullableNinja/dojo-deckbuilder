@@ -9,65 +9,82 @@
         {
           "id": "DDB-CHR-CORE-022",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-038",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Two enrolment forms came back for Margo Two-Forms tonight, each stamped DUPLICATE, each billing her in full.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "You put two enrollment invoices in one sleeve. Margo asks which name the office thinks it can find twice."
+          "text": "Margo Two-Forms, a fighter who trains in two styles at once and wears one shoe from each, lays both forms on the counter.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-022"
+          ]
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "Form A rejects Form B. B rejects A. I took both bills and tried to make one pile.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
           "kind": "line",
-          "text": "Just reconciling! I put each enrollment in its own file. It’s much harder to see what they have in common that way.",
-          "speaker": "NPC-TEMP-AUDITOR"
+          "speaker": "DDB-CHR-CORE-022",
+          "text": "Form A says I'm a striker. Form B says I'm a grappler. Each says the other one is a fraud. Agent, they're both me.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-022"
+          ]
         },
         {
-          "id": "b4",
           "kind": "line",
-          "text": "Well, that’s the first useful thing you’ve said. Agent, keep the envelopes for me.",
-          "speaker": "DDB-CHR-CORE-022"
+          "speaker": "DDB-CHR-CORE-022",
+          "text": "Two forms, two students, two bills. The office closes at nine. I want one record by then, with both halves on it.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-022"
+          ]
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "I want one enrollment that can describe both of my forms. I can show you how they come out of the same pair of shoes.",
-          "speaker": "DDB-CHR-CORE-022"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "Two different shoes, if we’re counting.",
-          "speaker": "DDB-CHR-CORE-022"
-        },
-        {
-          "id": "b7",
-          "kind": "caption",
-          "text": "She pressed both bills flat. They had put both of her names inside one envelope and charged her twice to send it.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b8",
-          "kind": "caption",
-          "text": "I asked which line was hers. She pointed to the same spot on both.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b9",
-          "kind": "caption",
-          "text": "Ten a.m. The training floor. Tia Three Gates hangs three route tags across the mat. Margo Two-Forms begins calculating six permutations.",
-          "delivery": "minutes"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the two bills?",
+          "options": [
+            {
+              "label": "Staple them together",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.margo-bills-stapled"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.margo-bills-stapled"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Send one back unpaid",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.margo-bill-returned"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.margo-bill-returned"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -80,16 +97,45 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-038",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Margo, the mat has three gates and you only need one at a time. Want to try picking a gate before we've priced all six options?",
-          "speaker": "DDB-CHR-CORE-038"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "I filed a statement once in the witness's own words, tag showing. File yourself as you are, Margo. Both styles.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.bobby-filed-in-his-words"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "I typed a statement clean once so nobody could refuse it. They still tried. Don't tidy yourself up for them, Margo.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.bobby-filed-typed"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-022",
+          "text": "I won't pick a half, Karen. I've spent years keeping both doors open. Tonight I walk through with both feet.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "Each bill cites the same line: costs recoverable from any registered party. Two forms, so the office counts two registered parties.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "text": "Clause 9 again. It bills every registered party, so the office registers Margo twice. I added up her fees: exactly double.",
+          "id": "m4",
+          "delivery": "night_book"
         }
       ]
     },
@@ -102,21 +148,33 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-038",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Tia, one bout. I’ll choose a form when I need the move. Agent, keep room on the page for the one I switch to.",
-          "speaker": "DDB-CHR-CORE-022"
+          "kind": "action",
+          "text": "Margo folds Form A and Form B together into one sheet, a seal showing on each side, and signs once across the fold.",
+          "id": "p1"
         },
         {
-          "id": "b2",
-          "kind": "action",
-          "text": "She puts both bills under the corner of the mat where nobody has to look at them while they stand."
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-022",
+          "text": "One person, one record. Two styles on it and my name once. If they want two bills, they'll need two of me.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Then one bout, Margo, and I'll escalate your sheet myself. I have a binder for exactly this.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: one enrolment, folded from two forms, signed once. The duplicate is withdrawn by the applicant.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
@@ -129,21 +187,21 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-038",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I accept. Pick a gate and test what happens. The other gates will still be there after the bell.",
-          "speaker": "DDB-CHR-CORE-038"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Agent, you're in Margo's place tonight. Both styles, one fighter. Don't apologise for either of them.",
+          "id": "v1"
         }
       ]
     },
     "ch-022-1.won": {
-      "backdrop": "pneumatic-records-transfer-room",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "022-chapter-1:victory"
       ],
@@ -153,56 +211,67 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-038",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I picked a route. The route I didn’t pick is still there. Is there a department for learning what a decision does?",
-          "speaker": "DDB-CHR-CORE-022"
+          "speaker": "DDB-CHR-CORE-022",
+          "text": "Agent, the folded sheet and both bills. Lay them out for the Board so it can count the people.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "There. One decision. The other two routes survived the insult.",
-          "speaker": "DDB-CHR-CORE-038"
-        },
-        {
-          "id": "b3",
           "kind": "action",
-          "text": "You lay the two bills side by side. The times, locker numbers and lunch charges line up."
+          "text": "The Board counts one signature on the sheet and two names on the bills. It strikes the second bill through and initials it.",
+          "id": "w2",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
-          "id": "b4",
-          "kind": "action",
-          "text": "Both have the same signature. One hand, same hour."
-        },
-        {
-          "id": "b5",
           "kind": "caption",
-          "text": "Both bills cite Clause 9. The ledger has treated two forms as two people.",
+          "text": "Annexed: duplicate enrolments are Clause 9 doubling. One person, one record, any number of forms.",
+          "id": "w3",
           "delivery": "minutes"
         },
         {
-          "id": "b6",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-022",
+          "text": "One knot, two colours. Approved. And I didn't say sorry to either half of me.",
+          "id": "w4"
+        },
+        {
           "kind": "caption",
-          "text": "Both fees charge the same mat, locker and lunch twice.",
-          "delivery": "minutes"
+          "text": "Margo left the folded sheet on my desk: two seals, one signature. It's a good shape. I put it in my drawer for later.",
+          "id": "w5",
+          "delivery": "night_book"
         },
         {
-          "id": "b7",
-          "kind": "line",
-          "text": "One fighter took one route. One person is going to pay once when we’re done.",
-          "speaker": "DDB-CHR-CORE-038"
+          "kind": "caption",
+          "text": "The two bills went to the Board stapled together, and came back as one bill, struck through.",
+          "id": "w6",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.margo-bills-stapled"
+          }
         },
         {
-          "id": "b8",
-          "kind": "line",
-          "text": "Would you mark both colors on the same page? I’m tired of opening two letters to work out what I did.",
-          "speaker": "DDB-CHR-CORE-022"
+          "kind": "caption",
+          "text": "The second bill went back to the office unpaid, with the Board's annex clipped to the front.",
+          "id": "w6b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.margo-bill-returned"
+              },
+              {
+                "notFlag": "arc.margo-bills-stapled"
+              }
+            ]
+          }
         }
       ]
     },
@@ -217,22 +286,22 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-038",
+          "id": "DDB-CHR-CORE-005",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I picked too late. Next time, point to a gate when you see me doing the sums.",
-          "speaker": "DDB-CHR-CORE-022"
+          "speaker": "DDB-CHR-CORE-022",
+          "text": "Wrong foot. I've got another.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Pick again. Committing once doesn't mean signing a lifetime contract.",
-          "speaker": "DDB-CHR-CORE-038"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Again. I'm escalating this.",
+          "id": "l2"
         }
       ]
     }

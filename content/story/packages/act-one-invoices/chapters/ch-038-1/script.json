@@ -254,6 +254,38 @@
           "delivery": "night_book"
         },
         {
+          "kind": "caption",
+          "text": "I filed it folded the way Margo folds hers: the Dojo's seal on one side, the Department's on the other, signed once.",
+          "id": "w6m",
+          "delivery": "night_book",
+          "when": {
+            "anyOf": [
+              {
+                "worldFlag": "world.margo-bills-stapled"
+              },
+              {
+                "worldFlag": "world.margo-bill-returned"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "text": "It went in creased. The Board has accepted a creased application before, and said so in its annex.",
+          "id": "w6c",
+          "delivery": "night_book",
+          "when": {
+            "anyOf": [
+              {
+                "worldFlag": "world.crane-order-folded"
+              },
+              {
+                "worldFlag": "world.crane-order-pinned"
+              }
+            ]
+          }
+        },
+        {
           "kind": "action",
           "text": "On the plan's tenant list, the Agent's own name, marked assignable under cl. 12. Tia hangs the spare side key on the front-desk hook.",
           "id": "w7"

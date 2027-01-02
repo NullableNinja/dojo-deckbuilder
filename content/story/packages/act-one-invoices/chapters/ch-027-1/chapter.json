@@ -1,7 +1,6 @@
 {
   "id": "ch-027-1",
-  "title": "The Unattached Crane",
-  "source": "classic",
+  "title": "The Thousandth Rejection",
   "livingDojoNode": "027-chapter-1",
   "canonId": "ch-027-1",
   "location": "renovation-procurement-bay",
@@ -13,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Collect 3 witness statements",
+    "label": "Collect 3 of the 4 creased forms before they go through the press",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Stacked trays crowd the passage",
+        "label": "More flattening orders come down",
         "effects": [
           {
             "kind": "board.plant",
@@ -72,33 +71,37 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-021",
-        "DDB-CHR-CORE-004"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-006"
       ],
-      "difficulty": "master"
+      "difficulty": "student",
+      "opponentHp": 11
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-003",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-036",
+      "difficultySteps": 1,
+      "opponentHp": 16
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-026",
-      "difficulty": "certified",
+      "difficulty": "student",
       "scene": "ch-027-1.vs",
       "onWin": "ch-027-1.won",
-      "onLoss": "ch-027-1.lost"
+      "onLoss": "ch-027-1.lost",
+      "opponentHp": 11
     },
     "carbons": [
-      "DDB-CHR-CORE-021",
-      "DDB-CHR-CORE-004"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-006"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "V",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +109,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -114,10 +117,19 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-027-1",
-      "title": "A Loose Page",
-      "text": "Clip has offered a clasp. Crane has chosen a place to set it down."
+      "title": "Creased",
+      "text": "Four forms came back with one reason stamped across the fold. Nobody had read what was written inside them."
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "027-chapter-1",
+    "027-chapter-2",
+    "027-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-027-1.pre-boss",
+    "label": "One wing open"
+  }
 }

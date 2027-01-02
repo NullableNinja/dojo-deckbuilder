@@ -26,33 +26,6 @@
       "renewal in-tray"
     ]
   },
-  "ch-027-2": {
-    "setting": "archive",
-    "layout": "west",
-    "landmarks": [
-      "blotter pad",
-      "corked ink bottle",
-      "folded paper wing"
-    ]
-  },
-  "ch-027-3": {
-    "setting": "hearing",
-    "layout": "center",
-    "landmarks": [
-      "standing paper crane",
-      "application table",
-      "witness mat"
-    ]
-  },
-  "ch-027-4": {
-    "setting": "workshop",
-    "layout": "south",
-    "landmarks": [
-      "wing inspection lamp",
-      "short ruler",
-      "marked practice mat"
-    ]
-  },
   "ch-003-1": {
     "setting": "theater",
     "layout": "west",
@@ -78,33 +51,6 @@
       "mismatched training shoes",
       "duplicate fee slips",
       "three mat gates"
-    ]
-  },
-  "ch-022-2": {
-    "setting": "hearing",
-    "layout": "north",
-    "landmarks": [
-      "red-and-blue gi",
-      "two enrollment notices",
-      "demonstration mat"
-    ]
-  },
-  "ch-022-3": {
-    "setting": "archive",
-    "layout": "east",
-    "landmarks": [
-      "reading room table",
-      "paired approval seals",
-      "creased application sheet"
-    ]
-  },
-  "ch-022-4": {
-    "setting": "office",
-    "layout": "west",
-    "landmarks": [
-      "intake counter",
-      "two borrowed pens",
-      "grocery list slip"
     ]
   },
   "ch-010-1": {
