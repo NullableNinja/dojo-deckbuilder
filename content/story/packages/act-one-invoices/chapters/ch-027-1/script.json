@@ -9,67 +9,82 @@
         {
           "id": "DDB-CHR-CORE-027",
           "side": "right"
-        },
-        {
-          "id": "DDB-CHR-CORE-026",
-          "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. The archive sent down an order tonight: the thousandth rejected application, Paper Crane's, to be flattened into a sheet.",
+          "id": "o1",
+          "delivery": "night_book",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "You bring the cassette sleeve to the reading desk. Crane draws its wing in when it sees the order clipped to it."
+          "text": "Paper Crane, a fighter folded from a single application form, stands on the desk with its wings tucked tight against the order.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-027"
+          ]
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "From D. Clipwell’s dictation. “Flatten item one thousand for storage. Do thank the item for its patience. Full stop.”",
-          "delivery": "memo",
-          "cue": {
-            "visual": "reveal"
-          }
-        },
-        {
-          "id": "b5",
           "kind": "line",
-          "text": "They want a smooth sheet. The number is written on me either way.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-027",
+          "text": "Flat, Agent. They want me flat so they can read me. Everything they need to read is already on me, folded in.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-027"
+          ]
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "I want it accepted as I brought it. It took me a long time to choose this shape.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-027",
+          "text": "Four forms went out creased this week and came back stamped REJECTED. I want three of them back before the press gets them.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-027"
+          ]
         },
         {
-          "id": "b7",
-          "kind": "action",
-          "text": "You put a weight on the loose paper. Crane squares all four corners out of habit. This time it leaves the last one alone."
-        },
-        {
-          "id": "b8",
-          "kind": "caption",
-          "text": "The roof dripped into the bucket by the door. Crane moved three chairs away. Noted.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b9",
-          "kind": "caption",
-          "text": "In the morning, Clip lays a small clasp in the middle of the table. Crane can see it without having to touch it.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b10",
-          "kind": "line",
-          "text": "I can file a folded sheet under an attached number. It would stay folded. That still isn’t a reason you have to say yes.",
-          "speaker": "DDB-CHR-CORE-026"
-        },
-        {
-          "id": "b11",
-          "kind": "line",
-          "text": "I'm offering. Not insisting. I've been practising that.",
-          "speaker": "DDB-CHR-CORE-026"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does the Agent do with the flattening order?",
+          "options": [
+            {
+              "label": "Fold it into a crane",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.crane-order-folded"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.crane-order-folded"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Pin it to the noticeboard",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.crane-order-pinned"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.crane-order-pinned"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -88,22 +103,39 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Clip, the office calls my application loose. I can hold my shape without a clasp.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-026",
+          "text": "I carried a sealed paragraph once, until somebody asked to read it. Nobody has asked you to unfold, Crane.",
+          "id": "m1",
+          "when": {
+            "worldFlag": "world.clip-asked-first"
+          }
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Last time you were ordered to clasp me. This time you are asking. I still decline, but I appreciate the improvement.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-026",
+          "text": "I read a sealed paragraph aloud once, to the one it was clipped to. Read your rejection slip aloud, Crane.",
+          "id": "m1b",
+          "when": {
+            "worldFlag": "world.clip-read-it-out"
+          }
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "Fastened to a file, I am not safe. I am stored.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-027",
+          "text": "Keep your clasp for the slips, Clip. A crease is not a tear. I hold my shape without a fastener.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "Each rejected form carries the same stamp in the same place, right across the fold: REJECTED, CREASED.",
+          "id": "m3"
+        },
+        {
+          "kind": "caption",
+          "text": "Four applications, one reason. Nobody at the archive checked whether the boxes were filled in. Only whether they lay flat.",
+          "id": "m4",
+          "delivery": "night_book"
         }
       ]
     },
@@ -122,15 +154,27 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "You hold the clasp on the table while the fighters get ready. Clip pushes it far enough away that Crane can choose it or leave it."
+          "text": "Crane opens one wing, just enough to show the application written inside it, every box filled, and keeps the other wing folded.",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "One demonstration. You will see my folds hold. Then I want the choice of filing loose.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-027",
+          "text": "There. Read it where it is. If you flatten me to check, the fold is gone, and the fold is the part that's mine.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-026",
+          "text": "Then one bout, Crane. I'm told to clip a rejection to you. I'd rather lose the argument properly first.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "text": "Entered: one application, completed in full, submitted folded. The applicant declines to be flattened.",
+          "id": "p4",
+          "delivery": "minutes"
         }
       ]
     },
@@ -149,15 +193,15 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Agreed, Crane. One bout without fasteners. My support documentation can go ahead and cry.",
-          "speaker": "DDB-CHR-CORE-026"
+          "speaker": "DDB-CHR-CORE-026",
+          "text": "Agent, you're in Paper Crane's place tonight. Hold your shape, and bend only where you choose to.",
+          "id": "v1"
         }
       ]
     },
     "ch-027-1.won": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "027-chapter-1:victory"
       ],
@@ -173,62 +217,67 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The fold held. Please enter my number where the edge still shows.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-027",
+          "text": "Agent, the three forms we got back. Set them beside mine, folded, the way they were sent.",
+          "id": "w1"
         },
         {
-          "id": "b2",
+          "kind": "action",
+          "text": "The Board reads all four applications without unfolding one. Every box is filled in. Nothing in them needed to lie flat.",
+          "id": "w2",
+          "cue": {
+            "visual": "reveal"
+          }
+        },
+        {
           "kind": "caption",
-          "text": "Application entered loose. All corners visible.",
+          "text": "Annexed: a document may change shape without becoming invalid. Crane's own application is accepted, creased.",
+          "id": "w3",
           "delivery": "minutes"
         },
         {
-          "id": "b3",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-026",
+          "text": "I've a slip in my other pocket too, for the Dojo's renewal. I was told to clip it on for the nine hundred and ninety-ninth time.",
+          "id": "w4"
+        },
+        {
           "kind": "caption",
-          "text": "No attachment to some other record is required.",
-          "delivery": "minutes"
+          "text": "Rejected, creased. He said it as an aside and went back to his paper clips. I wrote the number down and underlined it.",
+          "id": "w5",
+          "delivery": "night_book"
         },
         {
-          "id": "b4",
           "kind": "line",
-          "text": "I can file that. It feels personally offensive and administratively perfect.",
-          "speaker": "DDB-CHR-CORE-026"
+          "speaker": "DDB-CHR-CORE-027",
+          "text": "My first crease that nobody ordered. I'm keeping it.",
+          "id": "w6"
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "Agent, I’ve got a rejection for the renewal as well. Read it before you put it down.",
-          "speaker": "DDB-CHR-CORE-026"
+          "kind": "caption",
+          "text": "The flattening order went back upstairs folded into a small paper crane. Nobody upstairs has unfolded it yet.",
+          "id": "w7",
+          "delivery": "night_book",
+          "when": {
+            "flag": "arc.crane-order-folded"
+          }
         },
         {
-          "id": "b6",
-          "kind": "action",
-          "text": "You take the slip. “Rejected: creased.”"
-        },
-        {
-          "id": "b7",
-          "kind": "action",
-          "text": "Clip has worn a mark in the paper where he kept it without posting it."
-        },
-        {
-          "id": "b8",
-          "kind": "line",
-          "text": "Nine ninety-nine. I attached the other nine ninety-eight without reading them. Their corners all felt the same.",
-          "speaker": "DDB-CHR-CORE-026"
-        },
-        {
-          "id": "b9",
-          "kind": "line",
-          "text": "I have to send this one back. Please leave a second witness mark so someone knows why it didn’t go through.",
-          "speaker": "DDB-CHR-CORE-026"
-        },
-        {
-          "id": "b10",
-          "kind": "line",
-          "text": "The word “creased” describes me. It does not tell you what we did wrong.",
-          "speaker": "DDB-CHR-CORE-027"
+          "kind": "caption",
+          "text": "The flattening order stayed on the noticeboard, with the Board's annex pinned over the top of it.",
+          "id": "w7b",
+          "delivery": "night_book",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.crane-order-pinned"
+              },
+              {
+                "notFlag": "arc.crane-order-folded"
+              }
+            ]
+          }
         }
       ]
     },
@@ -249,16 +298,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The page may rest on your table for a minute. Please leave the clasp where it is while I try again.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-027",
+          "text": "Bent. Not torn.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "I can refrain from attaching you while you try again. Tremendous progress for me.",
-          "speaker": "DDB-CHR-CORE-026"
+          "speaker": "DDB-CHR-CORE-026",
+          "text": "Again. I'll hold the corner.",
+          "id": "l2"
         }
       ]
     }

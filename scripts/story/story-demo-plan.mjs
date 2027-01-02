@@ -107,5 +107,7 @@ export const DEMO = {
     // Act V's key line, case by case (S6; docs/decisions/story-act-five-outline.md AV5-4).
     caseArc("arc-021", "DDB-CHR-CORE-021"), caseArc("arc-004", "DDB-CHR-CORE-004"), caseArc("arc-003", "DDB-CHR-CORE-003"),
     caseArc("arc-016", "DDB-CHR-CORE-016"), caseArc("arc-010", "DDB-CHR-CORE-010"), caseArc("arc-038", "DDB-CHR-CORE-038"),
+    // Act V's side cases (S6-6), after its key line.
+    caseArc("arc-027", "DDB-CHR-CORE-027"), caseArc("arc-022", "DDB-CHR-CORE-022"),
   ],
 };

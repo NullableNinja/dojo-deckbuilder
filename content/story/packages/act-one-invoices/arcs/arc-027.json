@@ -19,14 +19,15 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-027-1",
-    "ch-027-2",
-    "ch-027-3",
-    "ch-027-4"
+    "ch-027-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-022"
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -35,10 +36,11 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 4,
+        "amount": 6,
         "for": "protagonist"
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

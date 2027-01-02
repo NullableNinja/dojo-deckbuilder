@@ -112,7 +112,7 @@ test("closing Act V's key line files its page and says Act VI is coming soon; no
   const page = actPageClosedBy(PKG, saga, win(saga, "ch-038-1"));
   assert.equal(page.act, "V");
   assert.equal(page.title, "Act V filed");
-  assert.equal(page.comingSoon, "Act V side cases and Act VI: coming soon", "what is still written, in the receipt's words, instead of sending the player in");
+  assert.equal(page.comingSoon, "Act VI: coming soon", "what is still written, in the receipt's words, instead of sending the player in");
   assert.equal(page.lines.length, 4);
   assert.ok(page.lines.every((line) => line.length <= 140));
   assert.ok(page.lines.every((line) => !/\bAct [IVX]+\b/.test(line)), "Ida's book never names an act");
@@ -132,7 +132,7 @@ test("the arc complete screen says an act is coming soon only when it offers no 
 });
 
 test("every place that says coming soon says it in the same words (#702 review)", () => {
-  assert.equal(comingSoonLine(PKG), "Act V side cases and Act VI: coming soon");
+  assert.equal(comingSoonLine(PKG), "Act VI: coming soon");
   assert.equal(COMING_SOON_NEXT_STEP, "Replay a filed case while it is written");
   // The receipt's docket note, the act page's docked note and the arc complete's box: the one line and the one step.
   assert.match(read("app/story/story-home.tsx"), /\(soon \? `\$\{soon\}\. \$\{COMING_SOON_NEXT_STEP\}\.` :/);
