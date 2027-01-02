@@ -8,6 +8,7 @@ import { boardEdges, boardSpaces, type RunEnv, type RunState } from "./story-vie
 import { useMediaQuery } from "../ui/use-media-query";
 import type { GoalRole } from "./story-goal-words.ts";
 import { sagaBoardArt, sagaPeg, sagaPortrait, sagaStoryArt } from "./story-assets";
+import { SpaceShape } from "./space-shapes";
 
 export type BoardLight = { id: string; die: number | string; stop: string; focus: boolean };
 
@@ -157,6 +158,7 @@ export function SagaBoard({ id, env, described, state, pegAt, hopMs, lights, pro
         const label = `${space.name}${space.wing ? `, ${board?.wings?.[space.wing]?.label ?? space.wing}` : ""}${space.story ? ", story stop" : ""}${goal ? GOAL_LABEL[goal] : ""}${space.fresh ? ", new this lap" : ""}: ${MARK_WORDS[space.mark as keyof typeof MARK_WORDS]}${stamp && stamp !== "seen" ? `, ${stamp}` : ""}${light ? `. A ${light.die} lands here${light.stop === "halt" ? " (the story stops the move here)" : ""}` : ""}`;
         return <li key={space.id} className={`saga-space is-${space.kind} mark-${space.mark}${light ? " is-lit" : ""}${light?.focus ? " is-lit-focus" : ""}${goal ? ` is-objective is-goal-${goal}` : ""}${space.fresh ? " is-fresh" : ""}`} style={{ "--x": `${space.x}%`, "--y": `${space.y}%` } as CSSProperties}>
           <button type="button" aria-label={label} onClick={() => onSpace?.(space.id)} data-space={space.id} tabIndex={space.id === roving ? 0 : -1} onFocus={() => setFocusId(space.id)}>
+            <SpaceShape kind={space.kind} />
             <SpaceGlyph kind={space.kind} />
             {stampArt ? <img className="saga-board-stamp" data-board-piece={stamp} src={stampArt} alt="" width={400} height={400} />
               : space.mark === "landed" && <i className="saga-stamp" aria-hidden="true" />}
