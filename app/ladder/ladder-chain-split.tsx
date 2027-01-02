@@ -11,7 +11,7 @@ import { radioArrowKeys } from "../ui/radio-keys";
 import { boutSetup, currentStop, isFight, type FieldRun } from "./ladder-run";
 import { placeLine, StopIcon, stopLabel } from "./ladder-map";
 import { OrdersLog } from "./ladder-orders-ui";
-import type { OrderLogEntry } from "./ladder-orders";
+import { presetById, type OrderLogEntry } from "./ladder-orders";
 import { shortName } from "./ladder-fighters";
 import { FieldVersus } from "./ladder-stop-panel";
 import { ChainReel, type ReelRate } from "./ladder-reel-slot";
@@ -89,7 +89,7 @@ function ChainLine({ run, chain }: { run: FieldRun; chain: AutoContinue }) {
   return <div className="chain-split__line">
     <p className="chain-split__total"><b>+{formatAmount(chainTally(run).merit)} Merit</b> this run</p>
     <ViewFromHere chain={chain} className="chain-split__view" />
-    <button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick={chain.editOrders}>Orders: <b>{autoStyleById(chain.orders.style).name}</b> <span aria-hidden="true">·</span> <span className="chain-split__edit">edit</span></button>
+    <button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick={chain.editOrders}>Orders: <b>{autoStyleById(chain.orders.style).name}</b> <span aria-hidden="true">·</span> {presetById(chain.orders.preset).label} <span aria-hidden="true">·</span> <span className="chain-split__edit">edit</span></button>
   </div>;
 }
 
