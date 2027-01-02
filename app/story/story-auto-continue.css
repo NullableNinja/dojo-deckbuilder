@@ -6,6 +6,8 @@
 .saga-continue-views { display: grid; grid-template-columns: repeat(2, minmax(64px, auto)); border: 1.5px solid color-mix(in srgb, var(--saga-on-ink) 55%, transparent); border-radius: var(--pf-radius-small); overflow: hidden; }
 .saga-continue-view { min-height: 44px; padding: 0 10px; color: inherit; background: transparent; border: 0; font: 800 12px/1.1 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
 .saga-continue-view + .saga-continue-view { border-left: 1.5px solid color-mix(in srgb, var(--saga-on-ink) 35%, transparent); }
+/* Where Auto stops (Careful, Steady, Push): the same tabs, three across the whole bar, above the view and Stop after. */
+.saga-continue-presets { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .saga-continue-view.is-on { color: var(--saga-on-action); background: var(--saga-action); }
 .saga-continue-view:focus-visible, .saga-continue-stop:focus-visible, .saga-continue-events:focus-visible { outline: 3px solid var(--saga-focus, var(--pf-focus)); outline-offset: -3px; }
 .saga-continue-stop { min-width: 0; padding: 0 10px; white-space: normal; }

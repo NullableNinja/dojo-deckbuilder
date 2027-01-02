@@ -1,0 +1,38 @@
+{
+  "summary": "Where Story's Auto-continue hands the board back (lead, Jan 2; docs/decisions/story-autopilot-presets.md). A preset says which bout kinds Auto fights (fights) and which gameplay stops Auto decides (decides: choice = tier-ups, picks, shops and other spaces; branch = a crossroads; pair = which build dice to throw). Story scenes and event choices always stay with the player, and a preset never changes pay, odds or difficulty. Steady is the default and is exactly Auto-continue before presets. why: the one line the dock says for each kind of stop.",
+  "default": "steady",
+  "list": [
+    {
+      "id": "careful",
+      "label": "Careful",
+      "line": "Auto fights the routine bouts. You make every pick, tier-up and route, read the scenes, answer events, and start each elite and boss fight.",
+      "fights": ["fight", "carbon"],
+      "decides": []
+    },
+    {
+      "id": "steady",
+      "label": "Steady",
+      "line": "Auto plays the board, picks, routine bouts and a Spare Uniform after a knockdown. You read the scenes, answer events, and start each elite and boss fight.",
+      "fights": ["fight", "carbon"],
+      "decides": ["choice", "branch", "pair"]
+    },
+    {
+      "id": "push",
+      "label": "Push",
+      "line": "Auto plays the board, picks, routine bouts and elites. You read the scenes, answer events, choose at each crossroads and start each boss fight.",
+      "fights": ["fight", "carbon", "elite"],
+      "decides": ["choice", "pair"]
+    }
+  ],
+  "why": {
+    "elite": "Stopped: an elite ahead",
+    "boss": "Stopped: a boss ahead",
+    "bout": "Stopped: a bout for you to start",
+    "scene": "Stopped: a scene to read",
+    "event": "Stopped: an event for you to answer",
+    "choice": "Stopped: a pick for you to make",
+    "levelUp": "Stopped: a tier-up to choose",
+    "branch": "Stopped: a crossroads",
+    "roll": "Stopped: dice for you to pick"
+  }
+}

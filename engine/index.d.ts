@@ -920,7 +920,7 @@ export declare function runFacts(env: unknown, state: unknown): {
 export declare function sceneTree(env: unknown, state: unknown, sceneId: unknown): any[];
 // engine/story/sim.mjs
 /** What Auto-continue decides besides rolling and steering: a gameplay choice, a crossroads, the pair to throw. */
-export declare function autoChoreStep(env: unknown, state: unknown, options?: { events?: boolean }): {
+export declare function autoChoreStep(env: unknown, state: unknown, options?: { events?: boolean; decides?: readonly string[] }): {
     action: any;
     chore: { kind: "choice"; source: string | null; option: number } | { kind: "branch"; to: string } | { kind: "pair"; pair: number[] };
 } | null;

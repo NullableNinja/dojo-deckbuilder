@@ -37,6 +37,7 @@ import { besideAutoLine } from "./auto-took";
 import { forgetStaleReelPosition, reelPosition } from "../mat/reel-position.ts";
 import type { AutoReceipt } from "./story-bout-play";
 import { autoChoreStep, autoPlayStep, recommendedOption } from "../../engine/story/sim.mjs";
+import { autopilotPreset, decidesOn, whyStoryStopped } from "../../engine/story/autopilot-presets.mjs";
 import { paced, readSagaPrefs, writeSagaPrefs, type SagaPrefs } from "./story-prefs";
 import { sagaCuesFor, sagaHaptic, stampsSpace, type CueTiming } from "./story-foley";
 import { playFoleyCues } from "../ui/paper-foley";
@@ -166,11 +167,26 @@ type AutoStep = { action: RunAction; steered: NonNullable<ReturnType<typeof auto
  * gameplay stops too ("Auto plays the game, you read the story"; lead, Dec 22). The engine says what it may do; anything
  * it returns null for (a scene, an event) waits for the player.
  */
-function autoStepFor(env: RunEnv, state: RunState, decision: Decision, prefs: { autoSteer: boolean; autoFight: boolean; autoEvents: boolean }): AutoStep | null {
+function autoStepFor(env: RunEnv, state: RunState, decision: Decision, prefs: { autoSteer: boolean; autoFight: boolean; autoEvents: boolean; autoPreset: string }): AutoStep | null {
   const played = decision.kind === "roll" || decision.kind === "keep" ? autoPlayStep(env, state, { steer: prefs.autoSteer }) : null;
   if (played || !prefs.autoFight) return played;
-  return autoChoreStep(env, state, { events: prefs.autoEvents }) as AutoStep | null;
+  return autoChoreStep(env, state, { events: prefs.autoEvents, decides: decidesOn(prefs.autoPreset) }) as AutoStep | null;
 }
+
+/** What the Autopilot's cue says while the board waits for the player: the one line of why it stopped, if any, then what to do. */
+function waitWords(decision: Decision, why: string | null): string | undefined {
+  const todo = WAIT_FOR_DECISION[decision.kind];
+  return why ? `${why}. ${todo ?? "Your decision is open."}` : todo;
+}
+
+/**
+ * Auto-continue's one line of why the board waits (content/story/autopilot-presets.json `why`): only when Auto-continue
+ * itself would not move here (the engine returns no step, whatever holds the Autopilot for a moment), and Auto is not
+ * fighting or moving the peg. Null otherwise.
+ */
+const stopWhy = (decision: Decision, waiting: boolean): string | null => waiting
+  ? whyStoryStopped({ kind: decision.kind, boutKind: decision.kind === "bout" ? decision.bout?.kind : null, source: decision.kind === "choice" ? decision.pending?.source : null })
+  : null;
 
 /** The dock's line for what Auto just did, if it says anything: a steered keep, or a stop Auto took on Auto-continue. */
 function autoNotes(next: AutoStep, decision: Decision, names: { space: (id: string) => string; tray: (at: number) => string }): string[] {
@@ -333,8 +349,9 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     setNotes((now) => besideAutoLine(autoNotes(next, decision, { space: nameOfSpace, tray: trayName }), now));
   });
   const reelKey = useStoryReelKept(decision.kind === "bout" ? boutKey({ chapterId, seed, actions: run.actions }) : null);
-  const chain = useStoryAutoContinue({ on: prefs.autoFight, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat, step: run.actions.length,
+  const chain = useStoryAutoContinue({ on: prefs.autoFight, preset: prefs.autoPreset, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat, step: run.actions.length,
     fight: (bout, view, failed) => onBout(bout, view === "brief" ? "brief" : "onward", (result) => fileAuto(result, "watched"), { failed, foresee }), onStop: () => savePrefs({ ...prefs, autoFight: false }) });
+  const why = stopWhy(decision, prefs.autoFight && !busy && !chain.takesBout && !popUpHold && !autoStepFor(env, run.state, decision, prefs));
   // A sheet shortens the board on a phone, and the ticker at the board's foot would sit over its Here / Ahead line: while
   // any sheet is up the ticker steps out of sight (its words are still read out by the live line below).
   const sheetUp = Boolean(peek || menu) || (choreSheets && CHORE_SHEETS.has(decision.kind)) || (sheetsOpen && (decision.kind === "scene" || (decision.kind === "bout" && !chain.takesBout)));
@@ -354,14 +371,14 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
         onSpace={(id) => { if (!busy) { window.clearTimeout(autoTimer.current); setPeek(id); } }} />
       {notes.length > 0 && !sheetUp && <p className="saga-ticker" aria-hidden="true">{notes.join(" · ")}</p>}
       <p className="sr-only" aria-live="polite">{notes.join(" · ")}</p>
-    </div>{/* Pinned Stop bar while Autopilot runs (saga-stopbar.tsx). */}<StopAutopilot on={prefs.autoRoll} busy={busy} onStop={() => savePrefs({ ...prefs, autoRoll: false, autoSteer: false })} />
+    </div>{/* Pinned Stop bar while Autopilot runs (saga-stopbar.tsx). */}<StopAutopilot on={prefs.autoRoll} busy={busy} why={why} onStop={() => savePrefs({ ...prefs, autoRoll: false, autoSteer: false })} />
     <footer className="saga-dock"><StopSlot /><AwaySlot at="dock" step={run.actions.length} />
       {/* Always mounted while the run is on the board: rolls, hops and sheets never take it away (owner, Dec 12). */}
-      <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer, fight: prefs.autoFight })} running={Boolean(autoNext) || (prefs.autoRoll && busy) || chain.takesBout} waitsFor={popUpHold ? POP_UP_WORDS[popUpHold] : WAIT_FOR_DECISION[decision.kind]}
+      <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer, fight: prefs.autoFight })} running={Boolean(autoNext) || (prefs.autoRoll && busy) || chain.takesBout} waitsFor={popUpHold ? POP_UP_WORDS[popUpHold] : waitWords(decision, why)} continueLine={autopilotPreset(prefs.autoPreset).line}
         onHold={(held) => { if (held) window.clearTimeout(autoTimer.current); setAutoHeld(held); }}
         onChange={(mode) => { const next = autopilotPrefs(mode); savePrefs({ ...prefs, autoRoll: next.roll, autoSteer: next.steer, autoFight: next.fight }); }} />
       {prefs.autoFight && <AutoContinueBar view={prefs.fightView} onView={(fightView) => savePrefs({ ...prefs, fightView })} merit={runMerit(run.actions)}
-        events={prefs.autoEvents} onEvents={(autoEvents) => savePrefs({ ...prefs, autoEvents })} />}
+        events={prefs.autoEvents} onEvents={(autoEvents) => savePrefs({ ...prefs, autoEvents })} preset={prefs.autoPreset} onPreset={(autoPreset) => savePrefs({ ...prefs, autoPreset })} />}
       {popUpHold ? <p className="saga-dock-wait" role="status">{POP_UP_WORDS[popUpHold]}</p>
         : (decision.kind === "roll" || decision.kind === "keep") ? <SagaDice decision={decision} pocket={described.strip.pocket} pocketNames={run.state.pocket.map((entry: { die: string }) => dieName(entry.die))} dieName={dieName} trayName={trayName} trayText={trayText} space={spaceOf} tumbling={Boolean(anim?.tumbling)} busy={busy && !anim?.tumbling} onAct={act} onFocusKeep={setFocusKeep}
           auto={{ steer: prefs.autoSteer, running: Boolean(autoNext) }} />

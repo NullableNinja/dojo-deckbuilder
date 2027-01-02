@@ -839,6 +839,8 @@ dialog.bout-reel:has(> .saga-stopbar) { margin-top: calc(var(--pf-mobile-header-
 .saga-stopbar.is-dock .saga-stopbar-button { min-height: 44px; font-size: 15px; }
 /* In a sheet it is the sheet's last item, in the flow: pinned there it would cover an option on a short phone on its side. */
 .saga-stopbar.is-sheet { position: static; margin: 4px 0 0; padding: 0; background: none; border: 0; }
+/* Auto-continue's one line of why it stopped, heading an open sheet (the sheet covers the dock's cue that says it too). */
+.saga-sheet-why { order: -1; margin: 0; color: var(--pf-ink); font: 800 14px/1.3 var(--pf-label); letter-spacing: .02em; }
 .saga-stopbar.is-sheet .saga-stopbar-button[aria-disabled="true"] { color: var(--pf-ink); }
 .saga-stopbar.is-sheet .saga-stopbar-button { min-height: 44px; font-size: 15px; }
 /* In a bout reel on a phone it is the first item of the reel's trailing row, in one compact row with Stay (#630). */
