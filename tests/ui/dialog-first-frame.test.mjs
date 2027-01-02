@@ -59,6 +59,7 @@ test("shell-check judges every pop-up's first frame (painted in time, in place, 
   assert.match(check, /framesLate: inCommit \? 0 : frame - lastCommitFrame/, "late: a frame painted between the commit and the open");
   assert.match(check, /placed: !entry\.reduced \|\| same\(first, settled\)/, "in place: the first frame matches where it settles (under reduced motion, so no slide counts)");
   assert.match(check, /focused: dialog === active \|\| dialog\.contains\(active\)/, "focused: focus is in it on that first frame");
+  assert.match(check, /inputs !== inputsAtFirst\) \{ done\(last\); return; \}/, "settling stops at the flow's first input after the open (a Tab scrolling a tall card)");
   for (const problem of ["opened ${open.framesLate} frame(s) after it was rendered", "its first frame was drawn out of place", "its first frame was shown without focus in it"]) assert.ok(check.includes(problem), problem);
   assert.match(check, /for \(const \[width, height\] of \[\[390, 844\], \[1440, 900\]\]\) for \(const theme of \["light", "dark"\]\)/);
   assert.match(check, /the first-frame trace missed \$\{blind\.join\(", "\)\} in its canary dialog/, "a blind trace fails the run");

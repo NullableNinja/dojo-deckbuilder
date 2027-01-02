@@ -36,6 +36,9 @@ function traceDialogOpens() {
     const active = document.activeElement;
     return { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height), scrolled: Math.round(scrolled), focused: dialog === active || dialog.contains(active) };
   };
+  // Input after an open is the flow using the pop-up (a Tab scrolling a tall card): where it went then is not its own settling.
+  let inputs = 0;
+  for (const type of ["keydown", "pointerdown", "wheel"]) addEventListener(type, () => { inputs += 1; }, { capture: true, passive: true });
   const same = (a, b) => ["x", "y", "width", "height", "scrolled"].every((key) => Math.abs(a[key] - b[key]) <= 2);
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduced";
   // Read before the dialog opens: opening is itself a DOM change.
@@ -50,11 +53,11 @@ function traceDialogOpens() {
       const first = look(dialog);
       let last = first, still = 0, frames = 0;
       const done = (settled) => window.__dialogOpened?.({ ...entry, first, settled, placed: !entry.reduced || same(first, settled) });
-      const size = `${innerWidth}x${innerHeight}`;
+      const size = `${innerWidth}x${innerHeight}`, inputsAtFirst = inputs;
       const settle = () => {
         if (!dialog.isConnected || !dialog.open) { done(last); return; } // closed before it settled: judged on what it showed
-        // The window changed (a check turning the phone with the sheet up): judged on where it stood before the turn.
-        if (`${innerWidth}x${innerHeight}` !== size) { done(last); return; }
+        // Turned (a check rotating the phone with the sheet up) or used: judged on where it stood before.
+        if (`${innerWidth}x${innerHeight}` !== size || inputs !== inputsAtFirst) { done(last); return; }
         const now = look(dialog);
         still = same(now, last) && now.focused === last.focused ? still + 1 : 0;
         last = now;
